@@ -20,7 +20,7 @@ validation:
     what: "70-digit mpmath, Colebrook by findroot; both types use rounded inputs; numpy mirror measures per-row k; tests replay bound, range and error"
     test: tests/rough_friction.rs
   - route: X
-    what: "Public fluids.friction Colebrook, Haaland and Swamee_Jain_1976 calls; no upstream source read; every value row requires an independent X comparison"
+    what: "Public fluids.friction Colebrook, Haaland and Swamee_Jain_1976 calls; no upstream source read; X farther than 1e-6 scale from O dropped per PLAN; tests require X coverage for each function"
     test: tests/rough_friction.rs
   - route: P
     what: "Smooth Colebrook within 5 percent of Petukhov; Gnielinski rises with roughness; Haaland and Swamee-Jain within 3 percent of Colebrook"
