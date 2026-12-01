@@ -80,7 +80,7 @@ def check_file(path: pathlib.Path, name: str) -> tuple[int, list[str]]:
             continue
         count += 1
         signature = "\n".join(part.split("//", 1)[0] for part in lines[index:])
-        required = list(REQUIRED)
+        required: list[str] = list(REQUIRED)
         if re.search(r"\bResult\b", return_type(signature)):
             required.append("# Errors")
         found = headings(doc_block(lines, index))
