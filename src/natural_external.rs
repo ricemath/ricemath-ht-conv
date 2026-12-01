@@ -155,3 +155,40 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
         .at_least("pr", pr, 0.7)
         .value(nu)
 }
+
+/// Combine forced and natural convection using the Churchill mixed-convection form.
+///
+/// `nu_forced` and `nu_natural` are finite and at least 0; `exponent` is finite and greater
+/// than 0. Assisting flow uses the plus sign and opposing flow the minus sign. The validity
+/// range is `3 <= exponent <= 4`.
+pub fn mixed_convection_nusselt<T: Float>(
+    nu_forced: T,
+    nu_natural: T,
+    exponent: T,
+    assisting: bool,
+) -> Result<Estimate<T>, Error> {
+    check_input("nu_forced", nu_forced, true)?;
+    check_input("nu_natural", nu_natural, true)?;
+    check_input("exponent", exponent, false)?;
+    if nu_forced == T::ZERO {
+        return Range::new().within("exponent", exponent, 3.0, 4.0).value(nu_natural);
+    }
+    let ratio = nu_natural / nu_forced;
+    let log_power = exponent * ratio.ln();
+    let power = log_power.exp();
+    if !assisting && power >= T::ONE {
+        return Err(Error::NoValue { reason: "opposing mixed convection has no positive Nusselt number" });
+    }
+    let log_base = if assisting { power.ln_1p() } else { (-power).ln_1p() };
+    let value = nu_forced * (log_base / exponent).exp();
+    Range::new().within("exponent", exponent, 3.0, 4.0).value(value)
+}
+
+/// Richardson number `Ri = Gr / Re²`; `gr` is finite and at least 0 and `re` is finite and
+/// greater than 0. The validity range is `0.1 <= Ri <= 10`.
+pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
+    check_input("gr", gr, true)?;
+    check_input("re", re, false)?;
+    let ri = gr / (re * re);
+    Range::new().within("ri", ri, 0.1, 10.0).value(ri)
+}
