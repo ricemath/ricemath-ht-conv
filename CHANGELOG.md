@@ -1,6 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not published)
+
+Function groups of `PLAN.md`:
+
+- Forced convection in a smooth circular tube, turbulent: `dittus_boelter_nusselt`,
+  `gnielinski_nusselt`, `petukhov_friction_factor`, `sieder_tate_turbulent_nusselt`,
+  `colburn_nusselt`, `petukhov_nusselt`.
+- Forced convection in a circular tube, laminar with a thermal entry length: `hausen_nusselt`,
+  `sieder_tate_laminar_nusselt`.
+- Forced convection over a flat plate: `flat_plate_laminar_local_nusselt`,
+  `flat_plate_laminar_average_nusselt`, `flat_plate_turbulent_local_nusselt`,
+  `flat_plate_mixed_average_nusselt`, `churchill_ozoe_flat_plate_local_nusselt`.
+- Forced convection over a cylinder and a sphere: `churchill_bernstein_cylinder_nusselt`,
+  `zukauskas_cylinder_nusselt`, `whitaker_sphere_nusselt`.
+- Forced convection over a tube bank: `zukauskas_tube_bank_nusselt`, `zukauskas_row_correction`,
+  `tube_bank_max_velocity_ratio`.
+- Natural convection on plates, cylinders and spheres: `churchill_chu_vertical_plate_nusselt`,
+  `churchill_chu_vertical_plate_laminar_nusselt`, `churchill_chu_horizontal_cylinder_nusselt`,
+  `churchill_sphere_natural_nusselt`.
+- Natural convection on a horizontal plate: `horizontal_plate_upper_hot_nusselt`,
+  `horizontal_plate_lower_hot_nusselt`.
+- Natural convection in enclosures: `hollands_horizontal_enclosure_nusselt`,
+  `globe_dropkin_horizontal_enclosure_nusselt`, `catton_vertical_enclosure_nusselt`,
+  `macgregor_emery_vertical_enclosure_nusselt`.
+- Natural convection between concentric cylinders and spheres:
+  `concentric_cylinders_conductivity_ratio`, `concentric_spheres_conductivity_ratio`.
+
+Earlier work of the seed:
 
 - Repository seeded (gate, rules, licences, lint standard v1).
 - Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input check, the result
