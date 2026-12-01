@@ -22,6 +22,30 @@ pub struct Estimate<T> {
 
 impl<T: Float> Estimate<T> {
     /// True when every input is inside the validity range of the correlation.
+    ///
+    /// # Usage
+    ///
+    /// Use to branch on range validity while keeping the estimate; use [`Estimate::checked`]
+    /// to turn an out-of-range input into an error.
+    /// It takes no input besides the estimate.
+    /// Common mistake: reading [`Estimate::value`] without looking at the flag.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::{Estimate, HeatFlow, dittus_boelter_nusselt};
+    ///
+    /// fn main() -> Result<(), ricemath_ht_conv::Error> {
+    ///     let nu: Estimate<f64> = dittus_boelter_nusselt(5e4, 3.0, HeatFlow::ToFluid)?;
+    ///     assert!(nu.in_range());
+    ///     Ok(())
+    /// }
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Estimate::checked`]: returns the value or [`Error::OutOfRange`].
+    /// - [`Estimate::out_of_range`]: the name of the first input outside the range.
     #[must_use]
     pub fn in_range(&self) -> bool {
         self.out_of_range.is_none()
