@@ -16,56 +16,28 @@ HEADER = "function\tvariant\ta1\ta2\ta3\terror\to\tbound\trange\n"
 
 def mixed_rows(cast: Callable[[float], float]) -> list[str]:
     """Build mixed convection fixture rows."""
-    out = []
+    rows = []
     for forced in (0, 1, 10, 100):
         for ratio in (0, 1e-8, 0.1, 0.5, 0.9, 1 - 2**-20, 2):
             for exponent in (3, 3.5, 4, 1):
-                out.extend(
-                    mixed_row(cast, forced, ratio, exponent, assisting=assisting)
-                    for assisting in (True, False)
-                )
-    return out
-
-
-def mixed_row(
-    cast: Callable[[float], float],
-    forced: float,
-    ratio: float,
-    exponent: float,
-    *,
-    assisting: bool,
-) -> str:
-    """Build one mixed convection fixture row."""
-    natural = cast(forced * ratio)
-    forced_t = cast(forced)
-    exponent_t = cast(exponent)
-    variant = "assisting" if assisting else "opposing"
-    if forced_t == 0:
-        if natural == 0:
-            return no_value_row(variant, forced_t, natural, exponent_t)
-        value = natural
-    else:
-        power = (natural / forced_t) ** exponent_t
-        base = 1 + power if assisting else 1 - power
-        if base <= 0:
-            return no_value_row(variant, forced_t, natural, exponent_t)
-        value = forced_t * (base ** (1 / exponent_t))
-    bound = max(abs(value) * 2e-6, 1e-12)
-    if cast is not float:
-        bound = max(abs(value) * 1e-1, 1e-7)
-    range_flag = "exponent" if exponent_t < 3 or exponent_t > 4 else "-"
-    return (
-        f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}"
-        f"\t{exponent_t}\t-\t{value:.17g}\t{bound:.17g}\t{range_flag}\n"
-    )
-
-
-def no_value_row(variant: str, forced: float, natural: float, exponent: float) -> str:
-    """Build one mixed convection no-value fixture row."""
-    return (
-        f"mixed_convection_nusselt\t{variant}\t{forced}\t{natural}"
-        f"\t{exponent}\tno_value\t-\t-\t-\n"
-    )
+                natural, forced_t, exponent_t = cast(forced * ratio), cast(forced), cast(exponent)
+                for assisting in (True, False):
+                    variant = "assisting" if assisting else "opposing"
+                    if forced_t == 0:
+                        value = natural
+                        no_value = value == 0
+                    else:
+                        power = (natural / forced_t) ** exponent_t
+                        base = 1 + power if assisting else 1 - power
+                        no_value = base <= 0
+                        value = forced_t * base ** (1 / exponent_t) if not no_value else 0
+                    if no_value:
+                        rows.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}\tno_value\t-\t-\t-\n")
+                        continue
+                    bound = max(abs(value) * (1e-1 if cast is not float else 2e-6), 1e-7 if cast is not float else 1e-12)
+                    flag = "exponent" if exponent_t < 3 or exponent_t > 4 else "-"
+                    rows.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
+    return rows
 
 
 def richardson_rows(cast: Callable[[float], float]) -> list[str]:
