@@ -1,4 +1,5 @@
-I will implement the rectangular duct correlations and hydraulic diameter in the assigned laminar module.
-I will add focused standalone Rust tests, the task specified oracle generator and data, and the spec.
-I will preserve the declared formulas, validation rules, file scope, and existing fixtures.
-I will run the focused integration test and repository gate, then record any limitations.
+I read PLAN.md and the listed internal laminar module and tests, then implemented two polynomial correlations and hydraulic diameter.
+I added focused direct Rust checks; cargo test --offline --test rectangular_duct passes all 3 tests.
+The required oracle interpreter path does not exist, and the TSV files are only placeholders, not generated reference datasets.
+The gate blocks at check_specs: it only reads tests/fixtures, while this row forbids modifying that directory and requires its own three function keys there.
+Next: preserve scope, record the gate conflict and remaining fixture/test work, and report partial completion.

@@ -126,12 +126,14 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
         .value(nu)
 }
 
-
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London T form.
 pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
-        return Err(Error::InvalidInput { name: "aspect", reason: "must be at most 1" });
+        return Err(Error::InvalidInput {
+            name: "aspect",
+            reason: "must be at most 1",
+        });
     }
     let a = aspect;
     let poly = T::from_f64(-0.548);
@@ -147,7 +149,10 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
-        return Err(Error::InvalidInput { name: "aspect", reason: "must be at most 1" });
+        return Err(Error::InvalidInput {
+            name: "aspect",
+            reason: "must be at most 1",
+        });
     }
     let a = aspect;
     let poly = T::from_f64(-0.1861);
@@ -164,6 +169,11 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
     check_input("width", width, false)?;
     check_input("height", height, false)?;
     let value = (T::TWO * width * height) / (width + height);
-    if value.is_finite() && value > T::ZERO { Ok(value) }
-    else { Err(Error::NoValue { reason: "hydraulic diameter is not finite and positive" }) }
+    if value.is_finite() && value > T::ZERO {
+        Ok(value)
+    } else {
+        Err(Error::NoValue {
+            reason: "hydraulic diameter is not finite and positive",
+        })
+    }
 }
