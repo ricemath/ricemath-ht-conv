@@ -8,3 +8,4 @@ Next I will run the project gate and inspect its output for any remaining findin
 The full tools/gate.sh run completed successfully with final line GATE GREEN; check_specs reports 34 implemented functions.
 Both retained findings are addressed: the test conversion uses Float::to_f64, and the oracle generator uses one neighbour function for both directions.
 Final review: inspect the diff and status for unintended changes, then record the final result.
+Diff inspection shows only the required notes, test conversion fix, and generator helper consolidation; fixture data and implementation are untouched. Result is complete.
