@@ -190,7 +190,7 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::haaland_friction_factor;
+/// use ricemath_ht_conv::internal_turbulent::haaland_friction_factor;
 /// let fd = haaland_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
@@ -230,7 +230,7 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 /// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::swamee_jain_friction_factor;
+/// use ricemath_ht_conv::internal_turbulent::swamee_jain_friction_factor;
 /// let fd = swamee_jain_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
