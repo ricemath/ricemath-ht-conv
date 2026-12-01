@@ -1,6 +1,6 @@
-# gen_rough_friction.py version 1.0; Python=3.14.4; mpmath=1.3.0, numpy=2.5.5; fluids=unavailable; date=2026-12-01; precision=70 digits
+# gen_rough_friction.py version 1.0; Python=3.14.4; mpmath=1.3.0, numpy=2.5.5; ht=unavailable; fluids=unavailable; date=2026-12-01; precision=70 digits
 # Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two >= max(16,4*mirror_error/(eps*scale)).
-# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded to the file type before O and X.
+# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.
 function	variant	a1	a2	a3	a4	a5	error	o	o_dec	scale	k	range	x	mono
 colebrook_friction_factor	-	3000.0	0.0	-	-	-	-	0.043519188768576314	0.0435191887685763120159586822926183177442898090278135731856424667857198582	0.043519188768576314	16	re	-	-
 colebrook_friction_factor	-	3000.0	9.999999974752427e-07	-	-	-	-	0.04352008852516713	0.0435200885251671311067043553193434246840724357512246080267500005937245245	0.04352008852516713	16	re	-	-
