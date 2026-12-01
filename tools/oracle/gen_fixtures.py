@@ -23,11 +23,11 @@ import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-import mpmath as mp
-import numpy as np
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -126,7 +126,7 @@ class Fn:
 
     name: str
     args: list[str]
-    grid: list[list[Point]]
+    grid: Sequence[Sequence[Point]]
     o: Callable[..., mp.mpf]
     s: Callable[..., mp.mpf]
     variants: list[str] = field(default_factory=lambda: ["-"])
@@ -497,6 +497,32 @@ class Typ:
         return float(self.D(v))
 
 
+def base(v: Point) -> float:
+    """Return the plain value of a point or of a dn/up marker."""
+    return v[1] if isinstance(v, tuple) else v
+
+
+def densify(axis: Sequence[Point], k: int) -> Sequence[Point]:
+    """Return the axis with k - 1 points between each two neighbours; the old points stay.
+
+    The new points are geometric between two positive values and linear otherwise. Neighbours with
+    the same plain value (a point and its dn or up marker) get no point between them.
+    """
+    if k <= 1:
+        return axis
+    out: list[Point] = []
+    for a, b in itertools.pairwise(axis):
+        out.append(a)
+        lo, hi = base(a), base(b)
+        if lo == hi:
+            continue
+        for j in range(1, k):
+            t = j / k
+            out.append(lo * (hi / lo) ** t if lo > 0 and hi > 0 else lo + (hi - lo) * t)
+    out.append(axis[-1])
+    return out
+
+
 def text(v: float | None) -> str:
     """Return the shortest round-trip text of a number, or '-'."""
     return "-" if v is None else repr(float(v))
@@ -544,6 +570,7 @@ class Gen:
     def __init__(self, typ: Typ) -> None:
         """Start with no rows."""
         self.typ = typ
+        self.density = 1
         self.rows: list[Row] = []
         self.st = Stats()
         self.seen: set[tuple[str, str, tuple[float, ...]]] = set()
@@ -562,7 +589,7 @@ class Gen:
         defaults = [self.typ.r(DEFAULTS[a]) for a in fn.args]
         for i, an in enumerate(fn.args):
             for bv in BAD[RULES[an]]:
-                a = list(defaults)
+                a: list[float | None] = list(defaults)
                 a[i] = bv
                 self.add(Row(fn.name, variant, a, error=f"InvalidInput:{an}"))
 
@@ -677,7 +704,10 @@ class Gen:
         typ = self.typ
         for fn in FUNCS:
             for variant in fn.variants:
-                for combo in product([[typ.r(v) for v in axis] for axis in fn.grid]):
+                axes = [[typ.r(v) for v in densify(axis, self.density)] for axis in fn.grid]
+                if self.density > 1:
+                    axes = [list(dict.fromkeys(axis)) for axis in axes]
+                for combo in product(axes):
                     self.point(fn, variant, combo)
             if fn.args:
                 self.bad_rows(fn, fn.variants[0])
@@ -699,7 +729,7 @@ class Gen:
             if row.o is not None and row.a[0] is not None:
                 groups.setdefault((row.function, row.variant, tuple(row.a[1:])), []).append(row)
         for rs in groups.values():
-            vals = [row.o for row in rs]
+            vals = [row.o for row in rs if row.o is not None]
             rising = all(b >= a for a, b in itertools.pairwise(vals))
             if len(vals) >= 3 and vals[-1] > vals[0] and rising:
                 for row in rs:
@@ -801,14 +831,15 @@ def header(typ: Typ, gen: Gen, n_rows: int, date: str) -> list[str]:
     ]
 
 
-def write(typ: Typ, date: str) -> tuple[str, int]:
+def write(typ: Typ, date: str, density: int = 1, out_dir: pathlib.Path = FIX) -> tuple[str, int]:
     """Write one fixture file; return its name and its number of data rows."""
     gen = Gen(typ)
+    gen.density = density
     gen.run()
     out = []
     for row in gen.rows:
         o = row.o
-        val = o is not None and row.scale is not None
+        sc = row.scale
         out.append(
             "\t".join(
                 [
@@ -816,10 +847,10 @@ def write(typ: Typ, date: str) -> tuple[str, int]:
                     row.variant,
                     *[text(a) for a in row.a],
                     row.error,
-                    repr(float(o)) if val else "-",
-                    mp.nstr(o, 30) if val else "-",
-                    repr(float(row.scale)) if val else "-",
-                    str(row.k) if val else "-",
+                    repr(float(o)) if o is not None and sc is not None else "-",
+                    mp.nstr(o, 30) if o is not None and sc is not None else "-",
+                    repr(float(sc)) if o is not None and sc is not None else "-",
+                    str(row.k) if o is not None and sc is not None else "-",
                     row.rng,
                     text(row.x),
                     row.mono,
@@ -827,8 +858,12 @@ def write(typ: Typ, date: str) -> tuple[str, int]:
             )
         )
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
-    lines = [*header(typ, gen, len(out), date), "\t".join(COLUMNS), *out]
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    head = header(typ, gen, len(out), date)
+    if density > 1:
+        note = f"# density: {density}; each grid has {density} times the points between its points"
+        head.insert(2, note)
+    lines = [*head, "\t".join(COLUMNS), *out]
+    (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
         f"{name}: {len(out)} rows; O-S {mp.nstr(gen.st.s_diff, 3)}; dropped {gen.st.dropped}; "
         f"margin {gen.st.margin_skipped}"
@@ -840,7 +875,20 @@ def main() -> None:
     """Write both fixture files and the MANIFEST."""
     p = argparse.ArgumentParser()
     p.add_argument("--date", required=True)
+    p.add_argument("--density", type=int, default=1)
+    p.add_argument("--out", type=pathlib.Path, default=None)
     args = p.parse_args()
+    if args.density < 1:
+        msg = "--density must be an integer >= 1"
+        raise SystemExit(msg)
+    if args.density > 1:
+        if args.out is None or args.out.resolve() == FIX.resolve():
+            msg = "--density > 1 needs --out, a folder other than tests/fixtures"
+            raise SystemExit(msg)
+        args.out.mkdir(parents=True, exist_ok=True)
+        for typ in (Typ(np.float64), Typ(np.float32)):
+            write(typ, args.date, args.density, args.out)
+        return
     FIX.mkdir(parents=True, exist_ok=True)
     files = [write(Typ(np.float64), args.date), write(Typ(np.float32), args.date)]
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
