@@ -28,7 +28,10 @@ fn replay_counts<T: Float>() {
         let (name, n) = v.split_once('/').unwrap();
         zukauskas_row_correction(layout(name), n.parse().unwrap())
     });
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (52, 2, 0, 0));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (52, 2, 0, 0)
+    );
     let r = common::replay::<T, _>("tube_bank_max_velocity_ratio", |v, a| {
         tube_bank_max_velocity_ratio(layout(v), a[0], a[1])
     });
