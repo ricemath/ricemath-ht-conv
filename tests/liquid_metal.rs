@@ -84,7 +84,7 @@ fn lyon_is_above_skupinski_in_range() {
 #[test]
 fn f32_agrees_with_f64() {
     for pe in [100.0_f64, 1e3, 9999.5] {
-        let p = f32::from_f64(pe);
+        let p = <f32 as Float>::from_f64(pe);
         let pair = [
             (
                 seban_shimazaki_nusselt(p).unwrap().value,
