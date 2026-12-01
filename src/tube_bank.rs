@@ -1,8 +1,8 @@
 //! Cross flow over a bank of tubes: the Zukauskas correlation, its row correction, and the
 //! ratio of the largest velocity in the bank to the approach velocity.
 //!
-//! Status: planned. Row `TUBE-BANK` writes this module and its test file `tests/tube_bank.rs`,
-//! and sets `status: implemented` in `spec/tube_bank.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `TUBE-BANK` wrote this module and its test file `tests/tube_bank.rs`,
+//! and sets `status: implemented` in `spec/tube_bank.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -64,3 +64,240 @@
 //! The fixture column `variant` holds the layout (`aligned`, `staggered`), and for
 //! `zukauskas_row_correction` also the rows (`aligned/7`). A match on `TubeLayout` inside the
 //! crate needs no wildcard arm.
+
+use crate::error::{Error, check_input};
+use crate::estimate::{Estimate, Range};
+use crate::float::Float;
+use crate::kinds::TubeLayout;
+
+/// Row counts and factors of the Zukauskas correction (aligned). Pairs, not an indexed table.
+const ALIGNED_ROWS: [(u32, f64); 10] = [
+    (1, 0.70),
+    (2, 0.80),
+    (3, 0.86),
+    (4, 0.90),
+    (5, 0.92),
+    (7, 0.95),
+    (10, 0.97),
+    (13, 0.98),
+    (16, 0.99),
+    (20, 1.0),
+];
+
+/// Row counts and factors of the Zukauskas correction (staggered).
+const STAGGERED_ROWS: [(u32, f64); 10] = [
+    (1, 0.64),
+    (2, 0.76),
+    (3, 0.84),
+    (4, 0.89),
+    (5, 0.92),
+    (7, 0.95),
+    (10, 0.97),
+    (13, 0.98),
+    (16, 0.99),
+    (20, 1.0),
+];
+
+/// The mean Nusselt number of a tube bank in cross flow (Zukauskas),
+/// `C Re^m Pr^0.36 (Pr/Pr_wall)^(1/4)`.
+///
+/// `C` and `m` follow the module table. `Nu = h D / k` and `re` use tube diameter `D`;
+/// `re` uses the largest bank velocity. `pr` and `pr_wall` are bulk and wall Prandtl numbers.
+/// `st_over_sl` is transverse over longitudinal pitch. The mean applies to at least 20 rows;
+/// fewer rows use [`zukauskas_row_correction`].
+///
+/// Each of `re`, `pr`, `pr_wall` and `st_over_sl` is finite and greater than 0. Validity
+/// range: `10 <= re <= 2e6`, `0.7 <= pr <= 500`, and for [`TubeLayout::Aligned`]
+/// `st_over_sl >= 0.7`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for inputs outside their domain;
+/// [`Error::NoValue`] for a result that is not finite and positive.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::TubeLayout;
+/// let nu = ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt(
+///     TubeLayout::Aligned, 1.0e4_f64, 1.0, 1.0, 1.0,
+/// ).unwrap();
+/// let expected = 0.27 * 1.0e4_f64.powf(0.63);
+/// assert!((nu.value - expected).abs() <= 1e-12 * expected);
+/// ```
+pub fn zukauskas_tube_bank_nusselt<T: Float>(
+    layout: TubeLayout,
+    re: T,
+    pr: T,
+    pr_wall: T,
+    st_over_sl: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("pr_wall", pr_wall, false)?;
+    check_input("st_over_sl", st_over_sl, false)?;
+    let (coefficient, exponent) = bank_coefficients(layout, re, st_over_sl);
+    let nu = ((coefficient * re.powf(T::from_f64(exponent))) * pr.powf(T::from_f64(0.36)))
+        * (pr / pr_wall).sqrt().sqrt();
+    let range = Range::new()
+        .within("re", re, 10.0, 2e6)
+        .within("pr", pr, 0.7, 500.0);
+    match layout {
+        TubeLayout::Aligned => range.at_least("st_over_sl", st_over_sl, 0.7),
+        TubeLayout::Staggered => range,
+    }
+    .value(nu)
+}
+
+/// `C` and `m` by Reynolds number and layout, using strict upper bounds.
+fn bank_coefficients<T: Float>(layout: TubeLayout, re: T, st_over_sl: T) -> (T, f64) {
+    let aligned = layout == TubeLayout::Aligned;
+    if re < T::from_f64(100.0) {
+        (T::from_f64(if aligned { 0.80 } else { 0.90 }), 0.40)
+    } else if re < T::from_f64(1000.0) {
+        (T::from_f64(0.51), 0.50)
+    } else if re < T::from_f64(2e5) {
+        if aligned {
+            (T::from_f64(0.27), 0.63)
+        } else {
+            (staggered_mid_c(st_over_sl), 0.60)
+        }
+    } else {
+        (T::from_f64(if aligned { 0.021 } else { 0.022 }), 0.84)
+    }
+}
+
+/// `C` of a staggered bank for `1000 <= re < 2e5`: `0.35 (S_T/S_L)^0.2` below 2, else `0.40`.
+fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
+    if st_over_sl < T::from_f64(2.0) {
+        T::from_f64(0.35) * st_over_sl.powf(T::from_f64(0.2))
+    } else {
+        T::from_f64(0.40)
+    }
+}
+
+/// The correction for a tube bank with fewer than 20 rows (Zukauskas). It is 1 from 20 rows.
+///
+/// The factor multiplies [`zukauskas_tube_bank_nusselt`]. It is dimensionless, so it has no
+/// characteristic length of its own. `rows` is the number of rows and is at least 1. Between
+/// two counts of the table in the module doc the factor is linear in `rows`. There is no
+/// validity range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"rows"` when `rows` is 0.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::TubeLayout;
+/// let c = ricemath_ht_conv::tube_bank::zukauskas_row_correction::<f64>(TubeLayout::Aligned, 1)
+///     .unwrap();
+/// assert!((c.value - 0.70).abs() < 1e-15);
+/// ```
+pub fn zukauskas_row_correction<T: Float>(
+    layout: TubeLayout,
+    rows: u32,
+) -> Result<Estimate<T>, Error> {
+    if rows == 0 {
+        return Err(Error::InvalidInput {
+            name: "rows",
+            reason: "must be at least 1",
+        });
+    }
+    let table = match layout {
+        TubeLayout::Aligned => &ALIGNED_ROWS[..],
+        TubeLayout::Staggered => &STAGGERED_ROWS[..],
+    };
+    Range::new().value(row_factor(rows, table))
+}
+
+/// Linear interpolation over consecutive table pairs. `rows >= 20` is 1.
+fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
+    if rows >= 20 {
+        return T::from_f64(1.0);
+    }
+    for (&(left_rows, left_factor), &(right_rows, right_factor)) in
+        table.iter().zip(table.iter().skip(1))
+    {
+        if left_rows <= rows && rows < right_rows {
+            // Divide before multiplying, preserving the specified operation order.
+            let step = T::from_f64(f64::from(rows - left_rows))
+                / T::from_f64(f64::from(right_rows - left_rows));
+            let start = T::from_f64(left_factor);
+            let end = T::from_f64(right_factor);
+            return start + (end - start) * step;
+        }
+    }
+    T::from_f64(1.0)
+}
+
+/// The largest velocity in a tube bank over the approach velocity, `V_max / V`.
+///
+/// Pitches are over the tube diameter `D`, which is the characteristic length. Aligned tubes:
+/// `S_T / (S_T - D)`. Staggered tubes use the diagonal pitch
+/// `S_D = sqrt(S_L^2 + (S_T / 2)^2)`, and `S_T / (2 (S_D - D))` when `2 (S_D - D) < S_T - D`,
+/// otherwise the aligned form. `st_over_d` is finite and greater than 1. `sl_over_d` is finite
+/// and greater than 0. For staggered tubes `S_D` must be greater than `D` (the tubes must not
+/// overlap on the diagonal). There is no validity range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"st_over_d"` when it is not finite and greater than 1, and
+/// `"sl_over_d"` when it is not finite and greater than 0 or when staggered tubes overlap on
+/// the diagonal.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::TubeLayout;
+/// let ratio = ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio::<f64>(
+///     TubeLayout::Aligned, 2.0, 2.0,
+/// )
+/// .unwrap();
+/// assert!((ratio.value - 2.0).abs() < 1e-15);
+/// ```
+pub fn tube_bank_max_velocity_ratio<T: Float>(
+    layout: TubeLayout,
+    st_over_d: T,
+    longitudinal_pitch: T,
+) -> Result<Estimate<T>, Error> {
+    if !(st_over_d.is_finite() && st_over_d > T::ONE) {
+        return Err(Error::InvalidInput {
+            name: "st_over_d",
+            reason: "must be finite and greater than 1",
+        });
+    }
+    check_input("sl_over_d", longitudinal_pitch, false)?;
+    let ratio = match layout {
+        TubeLayout::Aligned => st_over_d / (st_over_d - T::ONE),
+        TubeLayout::Staggered => staggered_ratio(st_over_d, longitudinal_pitch)?,
+    };
+    Range::new().value(ratio)
+}
+
+/// `V_max / V` of a staggered bank, or an error when the tubes overlap on the diagonal.
+fn staggered_ratio<T: Float>(st_over_d: T, longitudinal_pitch: T) -> Result<T, Error> {
+    let half_transverse = st_over_d * T::from_f64(0.5);
+    let diagonal =
+        (longitudinal_pitch * longitudinal_pitch + half_transverse * half_transverse).sqrt();
+    if diagonal > T::ONE {
+        Ok(narrowest_gap_ratio(st_over_d, diagonal))
+    } else {
+        Err(Error::InvalidInput {
+            name: "sl_over_d",
+            reason: "the diagonal pitch must be greater than the tube diameter",
+        })
+    }
+}
+
+/// `S_T / (2 (S_D - D))` when that gap is smaller, otherwise `S_T / (S_T - D)`.
+fn narrowest_gap_ratio<T: Float>(st_over_d: T, diagonal: T) -> T {
+    let transverse_gap = st_over_d - T::ONE;
+    let diagonal_gap = T::from_f64(2.0) * (diagonal - T::ONE);
+    if diagonal_gap < transverse_gap {
+        st_over_d / diagonal_gap
+    } else {
+        st_over_d / transverse_gap
+    }
+}
