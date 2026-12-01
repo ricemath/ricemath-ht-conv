@@ -88,7 +88,8 @@ if __name__ == "__main__":
                     x = repr(xfunc(re, rr))
                     if abs(mp.mpf(x) - o) > mp.mpf("1e-6") * abs(o):
                         x = "-"
-                    rows.append([f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
+                    rows.append([
+                        f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
                             repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"])
                 for re, rr, error in (
                     (0, 0, "re"), (-1, 0, "re"), (np.nan, 0, "re"), (np.inf, 0, "re"),
@@ -98,15 +99,19 @@ if __name__ == "__main__":
                     rows.append([f"{name}_friction_factor", "-", str(re), str(rr), "-", "-", "-",
                                  error, "-", "-", "-", "-", "-", "-", "-"])
             suffix = "_f32" if D is np.float32 else ""
-            versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
+            versions = ", ".join(
+                f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy")
+            )
             route_x = importlib.metadata.version("fluids")
             ht_version = importlib.metadata.version("ht")
             header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
-                      f"{versions}; ht={ht_version}; fluids={route_x}; date={args.date}; precision=70 digits\n")
+                      f"{versions}; ht={ht_version}; fluids={route_x}; "
+                      f"date={args.date}; precision=70 digits\n")
             header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
                        ">= max(16,4*mirror_error/(eps*scale)).\n"
                        "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n"
-                       "# X values farther than 1e-6*scale from O are dropped (PLAN route X rule).\n")
+                       "# X values farther than 1e-6*scale from O are dropped "
+                       "(PLAN route X rule).\n")
             content = header + "\t".join(COLUMNS) + "\n"
             content += "\n".join("\t".join(row) for row in rows) + "\n"
             path = ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv"
