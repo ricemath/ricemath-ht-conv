@@ -1,0 +1,18 @@
+name: rectangular_duct
+module: internal_laminar
+status: implemented
+row: HTCONV-RECTANGULAR-DUCT-LAMINAR
+functions: [shah_london_rectangular_nusselt_t, shah_london_rectangular_nusselt_h1, rectangular_hydraulic_diameter]
+signatures: |
+  pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error>
+  pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error>
+  pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error>
+summary: "fully developed laminar Nusselt number of rectangular ducts and hydraulic diameter"
+fixture: ../data/rectangular_duct.tsv shah_london_rectangular_nusselt_t
+formula: "T: 7.541 (1 - 2.610 a + 4.970 a^2 - 5.119 a^3 + 2.702 a^4 - 0.548 a^5); H1: 8.235 (1 - 2.0421 a + 3.0853 a^2 - 2.4765 a^3 + 1.0578 a^4 - 0.1861 a^5); D_h = 2wh/(w+h)"
+range_note: "aspect is finite and in [0, 1]; no Nusselt range flag; widths and heights are finite and > 0"
+citations:
+  - source: "Shah and London, rectangular duct correlations"
+    locator: "missing"
+    read: none
+routes: [O, X, P]
