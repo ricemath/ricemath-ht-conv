@@ -131,3 +131,48 @@ fn guide_blocks_match_runnable_tests() {
         "../docs/guide/nusselt-number-cylinder-sphere-cross-flow.md"
     ));
 }
+
+// Given README task links, when the index is read, then every task has a linked page.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("Which function do I need?"));
+    for link in readme.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(&format!("]({page})")), "{page}");
+    }
+}
+
+// Given README and guide links, when resolved relative to each page, then targets exist locally.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let source = std::fs::read_to_string(&page).unwrap();
+        for link in source.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            assert!(!target.contains("://"), "external target: {target}");
+            let file = target.split('#').next().unwrap();
+            assert!(
+                page.parent().unwrap().join(file).is_file(),
+                "{}: {target}",
+                page.display()
+            );
+        }
+        if page.parent() == Some(root.join("docs/guide").as_path())
+            && page.file_name().unwrap() != "index.md"
+        {
+            assert_guide_block(&source);
+        }
+    }
+}
