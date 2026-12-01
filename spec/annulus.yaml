@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: annulus
 module: annulus
-status: planned
+status: implemented
 row: CONCENTRIC-ANNULI
 functions: [concentric_cylinders_conductivity_ratio, concentric_spheres_conductivity_ratio]
 signatures: |
