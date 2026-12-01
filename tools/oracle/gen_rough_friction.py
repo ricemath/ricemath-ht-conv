@@ -5,9 +5,14 @@ import importlib.metadata
 import math
 import pathlib
 import platform
+from typing import TYPE_CHECKING
 
-import mpmath as mp
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+mp = importlib.import_module("mpmath")
 
 NAMES = ("colebrook", "haaland", "swamee_jain")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -15,18 +20,19 @@ COLUMNS = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "error", "o", "o
            "scale", "k", "range", "x", "mono"]
 
 
-def oracle(name: str, re: mp.mpf, rr: mp.mpf) -> mp.mpf:
+def oracle(name: str, re: float, rr: float) -> str:
     """Evaluate the exact decimal correlation at high precision."""
+    re, rr = mp.mpf(re), mp.mpf(rr)
     if name == "swamee_jain":
         b = mp.log10(rr / mp.mpf("3.7") + mp.mpf("5.74") / re ** mp.mpf("0.9"))
-        return mp.mpf("0.25") / b**2
+        return mp.nstr(mp.mpf("0.25") / b**2, 72)
     a = (rr / mp.mpf("3.7")) ** mp.mpf("1.11") + mp.mpf("6.9") / re
     y = -mp.mpf("1.8") * mp.log10(a)
     if name == "colebrook":
         y = mp.findroot(
             lambda y: y + 2 * mp.log10(rr / mp.mpf("3.7") + mp.mpf("2.51") * y / re), y
         )
-    return 1 / y**2
+    return mp.nstr(1 / y**2, 72)
 
 
 def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
@@ -50,10 +56,11 @@ def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
     return D(1) / (y * y)
 
 
-def value_row(D: type, name: str, re: float, rr: float, xfunc: object) -> list[str]:
+def value_row(D: type, name: str, re: float, rr: float, xfunc: Callable[[float, float], float] | None) -> list[str]:
     """Build one value row, including its measured tolerance and range flag."""
     re, rr = float(D(re)), float(D(rr))
-    o = oracle(name, mp.mpf(re), mp.mpf(rr))
+    o_dec = oracle(name, re, rr)
+    o = mp.mpf(o_dec)
     error = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o)
     measured = error / (mp.mpf(float(np.finfo(D).eps)) * abs(o))
     k = 2 ** max(4, math.ceil(math.log2(max(1, float(measured)) * 4)))
@@ -67,7 +74,7 @@ def value_row(D: type, name: str, re: float, rr: float, xfunc: object) -> list[s
     if x != "-":
         assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
     return [f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
-            repr(float(o)), mp.nstr(o, 72), repr(float(abs(o))), str(k), flag, x, "-"]
+            repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"]
 
 
 def generate(D: type, date: str, xfuncs: tuple) -> None:
@@ -119,9 +126,9 @@ def main() -> None:
     else:
         friction = importlib.import_module("fluids.friction")
         xfuncs = tuple(getattr(friction, n) for n in ("Colebrook", "Haaland", "Swamee_Jain_1976"))
-    mp.mp.dps = 70
-    for D in (np.float64, np.float32):
-        generate(D, args.date, xfuncs)
+    with mp.workdps(70):
+        for D in (np.float64, np.float32):
+            generate(D, args.date, xfuncs)
 
 
 if __name__ == "__main__":
