@@ -1,8 +1,8 @@
 //! Forced cross flow over a single cylinder (Churchill-Bernstein, Zukauskas) and flow over
 //! a sphere (Whitaker).
 //!
-//! Status: planned. Row `CYLINDER-AND-SPHERE` writes this module and its test file `tests/cylinder_sphere.rs`,
-//! and sets `status: implemented` in `spec/cylinder_sphere.yaml`. Nothing else is in this file yet.
+//! Row `CYLINDER-AND-SPHERE`. Spec: `spec/cylinder_sphere.yaml`.
+//! Tests: `tests/cylinder_sphere.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -50,3 +50,129 @@
 //! `within("viscosity_ratio", viscosity_ratio, 1.0, 3.2)`.
 //!
 //! A Reynolds number at a table bound (40, 1000, 2e5) takes the row above the bound.
+
+use crate::error::{Error, check_input};
+use crate::estimate::{Estimate, Range};
+use crate::float::Float;
+
+/// The mean Churchill-Bernstein cylinder Nusselt number,
+/// `0.3 + 0.62 Re^(1/2) Pr^(1/3) / (1 + (0.4/Pr)^(2/3))^(1/4)`
+/// `* (1 + (Re/282000)^(5/8))^(4/5)`.
+///
+/// The characteristic length for `re` and `Nu` is the cylinder diameter.
+/// Both `re` and `pr` must be finite and greater than zero.
+/// Validity range: `re * pr >= 0.2`; extrapolations carry the flag `"pe"`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid `re` or `pr`, checked in that order;
+/// [`Error::NoValue`] if the computed value is not finite or positive.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::churchill_bernstein_cylinder_nusselt;
+/// // At a small Reynolds number the value approaches 0.3 (within 1e-4 here).
+/// let nu = churchill_bernstein_cylinder_nusselt(1e-10_f64, 1.0).unwrap();
+/// assert!((nu.value - 0.3).abs() < 1e-4);
+/// assert_eq!(nu.out_of_range, Some("pe"));
+/// ```
+pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    let a = (T::from_f64(0.62) * re.sqrt()) * pr.cbrt();
+    let w = (T::from_f64(0.4) / pr).cbrt();
+    let den = (T::ONE + w * w).sqrt().sqrt();
+    let f = (T::ONE + (re / T::from_f64(282000.0)).powf(T::from_f64(0.625))).powf(T::from_f64(0.8));
+    let nu = T::from_f64(0.3) + (a / den) * f;
+    Range::new().at_least("pe", re * pr, 0.2).value(nu)
+}
+
+/// The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`.
+///
+/// The characteristic length for `re` and `Nu` is the cylinder diameter.
+/// All arguments must be finite and greater than zero; `pr_wall` is the wall Prandtl number.
+/// The `(C, m)` pairs are `(0.75, 0.4)` below `re = 40`, `(0.51, 0.5)` below
+/// `1000`, `(0.26, 0.6)` below `2e5`, and `(0.076, 0.7)` thereafter. Each bound
+/// belongs to the next row. The exponent `n` is `0.37` for `pr <= 10`, else `0.36`.
+/// Validity range: `1 <= re <= 1e6`, `0.7 <= pr <= 500`, checked in that order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid argument, checked in argument order;
+/// [`Error::NoValue`] if the computed value is not finite or positive.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::zukauskas_cylinder_nusselt;
+/// // Unit inputs give C = 0.75 exactly.
+/// let nu = zukauskas_cylinder_nusselt(1.0_f64, 1.0, 1.0).unwrap();
+/// assert_eq!(nu.value, 0.75);
+/// assert!(nu.in_range());
+/// ```
+pub fn zukauskas_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    pr_wall: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("pr_wall", pr_wall, false)?;
+    let (c, m) = if re < T::from_f64(40.0) {
+        (0.75, 0.4)
+    } else if re < T::from_f64(1000.0) {
+        (0.51, 0.5)
+    } else if re < T::from_f64(2e5) {
+        (0.26, 0.6)
+    } else {
+        (0.076, 0.7)
+    };
+    let n = T::from_f64(if pr <= T::from_f64(10.0) { 0.37 } else { 0.36 });
+    let nu =
+        ((T::from_f64(c) * re.powf(T::from_f64(m))) * pr.powf(n)) * (pr / pr_wall).sqrt().sqrt();
+    Range::new()
+        .within("re", re, 1.0, 1e6)
+        .within("pr", pr, 0.7, 500.0)
+        .value(nu)
+}
+
+/// The mean Whitaker sphere Nusselt number,
+/// `2 + (0.4 Re^(1/2) + 0.06 Re^(2/3)) Pr^0.4 viscosity_ratio^(1/4)`.
+///
+/// The characteristic length for `re` and `Nu` is the sphere diameter.
+/// All arguments must be finite and greater than zero; `viscosity_ratio` is
+/// `mu_free_stream / mu_wall`. Validity ranges, checked in order:
+/// `3.5 <= re <= 7.6e4`, `0.71 <= pr <= 380`, `1 <= viscosity_ratio <= 3.2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid argument, checked in argument order;
+/// [`Error::NoValue`] if the computed value is not finite or positive.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::whitaker_sphere_nusselt;
+/// // Unit inputs give 2 + 0.4 + 0.06, within rounding error.
+/// let nu = whitaker_sphere_nusselt(1.0_f64, 1.0, 1.0).unwrap();
+/// assert!((nu.value - 2.46).abs() < 1e-14);
+/// assert_eq!(nu.out_of_range, Some("re"));
+/// ```
+pub fn whitaker_sphere_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("viscosity_ratio", viscosity_ratio, false)?;
+    let r13 = re.cbrt();
+    let inner = T::from_f64(0.4) * re.sqrt() + T::from_f64(0.06) * (r13 * r13);
+    let nu = T::TWO + (inner * pr.powf(T::from_f64(0.4))) * viscosity_ratio.sqrt().sqrt();
+    Range::new()
+        .within("re", re, 3.5, 7.6e4)
+        .within("pr", pr, 0.71, 380.0)
+        .within("viscosity_ratio", viscosity_ratio, 1.0, 3.2)
+        .value(nu)
+}

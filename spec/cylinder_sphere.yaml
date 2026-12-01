@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: cylinder_sphere
 module: cylinder_sphere
-status: planned
+status: implemented
 row: CYLINDER-AND-SPHERE
 functions: [churchill_bernstein_cylinder_nusselt, zukauskas_cylinder_nusselt, whitaker_sphere_nusselt]
 signatures: |

@@ -11,7 +11,10 @@ fn replay_all<T: Float>() {
     let r = common::replay::<T, _>("churchill_bernstein_cylinder_nusselt", |_, a| {
         churchill_bernstein_cylinder_nusselt(a[0], a[1])
     });
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (53, 8, 9, 45));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (53, 8, 9, 45)
+    );
     let r = common::replay::<T, _>("zukauskas_cylinder_nusselt", |_, a| {
         zukauskas_cylinder_nusselt(a[0], a[1], a[2])
     });
@@ -65,21 +68,28 @@ fn f32_agrees_with_f64() {
         let pairs = [
             (
                 churchill_bernstein_cylinder_nusselt(re, pr).unwrap().value,
-                churchill_bernstein_cylinder_nusselt(re64, pr64).unwrap().value,
+                churchill_bernstein_cylinder_nusselt(re64, pr64)
+                    .unwrap()
+                    .value,
             ),
             (
                 zukauskas_cylinder_nusselt(re, pr, pr_wall).unwrap().value,
-                zukauskas_cylinder_nusselt(re64, pr64, f64::from(pr_wall)).unwrap().value,
+                zukauskas_cylinder_nusselt(re64, pr64, f64::from(pr_wall))
+                    .unwrap()
+                    .value,
             ),
             (
-                whitaker_sphere_nusselt(re, pr, viscosity_ratio).unwrap().value,
-                whitaker_sphere_nusselt(re64, pr64, f64::from(viscosity_ratio)).unwrap().value,
+                whitaker_sphere_nusselt(re, pr, viscosity_ratio)
+                    .unwrap()
+                    .value,
+                whitaker_sphere_nusselt(re64, pr64, f64::from(viscosity_ratio))
+                    .unwrap()
+                    .value,
             ),
         ];
         for (actual, reference) in pairs {
             assert!(
-                (f64::from(actual) - reference).abs()
-                    <= 32.0 * f64::from(f32::EPSILON) * reference,
+                (f64::from(actual) - reference).abs() <= 32.0 * f64::from(f32::EPSILON) * reference,
                 "re={re} pr={pr}: {actual} versus {reference}"
             );
         }
