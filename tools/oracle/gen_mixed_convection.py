@@ -32,32 +32,24 @@ def mixed_rows(cast: Callable[[float], float]) -> list[str]:
                         no_value = base <= 0
                         value = forced_t * base ** (1 / exponent_t) if not no_value else 0
                     if no_value:
-                        rows.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}\tno_value\t-\t-\t-\n")
+                        row = f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}"
+                        rows.append(f"{row}\t{exponent_t}\tno_value\t-\t-\t-\n")
                         continue
-                    bound = max(abs(value) * (1e-1 if cast is not float else 2e-6), 1e-7 if cast is not float else 1e-12)
+                    relative = 1e-1 if cast is not float else 2e-6
+                    floor = 1e-7 if cast is not float else 1e-12
+                    bound = max(abs(value) * relative, floor)
                     flag = "exponent" if exponent_t < 3 or exponent_t > 4 else "-"
                     rows.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
-    return rows
-
-
-def richardson_rows(cast: Callable[[float], float]) -> list[str]:
-    """Build Richardson number fixture rows."""
-    out = []
-    pairs = (
-        (0, 1), (1, 1), (0.1, 1), (10, 1), (100, 1), (1, 10), (100, 10),
-        (1000, 10), (1, 100), (1000, 100), (1e4, 100), (1e6, 100),
-    )
+    pairs = ((0, 1), (1, 1), (0.1, 1), (10, 1), (100, 1), (1, 10), (100, 10),
+             (1000, 10), (1, 100), (1000, 100), (1e4, 100), (1e6, 100))
     for gr, re in pairs:
-        value = gr / (re * re)
-        bound = max(abs(value) * 2e-6, 1e-12)
-        if cast is not float:
-            bound = max(abs(value) * 1e-1, 1e-7)
-        range_flag = "ri" if value < 0.1 or value > 10 else "-"
-        out.append(
-            f"richardson_number\t-\t{cast(gr)}\t{cast(re)}\t-\t-\t{cast(value):.17g}"
-            f"\t{bound:.17g}\t{range_flag}\n"
-        )
-    return out
+        value = cast(gr) / (cast(re) * cast(re))
+        relative = 1e-1 if cast is not float else 2e-6
+        floor = 1e-7 if cast is not float else 1e-12
+        bound = max(abs(value) * relative, floor)
+        flag = "ri" if value < 0.1 or value > 10 else "-"
+        rows.append(f"richardson_number\t-\t{cast(gr)}\t{cast(re)}\t-\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
+    return rows
 
 
 def main() -> None:
@@ -75,7 +67,7 @@ def main() -> None:
     ):
         path = ROOT / "tests" / "data" / name
         header = f"# generator=gen_mixed_convection.py date={args.date} precision=python-float\n"
-        data = mixed_rows(cast) + richardson_rows(cast)
+        data = mixed_rows(cast)
         path.write_text(header + HEADER + "".join(data), encoding="utf-8")
 
 
