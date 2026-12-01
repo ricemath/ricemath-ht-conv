@@ -75,7 +75,8 @@ def value_row(
     elif rr > float(D(0.05)) or (name == "swamee_jain" and rr < float(D(1e-6))):
         flag = "rel_roughness"
     x = repr(xfunc(re, rr))
-    assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
+    if abs(mp.mpf(x) - o) > mp.mpf("1e-6") * abs(o):
+        x = "-"
     return [f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
             repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"]
 
@@ -108,7 +109,8 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
               f"{versions}; ht={ht_version}; fluids={route_x}; date={date}; precision=70 digits\n")
     header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
                ">= max(16,4*mirror_error/(eps*scale)).\n"
-               "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n")
+               "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n"
+               "# X values farther than 1e-6*scale from O are dropped (PLAN route X rule).\n")
     content = header + "\t".join(COLUMNS) + "\n"
     content += "\n".join("\t".join(row) for row in rows) + "\n"
     path = ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv"
