@@ -23,13 +23,10 @@ COLUMNS = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "error", "o", "o
 def oracle(name: str, re: mp.mpf, rr: mp.mpf) -> mp.mpf:
     """Evaluate the exact decimal correlation at high precision."""
     if name == "swamee_jain":
-        return (
-            mp.mpf("0.25")
-            / mp.log10(rr / mp.mpf("3.7") + mp.mpf("5.74") / re ** mp.mpf("0.9")) ** 2
-        )
-    y = -mp.mpf("1.8") * mp.log10(
-        (rr / mp.mpf("3.7")) ** mp.mpf("1.11") + mp.mpf("6.9") / re
-    )
+        b = mp.log10(rr / mp.mpf("3.7") + mp.mpf("5.74") / re ** mp.mpf("0.9"))
+        return mp.mpf("0.25") / b**2
+    a = (rr / mp.mpf("3.7")) ** mp.mpf("1.11") + mp.mpf("6.9") / re
+    y = -mp.mpf("1.8") * mp.log10(a)
     if name == "colebrook":
         y = mp.findroot(
             lambda y: y + 2 * mp.log10(rr / mp.mpf("3.7") + mp.mpf("2.51") * y / re), y
@@ -47,9 +44,8 @@ def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
     if name == "colebrook":
         for _ in range(50):
             a = rr / D(3.7) + D(2.51) * y / re
-            dy = (y + D(2) * (np.log(a) / l10)) / (
-                D(1) + (D(2) * (D(2.51) / re)) / (l10 * a)
-            )
+            derivative = D(1) + (D(2) * (D(2.51) / re)) / (l10 * a)
+            dy = (y + D(2) * (np.log(a) / l10)) / derivative
             y -= dy
             if abs(dy) <= D(4) * D(np.finfo(D).eps) * y:
                 break
@@ -63,9 +59,8 @@ def value_row(D: type, name: str, re: float, rr: float, xfunc: object) -> list[s
     """Build one value row, including its measured tolerance and range flag."""
     re, rr = float(D(re)), float(D(rr))
     o = oracle(name, mp.mpf(re), mp.mpf(rr))
-    measured = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o) / (
-        mp.mpf(float(np.finfo(D).eps)) * abs(o)
-    )
+    error = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o)
+    measured = error / (mp.mpf(float(np.finfo(D).eps)) * abs(o))
     k = 2 ** max(4, math.ceil(math.log2(max(1, float(measured)) * 4)))
     assert k <= 1024
     flag = "-"
@@ -83,10 +78,8 @@ def value_row(D: type, name: str, re: float, rr: float, xfunc: object) -> list[s
 def generate(D: type, date: str, xfuncs: tuple) -> None:
     """Write a complete grid, boundary neighbors and invalid-input rows."""
     rows = []
-    grid = itertools.product(
-        (3000, 4000, 5000, 1e4, 1e6, 1e8, 1e9), (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)
-    )
-    points = list(grid)
+    res = (3000, 4000, 5000, 1e4, 1e6, 1e8, 1e9)
+    points = list(itertools.product(res, (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)))
     for bound in (4000, 5000, 1e8):
         points.extend(
             (float(np.nextafter(D(bound), D(direction))), 0.001)
@@ -100,10 +93,7 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     for name, xfunc in zip(NAMES, xfuncs, strict=True):
         rows.extend(value_row(D, name, re, rr, xfunc) for re, rr in points)
         for re, rr, error in (
-            (0, 0, "re"),
-            (-1, 0, "re"),
-            (np.nan, 0, "re"),
-            (np.inf, 0, "re"),
+            (0, 0, "re"), (-1, 0, "re"), (np.nan, 0, "re"), (np.inf, 0, "re"),
             (1e5, -1, "rel_roughness"),
             (1e5, np.nan, "rel_roughness"),
             (1e5, np.inf, "rel_roughness"),
@@ -115,7 +105,7 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
     route_x = "unavailable" if xfuncs[0] is None else importlib.metadata.version("fluids")
     header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
-              f"{versions}; fluids={route_x}; date={date}; precision=70 digits\n")
+              f"{versions}; ht=unavailable; fluids={route_x}; date={date}; precision=70 digits\n")
     header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
                ">= max(16,4*mirror_error/(eps*scale)).\n"
                "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n")

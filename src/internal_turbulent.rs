@@ -138,7 +138,6 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// Haaland Darcy friction factor, using relative roughness `epsilon / D`.
 ///
 /// Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`.
-/// Evaluates `y = -1.8 ln((rr/3.7)^1.11 + 6.9/re)/ln(10)`, then `1/(y*y)`.
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
 /// [`Error::NoValue`] if no positive finite factor exists.
@@ -164,7 +163,6 @@ fn rough_range<T: Float>(re: T, rr: T, swamee: bool) -> Range {
 /// Swamee-Jain Darcy friction factor, using relative roughness `epsilon / D`.
 ///
 /// Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`.
-/// Evaluates `b = ln(rr/3.7 + 5.74/re^0.9)/ln(10)`, then `0.25/(b*b)`.
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
 /// [`Error::NoValue`] if no positive finite factor exists.
