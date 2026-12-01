@@ -21,10 +21,8 @@ fn check(root: &Path) -> (bool, String) {
 
 /// Writes `source` as `src/nested/lib.rs` of a new scratch root.
 fn scratch(case: &str, source: &str) -> PathBuf {
-    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
-        "fn-docs-{case}-{}",
-        std::process::id()
-    ));
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("fn-docs-{case}-{}", std::process::id()));
     std::fs::create_dir_all(root.join("src/nested")).unwrap();
     std::fs::write(root.join("src/nested/lib.rs"), source).unwrap();
     root
@@ -74,7 +72,10 @@ fn fails_on_each_missing_section() {
         let (ok, out) = check(&scratch(&format!("missing{case}"), &source));
         assert!(!ok, "{section}: {out}");
         assert!(out.contains("src/nested/lib.rs:"), "{out}");
-        assert!(out.contains(&format!("full: missing # {section}\n")), "{out}");
+        assert!(
+            out.contains(&format!("full: missing # {section}\n")),
+            "{out}"
+        );
     }
 }
 
