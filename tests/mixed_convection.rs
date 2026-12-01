@@ -17,7 +17,7 @@ fn mixed_convection_limits_and_ranges() {
         5.0
     );
     let a = mixed_convection_nusselt(4.0_f64, 2.0, 3.0, true).unwrap();
-    assert!(a.value >= 4.0 && a.value >= 2.0);
+    assert!(a.value >= 4.0);
     assert_eq!(
         mixed_convection_nusselt(4.0_f64, 4.0, 3.0, false),
         Err(Error::NoValue {
