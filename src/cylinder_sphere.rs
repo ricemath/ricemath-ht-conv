@@ -59,24 +59,38 @@ use crate::float::Float;
 /// `0.3 + 0.62 Re^(1/2) Pr^(1/3) / (1 + (0.4/Pr)^(2/3))^(1/4)`
 /// `* (1 + (Re/282000)^(5/8))^(4/5)`.
 ///
-/// The characteristic length for `re` and `Nu` is the cylinder diameter.
-/// Both `re` and `pr` must be finite and greater than zero.
-/// Validity range: `re * pr >= 0.2`; extrapolations carry the flag `"pe"`.
+/// # Usage
+///
+/// Use for forced cross flow over a cylinder when no wall Prandtl number is needed; use
+/// [`zukauskas_cylinder_nusselt`] to correct for wall-temperature property variation.
+/// `re` (on the cylinder diameter) and `pr` are dimensionless, finite and `> 0`.
+/// Works with `f32` and `f64`. Validity range: `re * pr >= 0.2`, else the flag `"pe"`.
+/// Common mistakes: basing `re` on the radius or length, or ignoring the flag.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re` or `pr`, checked in that order;
 /// [`Error::NoValue`] if the computed value is not finite or positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::cylinder_sphere::churchill_bernstein_cylinder_nusselt;
-/// // At a small Reynolds number the value approaches 0.3 (within 1e-4 here).
-/// let nu = churchill_bernstein_cylinder_nusselt(1e-10_f64, 1.0).unwrap();
-/// assert!((nu.value - 0.3).abs() < 1e-4);
-/// assert_eq!(nu.out_of_range, Some("pe"));
+/// use ricemath_ht_conv::churchill_bernstein_cylinder_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = churchill_bernstein_cylinder_nusselt(1e4_f64, 0.7)?;
+///     assert!((nu.value - 53.33).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`zukauskas_cylinder_nusselt`]: power-law table with a wall Prandtl correction.
+/// - [`whitaker_sphere_nusselt`]: forced flow over a sphere.
+/// - [`churchill_chu_horizontal_cylinder_nusselt`](crate::churchill_chu_horizontal_cylinder_nusselt):
+///   natural convection from a horizontal cylinder.
 pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
