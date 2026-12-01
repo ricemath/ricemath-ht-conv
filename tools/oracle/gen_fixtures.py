@@ -570,6 +570,7 @@ class Gen:
     def __init__(self, typ: Typ) -> None:
         """Start with no rows."""
         self.typ = typ
+        self.density = 1
         self.rows: list[Row] = []
         self.st = Stats()
         self.seen: set[tuple[str, str, tuple[float, ...]]] = set()
@@ -859,7 +860,8 @@ def write(typ: Typ, date: str, density: int = 1, out_dir: pathlib.Path = FIX) ->
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
     head = header(typ, gen, len(out), date)
     if density > 1:
-        head.insert(2, f"# density: {density} (each grid and the sampled row counts have {density} times the points)")
+        note = f"# density: {density}; each grid has {density} times the points between its points"
+        head.insert(2, note)
     lines = [*head, "\t".join(COLUMNS), *out]
     (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
