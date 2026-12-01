@@ -4,16 +4,13 @@ Compute the dimensionless mean Nusselt number for cross flow through aligned or 
 
 ## Compute bank Nu from the maximum flow velocity
 
-Use tube diameter and the largest velocity in the bank for Reynolds number.
-The example converts approach-velocity Re, then applies the correction for a bank with fewer rows.
+Use tube diameter and the largest velocity in the bank for Reynolds number. The example converts approach-velocity Re, then applies the correction for a bank with fewer rows.
 
 ```rust
 use ricemath_ht_conv::{
     TubeLayout, tube_bank_max_velocity_ratio, zukauskas_row_correction,
     zukauskas_tube_bank_nusselt,
 };
-use std::io::Write;
-
 let layout = TubeLayout::Aligned;
 let transverse_pitch = 2.0_f64; // Transverse pitch / tube diameter, same length units.
 let longitudinal_pitch = 2.0; // Longitudinal pitch / tube diameter, same length units.
@@ -25,14 +22,12 @@ let bank =
 let correction = zukauskas_row_correction::<f64>(layout, 7)?.checked()?;
 let nu = bank.checked()? * correction;
 assert!(velocity_ratio > 1.0 && correction < 1.0 && nu > 0.0);
-writeln!(std::io::stdout(), "Row-corrected bank Nu = {nu}")?;
 Ok(())
 ```
 
 ## Supply dimensionless groups and pitch ratios
 
-All floating inputs must be finite. Use `Nu = h D / k`, with tube diameter `D`.
-Validity bounds are inclusive; domain violations give `InvalidInput`.
+All floating inputs must be finite. Use `Nu = h D / k`, with tube diameter `D`. Validity bounds are inclusive; domain violations give `InvalidInput`.
 
 | Input | Unit | Domain and validity range |
 |---|---|---|
@@ -42,19 +37,15 @@ Validity bounds are inclusive; domain violations give `InvalidInput`.
 | `st_over_d`, `sl_over_d` | 1 | Transverse / diameter > 1; longitudinal / diameter > 0 |
 | `rows` | count | >= 1; correction is 1 from 20 rows; no validity flag |
 
-For staggered tubes, the diagonal pitch divided by diameter must exceed 1; overlap gives `InvalidInput` named `sl_over_d`.
-The velocity ratio has no validity flag. Multiply the bank Nu by the row correction yourself.
+For staggered tubes, the diagonal pitch divided by diameter must exceed 1; overlap gives `InvalidInput` named `sl_over_d`. The velocity ratio has no validity flag. Multiply the bank Nu by the row correction yourself.
 
 ## Handle invalid geometry and extrapolation
 
-Use `?` to propagate errors. `NoValue` means evaluation gives no finite positive result.
-The first failed validity bound sets `out_of_range`; `checked()` converts it to `Error::OutOfRange`.
-An unflagged velocity ratio does not validate every physical assumption of a bank design.
+Use `?` to propagate errors. `NoValue` means evaluation gives no finite positive result. The first failed validity bound sets `out_of_range`; `checked()` converts it to `Error::OutOfRange`. An unflagged velocity ratio does not validate every physical assumption of a bank design.
 
 ## Assess numerical accuracy
 
-The [validation report](../validation-report.json) gives `worst`, numerical error divided by the fixture bound.
-Values above 1 exceed that bound; they do not measure physical-correlation uncertainty. These functions have no route X comparison.
+The [validation report](../validation-report.json) gives `worst`, numerical error divided by the fixture bound. Values above 1 exceed that bound; they do not measure physical-correlation uncertainty. These functions have no route X comparison.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|
@@ -64,11 +55,8 @@ Values above 1 exceed that bound; they do not measure physical-correlation uncer
 
 ## Avoid velocity and table-bound mistakes
 
-Do not pass approach-velocity Re directly or invert a pitch ratio.
-The next table interval starts at Re = 100, 1000 and 2e5; the table can jump.
-Both `f32` and `f64` work. Rounding near a boundary can change intervals; large intermediate products can overflow.
+Do not pass approach-velocity Re directly or invert a pitch ratio. The next table interval starts at Re = 100, 1000 and 2e5; the table can jump. Both `f32` and `f64` work. Rounding near a boundary can change intervals; large intermediate products can overflow.
 
 ## Related
 
-[Single cylinder or sphere](nusselt-number-cylinder-sphere-cross-flow.md) · [Guide index](index.md).
-Formulas, signatures and citations: [tube-bank spec](../../spec/tube_bank.yaml).
+[Single cylinder or sphere](nusselt-number-cylinder-sphere-cross-flow.md) · [Guide index](index.md). Formulas, signatures and citations: [tube-bank spec](../../spec/tube_bank.yaml).

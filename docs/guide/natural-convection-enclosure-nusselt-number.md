@@ -4,33 +4,24 @@ Compute the dimensionless Nusselt number for natural convection in horizontal la
 
 ## Compute horizontal-layer and vertical-cavity Nu
 
-Use the gap between the plates at different temperatures for Rayleigh number and `Nu = h L / k`.
-Hollands is the horizontal air-layer form; Globe-Dropkin takes Pr for other fluids at higher Ra.
-For vertical cavities, select Catton or MacGregor-Emery by the ranges below.
+Use the gap between the plates at different temperatures for Rayleigh number and `Nu = h L / k`. Hollands is the horizontal air-layer form; Globe-Dropkin takes Pr for other fluids at higher Ra. For vertical cavities, select Catton or MacGregor-Emery by the ranges below.
 
 ```rust
 use ricemath_ht_conv::{
     catton_vertical_enclosure_nusselt, hollands_horizontal_enclosure_nusselt,
 };
-use std::io::Write;
-
 let ra_gap = 1e4_f64; // Dimensionless Rayleigh number on the plate gap.
 let pr = 0.7; // Dimensionless Prandtl number.
 let h_over_l = 5.0; // Cavity height / gap, same length units.
 let horizontal = hollands_horizontal_enclosure_nusselt(ra_gap)?.checked()?;
 let vertical = catton_vertical_enclosure_nusselt(ra_gap, pr, h_over_l)?.checked()?;
 assert!(horizontal >= 1.0 && vertical > 0.0);
-writeln!(
-    std::io::stdout(),
-    "Horizontal layer Nu = {horizontal}, vertical cavity Nu = {vertical}"
-)?;
 Ok(())
 ```
 
 ## Supply gap-based groups and height ratio
 
-Inputs have unit 1 and must be finite. Domain requirements are `ra >= 0`, `pr > 0` and `h_over_l > 0` where used.
-Validity bounds are inclusive.
+Inputs have unit 1 and must be finite. Domain requirements are `ra >= 0`, `pr > 0` and `h_over_l > 0` where used. Validity bounds are inclusive.
 
 | Function | Validity range |
 |---|---|
@@ -41,16 +32,11 @@ Validity bounds are inclusive.
 
 ## Handle conduction and errors
 
-Hollands returns Nu = 1 for Ra <= 1708, including zero: conduction only.
-The other three forms give `NoValue` at Ra = 0; they are not clamped to a conduction limit.
-Use `?` to propagate errors. `InvalidInput` covers domain failures; `NoValue` also covers non-finite or nonpositive results.
-`out_of_range` records the first failed validity bound; `checked()` converts it to `Error::OutOfRange`.
-Catton's lower effective-Rayleigh check names `ra` in the flag.
+Hollands returns Nu = 1 for Ra <= 1708, including zero: conduction only. The other three forms give `NoValue` at Ra = 0; they are not clamped to a conduction limit. Use `?` to propagate errors. `InvalidInput` covers domain failures; `NoValue` also covers non-finite or nonpositive results. `out_of_range` records the first failed validity bound; `checked()` converts it to `Error::OutOfRange`. Catton's lower effective-Rayleigh check names `ra` in the flag.
 
 ## Assess numerical accuracy
 
-The [validation report](../validation-report.json) gives `worst`, numerical error divided by the fixture bound.
-Values above 1 exceed that bound; they do not measure physical-correlation uncertainty. These functions have no route X comparison.
+The [validation report](../validation-report.json) gives `worst`, numerical error divided by the fixture bound. Values above 1 exceed that bound; they do not measure physical-correlation uncertainty. These functions have no route X comparison.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|
@@ -61,11 +47,8 @@ Values above 1 exceed that bound; they do not measure physical-correlation uncer
 
 ## Avoid cavity-height and orientation mistakes
 
-Use gap-based Ra, not height-based Ra; pass height / gap, not its inverse.
-Hollands is for heating from below, not above. Catton changes formula at H/L = 2.
-Both `f32` and `f64` work; large intermediate products can overflow, and rounding near a boundary can change flags.
+Use gap-based Ra, not height-based Ra; pass height / gap, not its inverse. Hollands is for heating from below, not above. Catton changes formula at H/L = 2. Both `f32` and `f64` work; large intermediate products can overflow, and rounding near a boundary can change flags.
 
 ## Related
 
-[External natural convection](natural-convection-nusselt-number-external.md) · [Concentric gaps](natural-convection-concentric-cylinders-spheres.md) · [Guide index](index.md).
-Formulas, signatures and citations: [enclosure spec](../../spec/enclosure.yaml).
+[External natural convection](natural-convection-nusselt-number-external.md) · [Concentric gaps](natural-convection-concentric-cylinders-spheres.md) · [Guide index](index.md). Formulas, signatures and citations: [enclosure spec](../../spec/enclosure.yaml).
