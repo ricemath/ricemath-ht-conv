@@ -20,13 +20,20 @@ def mixed_rows(cast: Callable[[float], float]) -> list[str]:
     for forced in (0, 1, 10, 100):
         for ratio in (0, 1e-8, 0.1, 0.5, 0.9, 1 - 2**-20, 2):
             for exponent in (3, 3.5, 4, 1):
-                for assisting in (True, False):
-                    out.append(mixed_row(cast, forced, ratio, exponent, assisting))
+                out.extend(
+                    mixed_row(cast, forced, ratio, exponent, assisting=assisting)
+                    for assisting in (True, False)
+                )
     return out
 
 
 def mixed_row(
-    cast: Callable[[float], float], forced: float, ratio: float, exponent: float, assisting: bool
+    cast: Callable[[float], float],
+    forced: float,
+    ratio: float,
+    exponent: float,
+    *,
+    assisting: bool,
 ) -> str:
     """Build one mixed convection fixture row."""
     natural = cast(forced * ratio)
