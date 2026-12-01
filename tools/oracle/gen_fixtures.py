@@ -497,6 +497,32 @@ class Typ:
         return float(self.D(v))
 
 
+def base(v: Point) -> float:
+    """Return the plain value of a point or of a dn/up marker."""
+    return v[1] if isinstance(v, tuple) else v
+
+
+def densify(axis: list[Point], k: int) -> list[Point]:
+    """Return the axis with k - 1 points between each two neighbours; the old points stay.
+
+    The new points are geometric between two positive values and linear otherwise. Neighbours with
+    the same plain value (a point and its dn or up marker) get no point between them.
+    """
+    if k <= 1:
+        return axis
+    out: list[Point] = []
+    for a, b in itertools.pairwise(axis):
+        out.append(a)
+        lo, hi = base(a), base(b)
+        if lo == hi:
+            continue
+        for j in range(1, k):
+            t = j / k
+            out.append(lo * (hi / lo) ** t if lo > 0 and hi > 0 else lo + (hi - lo) * t)
+    out.append(axis[-1])
+    return out
+
+
 def text(v: float | None) -> str:
     """Return the shortest round-trip text of a number, or '-'."""
     return "-" if v is None else repr(float(v))
@@ -677,7 +703,10 @@ class Gen:
         typ = self.typ
         for fn in FUNCS:
             for variant in fn.variants:
-                for combo in product([[typ.r(v) for v in axis] for axis in fn.grid]):
+                axes = [[typ.r(v) for v in densify(axis, self.density)] for axis in fn.grid]
+                if self.density > 1:
+                    axes = [list(dict.fromkeys(axis)) for axis in axes]
+                for combo in product(axes):
                     self.point(fn, variant, combo)
             if fn.args:
                 self.bad_rows(fn, fn.variants[0])
@@ -801,9 +830,10 @@ def header(typ: Typ, gen: Gen, n_rows: int, date: str) -> list[str]:
     ]
 
 
-def write(typ: Typ, date: str) -> tuple[str, int]:
+def write(typ: Typ, date: str, density: int = 1, out_dir: pathlib.Path = FIX) -> tuple[str, int]:
     """Write one fixture file; return its name and its number of data rows."""
     gen = Gen(typ)
+    gen.density = density
     gen.run()
     out = []
     for row in gen.rows:
@@ -827,8 +857,11 @@ def write(typ: Typ, date: str) -> tuple[str, int]:
             )
         )
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
-    lines = [*header(typ, gen, len(out), date), "\t".join(COLUMNS), *out]
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    head = header(typ, gen, len(out), date)
+    if density > 1:
+        head.insert(2, f"# density: {density} (each grid and the sampled row counts have {density} times the points)")
+    lines = [*head, "\t".join(COLUMNS), *out]
+    (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
         f"{name}: {len(out)} rows; O-S {mp.nstr(gen.st.s_diff, 3)}; dropped {gen.st.dropped}; "
         f"margin {gen.st.margin_skipped}"
@@ -840,7 +873,18 @@ def main() -> None:
     """Write both fixture files and the MANIFEST."""
     p = argparse.ArgumentParser()
     p.add_argument("--date", required=True)
+    p.add_argument("--density", type=int, default=1)
+    p.add_argument("--out", type=pathlib.Path, default=None)
     args = p.parse_args()
+    if args.density < 1:
+        raise SystemExit("--density must be an integer >= 1")
+    if args.density > 1:
+        if args.out is None or args.out.resolve() == FIX.resolve():
+            raise SystemExit("--density > 1 needs --out, a folder other than tests/fixtures")
+        args.out.mkdir(parents=True, exist_ok=True)
+        for typ in (Typ(np.float64), Typ(np.float32)):
+            write(typ, args.date, args.density, args.out)
+        return
     FIX.mkdir(parents=True, exist_ok=True)
     files = [write(Typ(np.float64), args.date), write(Typ(np.float32), args.date)]
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
