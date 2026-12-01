@@ -175,10 +175,31 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 
 /// Haaland Darcy friction factor, using relative roughness `epsilon / D`.
 ///
-/// Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`.
+/// # Usage
+///
+/// Use for an explicit Darcy friction factor of a rough circular tube.
+/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
+/// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
+/// extrapolations are flagged.
+///
 /// # Errors
+///
 /// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
 /// [`Error::NoValue`] if no positive finite factor exists.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::haaland_friction_factor;
+/// let fd = haaland_friction_factor(1e5_f64, 0.001).unwrap();
+/// assert!(fd.in_range());
+/// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`colebrook_friction_factor`]: implicit equation this approximates.
+/// - [`swamee_jain_friction_factor`]: another explicit approximation.
 pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
@@ -194,10 +215,31 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 
 /// Swamee-Jain Darcy friction factor, using relative roughness `epsilon / D`.
 ///
-/// Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`.
+/// # Usage
+///
+/// Use for an explicit Darcy friction factor of a rough circular tube.
+/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
+/// finite and not negative. Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`;
+/// extrapolations are flagged.
+///
 /// # Errors
+///
 /// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
 /// [`Error::NoValue`] if no positive finite factor exists.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::swamee_jain_friction_factor;
+/// let fd = swamee_jain_friction_factor(1e5_f64, 0.001).unwrap();
+/// assert!(fd.in_range());
+/// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`colebrook_friction_factor`]: implicit equation this approximates.
+/// - [`haaland_friction_factor`]: another explicit approximation.
 pub fn swamee_jain_friction_factor<T: Float>(
     re: T,
     rel_roughness: T,
@@ -214,12 +256,33 @@ pub fn swamee_jain_friction_factor<T: Float>(
 
 /// Colebrook Darcy friction factor, using relative roughness `epsilon / D`.
 ///
-/// Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`.
-/// Newton iteration solves `y + 2 ln(rr/3.7 + 2.51*y/re)/ln(10) = 0` from
-/// Haaland's `y`, stopping at `abs(dy) <= 4*EPSILON*y` within 50 steps.
+/// # Usage
+///
+/// Use for the Darcy friction factor of a rough circular tube in turbulent flow.
+/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
+/// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
+/// extrapolations are flagged. Newton iteration solves
+/// `y + 2 ln(rr/3.7 + 2.51*y/re)/ln(10) = 0` from Haaland's `y`, stopping at
+/// `abs(dy) <= 4*EPSILON*y` within 50 steps. The result is a Darcy factor, not Fanning.
+///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
 /// [`Error::NoValue`] for failed convergence or no positive finite factor.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_turbulent::colebrook_friction_factor;
+/// let fd = colebrook_friction_factor(1e5_f64, 0.001).unwrap();
+/// assert!(fd.in_range());
+/// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`haaland_friction_factor`]: explicit approximation of the same factor.
+/// - [`swamee_jain_friction_factor`]: another explicit approximation.
 pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
