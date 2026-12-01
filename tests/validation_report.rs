@@ -6,20 +6,19 @@
 mod common;
 
 use ricemath_ht_conv::{
-    catton_vertical_enclosure_nusselt, churchill_bernstein_cylinder_nusselt,
-    churchill_chu_horizontal_cylinder_nusselt, churchill_chu_vertical_plate_laminar_nusselt,
-    churchill_chu_vertical_plate_nusselt, churchill_ozoe_flat_plate_local_nusselt,
-    churchill_sphere_natural_nusselt, colburn_nusselt, concentric_cylinders_conductivity_ratio,
-    concentric_spheres_conductivity_ratio, dittus_boelter_nusselt,
-    flat_plate_laminar_average_nusselt, flat_plate_laminar_local_nusselt,
+    Float, HeatFlow, TubeLayout, catton_vertical_enclosure_nusselt,
+    churchill_bernstein_cylinder_nusselt, churchill_chu_horizontal_cylinder_nusselt,
+    churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_vertical_plate_nusselt,
+    churchill_ozoe_flat_plate_local_nusselt, churchill_sphere_natural_nusselt, colburn_nusselt,
+    concentric_cylinders_conductivity_ratio, concentric_spheres_conductivity_ratio,
+    dittus_boelter_nusselt, flat_plate_laminar_average_nusselt, flat_plate_laminar_local_nusselt,
     flat_plate_mixed_average_nusselt, flat_plate_turbulent_local_nusselt,
     globe_dropkin_horizontal_enclosure_nusselt, gnielinski_nusselt, hausen_nusselt,
     hollands_horizontal_enclosure_nusselt, horizontal_plate_lower_hot_nusselt,
     horizontal_plate_upper_hot_nusselt, macgregor_emery_vertical_enclosure_nusselt,
     petukhov_friction_factor, petukhov_nusselt, sieder_tate_laminar_nusselt,
     sieder_tate_turbulent_nusselt, tube_bank_max_velocity_ratio, whitaker_sphere_nusselt,
-    zukauskas_cylinder_nusselt, zukauskas_row_correction, zukauskas_tube_bank_nusselt, Float,
-    HeatFlow, TubeLayout,
+    zukauskas_cylinder_nusselt, zukauskas_row_correction, zukauskas_tube_bank_nusselt,
 };
 
 fn heat_flow(variant: &str) -> HeatFlow {
@@ -41,47 +40,122 @@ fn layout(variant: &str) -> TubeLayout {
 type Named = Vec<(&'static str, common::Report)>;
 
 /// Replays every function of the fixture, in the order of the fixture file.
-fn replay_all<T: Float>() -> Named {
+fn replay_internal<T: Float>() -> Named {
     let mut out: Named = Vec::new();
     macro_rules! run {
         ($name:literal, $f:expr) => {
             out.push(($name, common::replay::<T, _>($name, $f)));
         };
     }
-    run!("dittus_boelter_nusselt", |v, a| dittus_boelter_nusselt(a[0], a[1], heat_flow(v)));
-    run!("gnielinski_nusselt", |_, a| gnielinski_nusselt(a[0], a[1], a[2]));
-    run!("petukhov_friction_factor", |_, a| petukhov_friction_factor(a[0]));
+    run!("dittus_boelter_nusselt", |v, a| dittus_boelter_nusselt(
+        a[0],
+        a[1],
+        heat_flow(v)
+    ));
+    run!("gnielinski_nusselt", |_, a| gnielinski_nusselt(
+        a[0], a[1], a[2]
+    ));
+    run!("petukhov_friction_factor", |_, a| petukhov_friction_factor(
+        a[0]
+    ));
     run!("hausen_nusselt", |_, a| hausen_nusselt(a[0], a[1], a[2]));
-    run!("sieder_tate_laminar_nusselt", |_, a| sieder_tate_laminar_nusselt(a[0], a[1], a[2], a[3]));
-    run!("sieder_tate_turbulent_nusselt", |_, a| sieder_tate_turbulent_nusselt(a[0], a[1], a[2]));
+    run!("sieder_tate_laminar_nusselt", |_, a| {
+        sieder_tate_laminar_nusselt(a[0], a[1], a[2], a[3])
+    });
+    run!("sieder_tate_turbulent_nusselt", |_, a| {
+        sieder_tate_turbulent_nusselt(a[0], a[1], a[2])
+    });
     run!("colburn_nusselt", |_, a| colburn_nusselt(a[0], a[1]));
-    run!("petukhov_nusselt", |_, a| petukhov_nusselt(a[0], a[1], a[2]));
-    run!("flat_plate_laminar_local_nusselt", |_, a| flat_plate_laminar_local_nusselt(a[0], a[1]));
-    run!("flat_plate_laminar_average_nusselt", |_, a| flat_plate_laminar_average_nusselt(a[0], a[1]));
-    run!("flat_plate_turbulent_local_nusselt", |_, a| flat_plate_turbulent_local_nusselt(a[0], a[1]));
-    run!("flat_plate_mixed_average_nusselt", |_, a| flat_plate_mixed_average_nusselt(a[0], a[1], a[2]));
-    run!("churchill_ozoe_flat_plate_local_nusselt", |_, a| churchill_ozoe_flat_plate_local_nusselt(a[0], a[1]));
-    run!("churchill_bernstein_cylinder_nusselt", |_, a| churchill_bernstein_cylinder_nusselt(a[0], a[1]));
-    run!("zukauskas_cylinder_nusselt", |_, a| zukauskas_cylinder_nusselt(a[0], a[1], a[2]));
-    run!("whitaker_sphere_nusselt", |_, a| whitaker_sphere_nusselt(a[0], a[1], a[2]));
-    run!("zukauskas_tube_bank_nusselt", |v, a| zukauskas_tube_bank_nusselt(layout(v), a[0], a[1], a[2], a[3]));
+    run!("petukhov_nusselt", |_, a| petukhov_nusselt(
+        a[0], a[1], a[2]
+    ));
+    run!("flat_plate_laminar_local_nusselt", |_, a| {
+        flat_plate_laminar_local_nusselt(a[0], a[1])
+    });
+    run!("flat_plate_laminar_average_nusselt", |_, a| {
+        flat_plate_laminar_average_nusselt(a[0], a[1])
+    });
+    run!("flat_plate_turbulent_local_nusselt", |_, a| {
+        flat_plate_turbulent_local_nusselt(a[0], a[1])
+    });
+    run!("flat_plate_mixed_average_nusselt", |_, a| {
+        flat_plate_mixed_average_nusselt(a[0], a[1], a[2])
+    });
+    run!("churchill_ozoe_flat_plate_local_nusselt", |_, a| {
+        churchill_ozoe_flat_plate_local_nusselt(a[0], a[1])
+    });
+    run!("churchill_bernstein_cylinder_nusselt", |_, a| {
+        churchill_bernstein_cylinder_nusselt(a[0], a[1])
+    });
+    run!("zukauskas_cylinder_nusselt", |_, a| {
+        zukauskas_cylinder_nusselt(a[0], a[1], a[2])
+    });
+    run!("whitaker_sphere_nusselt", |_, a| whitaker_sphere_nusselt(
+        a[0], a[1], a[2]
+    ));
+    out
+}
+
+/// Replays the external-flow, natural-convection and enclosure functions.
+fn replay_external<T: Float>() -> Named {
+    let mut out: Named = Vec::new();
+    macro_rules! run {
+        ($name:literal, $f:expr) => {
+            out.push(($name, common::replay::<T, _>($name, $f)));
+        };
+    }
+    run!("zukauskas_tube_bank_nusselt", |v, a| {
+        zukauskas_tube_bank_nusselt(layout(v), a[0], a[1], a[2], a[3])
+    });
     run!("zukauskas_row_correction", |v, _| {
         let (name, n) = v.split_once('/').unwrap();
         zukauskas_row_correction(layout(name), n.parse().unwrap())
     });
-    run!("tube_bank_max_velocity_ratio", |v, a| tube_bank_max_velocity_ratio(layout(v), a[0], a[1]));
-    run!("churchill_chu_vertical_plate_nusselt", |_, a| churchill_chu_vertical_plate_nusselt(a[0], a[1]));
-    run!("churchill_chu_vertical_plate_laminar_nusselt", |_, a| churchill_chu_vertical_plate_laminar_nusselt(a[0], a[1]));
-    run!("churchill_chu_horizontal_cylinder_nusselt", |_, a| churchill_chu_horizontal_cylinder_nusselt(a[0], a[1]));
-    run!("churchill_sphere_natural_nusselt", |_, a| churchill_sphere_natural_nusselt(a[0], a[1]));
-    run!("horizontal_plate_upper_hot_nusselt", |_, a| horizontal_plate_upper_hot_nusselt(a[0]));
-    run!("horizontal_plate_lower_hot_nusselt", |_, a| horizontal_plate_lower_hot_nusselt(a[0]));
-    run!("hollands_horizontal_enclosure_nusselt", |_, a| hollands_horizontal_enclosure_nusselt(a[0]));
-    run!("globe_dropkin_horizontal_enclosure_nusselt", |_, a| globe_dropkin_horizontal_enclosure_nusselt(a[0], a[1]));
-    run!("catton_vertical_enclosure_nusselt", |_, a| catton_vertical_enclosure_nusselt(a[0], a[1], a[2]));
-    run!("macgregor_emery_vertical_enclosure_nusselt", |_, a| macgregor_emery_vertical_enclosure_nusselt(a[0], a[1], a[2]));
-    run!("concentric_cylinders_conductivity_ratio", |_, a| concentric_cylinders_conductivity_ratio(a[0], a[1], a[2]));
-    run!("concentric_spheres_conductivity_ratio", |_, a| concentric_spheres_conductivity_ratio(a[0], a[1], a[2]));
+    run!("tube_bank_max_velocity_ratio", |v, a| {
+        tube_bank_max_velocity_ratio(layout(v), a[0], a[1])
+    });
+    run!("churchill_chu_vertical_plate_nusselt", |_, a| {
+        churchill_chu_vertical_plate_nusselt(a[0], a[1])
+    });
+    run!("churchill_chu_vertical_plate_laminar_nusselt", |_, a| {
+        churchill_chu_vertical_plate_laminar_nusselt(a[0], a[1])
+    });
+    run!("churchill_chu_horizontal_cylinder_nusselt", |_, a| {
+        churchill_chu_horizontal_cylinder_nusselt(a[0], a[1])
+    });
+    run!("churchill_sphere_natural_nusselt", |_, a| {
+        churchill_sphere_natural_nusselt(a[0], a[1])
+    });
+    run!("horizontal_plate_upper_hot_nusselt", |_, a| {
+        horizontal_plate_upper_hot_nusselt(a[0])
+    });
+    run!("horizontal_plate_lower_hot_nusselt", |_, a| {
+        horizontal_plate_lower_hot_nusselt(a[0])
+    });
+    run!("hollands_horizontal_enclosure_nusselt", |_, a| {
+        hollands_horizontal_enclosure_nusselt(a[0])
+    });
+    run!("globe_dropkin_horizontal_enclosure_nusselt", |_, a| {
+        globe_dropkin_horizontal_enclosure_nusselt(a[0], a[1])
+    });
+    run!("catton_vertical_enclosure_nusselt", |_, a| {
+        catton_vertical_enclosure_nusselt(a[0], a[1], a[2])
+    });
+    run!("macgregor_emery_vertical_enclosure_nusselt", |_, a| {
+        macgregor_emery_vertical_enclosure_nusselt(a[0], a[1], a[2])
+    });
+    run!("concentric_cylinders_conductivity_ratio", |_, a| {
+        concentric_cylinders_conductivity_ratio(a[0], a[1], a[2])
+    });
+    run!("concentric_spheres_conductivity_ratio", |_, a| {
+        concentric_spheres_conductivity_ratio(a[0], a[1], a[2])
+    });
+    out
+}
+
+fn replay_all<T: Float>() -> Named {
+    let mut out = replay_internal::<T>();
+    out.extend(replay_external::<T>());
     out
 }
 

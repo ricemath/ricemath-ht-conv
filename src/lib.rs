@@ -66,7 +66,9 @@ pub use flat_plate::{
     flat_plate_laminar_local_nusselt, flat_plate_mixed_average_nusselt,
     flat_plate_turbulent_local_nusselt,
 };
-pub use horizontal_plate::{horizontal_plate_lower_hot_nusselt, horizontal_plate_upper_hot_nusselt};
+pub use horizontal_plate::{
+    horizontal_plate_lower_hot_nusselt, horizontal_plate_upper_hot_nusselt,
+};
 pub use internal_classic::{colburn_nusselt, petukhov_nusselt, sieder_tate_turbulent_nusselt};
 pub use internal_laminar::{hausen_nusselt, sieder_tate_laminar_nusselt};
 pub use internal_turbulent::{
