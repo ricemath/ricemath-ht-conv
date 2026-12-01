@@ -1,0 +1,31 @@
+ricemath-ht-conv
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the correlations.
+
+1. The correlations are those of the heat transfer textbooks and of the papers named in
+   spec/*.yaml (Dittus and Boelter, Gnielinski, Petukhov, Sieder and Tate, Colburn, Hausen,
+   Churchill and Ozoe, Churchill and Bernstein, Zukauskas, Whitaker, Churchill and Chu,
+   Churchill, McAdams, Hollands et al., Globe and Dropkin, Catton, MacGregor and Emery,
+   Raithby and Hollands). No text source was read for the seed; each source is cited as not
+   read. The plan of the crate names Incropera et al., Fundamentals of Heat and Mass
+   Transfer, as a source.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator, for the float64 and float32 mirror of the methods that sets
+   the tolerance factors and the range column of the fixtures. No code of it is in this
+   repository.
+
+4. ht (Python package), version 1.2.0, MIT
+   Its public functions were called by the generator for the route X values. Its source
+   was not read, and no code of it is in this repository. It calls fluids 1.3.1 (MIT) and
+   scipy 1.18.1 (BSD-3-Clause) internally; their source was not read either.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship
+   with the crate).

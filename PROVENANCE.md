@@ -1,0 +1,33 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors, range column) |
+| ht | 1.2.0 | MIT | documentation | route X values: the generator calls its public functions (`tools/oracle/formulas.py`, `X_TABLE`); source not read |
+| fluids, scipy | 1.3.1, 1.18.1 | MIT, BSD-3-Clause | documentation | called by `ht` only; not called directly; source not read |
+| Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer | as published | book (cite, no text copied) | text | named by the plan as a source; not read for the seed (`read: none`), not on the machine of the seed session |
+| The papers in `spec/*.yaml` | as published | papers (cite, no text copied) | text | the original sources of the correlations; not read for the seed (`read: none`) |
+
+The Rust code is written new from the correlations as the textbooks give them. No upstream code is
+ported. The stable forms of the stub docs (for example `exp_m1((2/3) ln Pr)` for `Pr^(2/3) - 1`) were
+chosen in the seed session and checked against the oracle.
+
+The Python package `ht` (MIT, named by the plan as a source): the seed session called its public
+functions for values (route X) in the oracle environment of the owner. It did not read the source
+of `ht`, `fluids` or `scipy`, and no code of them is in this repository. Where `ht` uses another form
+or another table bound, its values are dropped (`PLAN.md`, adjustments 5 and 6).
+
+The validity ranges and the constants of the Zukauskas tables, of the enclosures and of the annuli
+were written from memory of the textbook forms (`PLAN.md`, adjustment 3). A later row that reads a
+source adds it here as read first.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and
+any other GPL or LGPL code. Their existence may be named; their text and code may not be read or
+copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL
+library or of Numerical Recipes, and did not read the source of `ht`, while writing this repository.
+Nothing was downloaded.
