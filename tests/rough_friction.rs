@@ -9,6 +9,7 @@ fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
+        let row = fields.as_slice();
         let [
             name,
             _,
@@ -25,7 +26,7 @@ fn replay<T: Float>(text: &str) {
             range,
             x,
             _,
-        ] = fields.as_slice()
+        ] = row
         else {
             panic!("bad row: {line}")
         };
