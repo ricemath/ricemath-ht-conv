@@ -25,7 +25,7 @@ fn mixed_convection_fixture_values() {
             Ok(got) if fields[5] == "-" => {
                 let expected: f64 = fields[6].parse().unwrap();
                 let bound: f64 = fields[7].parse().unwrap();
-                assert!((got.value - expected).abs() <= bound, "{row}");
+                assert!((got.value - expected).abs() <= bound, "{row} got={} diff={}", got.value, (got.value-expected).abs());
                 assert_eq!(got.out_of_range.map_or("-", |_| "exponent"), fields[8], "{row}");
             }
             Err(Error::NoValue { .. }) if fields[5] == "no_value" => {}
@@ -43,6 +43,6 @@ fn f32_fixture_values() {
         let exponent: f32 = fields[4].parse().unwrap();
         let result = mixed_convection_nusselt(forced, natural, exponent, fields[1] == "assisting");
         if fields[5] == "no_value" { assert!(matches!(result, Err(Error::NoValue { .. })), "{row}"); }
-        else { let got = result.unwrap(); let expected: f32 = fields[6].parse().unwrap(); let bound: f32 = fields[7].parse().unwrap(); assert!((got.value - expected).abs() <= bound, "{row}"); }
+        else { let got = result.unwrap(); let expected: f32 = fields[6].parse().unwrap(); let bound: f32 = fields[7].parse().unwrap(); assert!((got.value - expected).abs() <= bound, "{row} got={} diff={}", got.value, (got.value-expected).abs()); }
     }
 }
