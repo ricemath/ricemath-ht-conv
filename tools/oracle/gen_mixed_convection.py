@@ -14,34 +14,52 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 HEADER = "function\tvariant\ta1\ta2\ta3\terror\to\tbound\trange\n"
 
 
+def mixed_case(
+    forced: float,
+    ratio: float,
+    exponent: float,
+    *,
+    assisting: bool,
+    cast: Callable[[float], float],
+) -> str:
+    """Build one mixed-convection fixture row."""
+    natural, forced_t, exponent_t = cast(forced * ratio), cast(forced), cast(exponent)
+    variant = "assisting" if assisting else "opposing"
+    if forced_t == 0:
+        value = natural
+        no_value = value == 0
+    else:
+        power = (natural / forced_t) ** exponent_t
+        base = 1 + power if assisting else 1 - power
+        no_value = base <= 0
+        value = forced_t * base ** (1 / exponent_t) if not no_value else 0
+    if no_value:
+        row = f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}"
+        return f"{row}\t{exponent_t}\tno_value\t-\t-\t-\n"
+    relative = 1e-1 if cast is not float else 2e-6
+    floor = 1e-7 if cast is not float else 1e-12
+    bound = max(abs(value) * relative, floor)
+    flag = "exponent" if exponent_t < 3 or exponent_t > 4 else "-"
+    return (f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}"
+            f"\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
+
+
 def mixed_rows(cast: Callable[[float], float]) -> list[str]:
     """Build mixed convection fixture rows."""
-    rows = []
-    for forced in (0, 1, 10, 100):
-        for ratio in (0, 1e-8, 0.1, 0.5, 0.9, 1 - 2**-20, 2):
-            for exponent in (3, 3.5, 4, 1):
-                natural, forced_t, exponent_t = cast(forced * ratio), cast(forced), cast(exponent)
-                for assisting in (True, False):
-                    variant = "assisting" if assisting else "opposing"
-                    if forced_t == 0:
-                        value = natural
-                        no_value = value == 0
-                    else:
-                        power = (natural / forced_t) ** exponent_t
-                        base = 1 + power if assisting else 1 - power
-                        no_value = base <= 0
-                        value = forced_t * base ** (1 / exponent_t) if not no_value else 0
-                    if no_value:
-                        row = f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}"
-                        rows.append(f"{row}\t{exponent_t}\tno_value\t-\t-\t-\n")
-                        continue
-                    relative = 1e-1 if cast is not float else 2e-6
-                    floor = 1e-7 if cast is not float else 1e-12
-                    bound = max(abs(value) * relative, floor)
-                    flag = "exponent" if exponent_t < 3 or exponent_t > 4 else "-"
-                    rows.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
+    return [
+        mixed_case(forced, ratio, exponent, assisting=assisting, cast=cast)
+        for forced in (0, 1, 10, 100)
+        for ratio in (0, 1e-8, 0.1, 0.5, 0.9, 1 - 2**-20, 2)
+        for exponent in (3, 3.5, 4, 1)
+        for assisting in (True, False)
+    ] + richardson_rows(cast)
+
+
+def richardson_rows(cast: Callable[[float], float]) -> list[str]:
+    """Build Richardson-number fixture rows."""
     pairs = ((0, 1), (1, 1), (0.1, 1), (10, 1), (100, 1), (1, 10), (100, 10),
              (1000, 10), (1, 100), (1000, 100), (1e4, 100), (1e6, 100))
+    rows = []
     for gr, re in pairs:
         value = cast(gr) / (cast(re) * cast(re))
         relative = 1e-1 if cast is not float else 2e-6
