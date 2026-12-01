@@ -47,6 +47,8 @@ def keys_of(fixture_file: str) -> set[str] | None:
     """Return the function names of a fixture file, or None when it is missing."""
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
+        path = ROOT / "tests" / "data" / fixture_file
+    if not path.is_file():
         return None
     return {
         line.split("\t", 1)[0]

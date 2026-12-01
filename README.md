@@ -1,81 +1,129 @@
-# ricemath-ht-conv
+# ricemath-ht-conv: Nusselt number and convection heat-transfer correlations in Rust
 
-Convection heat-transfer correlations in Rust for `f32` and `f64`: forced convection in a circular
-tube (Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, and the laminar thermal entry of
-Hausen and Sieder-Tate), over a flat plate, a cylinder (Churchill-Bernstein, Zukauskas), a sphere
-(Whitaker) and a tube bank (Zukauskas), and natural convection on a vertical plate, a horizontal
-cylinder, a sphere (Churchill-Chu, Churchill), a horizontal plate, in enclosures and between
-concentric cylinders and spheres. `no_std`, no allocation, no unsafe code, results bit-identical on
-every platform (all transcendental math through `libm`).
+Compute the Nusselt number (and the friction factor or conductivity ratio that go with it) for forced and natural convection from Reynolds, Prandtl and Rayleigh numbers, with Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, Hausen, Churchill-Bernstein, Zukauskas, Whitaker, Churchill-Chu, Hollands, Catton and Raithby-Hollands, for `f32` and `f64`.
 
-## Status: release 0.1 prepared, nothing published
+## What you can compute
 
-All 31 functions of release 0.1 are in the crate. The release is prepared, not published. Nothing
-is on crates.io; the crate has `publish = false`. The owner publishes. See `CHANGELOG.md` and
-`docs/release-checklist-0.1.md`.
+- [Nusselt number for turbulent flow in a tube](docs/guide/nusselt-number-turbulent-tube-flow.md): Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, and the Petukhov friction factor.
+- [Nusselt number for laminar flow in a tube](docs/guide/nusselt-number-laminar-tube-flow.md): Hausen and Sieder-Tate thermal entry.
+- [Nusselt number for a flat plate](docs/guide/nusselt-number-flat-plate.md): laminar, turbulent and mixed flow, Churchill-Ozoe.
+- [Nusselt number for a cylinder or sphere in cross flow](docs/guide/nusselt-number-cylinder-sphere-cross-flow.md): Churchill-Bernstein, Zukauskas, Whitaker.
+- [Nusselt number for a tube bank](docs/guide/nusselt-number-tube-bank.md): Zukauskas, row correction, maximum velocity ratio.
+- [Natural convection on plates, cylinders and spheres](docs/guide/natural-convection-nusselt-number-external.md): Churchill-Chu, Churchill, horizontal plates.
+- [Natural convection in enclosures](docs/guide/natural-convection-enclosure-nusselt-number.md): Hollands, Globe-Dropkin, Catton, MacGregor-Emery.
+- [Natural convection between concentric cylinders and spheres](docs/guide/natural-convection-concentric-cylinders-spheres.md): Raithby-Hollands effective conductivity ratio.
 
-Every function is checked against an mpmath oracle at 70 digits (two independent calculations that
-must agree), against the Python package `ht` in float64 where it has the same correlation, and by
-properties (the rise with `Re` or `Ra`, the limits, the ratios between forms). Each tolerance is
-measured for the stated method.
+## Install and compute a Nusselt number
 
-Each correlation states its validity range. Outside it the function still gives the value, and the
-result names the first input outside the range:
+Add the crate to `Cargo.toml`:
 
-```rust
-use ricemath_ht_conv::{dittus_boelter_nusselt, HeatFlow};
-
-let nu = dittus_boelter_nusselt(5e4_f64, 3.0, HeatFlow::ToFluid).unwrap();
-assert!(nu.in_range());
-let low = dittus_boelter_nusselt(5e3_f64, 3.0, HeatFlow::ToFluid).unwrap();
-assert_eq!(low.out_of_range, Some("re")); // an extrapolation; low.checked() is an error
+```toml
+[dependencies]
+ricemath-ht-conv = "0.1"
 ```
 
-The crate is unit-neutral: every input and output is a dimensionless group (Reynolds, Prandtl and
-Rayleigh numbers, ratios). Form the groups in one consistent set of units; the doc of each function
-names its characteristic length.
+Compute the Nusselt number of water in a smooth tube (Re = 5e4, Pr = 3) with the Gnielinski correlation:
 
-## Functions
+```rust
+use ricemath_ht_conv::{gnielinski_nusselt, petukhov_friction_factor};
 
-Each row gives the validity range (the first flag name is the input that can leave it). The
-agreement is the `worst` value of `docs/validation-report.json`: the largest error against the
-mpmath oracle, in units of the fixture bound, in f64 and in f32. A worst value of 1 or less is
-inside the fixture bound. A worst value above 1 is shown as measured; the report does not claim
-that the bound holds for that row.
+let fd = petukhov_friction_factor(5e4_f64).unwrap();
+let nu = gnielinski_nusselt(5e4_f64, 3.0, fd.value).unwrap();
+assert!(nu.in_range());
+assert!((nu.value - 226.25).abs() < 0.01);
+```
 
-| Function | What it gives | Validity range | Worst, f64 / f32 (units) |
+## Function index
+
+All inputs and outputs are dimensionless. The crate is unit-neutral: form each group in one consistent set of units. `Estimate` is the result type: the value and `out_of_range`. Every function is available at the crate root and is generic over `f32` and `f64`.
+
+| Function | Returns | Main inputs | Note |
 |---|---|---|---|
-| `concentric_cylinders_conductivity_ratio` | Effective conductivity ratio, concentric cylinders | `1e2 <= Ra_c <= 1e7` | 1.791 / 1.670 |
-| `concentric_spheres_conductivity_ratio` | Effective conductivity ratio, concentric spheres | `1e2 <= Ra_s <= 1e4` | 1.694 / 1.557 |
-| `churchill_bernstein_cylinder_nusselt` | Nusselt number, cylinder in cross flow | `Re Pr >= 0.2` | 1.659 / 2.026 |
-| `zukauskas_cylinder_nusselt` | Nusselt number, cylinder in cross flow (Zukauskas) | `1 <= Re <= 1e6`, `0.7 <= Pr <= 500` | 4.183 / 3.439 |
-| `whitaker_sphere_nusselt` | Nusselt number, sphere in flow | `3.5 <= Re <= 7.6e4`, `0.71 <= Pr <= 380`, `1 <= mu ratio <= 3.2` | 1.745 / 1.872 |
-| `hollands_horizontal_enclosure_nusselt` | Nusselt number, horizontal enclosure | `Ra <= 1e5` | 0.659 / 0.652 |
-| `globe_dropkin_horizontal_enclosure_nusselt` | Nusselt number, horizontal enclosure | `3e5 <= Ra <= 7e9` | 1.218 / 1.281 |
-| `catton_vertical_enclosure_nusselt` | Nusselt number, vertical enclosure | `G >= 1e3`, `Ra <= 1e10`, `1e-3 <= Pr <= 1e5`, `1 <= H/L <= 10` | 3.475 / 1.771 |
-| `macgregor_emery_vertical_enclosure_nusselt` | Nusselt number, vertical enclosure | `1e4 <= Ra <= 1e7`, `1 <= Pr <= 2e4`, `10 <= H/L <= 40` | 1.175 / 2.015 |
-| `flat_plate_laminar_local_nusselt` | Local Nusselt number, laminar flat plate | `Re <= 5e5`, `Pr >= 0.6` | 0.893 / 1.147 |
-| `flat_plate_laminar_average_nusselt` | Mean Nusselt number, laminar flat plate | `Re <= 5e5`, `Pr >= 0.6` | 0.893 / 1.147 |
-| `flat_plate_turbulent_local_nusselt` | Local Nusselt number, turbulent flat plate | `5e5 <= Re <= 1e8`, `0.6 <= Pr <= 60` | 4.747 / 2.302 |
-| `flat_plate_mixed_average_nusselt` | Mean Nusselt number, mixed laminar and turbulent plate | `1e5 <= Re_c <= 3e6`, `Re <= 1e8`, `0.6 <= Pr <= 60` | 2.769 / 1.599 |
-| `churchill_ozoe_flat_plate_local_nusselt` | Local Nusselt number, flat plate (all `Pr`) | `Re <= 5e5`, `Pe = Re Pr >= 100` | 1.105 / 0.979 |
-| `horizontal_plate_upper_hot_nusselt` | Nusselt number, hot plate facing up | `1e4 <= Ra <= 1e11` | 0.741 / 0.799 |
-| `horizontal_plate_lower_hot_nusselt` | Nusselt number, hot plate facing down | `1e5 <= Ra <= 1e10` | 0.750 / 0.871 |
-| `sieder_tate_turbulent_nusselt` | Nusselt number, turbulent flow in a tube (Sieder-Tate) | `Re >= 1e4`, `0.7 <= Pr <= 16700` | 4.881 / 2.845 |
-| `colburn_nusselt` | Nusselt number, turbulent flow in a tube (Colburn) | `Re >= 1e4`, `0.7 <= Pr <= 160` | 5.015 / 2.397 |
-| `petukhov_nusselt` | Nusselt number, turbulent flow in a tube (Petukhov) | `1e4 <= Re <= 5e6`, `0.5 <= Pr <= 2000` | 0.683 / 0.567 |
-| `hausen_nusselt` | Nusselt number, laminar flow in a tube with thermal entry | `Re <= 2300` | 1.315 / 1.162 |
-| `sieder_tate_laminar_nusselt` | Nusselt number, laminar flow in a tube (Sieder-Tate) | `Re <= 2300`, `0.48 <= Pr <= 16700`, `0.0044 <= mu ratio <= 9.75`, `Gz^(1/3) mu^0.14 >= 2` | 1.183 / 1.103 |
-| `dittus_boelter_nusselt` | Nusselt number, turbulent flow in a tube | `Re >= 1e4`, `0.6 <= Pr <= 160` | 6.160 / 3.887 |
-| `gnielinski_nusselt` | Nusselt number, turbulent flow in a tube (Gnielinski) | `3000 <= Re <= 5e6`, `0.5 <= Pr <= 2000` | 0.669 / 0.927 |
-| `petukhov_friction_factor` | Darcy friction factor, smooth tube | `3000 <= Re <= 5e6` | 1.723 / 1.683 |
-| `churchill_chu_vertical_plate_nusselt` | Nusselt number, vertical plate (full range) | `Ra <= 1e12` | 2.212 / 1.669 |
-| `churchill_chu_vertical_plate_laminar_nusselt` | Nusselt number, vertical plate (laminar form) | `Ra <= 1e9` | 0.837 / 0.909 |
-| `churchill_chu_horizontal_cylinder_nusselt` | Nusselt number, horizontal cylinder | `Ra <= 1e12` | 2.675 / 2.559 |
-| `churchill_sphere_natural_nusselt` | Nusselt number, sphere in natural convection | `Ra <= 1e11`, `Pr >= 0.7` | 0.838 / 1.240 |
-| `zukauskas_tube_bank_nusselt` | Nusselt number, tube bank | `10 <= Re <= 2e6`, `0.7 <= Pr <= 500`, `S_T/S_L >= 0.7` (aligned) | 3.761 / 3.751 |
-| `zukauskas_row_correction` | Correction factor for the number of rows | none | 0.519 / 0.304 |
-| `tube_bank_max_velocity_ratio` | Ratio of the largest velocity in the bank to the free stream | none | 0.670 / 0.603 |
+| `dittus_boelter_nusselt` | Nusselt number, turbulent tube flow | `re`, `pr`, `heat_flow` (`HeatFlow`) | `Re >= 1e4`, `0.6 <= Pr <= 160` |
+| `gnielinski_nusselt` | Nusselt number, turbulent tube flow | `re`, `pr`, `fd` (Darcy friction factor) | `3000 <= Re <= 5e6`, `0.5 <= Pr <= 2000` |
+| `petukhov_friction_factor` | Darcy friction factor, smooth tube | `re` | `3000 <= Re <= 5e6` |
+| `sieder_tate_turbulent_nusselt` | Nusselt number, turbulent tube flow | `re`, `pr`, `viscosity_ratio` | `Re >= 1e4`, `0.7 <= Pr <= 16700` |
+| `colburn_nusselt` | Nusselt number, turbulent tube flow | `re`, `pr` | `Re >= 1e4`, `0.7 <= Pr <= 160` |
+| `petukhov_nusselt` | Nusselt number, turbulent tube flow | `re`, `pr`, `fd` | `1e4 <= Re <= 5e6`, `0.5 <= Pr <= 2000` |
+| `hausen_nusselt` | Nusselt number, laminar tube flow, thermal entry | `re`, `pr`, `d_over_l` (diameter / length) | `Re <= 2300` |
+| `sieder_tate_laminar_nusselt` | Nusselt number, laminar tube flow | `re`, `pr`, `d_over_l`, `viscosity_ratio` | `Re <= 2300`, `0.48 <= Pr <= 16700` |
+| `flat_plate_laminar_local_nusselt` | Local Nusselt number, laminar flat plate | `re`, `pr` | `Re <= 5e5`, `Pr >= 0.6` |
+| `flat_plate_laminar_average_nusselt` | Mean Nusselt number, laminar flat plate | `re`, `pr` | `Re <= 5e5`, `Pr >= 0.6` |
+| `flat_plate_turbulent_local_nusselt` | Local Nusselt number, turbulent flat plate | `re`, `pr` | `5e5 <= Re <= 1e8`, `0.6 <= Pr <= 60` |
+| `flat_plate_mixed_average_nusselt` | Mean Nusselt number, mixed laminar and turbulent plate | `re`, `pr`, `re_c` (critical Reynolds number) | `1e5 <= Re_c <= 3e6` |
+| `churchill_ozoe_flat_plate_local_nusselt` | Local Nusselt number, flat plate, all Pr | `re`, `pr` | `Re <= 5e5`, `Pe >= 100` |
+| `churchill_bernstein_cylinder_nusselt` | Nusselt number, cylinder in cross flow | `re`, `pr` | `Re Pr >= 0.2` |
+| `zukauskas_cylinder_nusselt` | Nusselt number, cylinder in cross flow | `re`, `pr`, `pr_wall` | `1 <= Re <= 1e6` |
+| `whitaker_sphere_nusselt` | Nusselt number, sphere in flow | `re`, `pr`, `viscosity_ratio` | `3.5 <= Re <= 7.6e4` |
+| `zukauskas_tube_bank_nusselt` | Nusselt number, tube bank | `layout` (`TubeLayout`), `re`, `pr`, `pr_wall`, `st_over_sl` | `10 <= Re <= 2e6` |
+| `zukauskas_row_correction` | Correction factor, number of rows (ratio) | `layout`, `rows` (count) | no range |
+| `tube_bank_max_velocity_ratio` | Largest velocity in the bank over free-stream velocity (ratio) | `layout`, `st_over_d`, `longitudinal_pitch` (ratio to diameter) | no range |
+| `churchill_chu_vertical_plate_nusselt` | Nusselt number, vertical plate, full range | `ra`, `pr` | `Ra <= 1e12` |
+| `churchill_chu_vertical_plate_laminar_nusselt` | Nusselt number, vertical plate, laminar form | `ra`, `pr` | `Ra <= 1e9` |
+| `churchill_chu_horizontal_cylinder_nusselt` | Nusselt number, horizontal cylinder | `ra`, `pr` | `Ra <= 1e12` |
+| `churchill_sphere_natural_nusselt` | Nusselt number, sphere in natural convection | `ra`, `pr` | `Ra <= 1e11`, `Pr >= 0.7` |
+| `horizontal_plate_upper_hot_nusselt` | Nusselt number, hot plate facing up | `ra` | `1e4 <= Ra <= 1e11` |
+| `horizontal_plate_lower_hot_nusselt` | Nusselt number, hot plate facing down | `ra` | `1e5 <= Ra <= 1e10` |
+| `hollands_horizontal_enclosure_nusselt` | Nusselt number, horizontal enclosure | `ra` | `Ra <= 1e5` |
+| `globe_dropkin_horizontal_enclosure_nusselt` | Nusselt number, horizontal enclosure | `ra`, `pr` | `3e5 <= Ra <= 7e9` |
+| `catton_vertical_enclosure_nusselt` | Nusselt number, vertical enclosure | `ra`, `pr`, `h_over_l` (height / gap) | `1 <= H/L <= 10` |
+| `macgregor_emery_vertical_enclosure_nusselt` | Nusselt number, vertical enclosure | `ra`, `pr`, `h_over_l` | `10 <= H/L <= 40` |
+| `concentric_cylinders_conductivity_ratio` | Effective conductivity ratio `k_eff / k`, concentric cylinders | `ra`, `pr`, `diameter_ratio` (outer / inner) | `1e2 <= Ra_c <= 1e7` |
+| `concentric_spheres_conductivity_ratio` | Effective conductivity ratio `k_eff / k`, concentric spheres | `ra`, `pr`, `diameter_ratio` (outer / inner) | `1e2 <= Ra_s <= 1e4` |
+
+The full range of each function is in `spec/*.yaml` and in its rustdoc.
+
+## Errors and input rules
+
+Every function returns `Result<Estimate<T>, Error>`. `Error` has three cases:
+
+- `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its domain (for example `re <= 0`, or a diameter ratio that is not above 1).
+- `Error::NoValue { reason }`: the inputs are valid but the correlation gives no finite positive value there (for example Gnielinski at `Re <= 1000`).
+- `Error::OutOfRange { name }`: only `Estimate::checked` gives it.
+
+Outside the validity range a function still returns the value. `out_of_range` names the first input outside the range. Call `checked()` to turn that flag into an error.
+
+```rust
+use ricemath_ht_conv::{dittus_boelter_nusselt, Error, HeatFlow};
+
+let low = dittus_boelter_nusselt(5e3_f64, 3.0, HeatFlow::ToFluid).unwrap();
+assert_eq!(low.out_of_range, Some("re"));
+assert_eq!(low.checked(), Err(Error::OutOfRange { name: "re" }));
+let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
+assert!(matches!(bad, Err(Error::InvalidInput { name: "re", .. })));
+```
+
+Use `f32` or `f64`: pass a value of the type you want, for example `5e4_f32`. The functions are generic over the sealed trait `Float`.
+
+```rust
+use ricemath_ht_conv::colburn_nusselt;
+
+let nu32 = colburn_nusselt(5e4_f32, 3.0).unwrap();
+let nu64 = colburn_nusselt(5e4_f64, 3.0).unwrap();
+assert!((f64::from(nu32.value) / nu64.value - 1.0).abs() < 1e-4);
+```
+
+The crate is `no_std` when you turn off the default feature `std` (`default-features = false`). It does not allocate. All transcendental math goes through `libm`, so results are the same bits on every platform.
+
+## Accuracy and validation
+
+`docs/validation-report.json` has one line per function and float type: 31 functions, 4026 fixture rows each in `f64` and in `f32`.
+
+- Each row is checked against an mpmath oracle at 70 digits. 1547 rows are also compared with the Python package `ht` in float64 (route X). 2305 monotonicity steps check the rise with `Re` or `Ra`.
+- 710 rows per type are error rows (`InvalidInput` or `NoValue`). 1944 rows per type are flagged out of range.
+- `worst` is the largest error in units of the fixture bound. At 1 or less the function is inside the bound: 11 functions in `f64` and 9 in `f32`. The largest value is 6.160 (`f64`, `dittus_boelter_nusselt`) and 3.887 (`f32`). The report does not claim that the bound holds above 1.
+
+## Other languages
+
+This repository has no bindings: there is no `capi/`, `wasm/`, `go/` or `python/` folder.
+
+## Citations
+
+The correlations are written as the heat-transfer textbooks give them. No equation number, page or table is cited, because no source text was read for the seed (`read: none` in every `spec/*.yaml` citation, locator `missing`). The sources named are:
+
+- Incropera, DeWitt, Bergman and Lavine, *Fundamentals of Heat and Mass Transfer* (book; read: none).
+- The original papers named in `spec/*.yaml`, for example Raithby and Hollands (1975) (read: none).
+- The Python package `ht` (MIT) was called for validation values only; its source was not read. See `PROVENANCE.md`.
 
 ## Licence
 
