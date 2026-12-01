@@ -55,15 +55,16 @@ fn nusselt_number_laminar_tube_flow_block_1() -> Result<(), Box<dyn core::error:
     let hausen = hausen_nusselt(re, pr, d_over_l)?.checked()?;
     let sieder = sieder_tate_laminar_nusselt(re, pr, d_over_l, viscosity_ratio)?.checked()?;
     assert!(hausen > 3.66 && sieder > 0.0);
-    writeln!(std::io::stdout(), "Hausen Nu = {hausen}, Sieder-Tate Nu = {sieder}")?;
+    writeln!(
+        std::io::stdout(),
+        "Hausen Nu = {hausen}, Sieder-Tate Nu = {sieder}"
+    )?;
     Ok(())
 }
 
 #[test]
 fn nusselt_number_flat_plate_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_ht_conv::{
-        flat_plate_laminar_average_nusselt, flat_plate_laminar_local_nusselt,
-    };
+    use ricemath_ht_conv::{flat_plate_laminar_average_nusselt, flat_plate_laminar_local_nusselt};
     use std::io::Write;
 
     let re = 1e5_f64; // Dimensionless Re at x (local) or L (mean).
@@ -86,26 +87,47 @@ fn nusselt_number_cylinder_sphere_cross_flow_block_1() -> Result<(), Box<dyn cor
     let cylinder = churchill_bernstein_cylinder_nusselt(re, pr)?.checked()?;
     let sphere = whitaker_sphere_nusselt(re, pr, viscosity_ratio)?.checked()?;
     assert!(cylinder > 0.0 && sphere > 2.0);
-    writeln!(std::io::stdout(), "Cylinder Nu = {cylinder}, sphere Nu = {sphere}")?;
+    writeln!(
+        std::io::stdout(),
+        "Cylinder Nu = {cylinder}, sphere Nu = {sphere}"
+    )?;
     Ok(())
 }
 
 // Given a guide block, when its example changes, then its runnable test must change too.
 fn assert_guide_block(guide: &str) {
     let tests = include_str!("doc_examples.rs");
+    assert_eq!(guide.matches("```rust\n").count(), 1);
     for block in guide.split("```rust\n").skip(1) {
         let body = block.split("\n```").next().unwrap();
-        let indented = body.lines().map(|line| {
-            if line.is_empty() { String::new() } else { format!("    {line}") }
-        }).collect::<Vec<_>>().join("\n");
-        assert!(tests.contains(&indented), "guide block differs from its test");
+        let indented = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("    {line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            tests.contains(&indented),
+            "guide block differs from its test"
+        );
     }
 }
 
 #[test]
 fn guide_blocks_match_runnable_tests() {
-    assert_guide_block(include_str!("../docs/guide/nusselt-number-turbulent-tube-flow.md"));
-    assert_guide_block(include_str!("../docs/guide/nusselt-number-laminar-tube-flow.md"));
+    assert_guide_block(include_str!(
+        "../docs/guide/nusselt-number-turbulent-tube-flow.md"
+    ));
+    assert_guide_block(include_str!(
+        "../docs/guide/nusselt-number-laminar-tube-flow.md"
+    ));
     assert_guide_block(include_str!("../docs/guide/nusselt-number-flat-plate.md"));
-    assert_guide_block(include_str!("../docs/guide/nusselt-number-cylinder-sphere-cross-flow.md"));
+    assert_guide_block(include_str!(
+        "../docs/guide/nusselt-number-cylinder-sphere-cross-flow.md"
+    ));
 }
