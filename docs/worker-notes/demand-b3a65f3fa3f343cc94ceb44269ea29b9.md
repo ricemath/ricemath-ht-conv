@@ -9,6 +9,10 @@ Files touched: `src/annulus.rs`, `tests/annulus.rs` (new), `spec/annulus.yaml` o
 Read the stub, spec, `internal_turbulent` (pattern), `error`/`estimate`/`Float`, and the mirror. Next: write `tests/annulus.rs` and the two functions in the documented operation order, then `cargo test --test annulus`.
 
 Wrote both functions from the stub operation order (`(r-1)*0.5`, `sqrt(sqrt)`, `Range::within` on `ra_c`/`ra_s`), replay counts, and route P tests. Spec status is `implemented`. Running `cargo test --test annulus`.
+
+`cargo test --offline --test annulus`: 6 passed. `cargo clippy --all-targets -D warnings`: clean. Next: `tools/gate.sh`.
+
+`tools/gate.sh` exited 0. Last line: GATE GREEN. Replay counts match (cylinders 151/39/60/0, spheres 151/39/88/0) in f64 and f32, with and without default features. No fixture row failed. Done.
 - 2026-12-01T06:44:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
 - 2026-12-01T06:45:48Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
 - 2026-12-01T06:46:49Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
