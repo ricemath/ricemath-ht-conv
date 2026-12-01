@@ -1,0 +1,28 @@
+name: rough_friction
+module: internal_turbulent
+status: implemented
+row: HTCONV-ROUGH-TUBE-FRICTION-FACTORS
+functions: [colebrook_friction_factor, haaland_friction_factor, swamee_jain_friction_factor]
+signatures: |
+  pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+  pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+  pub fn swamee_jain_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+summary: "Rough-tube Darcy friction factors for use as Gnielinski fd"
+fixture: ../data/rough_friction.tsv colebrook_friction_factor
+formula: "Haaland: y=-1.8 log10((rr/3.7)^1.11+6.9/Re), f=1/y^2; Swamee-Jain: f=0.25/log10(rr/3.7+5.74/Re^0.9)^2; Colebrook: y=-2 log10(rr/3.7+2.51*y/Re), f=1/y^2"
+range_note: "Finite re > 0, finite rr >= 0; ranges 4000 <= re <= 1e8 and rr <= 0.05; Swamee-Jain re >= 5000 and rr >= 1e-6. Colebrook: Newton from Haaland y, at most 50 steps, stop abs(dy) <= 4 eps y, otherwise NoValue. First invalid input or range flag follows argument order."
+citations:
+  - source: "Colebrook, Haaland and Swamee-Jain correlations, as supplied in the task"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath, Colebrook by findroot; both types use rounded inputs; numpy mirror measures per-row k; tests replay bound, range and error"
+    test: tests/rough_friction.rs
+  - route: X
+    what: "Public fluids.friction Colebrook, Haaland and Swamee_Jain_1976 calls; no upstream source read; unavailable validation is explicitly marked in generated headers"
+    test: tests/rough_friction.rs
+  - route: P
+    what: "Smooth Colebrook within 5 percent of Petukhov; Gnielinski rises with roughness; Haaland and Swamee-Jain within 3 percent of Colebrook"
+    test: tests/rough_friction.rs
+types: [f32, f64]
