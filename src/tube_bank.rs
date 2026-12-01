@@ -101,12 +101,10 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// The mean Nusselt number of a tube bank in cross flow (Zukauskas),
 /// `C Re^m Pr^0.36 (Pr/Pr_wall)^(1/4)`.
 ///
-/// `C` and `m` depend on [`TubeLayout`] and on `re` (the table in the module doc). The
-/// Nusselt number `Nu = h D / k` and the Reynolds number use the tube diameter `D`; `re` uses
-/// the largest velocity in the bank. `pr` is the Prandtl number in the bulk and `pr_wall` the
-/// Prandtl number at the wall. `st_over_sl` is the transverse pitch over the longitudinal
-/// pitch. The value is the mean of a bank of 20 rows or more; fewer rows use
-/// [`zukauskas_row_correction`].
+/// `C` and `m` follow the module table. `Nu = h D / k` and `re` use tube diameter `D`;
+/// `re` uses the largest bank velocity. `pr` and `pr_wall` are bulk and wall Prandtl numbers.
+/// `st_over_sl` is transverse over longitudinal pitch. The mean applies to at least 20 rows;
+/// fewer rows use [`zukauskas_row_correction`].
 ///
 /// Each of `re`, `pr`, `pr_wall` and `st_over_sl` is finite and greater than 0. Validity
 /// range: `10 <= re <= 2e6`, `0.7 <= pr <= 500`, and for [`TubeLayout::Aligned`]
@@ -145,38 +143,27 @@ pub fn zukauskas_tube_bank_nusselt<T: Float>(
     check_input("pr", pr, false)?;
     check_input("pr_wall", pr_wall, false)?;
     check_input("st_over_sl", st_over_sl, false)?;
-    let (coefficient, exponent) = match layout {
-        TubeLayout::Aligned => aligned_cm(re),
-        TubeLayout::Staggered => staggered_cm(re, st_over_sl),
-    };
+    let (coefficient, exponent) = bank_coefficients(layout, re, st_over_sl);
     let nu = ((coefficient * re.powf(T::from_f64(exponent))) * pr.powf(T::from_f64(0.36)))
         * (pr / pr_wall).sqrt().sqrt();
     bank_range(layout, re, pr, st_over_sl).value(nu)
 }
 
-/// `C` and `m` of an aligned bank. Each bound is `re < c(bound)`.
-fn aligned_cm<T: Float>(re: T) -> (T, f64) {
+/// `C` and `m` by Reynolds number and layout, using strict upper bounds.
+fn bank_coefficients<T: Float>(layout: TubeLayout, re: T, st_over_sl: T) -> (T, f64) {
+    let aligned = layout == TubeLayout::Aligned;
     if re < T::from_f64(100.0) {
-        (T::from_f64(0.80), 0.40)
+        (T::from_f64(if aligned { 0.80 } else { 0.90 }), 0.40)
     } else if re < T::from_f64(1000.0) {
         (T::from_f64(0.51), 0.50)
     } else if re < T::from_f64(2e5) {
-        (T::from_f64(0.27), 0.63)
+        if aligned {
+            (T::from_f64(0.27), 0.63)
+        } else {
+            (staggered_mid_c(st_over_sl), 0.60)
+        }
     } else {
-        (T::from_f64(0.021), 0.84)
-    }
-}
-
-/// `C` and `m` of a staggered bank. For `1000 <= re < 2e5`, `C` depends on `st_over_sl`.
-fn staggered_cm<T: Float>(re: T, st_over_sl: T) -> (T, f64) {
-    if re < T::from_f64(100.0) {
-        (T::from_f64(0.90), 0.40)
-    } else if re < T::from_f64(1000.0) {
-        (T::from_f64(0.51), 0.50)
-    } else if re < T::from_f64(2e5) {
-        (staggered_mid_c(st_over_sl), 0.60)
-    } else {
-        (T::from_f64(0.022), 0.84)
+        (T::from_f64(if aligned { 0.021 } else { 0.022 }), 0.84)
     }
 }
 

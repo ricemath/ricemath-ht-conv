@@ -136,38 +136,23 @@ fn same_f32_nusselt(layout: TubeLayout, re: f32, pr: f32, pr_wall: f32, pitch: f
 fn f32_agrees_with_f64() {
     same_f32_nusselt(TubeLayout::Aligned, 1.0e4, 0.7, 0.7, 1.0);
     same_f32_nusselt(TubeLayout::Staggered, 1.0e4, 7.0, 5.0, 1.2);
-    agrees(
-        zukauskas_row_correction::<f32>(TubeLayout::Aligned, 4)
-            .unwrap()
-            .value,
-        zukauskas_row_correction::<f64>(TubeLayout::Aligned, 4)
-            .unwrap()
-            .value,
-    );
-    agrees(
-        zukauskas_row_correction::<f32>(TubeLayout::Staggered, 6)
-            .unwrap()
-            .value,
-        zukauskas_row_correction::<f64>(TubeLayout::Staggered, 6)
-            .unwrap()
-            .value,
-    );
-    let (st, sl) = (2.0_f32, 2.0_f32);
-    agrees(
-        tube_bank_max_velocity_ratio(TubeLayout::Aligned, st, sl)
-            .unwrap()
-            .value,
-        tube_bank_max_velocity_ratio(TubeLayout::Aligned, f64::from(st), f64::from(sl))
-            .unwrap()
-            .value,
-    );
-    let (st, sl) = (1.5_f32, 0.9_f32);
-    agrees(
-        tube_bank_max_velocity_ratio(TubeLayout::Staggered, st, sl)
-            .unwrap()
-            .value,
-        tube_bank_max_velocity_ratio(TubeLayout::Staggered, f64::from(st), f64::from(sl))
-            .unwrap()
-            .value,
-    );
+    for (bank, rows) in [(TubeLayout::Aligned, 4), (TubeLayout::Staggered, 6)] {
+        agrees(
+            zukauskas_row_correction::<f32>(bank, rows).unwrap().value,
+            zukauskas_row_correction::<f64>(bank, rows).unwrap().value,
+        );
+    }
+    for (bank, st, longitudinal) in [
+        (TubeLayout::Aligned, 2.0_f32, 2.0_f32),
+        (TubeLayout::Staggered, 1.5_f32, 0.9_f32),
+    ] {
+        agrees(
+            tube_bank_max_velocity_ratio(bank, st, longitudinal)
+                .unwrap()
+                .value,
+            tube_bank_max_velocity_ratio(bank, f64::from(st), f64::from(longitudinal))
+                .unwrap()
+                .value,
+        );
+    }
 }
