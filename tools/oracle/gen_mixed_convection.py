@@ -19,6 +19,9 @@ def rows(cast):
                     n_t = cast(n)
                     variant = "assisting" if assisting else "opposing"
                     if forced_t == 0:
+                        if natural == 0:
+                            out.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{n_t}\tno_value\t-\t-\t-\n")
+                            continue
                         val = natural
                     else:
                         x = (natural / forced_t) ** n_t
@@ -27,10 +30,10 @@ def rows(cast):
                             out.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{n_t}\tno_value\t-\t-\t-\n")
                             continue
                         val = forced_t * (z ** (1/n_t))
-                    out.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{n_t}\t-\t{val:.17g}\t{max(abs(val)*2e-6,1e-12):.17g}\t{'exponent' if n_t < 3 or n_t > 4 else '-'}\n")
+                    out.append(f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{n_t}\t-\t{val:.17g}\t{max(abs(val)*2e-6,1e-12) if cast is float else max(abs(val)*2e-5,1e-7):.17g}\t{'exponent' if n_t < 3 or n_t > 4 else '-'}\n")
     for gr,re in ((0,1),(1,1),(.1,1),(10,1),(100,1),(1,10),(100,10),(1000,10),(1,100),(1000,100),(1e4,100),(1e6,100)):
         val=gr/(re*re)
-        out.append(f"richardson_number\t-\t{cast(gr)}\t{cast(re)}\t-\t-\t{cast(val):.17g}\t{max(abs(val)*2e-6,1e-12):.17g}\t{'ri' if val < .1 or val > 10 else '-'}\n")
+        out.append(f"richardson_number\t-\t{cast(gr)}\t{cast(re)}\t-\t-\t{cast(val):.17g}\t{max(abs(val)*2e-6,1e-12) if cast is float else max(abs(val)*2e-5,1e-7):.17g}\t{'ri' if val < .1 or val > 10 else '-'}\n")
     return out
 
 def main():

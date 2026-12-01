@@ -1,0 +1,27 @@
+name: mixed_convection
+module: natural_external
+status: implemented
+row: HTCONV-MIXED-CONVECTION-COMBINATION
+functions: [mixed_convection_nusselt, richardson_number]
+signatures: |
+  pub fn mixed_convection_nusselt<T: Float>(nu_forced: T, nu_natural: T, exponent: T, assisting: bool) -> Result<Estimate<T>, Error>
+  pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error>
+summary: "mixed forced and natural convection and the Richardson number"
+fixture: values.tsv mixed_convection_nusselt
+formula: "assisting Nu=Nu_f(1+(Nu_n/Nu_f)^n)^(1/n); opposing Nu=Nu_f(1-(Nu_n/Nu_f)^n)^(1/n); Ri=Gr/Re^2"
+range_note: "exponent 3..=4; Ri 0.1..=10; opposing nonpositive base gives NoValue"
+citations:
+  - source: "Churchill mixed convection correlation"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "independent formula values and errors in tests/data/mixed_convection.tsv"
+    test: tests/mixed_convection.rs
+  - route: X
+    what: "numpy float64 mirror values in tests/data/mixed_convection.tsv"
+    test: tests/mixed_convection.rs
+  - route: P
+    what: "limits, bounds, and symmetry properties"
+    test: tests/mixed_convection.rs
+types: [f32, f64]
