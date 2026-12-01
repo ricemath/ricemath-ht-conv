@@ -49,12 +49,12 @@ fn replay<T: Float + Into<f64>>(text: &str, eps: f64) -> usize {
 
 #[test]
 fn rows_f64() {
-    assert_eq!(replay::<f64>(F64_ROWS, f64::EPSILON), 36);
+    assert_eq!(replay::<f64>(F64_ROWS, f64::EPSILON), 48);
 }
 
 #[test]
 fn rows_f32() {
-    assert_eq!(replay::<f32>(F32_ROWS, f64::from(f32::EPSILON)), 36);
+    assert_eq!(replay::<f32>(F32_ROWS, f64::from(f32::EPSILON)), 48);
 }
 
 /// Route P: at `pe = 0` the three correlations give their constants exactly.
