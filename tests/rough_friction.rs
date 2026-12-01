@@ -9,37 +9,20 @@ fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        let row = fields.as_slice();
-        let [
-            name,
-            _,
-            re,
-            rr,
-            _,
-            _,
-            _,
-            error,
-            oracle,
-            _,
-            scale,
-            k,
-            range,
-            x,
-            _,
-        ] = row
-        else {
-            panic!("bad row: {line}")
-        };
+        assert_eq!(fields.len(), 15, "bad row: {line}");
+        let (name, re, rr) = (fields[0], fields[2], fields[3]);
+        let (error, oracle) = (fields[7], fields[8]);
+        let (scale, k, range, x) = (fields[10], fields[11], fields[12], fields[13]);
         let number = |s: &str| s.parse::<f64>().unwrap();
         let re = T::from_f64(number(re));
         let rr = T::from_f64(number(rr));
-        let result = match *name {
+        let result = match name {
             "colebrook_friction_factor" => colebrook_friction_factor(re, rr),
             "haaland_friction_factor" => haaland_friction_factor(re, rr),
             "swamee_jain_friction_factor" => swamee_jain_friction_factor(re, rr),
             _ => panic!("unknown function {name}"),
         };
-        match *error {
+        match error {
             "-" => {
                 let estimate = result.unwrap();
                 let oracle = T::from_f64(number(oracle));
@@ -51,9 +34,9 @@ fn replay<T: Float>(text: &str) {
                 );
                 assert_eq!(
                     estimate.out_of_range,
-                    if *range == "-" { None } else { Some(*range) }
+                    if range == "-" { None } else { Some(range) }
                 );
-                if *x != "-" {
+                if x != "-" {
                     let x = T::from_f64(number(x));
                     assert!((estimate.value - x).abs() <= T::from_f64(1e-6) * scale + bound);
                 }
