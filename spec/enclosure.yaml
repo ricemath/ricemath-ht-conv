@@ -1,0 +1,42 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: enclosure
+module: enclosure
+status: planned
+row: ENCLOSURES
+functions: [hollands_horizontal_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt, catton_vertical_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt]
+signatures: |
+  pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+  pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+  pub fn catton_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) -> Result<Estimate<T>, Error>
+  pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) -> Result<Estimate<T>, Error>
+summary: "the Nusselt number of natural convection in a horizontal layer heated from below (Hollands, Globe-Dropkin) and in a vertical cavity (Catton, MacGregor-Emery)"
+fixture: values.tsv hollands_horizontal_enclosure_nusselt
+formula: "Hollands (air): 1 + 1.44 [1 - 1708/Ra]+ + [(Ra/5830)^(1/3) - 1]+; Globe-Dropkin: 0.069 Ra^(1/3) Pr^0.074; Catton: 0.18 (Pr Ra/(0.2 + Pr))^0.29 for 1 <= H/L < 2, 0.22 (Pr Ra/(0.2 + Pr))^0.28 (H/L)^(-1/4) for 2 <= H/L <= 10; MacGregor-Emery: 0.42 Ra^(1/4) Pr^0.012 (H/L)^-0.3"
+range_note: "ra finite and >= 0, pr and h_over_l finite and > 0 (else InvalidInput); NoValue at ra = 0 for Globe-Dropkin, Catton, MacGregor-Emery; ranges: Hollands ra <= 1e5; Globe-Dropkin 3e5 <= ra <= 7e9; Catton Pr Ra/(0.2 + Pr) >= 1e3, ra <= 1e10, 1e-3 <= pr <= 1e5, 1 <= h_over_l <= 10; MacGregor-Emery 1e4 <= ra <= 1e7, 1 <= pr <= 2e4, 10 <= h_over_l <= 40"
+citations:
+  - source: "Hollands, K. G. T., Unny, T. E., Raithby, G. D. and Konicek, L. (1976), free convective heat transfer across inclined air layers (paper; the horizontal form)"
+    locator: "missing"
+    read: none
+  - source: "Globe, S. and Dropkin, D. (1959), natural convection heat transfer in liquids confined by two horizontal plates and heated from below (paper)"
+    locator: "missing"
+    read: none
+  - source: "Catton, I. (1978), natural convection in enclosures (paper)"
+    locator: "missing"
+    read: none
+  - source: "MacGregor, R. K. and Emery, A. P. (1969), free convection through vertical plane layers: moderate and high Prandtl number fluids (paper)"
+    locator: "missing"
+    read: none
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the range column (Estimate::out_of_range); the error rows (NoValue, InvalidInput with its name)"
+    test: tests/enclosure.rs
+  - route: X
+    what: "no ht function has these correlations: the x column is empty; the route O rows and route S of the generator stand for it"
+    test: tests/enclosure.rs
+  - route: P
+    what: "Nu rises with Ra (the mono column); Hollands is 1 (conduction) up to Ra = 1708; Catton is continuous in Ra; f32 agrees with f64"
+    test: tests/enclosure.rs
+types: [f32, f64]

@@ -1,0 +1,42 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: natural_external
+module: natural_external
+status: planned
+row: NATURAL-PLATE-CYLINDER-SPHERE
+functions: [churchill_chu_vertical_plate_nusselt, churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_horizontal_cylinder_nusselt, churchill_sphere_natural_nusselt]
+signatures: |
+  pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+  pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+  pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+  pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+summary: "the mean Nusselt number of natural convection on an isothermal vertical plate, horizontal cylinder and sphere (Churchill-Chu, Churchill)"
+fixture: values.tsv churchill_chu_vertical_plate_nusselt
+formula: "plate: (0.825 + 0.387 Ra^(1/6) / (1 + (0.492/Pr)^(9/16))^(8/27))^2; laminar plate: 0.68 + 0.670 Ra^(1/4) / (1 + (0.492/Pr)^(9/16))^(4/9); cylinder: (0.60 + 0.387 Ra^(1/6) / (1 + (0.559/Pr)^(9/16))^(8/27))^2; sphere: 2 + 0.589 Ra^(1/4) / (1 + (0.469/Pr)^(9/16))^(4/9)"
+range_note: "ra finite and >= 0, pr finite and > 0 (else InvalidInput); ranges: plate ra <= 1e12; laminar plate ra <= 1e9; cylinder ra <= 1e12; sphere ra <= 1e11, pr >= 0.7"
+citations:
+  - source: "Churchill, S. W. and Chu, H. H. S. (1975), correlating equations for laminar and turbulent free convection from a vertical plate (paper)"
+    locator: "missing"
+    read: none
+  - source: "Churchill, S. W. and Chu, H. H. S. (1975), correlating equations for laminar and turbulent free convection from a horizontal cylinder (paper)"
+    locator: "missing"
+    read: none
+  - source: "Churchill, S. W. (1983), free convection around immersed bodies (book chapter; the sphere form as the textbooks give it)"
+    locator: "missing"
+    read: none
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "ht (Python package, MIT), version 1.2.0"
+    locator: "route X values only (Nu_vertical_plate_Churchill and Nu_horizontal_cylinder_Churchill_Chu with Gr = Ra / Pr; Nu_sphere_Churchill is another form at a large Ra, so most of its x values are dropped); the public functions were called, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the range column (Estimate::out_of_range); the error rows (NoValue, InvalidInput with its name)"
+    test: tests/natural_external.rs
+  - route: X
+    what: "ht (MIT) in float64, the x column (Nu_vertical_plate_Churchill and Nu_horizontal_cylinder_Churchill_Chu with Gr = Ra / Pr; Nu_sphere_Churchill is another form at a large Ra, so most of its x values are dropped); check as in the fixture header"
+    test: tests/natural_external.rs
+  - route: P
+    what: "Nu rises with Ra (the mono column); the limits at Ra = 0 (0.825^2, 0.68, 0.60^2, 2); the laminar and the full plate forms agree within a few per cent below Ra = 1e9; f32 agrees with f64"
+    test: tests/natural_external.rs
+types: [f32, f64]

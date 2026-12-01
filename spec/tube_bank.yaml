@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tube_bank
+module: tube_bank
+status: planned
+row: TUBE-BANK
+functions: [zukauskas_tube_bank_nusselt, zukauskas_row_correction, tube_bank_max_velocity_ratio]
+signatures: |
+  pub fn zukauskas_tube_bank_nusselt<T: Float>(layout: TubeLayout, re: T, pr: T, pr_wall: T, st_over_sl: T) -> Result<Estimate<T>, Error>
+  pub fn zukauskas_row_correction<T: Float>(layout: TubeLayout, rows: u32) -> Result<Estimate<T>, Error>
+  pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, sl_over_d: T) -> Result<Estimate<T>, Error>
+summary: "the mean Nusselt number of a tube bank in cross flow (Zukauskas), the row correction for fewer than 20 rows, and the largest velocity in the bank over the approach velocity"
+fixture: values.tsv zukauskas_tube_bank_nusselt
+formula: "Nu = C Re_max^m Pr^0.36 (Pr/Pr_s)^(1/4) with C, m by layout and Re (table of the stub doc); C2 by linear interpolation in the row table; V_max/V = S_T/(S_T - D), staggered S_T/(2 (S_D - D)) when 2 (S_D - D) < S_T - D"
+range_note: "re, pr, pr_wall, st_over_sl, sl_over_d finite and > 0, st_over_d finite and > 1, rows >= 1, staggered S_D > D (else InvalidInput); ranges: 10 <= re <= 2e6, 0.7 <= pr <= 500, aligned st_over_sl >= 0.7; the row correction and the velocity ratio have no range"
+citations:
+  - source: "Zukauskas, A. (1972), heat transfer from tubes in crossflow (paper; the tables of C, m and of the row correction as the textbooks give them; the values were written from memory of the printed tables and were not checked against the paper: PLAN.md)"
+    locator: "missing"
+    read: none
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the range column (Estimate::out_of_range); the error rows (NoValue, InvalidInput with its name)"
+    test: tests/tube_bank.rs
+  - route: X
+    what: "no ht function has these correlations: the x column is empty; the route O rows and route S of the generator stand for it"
+    test: tests/tube_bank.rs
+  - route: P
+    what: "Nu rises with Re within a row of the table (the mono column); the row correction rises with the rows to 1 at 20; the velocity ratio is above 1 and falls as the pitches grow; f32 agrees with f64"
+    test: tests/tube_bank.rs
+types: [f32, f64]

@@ -1,0 +1,41 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: internal_turbulent
+module: internal_turbulent
+status: implemented
+row: seed
+functions: [dittus_boelter_nusselt, gnielinski_nusselt, petukhov_friction_factor]
+signatures: |
+  pub fn dittus_boelter_nusselt<T: Float>(re: T, pr: T, heat_flow: HeatFlow) -> Result<Estimate<T>, Error>
+  pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error>
+  pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error>
+summary: "the Nusselt number of fully developed turbulent flow in a smooth circular tube (Dittus-Boelter, Gnielinski) and the Petukhov friction factor"
+fixture: values.tsv dittus_boelter_nusselt
+formula: "Dittus-Boelter: 0.023 Re^0.8 Pr^n, n = 0.4 heating the fluid, 0.3 cooling it; Gnielinski: (f/8)(Re - 1000) Pr / (1 + 12.7 (f/8)^(1/2) (Pr^(2/3) - 1)); Petukhov: f = (0.790 ln Re - 1.64)^-2"
+range_note: "re, pr, fd finite and > 0 (else InvalidInput); NoValue: Gnielinski at Re <= 1000 or a denominator <= 0, Petukhov at 0.790 ln Re - 1.64 <= 0; ranges: Dittus-Boelter re >= 1e4, 0.6 <= pr <= 160; Gnielinski 3000 <= re <= 5e6, 0.5 <= pr <= 2000; Petukhov 3000 <= re <= 5e6"
+citations:
+  - source: "Dittus, F. W. and Boelter, L. M. K. (1930), heat transfer in automobile radiators of the tubular type (paper; the form with 0.023 as the textbooks give it)"
+    locator: "missing"
+    read: none
+  - source: "Gnielinski, V. (1976), new equations for heat and mass transfer in turbulent pipe and channel flow (paper)"
+    locator: "missing"
+    read: none
+  - source: "Petukhov, B. S. (1970), heat transfer and friction in turbulent pipe flow with variable physical properties (paper)"
+    locator: "missing"
+    read: none
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "ht (Python package, MIT), version 1.2.0"
+    locator: "route X values only (turbulent_Dittus_Boelter with revised=True, turbulent_Gnielinski; none for the friction factor); the public functions were called, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the range column (Estimate::out_of_range); the error rows (NoValue, InvalidInput with its name)"
+    test: tests/internal_turbulent.rs
+  - route: X
+    what: "ht (MIT) in float64, the x column (turbulent_Dittus_Boelter with revised=True, turbulent_Gnielinski; none for the friction factor); check as in the fixture header"
+    test: tests/internal_turbulent.rs
+  - route: P
+    what: "Nu rises with Re (the mono column); HeatFlow: the ratio of the two forms is Pr^0.1; Gnielinski at Pr = 1 is (f/8)(Re - 1000); f32 agrees with f64; the range flags at the bounds; the input checks come first, in the order of the arguments"
+    test: tests/internal_turbulent.rs
+types: [f32, f64]

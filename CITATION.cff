@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-ht-conv"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Convection heat-transfer correlations for f32 and f64: forced convection in tubes (turbulent and laminar entry), over flat plates, cylinders, spheres and tube banks, and natural convection on plates, cylinders and spheres and in enclosures and annuli, each with its validity range."

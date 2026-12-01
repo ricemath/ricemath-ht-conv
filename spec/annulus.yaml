@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: annulus
+module: annulus
+status: planned
+row: CONCENTRIC-ANNULI
+functions: [concentric_cylinders_conductivity_ratio, concentric_spheres_conductivity_ratio]
+signatures: |
+  pub fn concentric_cylinders_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ratio: T) -> Result<Estimate<T>, Error>
+  pub fn concentric_spheres_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ratio: T) -> Result<Estimate<T>, Error>
+summary: "the effective conductivity ratio k_eff / k of natural convection between concentric cylinders and between concentric spheres (Raithby-Hollands)"
+fixture: values.tsv concentric_cylinders_conductivity_ratio
+formula: "cylinders: 0.386 (Pr/(0.861 + Pr))^(1/4) Ra_c^(1/4), Ra_c = ln(Do/Di)^4 Ra_L / (L^3 (Di^-3/5 + Do^-3/5)^5); spheres: 0.74 (Pr/(0.861 + Pr))^(1/4) Ra_s^(1/4), Ra_s = L Ra_L / ((Di Do)^4 (Di^-7/5 + Do^-7/5)^5); L = (Do - Di)/2"
+range_note: "ra finite and >= 0, pr finite and > 0, diameter_ratio finite and > 1 (else InvalidInput); NoValue at ra = 0; ranges: cylinders 1e2 <= Ra_c <= 1e7; spheres 1e2 <= Ra_s <= 1e4 (name ra)"
+citations:
+  - source: "Raithby, G. D. and Hollands, K. G. T. (1975), a general method of obtaining approximate solutions to laminar and turbulent free convection problems (paper)"
+    locator: "missing"
+    read: none
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the range column (Estimate::out_of_range); the error rows (NoValue, InvalidInput with its name)"
+    test: tests/annulus.rs
+  - route: X
+    what: "no ht function has these correlations: the x column is empty; the route O rows and route S of the generator stand for it"
+    test: tests/annulus.rs
+  - route: P
+    what: "k_eff / k rises with Ra (the mono column); the result scales as Ra^(1/4); f32 agrees with f64"
+    test: tests/annulus.rs
+types: [f32, f64]
