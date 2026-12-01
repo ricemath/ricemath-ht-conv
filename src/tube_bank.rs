@@ -277,7 +277,7 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 ///
 /// ```
 /// use ricemath_ht_conv::TubeLayout;
-/// let ratio = ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio(
+/// let ratio = ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio::<f64>(
 ///     TubeLayout::Aligned, 2.0, 2.0,
 /// )
 /// .unwrap();
