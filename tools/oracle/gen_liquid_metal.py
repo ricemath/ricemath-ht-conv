@@ -47,27 +47,19 @@ def f32(x: float) -> float:
     return struct.unpack("<f", struct.pack("<f", x))[0]
 
 
-def next_up(x: float, *, single: bool) -> float:
-    """Return the next float above a positive x in the chosen precision."""
+def neighbour(x: float, *, single: bool, up: bool) -> float:
+    """Return the adjacent float above or below a positive x in the chosen precision."""
     if not single:
-        return math.nextafter(x, math.inf)
-    bits = struct.unpack("<I", struct.pack("<f", x))[0] + 1
-    return struct.unpack("<f", struct.pack("<I", bits))[0]
-
-
-def next_down(x: float, *, single: bool) -> float:
-    """Return the next float below a positive x in the chosen precision."""
-    if not single:
-        return math.nextafter(x, 0.0)
-    bits = struct.unpack("<I", struct.pack("<f", x))[0] - 1
+        return math.nextafter(x, math.inf if up else 0.0)
+    bits = struct.unpack("<I", struct.pack("<f", x))[0] + (1 if up else -1)
     return struct.unpack("<f", struct.pack("<I", bits))[0]
 
 
 def inputs(*, single: bool) -> list[float]:
     """Return the Pe values of a file: the grid, the bounds and their neighbours."""
     grid = [0.0, 1.0, 10.0, 99.0, 100.0, 1e3, 1e4, 1.0001e4, 1e6]
-    grid += [next_down(LO, single=single), next_up(LO, single=single)]
-    grid += [next_down(HI, single=single), next_up(HI, single=single)]
+    grid += [neighbour(LO, single=single, up=False), neighbour(LO, single=single, up=True)]
+    grid += [neighbour(HI, single=single, up=False), neighbour(HI, single=single, up=True)]
     return sorted({f32(v) if single else v for v in grid})
 
 
