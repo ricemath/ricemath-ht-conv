@@ -1,10 +1,10 @@
 //! Laminar flow in a circular tube with a thermal entry length: the Hausen and the
 //! Sieder-Tate correlations.
 //!
-//! Status: planned. Row `INTERNAL-LAMINAR-ENTRY` writes this module and its test file `tests/internal_laminar.rs`,
-//! and sets `status: implemented` in `spec/internal_laminar.yaml`. Nothing else is in this file yet.
+//! Row `INTERNAL-LAMINAR-ENTRY`. Spec: `spec/internal_laminar.yaml`.
+//! Replay and property tests: `tests/internal_laminar.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
+//! Function signatures (the spec file holds the formula, the input
 //! rules, the citations and the routes):
 //!
 //! ```text
@@ -44,3 +44,84 @@
 //! `within("viscosity_ratio", viscosity_ratio, 0.0044, 9.75)`, `at_least("gz", g, 2.0)`.
 //!
 //! Property: `hausen_nusselt` at `d_over_l = 0` is 3.66 (the fully developed value).
+
+use crate::error::{Error, check_input};
+use crate::estimate::{Estimate, Range};
+use crate::float::Float;
+
+/// The mean Hausen Nusselt number, `3.66 + 0.0668 Gz / (1 + 0.04 Gz^(2/3))`,
+/// where `Gz = (D/L) Re Pr`.
+///
+/// The characteristic length of `Nu = h D / k` and `re` is the inner tube diameter `D`.
+/// This form assumes a developed velocity profile and constant wall temperature.
+/// `re` and `pr` must be finite and greater than zero; `d_over_l = D/L` must be
+/// finite and at least zero. Validity range: `re <= 2300`; extrapolations are flagged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain, checked in argument order;
+/// [`Error::NoValue`] if the computed value is not finite and greater than zero.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::hausen_nusselt;
+/// // Zero diameter-to-length ratio gives the fully developed limit.
+/// let nu = hausen_nusselt(1000.0_f64, 1.0, 0.0).unwrap();
+/// assert_eq!(nu.value, 3.66);
+/// assert!(nu.in_range());
+/// ```
+pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("d_over_l", d_over_l, true)?;
+    let gz = (d_over_l * re) * pr;
+    let g13 = gz.cbrt();
+    let nu =
+        T::from_f64(3.66) + (T::from_f64(0.0668) * gz) / (T::ONE + T::from_f64(0.04) * (g13 * g13));
+    Range::new().at_most("re", re, 2300.0).value(nu)
+}
+
+/// The mean Sieder-Tate Nusselt number, `1.86 Gz^(1/3) (mu_bulk/mu_wall)^0.14`,
+/// where `Gz = (D/L) Re Pr`, for a constant wall temperature.
+///
+/// The characteristic length of `Nu = h D / k` and `re` is the inner tube diameter `D`.
+/// `re`, `pr`, and `viscosity_ratio = mu_bulk/mu_wall` must be finite and greater than
+/// zero; `d_over_l = D/L` must be finite and at least zero. Validity ranges, checked
+/// in order: `re <= 2300`, `0.48 <= pr <= 16700`, `0.0044 <= viscosity_ratio <= 9.75`,
+/// and `Gz^(1/3) viscosity_ratio^0.14 >= 2` (flag name `"gz"`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain, checked in argument order;
+/// [`Error::NoValue`] if the computed value is not finite and greater than zero,
+/// including when `d_over_l = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt;
+/// // Gz = 8 and viscosity ratio = 1 give Nu = 1.86 * 2.
+/// let nu = sieder_tate_laminar_nusselt(1000.0_f64, 1.0, 0.008, 1.0).unwrap();
+/// assert!((nu.value - 3.72).abs() < 1e-12);
+/// assert!(nu.in_range());
+/// ```
+pub fn sieder_tate_laminar_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("d_over_l", d_over_l, true)?;
+    check_input("viscosity_ratio", viscosity_ratio, false)?;
+    let g = ((d_over_l * re) * pr).cbrt() * viscosity_ratio.powf(T::from_f64(0.14));
+    let nu = T::from_f64(1.86) * g;
+    Range::new()
+        .at_most("re", re, 2300.0)
+        .within("pr", pr, 0.48, 16700.0)
+        .within("viscosity_ratio", viscosity_ratio, 0.0044, 9.75)
+        .at_least("gz", g, 2.0)
+        .value(nu)
+}
