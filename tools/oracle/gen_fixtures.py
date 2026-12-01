@@ -23,11 +23,11 @@ import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-import mpmath as mp
-import numpy as np
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -126,7 +126,7 @@ class Fn:
 
     name: str
     args: list[str]
-    grid: list[list[Point]]
+    grid: Sequence[Sequence[Point]]
     o: Callable[..., mp.mpf]
     s: Callable[..., mp.mpf]
     variants: list[str] = field(default_factory=lambda: ["-"])
@@ -502,7 +502,7 @@ def base(v: Point) -> float:
     return v[1] if isinstance(v, tuple) else v
 
 
-def densify(axis: list[Point], k: int) -> list[Point]:
+def densify(axis: Sequence[Point], k: int) -> Sequence[Point]:
     """Return the axis with k - 1 points between each two neighbours; the old points stay.
 
     The new points are geometric between two positive values and linear otherwise. Neighbours with
@@ -589,7 +589,7 @@ class Gen:
         defaults = [self.typ.r(DEFAULTS[a]) for a in fn.args]
         for i, an in enumerate(fn.args):
             for bv in BAD[RULES[an]]:
-                a = list(defaults)
+                a: list[float | None] = list(defaults)
                 a[i] = bv
                 self.add(Row(fn.name, variant, a, error=f"InvalidInput:{an}"))
 
@@ -729,7 +729,7 @@ class Gen:
             if row.o is not None and row.a[0] is not None:
                 groups.setdefault((row.function, row.variant, tuple(row.a[1:])), []).append(row)
         for rs in groups.values():
-            vals = [row.o for row in rs]
+            vals = [row.o for row in rs if row.o is not None]
             rising = all(b >= a for a, b in itertools.pairwise(vals))
             if len(vals) >= 3 and vals[-1] > vals[0] and rising:
                 for row in rs:
@@ -839,7 +839,7 @@ def write(typ: Typ, date: str, density: int = 1, out_dir: pathlib.Path = FIX) ->
     out = []
     for row in gen.rows:
         o = row.o
-        val = o is not None and row.scale is not None
+        sc = row.scale
         out.append(
             "\t".join(
                 [
@@ -847,10 +847,10 @@ def write(typ: Typ, date: str, density: int = 1, out_dir: pathlib.Path = FIX) ->
                     row.variant,
                     *[text(a) for a in row.a],
                     row.error,
-                    repr(float(o)) if val else "-",
-                    mp.nstr(o, 30) if val else "-",
-                    repr(float(row.scale)) if val else "-",
-                    str(row.k) if val else "-",
+                    repr(float(o)) if o is not None and sc is not None else "-",
+                    mp.nstr(o, 30) if o is not None and sc is not None else "-",
+                    repr(float(sc)) if o is not None and sc is not None else "-",
+                    str(row.k) if o is not None and sc is not None else "-",
                     row.rng,
                     text(row.x),
                     row.mono,
