@@ -9,8 +9,26 @@ fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        let [name, _, re, rr, _, _, _, error, oracle, _, scale, k, range, x, _] =
-            fields.as_slice() else { panic!("bad row: {line}") };
+        let [
+            name,
+            _,
+            re,
+            rr,
+            _,
+            _,
+            _,
+            error,
+            oracle,
+            _,
+            scale,
+            k,
+            range,
+            x,
+            _,
+        ] = fields.as_slice()
+        else {
+            panic!("bad row: {line}")
+        };
         let number = |s: &str| s.parse::<f64>().unwrap();
         let re = T::from_f64(number(re));
         let rr = T::from_f64(number(rr));
@@ -26,15 +44,24 @@ fn replay<T: Float>(text: &str) {
                 let oracle = T::from_f64(number(oracle));
                 let scale = T::from_f64(number(scale));
                 let bound = T::from_f64(number(k)) * T::EPSILON * scale;
-                assert!((estimate.value - oracle).abs() <= bound, "{line}: {estimate:?}");
-                assert_eq!(estimate.out_of_range, if *range == "-" { None } else { Some(*range) });
+                assert!(
+                    (estimate.value - oracle).abs() <= bound,
+                    "{line}: {estimate:?}"
+                );
+                assert_eq!(
+                    estimate.out_of_range,
+                    if *range == "-" { None } else { Some(*range) }
+                );
                 if *x != "-" {
                     let x = T::from_f64(number(x));
                     assert!((estimate.value - x).abs() <= T::from_f64(1e-6) * scale + bound);
                 }
             }
             "NoValue" => assert!(matches!(result, Err(Error::NoValue { .. })), "{line}"),
-            name => assert!(matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name), "{line}"),
+            name => assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name),
+                "{line}"
+            ),
         }
         count += 1;
     }
@@ -63,7 +90,10 @@ fn smooth_limit_approximations_and_heat_transfer() {
             let nu = gnielinski_nusselt(re, 7.0, fd).unwrap().value;
             assert!(nu > previous);
             previous = nu;
-            for approx in [haaland_friction_factor(re, rr), swamee_jain_friction_factor(re, rr)] {
+            for approx in [
+                haaland_friction_factor(re, rr),
+                swamee_jain_friction_factor(re, rr),
+            ] {
                 assert!((approx.unwrap().value / fd - 1.0).abs() < 0.03);
             }
         }
