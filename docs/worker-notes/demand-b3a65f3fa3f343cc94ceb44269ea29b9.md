@@ -5,6 +5,8 @@ Intent: implement `concentric_cylinders_conductivity_ratio` and `concentric_sphe
 Plan: read AGENTS.md, PLAN.md, the stub, the spec, and one existing replay test; write failing tests first; implement in the documented operation order; set spec status to implemented; run `tools/gate.sh`.
 
 Files touched: `src/annulus.rs`, `tests/annulus.rs` (new), `spec/annulus.yaml` only.
+
+Read the stub, spec, `internal_turbulent` (pattern), `error`/`estimate`/`Float`, and the mirror. Next: write `tests/annulus.rs` and the two functions in the documented operation order, then `cargo test --test annulus`.
 - 2026-12-01T06:44:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
 - 2026-12-01T06:45:48Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
 - 2026-12-01T06:46:49Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
