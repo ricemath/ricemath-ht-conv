@@ -1,0 +1,54 @@
+# generator: tools/oracle/gen_liquid_metal.py 1.0; python 3.12.3; decimal at 70 digits; date 2026-12-01
+# file: f64 values of the three liquid-metal correlations
+# bound: |y - o| <= 16 * eps * |o|, eps = 2^-52; f32 inputs are rounded to binary32 and the oracle is computed at the rounded input
+# range: in (inside 100 <= pe <= 1e4) or pe (the first input outside the range)
+# columns: function variant a1 o range error
+# error: '-' (a value) or InvalidInput:pe
+seban_shimazaki_nusselt	-	0.0	5.000000000000000000000000000000E+0	pe	-
+seban_shimazaki_nusselt	-	1.0	5.025000000000000000000000000000E+0	pe	-
+seban_shimazaki_nusselt	-	10.0	5.157739336120048312358590034156E+0	pe	-
+seban_shimazaki_nusselt	-	99.0	5.987297788804392336610002319528E+0	pe	-
+seban_shimazaki_nusselt	-	99.99999999999999	5.995267926383743013776767526401E+0	pe	-
+seban_shimazaki_nusselt	-	100.0	5.995267926383743126925630762719E+0	in	-
+seban_shimazaki_nusselt	-	100.00000000000001	5.995267926383743240074493999037E+0	in	-
+seban_shimazaki_nusselt	-	1000.0	1.127971607877395027771258016950E+1	in	-
+seban_shimazaki_nusselt	-	9999.999999999998	4.462232981152783136424468865733E+1	in	-
+seban_shimazaki_nusselt	-	10000.0	4.462232981152783713005253433479E+1	in	-
+seban_shimazaki_nusselt	-	10000.000000000002	4.462232981152784289586038001225E+1	pe	-
+seban_shimazaki_nusselt	-	10001.0	4.462549956621616335262380000283E+1	pe	-
+seban_shimazaki_nusselt	-	1000000.0	1.582393361200483123585900341556E+3	pe	-
+seban_shimazaki_nusselt	-	-1.0	-	-	InvalidInput:pe
+seban_shimazaki_nusselt	-	nan	-	-	InvalidInput:pe
+seban_shimazaki_nusselt	-	inf	-	-	InvalidInput:pe
+skupinski_nusselt	-	0.0	4.820000000000000000000000000000E+0	pe	-
+skupinski_nusselt	-	1.0	4.838500000000000000000000000000E+0	pe	-
+skupinski_nusselt	-	10.0	4.944214337791301183657113574309E+0	pe	-
+skupinski_nusselt	-	99.0	5.647107643636731812470956980336E+0	pe	-
+skupinski_nusselt	-	99.99999999999999	5.654010903401701167752801568719E+0	pe	-
+skupinski_nusselt	-	100.0	5.654010903401701265768905902173E+0	in	-
+skupinski_nusselt	-	100.00000000000001	5.654010903401701363785010235627E+0	in	-
+skupinski_nusselt	-	1000.0	1.041978984198741526725677099549E+1	in	-
+skupinski_nusselt	-	9999.999999999998	4.241860470232009596357733313465E+1	in	-
+skupinski_nusselt	-	10000.0	4.241860470232010161955136802742E+1	in	-
+skupinski_nusselt	-	10000.000000000002	4.241860470232010727552540292019E+1	pe	-
+skupinski_nusselt	-	10001.0	4.242171408003368521527978840375E+1	pe	-
+skupinski_nusselt	-	1000000.0	1.699827906725699526856244390704E+3	pe	-
+skupinski_nusselt	-	-1.0	-	-	InvalidInput:pe
+skupinski_nusselt	-	nan	-	-	InvalidInput:pe
+skupinski_nusselt	-	inf	-	-	InvalidInput:pe
+lyon_nusselt	-	0.0	7.000000000000000000000000000000E+0	pe	-
+lyon_nusselt	-	1.0	7.025000000000000000000000000000E+0	pe	-
+lyon_nusselt	-	10.0	7.157739336120048312358590034156E+0	pe	-
+lyon_nusselt	-	99.0	7.987297788804392336610002319528E+0	pe	-
+lyon_nusselt	-	99.99999999999999	7.995267926383743013776767526401E+0	pe	-
+lyon_nusselt	-	100.0	7.995267926383743126925630762719E+0	in	-
+lyon_nusselt	-	100.00000000000001	7.995267926383743240074493999037E+0	in	-
+lyon_nusselt	-	1000.0	1.327971607877395027771258016950E+1	in	-
+lyon_nusselt	-	9999.999999999998	4.662232981152783136424468865733E+1	in	-
+lyon_nusselt	-	10000.0	4.662232981152783713005253433479E+1	in	-
+lyon_nusselt	-	10000.000000000002	4.662232981152784289586038001225E+1	pe	-
+lyon_nusselt	-	10001.0	4.662549956621616335262380000283E+1	pe	-
+lyon_nusselt	-	1000000.0	1.584393361200483123585900341556E+3	pe	-
+lyon_nusselt	-	-1.0	-	-	InvalidInput:pe
+lyon_nusselt	-	nan	-	-	InvalidInput:pe
+lyon_nusselt	-	inf	-	-	InvalidInput:pe
