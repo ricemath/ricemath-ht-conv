@@ -244,9 +244,28 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// Richardson number `Ri = Gr / Re²`; `gr` is finite and at least 0 and `re` is finite and
 /// greater than 0. The validity range is `0.1 <= Ri <= 10`.
 ///
+/// # Usage
+///
+/// Use to judge whether buoyancy matters in forced flow: `Ri` near 1 means mixed convection.
+/// `gr` is the Grashof number and `re` the Reynolds number, both with the same length scale and
+/// properties. Values outside the validity range are flagged.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite inputs, negative `gr`, or nonpositive `re`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::natural_external::richardson_number;
+/// let ri = richardson_number(1.0e6_f64, 1.0e3).unwrap();
+/// assert!(ri.in_range());
+/// assert!((ri.value - 1.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`mixed_convection_nusselt`]: combines forced and natural Nusselt numbers.
 pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
     check_input("gr", gr, true)?;
     check_input("re", re, false)?;

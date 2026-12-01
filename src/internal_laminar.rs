@@ -146,9 +146,29 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London T form.
 ///
+/// # Usage
+///
+/// Use for fully developed laminar flow in a rectangular duct at constant wall temperature.
+/// `aspect` is the short side over the long side, finite and in `[0, 1]`. `Nu = h D / k` uses
+/// the hydraulic diameter of the duct.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite `aspect`, or `aspect` outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t;
+/// let nu = shah_london_rectangular_nusselt_t(1.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_london_rectangular_nusselt_h1`]: the constant-heat-flux form.
+/// - [`rectangular_hydraulic_diameter`]: the length scale for `Nu` and `Re`.
 pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
@@ -169,9 +189,29 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London H1 form.
 ///
+/// # Usage
+///
+/// Use for fully developed laminar flow in a rectangular duct with constant axial heat flux and
+/// constant peripheral wall temperature. `aspect` is the short side over the long side, finite
+/// and in `[0, 1]`. `Nu = h D / k` uses the hydraulic diameter of the duct.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite `aspect`, or `aspect` outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1;
+/// let nu = shah_london_rectangular_nusselt_h1(1.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_london_rectangular_nusselt_t`]: the constant-wall-temperature form.
+/// - [`rectangular_hydraulic_diameter`]: the length scale for `Nu` and `Re`.
 pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
@@ -192,10 +232,31 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
 
 /// Hydraulic diameter of a rectangular duct, `2 width height / (width + height)`.
 ///
+/// # Usage
+///
+/// Use to get the length scale for `Re` and `Nu = h D / k` in a rectangular duct. `width` and
+/// `height` are finite and greater than 0, in the same length unit; the result has that unit.
+/// The order of `width` and `height` does not matter.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite or nonpositive `width` or `height`;
 /// [`Error::NoValue`] when the result is not finite and positive.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter;
+/// // A square duct has a hydraulic diameter equal to its side.
+/// let d = rectangular_hydraulic_diameter(2.0_f64, 2.0).unwrap();
+/// assert!((d - 2.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_london_rectangular_nusselt_t`]: fully developed Nusselt number at constant wall
+///   temperature.
+/// - [`shah_london_rectangular_nusselt_h1`]: fully developed Nusselt number at constant heat flux.
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_input("width", width, false)?;
     check_input("height", height, false)?;
