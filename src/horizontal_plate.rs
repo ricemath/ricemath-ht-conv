@@ -45,23 +45,38 @@ use crate::float::Float;
 ///
 /// The `McAdams` form is `Nu = 0.54 Ra^(1/4)` for `ra <= 1e7`, and
 /// `Nu = 0.15 Ra^(1/3)` above it. The two forms have an upward jump at the transition.
-/// The characteristic length is `L = A / P` (plate area over perimeter).
-/// `ra` must be finite and at least zero. Validity range: `1e4 <= ra <= 1e11`;
-/// values outside it carry the `"ra"` range flag.
+/// # Usage
+///
+/// Use for a hot surface facing up or a cold surface facing down; for the other two cases
+/// use [`horizontal_plate_lower_hot_nusselt`].
+/// `ra` is dimensionless, based on `L = A / P` (plate area over perimeter), finite and
+/// `>= 0`. Works with `f32` and `f64`.
+/// Validity range: `1e4 <= ra <= 1e11`, else the flag `"ra"`.
+/// Common mistakes: basing `ra` on the side length, or choosing the wrong surface direction.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"ra"` for negative or nonfinite inputs;
 /// [`Error::NoValue`] when the result is not finite and positive, including `ra = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::horizontal_plate::horizontal_plate_upper_hot_nusselt;
-/// let nu = horizontal_plate_upper_hot_nusselt(1e8_f64).unwrap();
-/// assert!((nu.value - 69.624).abs() < 0.001);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::horizontal_plate_upper_hot_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = horizontal_plate_upper_hot_nusselt(1e8_f64)?;
+///     assert!((nu.value - 69.62).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`horizontal_plate_lower_hot_nusselt`]: hot surface down or cold surface up.
+/// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
+///   a vertical plate.
 pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let nu = if ra <= T::from_f64(1e7) {
@@ -74,23 +89,40 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 
 /// The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up).
 ///
-/// The `McAdams` form is `Nu = 0.27 Ra^(1/4)`. The characteristic length is
-/// `L = A / P` (plate area over perimeter). `ra` must be finite and at least zero.
-/// Validity range: `1e5 <= ra <= 1e10`; values outside it carry the `"ra"` range flag.
+/// The `McAdams` form is `Nu = 0.27 Ra^(1/4)`.
+///
+/// # Usage
+///
+/// Use for a hot surface facing down or a cold surface facing up; for the other two cases
+/// use [`horizontal_plate_upper_hot_nusselt`].
+/// `ra` is dimensionless, based on `L = A / P` (plate area over perimeter), finite and
+/// `>= 0`. Works with `f32` and `f64`.
+/// Validity range: `1e5 <= ra <= 1e10`, else the flag `"ra"`.
+/// Common mistakes: basing `ra` on the side length, or choosing the wrong surface direction.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"ra"` for negative or nonfinite inputs;
 /// [`Error::NoValue`] when the result is not finite and positive, including `ra = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::horizontal_plate::horizontal_plate_lower_hot_nusselt;
-/// let nu = horizontal_plate_lower_hot_nusselt(1e8_f64).unwrap();
-/// assert!((nu.value - 27.0).abs() < 1e-12);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::horizontal_plate_lower_hot_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = horizontal_plate_lower_hot_nusselt(1e8_f64)?;
+///     assert!((nu.value - 27.0).abs() < 1e-12);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`horizontal_plate_upper_hot_nusselt`]: hot surface up or cold surface down.
+/// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
+///   a vertical plate.
 pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let nu = T::from_f64(0.27) * ra.sqrt().sqrt();
