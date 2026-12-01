@@ -49,7 +49,7 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// // Ra = 0: the Rayleigh term is 0, so Nu = 0.825^2 = 0.680625.
 /// let nu = ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_nusselt(0.0_f64, 0.7)
 ///     .unwrap();
-/// assert!((nu.value - 0.680625).abs() < 1e-15);
+/// assert!((nu.value - 0.680_625).abs() < 1e-15);
 /// assert!(nu.in_range());
 /// ```
 pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {

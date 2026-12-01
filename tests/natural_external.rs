@@ -61,7 +61,7 @@ fn zero_rayleigh_limits() {
     let laminar = churchill_chu_vertical_plate_laminar_nusselt(0.0, pr).unwrap();
     let cylinder = churchill_chu_horizontal_cylinder_nusselt(0.0, pr).unwrap();
     let sphere = churchill_sphere_natural_nusselt(0.0, pr).unwrap();
-    assert!((plate.value - 0.680625).abs() < 1e-15);
+    assert!((plate.value - 0.680_625).abs() < 1e-15);
     assert!((laminar.value - 0.68).abs() < 1e-15);
     assert!((cylinder.value - 0.36).abs() < 1e-15);
     assert!((sphere.value - 2.0).abs() < 1e-15);
