@@ -7,12 +7,8 @@ import importlib.metadata
 import math
 import pathlib
 import platform
-from typing import TYPE_CHECKING
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 mp = importlib.import_module("mpmath")
 
@@ -58,29 +54,6 @@ def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
     return D(1) / (y * y)
 
 
-def value_row(
-    D: type, name: str, re: float, rr: float, xfunc: Callable[[float, float], float],
-) -> list[str]:
-    """Build one value row, including its measured tolerance and range flag."""
-    re, rr = float(D(re)), float(D(rr))
-    o_dec = oracle(name, re, rr)
-    o = mp.mpf(o_dec)
-    error = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o)
-    measured = error / (mp.mpf(float(np.finfo(D).eps)) * abs(o))
-    k = 2 ** max(4, math.ceil(math.log2(max(1, float(measured)) * 4)))
-    assert k <= 1024
-    flag = "-"
-    if not (5000 if name == "swamee_jain" else 4000) <= re <= 1e8:
-        flag = "re"
-    elif rr > float(D(0.05)) or (name == "swamee_jain" and rr < float(D(1e-6))):
-        flag = "rel_roughness"
-    x = repr(xfunc(re, rr))
-    if abs(mp.mpf(x) - o) > mp.mpf("1e-6") * abs(o):
-        x = "-"
-    return [f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
-            repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"]
-
-
 def generate(D: type, date: str, xfuncs: tuple) -> None:
     """Write a complete grid, boundary neighbors and invalid-input rows."""
     rows = []
@@ -93,7 +66,24 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
         neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
         points.extend((1e5, float(v)) for v in neighbors)
     for name, xfunc in zip(NAMES, xfuncs, strict=True):
-        rows.extend(value_row(D, name, re, rr, xfunc) for re, rr in points)
+        for raw_re, raw_rr in points:
+            re, rr = float(D(raw_re)), float(D(raw_rr))
+            o_dec = oracle(name, re, rr)
+            o = mp.mpf(o_dec)
+            error = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o)
+            measured = error / (mp.mpf(float(np.finfo(D).eps)) * abs(o))
+            k = 2 ** max(4, math.ceil(math.log2(max(1, float(measured)) * 4)))
+            assert k <= 1024
+            flag = "-"
+            if not (5000 if name == "swamee_jain" else 4000) <= re <= 1e8:
+                flag = "re"
+            elif rr > float(D(0.05)) or (name == "swamee_jain" and rr < float(D(1e-6))):
+                flag = "rel_roughness"
+            x = repr(xfunc(re, rr))
+            if abs(mp.mpf(x) - o) > mp.mpf("1e-6") * abs(o):
+                x = "-"
+            rows.append([f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
+                    repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"])
         for re, rr, error in (
             (0, 0, "re"), (-1, 0, "re"), (np.nan, 0, "re"), (np.inf, 0, "re"),
             (1e5, -1, "rel_roughness"), (1e5, np.nan, "rel_roughness"),
@@ -117,8 +107,7 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def main() -> None:
-    """Generate both files without importing or invoking the Rust code."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -127,7 +116,3 @@ def main() -> None:
     with mp.workdps(70):
         for D in (np.float64, np.float32):
             generate(D, args.date, xfuncs)
-
-
-if __name__ == "__main__":
-    main()
