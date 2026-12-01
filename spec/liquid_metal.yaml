@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: liquid_metal
+module: internal_classic
+status: implemented
+row: HTCONV-LIQUID-METAL-TUBE-FLOW
+functions: [seban_shimazaki_nusselt, skupinski_nusselt, lyon_nusselt]
+signatures: |
+  pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+  pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+  pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+summary: "the Nusselt number of liquid-metal turbulent tube flow (Seban-Shimazaki, Skupinski, Lyon)"
+fixture: ../data/liquid_metal.tsv seban_shimazaki_nusselt
+formula: "Seban-Shimazaki: 5.0 + 0.025 Pe^0.8 (constant wall temperature); Skupinski: 4.82 + 0.0185 Pe^0.827 (constant heat flux); Lyon: 7.0 + 0.025 Pe^0.8 (constant heat flux); Pe = Re Pr"
+range_note: "pe finite and at least 0 (else InvalidInput, name pe); range 100 <= pe <= 1e4 (name pe)"
+citations:
+  - source: "Seban, R. A. and Shimazaki, T. T. (1951), heat transfer to a fluid flowing turbulently in a smooth pipe with walls at constant temperature (paper)"
+    locator: "missing"
+    read: none
+  - source: "Skupinski, E., Tortel, J. and Vautrey, L. (1965), determination des coefficients de convection d'un alliage sodium-potassium a partir de mesures experimentales (paper)"
+    locator: "missing"
+    read: none
+  - source: "Lyon, R. N. (1951), liquid-metal heat-transfer coefficients (paper)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "decimal at 70 digits in tools/oracle/gen_liquid_metal.py; tests/data/liquid_metal.tsv and _f32.tsv; the bound 16 eps |o|, the range flag and the error rows (InvalidInput pe)"
+    test: tests/liquid_metal.rs
+  - route: X
+    what: "no ht function has these correlations: the x column is empty; route O stands for it"
+    test: tests/liquid_metal.rs
+  - route: P
+    what: "pe = 0 gives the constants 5.0, 4.82, 7.0; Lyon above Skupinski in range; f32 agrees with f64 to 1e-5 relative"
+    test: tests/liquid_metal.rs
+types: [f32, f64]

@@ -104,7 +104,7 @@ def write_file(path: pathlib.Path, single: bool, date: str) -> int:
 
 def main() -> None:
     """Parse the date, write both files and print the row counts."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Write the liquid-metal fixture rows.")
     parser.add_argument("--date", required=True, help="YYYY-MM-DD")
     args = parser.parse_args()
     data = ROOT / "tests" / "data"
