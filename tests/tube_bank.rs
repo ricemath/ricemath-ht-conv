@@ -70,7 +70,10 @@ fn row_correction_does_not_fall() {
         let mut previous = 0.0_f64;
         for rows in 1..=30 {
             let value = zukauskas_row_correction::<f64>(bank, rows).unwrap().value;
-            assert!(value >= previous, "{bank:?} rows={rows}: {value} then {previous}");
+            assert!(
+                value >= previous,
+                "{bank:?} rows={rows}: {previous} then {value}"
+            );
             previous = value;
         }
     }
@@ -111,31 +114,57 @@ fn agrees(got: f32, full: f64) {
     assert!(err <= bound, "{got} vs {full}: err={err}, bound={bound}");
 }
 
-/// Two points of each function: `f32` stays within 32 `f32::EPSILON` relative of `f64`.
+fn same_f32_nusselt(layout: TubeLayout, re: f32, pr: f32, pr_wall: f32, pitch: f32) {
+    let narrow = zukauskas_tube_bank_nusselt(layout, re, pr, pr_wall, pitch).unwrap();
+    let wide = zukauskas_tube_bank_nusselt(
+        layout,
+        f64::from(re),
+        f64::from(pr),
+        f64::from(pr_wall),
+        f64::from(pitch),
+    )
+    .unwrap();
+    agrees(narrow.value, wide.value);
+}
+
+/// Two points of each function: `f32` stays within 32 `f32::EPSILON` relative of `f64`
+/// at the same `f32` inputs.
 #[test]
 fn f32_agrees_with_f64() {
-    let nu32 = zukauskas_tube_bank_nusselt(TubeLayout::Aligned, 1.0e4_f32, 0.7, 0.7, 1.0).unwrap();
-    let nu64 = zukauskas_tube_bank_nusselt(TubeLayout::Aligned, 1.0e4_f64, 0.7, 0.7, 1.0).unwrap();
-    agrees(nu32.value, nu64.value);
-    let nu32 = zukauskas_tube_bank_nusselt(TubeLayout::Staggered, 1.0e4_f32, 7.0, 5.0, 1.2).unwrap();
-    let nu64 = zukauskas_tube_bank_nusselt(TubeLayout::Staggered, 1.0e4_f64, 7.0, 5.0, 1.2).unwrap();
-    agrees(nu32.value, nu64.value);
-
+    same_f32_nusselt(TubeLayout::Aligned, 1.0e4, 0.7, 0.7, 1.0);
+    same_f32_nusselt(TubeLayout::Staggered, 1.0e4, 7.0, 5.0, 1.2);
     agrees(
-        zukauskas_row_correction::<f32>(TubeLayout::Aligned, 4).unwrap().value,
-        zukauskas_row_correction::<f64>(TubeLayout::Aligned, 4).unwrap().value,
+        zukauskas_row_correction::<f32>(TubeLayout::Aligned, 4)
+            .unwrap()
+            .value,
+        zukauskas_row_correction::<f64>(TubeLayout::Aligned, 4)
+            .unwrap()
+            .value,
     );
     agrees(
-        zukauskas_row_correction::<f32>(TubeLayout::Staggered, 6).unwrap().value,
-        zukauskas_row_correction::<f64>(TubeLayout::Staggered, 6).unwrap().value,
+        zukauskas_row_correction::<f32>(TubeLayout::Staggered, 6)
+            .unwrap()
+            .value,
+        zukauskas_row_correction::<f64>(TubeLayout::Staggered, 6)
+            .unwrap()
+            .value,
     );
-
+    let (st, sl) = (2.0_f32, 2.0_f32);
     agrees(
-        tube_bank_max_velocity_ratio(TubeLayout::Aligned, 2.0_f32, 2.0).unwrap().value,
-        tube_bank_max_velocity_ratio(TubeLayout::Aligned, 2.0_f64, 2.0).unwrap().value,
+        tube_bank_max_velocity_ratio(TubeLayout::Aligned, st, sl)
+            .unwrap()
+            .value,
+        tube_bank_max_velocity_ratio(TubeLayout::Aligned, f64::from(st), f64::from(sl))
+            .unwrap()
+            .value,
     );
+    let (st, sl) = (1.5_f32, 0.9_f32);
     agrees(
-        tube_bank_max_velocity_ratio(TubeLayout::Staggered, 1.5_f32, 0.9).unwrap().value,
-        tube_bank_max_velocity_ratio(TubeLayout::Staggered, 1.5_f64, 0.9).unwrap().value,
+        tube_bank_max_velocity_ratio(TubeLayout::Staggered, st, sl)
+            .unwrap()
+            .value,
+        tube_bank_max_velocity_ratio(TubeLayout::Staggered, f64::from(st), f64::from(sl))
+            .unwrap()
+            .value,
     );
 }
