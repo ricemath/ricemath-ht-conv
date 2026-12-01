@@ -11,13 +11,22 @@ fn replay_all<T: Float>() {
     let r = common::replay::<T, _>("sieder_tate_turbulent_nusselt", |_, a| {
         sieder_tate_turbulent_nusselt(a[0], a[1], a[2])
     });
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (120, 12, 72, 108));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (120, 12, 72, 108)
+    );
     let r = common::replay::<T, _>("colburn_nusselt", |_, a| colburn_nusselt(a[0], a[1]));
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (56, 8, 32, 48));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (56, 8, 32, 48)
+    );
     let r = common::replay::<T, _>("petukhov_nusselt", |_, a| {
         petukhov_nusselt(a[0], a[1], a[2])
     });
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (208, 40, 108, 0));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (208, 40, 108, 0)
+    );
 }
 
 #[test]
@@ -34,7 +43,9 @@ fn replay_f32() {
 #[test]
 fn colburn_over_sieder_tate_is_the_constant_ratio() {
     let colburn = colburn_nusselt(1e5_f64, 5.0).unwrap().value;
-    let sieder = sieder_tate_turbulent_nusselt(1e5_f64, 5.0, 1.0).unwrap().value;
+    let sieder = sieder_tate_turbulent_nusselt(1e5_f64, 5.0, 1.0)
+        .unwrap()
+        .value;
     let want = 0.023 / 0.027;
     assert!((colburn / sieder - want).abs() <= 1e-12);
 }
@@ -50,8 +61,12 @@ fn petukhov_at_unit_prandtl() {
 /// Route P: the viscosity-ratio factor of Sieder-Tate is `(mu / mu_s)^0.14`.
 #[test]
 fn sieder_tate_viscosity_ratio_power() {
-    let two = sieder_tate_turbulent_nusselt(1e5_f64, 5.0, 2.0).unwrap().value;
-    let one = sieder_tate_turbulent_nusselt(1e5_f64, 5.0, 1.0).unwrap().value;
+    let two = sieder_tate_turbulent_nusselt(1e5_f64, 5.0, 2.0)
+        .unwrap()
+        .value;
+    let one = sieder_tate_turbulent_nusselt(1e5_f64, 5.0, 1.0)
+        .unwrap()
+        .value;
     let want = 2.0_f64.powf(0.14);
     assert!((two / one - want).abs() <= 1e-12 * want);
 }
@@ -70,7 +85,9 @@ fn f32_agrees_with_f64() {
         let fd = 0.02_f32;
         check(
             sieder_tate_turbulent_nusselt(re, pr, vr).unwrap().value,
-            sieder_tate_turbulent_nusselt(re64, pr64, f64::from(vr)).unwrap().value,
+            sieder_tate_turbulent_nusselt(re64, pr64, f64::from(vr))
+                .unwrap()
+                .value,
         );
         check(
             colburn_nusselt(re, pr).unwrap().value,

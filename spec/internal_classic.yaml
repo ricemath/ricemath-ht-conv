@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: internal_classic
 module: internal_classic
-status: planned
+status: implemented
 row: INTERNAL-SIEDER-TATE-COLBURN-PETUKHOV
 functions: [sieder_tate_turbulent_nusselt, colburn_nusselt, petukhov_nusselt]
 signatures: |
