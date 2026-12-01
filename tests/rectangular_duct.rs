@@ -1,3 +1,5 @@
+//! Tests for fully developed rectangular duct correlations.
+
 use ricemath_ht_conv::internal_laminar::{
     rectangular_hydraulic_diameter, shah_london_rectangular_nusselt_h1,
     shah_london_rectangular_nusselt_t,
