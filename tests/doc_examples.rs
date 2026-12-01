@@ -1,4 +1,4 @@
-//! The Rust blocks of README.md, one test per block.
+//! Runnable Rust blocks from the README and how-to guides, one test per block.
 
 use ricemath_ht_conv::{
     Error, HeatFlow, colburn_nusselt, dittus_boelter_nusselt, gnielinski_nusselt,
@@ -27,4 +27,85 @@ fn readme_block_3_f32_and_f64() {
     let nu32 = colburn_nusselt(5e4_f32, 3.0).unwrap();
     let nu64 = colburn_nusselt(5e4_f64, 3.0).unwrap();
     assert!((f64::from(nu32.value) / nu64.value - 1.0).abs() < 1e-4);
+}
+
+#[test]
+fn nusselt_number_turbulent_tube_flow_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{gnielinski_nusselt, petukhov_friction_factor};
+    use std::io::Write;
+
+    let re = 5e4_f64; // Reynolds number, dimensionless, on inner diameter.
+    let pr = 3.0; // Prandtl number, dimensionless, at bulk temperature.
+    let fd = petukhov_friction_factor(re)?.checked()?;
+    let nu = gnielinski_nusselt(re, pr, fd)?.checked()?;
+    assert!(nu.is_finite() && nu > 0.0);
+    writeln!(std::io::stdout(), "Darcy factor = {fd}, Nu = {nu}")?;
+    Ok(())
+}
+
+#[test]
+fn nusselt_number_laminar_tube_flow_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{hausen_nusselt, sieder_tate_laminar_nusselt};
+    use std::io::Write;
+
+    let re = 1000.0_f64; // Reynolds number, dimensionless, on inner diameter.
+    let pr = 1.0; // Prandtl number, dimensionless.
+    let d_over_l = 0.008; // Inner diameter / length, same length units.
+    let viscosity_ratio = 1.0; // Bulk / wall viscosity, same viscosity units.
+    let hausen = hausen_nusselt(re, pr, d_over_l)?.checked()?;
+    let sieder = sieder_tate_laminar_nusselt(re, pr, d_over_l, viscosity_ratio)?.checked()?;
+    assert!(hausen > 3.66 && sieder > 0.0);
+    writeln!(std::io::stdout(), "Hausen Nu = {hausen}, Sieder-Tate Nu = {sieder}")?;
+    Ok(())
+}
+
+#[test]
+fn nusselt_number_flat_plate_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{
+        flat_plate_laminar_average_nusselt, flat_plate_laminar_local_nusselt,
+    };
+    use std::io::Write;
+
+    let re = 1e5_f64; // Dimensionless Re at x (local) or L (mean).
+    let pr = 0.7; // Dimensionless Pr at film temperature.
+    let local = flat_plate_laminar_local_nusselt(re, pr)?.checked()?;
+    let mean = flat_plate_laminar_average_nusselt(re, pr)?.checked()?;
+    assert!((mean / local - 2.0).abs() < f64::EPSILON);
+    writeln!(std::io::stdout(), "Local Nu = {local}, mean Nu = {mean}")?;
+    Ok(())
+}
+
+#[test]
+fn nusselt_number_cylinder_sphere_cross_flow_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{churchill_bernstein_cylinder_nusselt, whitaker_sphere_nusselt};
+    use std::io::Write;
+
+    let re = 1e4_f64; // Reynolds number, dimensionless, on diameter.
+    let pr = 0.71; // Prandtl number, dimensionless.
+    let viscosity_ratio = 1.0; // Free-stream / wall viscosity, same units.
+    let cylinder = churchill_bernstein_cylinder_nusselt(re, pr)?.checked()?;
+    let sphere = whitaker_sphere_nusselt(re, pr, viscosity_ratio)?.checked()?;
+    assert!(cylinder > 0.0 && sphere > 2.0);
+    writeln!(std::io::stdout(), "Cylinder Nu = {cylinder}, sphere Nu = {sphere}")?;
+    Ok(())
+}
+
+// Given a guide block, when its example changes, then its runnable test must change too.
+fn assert_guide_block(guide: &str) {
+    let tests = include_str!("doc_examples.rs");
+    for block in guide.split("```rust\n").skip(1) {
+        let body = block.split("\n```").next().unwrap();
+        let indented = body.lines().map(|line| {
+            if line.is_empty() { String::new() } else { format!("    {line}") }
+        }).collect::<Vec<_>>().join("\n");
+        assert!(tests.contains(&indented), "guide block differs from its test");
+    }
+}
+
+#[test]
+fn guide_blocks_match_runnable_tests() {
+    assert_guide_block(include_str!("../docs/guide/nusselt-number-turbulent-tube-flow.md"));
+    assert_guide_block(include_str!("../docs/guide/nusselt-number-laminar-tube-flow.md"));
+    assert_guide_block(include_str!("../docs/guide/nusselt-number-flat-plate.md"));
+    assert_guide_block(include_str!("../docs/guide/nusselt-number-cylinder-sphere-cross-flow.md"));
 }
