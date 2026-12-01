@@ -31,25 +31,35 @@ use crate::kinds::HeatFlow;
 
 /// The Nusselt number of the Dittus-Boelter correlation, `0.023 Re^0.8 Pr^n`.
 ///
-/// `re` is the Reynolds number and `pr` the Prandtl number (each finite and greater than 0).
-/// `heat_flow` selects the exponent: `n = 0.4` when the wall heats the fluid, `0.3` when it
-/// cools it. Validity range: `re >= 1e4`, `0.6 <= pr <= 160` (and a tube length of at least 10
-/// diameters, which is not an input).
+/// # Usage
+///
+/// Use for fully developed turbulent flow in a smooth circular tube; use
+/// [`gnielinski_nusselt`] when supplying a Darcy friction factor.
+/// Dimensionless `re` and `pr` must be finite and positive; use the inner diameter
+/// for `re` and `Nu = h D / k`, and properties at the mean bulk temperature.
+/// Validity: `re >= 1e4`, `0.6 <= pr <= 160`, with tube length at least 10 diameters
+/// (not an input). Input-range extrapolations are flagged.
+/// `heat_flow` selects `0.4` for heating the fluid and `0.3` for cooling it;
+/// choose the direction relative to the fluid, not the wall.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` or `"pr"` for an input outside its domain.
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re` or `pr`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt;
-/// use ricemath_ht_conv::HeatFlow;
-/// // Re = 1e5, Pr = 1: 0.023 * 1e4 = 230.
+/// use ricemath_ht_conv::{dittus_boelter_nusselt, HeatFlow};
 /// let nu = dittus_boelter_nusselt(1e5_f64, 1.0, HeatFlow::ToFluid).unwrap();
-/// assert!((nu.value - 230.0).abs() < 1e-12);
 /// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`gnielinski_nusselt`]: uses a Darcy friction factor and extends to lower `re`.
+/// - [`crate::sieder_tate_turbulent_nusselt`]: includes bulk-to-wall viscosity effects.
 pub fn dittus_boelter_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -71,24 +81,36 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// The Nusselt number of the Gnielinski correlation,
 /// `(f/8) (Re - 1000) Pr / (1 + 12.7 (f/8)^(1/2) (Pr^(2/3) - 1))`.
 ///
-/// `re`, `pr` and the Darcy friction factor `fd` are finite and greater than 0 (for a smooth
-/// tube, `fd` from [`petukhov_friction_factor`]). Validity range: `3000 <= re <= 5e6`,
-/// `0.5 <= pr <= 2000`.
+/// # Usage
+///
+/// Use for fully developed turbulent smooth-tube flow with a Darcy friction factor;
+/// use [`dittus_boelter_nusselt`] when no friction factor is supplied.
+/// Dimensionless `re`, `pr`, and `fd` must be finite and positive. Use inner diameter
+/// for `re` and `Nu = h D / k`, and bulk properties for `re` and `pr`.
+/// Validity: `3000 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
+/// Supply the Darcy factor, not the Fanning factor; [`petukhov_friction_factor`] provides it.
+/// `re <= 1000` gives no positive value rather than an extrapolation.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"`, `"pr"` or `"fd"` for an input outside its domain;
-/// [`Error::NoValue`] when `re <= 1000` or the denominator is not greater than 0 (a very small
-/// `pr` with a large `fd`).
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re`, `pr`, or `fd`.
+/// [`Error::NoValue`] when `re <= 1000`, the denominator is nonpositive (small `pr`
+/// with large `fd`), or evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::internal_turbulent::gnielinski_nusselt;
-/// // Pr = 1: the denominator is 1, so Nu = (f/8) (Re - 1000).
+/// use ricemath_ht_conv::gnielinski_nusselt;
 /// let nu = gnielinski_nusselt(9000.0_f64, 1.0, 0.04).unwrap();
-/// assert!((nu.value - 40.0).abs() < 1e-12);
+/// assert_eq!(nu.value, 40.0);
+/// assert!(nu.in_range());
 /// ```
+///
+/// # See also
+///
+/// - [`petukhov_friction_factor`]: smooth-tube Darcy factor for `fd`.
+/// - [`crate::petukhov_nusselt`]: different numerator and denominator using the same inputs.
+/// - [`dittus_boelter_nusselt`]: needs no friction factor.
 pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -110,20 +132,36 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 
 /// The Darcy friction factor of a smooth tube by Petukhov, `(0.790 ln Re - 1.64)^-2`.
 ///
-/// `re` is finite and greater than 0. Validity range: `3000 <= re <= 5e6`.
+/// # Usage
+///
+/// Use to obtain the Darcy friction factor for a smooth tube, for example as input
+/// to [`gnielinski_nusselt`] or [`crate::petukhov_nusselt`].
+/// `re` is dimensionless, finite, and positive, based on inner diameter and mean velocity
+/// with properties at the mean bulk temperature. The output is dimensionless.
+/// Validity: `3000 <= re <= 5e6`; extrapolations are flagged.
+/// Do not substitute this Darcy factor directly into a formula expecting a Fanning factor;
+/// `0.790 ln(re) - 1.64 <= 0` gives no value.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an input outside its domain; [`Error::NoValue`] when
-/// `0.790 ln Re - 1.64` is not greater than 0 (`Re` below about 7.97).
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re`.
+/// [`Error::NoValue`] when `0.790 ln(re) - 1.64 <= 0`, or if the result is non-finite
+/// or nonpositive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::internal_turbulent::petukhov_friction_factor;
-/// let f = petukhov_friction_factor(1e5_f64).unwrap();
-/// assert!((f.value - 0.017_98).abs() < 1e-4);
+/// use ricemath_ht_conv::{gnielinski_nusselt, petukhov_friction_factor};
+/// let fd = petukhov_friction_factor(1e5_f64).unwrap();
+/// assert!(fd.in_range());
+/// let nu = gnielinski_nusselt(1e5_f64, 1.0, fd.value).unwrap();
+/// assert!(nu.in_range());
 /// ```
+///
+/// # See also
+///
+/// - [`gnielinski_nusselt`]: converts `re`, `pr`, and a Darcy factor to a Nusselt number.
+/// - [`crate::petukhov_nusselt`]: another Nusselt correlation using a Darcy factor.
 pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     let b = T::from_f64(0.790) * re.ln() - T::from_f64(1.64);

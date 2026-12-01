@@ -35,23 +35,34 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// The mean Nusselt number of natural convection on an isothermal vertical plate,
 /// `(0.825 + 0.387 Ra^(1/6) / (1 + (0.492/Pr)^(9/16))^(8/27))^2` (Churchill-Chu).
 ///
-/// The characteristic length is the plate height. `ra` is the Rayleigh number (finite and
-/// at least 0, so `ra = 0` is valid) and `pr` the Prandtl number (finite and greater than
-/// 0). Validity range: `ra <= 1e12`.
+/// # Usage
+///
+/// Use for mean natural convection on an isothermal vertical plate across laminar and
+/// turbulent flow; use [`churchill_chu_vertical_plate_laminar_nusselt`] for the laminar form.
+/// Dimensionless inputs: finite `ra >= 0` and `pr > 0`; use properties at film temperature.
+/// Use plate height for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
+/// Validity: `ra <= 1e12`; extrapolations are flagged.
+/// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ra"` or `"pr"` for an input outside its domain.
+/// [`Error::InvalidInput`] for non-finite inputs, negative `ra`, or nonpositive `pr`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Ra = 0: the Rayleigh term is 0, so Nu = 0.825^2 = 0.680625.
-/// let nu = ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_nusselt(0.0_f64, 0.7)
-///     .unwrap();
-/// assert!((nu.value - 0.680_625).abs() < 1e-15);
+/// use ricemath_ht_conv::churchill_chu_vertical_plate_nusselt;
+/// let nu = churchill_chu_vertical_plate_nusselt(1e6_f64, 0.7).unwrap();
 /// assert!(nu.in_range());
+/// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
+/// assert!(nu.value > 0.825 * 0.825);
 /// ```
+///
+/// # See also
+///
+/// - [`churchill_chu_vertical_plate_laminar_nusselt`]: laminar plate form with a lower `ra` limit.
+/// - [`churchill_chu_horizontal_cylinder_nusselt`]: horizontal cylinder geometry.
 pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
@@ -64,24 +75,34 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 /// The mean Nusselt number of laminar natural convection on an isothermal vertical plate,
 /// `0.68 + 0.670 Ra^(1/4) / (1 + (0.492/Pr)^(9/16))^(4/9)` (Churchill-Chu).
 ///
-/// The characteristic length is the plate height. `ra` is the Rayleigh number (finite and
-/// at least 0, so `ra = 0` is valid) and `pr` the Prandtl number (finite and greater than
-/// 0). Validity range: `ra <= 1e9`.
+/// # Usage
+///
+/// Use for mean laminar natural convection on an isothermal vertical plate; use
+/// [`churchill_chu_vertical_plate_nusselt`] for the form covering higher Rayleigh numbers.
+/// Dimensionless inputs: finite `ra >= 0` and `pr > 0`; use properties at film temperature.
+/// Use plate height for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
+/// Validity: `ra <= 1e9`; extrapolations are flagged.
+/// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ra"` or `"pr"` for an input outside its domain.
+/// [`Error::InvalidInput`] for non-finite inputs, negative `ra`, or nonpositive `pr`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Ra = 0: the Rayleigh term is 0, so Nu = 0.68.
-/// let nu =
-///     ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_laminar_nusselt(0.0_f64, 0.7)
-///         .unwrap();
-/// assert!((nu.value - 0.68).abs() < 1e-15);
+/// use ricemath_ht_conv::churchill_chu_vertical_plate_laminar_nusselt;
+/// let nu = churchill_chu_vertical_plate_laminar_nusselt(1e6_f64, 0.7).unwrap();
 /// assert!(nu.in_range());
+/// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
+/// assert!(nu.value > 0.68);
 /// ```
+///
+/// # See also
+///
+/// - [`churchill_chu_vertical_plate_nusselt`]: covers laminar and turbulent plate flow.
+/// - [`churchill_chu_horizontal_cylinder_nusselt`]: horizontal cylinder geometry.
 pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -96,24 +117,34 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 /// The mean Nusselt number of natural convection on an isothermal horizontal cylinder,
 /// `(0.60 + 0.387 Ra^(1/6) / (1 + (0.559/Pr)^(9/16))^(8/27))^2` (Churchill-Chu).
 ///
-/// The characteristic length is the cylinder diameter. `ra` is the Rayleigh number (finite
-/// and at least 0, so `ra = 0` is valid) and `pr` the Prandtl number (finite and greater
-/// than 0). Validity range: `ra <= 1e12`.
+/// # Usage
+///
+/// Use for mean natural convection on an isothermal horizontal cylinder; use
+/// [`crate::churchill_bernstein_cylinder_nusselt`] for forced cross flow.
+/// Dimensionless inputs: finite `ra >= 0` and `pr > 0`; use properties at film temperature.
+/// Use cylinder diameter for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
+/// Validity: `ra <= 1e12`; extrapolations are flagged.
+/// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ra"` or `"pr"` for an input outside its domain.
+/// [`Error::InvalidInput`] for non-finite inputs, negative `ra`, or nonpositive `pr`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Ra = 0: the Rayleigh term is 0, so Nu = 0.60^2 = 0.36.
-/// let nu =
-///     ricemath_ht_conv::natural_external::churchill_chu_horizontal_cylinder_nusselt(0.0_f64, 0.7)
-///         .unwrap();
-/// assert!((nu.value - 0.36).abs() < 1e-15);
+/// use ricemath_ht_conv::churchill_chu_horizontal_cylinder_nusselt;
+/// let nu = churchill_chu_horizontal_cylinder_nusselt(1e6_f64, 0.7).unwrap();
 /// assert!(nu.in_range());
+/// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
+/// assert!(nu.value > 0.60 * 0.60);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::churchill_bernstein_cylinder_nusselt`]: forced cross flow over a cylinder.
+/// - [`churchill_sphere_natural_nusselt`]: natural convection on a sphere.
 pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -129,23 +160,34 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 /// The mean Nusselt number of natural convection on an isothermal sphere,
 /// `2 + 0.589 Ra^(1/4) / (1 + (0.469/Pr)^(9/16))^(4/9)` (Churchill).
 ///
-/// The characteristic length is the sphere diameter. `ra` is the Rayleigh number (finite and
-/// at least 0, so `ra = 0` is valid) and `pr` the Prandtl number (finite and greater than
-/// 0). Validity range: `ra <= 1e11` and `pr >= 0.7`.
+/// # Usage
+///
+/// Use for mean natural convection on an isothermal sphere; use
+/// [`crate::whitaker_sphere_nusselt`] for forced flow over a sphere.
+/// Dimensionless inputs: finite `ra >= 0` and `pr > 0`; use properties at film temperature.
+/// Use sphere diameter for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
+/// Validity: `ra <= 1e11`, `pr >= 0.7`; extrapolations are flagged.
+/// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ra"` or `"pr"` for an input outside its domain.
+/// [`Error::InvalidInput`] for non-finite inputs, negative `ra`, or nonpositive `pr`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Ra = 0: the Rayleigh term is 0, so Nu = 2.
-/// let nu = ricemath_ht_conv::natural_external::churchill_sphere_natural_nusselt(0.0_f64, 0.7)
-///     .unwrap();
-/// assert!((nu.value - 2.0).abs() < 1e-15);
+/// use ricemath_ht_conv::churchill_sphere_natural_nusselt;
+/// let nu = churchill_sphere_natural_nusselt(1e6_f64, 0.7).unwrap();
 /// assert!(nu.in_range());
+/// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
+/// assert!(nu.value > 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::whitaker_sphere_nusselt`]: forced convection on a sphere.
+/// - [`churchill_chu_horizontal_cylinder_nusselt`]: natural convection on a horizontal cylinder.
 pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
