@@ -59,7 +59,7 @@ def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
 
 
 def value_row(
-    D: type, name: str, re: float, rr: float, xfunc: Callable[[float, float], float] | None,
+    D: type, name: str, re: float, rr: float, xfunc: Callable[[float, float], float],
 ) -> list[str]:
     """Build one value row, including its measured tolerance and range flag."""
     re, rr = float(D(re)), float(D(rr))
@@ -74,9 +74,8 @@ def value_row(
         flag = "re"
     elif rr > float(D(0.05)) or (name == "swamee_jain" and rr < float(D(1e-6))):
         flag = "rel_roughness"
-    x = "-" if xfunc is None else repr(xfunc(re, rr))
-    if x != "-":
-        assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
+    x = repr(xfunc(re, rr))
+    assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
     return [f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
             repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"]
 
@@ -103,11 +102,8 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
                          error, "-", "-", "-", "-", "-", "-", "-"])
     suffix = "_f32" if D is np.float32 else ""
     versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
-    route_x = "unavailable" if xfuncs[0] is None else importlib.metadata.version("fluids")
-    try:
-        ht_version = importlib.metadata.version("ht")
-    except importlib.metadata.PackageNotFoundError:
-        ht_version = "unavailable"
+    route_x = importlib.metadata.version("fluids")
+    ht_version = importlib.metadata.version("ht")
     header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
               f"{versions}; ht={ht_version}; fluids={route_x}; date={date}; precision=70 digits\n")
     header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
@@ -123,13 +119,9 @@ def main() -> None:
     """Generate both files without importing or invoking the Rust code."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    parser.add_argument("--without-x", action="store_true")
     args = parser.parse_args()
-    if args.without_x:
-        xfuncs = (None, None, None)
-    else:
-        friction = importlib.import_module("fluids.friction")
-        xfuncs = tuple(getattr(friction, n) for n in ("Colebrook", "Haaland", "Swamee_Jain_1976"))
+    friction = importlib.import_module("fluids.friction")
+    xfuncs = tuple(getattr(friction, n) for n in ("Colebrook", "Haaland", "Swamee_Jain_1976"))
     with mp.workdps(70):
         for D in (np.float64, np.float32):
             generate(D, args.date, xfuncs)
