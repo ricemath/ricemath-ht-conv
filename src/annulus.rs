@@ -54,30 +54,40 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 /// `Do = diameter_ratio`. The heat rate equals conduction through that gap with `k_eff`
 /// in place of `k`.
 ///
-/// `ra` is finite and at least 0, `pr` is finite and greater than 0, and `diameter_ratio`
-/// is finite and greater than 1. Validity range: `1e2 <= Ra_c <= 1e7` (the flag names
-/// `"ra"`).
+/// # Usage
+///
+/// Use for natural convection in the gap between long concentric cylinders; use
+/// [`concentric_spheres_conductivity_ratio`] for concentric spheres.
+/// All inputs are dimensionless: `ra` (on the gap) finite and `>= 0`, `pr` finite and `> 0`,
+/// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
+/// Validity range: `1e2 <= Ra_c <= 1e7`, else the flag names `"ra"`.
+/// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ra"`, `"pr"` or `"diameter_ratio"` when an input is outside
 /// its domain; [`Error::NoValue`] when `ra = 0` (the ratio is 0, which is not greater
-/// than 0).
+/// than 0) or the result is otherwise not finite and positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Pr = 5, Do/Di = 2: the ratio scales as Ra^(1/4), so 16 times Ra doubles it.
-/// let low = ricemath_ht_conv::annulus::concentric_cylinders_conductivity_ratio(
-///     1e4_f64, 5.0, 2.0,
-/// )
-/// .unwrap();
-/// let high = ricemath_ht_conv::annulus::concentric_cylinders_conductivity_ratio(
-///     1.6e5_f64, 5.0, 2.0,
-/// )
-/// .unwrap();
-/// assert!((high.value / low.value - 2.0).abs() <= 2.0 * 1e-12);
+/// use ricemath_ht_conv::concentric_cylinders_conductivity_ratio;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     // Air-like Pr, Do/Di = 2, Rayleigh number on the gap 1e5.
+///     let ratio = concentric_cylinders_conductivity_ratio(1e5_f64, 0.7, 2.0)?;
+///     assert!((ratio.value - 3.476).abs() < 1e-3);
+///     assert!(ratio.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`concentric_spheres_conductivity_ratio`]: the same ratio for concentric spheres.
+/// - [`catton_vertical_enclosure_nusselt`](crate::catton_vertical_enclosure_nusselt):
+///   natural convection in a plane vertical cavity.
 pub fn concentric_cylinders_conductivity_ratio<T: Float>(
     ra: T,
     pr: T,
@@ -106,28 +116,40 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 /// `Do = diameter_ratio`. The heat rate equals conduction through that gap with `k_eff`
 /// in place of `k`.
 ///
-/// `ra` is finite and at least 0, `pr` is finite and greater than 0, and `diameter_ratio`
-/// is finite and greater than 1. Validity range: `1e2 <= Ra_s <= 1e4` (the flag names
-/// `"ra"`).
+/// # Usage
+///
+/// Use for natural convection in the gap between concentric spheres; use
+/// [`concentric_cylinders_conductivity_ratio`] for concentric cylinders.
+/// All inputs are dimensionless: `ra` (on the gap) finite and `>= 0`, `pr` finite and `> 0`,
+/// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
+/// Validity range: `1e2 <= Ra_s <= 1e4`, else the flag names `"ra"`.
+/// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"ra"`, `"pr"` or `"diameter_ratio"` when an input is outside
 /// its domain; [`Error::NoValue`] when `ra = 0` (the ratio is 0, which is not greater
-/// than 0).
+/// than 0) or the result is otherwise not finite and positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Pr = 5, Do/Di = 2: the ratio scales as Ra^(1/4), so 16 times Ra doubles it.
-/// let low =
-///     ricemath_ht_conv::annulus::concentric_spheres_conductivity_ratio(1e4_f64, 5.0, 2.0)
-///         .unwrap();
-/// let high =
-///     ricemath_ht_conv::annulus::concentric_spheres_conductivity_ratio(1.6e5_f64, 5.0, 2.0)
-///         .unwrap();
-/// assert!((high.value / low.value - 2.0).abs() <= 2.0 * 1e-12);
+/// use ricemath_ht_conv::concentric_spheres_conductivity_ratio;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     // Air-like Pr, Do/Di = 2, Rayleigh number on the gap 1e5.
+///     let ratio = concentric_spheres_conductivity_ratio(1e5_f64, 0.7, 2.0)?;
+///     assert!((ratio.value - 3.030).abs() < 1e-3);
+///     assert!(ratio.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`concentric_cylinders_conductivity_ratio`]: the same ratio for concentric cylinders.
+/// - [`churchill_sphere_natural_nusselt`](crate::churchill_sphere_natural_nusselt):
+///   natural convection from a single sphere in open fluid.
 pub fn concentric_spheres_conductivity_ratio<T: Float>(
     ra: T,
     pr: T,

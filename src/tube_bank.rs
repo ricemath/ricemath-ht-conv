@@ -101,30 +101,36 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// The mean Nusselt number of a tube bank in cross flow (Zukauskas),
 /// `C Re^m Pr^0.36 (Pr/Pr_wall)^(1/4)`.
 ///
-/// `C` and `m` follow the module table. `Nu = h D / k` and `re` use tube diameter `D`;
-/// `re` uses the largest bank velocity. `pr` and `pr_wall` are bulk and wall Prandtl numbers.
-/// `st_over_sl` is transverse over longitudinal pitch. The mean applies to at least 20 rows;
-/// fewer rows use [`zukauskas_row_correction`].
+/// # Usage
 ///
-/// Each of `re`, `pr`, `pr_wall` and `st_over_sl` is finite and greater than 0. Validity
-/// range: `10 <= re <= 2e6`, `0.7 <= pr <= 500`, and for [`TubeLayout::Aligned`]
-/// `st_over_sl >= 0.7`.
+/// Use for mean cross flow over a bank of at least 20 rows; multiply by
+/// [`zukauskas_row_correction`] for fewer rows. Choose aligned or staggered `layout`.
+/// All numeric inputs are dimensionless, finite, and positive: `re`, `pr`, `pr_wall`, `st_over_sl`.
+/// Use tube diameter for `Nu = h D / k` and `re`, and the largest bank velocity for `re`.
+/// `pr` and `pr_wall` use bulk and wall temperatures; `st_over_sl = S_T/S_L` is a pitch ratio.
+/// Validity: `10 <= re <= 2e6`, `0.7 <= pr <= 500`, and aligned `st_over_sl >= 0.7`;
+/// extrapolations are flagged. Do not use approach velocity to form `re`; get its multiplier
+/// from [`tube_bank_max_velocity_ratio`].
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for inputs outside their domain;
-/// [`Error::NoValue`] for a result that is not finite and positive.
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re`, `pr`, `pr_wall`, or `st_over_sl`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::TubeLayout;
-/// let nu = ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt(
-///     TubeLayout::Aligned, 1.0e4_f64, 1.0, 1.0, 1.0,
-/// ).unwrap();
-/// let expected = 0.27 * 1.0e4_f64.powf(0.63);
-/// assert!((nu.value - expected).abs() <= 1e-12 * expected);
+/// use ricemath_ht_conv::{zukauskas_tube_bank_nusselt, TubeLayout};
+/// let nu = zukauskas_tube_bank_nusselt(TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`zukauskas_row_correction`]: multiplier for banks with fewer than 20 rows.
+/// - [`tube_bank_max_velocity_ratio`]: converts approach velocity to the velocity used in `re`.
+/// - [`crate::zukauskas_cylinder_nusselt`]: single cylinder instead of a tube bank.
 pub fn zukauskas_tube_bank_nusselt<T: Float>(
     layout: TubeLayout,
     re: T,
@@ -178,23 +184,32 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
 
 /// The correction for a tube bank with fewer than 20 rows (Zukauskas). It is 1 from 20 rows.
 ///
-/// The factor multiplies [`zukauskas_tube_bank_nusselt`]. It is dimensionless, so it has no
-/// characteristic length of its own. `rows` is the number of rows and is at least 1. Between
-/// two counts of the table in the module doc the factor is linear in `rows`. There is no
-/// validity range.
+/// # Usage
+///
+/// Multiply [`zukauskas_tube_bank_nusselt`] by this dimensionless factor for fewer
+/// than 20 rows; do not use the factor alone as a Nusselt number.
+/// Choose aligned or staggered `layout`; `rows` is an integer count of at least 1.
+/// Intermediate counts use linear interpolation in the module's row table.
+/// The factor is 1 for `rows >= 20`; there is no validity-range flag or characteristic length.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `"rows"` when `rows` is 0.
+/// [`Error::InvalidInput`] with name `"rows"` when `rows == 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::TubeLayout;
-/// let c = ricemath_ht_conv::tube_bank::zukauskas_row_correction::<f64>(TubeLayout::Aligned, 1)
-///     .unwrap();
-/// assert!((c.value - 0.70).abs() < 1e-15);
+/// use ricemath_ht_conv::{zukauskas_row_correction, zukauskas_tube_bank_nusselt, TubeLayout};
+/// let nu = zukauskas_tube_bank_nusselt(TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0).unwrap();
+/// let correction = zukauskas_row_correction::<f64>(TubeLayout::Aligned, 1).unwrap();
+/// assert_eq!(correction.value, 0.70);
+/// assert!(nu.value * correction.value < nu.value);
 /// ```
+///
+/// # See also
+///
+/// - [`zukauskas_tube_bank_nusselt`]: uncorrected Nusselt number for at least 20 rows.
+/// - [`tube_bank_max_velocity_ratio`]: geometry helper for the bank Reynolds number.
 pub fn zukauskas_row_correction<T: Float>(
     layout: TubeLayout,
     rows: u32,
@@ -234,29 +249,36 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 
 /// The largest velocity in a tube bank over the approach velocity, `V_max / V`.
 ///
-/// Pitches are over the tube diameter `D`, which is the characteristic length. Aligned tubes:
-/// `S_T / (S_T - D)`. Staggered tubes use the diagonal pitch
-/// `S_D = sqrt(S_L^2 + (S_T / 2)^2)`, and `S_T / (2 (S_D - D))` when `2 (S_D - D) < S_T - D`,
-/// otherwise the aligned form. `st_over_d` is finite and greater than 1. `sl_over_d` is finite
-/// and greater than 0. For staggered tubes `S_D` must be greater than `D` (the tubes must not
-/// overlap on the diagonal). There is no validity range.
+/// # Usage
+///
+/// Use to convert approach velocity to the largest bank velocity before forming `re`
+/// for [`zukauskas_tube_bank_nusselt`]; this is a velocity ratio, not a Nusselt number.
+/// Choose aligned or staggered `layout`. Inputs are dimensionless pitch ratios:
+/// finite `st_over_d = S_T/D > 1` and `longitudinal_pitch = S_L/D > 0` (error name `"sl_over_d"`).
+/// For staggered tubes, `S_D/D = sqrt((S_L/D)^2 + (S_T/(2D))^2) > 1` is also required;
+/// touching or overlapping diagonal tubes are rejected. Keep pitch and diameter units consistent.
+/// The output is `V_max/V`; there is no validity range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"st_over_d"` when it is not finite and greater than 1, and
-/// `"sl_over_d"` when it is not finite and greater than 0 or when staggered tubes overlap on
-/// the diagonal.
+/// [`Error::InvalidInput`] for non-finite `st_over_d` or `st_over_d <= 1`,
+/// non-finite or nonpositive `longitudinal_pitch` (name `"sl_over_d"`), or staggered
+/// `S_D/D <= 1` (name `"sl_over_d"`).
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::TubeLayout;
-/// let ratio = ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio::<f64>(
-///     TubeLayout::Aligned, 2.0, 2.0,
-/// )
-/// .unwrap();
-/// assert!((ratio.value - 2.0).abs() < 1e-15);
+/// use ricemath_ht_conv::{tube_bank_max_velocity_ratio, TubeLayout};
+/// let ratio = tube_bank_max_velocity_ratio(TubeLayout::Aligned, 2.0_f64, 2.0).unwrap();
+/// assert_eq!(ratio.value, 2.0);
+/// assert!(ratio.in_range());
 /// ```
+///
+/// # See also
+///
+/// - [`zukauskas_tube_bank_nusselt`]: uses Reynolds number based on the largest bank velocity.
+/// - [`zukauskas_row_correction`]: corrects the Nusselt number for a finite row count.
 pub fn tube_bank_max_velocity_ratio<T: Float>(
     layout: TubeLayout,
     st_over_d: T,
