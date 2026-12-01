@@ -112,12 +112,8 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
             rows.append([f"{name}_friction_factor", "-", str(re), str(rr), "-", "-", "-",
                          error, "-", "-", "-", "-", "-", "-", "-"])
     suffix = "_f32" if D is np.float32 else ""
-    versions = ", ".join(
-        f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy")
-    )
-    route_x = (
-        "unavailable" if xfuncs[0] is None else importlib.metadata.version("fluids")
-    )
+    versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
+    route_x = "unavailable" if xfuncs[0] is None else importlib.metadata.version("fluids")
     header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
               f"{versions}; fluids={route_x}; date={date}; precision=70 digits\n")
     header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
@@ -125,20 +121,15 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
                "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n")
     content = header + "\t".join(COLUMNS) + "\n"
     content += "\n".join("\t".join(row) for row in rows) + "\n"
-    (ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv").write_text(
-        content, encoding="utf-8"
-    )
+    path = ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv"
+    path.write_text(content, encoding="utf-8")
 
 
 def main() -> None:
     """Generate both files without importing or invoking the Rust code."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    parser.add_argument(
-        "--without-x",
-        action="store_true",
-        help="record unavailable external validation",
-    )
+    parser.add_argument("--without-x", action="store_true")
     args = parser.parse_args()
     if args.without_x:
         xfuncs = (None, None, None)

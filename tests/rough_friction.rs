@@ -99,3 +99,19 @@ fn smooth_limit_approximations_and_heat_transfer() {
         }
     }
 }
+
+#[test]
+fn finite_inputs_without_a_finite_positive_value() {
+    assert!(matches!(
+        colebrook_friction_factor(1e5_f64, 4.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        haaland_friction_factor(6.9_f64, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        swamee_jain_friction_factor(f64::MAX, 3.7),
+        Err(Error::NoValue { .. })
+    ));
+}
