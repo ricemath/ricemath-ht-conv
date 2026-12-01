@@ -51,7 +51,6 @@ fn replay_f32() {
     replay_counts::<f32>();
 }
 
-/// One aligned row is 0.70, one staggered row is 0.64, and every value from 20 rows is 1.
 #[test]
 fn row_correction_ends_and_table_ends() {
     let aligned = zukauskas_row_correction::<f64>(TubeLayout::Aligned, 1).unwrap();
@@ -66,7 +65,6 @@ fn row_correction_ends_and_table_ends() {
     }
 }
 
-/// The correction does not fall from 1 row through 30, for both layouts.
 #[test]
 fn row_correction_does_not_fall() {
     for bank in [TubeLayout::Aligned, TubeLayout::Staggered] {
@@ -82,14 +80,12 @@ fn row_correction_does_not_fall() {
     }
 }
 
-/// Aligned pitches of 2 diameters: `S_T / (S_T - D) = 2`.
 #[test]
 fn aligned_velocity_ratio_at_pitch_two() {
     let ratio = tube_bank_max_velocity_ratio::<f64>(TubeLayout::Aligned, 2.0, 2.0).unwrap();
     assert!((ratio.value - 2.0).abs() < 1e-15);
 }
 
-/// At equal bulk and wall Prandtl numbers the bank Nusselt number scales as `Pr^0.36`.
 #[test]
 fn nusselt_scales_as_prandtl_to_the_036() {
     let nu = |pr: f64| {
@@ -102,7 +98,6 @@ fn nusselt_scales_as_prandtl_to_the_036() {
     assert!((ratio - want).abs() <= 1e-12 * want);
 }
 
-/// Zero rows is not a bank.
 #[test]
 fn zero_rows_is_invalid() {
     assert!(matches!(
@@ -130,8 +125,6 @@ fn same_f32_nusselt(layout: TubeLayout, re: f32, pr: f32, pr_wall: f32, pitch: f
     agrees(narrow.value, wide.value);
 }
 
-/// Two points of each function: `f32` stays within 32 `f32::EPSILON` relative of `f64`
-/// at the same `f32` inputs.
 #[test]
 fn f32_agrees_with_f64() {
     same_f32_nusselt(TubeLayout::Aligned, 1.0e4, 0.7, 0.7, 1.0);
