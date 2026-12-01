@@ -83,7 +83,8 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
     let a = (T::from_f64(0.62) * re.sqrt()) * pr.cbrt();
     let w = (T::from_f64(0.4) / pr).cbrt();
     let den = (T::ONE + w * w).sqrt().sqrt();
-    let f = (T::ONE + (re / T::from_f64(282000.0)).powf(T::from_f64(0.625))).powf(T::from_f64(0.8));
+    let f =
+        (T::ONE + (re / T::from_f64(282_000.0)).powf(T::from_f64(0.625))).powf(T::from_f64(0.8));
     let nu = T::from_f64(0.3) + (a / den) * f;
     Range::new().at_least("pe", re * pr, 0.2).value(nu)
 }
