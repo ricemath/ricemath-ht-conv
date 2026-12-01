@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: enclosure
 module: enclosure
-status: planned
+status: implemented
 row: ENCLOSURES
 functions: [hollands_horizontal_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt, catton_vertical_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt]
 signatures: |
