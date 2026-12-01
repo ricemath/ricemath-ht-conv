@@ -1,5 +1,34 @@
-# generator=gen_rectangular_duct.py precision=70 bound=|y-o|<=k*eps*scale
-function\ta1\ta2\to\to_dec\tx\tk\terror\trange
-shah_london_rectangular_nusselt_t\t1\t-\t2.980596\t2.980596\t-\t64\t-\t-
-shah_london_rectangular_nusselt_h1\t1\t-\t3.610\t3.610\t-\t64\t-\t-
-rectangular_hydraulic_diameter\t2\t2\t2\t2\t-\t16\t-\t-
+# generator=gen_rectangular_duct.py python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=70 bound=|y-o|<=k*eps*scale
+function	a1	a2	o	o_dec	x	k	error	range
+shah_london_rectangular_nusselt_t	0.0	-	7.5410000000000004	7.541	7.5410000000000004	8	-	-
+shah_london_rectangular_nusselt_t	9.5367431640625e-07	-	7.5409812298066541	7.540981229806654458285193984176847758884	7.5409812298066541	8	-	-
+shah_london_rectangular_nusselt_t	0.05	-	6.64589718486625	6.64589718486625	6.64589718486625	8	-	-
+shah_london_rectangular_nusselt_t	0.1	-	5.9109805745199999	5.91098057452	5.9109805745199999	8	-	-
+shah_london_rectangular_nusselt_t	0.125	-	5.5958077030029294	5.5958077030029296875	5.5958077030029294	8	-	-
+shah_london_rectangular_nusselt_t	0.25	-	4.4353157382812496	4.43531573828125	4.4353157382812496	8	-	-
+shah_london_rectangular_nusselt_t	0.5	-	3.3887368750000002	3.388736875	3.3887368750000002	8	-	-
+shah_london_rectangular_nusselt_t	0.75	-	3.0422927304687502	3.04229273046875	3.0422927304687502	8	-	-
+shah_london_rectangular_nusselt_t	1.0	-	2.9786950000000001	2.978695	2.9786950000000001	8	-	-
+shah_london_rectangular_nusselt_t	-0.1	-	-	-	-	-	InvalidInput	-
+shah_london_rectangular_nusselt_t	1.1	-	-	-	-	-	InvalidInput	-
+shah_london_rectangular_nusselt_t	nan	-	-	-	-	-	InvalidInput	-
+shah_london_rectangular_nusselt_h1	0.0	-	8.2349999999999994	8.235	8.2349999999999994	8	-	-
+shah_london_rectangular_nusselt_h1	9.5367431640625e-07	-	8.2349839623744305	8.234983962374430093451151489238885109219	8.2349839623744305	8	-	-
+shah_london_rectangular_nusselt_h1	0.05	-	7.4551886562895309	7.45518865628953125	7.45518865628953	8	-	-
+shah_london_rectangular_nusselt_h1	0.1	-	6.7878669004649996	6.787866900465	6.7878669004650005	8	-	-
+shah_london_rectangular_nusselt_h1	0.125	-	6.4921525967559814	6.4921525967559814453125	6.4921525967559823	8	-	-
+shah_london_rectangular_nusselt_h1	0.25	-	5.3326667329101562	5.33266673291015625	5.3326667329101554	8	-	-
+shah_london_rectangular_nusselt_h1	0.5	-	4.1258122031250002	4.125812203125	4.1258122031249993	8	-	-
+shah_london_rectangular_nusselt_h1	0.75	-	3.7029907924804686	3.70299079248046875	3.7029907924804686	8	-	-
+shah_london_rectangular_nusselt_h1	1.0	-	3.6102240000000001	3.610224	3.6102240000000001	8	-	-
+shah_london_rectangular_nusselt_h1	-0.1	-	-	-	-	-	InvalidInput	-
+shah_london_rectangular_nusselt_h1	1.1	-	-	-	-	-	InvalidInput	-
+shah_london_rectangular_nusselt_h1	nan	-	-	-	-	-	InvalidInput	-
+rectangular_hydraulic_diameter	1	1	1	1.0	-	8	-	-
+rectangular_hydraulic_diameter	1	2	1.3333333333333333	1.333333333333333333333333333333333333333	-	8	-	-
+rectangular_hydraulic_diameter	2	1	1.3333333333333333	1.333333333333333333333333333333333333333	-	8	-	-
+rectangular_hydraulic_diameter	2	4	2.6666666666666665	2.666666666666666666666666666666666666667	-	8	-	-
+rectangular_hydraulic_diameter	0.1	10	0.19801980198019803	0.198019801980198019801980198019801980198	-	8	-	-
+rectangular_hydraulic_diameter	3	7	4.2000000000000002	4.2	-	8	-	-
+rectangular_hydraulic_diameter	0.001	2000	0.0019999990000005002	0.001999999000000499999750000124999937500031	-	8	-	-
+rectangular_hydraulic_diameter	9	9	9	9.0	-	8	-	-
