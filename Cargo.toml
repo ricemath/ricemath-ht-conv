@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-conv"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Convection heat-transfer correlations for f32 and f64: forced internal and external flow, tube banks, natural convection and enclosures, each with its validity range; no_std, no allocation, bit-identical on every platform through libm."
