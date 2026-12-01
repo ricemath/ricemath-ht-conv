@@ -67,8 +67,12 @@ fn mixed_at_transition_is_laminar_mean() {
 
 #[test]
 fn turbulent_local_scales_with_re_to_four_fifths() {
-    let low = flat_plate_turbulent_local_nusselt(1e6_f64, 2.0).unwrap().value;
-    let high = flat_plate_turbulent_local_nusselt(1e7_f64, 2.0).unwrap().value;
+    let low = flat_plate_turbulent_local_nusselt(1e6_f64, 2.0)
+        .unwrap()
+        .value;
+    let high = flat_plate_turbulent_local_nusselt(1e7_f64, 2.0)
+        .unwrap()
+        .value;
     let want = 10.0_f64.powf(0.8);
     assert!((high / low - want).abs() <= 1e-12 * want);
 }
@@ -98,16 +102,30 @@ fn f32_agrees_with_f64() {
     for (re, pr, re_c) in [(5e5_f32, 0.7_f32, 5e5_f32), (2e6, 7.0, 3e5)] {
         let (r, p, c) = (f64::from(re), f64::from(pr), f64::from(re_c));
         let pairs = [
-            (flat_plate_laminar_local_nusselt(re, pr).unwrap().value,
-             flat_plate_laminar_local_nusselt(r, p).unwrap().value),
-            (flat_plate_laminar_average_nusselt(re, pr).unwrap().value,
-             flat_plate_laminar_average_nusselt(r, p).unwrap().value),
-            (flat_plate_turbulent_local_nusselt(re, pr).unwrap().value,
-             flat_plate_turbulent_local_nusselt(r, p).unwrap().value),
-            (flat_plate_mixed_average_nusselt(re, pr, re_c).unwrap().value,
-             flat_plate_mixed_average_nusselt(r, p, c).unwrap().value),
-            (churchill_ozoe_flat_plate_local_nusselt(re, pr).unwrap().value,
-             churchill_ozoe_flat_plate_local_nusselt(r, p).unwrap().value),
+            (
+                flat_plate_laminar_local_nusselt(re, pr).unwrap().value,
+                flat_plate_laminar_local_nusselt(r, p).unwrap().value,
+            ),
+            (
+                flat_plate_laminar_average_nusselt(re, pr).unwrap().value,
+                flat_plate_laminar_average_nusselt(r, p).unwrap().value,
+            ),
+            (
+                flat_plate_turbulent_local_nusselt(re, pr).unwrap().value,
+                flat_plate_turbulent_local_nusselt(r, p).unwrap().value,
+            ),
+            (
+                flat_plate_mixed_average_nusselt(re, pr, re_c)
+                    .unwrap()
+                    .value,
+                flat_plate_mixed_average_nusselt(r, p, c).unwrap().value,
+            ),
+            (
+                churchill_ozoe_flat_plate_local_nusselt(re, pr)
+                    .unwrap()
+                    .value,
+                churchill_ozoe_flat_plate_local_nusselt(r, p).unwrap().value,
+            ),
         ];
         for (a, b) in pairs {
             assert!((f64::from(a) - b).abs() <= 32.0 * f64::from(f32::EPSILON) * b);
