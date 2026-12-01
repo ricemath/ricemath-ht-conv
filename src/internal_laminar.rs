@@ -145,6 +145,10 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 }
 
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London T form.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite `aspect`, or `aspect` outside `[0, 1]`.
 pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
@@ -164,6 +168,10 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 }
 
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London H1 form.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite `aspect`, or `aspect` outside `[0, 1]`.
 pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
@@ -183,6 +191,11 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
 }
 
 /// Hydraulic diameter of a rectangular duct, `2 width height / (width + height)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite or nonpositive `width` or `height`;
+/// [`Error::NoValue`] when the result is not finite and positive.
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_input("width", width, false)?;
     check_input("height", height, false)?;
