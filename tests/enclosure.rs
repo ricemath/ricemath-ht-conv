@@ -33,8 +33,12 @@ fn replay_all<T: Float>() -> [(usize, usize, usize, usize); 4] {
     ]
 }
 
-const COUNTS: [(usize, usize, usize, usize); 4] =
-    [(14, 3, 2, 0), (35, 11, 12, 0), (299, 59, 174, 0), (131, 31, 82, 0)];
+const COUNTS: [(usize, usize, usize, usize); 4] = [
+    (14, 3, 2, 0),
+    (35, 11, 12, 0),
+    (299, 59, 174, 0),
+    (131, 31, 82, 0),
+];
 
 #[test]
 fn replay_f64() {
@@ -49,19 +53,29 @@ fn replay_f32() {
 #[test]
 fn hollands_conduction_limit() {
     for ra in [0.0_f64, 1000.0, 1708.0] {
-        assert_eq!(hollands_horizontal_enclosure_nusselt(ra).unwrap().value, 1.0);
+        assert_eq!(
+            hollands_horizontal_enclosure_nusselt(ra).unwrap().value,
+            1.0
+        );
     }
 }
 
 #[test]
 fn rayleigh_scaling_ratios() {
     for ra in [3e5_f64, 1e6, 1e7] {
-        let g = globe_dropkin_horizontal_enclosure_nusselt(ra, 7.0).unwrap().value;
-        let g8 = globe_dropkin_horizontal_enclosure_nusselt(8.0 * ra, 7.0).unwrap().value;
+        let g = globe_dropkin_horizontal_enclosure_nusselt(ra, 7.0)
+            .unwrap()
+            .value;
+        let g8 = globe_dropkin_horizontal_enclosure_nusselt(8.0 * ra, 7.0)
+            .unwrap()
+            .value;
         assert!((g8 / g / 2.0 - 1.0).abs() <= 1e-12);
-        let m = macgregor_emery_vertical_enclosure_nusselt(ra, 7.0, 20.0).unwrap().value;
+        let m = macgregor_emery_vertical_enclosure_nusselt(ra, 7.0, 20.0)
+            .unwrap()
+            .value;
         let m16 = macgregor_emery_vertical_enclosure_nusselt(16.0 * ra, 7.0, 20.0)
-            .unwrap().value;
+            .unwrap()
+            .value;
         assert!((m16 / m / 2.0 - 1.0).abs() <= 1e-12);
     }
 }
@@ -79,17 +93,39 @@ fn zero_rayleigh_has_no_value() {
 
 #[test]
 fn f32_agrees_with_f64() {
-    for (ra, pr, h) in [(1000.0_f32, 0.7_f32, 1.5_f32), (1e6, 7.0, 2.0), (1e7, 100.0, 20.0)] {
+    for (ra, pr, h) in [
+        (1000.0_f32, 0.7_f32, 1.5_f32),
+        (1e6, 7.0, 2.0),
+        (1e7, 100.0, 20.0),
+    ] {
         let (ra64, pr64, h64) = (f64::from(ra), f64::from(pr), f64::from(h));
         let pairs = [
-            (hollands_horizontal_enclosure_nusselt(ra).unwrap().value,
-             hollands_horizontal_enclosure_nusselt(ra64).unwrap().value),
-            (globe_dropkin_horizontal_enclosure_nusselt(ra, pr).unwrap().value,
-             globe_dropkin_horizontal_enclosure_nusselt(ra64, pr64).unwrap().value),
-            (catton_vertical_enclosure_nusselt(ra, pr, h).unwrap().value,
-             catton_vertical_enclosure_nusselt(ra64, pr64, h64).unwrap().value),
-            (macgregor_emery_vertical_enclosure_nusselt(ra, pr, h).unwrap().value,
-             macgregor_emery_vertical_enclosure_nusselt(ra64, pr64, h64).unwrap().value),
+            (
+                hollands_horizontal_enclosure_nusselt(ra).unwrap().value,
+                hollands_horizontal_enclosure_nusselt(ra64).unwrap().value,
+            ),
+            (
+                globe_dropkin_horizontal_enclosure_nusselt(ra, pr)
+                    .unwrap()
+                    .value,
+                globe_dropkin_horizontal_enclosure_nusselt(ra64, pr64)
+                    .unwrap()
+                    .value,
+            ),
+            (
+                catton_vertical_enclosure_nusselt(ra, pr, h).unwrap().value,
+                catton_vertical_enclosure_nusselt(ra64, pr64, h64)
+                    .unwrap()
+                    .value,
+            ),
+            (
+                macgregor_emery_vertical_enclosure_nusselt(ra, pr, h)
+                    .unwrap()
+                    .value,
+                macgregor_emery_vertical_enclosure_nusselt(ra64, pr64, h64)
+                    .unwrap()
+                    .value,
+            ),
         ];
         for (single, double) in pairs {
             assert!((f64::from(single) - double).abs() <= 32.0 * f64::from(f32::EPSILON) * double);

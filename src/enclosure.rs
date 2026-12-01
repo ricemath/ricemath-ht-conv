@@ -1,8 +1,7 @@
 //! Natural convection in enclosures: horizontal layers heated from below (Hollands,
 //! Globe-Dropkin) and vertical cavities (Catton, MacGregor-Emery).
 //!
-//! Status: planned. Row `ENCLOSURES` writes this module and its test file `tests/enclosure.rs`,
-//! and sets `status: implemented` in `spec/enclosure.yaml`. Nothing else is in this file yet.
+//! Row `ENCLOSURES`. Spec: `spec/enclosure.yaml`. Tests: `tests/enclosure.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -51,3 +50,146 @@
 //!
 //! `ra = 0` gives `NoValue` for globe-dropkin, catton and macgregor-emery (the value 0), and 1
 //! for hollands (conduction only).
+
+use crate::error::{Error, check_input};
+use crate::estimate::{Estimate, Range};
+use crate::float::Float;
+
+/// Hollands' horizontal air-layer Nusselt number,
+/// `1 + 1.44 [1 - 1708/Ra]+ + [(Ra/5830)^(1/3) - 1]+`, where `[x]+ = max(x, 0)`.
+///
+/// The characteristic length is the gap between the plates, heated from below.
+/// `ra` must be finite and at least 0. Validity range: `ra <= 1e5` (air).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `ra`; [`Error::NoValue`] if the computed value
+/// is not finite and positive.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::enclosure::hollands_horizontal_enclosure_nusselt;
+/// let nu = hollands_horizontal_enclosure_nusselt(1708.0_f64).unwrap();
+/// assert_eq!(nu.value, 1.0);
+/// ```
+pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, true)?;
+    let t1 = if ra > T::from_f64(1708.0) {
+        T::ONE - T::from_f64(1708.0) / ra
+    } else {
+        T::ZERO
+    };
+    let t2 = (ra / T::from_f64(5830.0)).cbrt() - T::ONE;
+    let t2 = if t2 > T::ZERO { t2 } else { T::ZERO };
+    let nu = (T::ONE + T::from_f64(1.44) * t1) + t2;
+    Range::new().at_most("ra", ra, 1e5).value(nu)
+}
+
+/// Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`.
+///
+/// The characteristic length is the gap between the plates, heated from below.
+/// `ra` must be finite and at least 0; `pr` must be finite and greater than 0.
+/// Validity range: `3e5 <= ra <= 7e9`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `ra` or `pr`, checked in that order;
+/// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::enclosure::globe_dropkin_horizontal_enclosure_nusselt;
+/// let nu = globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 1.0).unwrap();
+/// assert!((nu.value - 6.9).abs() < 1e-12);
+/// ```
+pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, true)?;
+    check_input("pr", pr, false)?;
+    let nu = (T::from_f64(0.069) * ra.cbrt()) * pr.powf(T::from_f64(0.074));
+    Range::new().within("ra", ra, 3e5, 7e9).value(nu)
+}
+
+/// Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`:
+/// `0.18 g^0.29` for `H/L < 2`, otherwise `0.22 g^0.28 / (H/L)^(1/4)`.
+///
+/// The characteristic length is the gap `L` between the plates at different temperatures;
+/// `h_over_l` is the cavity height divided by that gap. `ra` must be finite and at least 0;
+/// `pr` and `h_over_l` must be finite and greater than 0.
+/// Validity range: `g >= 1e3`, `ra <= 1e10`, `1e-3 <= pr <= 1e5`, `1 <= h_over_l <= 10`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid inputs, checked in argument order;
+/// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::enclosure::catton_vertical_enclosure_nusselt;
+/// let nu = catton_vertical_enclosure_nusselt(1e6_f64, 1.0, 1.0).unwrap();
+/// assert!(nu.value > 9.0 && nu.value < 10.0);
+/// assert!(nu.in_range());
+/// ```
+pub fn catton_vertical_enclosure_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+    h_over_l: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, true)?;
+    check_input("pr", pr, false)?;
+    check_input("h_over_l", h_over_l, false)?;
+    let g = (pr / (T::from_f64(0.2) + pr)) * ra;
+    let nu = if h_over_l < T::from_f64(2.0) {
+        T::from_f64(0.18) * g.powf(T::from_f64(0.29))
+    } else {
+        (T::from_f64(0.22) * g.powf(T::from_f64(0.28))) / h_over_l.sqrt().sqrt()
+    };
+    Range::new()
+        .at_least("ra", g, 1e3)
+        .at_most("ra", ra, 1e10)
+        .within("pr", pr, 1e-3, 1e5)
+        .within("h_over_l", h_over_l, 1.0, 10.0)
+        .value(nu)
+}
+
+/// MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.
+///
+/// The characteristic length is the gap `L` between the plates at different temperatures;
+/// `h_over_l` is the cavity height divided by that gap. `ra` must be finite and at least 0;
+/// `pr` and `h_over_l` must be finite and greater than 0.
+/// Validity range: `1e4 <= ra <= 1e7`, `1 <= pr <= 2e4`, `10 <= h_over_l <= 40`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid inputs, checked in argument order;
+/// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::enclosure::macgregor_emery_vertical_enclosure_nusselt;
+/// let nu = macgregor_emery_vertical_enclosure_nusselt(1e4_f64, 1.0, 10.0).unwrap();
+/// assert!(nu.value > 2.1 && nu.value < 2.11);
+/// assert!(nu.in_range());
+/// ```
+pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+    h_over_l: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, true)?;
+    check_input("pr", pr, false)?;
+    check_input("h_over_l", h_over_l, false)?;
+    let nu = ((T::from_f64(0.42) * ra.sqrt().sqrt()) * pr.powf(T::from_f64(0.012)))
+        / h_over_l.powf(T::from_f64(0.3));
+    Range::new()
+        .within("ra", ra, 1e4, 1e7)
+        .within("pr", pr, 1.0, 2e4)
+        .within("h_over_l", h_over_l, 10.0, 40.0)
+        .value(nu)
+}
