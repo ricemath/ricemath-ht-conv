@@ -213,17 +213,27 @@ pub fn mixed_convection_nusselt<T: Float>(
     check_input("nu_natural", nu_natural, true)?;
     check_input("exponent", exponent, false)?;
     if nu_forced == T::ZERO {
-        return Range::new().within("exponent", exponent, 3.0, 4.0).value(nu_natural);
+        return Range::new()
+            .within("exponent", exponent, 3.0, 4.0)
+            .value(nu_natural);
     }
     let ratio = nu_natural / nu_forced;
     let log_power = exponent * ratio.ln();
     let power = log_power.exp();
     if !assisting && power >= T::ONE {
-        return Err(Error::NoValue { reason: "opposing mixed convection has no positive Nusselt number" });
+        return Err(Error::NoValue {
+            reason: "opposing mixed convection has no positive Nusselt number",
+        });
     }
-    let log_base = if assisting { power.ln_1p() } else { (-power).ln_1p() };
+    let log_base = if assisting {
+        power.ln_1p()
+    } else {
+        (-power).ln_1p()
+    };
     let value = nu_forced * (log_base / exponent).exp();
-    Range::new().within("exponent", exponent, 3.0, 4.0).value(value)
+    Range::new()
+        .within("exponent", exponent, 3.0, 4.0)
+        .value(value)
 }
 
 /// Richardson number `Ri = Gr / Re²`; `gr` is finite and at least 0 and `re` is finite and
