@@ -1,5 +1,5 @@
-//! Fully developed turbulent flow in a smooth circular tube: the Dittus-Boelter and the
-//! Gnielinski correlations, and the Petukhov friction factor of a smooth tube.
+//! Turbulent tube flow: Dittus-Boelter and Gnielinski heat transfer, Petukhov smooth-tube
+//! friction, and Colebrook, Haaland and Swamee-Jain rough-tube Darcy friction factors.
 //!
 //! Row: seed. Spec: `spec/internal_turbulent.yaml`. Fixture rows: `tests/fixtures/values.tsv`
 //! (and the `_f32` twin), functions `dittus_boelter_nusselt`, `gnielinski_nusselt` and
@@ -171,6 +171,141 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
         T::NAN
     };
     Range::new().within("re", re, 3000.0, 5e6).value(fd)
+}
+
+/// Haaland Darcy friction factor, using relative roughness `epsilon / D`.
+///
+/// # Usage
+///
+/// Use for an explicit Darcy friction factor of a rough circular tube.
+/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
+/// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
+/// extrapolations are flagged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
+/// [`Error::NoValue`] if no positive finite factor exists.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_turbulent::haaland_friction_factor;
+/// let fd = haaland_friction_factor(1e5_f64, 0.001).unwrap();
+/// assert!(fd.in_range());
+/// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`colebrook_friction_factor`]: implicit equation this approximates.
+/// - [`swamee_jain_friction_factor`]: another explicit approximation.
+pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("rel_roughness", rel_roughness, true)?;
+    let y = -T::from_f64(1.8)
+        * (((rel_roughness / T::from_f64(3.7)).powf(T::from_f64(1.11)) + T::from_f64(6.9) / re)
+            .ln()
+            / T::from_f64(10.0).ln());
+    Range::new()
+        .within("re", re, 4000.0, 1e8)
+        .within("rel_roughness", rel_roughness, 0.0, 0.05)
+        .value(T::ONE / (y * y))
+}
+
+/// Swamee-Jain Darcy friction factor, using relative roughness `epsilon / D`.
+///
+/// # Usage
+///
+/// Use for an explicit Darcy friction factor of a rough circular tube.
+/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
+/// finite and not negative. Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`;
+/// extrapolations are flagged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
+/// [`Error::NoValue`] if no positive finite factor exists.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_turbulent::swamee_jain_friction_factor;
+/// let fd = swamee_jain_friction_factor(1e5_f64, 0.001).unwrap();
+/// assert!(fd.in_range());
+/// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`colebrook_friction_factor`]: implicit equation this approximates.
+/// - [`haaland_friction_factor`]: another explicit approximation.
+pub fn swamee_jain_friction_factor<T: Float>(
+    re: T,
+    rel_roughness: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("rel_roughness", rel_roughness, true)?;
+    let b = (rel_roughness / T::from_f64(3.7) + T::from_f64(5.74) / re.powf(T::from_f64(0.9))).ln()
+        / T::from_f64(10.0).ln();
+    Range::new()
+        .within("re", re, 5000.0, 1e8)
+        .within("rel_roughness", rel_roughness, 1e-6, 0.05)
+        .value(T::from_f64(0.25) / (b * b))
+}
+
+/// Colebrook Darcy friction factor, using relative roughness `epsilon / D`.
+///
+/// # Usage
+///
+/// Use for the Darcy friction factor of a rough circular tube in turbulent flow.
+/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
+/// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
+/// extrapolations are flagged. Newton iteration solves
+/// `y + 2 ln(rr/3.7 + 2.51*y/re)/ln(10) = 0` from Haaland's `y`, stopping at
+/// `abs(dy) <= 4*EPSILON*y` within 50 steps. The result is a Darcy factor, not Fanning.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
+/// [`Error::NoValue`] for failed convergence or no positive finite factor.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_turbulent::colebrook_friction_factor;
+/// let fd = colebrook_friction_factor(1e5_f64, 0.001).unwrap();
+/// assert!(fd.in_range());
+/// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`haaland_friction_factor`]: explicit approximation of the same factor.
+/// - [`swamee_jain_friction_factor`]: another explicit approximation.
+pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("rel_roughness", rel_roughness, true)?;
+    let mut y = -T::from_f64(1.8)
+        * (((rel_roughness / T::from_f64(3.7)).powf(T::from_f64(1.11)) + T::from_f64(6.9) / re)
+            .ln()
+            / T::from_f64(10.0).ln());
+    let l10 = T::from_f64(10.0).ln();
+    for _ in 0..50 {
+        let a = rel_roughness / T::from_f64(3.7) + T::from_f64(2.51) * y / re;
+        let dy = (y + T::TWO * (a.ln() / l10))
+            / (T::ONE + (T::TWO * (T::from_f64(2.51) / re)) / (l10 * a));
+        y = y - dy;
+        if dy.abs() <= T::from_f64(4.0) * T::EPSILON * y && y > T::ZERO && y.is_finite() {
+            return Range::new()
+                .within("re", re, 4000.0, 1e8)
+                .within("rel_roughness", rel_roughness, 0.0, 0.05)
+                .value(T::ONE / (y * y));
+        }
+    }
+    Err(Error::NoValue {
+        reason: "Colebrook iteration did not converge",
+    })
 }
 
 #[cfg(test)]
