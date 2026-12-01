@@ -1,5 +1,7 @@
 """Generate independent rough-tube references with --date YYYY-MM-DD; X needs fluids."""
 
+from __future__ import annotations
+
 import argparse
 import importlib.metadata
 import math
@@ -21,7 +23,7 @@ COLUMNS = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "error", "o", "o
 
 
 def oracle(name: str, re: float, rr: float) -> str:
-    """Evaluate the exact decimal correlation at high precision."""
+    """Return the high-precision correlation as a decimal string without float rounding."""
     re, rr = mp.mpf(re), mp.mpf(rr)
     if name == "swamee_jain":
         b = mp.log10(rr / mp.mpf("3.7") + mp.mpf("5.74") / re ** mp.mpf("0.9"))
@@ -56,7 +58,9 @@ def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
     return D(1) / (y * y)
 
 
-def value_row(D: type, name: str, re: float, rr: float, xfunc: Callable[[float, float], float] | None) -> list[str]:
+def value_row(
+    D: type, name: str, re: float, rr: float, xfunc: Callable[[float, float], float] | None,
+) -> list[str]:
     """Build one value row, including its measured tolerance and range flag."""
     re, rr = float(D(re)), float(D(rr))
     o_dec = oracle(name, re, rr)
