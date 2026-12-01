@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: internal_laminar
 module: internal_laminar
-status: planned
+status: implemented
 row: INTERNAL-LAMINAR-ENTRY
 functions: [hausen_nusselt, sieder_tate_laminar_nusselt]
 signatures: |
