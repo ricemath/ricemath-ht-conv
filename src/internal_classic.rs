@@ -163,3 +163,51 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
         .within("pr", pr, 0.5, 2000.0)
         .value(nu)
 }
+
+/// The Nusselt number of the Seban-Shimazaki correlation for liquid-metal turbulent tube flow
+/// at constant wall temperature, `5.0 + 0.025 Pe^0.8`.
+///
+/// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
+/// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
+/// flow. Validity range: `100 <= pe <= 1e4`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
+pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
+    check_input("pe", pe, true)?;
+    let nu = T::from_f64(5.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
+    Range::new().within("pe", pe, 100.0, 1e4).value(nu)
+}
+
+/// The Nusselt number of the Skupinski correlation for liquid-metal turbulent tube flow at
+/// constant heat flux, `4.82 + 0.0185 Pe^0.827`.
+///
+/// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
+/// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
+/// flow. Validity range: `100 <= pe <= 1e4`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
+pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
+    check_input("pe", pe, true)?;
+    let nu = T::from_f64(4.82) + (T::from_f64(0.0185) * pe.powf(T::from_f64(0.827)));
+    Range::new().within("pe", pe, 100.0, 1e4).value(nu)
+}
+
+/// The Nusselt number of the Lyon correlation for liquid-metal turbulent tube flow at constant
+/// heat flux, `7.0 + 0.025 Pe^0.8`.
+///
+/// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
+/// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
+/// flow. Validity range: `100 <= pe <= 1e4`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
+pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
+    check_input("pe", pe, true)?;
+    let nu = T::from_f64(7.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
+    Range::new().within("pe", pe, 100.0, 1e4).value(nu)
+}
