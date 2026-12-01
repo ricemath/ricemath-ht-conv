@@ -12,10 +12,9 @@
 //! consistent set of units; the characteristic length of each group is named in the doc of
 //! its function.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`internal_turbulent`] is written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_ht_conv::internal_turbulent::gnielinski_nusselt`.
+//! All function modules are written. Each function is available at the crate root, for
+//! example `ricemath_ht_conv::gnielinski_nusselt`, and by its module path, for example
+//! `ricemath_ht_conv::internal_turbulent::gnielinski_nusselt`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -52,10 +51,35 @@ pub use estimate::Estimate;
 pub use float::Float;
 pub use kinds::{HeatFlow, TubeLayout};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of all functions of all function modules. Every function name is
+// unique in the crate, so the names do not conflict.
+pub use annulus::{concentric_cylinders_conductivity_ratio, concentric_spheres_conductivity_ratio};
+pub use cylinder_sphere::{
+    churchill_bernstein_cylinder_nusselt, whitaker_sphere_nusselt, zukauskas_cylinder_nusselt,
+};
+pub use enclosure::{
+    catton_vertical_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt,
+    hollands_horizontal_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt,
+};
+pub use flat_plate::{
+    churchill_ozoe_flat_plate_local_nusselt, flat_plate_laminar_average_nusselt,
+    flat_plate_laminar_local_nusselt, flat_plate_mixed_average_nusselt,
+    flat_plate_turbulent_local_nusselt,
+};
+pub use horizontal_plate::{
+    horizontal_plate_lower_hot_nusselt, horizontal_plate_upper_hot_nusselt,
+};
+pub use internal_classic::{colburn_nusselt, petukhov_nusselt, sieder_tate_turbulent_nusselt};
+pub use internal_laminar::{hausen_nusselt, sieder_tate_laminar_nusselt};
 pub use internal_turbulent::{
     dittus_boelter_nusselt, gnielinski_nusselt, petukhov_friction_factor,
+};
+pub use natural_external::{
+    churchill_chu_horizontal_cylinder_nusselt, churchill_chu_vertical_plate_laminar_nusselt,
+    churchill_chu_vertical_plate_nusselt, churchill_sphere_natural_nusselt,
+};
+pub use tube_bank::{
+    tube_bank_max_velocity_ratio, zukauskas_row_correction, zukauskas_tube_bank_nusselt,
 };
 
 /// The crate version, from `Cargo.toml`.
