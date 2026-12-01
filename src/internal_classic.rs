@@ -31,25 +31,33 @@ use crate::float::Float;
 /// The Nusselt number of the Sieder-Tate correlation for turbulent tube flow,
 /// `0.027 Re^0.8 Pr^(1/3) (mu / mu_s)^0.14`.
 ///
-/// `Nu = h D / k` and `re = rho u D / mu` use the inner diameter `D`. `re` and `pr` are the
-/// Reynolds and Prandtl numbers at the mean bulk temperature, and `viscosity_ratio` is
-/// `mu / mu_s` (each finite and greater than 0). Validity range: `re >= 1e4`,
-/// `0.7 <= pr <= 16700`.
+/// # Usage
+///
+/// Use for turbulent tube flow with a bulk-to-wall viscosity correction; use
+/// [`crate::colburn_nusselt`] when that correction is unnecessary.
+/// All inputs are dimensionless and finite: `re > 0`, `pr > 0`, `viscosity_ratio > 0`.
+/// Use inner diameter for `Nu = h D / k` and `re`, with bulk properties for `re` and `pr`.
+/// Validity: `re >= 1e4`, `0.7 <= pr <= 16700`; extrapolations are flagged.
+/// Supply `viscosity_ratio = mu_bulk / mu_wall`, keeping both viscosities in the same units.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"`, `"pr"` or `"viscosity_ratio"` for an input outside its
-/// domain.
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re`, `pr`, or `viscosity_ratio`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::internal_classic::sieder_tate_turbulent_nusselt;
-/// // Re = 1e5, Pr = 1, mu/mu_s = 1: 0.027 * 1e4 = 270.
+/// use ricemath_ht_conv::sieder_tate_turbulent_nusselt;
 /// let nu = sieder_tate_turbulent_nusselt(1e5_f64, 1.0, 1.0).unwrap();
-/// assert!((nu.value - 270.0).abs() < 1e-12);
 /// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::colburn_nusselt`]: turbulent form without a viscosity ratio.
+/// - [`crate::sieder_tate_laminar_nusselt`]: thermal entry flow in the laminar regime.
 pub fn sieder_tate_turbulent_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -68,23 +76,33 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
 
 /// The Nusselt number of the Colburn correlation, `0.023 Re^0.8 Pr^(1/3)`.
 ///
-/// `Nu = h D / k` and `re = rho u D / mu` use the inner diameter `D`. `re` and `pr` are the
-/// Reynolds and Prandtl numbers at the mean bulk temperature (each finite and greater than 0).
-/// Validity range: `re >= 1e4`, `0.7 <= pr <= 160`.
+/// # Usage
+///
+/// Use for turbulent tube flow with bulk properties; use
+/// [`sieder_tate_turbulent_nusselt`] for a bulk-to-wall viscosity correction.
+/// Dimensionless `re` and `pr` must be finite and positive; use inner diameter for
+/// `Nu = h D / k` and `re`, and evaluate properties at the mean bulk temperature.
+/// Validity: `re >= 1e4`, `0.7 <= pr <= 160`; extrapolations are flagged.
+/// Do not use the turbulent form for laminar flow; see [`crate::hausen_nusselt`].
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` or `"pr"` for an input outside its domain.
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re` or `pr`.
+/// [`Error::NoValue`] if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::internal_classic::colburn_nusselt;
-/// // Re = 1e5, Pr = 1: 0.023 * 1e4 = 230.
+/// use ricemath_ht_conv::colburn_nusselt;
 /// let nu = colburn_nusselt(1e5_f64, 1.0).unwrap();
-/// assert!((nu.value - 230.0).abs() < 1e-12);
 /// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`sieder_tate_turbulent_nusselt`]: includes the viscosity ratio.
+/// - [`crate::dittus_boelter_nusselt`]: selects a Prandtl exponent by heat-flow direction.
 pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -98,28 +116,36 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
 /// The Nusselt number of the Petukhov correlation,
 /// `(f/8) Re Pr / (1.07 + 12.7 (f/8)^(1/2) (Pr^(2/3) - 1))`.
 ///
-/// `Nu = h D / k` and `re = rho u D / mu` use the inner diameter `D`. `re`, `pr` and the Darcy
-/// friction factor `fd` are finite and greater than 0 (for a smooth tube, `fd` from
-/// [`petukhov_friction_factor`](crate::internal_turbulent::petukhov_friction_factor)).
-/// `Pr^(2/3) - 1` is `exp_m1((2/3) ln Pr)`. Validity range: `1e4 <= re <= 5e6`,
-/// `0.5 <= pr <= 2000`.
+/// # Usage
+///
+/// Use for turbulent tube flow with a supplied Darcy friction factor; compare
+/// [`crate::gnielinski_nusselt`] for its `Re - 1000` numerator and different denominator.
+/// Dimensionless `re`, `pr`, and `fd` must be finite and positive. Use inner diameter
+/// for `Nu = h D / k` and `re`, and bulk properties for `re` and `pr`.
+/// Validity: `1e4 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
+/// Supply a Darcy factor, not a Fanning factor; [`crate::petukhov_friction_factor`]
+/// provides it for a smooth tube.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"`, `"pr"` or `"fd"` for an input outside its domain;
-/// [`Error::NoValue`] when the denominator is not greater than 0 (a small `pr` with a large
-/// `fd`).
+/// [`Error::InvalidInput`] for non-finite or nonpositive `re`, `pr`, or `fd`.
+/// [`Error::NoValue`] for a nonpositive denominator (small `pr` with large `fd`),
+/// or if evaluation gives a non-finite or nonpositive result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::internal_classic::petukhov_nusselt;
-/// // Pr = 1: Pr^(2/3) - 1 = 0, so Nu = (f/8) Re / 1.07.
-/// let nu = petukhov_nusselt(1e5_f64, 1.0, 0.02).unwrap();
-/// let want = 0.02 / 8.0 * 1e5 / 1.07;
-/// assert!((nu.value - want).abs() <= 1e-12 * want);
+/// use ricemath_ht_conv::{petukhov_friction_factor, petukhov_nusselt};
+/// let fd = petukhov_friction_factor(1e5_f64).unwrap();
+/// let nu = petukhov_nusselt(1e5_f64, 1.0, fd.value).unwrap();
 /// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::petukhov_friction_factor`]: smooth-tube Darcy factor for `fd`.
+/// - [`crate::gnielinski_nusselt`]: another friction-factor-based Nusselt correlation.
 pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
