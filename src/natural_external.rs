@@ -203,6 +203,11 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// `nu_forced` and `nu_natural` are finite and at least 0; `exponent` is finite and greater
 /// than 0. Assisting flow uses the plus sign and opposing flow the minus sign. The validity
 /// range is `3 <= exponent <= 4`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite inputs, negative Nusselt numbers, or a nonpositive
+/// exponent. [`Error::NoValue`] when opposing convection has no positive result.
 pub fn mixed_convection_nusselt<T: Float>(
     nu_forced: T,
     nu_natural: T,
@@ -238,6 +243,10 @@ pub fn mixed_convection_nusselt<T: Float>(
 
 /// Richardson number `Ri = Gr / Re²`; `gr` is finite and at least 0 and `re` is finite and
 /// greater than 0. The validity range is `0.1 <= Ri <= 10`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite inputs, negative `gr`, or nonpositive `re`.
 pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
     check_input("gr", gr, true)?;
     check_input("re", re, false)?;
