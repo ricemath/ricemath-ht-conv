@@ -8,12 +8,11 @@ cylinder, a sphere (Churchill-Chu, Churchill), a horizontal plate, in enclosures
 concentric cylinders and spheres. `no_std`, no allocation, no unsafe code, results bit-identical on
 every platform (all transcendental math through `libm`).
 
-## Status: started, nothing published
+## Status: release 0.1 prepared, nothing published
 
-The repository is seeded: the shared API, the turbulent tube-flow functions (Dittus-Boelter,
-Gnielinski, the Petukhov friction factor), the oracle fixtures of every planned function and the
-gate. The SkyBuild factory writes the other functions row by row (`PLAN.md`). Nothing is on
-crates.io; the crate has `publish = false`.
+All 31 functions of release 0.1 are in the crate. The release is prepared, not published. Nothing
+is on crates.io; the crate has `publish = false`. The owner publishes. See `CHANGELOG.md` and
+`docs/release-checklist-0.1.md`.
 
 Every function is checked against an mpmath oracle at 70 digits (two independent calculations that
 must agree), against the Python package `ht` in float64 where it has the same correlation, and by
