@@ -16,23 +16,8 @@ import numpy as np
 
 NAMES = ("colebrook", "haaland", "swamee_jain")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-COLUMNS = [
-    "function",
-    "variant",
-    "a1",
-    "a2",
-    "a3",
-    "a4",
-    "a5",
-    "error",
-    "o",
-    "o_dec",
-    "scale",
-    "k",
-    "range",
-    "x",
-    "mono",
-]
+COLUMNS = ["function", "variant", "a1", "a2", "a3", "a4", "a5", "error", "o", "o_dec",
+           "scale", "k", "range", "x", "mono"]
 
 
 def oracle(name: str, re: mp.mpf, rr: mp.mpf) -> mp.mpf:
@@ -91,23 +76,8 @@ def value_row(D: type, name: str, re: float, rr: float, xfunc: object) -> list[s
     x = "-" if xfunc is None else repr(xfunc(re, rr))
     if x != "-":
         assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * abs(o)
-    return [
-        f"{name}_friction_factor",
-        "-",
-        repr(re),
-        repr(rr),
-        "-",
-        "-",
-        "-",
-        "-",
-        repr(float(o)),
-        mp.nstr(o, 72),
-        repr(float(abs(o))),
-        str(k),
-        flag,
-        x,
-        "-",
-    ]
+    return [f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
+            repr(float(o)), mp.nstr(o, 72), repr(float(abs(o))), str(k), flag, x, "-"]
 
 
 def generate(D: type, date: str, xfuncs: tuple) -> None:
@@ -139,25 +109,8 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
             (1e5, np.inf, "rel_roughness"),
             (-1, -1, "re"),
         ):
-            rows.append(
-                [
-                    f"{name}_friction_factor",
-                    "-",
-                    str(re),
-                    str(rr),
-                    "-",
-                    "-",
-                    "-",
-                    error,
-                    "-",
-                    "-",
-                    "-",
-                    "-",
-                    "-",
-                    "-",
-                    "-",
-                ]
-            )
+            rows.append([f"{name}_friction_factor", "-", str(re), str(rr), "-", "-", "-",
+                         error, "-", "-", "-", "-", "-", "-", "-"])
     suffix = "_f32" if D is np.float32 else ""
     versions = ", ".join(
         f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy")
@@ -165,15 +118,13 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     route_x = (
         "unavailable" if xfuncs[0] is None else importlib.metadata.version("fluids")
     )
-    header = f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; {versions}; fluids={route_x}; date={date}; precision=70 digits\n"
-    header += "# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two >= max(16,4*mirror_error/(eps*scale)).\n# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded to the file type before O and X.\n"
-    content = (
-        header
-        + "\t".join(COLUMNS)
-        + "\n"
-        + "\n".join("\t".join(row) for row in rows)
-        + "\n"
-    )
+    header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
+              f"{versions}; fluids={route_x}; date={date}; precision=70 digits\n")
+    header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
+               ">= max(16,4*mirror_error/(eps*scale)).\n"
+               "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n")
+    content = header + "\t".join(COLUMNS) + "\n"
+    content += "\n".join("\t".join(row) for row in rows) + "\n"
     (ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv").write_text(
         content, encoding="utf-8"
     )
@@ -192,9 +143,8 @@ def main() -> None:
     if args.without_x:
         xfuncs = (None, None, None)
     else:
-        from fluids.friction import Colebrook, Haaland, Swamee_Jain_1976
-
-        xfuncs = (Colebrook, Haaland, Swamee_Jain_1976)
+        friction = importlib.import_module("fluids.friction")
+        xfuncs = tuple(getattr(friction, n) for n in ("Colebrook", "Haaland", "Swamee_Jain_1976"))
     mp.mp.dps = 70
     for D in (np.float64, np.float32):
         generate(D, args.date, xfuncs)

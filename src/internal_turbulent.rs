@@ -135,56 +135,6 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
     Range::new().within("re", re, 3000.0, 5e6).value(fd)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{dittus_boelter_nusselt, gnielinski_nusselt, petukhov_friction_factor};
-    use crate::error::Error;
-    use crate::kinds::HeatFlow;
-
-    #[test]
-    fn heat_flow_selects_the_exponent() {
-        let up = dittus_boelter_nusselt(1e5_f64, 4.0, HeatFlow::ToFluid).unwrap();
-        let down = dittus_boelter_nusselt(1e5_f64, 4.0, HeatFlow::FromFluid).unwrap();
-        // Pr^0.4 / Pr^0.3 = Pr^0.1, and 4^0.1 = 2^0.2.
-        let ratio = up.value / down.value;
-        assert!((ratio - 1.148_698_354_997_035).abs() < 1e-14);
-    }
-
-    #[test]
-    fn no_value_and_errors() {
-        assert!(matches!(
-            gnielinski_nusselt(1000.0_f64, 1.0, 0.03),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gnielinski_nusselt(1e4_f32, 0.001, 4.0),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            petukhov_friction_factor(7.0_f64),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gnielinski_nusselt(1e4_f64, 0.7, -0.03),
-            Err(Error::InvalidInput { name: "fd", .. })
-        ));
-        assert!(matches!(
-            dittus_boelter_nusselt(f32::NAN, 0.7, HeatFlow::FromFluid),
-            Err(Error::InvalidInput { name: "re", .. })
-        ));
-    }
-
-    #[test]
-    fn range_flags() {
-        let nu = gnielinski_nusselt(2000.0_f64, 0.7, 0.05).unwrap();
-        assert_eq!(nu.out_of_range, Some("re"));
-        let nu = gnielinski_nusselt(1e4_f64, 0.1, 0.03).unwrap();
-        assert_eq!(nu.out_of_range, Some("pr"));
-        let f = petukhov_friction_factor(5e6_f32).unwrap();
-        assert_eq!(f.out_of_range, None);
-    }
-}
-
 /// Haaland Darcy friction factor, using relative roughness `epsilon / D`.
 ///
 /// Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`.
@@ -254,4 +204,54 @@ pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Es
     Err(Error::NoValue {
         reason: "Colebrook iteration did not converge",
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{dittus_boelter_nusselt, gnielinski_nusselt, petukhov_friction_factor};
+    use crate::error::Error;
+    use crate::kinds::HeatFlow;
+
+    #[test]
+    fn heat_flow_selects_the_exponent() {
+        let up = dittus_boelter_nusselt(1e5_f64, 4.0, HeatFlow::ToFluid).unwrap();
+        let down = dittus_boelter_nusselt(1e5_f64, 4.0, HeatFlow::FromFluid).unwrap();
+        // Pr^0.4 / Pr^0.3 = Pr^0.1, and 4^0.1 = 2^0.2.
+        let ratio = up.value / down.value;
+        assert!((ratio - 1.148_698_354_997_035).abs() < 1e-14);
+    }
+
+    #[test]
+    fn no_value_and_errors() {
+        assert!(matches!(
+            gnielinski_nusselt(1000.0_f64, 1.0, 0.03),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gnielinski_nusselt(1e4_f32, 0.001, 4.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            petukhov_friction_factor(7.0_f64),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gnielinski_nusselt(1e4_f64, 0.7, -0.03),
+            Err(Error::InvalidInput { name: "fd", .. })
+        ));
+        assert!(matches!(
+            dittus_boelter_nusselt(f32::NAN, 0.7, HeatFlow::FromFluid),
+            Err(Error::InvalidInput { name: "re", .. })
+        ));
+    }
+
+    #[test]
+    fn range_flags() {
+        let nu = gnielinski_nusselt(2000.0_f64, 0.7, 0.05).unwrap();
+        assert_eq!(nu.out_of_range, Some("re"));
+        let nu = gnielinski_nusselt(1e4_f64, 0.1, 0.03).unwrap();
+        assert_eq!(nu.out_of_range, Some("pr"));
+        let f = petukhov_friction_factor(5e6_f32).unwrap();
+        assert_eq!(f.out_of_range, None);
+    }
 }
