@@ -1,8 +1,4 @@
-"""Generate rough-tube references; run with --date YYYY-MM-DD, optionally --without-x.
-
-Route O uses 70-digit mpmath, route X calls public fluids functions only, and
-numpy mirrors the specified operation order to measure k independently of Rust.
-"""
+"""Generate independent rough-tube references with --date YYYY-MM-DD; X needs fluids."""
 
 import argparse
 import importlib.metadata
@@ -81,15 +77,11 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     res = (3000, 4000, 5000, 1e4, 1e6, 1e8, 1e9)
     points = list(itertools.product(res, (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)))
     for bound in (4000, 5000, 1e8):
-        points.extend(
-            (float(np.nextafter(D(bound), D(direction))), 0.001)
-            for direction in (0, np.inf)
-        )
+        neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
+        points.extend((float(v), 0.001) for v in neighbors)
     for bound in (1e-6, 0.05):
-        points.extend(
-            (1e5, float(np.nextafter(D(bound), D(direction))))
-            for direction in (0, np.inf)
-        )
+        neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
+        points.extend((1e5, float(v)) for v in neighbors)
     for name, xfunc in zip(NAMES, xfuncs, strict=True):
         rows.extend(value_row(D, name, re, rr, xfunc) for re, rr in points)
         for re, rr, error in (
@@ -104,8 +96,12 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     suffix = "_f32" if D is np.float32 else ""
     versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
     route_x = "unavailable" if xfuncs[0] is None else importlib.metadata.version("fluids")
+    try:
+        ht_version = importlib.metadata.version("ht")
+    except importlib.metadata.PackageNotFoundError:
+        ht_version = "unavailable"
     header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
-              f"{versions}; ht=unavailable; fluids={route_x}; date={date}; precision=70 digits\n")
+              f"{versions}; ht={ht_version}; fluids={route_x}; date={date}; precision=70 digits\n")
     header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
                ">= max(16,4*mirror_error/(eps*scale)).\n"
                "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n")
