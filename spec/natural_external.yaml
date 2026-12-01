@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: natural_external
 module: natural_external
-status: planned
+status: implemented
 row: NATURAL-PLATE-CYLINDER-SPHERE
 functions: [churchill_chu_vertical_plate_nusselt, churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_horizontal_cylinder_nusselt, churchill_sphere_natural_nusselt]
 signatures: |
