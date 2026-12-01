@@ -58,21 +58,37 @@ use crate::float::Float;
 /// Hollands' horizontal air-layer Nusselt number,
 /// `1 + 1.44 [1 - 1708/Ra]+ + [(Ra/5830)^(1/3) - 1]+`, where `[x]+ = max(x, 0)`.
 ///
-/// The characteristic length is the gap between the plates, heated from below.
-/// `ra` must be finite and at least 0. Validity range: `ra <= 1e5` (air).
+/// # Usage
+///
+/// Use for a horizontal air layer heated from below, including the conduction regime; for
+/// other fluids at high `ra` use [`globe_dropkin_horizontal_enclosure_nusselt`].
+/// `ra` is dimensionless, on the gap between the plates, finite and `>= 0`.
+/// Works with `f32` and `f64`. Validity range: `ra <= 1e5`, else the flag `"ra"`.
+/// `ra <= 1708` gives 1 (conduction only).
+/// Common mistakes: using it for liquids (there is no `pr` input), or heating from above.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `ra`; [`Error::NoValue`] if the computed value
 /// is not finite and positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::enclosure::hollands_horizontal_enclosure_nusselt;
-/// let nu = hollands_horizontal_enclosure_nusselt(1708.0_f64).unwrap();
-/// assert_eq!(nu.value, 1.0);
+/// use ricemath_ht_conv::hollands_horizontal_enclosure_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = hollands_horizontal_enclosure_nusselt(1e4_f64)?;
+///     assert!((nu.value - 2.391).abs() < 1e-3);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`globe_dropkin_horizontal_enclosure_nusselt`]: higher `ra`, with a `pr` input.
+/// - [`catton_vertical_enclosure_nusselt`]: a vertical cavity instead of a horizontal layer.
 pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let t1 = if ra > T::from_f64(1708.0) {
@@ -88,22 +104,38 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 
 /// Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`.
 ///
-/// The characteristic length is the gap between the plates, heated from below.
-/// `ra` must be finite and at least 0; `pr` must be finite and greater than 0.
-/// Validity range: `3e5 <= ra <= 7e9`.
+/// # Usage
+///
+/// Use for a horizontal layer heated from below at high `ra`; for air at `ra <= 1e5` use
+/// [`hollands_horizontal_enclosure_nusselt`].
+/// `ra` (on the gap between the plates) is finite and `>= 0`; `pr` is finite and `> 0`;
+/// both dimensionless. Works with `f32` and `f64`.
+/// Validity range: `3e5 <= ra <= 7e9`, else the flag `"ra"`.
+/// Common mistakes: basing `ra` on the plate width, or passing `ra = 0` (no value).
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `ra` or `pr`, checked in that order;
 /// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::enclosure::globe_dropkin_horizontal_enclosure_nusselt;
-/// let nu = globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 1.0).unwrap();
-/// assert!((nu.value - 6.9).abs() < 1e-12);
+/// use ricemath_ht_conv::globe_dropkin_horizontal_enclosure_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 7.0)?;
+///     assert!((nu.value - 7.969).abs() < 1e-3);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`hollands_horizontal_enclosure_nusselt`]: air layers at lower `ra`.
+/// - [`horizontal_plate_upper_hot_nusselt`](crate::horizontal_plate_upper_hot_nusselt):
+///   a single plate in open fluid instead of an enclosed layer.
 pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -117,24 +149,40 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 /// Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`:
 /// `0.18 g^0.29` for `H/L < 2`, otherwise `0.22 g^0.28 / (H/L)^(1/4)`.
 ///
-/// The characteristic length is the gap `L` between the plates at different temperatures;
-/// `h_over_l` is the cavity height divided by that gap. `ra` must be finite and at least 0;
-/// `pr` and `h_over_l` must be finite and greater than 0.
-/// Validity range: `g >= 1e3`, `ra <= 1e10`, `1e-3 <= pr <= 1e5`, `1 <= h_over_l <= 10`.
+/// # Usage
+///
+/// Use for a vertical cavity of aspect ratio 1 to 10; for taller cavities (10 to 40) use
+/// [`macgregor_emery_vertical_enclosure_nusselt`].
+/// Dimensionless: `ra` (on the gap `L` between the hot and cold plates) finite and `>= 0`;
+/// `pr` and `h_over_l` (height over gap) finite and `> 0`. Works with `f32` and `f64`.
+/// Validity: `g >= 1e3`, `ra <= 1e10`, `1e-3 <= pr <= 1e5`, `1 <= h_over_l <= 10`.
+/// A `g` below its bound is flagged `"ra"`.
+/// Common mistakes: passing `L / H` instead of `H / L`, or basing `ra` on the height.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order;
 /// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::enclosure::catton_vertical_enclosure_nusselt;
-/// let nu = catton_vertical_enclosure_nusselt(1e6_f64, 1.0, 1.0).unwrap();
-/// assert!(nu.value > 9.0 && nu.value < 10.0);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::catton_vertical_enclosure_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = catton_vertical_enclosure_nusselt(1e6_f64, 0.7, 5.0)?;
+///     assert!((nu.value - 6.563).abs() < 1e-3);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`macgregor_emery_vertical_enclosure_nusselt`]: taller vertical cavities.
+/// - [`hollands_horizontal_enclosure_nusselt`]: a horizontal air layer.
+/// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
+///   a single vertical plate in open fluid.
 pub fn catton_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -159,24 +207,37 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 
 /// MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.
 ///
-/// The characteristic length is the gap `L` between the plates at different temperatures;
-/// `h_over_l` is the cavity height divided by that gap. `ra` must be finite and at least 0;
-/// `pr` and `h_over_l` must be finite and greater than 0.
-/// Validity range: `1e4 <= ra <= 1e7`, `1 <= pr <= 2e4`, `10 <= h_over_l <= 40`.
+/// # Usage
+///
+/// Use for a tall vertical cavity (aspect ratio 10 to 40); for 1 to 10 use
+/// [`catton_vertical_enclosure_nusselt`].
+/// Dimensionless: `ra` (on the gap `L` between the hot and cold plates) finite and `>= 0`;
+/// `pr` and `h_over_l` (height over gap) finite and `> 0`. Works with `f32` and `f64`.
+/// Validity: `1e4 <= ra <= 1e7`, `1 <= pr <= 2e4`, `10 <= h_over_l <= 40`.
+/// Common mistakes: passing `L / H`, or using it for gases with `pr < 1` (flagged).
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order;
 /// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::enclosure::macgregor_emery_vertical_enclosure_nusselt;
-/// let nu = macgregor_emery_vertical_enclosure_nusselt(1e4_f64, 1.0, 10.0).unwrap();
-/// assert!(nu.value > 2.1 && nu.value < 2.11);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::macgregor_emery_vertical_enclosure_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 7.0, 20.0)?;
+///     assert!((nu.value - 5.535).abs() < 1e-3);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`catton_vertical_enclosure_nusselt`]: cavities of lower aspect ratio.
+/// - [`globe_dropkin_horizontal_enclosure_nusselt`]: a horizontal layer heated from below.
 pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
