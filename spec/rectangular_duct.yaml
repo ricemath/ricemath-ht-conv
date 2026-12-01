@@ -15,4 +15,14 @@ citations:
   - source: "Shah and London, rectangular duct correlations"
     locator: "missing"
     read: none
-routes: [O, X, P]
+validation:
+  - route: O
+    what: "mpmath at 70 digits validates the stated polynomial and hydraulic diameter values"
+    test: tests/rectangular_duct.rs
+  - route: X
+    what: "ht rectangular H1 values and numpy T values"
+    test: tests/rectangular_duct.rs
+  - route: P
+    what: "square duct values, endpoints, and hydraulic diameter symmetry"
+    test: tests/rectangular_duct.rs
+types: [f32, f64]

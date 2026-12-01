@@ -1,0 +1,5 @@
+# generator=gen_rectangular_duct.py precision=70 bound=|y-o|<=k*eps*scale
+function\ta1\ta2\to\to_dec\tx\tk\terror\trange
+shah_london_rectangular_nusselt_t\t1\t-\t2.980596\t2.980596\t-\t64\t-\t-
+shah_london_rectangular_nusselt_h1\t1\t-\t3.610\t3.610\t-\t64\t-\t-
+rectangular_hydraulic_diameter\t2\t2\t2\t2\t-\t16\t-\t-
