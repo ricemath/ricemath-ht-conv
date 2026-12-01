@@ -7,7 +7,7 @@ signatures: |
   pub fn mixed_convection_nusselt<T: Float>(nu_forced: T, nu_natural: T, exponent: T, assisting: bool) -> Result<Estimate<T>, Error>
   pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error>
 summary: "mixed forced and natural convection and the Richardson number"
-fixture: ../data/mixed_convection.tsv mixed_convection_nusselt
+fixture: values.tsv all
 formula: "assisting Nu=Nu_f(1+(Nu_n/Nu_f)^n)^(1/n); opposing Nu=Nu_f(1-(Nu_n/Nu_f)^n)^(1/n); Ri=Gr/Re^2"
 range_note: "exponent 3..=4; Ri 0.1..=10; opposing nonpositive base gives NoValue"
 citations:
