@@ -131,3 +131,113 @@ fn guide_blocks_match_runnable_tests() {
         "../docs/guide/nusselt-number-cylinder-sphere-cross-flow.md"
     ));
 }
+
+// Given README task links, when the index is read, then every task has a linked page.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("Which function do I need?"));
+    for link in readme.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(&format!("]({page})")), "{page}");
+    }
+}
+
+// Given README and guide links, when resolved relative to each page, then targets exist locally.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let source = std::fs::read_to_string(&page).unwrap();
+        for link in source.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            assert!(!target.contains("://"), "external target: {target}");
+            let file = target.split('#').next().unwrap();
+            assert!(
+                page.parent().unwrap().join(file).is_file(),
+                "{}: {target}",
+                page.display()
+            );
+        }
+        if page.parent() == Some(root.join("docs/guide").as_path())
+            && page.file_name().unwrap() != "index.md"
+        {
+            assert_guide_block(&source);
+        }
+    }
+}
+
+#[test]
+fn nusselt_number_tube_bank_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{
+        TubeLayout, tube_bank_max_velocity_ratio, zukauskas_row_correction,
+        zukauskas_tube_bank_nusselt,
+    };
+    let layout = TubeLayout::Aligned;
+    let transverse_pitch = 2.0_f64; // Transverse pitch / tube diameter, same length units.
+    let longitudinal_pitch = 2.0; // Longitudinal pitch / tube diameter, same length units.
+    let velocity_ratio =
+        tube_bank_max_velocity_ratio(layout, transverse_pitch, longitudinal_pitch)?.checked()?;
+    let re = 1e4 * velocity_ratio; // Dimensionless Re on maximum velocity and diameter.
+    let bank =
+        zukauskas_tube_bank_nusselt(layout, re, 0.7, 0.7, transverse_pitch / longitudinal_pitch)?;
+    let correction = zukauskas_row_correction::<f64>(layout, 7)?.checked()?;
+    let nu = bank.checked()? * correction;
+    assert!(velocity_ratio > 1.0 && correction < 1.0 && nu > 0.0);
+    Ok(())
+}
+
+#[test]
+fn natural_convection_nusselt_number_external_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{
+        churchill_chu_vertical_plate_nusselt, horizontal_plate_upper_hot_nusselt,
+    };
+    let ra_height = 1e6_f64; // Dimensionless Rayleigh number on vertical plate height.
+    let ra_area_perimeter = 1e5_f64; // Dimensionless Rayleigh number on horizontal plate A/P.
+    let pr = 0.7; // Dimensionless Prandtl number at film temperature.
+    let vertical = churchill_chu_vertical_plate_nusselt(ra_height, pr)?.checked()?;
+    let hot_up = horizontal_plate_upper_hot_nusselt(ra_area_perimeter)?.checked()?;
+    assert!(vertical > 0.0 && hot_up > 0.0);
+    Ok(())
+}
+
+#[test]
+fn natural_convection_enclosure_nusselt_number_block_1() -> Result<(), Box<dyn core::error::Error>>
+{
+    use ricemath_ht_conv::{
+        catton_vertical_enclosure_nusselt, hollands_horizontal_enclosure_nusselt,
+    };
+    let ra_gap = 1e4_f64; // Dimensionless Rayleigh number on the plate gap.
+    let pr = 0.7; // Dimensionless Prandtl number.
+    let h_over_l = 5.0; // Cavity height / gap, same length units.
+    let horizontal = hollands_horizontal_enclosure_nusselt(ra_gap)?.checked()?;
+    let vertical = catton_vertical_enclosure_nusselt(ra_gap, pr, h_over_l)?.checked()?;
+    assert!(horizontal >= 1.0 && vertical > 0.0);
+    Ok(())
+}
+
+#[test]
+fn natural_convection_concentric_cylinders_spheres_block_1()
+-> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::{
+        concentric_cylinders_conductivity_ratio, concentric_spheres_conductivity_ratio,
+    };
+    let ra_gap = 1e5_f64; // Dimensionless Rayleigh number on radial gap (Do - Di) / 2.
+    let pr = 0.7; // Dimensionless Prandtl number.
+    let diameter_ratio = 2.0; // Outer / inner diameter, same length units.
+    let cylinders =
+        concentric_cylinders_conductivity_ratio(ra_gap, pr, diameter_ratio)?.checked()?;
+    let spheres = concentric_spheres_conductivity_ratio(ra_gap, pr, diameter_ratio)?.checked()?;
+    assert!(cylinders > 0.0 && spheres > 0.0);
+    Ok(())
+}
