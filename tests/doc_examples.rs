@@ -186,11 +186,13 @@ fn nusselt_number_tube_bank_block_1() -> Result<(), Box<dyn core::error::Error>>
     use std::io::Write;
 
     let layout = TubeLayout::Aligned;
-    let st_over_d = 2.0_f64; // Transverse pitch / tube diameter, same length units.
-    let sl_over_d = 2.0; // Longitudinal pitch / tube diameter, same length units.
-    let velocity_ratio = tube_bank_max_velocity_ratio(layout, st_over_d, sl_over_d)?.checked()?;
+    let transverse_pitch = 2.0_f64; // Transverse pitch / tube diameter, same length units.
+    let longitudinal_pitch = 2.0; // Longitudinal pitch / tube diameter, same length units.
+    let velocity_ratio =
+        tube_bank_max_velocity_ratio(layout, transverse_pitch, longitudinal_pitch)?.checked()?;
     let re = 1e4 * velocity_ratio; // Dimensionless Re on maximum velocity and diameter.
-    let bank = zukauskas_tube_bank_nusselt(layout, re, 0.7, 0.7, st_over_d / sl_over_d)?;
+    let bank =
+        zukauskas_tube_bank_nusselt(layout, re, 0.7, 0.7, transverse_pitch / longitudinal_pitch)?;
     let correction = zukauskas_row_correction::<f64>(layout, 7)?.checked()?;
     let nu = bank.checked()? * correction;
     assert!(velocity_ratio > 1.0 && correction < 1.0 && nu > 0.0);
