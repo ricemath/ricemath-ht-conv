@@ -29,20 +29,34 @@ impl<T: Float> Estimate<T> {
 
     /// The value when every input is inside the validity range.
     ///
+    /// # Usage
+    ///
+    /// Use when an extrapolated value must not be accepted; use [`Estimate::in_range`] to only
+    /// test the flag, or read [`Estimate::value`] to accept the extrapolation.
+    /// It takes no input besides the estimate.
+    /// Common mistake: expecting it to reject invalid inputs; those already fail in the
+    /// function that makes the estimate.
+    ///
     /// # Errors
     ///
     /// [`Error::OutOfRange`] with the name of the first input outside the range.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_ht_conv::{Error, HeatFlow, dittus_boelter_nusselt};
+    /// use ricemath_ht_conv::{Error, Estimate, HeatFlow, dittus_boelter_nusselt};
     /// let inside = dittus_boelter_nusselt(5e4_f64, 3.0, HeatFlow::ToFluid).unwrap();
     /// assert!(inside.checked().is_ok());
     /// // Re = 2000 is laminar: the value exists, but the correlation does not hold there.
-    /// let outside = dittus_boelter_nusselt(2000.0_f64, 3.0, HeatFlow::ToFluid).unwrap();
+    /// let outside: Estimate<f64> =
+    ///     dittus_boelter_nusselt(2000.0, 3.0, HeatFlow::ToFluid).unwrap();
     /// assert_eq!(outside.checked(), Err(Error::OutOfRange { name: "re" }));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Estimate::in_range`]: a boolean test of the same flag.
+    /// - [`Estimate::value`]: the value, in range or not.
     pub fn checked(self) -> Result<T, Error> {
         match self.out_of_range {
             None => Ok(self.value),
