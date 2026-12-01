@@ -47,7 +47,7 @@ def f32(x: float) -> float:
     return struct.unpack("<f", struct.pack("<f", x))[0]
 
 
-def next_up(x: float, single: bool) -> float:
+def next_up(x: float, *, single: bool) -> float:
     """Return the next float above a positive x in the chosen precision."""
     if not single:
         return math.nextafter(x, math.inf)
@@ -55,7 +55,7 @@ def next_up(x: float, single: bool) -> float:
     return struct.unpack("<f", struct.pack("<I", bits))[0]
 
 
-def next_down(x: float, single: bool) -> float:
+def next_down(x: float, *, single: bool) -> float:
     """Return the next float below a positive x in the chosen precision."""
     if not single:
         return math.nextafter(x, 0.0)
@@ -63,30 +63,30 @@ def next_down(x: float, single: bool) -> float:
     return struct.unpack("<f", struct.pack("<I", bits))[0]
 
 
-def inputs(single: bool) -> list[float]:
+def inputs(*, single: bool) -> list[float]:
     """Return the Pe values of a file: the grid, the bounds and their neighbours."""
     grid = [0.0, 1.0, 10.0, 99.0, 100.0, 1e3, 1e4, 1.0001e4, 1e6]
-    grid += [next_down(LO, single), next_up(LO, single)]
-    grid += [next_down(HI, single), next_up(HI, single)]
-    values = sorted({f32(v) if single else v for v in grid})
-    return values
+    grid += [next_down(LO, single=single), next_up(LO, single=single)]
+    grid += [next_down(HI, single=single), next_up(HI, single=single)]
+    return sorted({f32(v) if single else v for v in grid})
 
 
-def write_file(path: pathlib.Path, single: bool, date: str) -> int:
+def write_file(path: pathlib.Path, *, single: bool, date: str) -> int:
     """Write one fixture file and return its number of rows."""
     eps = "2^-23" if single else "2^-52"
     lines = [
-        f"# generator: tools/oracle/gen_liquid_metal.py {GENERATOR_VERSION}; "
-        f"python {sys.version.split()[0]}; decimal at {PREC} digits; date {date}",
-        "# file: " + ("f32" if single else "f64") + " values of the three liquid-metal correlations",
-        f"# bound: |y - o| <= 16 * eps * |o|, eps = {eps}; f32 inputs are rounded to binary32 and "
-        "the oracle is computed at the rounded input",
+        (f"# generator: tools/oracle/gen_liquid_metal.py {GENERATOR_VERSION}; "
+         f"python {sys.version.split()[0]}; decimal at {PREC} digits; date {date}"),
+        "# file: " + ("f32" if single else "f64") + " values of the three liquid-metal "
+        "correlations",
+        (f"# bound: |y - o| <= 16 * eps * |o|, eps = {eps}; f32 inputs are rounded to "
+         "binary32 and the oracle is computed at the rounded input"),
         "# range: in (inside 100 <= pe <= 1e4) or pe (the first input outside the range)",
         "# columns: function variant a1 o range error",
         "# error: '-' (a value) or InvalidInput:pe",
     ]
     rows = 0
-    pes = inputs(single)
+    pes = inputs(single=single)
     for name, c0, c1, n in FORMS:
         for pe in pes:
             o = oracle(c0, c1, n, pe)
@@ -109,8 +109,8 @@ def main() -> None:
     args = parser.parse_args()
     data = ROOT / "tests" / "data"
     data.mkdir(parents=True, exist_ok=True)
-    n64 = write_file(data / "liquid_metal.tsv", False, args.date)
-    n32 = write_file(data / "liquid_metal_f32.tsv", True, args.date)
+    n64 = write_file(data / "liquid_metal.tsv", single=False, date=args.date)
+    n32 = write_file(data / "liquid_metal_f32.tsv", single=True, date=args.date)
     print(f"liquid_metal: {n64} rows (f64), {n32} rows (f32)")
 
 
