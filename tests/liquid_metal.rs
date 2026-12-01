@@ -1,7 +1,9 @@
 //! Tests of the Seban-Shimazaki, Skupinski and Lyon liquid-metal correlations: the rows of
 //! `tests/data/liquid_metal.tsv` (f64) and `liquid_metal_f32.tsv` (f32), and route P.
 
-use ricemath_ht_conv::internal_classic::{lyon_nusselt, seban_shimazaki_nusselt, skupinski_nusselt};
+use ricemath_ht_conv::internal_classic::{
+    lyon_nusselt, seban_shimazaki_nusselt, skupinski_nusselt,
+};
 use ricemath_ht_conv::{Error, Estimate, Float};
 
 const F64_ROWS: &str = include_str!("data/liquid_metal.tsv");
@@ -92,7 +94,10 @@ fn f32_agrees_with_f64() {
                 skupinski_nusselt(p).unwrap().value,
                 skupinski_nusselt(pe).unwrap().value,
             ),
-            (lyon_nusselt(p).unwrap().value, lyon_nusselt(pe).unwrap().value),
+            (
+                lyon_nusselt(p).unwrap().value,
+                lyon_nusselt(pe).unwrap().value,
+            ),
         ];
         for (a, b) in pair {
             let rel = (f64::from(a) - b).abs() / b;
