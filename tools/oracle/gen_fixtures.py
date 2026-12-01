@@ -879,10 +879,12 @@ def main() -> None:
     p.add_argument("--out", type=pathlib.Path, default=None)
     args = p.parse_args()
     if args.density < 1:
-        raise SystemExit("--density must be an integer >= 1")
+        msg = "--density must be an integer >= 1"
+        raise SystemExit(msg)
     if args.density > 1:
         if args.out is None or args.out.resolve() == FIX.resolve():
-            raise SystemExit("--density > 1 needs --out, a folder other than tests/fixtures")
+            msg = "--density > 1 needs --out, a folder other than tests/fixtures"
+            raise SystemExit(msg)
         args.out.mkdir(parents=True, exist_ok=True)
         for typ in (Typ(np.float64), Typ(np.float32)):
             write(typ, args.date, args.density, args.out)
