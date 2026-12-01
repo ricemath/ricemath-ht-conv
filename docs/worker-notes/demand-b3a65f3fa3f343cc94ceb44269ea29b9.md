@@ -7,3 +7,4 @@ Plan: read AGENTS.md, PLAN.md, the stub, the spec, and one existing replay test;
 Files touched: `src/annulus.rs`, `tests/annulus.rs` (new), `spec/annulus.yaml` only.
 - 2026-12-01T06:44:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
 - 2026-12-01T06:45:48Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
+- 2026-12-01T06:46:49Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b3a65f3fa3f343cc94ceb44269ea29b9.md.
