@@ -207,24 +207,37 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 
 /// MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.
 ///
-/// The characteristic length is the gap `L` between the plates at different temperatures;
-/// `h_over_l` is the cavity height divided by that gap. `ra` must be finite and at least 0;
-/// `pr` and `h_over_l` must be finite and greater than 0.
-/// Validity range: `1e4 <= ra <= 1e7`, `1 <= pr <= 2e4`, `10 <= h_over_l <= 40`.
+/// # Usage
+///
+/// Use for a tall vertical cavity (aspect ratio 10 to 40); for 1 to 10 use
+/// [`catton_vertical_enclosure_nusselt`].
+/// Dimensionless: `ra` (on the gap `L` between the hot and cold plates) finite and `>= 0`;
+/// `pr` and `h_over_l` (height over gap) finite and `> 0`. Works with `f32` and `f64`.
+/// Validity: `1e4 <= ra <= 1e7`, `1 <= pr <= 2e4`, `10 <= h_over_l <= 40`.
+/// Common mistakes: passing `L / H`, or using it for gases with `pr < 1` (flagged).
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order;
 /// [`Error::NoValue`] if the value is not finite and positive, including `ra = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::enclosure::macgregor_emery_vertical_enclosure_nusselt;
-/// let nu = macgregor_emery_vertical_enclosure_nusselt(1e4_f64, 1.0, 10.0).unwrap();
-/// assert!(nu.value > 2.1 && nu.value < 2.11);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::macgregor_emery_vertical_enclosure_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 7.0, 20.0)?;
+///     assert!((nu.value - 5.535).abs() < 1e-3);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`catton_vertical_enclosure_nusselt`]: cavities of lower aspect ratio.
+/// - [`globe_dropkin_horizontal_enclosure_nusselt`]: a horizontal layer heated from below.
 pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,

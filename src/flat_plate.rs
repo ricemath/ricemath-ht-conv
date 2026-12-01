@@ -61,22 +61,38 @@ use crate::float::Float;
 
 /// The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`.
 ///
-/// The characteristic length is the distance `x` from the leading edge of an isothermal
-/// plate; properties are at the film temperature. `re` and `pr` must be finite and greater
-/// than zero. Validity range: `re <= 5e5`, `pr >= 0.6`; extrapolations carry a range flag.
+/// # Usage
+///
+/// Use for the local coefficient at one position in a laminar boundary layer; for the plate
+/// mean use [`flat_plate_laminar_average_nusselt`].
+/// `re` is `Re_x` (distance from the leading edge) and `pr` is at the film temperature of an
+/// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
+/// Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
+/// Common mistakes: passing `Re_L` and treating the result as the mean.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
 /// is not finite and greater than zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::flat_plate::flat_plate_laminar_local_nusselt;
-/// let nu = flat_plate_laminar_local_nusselt(1e4_f64, 1.0).unwrap();
-/// assert!((nu.value - 33.2).abs() < 1e-12);
+/// use ricemath_ht_conv::flat_plate_laminar_local_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = flat_plate_laminar_local_nusselt(1e5_f64, 0.7)?;
+///     assert!((nu.value - 93.22).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`flat_plate_laminar_average_nusselt`]: the mean over the length, twice the local form.
+/// - [`churchill_ozoe_flat_plate_local_nusselt`]: local laminar form that also covers low `pr`.
+/// - [`flat_plate_turbulent_local_nusselt`]: local value after transition.
 pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -89,22 +105,37 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
 
 /// The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`.
 ///
-/// The characteristic length is the isothermal plate length `L`; properties are at the film
-/// temperature. `re` and `pr` must be finite and greater than zero. Validity range:
-/// `re <= 5e5`, `pr >= 0.6`; extrapolations carry a range flag.
+/// # Usage
+///
+/// Use for the mean coefficient of a plate that is laminar over its whole length; if it
+/// passes transition use [`flat_plate_mixed_average_nusselt`].
+/// `re` is `Re_L` (plate length) and `pr` is at the film temperature of an isothermal plate;
+/// both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
+/// Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
+/// Common mistakes: passing `Re_x` of a mid-plate point, or ignoring the flag.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
 /// is not finite and greater than zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::flat_plate::flat_plate_laminar_average_nusselt;
-/// let nu = flat_plate_laminar_average_nusselt(1e4_f64, 1.0).unwrap();
-/// assert!((nu.value - 66.4).abs() < 1e-12);
+/// use ricemath_ht_conv::flat_plate_laminar_average_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = flat_plate_laminar_average_nusselt(1e5_f64, 0.7)?;
+///     assert!((nu.value - 186.44).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`flat_plate_laminar_local_nusselt`]: the local value at one position.
+/// - [`flat_plate_mixed_average_nusselt`]: the mean with a turbulent downstream part.
 pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -117,23 +148,37 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 
 /// The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`.
 ///
-/// The characteristic length is the distance `x` from the leading edge of an isothermal
-/// plate; properties are at the film temperature. `re` and `pr` must be finite and greater
-/// than zero. Validity range: `5e5 <= re <= 1e8`, `0.6 <= pr <= 60`; extrapolations are flagged.
+/// # Usage
+///
+/// Use for the local coefficient in a turbulent boundary layer; for the mean of a plate with
+/// a laminar start use [`flat_plate_mixed_average_nusselt`].
+/// `re` is `Re_x` (distance from the leading edge) and `pr` is at the film temperature of an
+/// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
+/// Validity range: `5e5 <= re <= 1e8`, `0.6 <= pr <= 60`, else a range flag.
+/// Common mistakes: using it for laminar `re`, or reading the local value as a mean.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
 /// is not finite and greater than zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::flat_plate::flat_plate_turbulent_local_nusselt;
-/// let nu = flat_plate_turbulent_local_nusselt(1e5_f64, 1.0).unwrap();
-/// assert!((nu.value - 296.0).abs() < 1e-10);
-/// assert_eq!(nu.out_of_range, Some("re"));
+/// use ricemath_ht_conv::flat_plate_turbulent_local_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = flat_plate_turbulent_local_nusselt(1e6_f64, 0.7)?;
+///     assert!((nu.value - 1658.28).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`flat_plate_laminar_local_nusselt`]: local value before transition.
+/// - [`flat_plate_mixed_average_nusselt`]: the mean over laminar and turbulent parts.
 pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -147,25 +192,41 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)`,
 /// where `A = 0.037 re_c^0.8 - 0.664 re_c^(1/2)`.
 ///
-/// The characteristic length is the isothermal plate length `L`; `re_c` is the transition
-/// Reynolds number. Properties are at the film temperature. All inputs must be finite and
-/// greater than zero. Validity range: `re_c <= re <= 1e8`, `0.6 <= pr <= 60`,
-/// `1e5 <= re_c <= 3e6`; extrapolations carry the first range flag.
+/// The difference in powers is evaluated with `ln_1p` and `exp_m1`.
+///
+/// # Usage
+///
+/// Use for the plate mean when the flow turns turbulent partway; for an all-laminar plate
+/// use [`flat_plate_laminar_average_nusselt`].
+/// `re` is `Re_L` (plate length), `re_c` the transition Reynolds number (often 5e5), `pr` at
+/// the film temperature; isothermal plate; all dimensionless, finite and `> 0`.
+/// Validity: `re_c <= re <= 1e8`, `0.6 <= pr <= 60`, `1e5 <= re_c <= 3e6` (first flag).
+/// Works with `f32` and `f64`.
+/// Common mistakes: swapping `pr` and `re_c`, or using `re` far below `re_c` (no value).
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re`, `pr` or `re_c`, checked in that order;
 /// [`Error::NoValue`] if the result is not finite and greater than zero, including far below
-/// transition. The difference in powers is evaluated with `ln_1p` and `exp_m1`.
+/// transition.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::flat_plate::flat_plate_mixed_average_nusselt;
-/// // At transition, the mean is the laminar mean: 0.664 * sqrt(1e6).
-/// let nu = flat_plate_mixed_average_nusselt(1e6_f64, 1.0, 1e6).unwrap();
-/// assert!((nu.value - 664.0).abs() < 1e-12);
+/// use ricemath_ht_conv::flat_plate_mixed_average_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = flat_plate_mixed_average_nusselt(1e6_f64, 0.7, 5e5)?;
+///     assert!((nu.value - 1299.20).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`flat_plate_laminar_average_nusselt`]: the mean of a fully laminar plate.
+/// - [`flat_plate_turbulent_local_nusselt`]: the local turbulent value.
 pub fn flat_plate_mixed_average_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -188,24 +249,37 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(
 /// The Churchill-Ozoe laminar local Nusselt number,
 /// `Nu_x = 0.3387 Re_x^(1/2) Pr^(1/3) / (1 + (0.0468/Pr)^(2/3))^(1/4)`.
 ///
-/// The characteristic length is the distance `x` from the leading edge of an isothermal
-/// plate; properties are at the film temperature. `re` and `pr` must be finite and greater
-/// than zero. Validity range: `re <= 5e5`, Peclet number `pe = re * pr >= 100`;
-/// extrapolations carry a range flag. There is no separate Prandtl-number restriction.
+/// # Usage
+///
+/// Use for the local laminar value over a wide range of `pr`, including low `pr`; for
+/// `pr >= 0.6` the simpler [`flat_plate_laminar_local_nusselt`] also applies.
+/// `re` is `Re_x` (distance from the leading edge) and `pr` is at the film temperature of an
+/// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
+/// Validity: `re <= 5e5`, `re * pr >= 100` (flag `"pe"`); no separate `pr` restriction.
+/// Common mistakes: reading the local value as the plate mean, or passing `Re_L` for it.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
 /// is not finite and greater than zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::flat_plate::churchill_ozoe_flat_plate_local_nusselt;
-/// let nu = churchill_ozoe_flat_plate_local_nusselt(1e4_f64, 1.0).unwrap();
-/// assert!(nu.value > 32.0 && nu.value < 34.0);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::churchill_ozoe_flat_plate_local_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = churchill_ozoe_flat_plate_local_nusselt(1e5_f64, 0.7)?;
+///     assert!((nu.value - 91.54).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`flat_plate_laminar_local_nusselt`]: the simpler local form for `pr >= 0.6`.
+/// - [`flat_plate_laminar_average_nusselt`]: the laminar mean over the length.
 pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
     re: T,
     pr: T,
