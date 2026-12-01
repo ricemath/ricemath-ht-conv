@@ -54,59 +54,6 @@ def mirror(D: type, name: str, re: np.floating, rr: np.floating) -> np.floating:
     return D(1) / (y * y)
 
 
-def generate(D: type, date: str, xfuncs: tuple) -> None:
-    """Write a complete grid, boundary neighbors and invalid-input rows."""
-    rows = []
-    res = (3000, 4000, 5000, 1e4, 1e6, 1e8, 1e9)
-    points = [(re, rr) for re in res for rr in (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)]
-    for bound in (4000, 5000, 1e8):
-        neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
-        points.extend((float(v), 0.001) for v in neighbors)
-    for bound in (1e-6, 0.05):
-        neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
-        points.extend((1e5, float(v)) for v in neighbors)
-    for name, xfunc in zip(NAMES, xfuncs, strict=True):
-        for raw_re, raw_rr in points:
-            re, rr = float(D(raw_re)), float(D(raw_rr))
-            o_dec = oracle(name, re, rr)
-            o = mp.mpf(o_dec)
-            error = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o)
-            measured = error / (mp.mpf(float(np.finfo(D).eps)) * abs(o))
-            k = 2 ** max(4, math.ceil(math.log2(max(1, float(measured)) * 4)))
-            assert k <= 1024
-            flag = "-"
-            if not (5000 if name == "swamee_jain" else 4000) <= re <= 1e8:
-                flag = "re"
-            elif rr > float(D(0.05)) or (name == "swamee_jain" and rr < float(D(1e-6))):
-                flag = "rel_roughness"
-            x = repr(xfunc(re, rr))
-            if abs(mp.mpf(x) - o) > mp.mpf("1e-6") * abs(o):
-                x = "-"
-            rows.append([f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
-                    repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"])
-        for re, rr, error in (
-            (0, 0, "re"), (-1, 0, "re"), (np.nan, 0, "re"), (np.inf, 0, "re"),
-            (1e5, -1, "rel_roughness"), (1e5, np.nan, "rel_roughness"),
-            (1e5, np.inf, "rel_roughness"), (-1, -1, "re"),
-        ):
-            rows.append([f"{name}_friction_factor", "-", str(re), str(rr), "-", "-", "-",
-                         error, "-", "-", "-", "-", "-", "-", "-"])
-    suffix = "_f32" if D is np.float32 else ""
-    versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
-    route_x = importlib.metadata.version("fluids")
-    ht_version = importlib.metadata.version("ht")
-    header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
-              f"{versions}; ht={ht_version}; fluids={route_x}; date={date}; precision=70 digits\n")
-    header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
-               ">= max(16,4*mirror_error/(eps*scale)).\n"
-               "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n"
-               "# X values farther than 1e-6*scale from O are dropped (PLAN route X rule).\n")
-    content = header + "\t".join(COLUMNS) + "\n"
-    content += "\n".join("\t".join(row) for row in rows) + "\n"
-    path = ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv"
-    path.write_text(content, encoding="utf-8")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -115,4 +62,52 @@ if __name__ == "__main__":
     xfuncs = tuple(getattr(friction, n) for n in ("Colebrook", "Haaland", "Swamee_Jain_1976"))
     with mp.workdps(70):
         for D in (np.float64, np.float32):
-            generate(D, args.date, xfuncs)
+            rows = []
+            res = (3000, 4000, 5000, 1e4, 1e6, 1e8, 1e9)
+            points = [(re, rr) for re in res for rr in (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)]
+            for bound in (4000, 5000, 1e8):
+                neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
+                points.extend((float(v), 0.001) for v in neighbors)
+            for bound in (1e-6, 0.05):
+                neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
+                points.extend((1e5, float(v)) for v in neighbors)
+            for name, xfunc in zip(NAMES, xfuncs, strict=True):
+                for raw_re, raw_rr in points:
+                    re, rr = float(D(raw_re)), float(D(raw_rr))
+                    o_dec = oracle(name, re, rr)
+                    o = mp.mpf(o_dec)
+                    error = abs(mp.mpf(float(mirror(D, name, D(re), D(rr)))) - o)
+                    measured = error / (mp.mpf(float(np.finfo(D).eps)) * abs(o))
+                    k = 2 ** max(4, math.ceil(math.log2(max(1, float(measured)) * 4)))
+                    assert k <= 1024
+                    flag = "-"
+                    if not (5000 if name == "swamee_jain" else 4000) <= re <= 1e8:
+                        flag = "re"
+                    elif rr > float(D(0.05)) or (name == "swamee_jain" and rr < float(D(1e-6))):
+                        flag = "rel_roughness"
+                    x = repr(xfunc(re, rr))
+                    if abs(mp.mpf(x) - o) > mp.mpf("1e-6") * abs(o):
+                        x = "-"
+                    rows.append([f"{name}_friction_factor", "-", repr(re), repr(rr), "-", "-", "-", "-",
+                            repr(float(o)), o_dec, repr(float(abs(o))), str(k), flag, x, "-"])
+                for re, rr, error in (
+                    (0, 0, "re"), (-1, 0, "re"), (np.nan, 0, "re"), (np.inf, 0, "re"),
+                    (1e5, -1, "rel_roughness"), (1e5, np.nan, "rel_roughness"),
+                    (1e5, np.inf, "rel_roughness"), (-1, -1, "re"),
+                ):
+                    rows.append([f"{name}_friction_factor", "-", str(re), str(rr), "-", "-", "-",
+                                 error, "-", "-", "-", "-", "-", "-", "-"])
+            suffix = "_f32" if D is np.float32 else ""
+            versions = ", ".join(f"{p}={importlib.metadata.version(p)}" for p in ("mpmath", "numpy"))
+            route_x = importlib.metadata.version("fluids")
+            ht_version = importlib.metadata.version("ht")
+            header = (f"# gen_rough_friction.py version 1.0; Python={platform.python_version()}; "
+                      f"{versions}; ht={ht_version}; fluids={route_x}; date={args.date}; precision=70 digits\n")
+            header += ("# Bound: abs(value-o) <= k*eps*scale; k is the smallest power of two "
+                       ">= max(16,4*mirror_error/(eps*scale)).\n"
+                       "# X: abs(value-x) <= 1e-6*scale + bound. Inputs rounded before O and X.\n"
+                       "# X values farther than 1e-6*scale from O are dropped (PLAN route X rule).\n")
+            content = header + "\t".join(COLUMNS) + "\n"
+            content += "\n".join("\t".join(row) for row in rows) + "\n"
+            path = ROOT / "tests" / "data" / f"rough_friction{suffix}.tsv"
+            path.write_text(content, encoding="utf-8")

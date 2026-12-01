@@ -56,12 +56,8 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn generated_rows_f64() {
+fn generated_rows_both_precisions() {
     replay::<f64>(include_str!("data/rough_friction.tsv"));
-}
-
-#[test]
-fn generated_rows_f32() {
     replay::<f32>(include_str!("data/rough_friction_f32.tsv"));
 }
 

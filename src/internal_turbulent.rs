@@ -182,17 +182,14 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
-    let y = haaland_y(re, rel_roughness);
+    let y = -T::from_f64(1.8)
+        * (((rel_roughness / T::from_f64(3.7)).powf(T::from_f64(1.11)) + T::from_f64(6.9) / re)
+            .ln()
+            / T::from_f64(10.0).ln());
     Range::new()
         .within("re", re, 4000.0, 1e8)
         .within("rel_roughness", rel_roughness, 0.0, 0.05)
         .value(T::ONE / (y * y))
-}
-
-fn haaland_y<T: Float>(re: T, rr: T) -> T {
-    -T::from_f64(1.8)
-        * (((rr / T::from_f64(3.7)).powf(T::from_f64(1.11)) + T::from_f64(6.9) / re).ln()
-            / T::from_f64(10.0).ln())
 }
 
 /// Swamee-Jain Darcy friction factor, using relative roughness `epsilon / D`.
@@ -226,7 +223,10 @@ pub fn swamee_jain_friction_factor<T: Float>(
 pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
-    let mut y = haaland_y(re, rel_roughness);
+    let mut y = -T::from_f64(1.8)
+        * (((rel_roughness / T::from_f64(3.7)).powf(T::from_f64(1.11)) + T::from_f64(6.9) / re)
+            .ln()
+            / T::from_f64(10.0).ln());
     let l10 = T::from_f64(10.0).ln();
     for _ in 0..50 {
         let a = rel_roughness / T::from_f64(3.7) + T::from_f64(2.51) * y / re;
