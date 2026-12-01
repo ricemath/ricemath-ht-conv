@@ -1,10 +1,10 @@
 //! Natural convection on a horizontal plate: the `McAdams` correlations for the hot surface
 //! up and the hot surface down.
 //!
-//! Status: planned. Row `HORIZONTAL-PLATE-NATURAL` writes this module and its test file `tests/horizontal_plate.rs`,
-//! and sets `status: implemented` in `spec/horizontal_plate.yaml`. Nothing else is in this file yet.
+//! Row `HORIZONTAL-PLATE-NATURAL`. Spec: `spec/horizontal_plate.yaml`.
+//! Replay and property tests: `tests/horizontal_plate.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
+//! Public functions (the spec file holds the formula, the input
 //! rules, the citations and the routes):
 //!
 //! ```text
@@ -36,3 +36,63 @@
 //! value is not finite or not greater than 0 (for example an overflow, or a NaN that the
 //! method sets for a stated no-value case), else the `Estimate` with the flag.
 //! Ranges: upper hot: `within("ra", ra, 1e4, 1e11)`. lower hot: `within("ra", ra, 1e5, 1e10)`.
+
+use crate::error::{Error, check_input};
+use crate::estimate::{Estimate, Range};
+use crate::float::Float;
+
+/// The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down).
+///
+/// The `McAdams` form is `Nu = 0.54 Ra^(1/4)` for `ra <= 1e7`, and
+/// `Nu = 0.15 Ra^(1/3)` above it. The two forms have an upward jump at the transition.
+/// The characteristic length is `L = A / P` (plate area over perimeter).
+/// `ra` must be finite and at least zero. Validity range: `1e4 <= ra <= 1e11`;
+/// values outside it carry the `"ra"` range flag.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"ra"` for negative or nonfinite inputs;
+/// [`Error::NoValue`] when the result is not finite and positive, including `ra = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::horizontal_plate::horizontal_plate_upper_hot_nusselt;
+/// let nu = horizontal_plate_upper_hot_nusselt(1e8_f64).unwrap();
+/// assert!((nu.value - 69.624).abs() < 0.001);
+/// assert!(nu.in_range());
+/// ```
+pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, true)?;
+    let nu = if ra <= T::from_f64(1e7) {
+        T::from_f64(0.54) * ra.sqrt().sqrt()
+    } else {
+        T::from_f64(0.15) * ra.cbrt()
+    };
+    Range::new().within("ra", ra, 1e4, 1e11).value(nu)
+}
+
+/// The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up).
+///
+/// The `McAdams` form is `Nu = 0.27 Ra^(1/4)`. The characteristic length is
+/// `L = A / P` (plate area over perimeter). `ra` must be finite and at least zero.
+/// Validity range: `1e5 <= ra <= 1e10`; values outside it carry the `"ra"` range flag.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"ra"` for negative or nonfinite inputs;
+/// [`Error::NoValue`] when the result is not finite and positive, including `ra = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_ht_conv::horizontal_plate::horizontal_plate_lower_hot_nusselt;
+/// let nu = horizontal_plate_lower_hot_nusselt(1e8_f64).unwrap();
+/// assert!((nu.value - 27.0).abs() < 1e-12);
+/// assert!(nu.in_range());
+/// ```
+pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, true)?;
+    let nu = T::from_f64(0.27) * ra.sqrt().sqrt();
+    Range::new().within("ra", ra, 1e5, 1e10).value(nu)
+}
