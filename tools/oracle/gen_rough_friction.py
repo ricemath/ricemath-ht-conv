@@ -2,7 +2,6 @@
 
 import argparse
 import importlib.metadata
-import itertools
 import math
 import pathlib
 import platform
@@ -75,7 +74,7 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
     """Write a complete grid, boundary neighbors and invalid-input rows."""
     rows = []
     res = (3000, 4000, 5000, 1e4, 1e6, 1e8, 1e9)
-    points = list(itertools.product(res, (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)))
+    points = [(re, rr) for re in res for rr in (0, 1e-6, 1e-5, 1e-4, 0.01, 0.05, 0.1)]
     for bound in (4000, 5000, 1e8):
         neighbors = (np.nextafter(D(bound), D(d)) for d in (0, np.inf))
         points.extend((float(v), 0.001) for v in neighbors)
@@ -86,10 +85,8 @@ def generate(D: type, date: str, xfuncs: tuple) -> None:
         rows.extend(value_row(D, name, re, rr, xfunc) for re, rr in points)
         for re, rr, error in (
             (0, 0, "re"), (-1, 0, "re"), (np.nan, 0, "re"), (np.inf, 0, "re"),
-            (1e5, -1, "rel_roughness"),
-            (1e5, np.nan, "rel_roughness"),
-            (1e5, np.inf, "rel_roughness"),
-            (-1, -1, "re"),
+            (1e5, -1, "rel_roughness"), (1e5, np.nan, "rel_roughness"),
+            (1e5, np.inf, "rel_roughness"), (-1, -1, "re"),
         ):
             rows.append([f"{name}_friction_factor", "-", str(re), str(rr), "-", "-", "-",
                          error, "-", "-", "-", "-", "-", "-", "-"])
