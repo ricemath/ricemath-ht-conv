@@ -20,7 +20,7 @@ fn call<T: Float>(name: &str, pe: T) -> Result<Estimate<T>, Error> {
 }
 
 /// Replays every row of a file: the bound, the range flag or the error name.
-fn replay<T: Float + Into<f64>>(text: &str, eps: f64) -> usize {
+fn replay<T: Float>(text: &str, eps: f64) -> usize {
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
@@ -29,7 +29,7 @@ fn replay<T: Float + Into<f64>>(text: &str, eps: f64) -> usize {
         let pe = T::from_f64(a);
         if f[5] == "-" {
             let e = call(f[0], pe).expect("a value row");
-            let v: f64 = e.value.into();
+            let v = e.value.to_f64();
             let o: f64 = f[3].parse().expect("o");
             assert!(
                 (v - o).abs() <= FACTOR * eps * o.abs(),
