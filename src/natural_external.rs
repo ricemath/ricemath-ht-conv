@@ -55,8 +55,8 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
-    let t = T::from_f64(0.825)
-        + (T::from_f64(0.387) * ra.cbrt().sqrt()) / psi(pr, 0.492, 8.0 / 27.0);
+    let t =
+        T::from_f64(0.825) + (T::from_f64(0.387) * ra.cbrt().sqrt()) / psi(pr, 0.492, 8.0 / 27.0);
     let nu = t * t;
     Range::new().at_most("ra", ra, 1e12).value(nu)
 }
@@ -88,8 +88,8 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 ) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
-    let nu = T::from_f64(0.68)
-        + (T::from_f64(0.670) * ra.sqrt().sqrt()) / psi(pr, 0.492, 4.0 / 9.0);
+    let nu =
+        T::from_f64(0.68) + (T::from_f64(0.670) * ra.sqrt().sqrt()) / psi(pr, 0.492, 4.0 / 9.0);
     Range::new().at_most("ra", ra, 1e9).value(nu)
 }
 
@@ -120,8 +120,8 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 ) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
-    let t = T::from_f64(0.60)
-        + (T::from_f64(0.387) * ra.cbrt().sqrt()) / psi(pr, 0.559, 8.0 / 27.0);
+    let t =
+        T::from_f64(0.60) + (T::from_f64(0.387) * ra.cbrt().sqrt()) / psi(pr, 0.559, 8.0 / 27.0);
     let nu = t * t;
     Range::new().at_most("ra", ra, 1e12).value(nu)
 }
@@ -149,8 +149,7 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
-    let nu =
-        T::from_f64(2.0) + (T::from_f64(0.589) * ra.sqrt().sqrt()) / psi(pr, 0.469, 4.0 / 9.0);
+    let nu = T::from_f64(2.0) + (T::from_f64(0.589) * ra.sqrt().sqrt()) / psi(pr, 0.469, 4.0 / 9.0);
     Range::new()
         .at_most("ra", ra, 1e11)
         .at_least("pr", pr, 0.7)

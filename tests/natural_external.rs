@@ -28,9 +28,10 @@ fn replay_all<T: Float>() -> [(usize, usize, usize, usize); 4] {
             "churchill_chu_horizontal_cylinder_nusselt",
             |_, a| churchill_chu_horizontal_cylinder_nusselt(a[0], a[1]),
         )),
-        counts(&common::replay::<T, _>("churchill_sphere_natural_nusselt", |_, a| {
-            churchill_sphere_natural_nusselt(a[0], a[1])
-        })),
+        counts(&common::replay::<T, _>(
+            "churchill_sphere_natural_nusselt",
+            |_, a| churchill_sphere_natural_nusselt(a[0], a[1]),
+        )),
     ]
 }
 
@@ -74,8 +75,12 @@ fn holds_on_the_rayleigh_grid() {
         for pr in [0.7_f64, 7.0] {
             for nu in [
                 churchill_chu_vertical_plate_nusselt(ra, pr).unwrap().value,
-                churchill_chu_vertical_plate_laminar_nusselt(ra, pr).unwrap().value,
-                churchill_chu_horizontal_cylinder_nusselt(ra, pr).unwrap().value,
+                churchill_chu_vertical_plate_laminar_nusselt(ra, pr)
+                    .unwrap()
+                    .value,
+                churchill_chu_horizontal_cylinder_nusselt(ra, pr)
+                    .unwrap()
+                    .value,
                 churchill_sphere_natural_nusselt(ra, pr).unwrap().value,
             ] {
                 assert!(nu.is_finite() && nu > 0.0, "ra={ra} pr={pr} nu={nu}");
@@ -121,7 +126,9 @@ fn f32_agrees_with_f64() {
         let pairs = [
             (
                 churchill_chu_vertical_plate_nusselt(ra, pr).unwrap().value,
-                churchill_chu_vertical_plate_nusselt(ra64, pr64).unwrap().value,
+                churchill_chu_vertical_plate_nusselt(ra64, pr64)
+                    .unwrap()
+                    .value,
             ),
             (
                 churchill_chu_vertical_plate_laminar_nusselt(ra, pr)
