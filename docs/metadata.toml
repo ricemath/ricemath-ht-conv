@@ -1,0 +1,20 @@
+# Repository metadata for the day the repository becomes public.
+description = "Nusselt number and convection heat-transfer correlations in Rust for f32 and f64: forced flow in tubes, plates, cylinders, spheres and tube banks; natural convection and enclosures. Validity ranges, no_std."
+topics = ["rust", "no-std", "heat-transfer", "convection", "nusselt-number", "reynolds-number", "prandtl-number", "rayleigh-number", "dittus-boelter", "gnielinski", "churchill-chu", "zukauskas", "natural-convection", "forced-convection", "tube-bank", "correlation", "thermal-engineering", "libm"]
+search_phrases = [
+  "nusselt number rust",
+  "heat transfer coefficient rust crate",
+  "dittus boelter equation rust",
+  "gnielinski correlation rust",
+  "convection correlations no_std",
+  "natural convection nusselt number vertical plate",
+  "nusselt number tube bank zukauskas",
+  "churchill chu correlation",
+  "friction factor petukhov",
+  "nusselt number laminar tube flow hausen",
+  "nusselt number sphere whitaker",
+  "enclosure natural convection nusselt number",
+  "rayleigh number nusselt correlation",
+  "heat transfer correlations f32 f64",
+  "concentric cylinders effective conductivity",
+]
