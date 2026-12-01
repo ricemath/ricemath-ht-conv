@@ -693,3 +693,5 @@ X_TABLE: dict[str, Callable[..., float]] = {
         0.7, ra / 0.7, buoyancy=False
     ),
 }
+
+# noqa
