@@ -204,10 +204,30 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// than 0. Assisting flow uses the plus sign and opposing flow the minus sign. The validity
 /// range is `3 <= exponent <= 4`.
 ///
+/// # Usage
+///
+/// Use when `Ri` is near 1 and neither forced nor natural convection alone is enough. Get
+/// `nu_forced` and `nu_natural` for the same surface and length scale. Set `assisting` to
+/// `true` when buoyancy and the forced flow have the same direction, `false` otherwise.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite inputs, negative Nusselt numbers, or a nonpositive
 /// exponent. [`Error::NoValue`] when opposing convection has no positive result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::natural_external::mixed_convection_nusselt;
+/// let nu = mixed_convection_nusselt(10.0_f64, 5.0, 3.0, true).unwrap();
+/// assert!(nu.in_range());
+/// // Assisting buoyancy raises Nu above the forced value.
+/// assert!(nu.value > 10.0);
+/// ```
+///
+/// # See also
+///
+/// - [`richardson_number`]: the ratio that tells when to use a mixed correlation.
 pub fn mixed_convection_nusselt<T: Float>(
     nu_forced: T,
     nu_natural: T,
@@ -244,9 +264,28 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// Richardson number `Ri = Gr / Re²`; `gr` is finite and at least 0 and `re` is finite and
 /// greater than 0. The validity range is `0.1 <= Ri <= 10`.
 ///
+/// # Usage
+///
+/// Use to judge whether buoyancy matters in forced flow: `Ri` near 1 means mixed convection.
+/// `gr` is the Grashof number and `re` the Reynolds number, both with the same length scale and
+/// properties. Values outside the validity range are flagged.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite inputs, negative `gr`, or nonpositive `re`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::natural_external::richardson_number;
+/// let ri = richardson_number(1.0e6_f64, 1.0e3).unwrap();
+/// assert!(ri.in_range());
+/// assert!((ri.value - 1.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`mixed_convection_nusselt`]: combines forced and natural Nusselt numbers.
 pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
     check_input("gr", gr, true)?;
     check_input("re", re, false)?;

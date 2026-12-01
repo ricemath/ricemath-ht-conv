@@ -167,13 +167,30 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 /// The Nusselt number of the Seban-Shimazaki correlation for liquid-metal turbulent tube flow
 /// at constant wall temperature, `5.0 + 0.025 Pe^0.8`.
 ///
+/// # Usage
+///
+/// Use for fully developed turbulent liquid-metal flow in a circular tube.
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
-/// flow. Validity range: `100 <= pe <= 1e4`.
+/// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_classic::seban_shimazaki_nusselt;
+/// let nu = seban_shimazaki_nusselt(1000.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`skupinski_nusselt`]: constant-heat-flux correlation.
+/// - [`lyon_nusselt`]: another constant-heat-flux correlation.
 pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(5.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
@@ -183,13 +200,30 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// The Nusselt number of the Skupinski correlation for liquid-metal turbulent tube flow at
 /// constant heat flux, `4.82 + 0.0185 Pe^0.827`.
 ///
+/// # Usage
+///
+/// Use for fully developed turbulent liquid-metal flow in a circular tube.
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
-/// flow. Validity range: `100 <= pe <= 1e4`.
+/// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_classic::skupinski_nusselt;
+/// let nu = skupinski_nusselt(1000.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`lyon_nusselt`]: another constant-heat-flux correlation.
+/// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
 pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(4.82) + (T::from_f64(0.0185) * pe.powf(T::from_f64(0.827)));
@@ -199,13 +233,30 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// The Nusselt number of the Lyon correlation for liquid-metal turbulent tube flow at constant
 /// heat flux, `7.0 + 0.025 Pe^0.8`.
 ///
+/// # Usage
+///
+/// Use for fully developed turbulent liquid-metal flow in a circular tube.
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
-/// flow. Validity range: `100 <= pe <= 1e4`.
+/// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_classic::lyon_nusselt;
+/// let nu = lyon_nusselt(1000.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`skupinski_nusselt`]: another constant-heat-flux correlation.
+/// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
 pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(7.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
