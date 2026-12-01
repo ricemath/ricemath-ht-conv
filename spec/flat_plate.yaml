@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: flat_plate
 module: flat_plate
-status: planned
+status: implemented
 row: FLAT-PLATE
 functions: [flat_plate_laminar_local_nusselt, flat_plate_laminar_average_nusselt, flat_plate_turbulent_local_nusselt, flat_plate_mixed_average_nusselt, churchill_ozoe_flat_plate_local_nusselt]
 signatures: |
