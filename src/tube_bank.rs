@@ -112,25 +112,18 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an input outside its domain (`"re"`, `"pr"`, `"pr_wall"` or
-/// `"st_over_sl"`). [`Error::NoValue`] when the correlation gives no finite value greater
-/// than 0.
+/// [`Error::InvalidInput`] for inputs outside their domain;
+/// [`Error::NoValue`] for a result that is not finite and positive.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_ht_conv::TubeLayout;
-/// let nu = |pr: f64| {
-///     ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt(
-///         TubeLayout::Aligned, 1.0e4, pr, pr, 1.0,
-///     )
-///     .unwrap()
-///     .value
-/// };
-/// // The wall ratio is 1, so the two values differ by Pr^0.36.
-/// let ratio = nu(8.0) / nu(1.0);
-/// let want = 8.0_f64.powf(0.36);
-/// assert!((ratio - want).abs() <= 1e-12 * want);
+/// let nu = ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt(
+///     TubeLayout::Aligned, 1.0e4_f64, 1.0, 1.0, 1.0,
+/// ).unwrap();
+/// let expected = 0.27 * 1.0e4_f64.powf(0.63);
+/// assert!((nu.value - expected).abs() <= 1e-12 * expected);
 /// ```
 pub fn zukauskas_tube_bank_nusselt<T: Float>(
     layout: TubeLayout,
@@ -146,7 +139,14 @@ pub fn zukauskas_tube_bank_nusselt<T: Float>(
     let (coefficient, exponent) = bank_coefficients(layout, re, st_over_sl);
     let nu = ((coefficient * re.powf(T::from_f64(exponent))) * pr.powf(T::from_f64(0.36)))
         * (pr / pr_wall).sqrt().sqrt();
-    bank_range(layout, re, pr, st_over_sl).value(nu)
+    let range = Range::new()
+        .within("re", re, 10.0, 2e6)
+        .within("pr", pr, 0.7, 500.0);
+    match layout {
+        TubeLayout::Aligned => range.at_least("st_over_sl", st_over_sl, 0.7),
+        TubeLayout::Staggered => range,
+    }
+    .value(nu)
 }
 
 /// `C` and `m` by Reynolds number and layout, using strict upper bounds.
@@ -173,17 +173,6 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
         T::from_f64(0.35) * st_over_sl.powf(T::from_f64(0.2))
     } else {
         T::from_f64(0.40)
-    }
-}
-
-/// Validity range of the bank, in the order of the module doc.
-fn bank_range<T: Float>(layout: TubeLayout, re: T, pr: T, st_over_sl: T) -> Range {
-    let range = Range::new()
-        .within("re", re, 10.0, 2e6)
-        .within("pr", pr, 0.7, 500.0);
-    match layout {
-        TubeLayout::Aligned => range.at_least("st_over_sl", st_over_sl, 0.7),
-        TubeLayout::Staggered => range,
     }
 }
 
@@ -228,19 +217,17 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
     if rows >= 20 {
         return T::from_f64(1.0);
     }
-    let mut left: Option<(u32, f64)> = None;
-    for &(right_rows, right_factor) in table {
-        if let Some((left_rows, left_factor)) = left {
-            if left_rows <= rows && rows < right_rows {
-                // Divide first, as the module doc writes it (not left-to-right `*` then `/`).
-                let step = T::from_f64(f64::from(rows - left_rows))
-                    / T::from_f64(f64::from(right_rows - left_rows));
-                let start = T::from_f64(left_factor);
-                let end = T::from_f64(right_factor);
-                return start + (end - start) * step;
-            }
+    for (&(left_rows, left_factor), &(right_rows, right_factor)) in
+        table.iter().zip(table.iter().skip(1))
+    {
+        if left_rows <= rows && rows < right_rows {
+            // Divide before multiplying, preserving the specified operation order.
+            let step = T::from_f64(f64::from(rows - left_rows))
+                / T::from_f64(f64::from(right_rows - left_rows));
+            let start = T::from_f64(left_factor);
+            let end = T::from_f64(right_factor);
+            return start + (end - start) * step;
         }
-        left = Some((right_rows, right_factor));
     }
     T::from_f64(1.0)
 }
