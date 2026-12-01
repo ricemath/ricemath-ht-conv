@@ -36,10 +36,9 @@ fn replay<T: Float>(text: &str) {
                     estimate.out_of_range,
                     if range == "-" { None } else { Some(range) }
                 );
-                if x != "-" {
-                    let x = T::from_f64(number(x));
-                    assert!((estimate.value - x).abs() <= T::from_f64(1e-6) * scale + bound);
-                }
+                assert_ne!(x, "-", "missing independent route X: {line}");
+                let x = T::from_f64(number(x));
+                assert!((estimate.value - x).abs() <= T::from_f64(1e-6) * scale + bound);
             }
             "NoValue" => assert!(matches!(result, Err(Error::NoValue { .. })), "{line}"),
             name => assert!(
