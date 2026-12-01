@@ -59,24 +59,38 @@ use crate::float::Float;
 /// `0.3 + 0.62 Re^(1/2) Pr^(1/3) / (1 + (0.4/Pr)^(2/3))^(1/4)`
 /// `* (1 + (Re/282000)^(5/8))^(4/5)`.
 ///
-/// The characteristic length for `re` and `Nu` is the cylinder diameter.
-/// Both `re` and `pr` must be finite and greater than zero.
-/// Validity range: `re * pr >= 0.2`; extrapolations carry the flag `"pe"`.
+/// # Usage
+///
+/// Use for forced cross flow over a cylinder when no wall Prandtl number is needed; use
+/// [`zukauskas_cylinder_nusselt`] to correct for wall-temperature property variation.
+/// `re` (on the cylinder diameter) and `pr` are dimensionless, finite and `> 0`.
+/// Works with `f32` and `f64`. Validity range: `re * pr >= 0.2`, else the flag `"pe"`.
+/// Common mistakes: basing `re` on the radius or length, or ignoring the flag.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid `re` or `pr`, checked in that order;
 /// [`Error::NoValue`] if the computed value is not finite or positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::cylinder_sphere::churchill_bernstein_cylinder_nusselt;
-/// // At a small Reynolds number the value approaches 0.3 (within 1e-4 here).
-/// let nu = churchill_bernstein_cylinder_nusselt(1e-10_f64, 1.0).unwrap();
-/// assert!((nu.value - 0.3).abs() < 1e-4);
-/// assert_eq!(nu.out_of_range, Some("pe"));
+/// use ricemath_ht_conv::churchill_bernstein_cylinder_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = churchill_bernstein_cylinder_nusselt(1e4_f64, 0.7)?;
+///     assert!((nu.value - 53.33).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`zukauskas_cylinder_nusselt`]: power-law table with a wall Prandtl correction.
+/// - [`whitaker_sphere_nusselt`]: forced flow over a sphere.
+/// - [`churchill_chu_horizontal_cylinder_nusselt`](crate::churchill_chu_horizontal_cylinder_nusselt):
+///   natural convection from a horizontal cylinder.
 pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -91,27 +105,42 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
 
 /// The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`.
 ///
-/// The characteristic length for `re` and `Nu` is the cylinder diameter.
-/// All arguments must be finite and greater than zero; `pr_wall` is the wall Prandtl number.
 /// The `(C, m)` pairs are `(0.75, 0.4)` below `re = 40`, `(0.51, 0.5)` below
 /// `1000`, `(0.26, 0.6)` below `2e5`, and `(0.076, 0.7)` thereafter. Each bound
 /// belongs to the next row. The exponent `n` is `0.37` for `pr <= 10`, else `0.36`.
-/// Validity range: `1 <= re <= 1e6`, `0.7 <= pr <= 500`, checked in that order.
+///
+/// # Usage
+///
+/// Use for cross flow over a cylinder when the wall Prandtl number matters; else
+/// [`churchill_bernstein_cylinder_nusselt`] needs only `re` and `pr`.
+/// `re` (on the diameter), `pr` and `pr_wall` (at the wall temperature) are dimensionless,
+/// finite and `> 0`. Works with `f32` and `f64`.
+/// Validity range, flagged in this order: `1 <= re <= 1e6`, `0.7 <= pr <= 500`.
+/// Common mistakes: swapping `pr` and `pr_wall`, or expecting continuity at table bounds.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid argument, checked in argument order;
 /// [`Error::NoValue`] if the computed value is not finite or positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::cylinder_sphere::zukauskas_cylinder_nusselt;
-/// // Unit inputs give C = 0.75 exactly.
-/// let nu = zukauskas_cylinder_nusselt(1.0_f64, 1.0, 1.0).unwrap();
-/// assert_eq!(nu.value, 0.75);
-/// assert!(nu.in_range());
+/// use ricemath_ht_conv::zukauskas_cylinder_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = zukauskas_cylinder_nusselt(1e4_f64, 0.7, 0.7)?;
+///     assert!((nu.value - 57.23).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`churchill_bernstein_cylinder_nusselt`]: one smooth form, no wall property.
+/// - [`zukauskas_tube_bank_nusselt`](crate::zukauskas_tube_bank_nusselt): a bank of tubes.
+/// - [`whitaker_sphere_nusselt`]: forced flow over a sphere.
 pub fn zukauskas_cylinder_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -141,25 +170,39 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
 /// The mean Whitaker sphere Nusselt number,
 /// `2 + (0.4 Re^(1/2) + 0.06 Re^(2/3)) Pr^0.4 viscosity_ratio^(1/4)`.
 ///
-/// The characteristic length for `re` and `Nu` is the sphere diameter.
-/// All arguments must be finite and greater than zero; `viscosity_ratio` is
-/// `mu_free_stream / mu_wall`. Validity ranges, checked in order:
-/// `3.5 <= re <= 7.6e4`, `0.71 <= pr <= 380`, `1 <= viscosity_ratio <= 3.2`.
+/// # Usage
+///
+/// Use for forced flow over a single sphere; use
+/// [`churchill_bernstein_cylinder_nusselt`] for a cylinder in cross flow.
+/// `re` (on the sphere diameter), `pr` and `viscosity_ratio` are dimensionless, finite and
+/// `> 0`; `viscosity_ratio` is `mu_free_stream / mu_wall`. Works with `f32` and `f64`.
+/// Validity, flagged in order: `3.5 <= re <= 7.6e4`, `0.71 <= pr <= 380`,
+/// `1 <= viscosity_ratio <= 3.2`.
+/// Common mistake: passing `mu_wall / mu_free_stream` (the inverse ratio).
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for an invalid argument, checked in argument order;
 /// [`Error::NoValue`] if the computed value is not finite or positive.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_ht_conv::cylinder_sphere::whitaker_sphere_nusselt;
-/// // Unit inputs give 2 + 0.4 + 0.06, within rounding error.
-/// let nu = whitaker_sphere_nusselt(1.0_f64, 1.0, 1.0).unwrap();
-/// assert!((nu.value - 2.46).abs() < 1e-14);
-/// assert_eq!(nu.out_of_range, Some("re"));
+/// use ricemath_ht_conv::whitaker_sphere_nusselt;
+///
+/// fn main() -> Result<(), ricemath_ht_conv::Error> {
+///     let nu = whitaker_sphere_nusselt(1e4_f64, 0.71, 1.0)?;
+///     assert!((nu.value - 61.16).abs() < 0.01);
+///     assert!(nu.in_range());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`churchill_bernstein_cylinder_nusselt`]: forced cross flow over a cylinder.
+/// - [`churchill_sphere_natural_nusselt`](crate::churchill_sphere_natural_nusselt):
+///   a sphere in natural convection.
 pub fn whitaker_sphere_nusselt<T: Float>(
     re: T,
     pr: T,
