@@ -16,6 +16,10 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+The option `--density K` (integer, default 1) writes fixtures with K times the points in every grid
+(today's points stay), with the same routes, checks and tolerance rules. For K > 1 `--out DIR` is
+required and the files go to DIR, never to `tests/fixtures/`; with K = 1 the output is unchanged.
+
 A change of `formulas.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the
 gate fails until the generator is run again. Function rows do not run it and do not edit this
 directory.
