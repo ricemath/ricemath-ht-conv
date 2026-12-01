@@ -1,8 +1,8 @@
 //! Cross flow over a bank of tubes: the Zukauskas correlation, its row correction, and the
 //! ratio of the largest velocity in the bank to the approach velocity.
 //!
-//! Status: planned. Row `TUBE-BANK` writes this module and its test file `tests/tube_bank.rs`,
-//! and sets `status: implemented` in `spec/tube_bank.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `TUBE-BANK` wrote this module and its test file `tests/tube_bank.rs`,
+//! and sets `status: implemented` in `spec/tube_bank.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):

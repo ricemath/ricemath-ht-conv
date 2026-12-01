@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: tube_bank
 module: tube_bank
-status: planned
+status: implemented
 row: TUBE-BANK
 functions: [zukauskas_tube_bank_nusselt, zukauskas_row_correction, tube_bank_max_velocity_ratio]
 signatures: |
