@@ -11,11 +11,17 @@ fn replay_all<T: Float>() {
     let r = common::replay::<T, _>("horizontal_plate_upper_hot_nusselt", |_, a| {
         horizontal_plate_upper_hot_nusselt(a[0])
     });
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (13, 4, 3, 9));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (13, 4, 3, 9)
+    );
     let r = common::replay::<T, _>("horizontal_plate_lower_hot_nusselt", |_, a| {
         horizontal_plate_lower_hot_nusselt(a[0])
     });
-    assert_eq!((r.rows, r.error_rows, r.flagged_rows, r.x_rows), (10, 4, 3, 5));
+    assert_eq!(
+        (r.rows, r.error_rows, r.flagged_rows, r.x_rows),
+        (10, 4, 3, 5)
+    );
 }
 
 #[test]

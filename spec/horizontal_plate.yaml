@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: horizontal_plate
 module: horizontal_plate
-status: planned
+status: implemented
 row: HORIZONTAL-PLATE-NATURAL
 functions: [horizontal_plate_upper_hot_nusselt, horizontal_plate_lower_hot_nusselt]
 signatures: |
