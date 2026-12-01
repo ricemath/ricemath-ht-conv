@@ -286,7 +286,7 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 pub fn tube_bank_max_velocity_ratio<T: Float>(
     layout: TubeLayout,
     st_over_d: T,
-    sl_over_d: T,
+    longitudinal_pitch: T,
 ) -> Result<Estimate<T>, Error> {
     if !(st_over_d.is_finite() && st_over_d > T::ONE) {
         return Err(Error::InvalidInput {
@@ -294,18 +294,19 @@ pub fn tube_bank_max_velocity_ratio<T: Float>(
             reason: "must be finite and greater than 1",
         });
     }
-    check_input("sl_over_d", sl_over_d, false)?;
+    check_input("sl_over_d", longitudinal_pitch, false)?;
     let ratio = match layout {
         TubeLayout::Aligned => st_over_d / (st_over_d - T::ONE),
-        TubeLayout::Staggered => staggered_ratio(st_over_d, sl_over_d)?,
+        TubeLayout::Staggered => staggered_ratio(st_over_d, longitudinal_pitch)?,
     };
     Range::new().value(ratio)
 }
 
 /// `V_max / V` of a staggered bank, or an error when the tubes overlap on the diagonal.
-fn staggered_ratio<T: Float>(st_over_d: T, sl_over_d: T) -> Result<T, Error> {
+fn staggered_ratio<T: Float>(st_over_d: T, longitudinal_pitch: T) -> Result<T, Error> {
     let half_transverse = st_over_d * T::from_f64(0.5);
-    let diagonal = (sl_over_d * sl_over_d + half_transverse * half_transverse).sqrt();
+    let diagonal =
+        (longitudinal_pitch * longitudinal_pitch + half_transverse * half_transverse).sqrt();
     if diagonal > T::ONE {
         Ok(narrowest_gap_ratio(st_over_d, diagonal))
     } else {
