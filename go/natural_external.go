@@ -11,48 +11,44 @@ func checkNatural[T Float](ra, pr T, zeroAllowed bool) error {
 	return checkInput("pr", pr, false)
 }
 
-// ChurchillChuVerticalPlateNusselt returns dimensionless Nu =
-// [0.825+0.387 ra^(1/6)/(1+(0.492/pr)^(9/16))^(8/27)]^2.
+// naturalNusselt shares the Churchill forms while preserving their operation order.
+func naturalNusselt[T Float](ra, pr T, offset, a, power, amplitude, limit, minPr float64, squared bool) (Estimate[T], error) {
+	if err := checkNatural(ra, pr, true); err != nil {
+		return Estimate[T]{}, err
+	}
+	root := sqrt(sqrt(ra))
+	if squared {
+		root = sqrt(cbrt(ra))
+	}
+	nu := T(offset) + (T(amplitude)*root)/naturalPsi(pr, a, power)
+	if squared {
+		nu *= nu
+	}
+	return rangeCheck[T]{}.atMost("ra", ra, limit).atLeast("pr", pr, minPr).value(nu)
+}
+
+// ChurchillChuVerticalPlateNusselt returns dimensionless Nu = [0.825+0.387 ra^(1/6)/(1+(0.492/pr)^(9/16))^(8/27)]^2.
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillChuVerticalPlateNusselt[T Float](ra, pr T) (Estimate[T], error) {
-	if err := checkNatural(ra, pr, true); err != nil {
-		return Estimate[T]{}, err
-	}
-	v := T(0.825) + (T(0.387)*sqrt(cbrt(ra)))/naturalPsi(pr, 0.492, 8.0/27.0)
-	return rangeCheck[T]{}.atMost("ra", ra, 1e12).value(v * v)
+	return naturalNusselt(ra, pr, 0.825, 0.492, 8.0/27.0, 0.387, 1e12, 0, true)
 }
 
-// ChurchillChuVerticalPlateLaminarNusselt returns dimensionless Nu =
-// 0.68+0.670 ra^(1/4)/(1+(0.492/pr)^(9/16))^(4/9).
+// ChurchillChuVerticalPlateLaminarNusselt returns dimensionless Nu = 0.68+0.670 ra^(1/4)/(1+(0.492/pr)^(9/16))^(4/9).
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillChuVerticalPlateLaminarNusselt[T Float](ra, pr T) (Estimate[T], error) {
-	if err := checkNatural(ra, pr, true); err != nil {
-		return Estimate[T]{}, err
-	}
-	nu := T(0.68) + (T(0.670)*sqrt(sqrt(ra)))/naturalPsi(pr, 0.492, 4.0/9.0)
-	return rangeCheck[T]{}.atMost("ra", ra, 1e9).value(nu)
+	return naturalNusselt(ra, pr, 0.68, 0.492, 4.0/9.0, 0.670, 1e9, 0, false)
 }
 
-// ChurchillChuHorizontalCylinderNusselt returns dimensionless Nu =
-// [0.60+0.387 ra^(1/6)/(1+(0.559/pr)^(9/16))^(8/27)]^2.
+// ChurchillChuHorizontalCylinderNusselt returns dimensionless Nu = [0.60+0.387 ra^(1/6)/(1+(0.559/pr)^(9/16))^(8/27)]^2.
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillChuHorizontalCylinderNusselt[T Float](ra, pr T) (Estimate[T], error) {
-	if err := checkNatural(ra, pr, true); err != nil {
-		return Estimate[T]{}, err
-	}
-	v := T(0.60) + (T(0.387)*sqrt(cbrt(ra)))/naturalPsi(pr, 0.559, 8.0/27.0)
-	return rangeCheck[T]{}.atMost("ra", ra, 1e12).value(v * v)
+	return naturalNusselt(ra, pr, 0.60, 0.559, 8.0/27.0, 0.387, 1e12, 0, true)
 }
 
-// ChurchillSphereNaturalNusselt returns dimensionless Nu =
-// 2+0.589 ra^(1/4)/(1+(0.469/pr)^(9/16))^(4/9).
+// ChurchillSphereNaturalNusselt returns dimensionless Nu = 2+0.589 ra^(1/4)/(1+(0.469/pr)^(9/16))^(4/9).
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillSphereNaturalNusselt[T Float](ra, pr T) (Estimate[T], error) {
-	if err := checkNatural(ra, pr, true); err != nil {
-		return Estimate[T]{}, err
-	}
-	nu := T(2) + (T(0.589)*sqrt(sqrt(ra)))/naturalPsi(pr, 0.469, 4.0/9.0)
-	return rangeCheck[T]{}.atMost("ra", ra, 1e11).atLeast("pr", pr, 0.7).value(nu)
+	return naturalNusselt(ra, pr, 2, 0.469, 4.0/9.0, 0.589, 1e11, 0.7, false)
 }
 
 // MixedConvectionNusselt returns dimensionless Nu = (nuForced^exponent +/- nuNatural^exponent)^(1/exponent).

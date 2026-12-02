@@ -7,6 +7,15 @@ import (
 	"testing"
 )
 
+func successful[T Float](t *testing.T) func(Estimate[T], error) Estimate[T] {
+	t.Helper()
+	return func(e Estimate[T], err error) Estimate[T] {
+		t.Helper()
+		require(t, err == nil, err)
+		return e
+	}
+}
+
 func replayTurbulent[T Float](t *testing.T) {
 	t.Helper()
 	d := replay(t, "dittus_boelter_nusselt", func(v string, a []T) (Estimate[T], error) {
@@ -56,25 +65,19 @@ func TestDittusBoelterNusseltGnielinskiNusseltColebrookFrictionFactorHaalandFric
 
 func TestDittusBoelterNusseltHeatFlowAndGnielinskiNusseltProperties(t *testing.T) {
 	for _, pr := range []float64{0.7, 2, 7, 50} {
-		up, err := DittusBoelterNusselt(3e4, pr, HeatFlowToFluid)
-		require(t, err == nil, err)
-		down, err := DittusBoelterNusselt(3e4, pr, HeatFlowFromFluid)
-		require(t, err == nil, err)
+		up := successful[float64](t)(DittusBoelterNusselt(3e4, pr, HeatFlowToFluid))
+		down := successful[float64](t)(DittusBoelterNusselt(3e4, pr, HeatFlowFromFluid))
 		requireNear(t, up.Value/down.Value, math.Pow(pr, 0.1), 8*0x1p-52)
 	}
 	for _, a := range [][2]float64{{4000, 0.04}, {1e5, 0.018}, {2e6, 0.01}} {
-		e, err := GnielinskiNusselt(a[0], 1, a[1])
-		require(t, err == nil, err)
+		e := successful[float64](t)(GnielinskiNusselt(a[0], 1, a[1]))
 		requireNear(t, e.Value, a[1]/8*(a[0]-1000), 4*0x1p-52)
 	}
 	for _, re := range []float64{2e4, 1e5} {
 		for _, pr := range []float64{0.7, 3} {
-			f, err := PetukhovFrictionFactor(re)
-			require(t, err == nil, err)
-			g, err := GnielinskiNusselt(re, pr, f.Value)
-			require(t, err == nil, err)
-			d, err := DittusBoelterNusselt(re, pr, HeatFlowToFluid)
-			require(t, err == nil, err)
+			f := successful[float64](t)(PetukhovFrictionFactor(re))
+			g := successful[float64](t)(GnielinskiNusselt(re, pr, f.Value))
+			d := successful[float64](t)(DittusBoelterNusselt(re, pr, HeatFlowToFluid))
 			require(t, math.Abs(g.Value/d.Value-1) < 0.15, g, d)
 		}
 	}
@@ -111,8 +114,7 @@ func TestDittusBoelterNusseltErrorsAndRanges(t *testing.T) {
 	}
 	_, err := PetukhovFrictionFactor(7.0)
 	require(t, errors.Is(err, ErrNoValue), err)
-	e, err := PetukhovFrictionFactor(2999.0)
-	require(t, err == nil, err)
+	e := successful[float64](t)(PetukhovFrictionFactor(2999.0))
 	_, err = e.Checked()
 	var outside *OutOfRangeError
 	require(t, errors.As(err, &outside) && outside.Name == "re", err)
@@ -135,22 +137,17 @@ func TestColebrookFrictionFactorSmoothLimitApproximationsAndHeatTransfer(t *test
 	_, err = SwameeJainFrictionFactor(math.MaxFloat64, 3.7)
 	require(t, errors.Is(err, ErrNoValue), err)
 	for _, re := range []float64{1e4, 1e5, 1e6} {
-		smooth, err := ColebrookFrictionFactor(re, 0)
-		require(t, err == nil, err)
-		petukhov, err := PetukhovFrictionFactor(re)
-		require(t, err == nil, err)
+		smooth := successful[float64](t)(ColebrookFrictionFactor(re, 0))
+		petukhov := successful[float64](t)(PetukhovFrictionFactor(re))
 		require(t, math.Abs(smooth.Value/petukhov.Value-1) < 0.05, smooth, petukhov)
 		previous := 0.0
 		for _, rr := range []float64{0, 1e-6, 1e-4, 0.01, 0.05} {
-			fd, err := ColebrookFrictionFactor(re, rr)
-			require(t, err == nil, err)
-			nu, err := GnielinskiNusselt(re, 7, fd.Value)
-			require(t, err == nil, err)
+			fd := successful[float64](t)(ColebrookFrictionFactor(re, rr))
+			nu := successful[float64](t)(GnielinskiNusselt(re, 7, fd.Value))
 			require(t, nu.Value > previous, nu, previous)
 			previous = nu.Value
 			for _, f := range []func(float64, float64) (Estimate[float64], error){HaalandFrictionFactor[float64], SwameeJainFrictionFactor[float64]} {
-				approx, err := f(re, rr)
-				require(t, err == nil, err)
+				approx := successful[float64](t)(f(re, rr))
 				require(t, math.Abs(approx.Value/fd.Value-1) < 0.03, approx, fd)
 			}
 		}
@@ -161,20 +158,14 @@ func TestDittusBoelterNusseltF32AgreesWithF64(t *testing.T) {
 	for _, re := range []float32{5e3, 3e4, 1e6} {
 		for _, pr := range []float32{0.7, 5, 100} {
 			r, p := float64(re), float64(pr)
-			f, err := PetukhovFrictionFactor(re)
-			require(t, err == nil, err)
-			f64, err := PetukhovFrictionFactor(r)
-			require(t, err == nil, err)
+			f := successful[float32](t)(PetukhovFrictionFactor(re))
+			f64 := successful[float64](t)(PetukhovFrictionFactor(r))
 			requireNear(t, float64(f.Value), f64.Value, 32*0x1p-23)
-			d, err := DittusBoelterNusselt(re, pr, HeatFlowFromFluid)
-			require(t, err == nil, err)
-			d64, err := DittusBoelterNusselt(r, p, HeatFlowFromFluid)
-			require(t, err == nil, err)
+			d := successful[float32](t)(DittusBoelterNusselt(re, pr, HeatFlowFromFluid))
+			d64 := successful[float64](t)(DittusBoelterNusselt(r, p, HeatFlowFromFluid))
 			requireNear(t, float64(d.Value), d64.Value, 32*0x1p-23)
-			g, err := GnielinskiNusselt(re, pr, f.Value)
-			require(t, err == nil, err)
-			g64, err := GnielinskiNusselt(r, p, float64(f.Value))
-			require(t, err == nil, err)
+			g := successful[float32](t)(GnielinskiNusselt(re, pr, f.Value))
+			g64 := successful[float64](t)(GnielinskiNusselt(r, p, float64(f.Value)))
 			requireNear(t, float64(g.Value), g64.Value, 32*0x1p-23)
 		}
 	}
