@@ -17,7 +17,7 @@ NAMES = ["fand", "perkins_leppert", "sanitjai_goldstein"]
 BOUNDS = [(0.1, 1e5, None), (2e3, 1.2e5, (1.0, 7.0)), (2e3, 9e4, (0.7, 176.0))]
 
 
-def oracle(kind: int, a: list[float]):
+def oracle(kind: int, a: list[float]) -> mp.mpf:
     """Route O: exact decimal coefficients and rounded binary inputs, 50 digits."""
     re, pr, ratio = map(mp.mpf, a)
     c = mp.mpf
@@ -58,36 +58,40 @@ def mirror(kind: int, a: list[float], dtype: type) -> float:
     )
 
 
+def inputs(kind: int, dtype: type) -> list[list[float]]:
+    """Grid, adjacent range boundaries, invalid arguments and input precedence."""
+    rows = [
+        [re, pr, 1.5]
+        for re in (0.1, 1, 10, 100, 1000, 1e4, 1e5, 1e6)
+        for pr in (0.7, 7, 100)
+    ]
+    lo, hi, pr_bounds = BOUNDS[kind]
+    for index, bounds in ((0, (lo, hi)), (1, pr_bounds)):
+        if bounds is None:
+            continue
+        for bound in bounds:
+            for value in (
+                np.nextafter(dtype(bound), dtype(-np.inf)),
+                dtype(bound),
+                np.nextafter(dtype(bound), dtype(np.inf)),
+            ):
+                a = [1e4, 7, 1.5]
+                a[index] = float(value)
+                rows.append(a)
+    for index in range(3 if kind == 1 else 2):
+        for value in (0, -1, float("nan"), float("inf"), -float("inf")):
+            a = [1e4, 7, 1.5]
+            a[index] = value
+            rows.append(a)
+    rows.append([0, 0, 0])
+    return [[float(dtype(v)) for v in a] for a in rows]
+
+
 def generate(day: str, dtype: type, suffix: str) -> None:
     """Write generated data with per-row measured bounds and reproducible provenance."""
     rows = []
     for kind, name in enumerate(NAMES):
-        rows_for_kind = [
-            [re, pr, 1.5]
-            for re in (0.1, 1, 10, 100, 1000, 1e4, 1e5, 1e6)
-            for pr in (0.7, 7, 100)
-        ]
-        lo, hi, pr_bounds = BOUNDS[kind]
-        for index, bounds in ((0, (lo, hi)), (1, pr_bounds)):
-            if bounds is None:
-                continue
-            for bound in bounds:
-                for value in (
-                    np.nextafter(dtype(bound), dtype(-np.inf)),
-                    dtype(bound),
-                    np.nextafter(dtype(bound), dtype(np.inf)),
-                ):
-                    a = [1e4, 7, 1.5]
-                    a[index] = float(value)
-                    rows_for_kind.append(a)
-        for index in range(3 if kind == 1 else 2):
-            for value in (0, -1, float("nan"), float("inf"), -float("inf")):
-                a = [1e4, 7, 1.5]
-                a[index] = value
-                rows_for_kind.append(a)
-        rows_for_kind.append([0, 0, 0])
-        for a in rows_for_kind:
-            a = [float(dtype(v)) for v in a]
+        for a in inputs(kind, dtype):
             fields = [f"{name}_cylinder_nusselt", *(format(v, ".17g") for v in a)]
             bad = next(
                 (

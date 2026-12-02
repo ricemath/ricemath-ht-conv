@@ -58,7 +58,7 @@ fn generated_float_types_match_mpmath_ht_and_ranges() {
     replay::<f32>(include_str!("data/cylinder_more_f32.tsv"));
 }
 #[test]
-fn rising_reynolds_and_float_agreement() {
+fn rising_reynolds_float_agreement_and_finite_extrapolation() {
     for name in [
         "fand_cylinder_nusselt",
         "perkins_leppert_cylinder_nusselt",
@@ -76,9 +76,6 @@ fn rising_reynolds_and_float_agreement() {
             }
         }
     }
-}
-#[test]
-fn sanitjai_extrapolation_is_finite_without_overflow() {
     for estimate in [
         sanitjai_goldstein_cylinder_nusselt(1e5_f64, 0.7).unwrap(),
         sanitjai_goldstein_cylinder_nusselt(1e5_f32, 0.7)
