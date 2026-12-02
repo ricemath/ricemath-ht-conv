@@ -7,8 +7,8 @@ import math
 import pathlib
 import platform
 
-import ht
-import mpmath as mp
+import ht  # pyright: ignore[reportMissingImports]
+import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
