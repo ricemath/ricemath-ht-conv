@@ -1,0 +1,26 @@
+name: shah_entry_mean
+module: internal_laminar
+status: implemented
+row: HTCONV-SHAH-ENTRY-MEAN-NUSSELT-T
+functions: [shah_entry_mean_nusselt_t]
+signatures: |
+  pub fn shah_entry_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+summary: "Shah mean Nusselt number of laminar thermal entry tube flow, constant wall temperature"
+fixture: ../data/shah_entry_mean.tsv shah_entry_mean_nusselt_t
+formula: "Gz = (Re Pr) D/L; x = 1/Gz; x <= 0.005: 1.615 cbrt(Gz) - 0.7; 0.005 < x < 0.03: 1.615 cbrt(Gz) - 0.2; otherwise: 3.657 + 0.0499 Gz"
+range_note: "re <= 2300 (flag re); finite re and pr > 0, finite d_over_l >= 0; Gz = 0 gives x = infinity; pieces have small jumps"
+citations:
+  - source: "Shah and London (1978), recalled form, source text not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits, rounded inputs for f32, k from a numpy mirror"
+    test: tests/shah_entry_mean.rs
+  - route: X
+    what: "Graetz eigenfunction series; relative difference at most 5 percent for Gz > 0"
+    test: tests/shah_entry_mean.rs
+  - route: P
+    what: "zero D/L gives 3.657, Re flag above 2300, rise inside each piece, f32/f64 agreement"
+    test: tests/shah_entry_mean.rs
+types: [f32, f64]
