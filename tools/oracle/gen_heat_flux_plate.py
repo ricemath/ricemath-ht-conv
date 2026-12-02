@@ -28,8 +28,6 @@ FUNCS = ("flat_plate_laminar_heat_flux_local_nusselt",
          "churchill_ozoe_heat_flux_local_nusselt")
 FACTORS = ("unheated_start_laminar_factor", "unheated_start_turbulent_factor")
 
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -50,7 +48,7 @@ if __name__ == "__main__":
                     o = formulas.plate_laminar_local(re, pr) * mp.mpf("0.453") / mp.mpf("0.332")
                     x = 0.453 * math.pow(a, 0.5) * math.pow(b, 1 / 3)
                     m = (D(0.453) * np.sqrt(u)) * np.cbrt(v)
-                    flag = "re" if a > 5e5 else "pr" if b < float(D(0.6)) else "-"
+                    flag = "re" if a >= 5e5 else "pr" if b < float(D(0.6)) else "-"
                 elif name == FUNCS[1]:
                     o = formulas.plate_turbulent_local(re, pr) * mp.mpf("0.0308") / mp.mpf("0.0296")
                     x = 0.0308 * math.pow(a, 4 / 5) * math.pow(b, 1 / 3)

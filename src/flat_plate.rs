@@ -300,7 +300,7 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
 ///
 /// Use for the local coefficient at one position of a laminar plate with uniform heat flux.
 /// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
-/// and `f64`. Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
+/// and `f64`. Validity range: `re < 5e5`, `pr >= 0.6`, else a range flag.
 /// Common mistakes: using it for an isothermal plate.
 ///
 /// # Errors
@@ -330,10 +330,11 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
     let nu = (T::from_f64(0.453) * re.sqrt()) * pr.cbrt();
-    Range::new()
-        .at_most("re", re, 5e5)
-        .at_least("pr", pr, 0.6)
-        .value(nu)
+    let mut estimate = Range::new().at_least("pr", pr, 0.6).value(nu)?;
+    if re >= T::from_f64(5e5) {
+        estimate.out_of_range = Some("re");
+    }
+    Ok(estimate)
 }
 
 /// The turbulent local Nusselt number for a uniform wall heat flux,
