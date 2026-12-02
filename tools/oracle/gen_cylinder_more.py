@@ -75,7 +75,7 @@ def generate(day: str, dtype: type, suffix: str) -> None:
     for kind, name in enumerate(NAMES):
         for a in inputs(kind, dtype):
             fields = [f"{name}_cylinder_nusselt", *(format(v, ".17g") for v in a)]
-            bad = next((n for n, v in zip(("re", "pr", "viscosity_ratio"), a[:3 if kind == 1 else 2], strict=True) if not math.isfinite(v) or v <= 0), None)
+            bad = next((n for n, v in zip(("re", "pr", "viscosity_ratio")[:3 if kind == 1 else 2], a[:3 if kind == 1 else 2], strict=True) if not math.isfinite(v) or v <= 0), None)
             if bad:
                 rows.append("\t".join([*fields, "-", "-", "-", bad, "-"]))
                 continue
