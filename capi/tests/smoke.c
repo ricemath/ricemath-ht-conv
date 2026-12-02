@@ -22,53 +22,24 @@ static void estimate(double value, int32_t range, const char *name) {
 /* Given example inputs, both ABI types return positive finite estimates and documented codes. */
 #define SUITE(F, S, T, E, N, tolerance) static void F(void) { \
     E out = { (T)-7, -7 }; \
-    CHECK(sizeof(E) == (N)); CHECK(offsetof(E, value) == 0); \
-    CHECK(offsetof(E, out_of_range) == sizeof(T)); \
-    CHECK(sizeof(out.out_of_range) == sizeof(int32_t)); \
-    CALL(colburn_nusselt##S, (T)1e5, (T)1); \
-    CHECK(fabs((double)out.value - 230.0) <= 230.0 * (tolerance)); \
-    CHECK(out.out_of_range == 0); \
-    CALL(dittus_boelter_nusselt##S, (T)1e5, (T)1, RM_HTCONV_HEAT_FLOW_TO_FLUID); \
-    CHECK(fabs((double)out.value - 230.0) <= 230.0 * (tolerance)); \
-    CHECK(out.out_of_range == 0); \
-    CALL(colburn_nusselt##S, (T)1e3, (T)1); CHECK(out.out_of_range == RM_HTCONV_RANGE_RE); \
-    CALL(gnielinski_nusselt##S, (T)9000, (T)1, (T)0.04); \
-    CALL(petukhov_friction_factor##S, (T)1e5); T fd = out.value; \
-    CALL(petukhov_nusselt##S, (T)1e5, (T)1, fd); \
-    CALL(sieder_tate_turbulent_nusselt##S, (T)1e5, (T)1, (T)1); \
-    CALL(hausen_nusselt##S, (T)1000, (T)1, (T)0); \
-    CALL(sieder_tate_laminar_nusselt##S, (T)1000, (T)1, (T)0.008, (T)1); \
-    CALL(flat_plate_laminar_local_nusselt##S, (T)1e5, (T)0.7); \
-    CALL(flat_plate_laminar_average_nusselt##S, (T)1e5, (T)0.7); \
-    CALL(flat_plate_turbulent_local_nusselt##S, (T)1e6, (T)0.7); \
-    CALL(flat_plate_mixed_average_nusselt##S, (T)1e6, (T)0.7, (T)5e5); \
-    CALL(churchill_ozoe_flat_plate_local_nusselt##S, (T)1e5, (T)0.7); \
-    CALL(churchill_bernstein_cylinder_nusselt##S, (T)1e4, (T)0.7); \
-    CALL(zukauskas_cylinder_nusselt##S, (T)1e4, (T)0.7, (T)0.7); \
-    CALL(whitaker_sphere_nusselt##S, (T)1e4, (T)0.71, (T)1); \
-    CALL(churchill_chu_vertical_plate_nusselt##S, (T)1e6, (T)0.7); \
-    CALL(churchill_chu_vertical_plate_laminar_nusselt##S, (T)1e6, (T)0.7); \
-    CALL(churchill_chu_horizontal_cylinder_nusselt##S, (T)1e6, (T)0.7); \
-    CALL(churchill_sphere_natural_nusselt##S, (T)1e6, (T)0.7); \
-    CALL(horizontal_plate_upper_hot_nusselt##S, (T)1e8); \
-    CALL(horizontal_plate_lower_hot_nusselt##S, (T)1e8); \
-    CALL(hollands_horizontal_enclosure_nusselt##S, (T)1e4); \
-    CALL(globe_dropkin_horizontal_enclosure_nusselt##S, (T)1e6, (T)7); \
-    CALL(catton_vertical_enclosure_nusselt##S, (T)1e6, (T)0.7, (T)5); \
-    CALL(macgregor_emery_vertical_enclosure_nusselt##S, (T)1e6, (T)7, (T)20); \
-    CALL(concentric_cylinders_conductivity_ratio##S, (T)1e5, (T)0.7, (T)2); \
-    CALL(concentric_spheres_conductivity_ratio##S, (T)1e5, (T)0.7, (T)2); \
-    CALL(zukauskas_tube_bank_nusselt##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, (T)1e4, (T)0.7, (T)0.7, (T)1); \
-    CALL(zukauskas_row_correction##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, 1U); \
-    CALL(zukauskas_row_correction##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, 20U); CHECK(out.value == (T)1); \
+    CHECK(sizeof(E) == (N)); CHECK(offsetof(E, value) == 0); CHECK(offsetof(E, out_of_range) == sizeof(T)); CHECK(sizeof(out.out_of_range) == sizeof(int32_t)); \
+    CALL(colburn_nusselt##S, (T)1e5, (T)1); CHECK(fabs((double)out.value - 230.0) <= 230.0 * (tolerance)); CHECK(out.out_of_range == 0); CALL(dittus_boelter_nusselt##S, (T)1e5, (T)1, RM_HTCONV_HEAT_FLOW_TO_FLUID); \
+    CHECK(fabs((double)out.value - 230.0) <= 230.0 * (tolerance)); CHECK(out.out_of_range == 0); CALL(colburn_nusselt##S, (T)1e3, (T)1); CHECK(out.out_of_range == RM_HTCONV_RANGE_RE); \
+    CALL(gnielinski_nusselt##S, (T)9000, (T)1, (T)0.04); CALL(petukhov_friction_factor##S, (T)1e5); T fd = out.value; CALL(petukhov_nusselt##S, (T)1e5, (T)1, fd); \
+    CALL(sieder_tate_turbulent_nusselt##S, (T)1e5, (T)1, (T)1); CALL(hausen_nusselt##S, (T)1000, (T)1, (T)0); CALL(sieder_tate_laminar_nusselt##S, (T)1000, (T)1, (T)0.008, (T)1); \
+    CALL(flat_plate_laminar_local_nusselt##S, (T)1e5, (T)0.7); CALL(flat_plate_laminar_average_nusselt##S, (T)1e5, (T)0.7); CALL(flat_plate_turbulent_local_nusselt##S, (T)1e6, (T)0.7); \
+    CALL(flat_plate_mixed_average_nusselt##S, (T)1e6, (T)0.7, (T)5e5); CALL(churchill_ozoe_flat_plate_local_nusselt##S, (T)1e5, (T)0.7); CALL(churchill_bernstein_cylinder_nusselt##S, (T)1e4, (T)0.7); \
+    CALL(zukauskas_cylinder_nusselt##S, (T)1e4, (T)0.7, (T)0.7); CALL(whitaker_sphere_nusselt##S, (T)1e4, (T)0.71, (T)1); CALL(churchill_chu_vertical_plate_nusselt##S, (T)1e6, (T)0.7); \
+    CALL(churchill_chu_vertical_plate_laminar_nusselt##S, (T)1e6, (T)0.7); CALL(churchill_chu_horizontal_cylinder_nusselt##S, (T)1e6, (T)0.7); \
+    CALL(churchill_sphere_natural_nusselt##S, (T)1e6, (T)0.7); CALL(horizontal_plate_upper_hot_nusselt##S, (T)1e8); CALL(horizontal_plate_lower_hot_nusselt##S, (T)1e8); \
+    CALL(hollands_horizontal_enclosure_nusselt##S, (T)1e4); CALL(globe_dropkin_horizontal_enclosure_nusselt##S, (T)1e6, (T)7); CALL(catton_vertical_enclosure_nusselt##S, (T)1e6, (T)0.7, (T)5); \
+    CALL(macgregor_emery_vertical_enclosure_nusselt##S, (T)1e6, (T)7, (T)20); CALL(concentric_cylinders_conductivity_ratio##S, (T)1e5, (T)0.7, (T)2); \
+    CALL(concentric_spheres_conductivity_ratio##S, (T)1e5, (T)0.7, (T)2); CALL(zukauskas_tube_bank_nusselt##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, (T)1e4, (T)0.7, (T)0.7, (T)1); \
+    CALL(zukauskas_row_correction##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, 1U); CALL(zukauskas_row_correction##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, 20U); CHECK(out.value == (T)1); \
     CALL(tube_bank_max_velocity_ratio##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, (T)2, (T)2); \
-    out.value = (T)-7; out.out_of_range = -7; \
-    CHECK(rm_htconv_colburn_nusselt##S((T)-1, (T)1, &out, NULL) == 257); \
-    CHECK(out.value == (T)-7 && out.out_of_range == -7); \
-    CHECK(rm_htconv_dittus_boelter_nusselt##S((T)1e5, (T)1, 5, &out, NULL) == 769); \
-    CHECK(rm_htconv_zukauskas_row_correction##S(2, 20U, &out, NULL) == 257); \
-    CHECK(rm_htconv_zukauskas_row_correction##S(0, 0U, &out, NULL) == 513); \
-    CHECK(rm_htconv_colburn_nusselt##S((T)1e5, (T)1, NULL, NULL) == 772); \
+    out.value = (T)-7; out.out_of_range = -7; CHECK(rm_htconv_colburn_nusselt##S((T)-1, (T)1, &out, NULL) == 257); CHECK(out.value == (T)-7 && out.out_of_range == -7); \
+    CHECK(rm_htconv_dittus_boelter_nusselt##S((T)1e5, (T)1, 5, &out, NULL) == 769); CHECK(rm_htconv_zukauskas_row_correction##S(2, 20U, &out, NULL) == 257); \
+    CHECK(rm_htconv_zukauskas_row_correction##S(0, 0U, &out, NULL) == 513); CHECK(rm_htconv_colburn_nusselt##S((T)1e5, (T)1, NULL, NULL) == 772); \
     CHECK(out.value == (T)-7 && out.out_of_range == -7); \
 }
 SUITE(f64_checks, , double, rm_htconv_estimate, 16U, 1e-12)
