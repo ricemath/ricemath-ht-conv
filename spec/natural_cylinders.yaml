@@ -1,0 +1,30 @@
+name: natural_cylinders
+module: natural_external
+status: implemented
+row: HTCONV-VERTICAL-CYLINDER-NATURAL-CONVECTION
+functions: [popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt]
+signatures: |
+  pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(ra: T, pr: T, l_over_d: T) -> Result<Estimate<T>, Error>
+  pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+summary: "Natural convection on vertical and horizontal isothermal cylinders"
+fixture: ../data/natural_cylinders.tsv popiel_churchill_vertical_cylinder_nusselt
+formula: "Popiel-Churchill: Nu=Nu_plate*(1+b*(sqrt(32)*(Ra/Pr)^(-1/4)*L/D)^c), b=0.0571322+0.20305*Pr^(-0.43), c=0.9165-0.0043*sqrt(Pr)+0.01333*ln(Pr)+0.0004809/Pr. Kuehn-Goldstein: p=0.518*Ra^(1/4)*(1+(0.559/Pr)^0.6)^(-5/12), q=0.1*cbrt(Ra), s=max(p,q)*(1+(min(p,q)/max(p,q))^15)^(1/15), Nu=2/ln_1p(2/s)."
+range_note: "All arguments finite and positive, checked in argument order. Popiel-Churchill flags ra > 1e12, then pr outside [0.01,100]. Kuehn-Goldstein has no flag. No finite positive result gives NoValue. Vertical cylinder uses height; horizontal cylinder uses diameter; properties at film temperature."
+citations:
+  - source: "Popiel, Wojtkowiak and Bober (2007)"
+    locator: missing
+    read: none
+  - source: "Kuehn and Goldstein (1976)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated data, when generated_rows_both_precisions runs, then both types meet the per-row k eps bound against 50-digit mpmath; k comes from a numpy mirror."
+    test: tests/natural_cylinders.rs
+  - route: X
+    what: "Given the same inputs, when generated_rows_both_precisions runs, then f64 and mpmath agree with ht 1.2.0 public functions within 1e-12 relative. No ht source was read."
+    test: tests/natural_cylinders.rs
+  - route: P
+    what: "Given the grid, when cylinder_properties_and_precision runs, then vertical Nu exceeds the plate and rises with L/D, horizontal Nu rises with Ra, and f32 agrees with f64 within 1e-5 relative. Given Ra=1e12 and Pr=0.7, when large_rayleigh_f32_is_finite_positive runs, then Kuehn-Goldstein returns a finite positive Estimate."
+    test: tests/natural_cylinders.rs
+types: [f32, f64]
