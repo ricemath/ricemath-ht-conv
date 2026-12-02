@@ -333,6 +333,19 @@ macro_rules! export {
             $core($re, $pr, flow)
         });
     };
+    (layout, $doc:expr, $n64:ident, $n32:ident, $core:ident, $layout:ident, $($a:ident : $kind:ident),+) => {
+        emit!($doc, $n64, f64, [$layout: i32, $($a: export!(@type f64, $kind)),+], {
+            let layout = tube_layout($layout)?;
+            ricemath_ht_conv::tube_bank::$core::<f64>(layout, $($a),+)
+        });
+        emit!($doc, $n32, f32, [$layout: i32, $($a: export!(@type f32, $kind)),+], {
+            let layout = tube_layout($layout)?;
+            ricemath_ht_conv::tube_bank::$core::<f32>(layout, $($a),+)
+        });
+    };
+    (@type $t:ty, float) => { $t };
+    (@type $t:ty, rows) => { u32 };
+
 }
 
 /// The error kind of a code (`code & 255`).
@@ -385,6 +398,30 @@ export! { floats, "Colburn Nusselt number.", rm_htconv_colburn_nusselt, rm_htcon
 export! { floats, "Petukhov Nusselt number for a Darcy friction factor `fd`.", rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, ricemath_ht_conv::internal_classic::petukhov_nusselt, re, pr, fd }
 export! { floats, "Hausen Nusselt number for laminar thermal entry flow.", rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, ricemath_ht_conv::internal_laminar::hausen_nusselt, re, pr, d_over_l }
 export! { floats, "Sieder-Tate Nusselt number for laminar thermal entry flow.", rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt, re, pr, d_over_l, viscosity_ratio }
+
+export! { floats, "The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`.", rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_local_nusselt, re, pr }
+export! { floats, "The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`.", rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_average_nusselt, re, pr }
+export! { floats, "The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`.", rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_turbulent_local_nusselt, re, pr }
+export! { floats, "The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)`", rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_mixed_average_nusselt, re, pr, re_c }
+export! { floats, "The Churchill-Ozoe laminar local Nusselt number", rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, ricemath_ht_conv::flat_plate::churchill_ozoe_flat_plate_local_nusselt, re, pr }
+export! { floats, "The mean Churchill-Bernstein cylinder Nusselt number", rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::churchill_bernstein_cylinder_nusselt, re, pr }
+export! { floats, "The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`.", rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::zukauskas_cylinder_nusselt, re, pr, pr_wall }
+export! { floats, "The mean Whitaker sphere Nusselt number", rm_htconv_whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt_f32, ricemath_ht_conv::cylinder_sphere::whitaker_sphere_nusselt, re, pr, viscosity_ratio }
+export! { floats, "The mean Nusselt number of natural convection on an isothermal vertical plate", rm_htconv_churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt_f32, ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number of laminar natural convection on an isothermal vertical plate", rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_laminar_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number of natural convection on an isothermal horizontal cylinder", rm_htconv_churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, ricemath_ht_conv::natural_external::churchill_chu_horizontal_cylinder_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number of natural convection on an isothermal sphere", rm_htconv_churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt_f32, ricemath_ht_conv::natural_external::churchill_sphere_natural_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down).", rm_htconv_horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt_f32, ricemath_ht_conv::horizontal_plate::horizontal_plate_upper_hot_nusselt, ra }
+export! { floats, "The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up).", rm_htconv_horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt_f32, ricemath_ht_conv::horizontal_plate::horizontal_plate_lower_hot_nusselt, ra }
+export! { floats, "Hollands' horizontal air-layer Nusselt number", rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::hollands_horizontal_enclosure_nusselt, ra }
+export! { floats, "Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`.", rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::globe_dropkin_horizontal_enclosure_nusselt, ra, pr }
+export! { floats, "Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`:", rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::catton_vertical_enclosure_nusselt, ra, pr, h_over_l }
+export! { floats, "MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.", rm_htconv_macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::macgregor_emery_vertical_enclosure_nusselt, ra, pr, h_over_l }
+export! { floats, "The effective conductivity ratio `k_eff / k` between concentric cylinders", rm_htconv_concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio_f32, ricemath_ht_conv::annulus::concentric_cylinders_conductivity_ratio, ra, pr, diameter_ratio }
+export! { floats, "The effective conductivity ratio `k_eff / k` between concentric spheres", rm_htconv_concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio_f32, ricemath_ht_conv::annulus::concentric_spheres_conductivity_ratio, ra, pr, diameter_ratio }
+export! { layout, "The mean Nusselt number of a tube bank in cross flow (Zukauskas).", rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, zukauskas_tube_bank_nusselt, layout, re: float, pr: float, pr_wall: float, st_over_sl: float }
+export! { layout, "The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows.", rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, zukauskas_row_correction, layout, rows: rows }
+export! { layout, "The largest velocity in a tube bank over the approach velocity, `V_max / V`.", rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, tube_bank_max_velocity_ratio, layout, st_over_d: float, sl_over_d: float }
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -628,4 +665,140 @@ mod tests {
         assert_eq!(size_of::<RmHtconvEstimate<f32>>(), 8);
         assert_eq!(offset_of!(RmHtconvEstimate<f32>, out_of_range), 4);
     }
+
+    // Given example and extrapolation inputs, both C precisions preserve core bits and range codes.
+    macro_rules! external_suite {
+        ($m:ident, $t:ty, $fixture:literal, $bank:ident, $rows:ident, $velocity:ident;
+         $(($cfn:ident, $module:ident, $fun:ident, [$($x:expr),+], [$($y:expr),+])),+) => {
+            mod $m {
+                use super::*;
+                use ricemath_ht_conv::tube_bank as bank;
+                #[test]
+                fn external_values_and_fixture_errors() {
+                    $({
+                        for (input, flagged) in [([$($x),+], false), ([$($y),+], true)] {
+                            let mut args = input.into_iter();
+                            let mut out = marker::<$t>();
+                            let mut d = dirty_detail();
+                            // SAFETY: output and detail are distinct writable locals.
+                            let code = unsafe { $cfn($({ let _ = $x; args.next().unwrap() },)+ &raw mut out, &raw mut d) };
+                            let mut args = input.into_iter();
+                            let want = estimate_of(&ricemath_ht_conv::$module::$fun::<$t>($({ let _ = $x; args.next().unwrap() }),+).unwrap());
+                            assert_eq!(code, 0);
+                            assert_eq!(out.value.to_bits(), want.value.to_bits());
+                            assert_eq!(out.out_of_range, want.out_of_range);
+                            assert_eq!(out.out_of_range != 0, flagged);
+                            check_detail(&d, 0, "", "");
+                        }
+                        let fixture = include_str!($fixture);
+                        if let Some(row) = fixture.lines().find(|line| line.split('\t').next() == Some(stringify!($fun))
+                            && line.split('\t').nth(7) == Some("NoValue")) {
+                            let mut args = row.split('\t').skip(2);
+                            let mut out = marker::<$t>();
+                            // SAFETY: the output is a valid local and detail is null.
+                            let code = unsafe { $cfn($({ let _ = $x; args.next().unwrap().parse::<$t>().unwrap() },)+ &raw mut out, core::ptr::null_mut()) };
+                            assert_eq!(code, 2);
+                            assert_eq!(out, marker());
+                        }
+                    })+
+                }
+                #[test]
+                fn tube_bank_values_and_row_boundaries() {
+                    for layout in [0, 1] {
+                        let core_layout = tube_layout(layout).unwrap();
+                        for (re, flagged) in [(1e4, false), (1.0, true)] {
+                            same!($t, $bank, |l, r, p, w, s| bank::zukauskas_tube_bank_nusselt::<$t>(tube_layout(l).unwrap(), r, p, w, s), [(layout, re, 0.7, 0.7, 1.0)]);
+                            let mut out = marker::<$t>();
+                            // SAFETY: the output is a valid local and detail is null.
+                            assert_eq!(unsafe { $bank(layout, re, 0.7, 0.7, 1.0, &raw mut out, core::ptr::null_mut()) }, 0);
+                            assert_eq!(out.out_of_range != 0, flagged);
+                        }
+                        for rows in [1, 19, 20, 100] {
+                            same!($t, $rows, |l, r| bank::zukauskas_row_correction::<$t>(tube_layout(l).unwrap(), r), [(layout, rows)]);
+                            if rows >= 20 { assert_eq!(bank::zukauskas_row_correction::<$t>(core_layout, rows).unwrap().value.to_bits(), <$t>::from_f64(1.0).to_bits()); }
+                        }
+                        same!($t, $velocity, |l, t, s| bank::tube_bank_max_velocity_ratio::<$t>(tube_layout(l).unwrap(), t, s), [(layout, 2.0, 2.0), (layout, 1.5, 1.0)]);
+                        assert_eq!(bank::tube_bank_max_velocity_ratio::<$t>(core_layout, 2.0, 2.0).unwrap().out_of_range, None);
+                    }
+                }
+                #[test]
+                fn tube_bank_errors_and_details() {
+                    let mut out = marker::<$t>();
+                    let mut d;
+                    failed_call!(out, d, $bank, [2, 1e4, 0.7, 0.7, 1.0], &raw mut out, 257, "layout", "must be 0 (aligned) or 1 (staggered)");
+                    failed_call!(out, d, $rows, [2, 1], &raw mut out, 257, "layout", "must be 0 (aligned) or 1 (staggered)");
+                    failed_call!(out, d, $velocity, [2, 2.0, 2.0], &raw mut out, 257, "layout", "must be 0 (aligned) or 1 (staggered)");
+                    for layout in [0, 1] {
+                        failed_call!(out, d, $rows, [layout, 0], &raw mut out, 513, "rows", "must be at least 1");
+                    }
+                    failed_call!(out, d, $velocity, [1, 1.5, 0.1], &raw mut out, 769, "sl_over_d", "the diagonal pitch must be greater than the tube diameter");
+                    // Null checks precede layout conversion, even for invalid layouts.
+                    failed_call!(out, d, $bank, [2, 1e4, 0.7, 0.7, 1.0], core::ptr::null_mut(), 1540, "out", "the pointer is null");
+                    failed_call!(out, d, $rows, [2, 0], core::ptr::null_mut(), 772, "out", "the pointer is null");
+                    failed_call!(out, d, $velocity, [2, 1.5, 0.1], core::ptr::null_mut(), 1028, "out", "the pointer is null");
+                }
+            }
+        };
+    }
+    external_suite!(external_f64, f64, "../../tests/fixtures/values.tsv", rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_row_correction, rm_htconv_tube_bank_max_velocity_ratio;
+        (rm_htconv_flat_plate_laminar_local_nusselt, flat_plate, flat_plate_laminar_local_nusselt, [1e5, 0.7], [1e6, 0.7]),
+        (rm_htconv_flat_plate_laminar_average_nusselt, flat_plate, flat_plate_laminar_average_nusselt, [1e5, 0.7], [1e6, 0.7]),
+        (rm_htconv_flat_plate_turbulent_local_nusselt, flat_plate, flat_plate_turbulent_local_nusselt, [1e6, 0.7], [1e4, 0.7]),
+        (rm_htconv_flat_plate_mixed_average_nusselt, flat_plate, flat_plate_mixed_average_nusselt, [1e6, 0.7, 5e5], [1e6, 0.1, 5e5]),
+        (rm_htconv_churchill_ozoe_flat_plate_local_nusselt, flat_plate, churchill_ozoe_flat_plate_local_nusselt, [1e5, 0.7], [1.0, 0.7]),
+        (rm_htconv_churchill_bernstein_cylinder_nusselt, cylinder_sphere, churchill_bernstein_cylinder_nusselt, [1e4, 0.7], [0.1, 0.7]),
+        (rm_htconv_zukauskas_cylinder_nusselt, cylinder_sphere, zukauskas_cylinder_nusselt, [1e4, 0.7, 0.7], [0.1, 0.7, 0.7]),
+        (rm_htconv_whitaker_sphere_nusselt, cylinder_sphere, whitaker_sphere_nusselt, [1e4, 0.71, 1.0], [1.0, 0.71, 1.0]),
+        (rm_htconv_churchill_chu_vertical_plate_nusselt, natural_external, churchill_chu_vertical_plate_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, natural_external, churchill_chu_vertical_plate_laminar_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_churchill_chu_horizontal_cylinder_nusselt, natural_external, churchill_chu_horizontal_cylinder_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_churchill_sphere_natural_nusselt, natural_external, churchill_sphere_natural_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_horizontal_plate_upper_hot_nusselt, horizontal_plate, horizontal_plate_upper_hot_nusselt, [1e8], [1.0]),
+        (rm_htconv_horizontal_plate_lower_hot_nusselt, horizontal_plate, horizontal_plate_lower_hot_nusselt, [1e8], [1.0]),
+        (rm_htconv_hollands_horizontal_enclosure_nusselt, enclosure, hollands_horizontal_enclosure_nusselt, [1e4], [1e6]),
+        (rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, enclosure, globe_dropkin_horizontal_enclosure_nusselt, [1e6, 7.0], [1.0, 7.0]),
+        (rm_htconv_catton_vertical_enclosure_nusselt, enclosure, catton_vertical_enclosure_nusselt, [1e6, 0.7, 5.0], [1e6, 0.7, 20.0]),
+        (rm_htconv_macgregor_emery_vertical_enclosure_nusselt, enclosure, macgregor_emery_vertical_enclosure_nusselt, [1e6, 7.0, 20.0], [1e6, 7.0, 5.0]),
+        (rm_htconv_concentric_cylinders_conductivity_ratio, annulus, concentric_cylinders_conductivity_ratio, [1e5, 0.7, 2.0], [1.0, 0.7, 2.0]),
+        (rm_htconv_concentric_spheres_conductivity_ratio, annulus, concentric_spheres_conductivity_ratio, [1e5, 0.7, 2.0], [1.0, 0.7, 2.0])
+    );
+    external_suite!(external_f32, f32, "../../tests/fixtures/values_f32.tsv", rm_htconv_zukauskas_tube_bank_nusselt_f32, rm_htconv_zukauskas_row_correction_f32, rm_htconv_tube_bank_max_velocity_ratio_f32;
+        (rm_htconv_flat_plate_laminar_local_nusselt_f32, flat_plate, flat_plate_laminar_local_nusselt, [1e5, 0.7], [1e6, 0.7]),
+        (rm_htconv_flat_plate_laminar_average_nusselt_f32, flat_plate, flat_plate_laminar_average_nusselt, [1e5, 0.7], [1e6, 0.7]),
+        (rm_htconv_flat_plate_turbulent_local_nusselt_f32, flat_plate, flat_plate_turbulent_local_nusselt, [1e6, 0.7], [1e4, 0.7]),
+        (rm_htconv_flat_plate_mixed_average_nusselt_f32, flat_plate, flat_plate_mixed_average_nusselt, [1e6, 0.7, 5e5], [1e6, 0.1, 5e5]),
+        (rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, flat_plate, churchill_ozoe_flat_plate_local_nusselt, [1e5, 0.7], [1.0, 0.7]),
+        (rm_htconv_churchill_bernstein_cylinder_nusselt_f32, cylinder_sphere, churchill_bernstein_cylinder_nusselt, [1e4, 0.7], [0.1, 0.7]),
+        (rm_htconv_zukauskas_cylinder_nusselt_f32, cylinder_sphere, zukauskas_cylinder_nusselt, [1e4, 0.7, 0.7], [0.1, 0.7, 0.7]),
+        (rm_htconv_whitaker_sphere_nusselt_f32, cylinder_sphere, whitaker_sphere_nusselt, [1e4, 0.71, 1.0], [1.0, 0.71, 1.0]),
+        (rm_htconv_churchill_chu_vertical_plate_nusselt_f32, natural_external, churchill_chu_vertical_plate_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, natural_external, churchill_chu_vertical_plate_laminar_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, natural_external, churchill_chu_horizontal_cylinder_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_churchill_sphere_natural_nusselt_f32, natural_external, churchill_sphere_natural_nusselt, [1e6, 0.7], [1e13, 0.7]),
+        (rm_htconv_horizontal_plate_upper_hot_nusselt_f32, horizontal_plate, horizontal_plate_upper_hot_nusselt, [1e8], [1.0]),
+        (rm_htconv_horizontal_plate_lower_hot_nusselt_f32, horizontal_plate, horizontal_plate_lower_hot_nusselt, [1e8], [1.0]),
+        (rm_htconv_hollands_horizontal_enclosure_nusselt_f32, enclosure, hollands_horizontal_enclosure_nusselt, [1e4], [1e6]),
+        (rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, enclosure, globe_dropkin_horizontal_enclosure_nusselt, [1e6, 7.0], [1.0, 7.0]),
+        (rm_htconv_catton_vertical_enclosure_nusselt_f32, enclosure, catton_vertical_enclosure_nusselt, [1e6, 0.7, 5.0], [1e6, 0.7, 20.0]),
+        (rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, enclosure, macgregor_emery_vertical_enclosure_nusselt, [1e6, 7.0, 20.0], [1e6, 7.0, 5.0]),
+        (rm_htconv_concentric_cylinders_conductivity_ratio_f32, annulus, concentric_cylinders_conductivity_ratio, [1e5, 0.7, 2.0], [1.0, 0.7, 2.0]),
+        (rm_htconv_concentric_spheres_conductivity_ratio_f32, annulus, concentric_spheres_conductivity_ratio, [1e5, 0.7, 2.0], [1.0, 0.7, 2.0])
+    );
+    macro_rules! external_faults {
+        ($test:ident, $t:ty, $ho:ident, $ca:ident, $fp:ident) => {
+            #[test]
+            fn $test() {
+                let mut out = marker::<$t>();
+                let mut d;
+                failed_call!(out, d, $ho, [-1.0], &raw mut out, 257, "ra", "must be finite and at least 0");
+                failed_call!(out, d, $ca, [1e6, 0.7, 0.0], &raw mut out, 769, "h_over_l", "must be finite and greater than 0");
+                failed_call!(out, d, $ho, [-1.0], core::ptr::null_mut(), 516, "out", "the pointer is null");
+                failed_call!(out, d, $fp, [1e5, 0.7], core::ptr::null_mut(), 772, "out", "the pointer is null");
+                failed_call!(out, d, $ca, [1e6, 0.7, 0.0], core::ptr::null_mut(), 1028, "out", "the pointer is null");
+            }
+        };
+    }
+    external_faults!(external_faults_f64, f64, rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_flat_plate_laminar_local_nusselt);
+    external_faults!(external_faults_f32, f32, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, rm_htconv_catton_vertical_enclosure_nusselt_f32, rm_htconv_flat_plate_laminar_local_nusselt_f32);
+
 }
