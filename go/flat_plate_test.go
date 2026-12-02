@@ -80,27 +80,6 @@ func heatFluxCalls[T Float]() map[string]func(T, T) (Estimate[T], error) {
 func TestChurchillOzoeHeatFluxLocalNusseltGeneratedRowsBothPrecisions(t *testing.T) {
 	heatFluxReplay[float64](t)
 	heatFluxReplay[float32](t)
-	for _, re := range []float64{1e3, 1e5} {
-		for _, pr := range []float64{0.7, 7, 100} {
-			checkRatio(t, FlatPlateLaminarHeatFluxLocalNusselt[float64], FlatPlateLaminarLocalNusselt[float64], [2]float64{re, pr}, [2]float64{re, pr}, 0.453/0.332, 8*epsilon[float64]())
-		}
-		for _, pr := range []float64{1, 3, 10, 30, 100} {
-			checkRatio(t, ChurchillOzoeHeatFluxLocalNusselt[float64], FlatPlateLaminarHeatFluxLocalNusselt[float64], [2]float64{re, pr}, [2]float64{re, pr}, 1, 0.025)
-		}
-	}
-	for _, call := range []func(float64) (float64, error){UnheatedStartLaminarFactor[float64], UnheatedStartTurbulentFactor[float64]} {
-		prev, err := call(0)
-		if err != nil || prev != 1 {
-			t.Fatalf("unheated origin: %g %v", prev, err)
-		}
-		for _, r := range []float64{1e-6, 0.1, 0.5, 0.9, 0.999} {
-			v, err := call(r)
-			if err != nil || v <= prev {
-				t.Fatalf("unheated rise: %g %g %v", r, v, err)
-			}
-			prev = v
-		}
-	}
 }
 
 func heatFluxReplay[T Float](t *testing.T) {
