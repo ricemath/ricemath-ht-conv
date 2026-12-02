@@ -36,7 +36,34 @@ static void estimate(double value, int32_t range, const char *name) { check(isfi
     CHECK(out.value == (T)-7 && out.out_of_range == -7); \
 }
 SUITE(f64_checks, , double, rm_htconv_estimate, 16U, 1e-12) SUITE(f32_checks, _f32, float, rm_htconv_estimate_f32, 8U, 1e-6)
+/* Given caller-owned details, errors describe inputs and success clears every byte. */
+static void detail_checks(void) {
+    rm_htconv_error_detail detail;
+    rm_htconv_estimate out;
+    CHECK(sizeof(rm_htconv_error_detail) == 208U);
+    CHECK(offsetof(rm_htconv_error_detail, code) == 0U);
+    CHECK(offsetof(rm_htconv_error_detail, set) == 4U);
+    CHECK(offsetof(rm_htconv_error_detail, expected) == 8U);
+    CHECK(offsetof(rm_htconv_error_detail, found) == 16U);
+    CHECK(offsetof(rm_htconv_error_detail, index) == 24U);
+    CHECK(offsetof(rm_htconv_error_detail, expected_value) == 32U);
+    CHECK(offsetof(rm_htconv_error_detail, found_value) == 40U);
+    CHECK(offsetof(rm_htconv_error_detail, field) == 48U);
+    CHECK(offsetof(rm_htconv_error_detail, reason) == 80U);
+    memset(&detail, 0xff, sizeof(detail));
+    CHECK(rm_htconv_colburn_nusselt(-1.0, 1.0, &out, &detail) == 257);
+    CHECK(detail.code == 257 && detail.set == 0U);
+    CHECK(strcmp(detail.field, "re") == 0);
+    CHECK(strcmp(detail.reason, "must be finite and greater than 0") == 0);
+    CHECK(rm_htconv_colburn_nusselt(1e5, 1.0, NULL, &detail) == 772);
+    CHECK(detail.code == 772 && strcmp(detail.field, "out") == 0);
+    CHECK(rm_htconv_colburn_nusselt(1e5, 1.0, &out, &detail) == 0);
+    for (size_t i = 0; i < sizeof(detail); ++i) {
+        CHECK(((const unsigned char *)&detail)[i] == 0U);
+    }
+}
 int main(void) {
+    detail_checks();
     static const char *const names[] = { "ok", "invalid_input", "no_value", "out_of_range", "null_pointer", "panic", "unknown_error" };
     f64_checks(); f32_checks();
     CHECK(rm_htconv_error_kind(772) == 4);
