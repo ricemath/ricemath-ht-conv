@@ -197,14 +197,12 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 ///
 /// # Usage
 ///
-/// Use for a developed velocity profile in a circular tube, with dimensionless finite
-/// `re > 0`, `pr > 0`, and `d_over_l = D/L >= 0`. Use inner diameter for `Re` and `Nu`.
-/// With `Gz = (re * pr) * d_over_l` and `x = 1/Gz`, the three pieces are
+/// Developed velocity profile, inner diameter for `Re` and `Nu`; dimensionless finite
+/// `re > 0`, `pr > 0`, `d_over_l = D/L >= 0`. With `Gz = (re * pr) * d_over_l`, `x = 1/Gz`:
 /// `1.615 cbrt(Gz) - 0.7` for `x <= 0.005`, `1.615 cbrt(Gz) - 0.2` for
 /// `0.005 < x < 0.03`, and `3.657 + 0.0499 Gz` otherwise.
-/// The pieces have small jumps; monotonicity holds within each piece.
-/// Validity: `re <= 2300`, with extrapolation flagged as `"re"`.
-/// At `d_over_l = 0`, the fully developed value is `3.657`.
+/// Pieces have small jumps. Validity: `re <= 2300`, extrapolation flagged as `"re"`.
+/// At `d_over_l = 0`, the fully developed value is `3.657` (`x = infinity`).
 ///
 /// # Errors
 ///
@@ -222,7 +220,6 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 ///
 /// # See also
 ///
-/// - [`hausen_nusselt`]: another thermal entry correlation.
 /// - [`vdi_laminar_mean_nusselt_t`]: developing velocity and temperature profiles.
 pub fn shah_entry_mean_nusselt_t<T: Float>(
     re: T,
