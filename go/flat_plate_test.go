@@ -22,7 +22,6 @@ func TestChurchillOzoeFlatPlateLocalNusseltReplay(t *testing.T) {
 	replayConvection(t, plateCases[float32]())
 }
 
-// Given paired inputs, when correlations run, then independent ratios and limits hold.
 func TestFlatPlateLaminarAverageNusseltRatiosAndLimits(t *testing.T) {
 	for _, a := range [][2]float64{{1e3, 0.7}, {1e4, 2}, {5e5, 60}} {
 		checkRatio(t, FlatPlateLaminarAverageNusselt[float64], FlatPlateLaminarLocalNusselt[float64], a, a, 2, 1e-12)
@@ -41,7 +40,6 @@ func checkRatio(t *testing.T, f, g func(float64, float64) (Estimate[float64], er
 	}
 }
 
-// Given Reynolds far below transition, when mixed runs, then no positive value exists.
 func TestFlatPlateMixedAverageNusseltFarBelowTransitionHasNoValue(t *testing.T) {
 	_, err := FlatPlateMixedAverageNusselt(1e4, 1, 5e5)
 	if !errors.Is(err, ErrNoValue) {
@@ -49,7 +47,6 @@ func TestFlatPlateMixedAverageNusseltFarBelowTransitionHasNoValue(t *testing.T) 
 	}
 }
 
-// Given several invalid inputs, when mixed runs, then the first argument error wins.
 func TestFlatPlateMixedAverageNusseltInputsAreCheckedInArgumentOrder(t *testing.T) {
 	for i, a := range [][3]float64{{-1, math.NaN(), 0}, {5e5, math.NaN(), 0}, {5e5, 1, 0}} {
 		_, err := FlatPlateMixedAverageNusselt(a[0], a[1], a[2])
@@ -76,7 +73,6 @@ func heatFluxCalls[T Float]() map[string]func(T, T) (Estimate[T], error) {
 	}
 }
 
-// Given generated heat-flux data, when both precisions replay, then all 190 rows match O and X.
 func TestChurchillOzoeHeatFluxLocalNusseltGeneratedRowsBothPrecisions(t *testing.T) {
 	heatFluxReplay[float64](t)
 	heatFluxReplay[float32](t)
