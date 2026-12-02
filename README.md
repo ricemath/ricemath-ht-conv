@@ -125,6 +125,12 @@ The correlations are written as the heat-transfer textbooks give them. No equati
 - The original papers named in `spec/*.yaml`, for example Raithby and Hollands (1975) (read: none).
 - The Python package `ht` (MIT) was called for validation values only; its source was not read. See `PROVENANCE.md`.
 
+## C library
+
+The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result and its validity-range report.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
