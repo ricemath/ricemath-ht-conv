@@ -1,7 +1,6 @@
 package htconv
 
-// DittusBoelterNusselt returns dimensionless Nu = 0.023 re^0.8 pr^n,
-// with n = 0.4 for heating and 0.3 for cooling the fluid.
+// DittusBoelterNusselt returns dimensionless Nu = 0.023 re^0.8 pr^n, with n = 0.4 for heating and 0.3 for cooling the fluid.
 // Nonpositive/nonfinite re or pr gives InvalidInputError; invalid Nu gives NoValueError.
 func DittusBoelterNusselt[T Float](re, pr T, heatFlow HeatFlow) (Estimate[T], error) {
 	if err := checkPlate(re, pr); err != nil {
@@ -15,8 +14,7 @@ func DittusBoelterNusselt[T Float](re, pr T, heatFlow HeatFlow) (Estimate[T], er
 	return rangeCheck[T]{}.atLeast("re", re, 1e4).within("pr", pr, 0.6, 160).value(nu)
 }
 
-// GnielinskiNusselt returns dimensionless Nu = (fd/8)(re-1000)pr /
-// (1 + 12.7 sqrt(fd/8)(pr^(2/3)-1)), using the Darcy friction factor fd.
+// GnielinskiNusselt returns dimensionless Nu = (fd/8)(re-1000)pr / (1 + 12.7 sqrt(fd/8)(pr^(2/3)-1)), using the Darcy friction factor fd.
 // Nonpositive/nonfinite inputs give InvalidInputError; invalid numerator, denominator or Nu gives NoValueError.
 func GnielinskiNusselt[T Float](re, pr, fd T) (Estimate[T], error) {
 	if err := checkPlate(re, pr); err != nil {
@@ -81,8 +79,7 @@ func SwameeJainFrictionFactor[T Float](re, relRoughness T) (Estimate[T], error) 
 	return rangeCheck[T]{}.within("re", re, 5000, 1e8).within("rel_roughness", relRoughness, 1e-6, 0.05).value(T(0.25) / (b * b))
 }
 
-// ColebrookFrictionFactor returns dimensionless Darcy fd = 1/y^2, solving
-// y + 2 log10(relRoughness/3.7+2.51 y/re) = 0 by at most 50 Newton steps.
+// ColebrookFrictionFactor returns dimensionless Darcy fd = 1/y^2, solving y + 2 log10(relRoughness/3.7+2.51 y/re) = 0 by at most 50 Newton steps.
 // Nonpositive/nonfinite re or negative/nonfinite roughness gives InvalidInputError;
 // failed convergence or invalid fd gives NoValueError.
 func ColebrookFrictionFactor[T Float](re, relRoughness T) (Estimate[T], error) {

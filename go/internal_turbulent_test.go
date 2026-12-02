@@ -51,13 +51,11 @@ func TestDittusBoelterNusseltGnielinskiNusseltColebrookFrictionFactorHaalandFric
 }
 
 func TestDittusBoelterNusseltGnielinskiNusseltProperties(t *testing.T) {
-	value := successful[float64](t)
 	for _, pr := range []float64{0.7, 2, 7, 50} {
-		up, down := value(DittusBoelterNusselt(3e4, pr, HeatFlowToFluid)), value(DittusBoelterNusselt(3e4, pr, HeatFlowFromFluid))
-		requireNear(t, up.Value/down.Value, math.Pow(pr, 0.1), 8*0x1p-52)
+		checkRatio(t, func(r, p float64) (Estimate[float64], error) { return DittusBoelterNusselt(r, p, HeatFlowToFluid) }, func(r, p float64) (Estimate[float64], error) { return DittusBoelterNusselt(r, p, HeatFlowFromFluid) }, [2]float64{3e4, pr}, [2]float64{3e4, pr}, math.Pow(pr, 0.1), 8*0x1p-52)
 	}
 	for _, a := range [][2]float64{{4000, 0.04}, {1e5, 0.018}, {2e6, 0.01}} {
-		requireNear(t, value(GnielinskiNusselt(a[0], 1, a[1])).Value, a[1]/8*(a[0]-1000), 4*0x1p-52)
+		requireNear(t, successful[float64](t)(GnielinskiNusselt(a[0], 1, a[1])).Value, a[1]/8*(a[0]-1000), 4*0x1p-52)
 	}
 	for _, a := range [][2]float64{{math.NaN(), 0.7}, {-1, math.NaN()}, {1e4, 0}, {1e4, math.Inf(1)}} {
 		_, err := DittusBoelterNusselt(a[0], a[1], HeatFlowFromFluid)
