@@ -1,5 +1,4 @@
 """Generate the C99 ABI header from capi/src/lib.rs; --check detects drift."""
-
 import pathlib
 import re
 import sys
@@ -18,12 +17,12 @@ extern "C" {
 /* Code: 0 success; else kind + 256 * (k + 1), k the zero-based named argument
  * position, or kind alone without a name. Kinds: 1 invalid_input, 2 no_value,
  * 3 out_of_range, 4 null_pointer, 5 panic, 6 unknown_error. Success writes value
- * and the first input outside validity in out_of_range (0 inside); outside the
- * range value is still the formula value. Other codes leave outputs untouched.
+ * and out_of_range: first input outside validity, 0 inside. Outside, value is the formula value.
+ * Other codes leave outputs untouched.
  * Null out gives kind 4 with its position; null detail is allowed, never status 4.
  * Heat flow: 0 to fluid, 1 from fluid. Layout: 0 aligned, 1 staggered.
- * No shared state: concurrent calls use separate aligned, writable detail structs
- * disjoint from outputs. Static library supports no_std; static strings: do not free. */
+ * No shared state: concurrent calls use separate aligned writable detail structs, disjoint
+ * from outputs. Static library supports no_std; static strings: do not free. */
 """
 
 
@@ -140,8 +139,7 @@ def main() -> int:
     """Write the header, or report stale generated output without writing it."""
     if sys.argv[1:] not in ([], ["--check"]):
         sys.exit("usage: python3 -I tools/gen_capi.py [--check]")
-    check = bool(sys.argv[1:])
-    text = generate()
+    check, text = bool(sys.argv[1:]), generate()
     if check and (not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != text):
         print("capi/include/ricemath_htconv.h: differs from generated header", file=sys.stderr)
         return 1
