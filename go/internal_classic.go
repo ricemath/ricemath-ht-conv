@@ -42,10 +42,10 @@ func PetukhovNusselt[T Float](re, pr, fd T) (Estimate[T], error) {
 	f8 := fd / T(8)
 	pr23m1 := expM1(T(2.0/3.0) * ln(pr))
 	den := T(1.07) + T(T(T(12.7)*sqrt(f8))*pr23m1)
-	if !(den > 0) {
-		return rangeCheck[T]{}.value(0)
+	if den > 0 {
+		return rangeCheck[T]{}.within("re", re, 1e4, 5e6).within("pr", pr, 0.5, 2000).value(T(T(f8*re)*pr) / den)
 	}
-	return rangeCheck[T]{}.within("re", re, 1e4, 5e6).within("pr", pr, 0.5, 2000).value(T(T(f8*re)*pr) / den)
+	return rangeCheck[T]{}.value(0)
 }
 
 // SebanShimazakiNusselt returns dimensionless Nu = 5 + 0.025 pe^0.8 for
