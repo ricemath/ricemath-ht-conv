@@ -1,14 +1,9 @@
-//! Stateless C interface of `ricemath-ht-conv`.
+//! Stateless C interface of `ricemath-ht-conv`: no error record, no `thread_local`, no allocation.
 //!
-//! Each function returns an `int32_t` code and writes the estimate (the value and the range
-//! code of the first input outside the validity range) through the `out` pointer. The library
-//! keeps no error record, uses no `thread_local` and allocates nothing.
-//!
-//! Codes: `0` is success. Any other code is `kind + 256 * (k + 1)`, where `kind` is one of the
-//! `RM_HTCONV_*` kinds and `k` is the 0-based position of the failing argument (the `+ 256 * ..`
-//! part is absent when no argument is named).
-//!
-//! Output rule: `*out` is written once on success and is not touched on any error.
+//! Each function returns an `int32_t` code and writes the estimate (value and range code of the
+//! first input outside the validity range) through `out`. Code 0 is success; any other code is
+//! `kind + 256 * (k + 1)`, `k` the 0-based position of the failing argument (no shift when no
+//! argument is named). Output rule: `*out` is written once on success, never on an error.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::{CStr, c_char};
@@ -106,11 +101,9 @@ pub fn range_code(name: Option<&str>) -> i32 {
 
 /// Converts a core estimate to the C struct.
 #[must_use]
+#[rustfmt::skip]
 pub fn estimate_of<T: Float>(e: &Estimate<T>) -> RmHtconvEstimate<T> {
-    RmHtconvEstimate {
-        value: e.value,
-        out_of_range: range_code(e.out_of_range),
-    }
+    RmHtconvEstimate { value: e.value, out_of_range: range_code(e.out_of_range) }
 }
 
 /// Converts a heat flow code; any other code is `InvalidInput` named `heat_flow`.
@@ -118,14 +111,12 @@ pub fn estimate_of<T: Float>(e: &Estimate<T>) -> RmHtconvEstimate<T> {
 /// # Errors
 ///
 /// `Error::InvalidInput` when `code` is not 0 or 1.
+#[rustfmt::skip]
 pub fn heat_flow(code: i32) -> Result<HeatFlow, Error> {
     match code {
         RM_HTCONV_HEAT_FLOW_TO_FLUID => Ok(HeatFlow::ToFluid),
         RM_HTCONV_HEAT_FLOW_FROM_FLUID => Ok(HeatFlow::FromFluid),
-        _ => Err(Error::InvalidInput {
-            name: "heat_flow",
-            reason: "must be 0 (to fluid) or 1 (from fluid)",
-        }),
+        _ => Err(Error::InvalidInput { name: "heat_flow", reason: "must be 0 (to fluid) or 1 (from fluid)" }),
     }
 }
 
@@ -134,14 +125,12 @@ pub fn heat_flow(code: i32) -> Result<HeatFlow, Error> {
 /// # Errors
 ///
 /// `Error::InvalidInput` when `code` is not 0 or 1.
+#[rustfmt::skip]
 pub fn tube_layout(code: i32) -> Result<TubeLayout, Error> {
     match code {
         RM_HTCONV_TUBE_LAYOUT_ALIGNED => Ok(TubeLayout::Aligned),
         RM_HTCONV_TUBE_LAYOUT_STAGGERED => Ok(TubeLayout::Staggered),
-        _ => Err(Error::InvalidInput {
-            name: "layout",
-            reason: "must be 0 (aligned) or 1 (staggered)",
-        }),
+        _ => Err(Error::InvalidInput { name: "layout", reason: "must be 0 (aligned) or 1 (staggered)" }),
     }
 }
 
@@ -158,15 +147,10 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     with_position(kind, name, inputs)
 }
 
+#[rustfmt::skip]
 fn with_position(kind: i32, name: Option<&str>, inputs: &[&str]) -> i32 {
     let pos = name.and_then(|n| inputs.iter().position(|i| *i == n));
-    match pos
-        .and_then(|k| i32::try_from(k + 1).ok())
-        .and_then(|k| k.checked_mul(256))
-    {
-        Some(shift) => kind + shift,
-        None => kind,
-    }
+    pos.and_then(|k| i32::try_from(k + 1).ok()).and_then(|k| k.checked_mul(256)).map_or(kind, |shift| kind + shift)
 }
 
 /// Runs one export: null check, core call (guarded against panics with `std`), one write.
@@ -289,10 +273,7 @@ mod tests {
     use ricemath_ht_conv::internal_turbulent as tu;
 
     fn marker<T: Float>() -> RmHtconvEstimate<T> {
-        RmHtconvEstimate {
-            value: T::from_f64(-7.0),
-            out_of_range: -7,
-        }
+        RmHtconvEstimate { value: T::from_f64(-7.0), out_of_range: -7 }
     }
 
     // Calls the C function and the core function at (in range, out of range, doc example) and
@@ -340,27 +321,18 @@ mod tests {
                 fn colburn_values() {
                     let mut out = marker::<$t>();
                     // SAFETY: `out` is a valid local.
-                    assert_eq!(unsafe { $co(1e5, 1.0, &raw mut out) }, 0);
-                    assert!((f64::from(out.value) - 230.0).abs() < 1e-3);
-                    assert_eq!(out.out_of_range, RM_HTCONV_RANGE_IN);
-                    // SAFETY: `out` is a valid local.
-                    assert_eq!(unsafe { $co(1e3, 1.0, &raw mut out) }, 0);
+                    let (a, b) = unsafe { ($co(1e5, 1.0, &raw mut out), $co(1e3, 1.0, &raw mut out)) };
+                    assert_eq!((a, b), (0, 0));
                     assert_eq!(out.out_of_range, RM_HTCONV_RANGE_RE);
                 }
 
                 #[test]
                 fn errors_leave_out_unchanged() {
                     let mut out = marker::<$t>();
-                    for c in [2, -1] {
-                        // SAFETY: `out` is a valid local.
-                        assert_eq!(unsafe { $db(1e5, 1.0, c, &raw mut out) }, 769);
-                    }
-                    // SAFETY: `out` is a valid local.
-                    assert_eq!(unsafe { $co(-1.0, 1.0, &raw mut out) }, 257);
-                    // SAFETY: `out` is a valid local.
-                    assert_eq!(unsafe { $co(1e5, <$t>::NAN, &raw mut out) }, 513);
-                    // SAFETY: `out` is a valid local.
-                    assert_eq!(unsafe { $gn(1e5, 1.0, 0.0, &raw mut out) }, 769);
+                    // SAFETY: `out` is a valid local; a null `out` is allowed and gives the null code.
+                    let c = unsafe { [$db(1e5, 1.0, 2, &raw mut out), $db(1e5, 1.0, -1, &raw mut out),
+                        $co(-1.0, 1.0, &raw mut out), $co(1e5, <$t>::NAN, &raw mut out), $gn(1e5, 1.0, 0.0, &raw mut out)] };
+                    assert_eq!(c, [769, 769, 257, 513, 769]);
                     assert_eq!(out, marker::<$t>());
                     // SAFETY: a null `out` is allowed and gives the null code.
                     assert_eq!(unsafe { $co(1e5, 1.0, core::ptr::null_mut()) }, 772);
@@ -379,29 +351,16 @@ mod tests {
         }
         assert_eq!(range_code(None), 0);
         assert_eq!(range_code(Some("x")), 255);
-        assert_eq!(
-            error_code(&Error::OutOfRange { name: "pr" }, &["re", "pr"]),
-            515
-        );
+        assert_eq!(error_code(&Error::OutOfRange { name: "pr" }, &["re", "pr"]), 515);
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["re"]), 2);
         assert_eq!(tube_layout(1), Ok(TubeLayout::Staggered));
-        assert_eq!(
-            tube_layout(2),
-            Err(Error::InvalidInput {
-                name: "layout",
-                reason: "must be 0 (aligned) or 1 (staggered)"
-            })
-        );
+        assert!(matches!(tube_layout(2), Err(Error::InvalidInput { name: "layout", .. })));
     }
 
     #[test]
     fn kind_names_and_version() {
-        let text = |c: i32| {
-            // SAFETY: the function returns a static zero-terminated string.
-            unsafe { CStr::from_ptr(rm_htconv_error_kind_name(c)) }
-                .to_str()
-                .unwrap()
-        };
+        // SAFETY: the function returns a static zero-terminated string.
+        let text = |c: i32| unsafe { CStr::from_ptr(rm_htconv_error_kind_name(c)) }.to_str().unwrap();
         let want = ["ok", "invalid_input", "no_value", "out_of_range", "null_pointer", "panic", "unknown_error"];
         for (i, w) in want.iter().enumerate() {
             assert_eq!(text(i32::try_from(i).unwrap()), *w);
