@@ -69,8 +69,8 @@ def declarations(line: str, number: int) -> str:
     result = []
     for name, scalar, suffix in ((n64, "double", ""), (n32, "float", "_f32")):
         params = []
-        for index, arg in enumerate(args):
-            kind = scalar
+        for index, raw in enumerate(args):
+            arg, kind = raw, scalar
             if shape == "layout" and index:
                 item = re.fullmatch(r"(\w+): (float|rows)", arg)
                 if not item:
@@ -85,6 +85,34 @@ def declarations(line: str, number: int) -> str:
         params.extend((f"rm_htconv_estimate{suffix} *out", "rm_htconv_error_detail *detail"))
         result.append(f"/* {doc} */\nint32_t {name}({', '.join(params)});\n")
     return "".join(result)
+
+
+def structs(lines: list[str], number: int, line: str) -> str:
+    """Emit supported repr(C) structs with their ordered source fields."""
+    variants = {
+        "pub struct RmHtconvEstimate<T> {": (
+            ("rm_htconv_estimate", "double"), ("rm_htconv_estimate_f32", "float")),
+        "pub struct RmHtconvErrorDetail {": (("rm_htconv_error_detail", "double"),),
+    }
+    if line not in variants or "#[repr(C)]" not in lines[number - 4:number - 1]:
+        fail(number, line)
+    return "".join(f"typedef struct {name} {{ {fields(lines, number, scalar)} }} {name};\n"
+                   for name, scalar in variants[line])
+
+
+def fixed(line: str, number: int, doc: str) -> str:
+    """Validate the common export template or translate a fixed function signature."""
+    if "$name" in line:
+        if not line.endswith("detail: *mut RmHtconvErrorDetail) -> i32 {"):
+            fail(number, line)
+        return ""
+    pattern = r'pub extern "C" fn (\w+)\((code: i32)?\) -> (i32|\*const c_char) \{'
+    match = re.fullmatch(pattern, line)
+    if not match or match[1] not in FIXED:
+        fail(number, line)
+    name, arg, ret = match.groups()
+    params = "int32_t code" if arg else "void"
+    return f"/* {doc} */\n{TYPES.get(ret, 'const char *')} {name}({params});\n"
 
 
 def generate() -> str:
@@ -102,32 +130,16 @@ def generate() -> str:
             if not match:
                 fail(number, line)
             name, _kind, value = match.groups()
-            result.append(f"/* {' '.join(docs)} */\n#define {name} {value}\n")
+            result.append(f"#define {name} {value} /* {' '.join(docs)} */\n")
         elif line.startswith("pub struct RmHtconv"):
-            if "#[repr(C)]" not in lines[number - 4:number - 1]:
-                fail(number, line)
-            variants = {"pub struct RmHtconvEstimate<T> {": (("", "double"), ("_f32", "float")),
-                        "pub struct RmHtconvErrorDetail {": (("_detail", "double"),)}
-            if line not in variants:
-                fail(number, line)
-            for suffix, scalar in variants[line]:
-                name = "rm_htconv_error_detail" if suffix == "_detail" else f"rm_htconv_estimate{suffix}"
-                result.append(f"typedef struct {name} {{ {fields(lines, number, scalar)} }} {name};\n")
+            result.append(structs(lines, number, line))
         elif 'extern "C" fn' in line:
-            if "$name" in line:
-                if not line.endswith("detail: *mut RmHtconvErrorDetail) -> i32 {"):
-                    fail(number, line)
-            else:
-                match = re.fullmatch(r'pub extern "C" fn (\w+)\((code: i32)?\) -> (i32|\*const c_char) \{', line)
-                if not match or match[1] not in FIXED:
-                    fail(number, line)
-                name, arg, ret = match.groups()
-                result.append(f"/* {' '.join(docs)} */\n{TYPES.get(ret, 'const char *')} {name}({('int32_t code' if arg else 'void')});\n")
+            result.append(fixed(line, number, " ".join(docs)))
         elif line.startswith("export!"):
             result.append(declarations(line, number))
         if not line.startswith("#["):
             docs = []
-    return "".join(result) + '#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return "".join(result) + "#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> int:

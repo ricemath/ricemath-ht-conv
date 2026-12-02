@@ -17,62 +17,35 @@ extern "C" {
  * struct for each call in progress, aligned, writable and disjoint from outputs.
  * The static library supports no_std. Returned strings are static; do not free.
  */
-/* Success. */
-#define RM_HTCONV_OK 0
-/* An input is invalid (`Error::InvalidInput`). */
-#define RM_HTCONV_INVALID_INPUT 1
-/* The inputs are valid but there is no value (`Error::NoValue`). */
-#define RM_HTCONV_NO_VALUE 2
-/* An input is out of range (`Error::OutOfRange`); the functions report the range in the estimate, so this kind appears only if a later core version returns it. */
-#define RM_HTCONV_OUT_OF_RANGE 3
-/* A pointer argument is null. */
-#define RM_HTCONV_NULL_POINTER 4
-/* The core function panicked. */
-#define RM_HTCONV_PANIC 5
-/* An error variant that this version does not know. */
-#define RM_HTCONV_UNKNOWN_ERROR 6
-/* Heat flow code: the wall heats the fluid. */
-#define RM_HTCONV_HEAT_FLOW_TO_FLUID 0
-/* Heat flow code: the wall cools the fluid. */
-#define RM_HTCONV_HEAT_FLOW_FROM_FLUID 1
-/* Tube layout code: in-line tubes. */
-#define RM_HTCONV_TUBE_LAYOUT_ALIGNED 0
-/* Tube layout code: staggered tubes. */
-#define RM_HTCONV_TUBE_LAYOUT_STAGGERED 1
-/* Range code: no input outside the validity range. */
-#define RM_HTCONV_RANGE_IN 0
-/* Range code: the Reynolds number `re`. */
-#define RM_HTCONV_RANGE_RE 1
-/* Range code: the Prandtl number `pr`. */
-#define RM_HTCONV_RANGE_PR 2
-/* Range code: the Rayleigh number `ra`. */
-#define RM_HTCONV_RANGE_RA 3
-/* Range code: the critical Reynolds number `re_c`. */
-#define RM_HTCONV_RANGE_RE_C 4
-/* Range code: `viscosity_ratio`. */
-#define RM_HTCONV_RANGE_VISCOSITY_RATIO 5
-/* Range code: `h_over_l`. */
-#define RM_HTCONV_RANGE_H_OVER_L 6
-/* Range code: `st_over_sl`. */
-#define RM_HTCONV_RANGE_ST_OVER_SL 7
-/* Range code: the Peclet number `re pr` (name `pe`). */
-#define RM_HTCONV_RANGE_PE 8
-/* Range code: the Graetz number (name `gz`). */
-#define RM_HTCONV_RANGE_GZ 9
-/* Range code: a name that this table does not know. */
-#define RM_HTCONV_RANGE_OTHER 255
+#define RM_HTCONV_OK 0 /* Success. */
+#define RM_HTCONV_INVALID_INPUT 1 /* An input is invalid (`Error::InvalidInput`). */
+#define RM_HTCONV_NO_VALUE 2 /* The inputs are valid but there is no value (`Error::NoValue`). */
+#define RM_HTCONV_OUT_OF_RANGE 3 /* An input is out of range (`Error::OutOfRange`); the functions report the range in the estimate, so this kind appears only if a later core version returns it. */
+#define RM_HTCONV_NULL_POINTER 4 /* A pointer argument is null. */
+#define RM_HTCONV_PANIC 5 /* The core function panicked. */
+#define RM_HTCONV_UNKNOWN_ERROR 6 /* An error variant that this version does not know. */
+#define RM_HTCONV_HEAT_FLOW_TO_FLUID 0 /* Heat flow code: the wall heats the fluid. */
+#define RM_HTCONV_HEAT_FLOW_FROM_FLUID 1 /* Heat flow code: the wall cools the fluid. */
+#define RM_HTCONV_TUBE_LAYOUT_ALIGNED 0 /* Tube layout code: in-line tubes. */
+#define RM_HTCONV_TUBE_LAYOUT_STAGGERED 1 /* Tube layout code: staggered tubes. */
+#define RM_HTCONV_RANGE_IN 0 /* Range code: no input outside the validity range. */
+#define RM_HTCONV_RANGE_RE 1 /* Range code: the Reynolds number `re`. */
+#define RM_HTCONV_RANGE_PR 2 /* Range code: the Prandtl number `pr`. */
+#define RM_HTCONV_RANGE_RA 3 /* Range code: the Rayleigh number `ra`. */
+#define RM_HTCONV_RANGE_RE_C 4 /* Range code: the critical Reynolds number `re_c`. */
+#define RM_HTCONV_RANGE_VISCOSITY_RATIO 5 /* Range code: `viscosity_ratio`. */
+#define RM_HTCONV_RANGE_H_OVER_L 6 /* Range code: `h_over_l`. */
+#define RM_HTCONV_RANGE_ST_OVER_SL 7 /* Range code: `st_over_sl`. */
+#define RM_HTCONV_RANGE_PE 8 /* Range code: the Peclet number `re pr` (name `pe`). */
+#define RM_HTCONV_RANGE_GZ 9 /* Range code: the Graetz number (name `gz`). */
+#define RM_HTCONV_RANGE_OTHER 255 /* Range code: a name that this table does not know. */
 typedef struct rm_htconv_estimate { double value; int32_t out_of_range; } rm_htconv_estimate;
 typedef struct rm_htconv_estimate_f32 { float value; int32_t out_of_range; } rm_htconv_estimate_f32;
-/* The `expected` member is valid. */
-#define RM_HTCONV_DETAIL_EXPECTED 1
-/* The `found` member is valid. */
-#define RM_HTCONV_DETAIL_FOUND 2
-/* The `index` member is valid. */
-#define RM_HTCONV_DETAIL_INDEX 4
-/* The `expected_value` member is valid. */
-#define RM_HTCONV_DETAIL_EXPECTED_VALUE 8
-/* The `found_value` member is valid. */
-#define RM_HTCONV_DETAIL_FOUND_VALUE 16
+#define RM_HTCONV_DETAIL_EXPECTED 1 /* The `expected` member is valid. */
+#define RM_HTCONV_DETAIL_FOUND 2 /* The `found` member is valid. */
+#define RM_HTCONV_DETAIL_INDEX 4 /* The `index` member is valid. */
+#define RM_HTCONV_DETAIL_EXPECTED_VALUE 8 /* The `expected_value` member is valid. */
+#define RM_HTCONV_DETAIL_FOUND_VALUE 16 /* The `found_value` member is valid. */
 typedef struct rm_htconv_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_htconv_error_detail;
 /* The error kind of a code (`code & 255`). */
 int32_t rm_htconv_error_kind(int32_t code);
