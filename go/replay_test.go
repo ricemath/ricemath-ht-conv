@@ -199,36 +199,44 @@ func replayCylinderMore[T Float](t *testing.T) {
 			failures = append(failures, fmt.Sprintf("%s: %v", line, err))
 			continue
 		}
-		o, y := num(row[4]), float64(est.Value)
-		unit := float64(epsilon[T]()) * math.Abs(o)
-		r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
-		if math.Abs(y-o) > num(row[6])*unit || math.IsNaN(y) {
-			failures = append(failures, line+": route O")
-		}
-		flag := row[8]
-		if flag == "-" {
-			flag = ""
-		} else {
-			r.flaggedRows++
-		}
-		if est.OutOfRange != flag {
-			failures = append(failures, line+": range")
-		}
-		if !is32[T]() {
-			r.xRows++
-			x := num(row[5])
-			if math.Abs(y-x) > 1e-12*math.Abs(x) || math.IsNaN(y) {
-				failures = append(failures, line+": route X")
-			}
+		for _, failure := range checkCylinderMoreValue(row, est, &r) {
+			failures = append(failures, line+": "+failure)
 		}
 	}
-	if r.rows != 139 || r.rows-r.errorRows < 100 {
+	if r.rows != 140 || r.errorRows != 38 || r.rows-r.errorRows != 102 {
 		failures = append(failures, "wrong supplement row counts")
 	}
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s\n%s", path, strings.Join(failures, "\n"))
 	}
 	t.Logf("%s: %+v", path, r)
+}
+
+func checkCylinderMoreValue[T Float](row []string, est Estimate[T], r *replayReport) []string {
+	var failures []string
+	o, y := num(row[4]), float64(est.Value)
+	unit := float64(epsilon[T]()) * math.Abs(o)
+	r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
+	if math.Abs(y-o) > num(row[6])*unit || math.IsNaN(y) {
+		failures = append(failures, "route O")
+	}
+	flag := row[8]
+	if flag == "-" {
+		flag = ""
+	} else {
+		r.flaggedRows++
+	}
+	if est.OutOfRange != flag {
+		failures = append(failures, "range")
+	}
+	if !is32[T]() {
+		r.xRows++
+		x := num(row[5])
+		if math.Abs(y-x) > 1e-12*math.Abs(x) || math.IsNaN(y) {
+			failures = append(failures, "route X")
+		}
+	}
+	return failures
 }
 
 type replayCapture struct{ message string }
