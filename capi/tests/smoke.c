@@ -12,12 +12,13 @@ static void check(int ok, const char *name) {
     if (!ok) { printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(x) check((x), #x)
-#define CALL(name, ...) do { \
-    CHECK(rm_htconv_##name(__VA_ARGS__, &out, NULL) == 0); \
-    CHECK(isfinite(out.value) && out.value > 0); \
-    CHECK((out.out_of_range >= RM_HTCONV_RANGE_IN && out.out_of_range <= RM_HTCONV_RANGE_GZ) \
-          || out.out_of_range == RM_HTCONV_RANGE_OTHER); \
-} while (0)
+static void estimate(double value, int32_t range, const char *name) {
+    check(isfinite(value) && value > 0, name);
+    check((range >= RM_HTCONV_RANGE_IN && range <= RM_HTCONV_RANGE_GZ)
+          || range == RM_HTCONV_RANGE_OTHER, name);
+}
+#define CALL(name, ...) (check(rm_htconv_##name(__VA_ARGS__, &out, NULL) == 0, #name), \
+                        estimate((double)out.value, out.out_of_range, #name))
 /* Given example inputs, both ABI types return positive finite estimates and documented codes. */
 #define SUITE(F, S, T, E, N, tolerance) static void F(void) { \
     E out = { (T)-7, -7 }; \
