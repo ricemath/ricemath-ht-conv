@@ -6,6 +6,13 @@ import (
 	"testing"
 )
 
+func require(t *testing.T, ok bool, detail ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
+	}
+}
+
 func requireNear(t *testing.T, got, want, relative float64) {
 	t.Helper()
 	if math.Abs(got-want) > relative*math.Abs(want) {
@@ -38,16 +45,12 @@ func TestHorizontalPlateUpperHotNusseltReplay(t *testing.T) {
 
 func TestHorizontalPlateLowerHotNusseltProperties(t *testing.T) {
 	e, err := HorizontalPlateLowerHotNusselt(1e8)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, !(err != nil), err)
 	requireNear(t, e.Value, 27, 1e-12)
 	for _, ra := range []float32{1e5, 1e6, 1e7, 1e8, 1e10} {
 		u, ue := HorizontalPlateUpperHotNusselt(float64(ra))
 		l, le := HorizontalPlateLowerHotNusselt(float64(ra))
-		if ue != nil || le != nil || u.Value <= l.Value {
-			t.Fatal(ra, u, l, ue, le)
-		}
+		require(t, !(ue != nil || le != nil || u.Value <= l.Value), ra, u, l, ue, le)
 		for _, pair := range []struct {
 			f32 func(float32) (Estimate[float32], error)
 			f64 func(float64) (Estimate[float64], error)
@@ -57,9 +60,7 @@ func TestHorizontalPlateLowerHotNusseltProperties(t *testing.T) {
 		} {
 			a, ae := pair.f32(ra)
 			b, be := pair.f64(float64(ra))
-			if ae != nil || be != nil {
-				t.Fatal(ae, be)
-			}
+			require(t, !(ae != nil || be != nil), ae, be)
 			requireNear(t, float64(a.Value), b.Value, 32*0x1p-23)
 		}
 	}
@@ -67,14 +68,10 @@ func TestHorizontalPlateLowerHotNusseltProperties(t *testing.T) {
 		for _, ra := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 			_, err := f(ra)
 			if ra == 0 {
-				if !errors.Is(err, ErrNoValue) {
-					t.Fatal(err)
-				}
+				require(t, !(!errors.Is(err, ErrNoValue)), err)
 			} else {
 				var invalid *InvalidInputError
-				if !errors.As(err, &invalid) || invalid.Name != "ra" {
-					t.Fatal(err)
-				}
+				require(t, !(!errors.As(err, &invalid) || invalid.Name != "ra"), err)
 			}
 		}
 	}
