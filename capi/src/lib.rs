@@ -6,6 +6,11 @@
 //! argument is named). Output rule: `*out` is written once on success, never on an error.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+// Hosted C artifacts need the platform panic runtime even with the std feature disabled.
+// Bare-metal artifacts use the handler below; the core remains built without std.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
+
 use core::ffi::{CStr, c_char};
 
 use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
@@ -75,7 +80,7 @@ pub struct RmHtconvEstimate<T> {
     pub out_of_range: i32,
 }
 
-/// Optional numeric members valid in an error detail.
+/// The `expected` member is valid.
 pub const RM_HTCONV_DETAIL_EXPECTED: u32 = 1;
 /// The `found` member is valid.
 pub const RM_HTCONV_DETAIL_FOUND: u32 = 2;
@@ -540,17 +545,28 @@ mod tests {
                 #[test]
                 fn colburn_values() {
                     let mut out = marker::<$t>();
-                    // SAFETY: `out` is a valid local.
-                    let (a, b) = unsafe { ($co(1e5, 1.0, &raw mut out, core::ptr::null_mut()), $co(1e3, 1.0, &raw mut out, core::ptr::null_mut())) };
+                    // SAFETY: `out` is a valid local; detail is null.
+                    let a = unsafe { $co(1e5, 1.0, &raw mut out, core::ptr::null_mut()) };
+                    // SAFETY: `out` is a valid local; detail is null.
+                    let b = unsafe { $co(1e3, 1.0, &raw mut out, core::ptr::null_mut()) };
                     assert_eq!((a, b), (0, 0));
                     assert_eq!(out.out_of_range, RM_HTCONV_RANGE_RE);
                 }
                 #[test]
                 fn errors_leave_out_unchanged() {
                     let mut out = marker::<$t>();
-                    // SAFETY: `out` is a valid local; a null `out` is allowed and gives the null code.
-                    let c = unsafe { [$db(1e5, 1.0, 2, &raw mut out, core::ptr::null_mut()), $db(1e5, 1.0, -1, &raw mut out, core::ptr::null_mut()),
-                        $co(-1.0, 1.0, &raw mut out, core::ptr::null_mut()), $co(1e5, <$t>::NAN, &raw mut out, core::ptr::null_mut()), $gn(1e5, 1.0, 0.0, &raw mut out, core::ptr::null_mut())] };
+                    let c = [
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $db(1e5, 1.0, 2, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $db(1e5, 1.0, -1, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $co(-1.0, 1.0, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $co(1e5, <$t>::NAN, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $gn(1e5, 1.0, 0.0, &raw mut out, core::ptr::null_mut()) },
+                    ];
                     assert_eq!(c, [769, 769, 257, 513, 769]);
                     assert_eq!(out, marker::<$t>());
                     // SAFETY: a null `out` is allowed and gives the null code.
