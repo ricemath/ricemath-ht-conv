@@ -21,9 +21,15 @@ def oracle(kind: int, a: list[float]) -> mp.mpf:
     if kind == 0:
         return (c("0.35") + c("0.34") * mp.sqrt(re) + c("0.15") * re ** c("0.58")) * pr ** c("0.3")
     if kind == 1:
-        return (c("0.31") * mp.sqrt(re) + c("0.11") * re ** c("0.67")) * pr ** c("0.4") * ratio ** c("0.25")
+        return (
+            (c("0.31") * mp.sqrt(re) + c("0.11") * re ** c("0.67"))
+            * pr ** c("0.4")
+            * ratio ** c("0.25")
+        )
     blend = c("6.5") ** -5 * mp.exp(-re / 1000) + (c("0.031") * re ** c("0.8")) ** -5
-    return c("0.446") * mp.sqrt(re) * pr ** c("0.35") + c("0.528") * blend ** c("-0.2") * pr ** c("0.42")
+    return c("0.446") * mp.sqrt(re) * pr ** c("0.35") + c("0.528") * blend ** c("-0.2") * pr ** c(
+        "0.42"
+    )
 
 
 def mirror(kind: int, a: list[float], dtype: type) -> float:
@@ -33,9 +39,15 @@ def mirror(kind: int, a: list[float], dtype: type) -> float:
     if kind == 0:
         return float((c(0.35) + c(0.34) * np.sqrt(re) + c(0.15) * re ** c(0.58)) * pr ** c(0.3))
     if kind == 1:
-        return float((c(0.31) * np.sqrt(re) + c(0.11) * re ** c(0.67)) * pr ** c(0.4) * np.sqrt(np.sqrt(ratio)))
+        return float(
+            (c(0.31) * np.sqrt(re) + c(0.11) * re ** c(0.67))
+            * pr ** c(0.4)
+            * np.sqrt(np.sqrt(ratio))
+        )
     blend = c(6.5) ** c(-5) * np.exp(-re / c(1000)) + (c(0.031) * re ** c(0.8)) ** c(-5)
-    return float(c(0.446) * np.sqrt(re) * pr ** c(0.35) + c(0.528) * blend ** c(-0.2) * pr ** c(0.42))
+    return float(
+        c(0.446) * np.sqrt(re) * pr ** c(0.35) + c(0.528) * blend ** c(-0.2) * pr ** c(0.42)
+    )
 
 
 def external(kind: int, a: list[float]) -> float:
@@ -56,7 +68,11 @@ def inputs(kind: int, dtype: type) -> list[list[float]]:
         if bounds is None:
             continue
         for bound in bounds:
-            for value in (np.nextafter(dtype(bound), dtype(-np.inf)), dtype(bound), np.nextafter(dtype(bound), dtype(np.inf))):
+            for value in (
+                np.nextafter(dtype(bound), dtype(-np.inf)),
+                dtype(bound),
+                np.nextafter(dtype(bound), dtype(np.inf)),
+            ):
                 a = [1e4, 7, 1.5]
                 a[index] = float(value)
                 rows.append(a)
@@ -75,7 +91,18 @@ def generate(day: str, dtype: type, suffix: str) -> None:
     for kind, name in enumerate(NAMES):
         for a in inputs(kind, dtype):
             fields = [f"{name}_cylinder_nusselt", *(format(v, ".17g") for v in a)]
-            bad = next((n for n, v in zip(("re", "pr", "viscosity_ratio")[:3 if kind == 1 else 2], a[:3 if kind == 1 else 2], strict=True) if not math.isfinite(v) or v <= 0), None)
+            bad = next(
+                (
+                    n
+                    for n, v in zip(
+                        ("re", "pr", "viscosity_ratio")[: 3 if kind == 1 else 2],
+                        a[: 3 if kind == 1 else 2],
+                        strict=True,
+                    )
+                    if not math.isfinite(v) or v <= 0
+                ),
+                None,
+            )
             if bad:
                 rows.append("\t".join([*fields, "-", "-", "-", bad, "-"]))
                 continue
@@ -83,11 +110,17 @@ def generate(day: str, dtype: type, suffix: str) -> None:
             x = external(kind, a)
             if abs(mp.mpf(x) - o) > mp.mpf("1e-12") * abs(o):
                 raise ValueError((name, a, "route X disagreement"))
-            units = abs(mp.mpf(mirror(kind, a, dtype)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * abs(o))
+            units = abs(mp.mpf(mirror(kind, a, dtype)) - o) / (
+                mp.mpf(float(np.finfo(dtype).eps)) * abs(o)
+            )
             k = max(16, math.ceil(float(units)) + 8)
             lo, hi, pr_bounds = BOUNDS[kind]
             flag = "re" if not float(dtype(lo)) <= a[0] <= float(dtype(hi)) else "-"
-            if flag == "-" and pr_bounds and not float(dtype(pr_bounds[0])) <= a[1] <= float(dtype(pr_bounds[1])):
+            if (
+                flag == "-"
+                and pr_bounds
+                and not float(dtype(pr_bounds[0])) <= a[1] <= float(dtype(pr_bounds[1]))
+            ):
                 flag = "pr"
             rows.append("\t".join([*fields, mp.nstr(o, 50), format(x, ".17g"), str(k), "-", flag]))
     header = (
@@ -96,7 +129,9 @@ def generate(day: str, dtype: type, suffix: str) -> None:
         "# function re pr viscosity_ratio o x k invalid_name range; tab-separated\n"
         "# bound=|y-o|<=k*eps*abs(o); k=max(16,ceil(numpy_error/eps/abs(o))+8); X relative=1e-12\n"
     )
-    (ROOT / "tests" / "data" / f"cylinder_more{suffix}.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
+    (ROOT / "tests" / "data" / f"cylinder_more{suffix}.tsv").write_text(
+        header + "\n".join(rows) + "\n", encoding="utf-8"
+    )
 
 
 def main() -> None:

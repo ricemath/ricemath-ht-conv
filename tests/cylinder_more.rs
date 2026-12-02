@@ -9,7 +9,10 @@ fn evaluate<T: Float>(name: &str, a: [T; 3]) -> Result<Estimate<T>, Error> {
         "fand_cylinder_nusselt" => fand_cylinder_nusselt(a[0], a[1]),
         "perkins_leppert_cylinder_nusselt" => perkins_leppert_cylinder_nusselt(a[0], a[1], a[2]),
         "sanitjai_goldstein_cylinder_nusselt" => sanitjai_goldstein_cylinder_nusselt(a[0], a[1]),
-        _ => unreachable!(),
+        _ => Err(Error::InvalidInput {
+            name: "function",
+            reason: "unknown fixture function",
+        }),
     }
 }
 
