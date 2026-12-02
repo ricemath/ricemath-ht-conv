@@ -115,7 +115,7 @@ The crate is `no_std` when you turn off the default feature `std` (`default-feat
 
 ## Other languages
 
-This repository has no bindings: there is no `capi/`, `wasm/`, `go/` or `python/` folder.
+The C library is in `capi/` and the WebAssembly module with its JavaScript wrapper in `wasm/` (sections below). There is no `go/` or `python/` folder.
 
 ## Citations
 
@@ -130,6 +130,11 @@ The correlations are written as the heat-transfer textbooks give them. No equati
 The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result and its validity-range report.
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
+
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` expose the 31 functions of the C library in f64 and f32.
+The JavaScript wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
 
 ## Licence
 
