@@ -1,9 +1,7 @@
 package htconv
 
-// HorizontalPlateUpperHotNusselt returns dimensionless Nu = 0.54 Ra^0.25 for
-// ra <= 1e7, otherwise 0.15 cbrt(ra), for a hot surface facing up. Rayleigh
-// number uses L = area/perimeter. Negative or nonfinite ra gives InvalidInputError;
-// a nonpositive or nonfinite result gives NoValueError. Range: 1e4 <= ra <= 1e11.
+// HorizontalPlateUpperHotNusselt returns dimensionless Nu = 0.54 Ra^0.25 (ra <= 1e7), else 0.15 cbrt(ra).
+// Negative/nonfinite ra gives InvalidInputError; nonpositive/nonfinite Nu gives NoValueError.
 func HorizontalPlateUpperHotNusselt[T Float](ra T) (Estimate[T], error) {
 	if err := checkInput("ra", ra, true); err != nil {
 		return Estimate[T]{}, err
@@ -17,10 +15,8 @@ func HorizontalPlateUpperHotNusselt[T Float](ra T) (Estimate[T], error) {
 	return rangeCheck[T]{}.within("ra", ra, 1e4, 1e11).value(nu)
 }
 
-// HorizontalPlateLowerHotNusselt returns dimensionless Nu = 0.27 Ra^0.25 for
-// a hot surface facing down. Rayleigh number uses L = area/perimeter. Negative
-// or nonfinite ra gives InvalidInputError; a nonpositive or nonfinite result
-// gives NoValueError. Range: 1e5 <= ra <= 1e10.
+// HorizontalPlateLowerHotNusselt returns dimensionless Nu = 0.27 Ra^0.25.
+// Negative/nonfinite ra gives InvalidInputError; nonpositive/nonfinite Nu gives NoValueError.
 func HorizontalPlateLowerHotNusselt[T Float](ra T) (Estimate[T], error) {
 	if err := checkInput("ra", ra, true); err != nil {
 		return Estimate[T]{}, err
