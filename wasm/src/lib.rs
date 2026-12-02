@@ -1,8 +1,8 @@
 //! Numbered C ABI calls over the C library. One instance is for one thread.
 //! A Rust panic is a trap; the module allocates its argument and result lists.
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
-use std::cell::RefCell;
 
 /// A malformed dispatch request; no C function was called.
 pub const RM_HTCONV_WASM_BAD_CALL: i32 = 100;
@@ -213,6 +213,8 @@ mod tests {
     }
     macro_rules! compare {
         ($number:expr, $f64:ident, $f32:ident, $cases:expr, $wide:expr, $single:expr) => {
+            #[test]
+            fn $f64() {
             for a in $cases {
                 let mut detail = zero_detail();
                 let mut out = capi::RmHtconvEstimate { value: 0.0, out_of_range: 0 };
@@ -224,10 +226,9 @@ mod tests {
                 assert_eq!(single(a, &mut out, &mut detail), 0);
                 assert_eq!(call_f32($number, &a, &mut detail).unwrap().map(f64::to_bits), [f64::from(out.value), f64::from(out.out_of_range)].map(f64::to_bits));
             }
+            }
         };
     }
-    #[test]
-    fn all_dispatch_bits() {
         compare!(0, rm_htconv_dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt_f32, [[10000.0, 0.7, 0.0], [20000.0, 2.0, 1.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_dittus_boelter_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <i32 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_dittus_boelter_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <i32 as Argument>::get(a[2]).unwrap(), out, detail));
         compare!(1, rm_htconv_gnielinski_nusselt, rm_htconv_gnielinski_nusselt_f32, [[10000.0, 0.7, 0.03], [20000.0, 2.0, 0.04]], |a: [f64; 3], out, detail| c_call!(rm_htconv_gnielinski_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_gnielinski_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
         compare!(2, rm_htconv_petukhov_friction_factor, rm_htconv_petukhov_friction_factor_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| c_call!(rm_htconv_petukhov_friction_factor, <f64 as Argument>::get(a[0]).unwrap(), out, detail), |a: [f64; 1], out, detail| c_call!(rm_htconv_petukhov_friction_factor_f32, <f32 as Argument>::get(a[0]).unwrap(), out, detail));
@@ -239,7 +240,7 @@ mod tests {
         compare!(8, rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_local_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_local_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
         compare!(9, rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_average_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_average_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
         compare!(10, rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_turbulent_local_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_turbulent_local_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
-        compare!(11, rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, [[1000000.0, 0.7, 100000.0], [2000000.0, 2.0, 200000.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_flat_plate_mixed_average_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_flat_plate_mixed_average_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(11, rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, [[1_000_000.0, 0.7, 100_000.0], [2_000_000.0, 2.0, 200_000.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_flat_plate_mixed_average_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_flat_plate_mixed_average_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
         compare!(12, rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_ozoe_flat_plate_local_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
         compare!(13, rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_bernstein_cylinder_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_bernstein_cylinder_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
         compare!(14, rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, [[10000.0, 0.7, 0.7], [20000.0, 2.0, 1.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_zukauskas_cylinder_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_zukauskas_cylinder_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
@@ -259,7 +260,6 @@ mod tests {
         compare!(28, rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, [[0.0, 10000.0, 0.7, 0.7, 1.0], [1.0, 20000.0, 2.0, 1.0, 1.5]], |a: [f64; 5], out, detail| c_call!(rm_htconv_zukauskas_tube_bank_nusselt, <i32 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), <f64 as Argument>::get(a[3]).unwrap(), <f64 as Argument>::get(a[4]).unwrap(), out, detail), |a: [f64; 5], out, detail| c_call!(rm_htconv_zukauskas_tube_bank_nusselt_f32, <i32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), <f32 as Argument>::get(a[3]).unwrap(), <f32 as Argument>::get(a[4]).unwrap(), out, detail));
         compare!(29, rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, [[0.0, 5.0], [1.0, 20.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_zukauskas_row_correction, <i32 as Argument>::get(a[0]).unwrap(), <u32 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_zukauskas_row_correction_f32, <i32 as Argument>::get(a[0]).unwrap(), <u32 as Argument>::get(a[1]).unwrap(), out, detail));
         compare!(30, rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [[0.0, 2.0, 2.0], [1.0, 3.0, 3.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_tube_bank_max_velocity_ratio, <i32 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_tube_bank_max_velocity_ratio_f32, <i32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
-    }
     #[test]
     fn errors_and_state() {
         args_ptr(2);
@@ -268,8 +268,8 @@ mod tests {
         let mut expected = zero_detail();
         let mut out = capi::RmHtconvEstimate { value: 0.0, out_of_range: 0 };
         // SAFETY: independent, aligned local outputs are valid for writes.
-        unsafe { capi::rm_htconv_colburn_nusselt(-1.0, 0.7, &mut out, &mut expected); }
-        STATE.with_borrow(|s| { assert!(s.results.is_empty()); assert_eq!(s.detail, expected); assert_eq!(text(&s.detail.field), "re"); });
+        unsafe { capi::rm_htconv_colburn_nusselt(-1.0, 0.7, &raw mut out, &raw mut expected); }
+        STATE.with_borrow(|s| { assert_eq!(s.results, [] as [f64; 0]); assert_eq!(s.detail, expected); assert_eq!(text(&s.detail.field), "re"); });
         for single in [false, true] {
             for (function, args, code, field) in [
                 (0, vec![1e4, 0.7, 2.0], 769, "heat_flow"),
@@ -277,14 +277,14 @@ mod tests {
                 (31, vec![], 100, ""), (4, vec![1.0], 100, ""),
                 (28, vec![0.5, 1e4, 0.7, 0.7, 1.0], 100, ""),
                 (29, vec![0.0, -1.0], 100, ""),
-                (29, vec![0.0, 4294967296.0], 100, ""),
-                (0, vec![1e4, 0.7, 2147483648.0], 100, ""),
+                (29, vec![0.0, 4_294_967_296.0], 100, ""),
+                (0, vec![1e4, 0.7, 2_147_483_648.0], 100, ""),
                 (29, vec![f64::NAN, 1.0], 100, ""),
                 (29, vec![0.0, f64::INFINITY], 100, ""),
             ] {
                 STATE.with_borrow_mut(|s| s.args = args);
                 assert_eq!(run(function, single), code);
-                STATE.with_borrow(|s| { assert!(s.results.is_empty()); assert_eq!(s.detail.code, code); assert_eq!(text(&s.detail.field), field); assert!(!text(&s.detail.reason).is_empty()); });
+                STATE.with_borrow(|s| { assert_eq!(s.results, [] as [f64; 0]); assert_eq!(s.detail.code, code); assert_eq!(text(&s.detail.field), field); assert_ne!(text(&s.detail.reason), ""); });
             }
             STATE.with_borrow_mut(|s| s.args = vec![1e4, 0.7]);
             assert_eq!(run(4, single), 0);
