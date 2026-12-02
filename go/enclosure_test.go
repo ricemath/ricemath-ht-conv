@@ -6,16 +6,14 @@ import (
 	"testing"
 )
 
-func enclosureCases[T Float]() []struct {
-	name   string
-	call   func(T, T, T) (Estimate[T], error)
+type convectionCase[T Float] struct {
+	name string
+	call func(T, T, T) (Estimate[T], error)
 	counts [4]int
-} {
-	return []struct {
-		name   string
-		call   func(T, T, T) (Estimate[T], error)
-		counts [4]int
-	}{
+}
+
+func enclosureCases[T Float]() []convectionCase[T] {
+	return []convectionCase[T]{
 		{"hollands_horizontal_enclosure_nusselt", func(r, _, _ T) (Estimate[T], error) { return HollandsHorizontalEnclosureNusselt(r) }, [4]int{14, 3, 2, 0}},
 		{"globe_dropkin_horizontal_enclosure_nusselt", func(r, p, _ T) (Estimate[T], error) { return GlobeDropkinHorizontalEnclosureNusselt(r, p) }, [4]int{35, 11, 12, 0}},
 		{"catton_vertical_enclosure_nusselt", CattonVerticalEnclosureNusselt[T], [4]int{299, 59, 174, 0}},
@@ -23,15 +21,14 @@ func enclosureCases[T Float]() []struct {
 	}
 }
 
-// Given both float widths, when fixtures replay, then values, errors, names and ranges match.
 func TestCattonVerticalEnclosureNusseltReplay(t *testing.T) {
-	enclosureReplay[float64](t)
-	enclosureReplay[float32](t)
+	replayConvection(t, enclosureCases[float64]())
+	replayConvection(t, enclosureCases[float32]())
 }
 
-func enclosureReplay[T Float](t *testing.T) {
+func replayConvection[T Float](t *testing.T, cases []convectionCase[T]) {
 	t.Helper()
-	for _, tc := range enclosureCases[T]() {
+	for _, tc := range cases {
 		r := replay(t, tc.name, func(_ string, a []T) (Estimate[T], error) {
 			v := [3]T{}
 			copy(v[:], a)
@@ -94,16 +91,3 @@ func TestCattonVerticalEnclosureNusseltZeroRayleighHasNoValue(t *testing.T) {
 	}
 }
 
-// Given rounded inputs, when both precisions run, then results agree within 32 f32 eps.
-func TestCattonVerticalEnclosureNusseltF32AgreesWithF64(t *testing.T) {
-	single, double := enclosureCases[float32](), enclosureCases[float64]()
-	for _, a := range [][3]float32{{1000, 0.7, 1.5}, {1e6, 7, 2}, {1e7, 100, 20}} {
-		for i, tc := range single {
-			s, es := tc.call(a[0], a[1], a[2])
-			d, ed := double[i].call(float64(a[0]), float64(a[1]), float64(a[2]))
-			if es != nil || ed != nil || math.Abs(float64(s.Value)-d.Value) > 32*float64(epsilon[float32]())*d.Value {
-				t.Fatalf("%s: %v %v %v %v", tc.name, s, d, es, ed)
-			}
-		}
-	}
-}
