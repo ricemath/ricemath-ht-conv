@@ -5,7 +5,7 @@ package htconv
 // For fewer rows multiply by ZukauskasRowCorrection. All numeric inputs must be
 // finite and positive (InvalidInputError); nonpositive or nonfinite Nu gives
 // NoValueError. Extrapolations are flagged: Re [10,2e6], Pr [0.7,500], and
-// aligned stOverSl >= 0.7. Both pitch inputs and the result are dimensionless.
+// aligned stOverSl >= 0.7. All inputs and the result are dimensionless.
 func ZukauskasTubeBankNusselt[T Float](layout TubeLayout, re, pr, prWall, stOverSl T) (Estimate[T], error) {
 	if err := checkInput("re", re, false); err != nil {
 		return Estimate[T]{}, err
@@ -97,7 +97,7 @@ func TubeBankMaxVelocityRatio[T Float](layout TubeLayout, stOverD, longitudinalP
 	if layout == TubeLayoutStaggered {
 		halfTransverse := stOverD * T(0.5)
 		diagonal := sqrt(T(longitudinalPitch*longitudinalPitch) + T(halfTransverse*halfTransverse))
-		if !(diagonal > T(1)) {
+		if diagonal <= T(1) {
 			return Estimate[T]{}, &InvalidInputError{Name: "sl_over_d", Reason: "the diagonal pitch must be greater than the tube diameter"}
 		}
 		diagonalGap := T(2) * (diagonal - T(1))

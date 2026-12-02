@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -211,7 +212,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"annulus", "cylinder_sphere", "enclosure", "flat_plate", "horizontal_plate",
 		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank",
 	} {
-		source, err := os.ReadFile("../src/" + module + ".rs")
+		source, err := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		if err != nil {
 			t.Fatal(err)
 		}
