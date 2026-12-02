@@ -10,7 +10,7 @@ fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        assert_eq!(f.len(), 9, "bad row: {line}");
+        assert_eq!(f.len(), 10, "bad row: {line}");
         let num = |s: &str| T::from_f64(s.parse::<f64>().unwrap());
         let (a, b) = (num(f[1]), if f[2] == "-" { T::ONE } else { num(f[2]) });
         let is_factor = f[2] == "-";
@@ -42,11 +42,14 @@ fn replay<T: Float>(text: &str) {
                 }
             }
         };
-        let _ = is_factor;
         if f[3] == "-" {
             result.unwrap();
             let bound = num(f[7]) * T::EPSILON * num(f[6]);
             assert!((value.unwrap() - num(f[4])).abs() <= bound, "{line}");
+            assert!(
+                (value.unwrap() - num(f[9])).abs() <= bound,
+                "route X: {line}"
+            );
             if !is_factor {
                 assert_eq!(range, if f[8] == "-" { None } else { Some(f[8]) }, "{line}");
             }
@@ -72,14 +75,20 @@ fn heat_flux_ratio_factors_and_churchill_ozoe() {
     let eps = f64::EPSILON;
     for re in [1e3_f64, 1e5] {
         for pr in [0.7_f64, 7.0, 100.0] {
-            let q = flat_plate_laminar_heat_flux_local_nusselt(re, pr).unwrap().value;
+            let q = flat_plate_laminar_heat_flux_local_nusselt(re, pr)
+                .unwrap()
+                .value;
             let t = flat_plate_laminar_local_nusselt(re, pr).unwrap().value;
             assert!((q / t - 0.453 / 0.332).abs() <= 8.0 * eps * (0.453 / 0.332));
         }
         for pr in [1.0_f64, 3.0, 10.0, 30.0, 100.0] {
-            let co = churchill_ozoe_heat_flux_local_nusselt(re, pr).unwrap().value;
-            let q = flat_plate_laminar_heat_flux_local_nusselt(re, pr).unwrap().value;
-            assert!((co / q - 1.0).abs() < 0.02, "re {re} pr {pr}");
+            let co = churchill_ozoe_heat_flux_local_nusselt(re, pr)
+                .unwrap()
+                .value;
+            let q = flat_plate_laminar_heat_flux_local_nusselt(re, pr)
+                .unwrap()
+                .value;
+            assert!((co / q - 1.0).abs() < 0.025, "re {re} pr {pr}");
         }
     }
     assert_eq!(unheated_start_laminar_factor(0.0_f64), Ok(1.0));

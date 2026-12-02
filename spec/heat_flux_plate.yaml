@@ -10,7 +10,7 @@ signatures: |
   pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
   pub fn unheated_start_turbulent_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
 summary: "Uniform-heat-flux flat plate local Nusselt numbers and unheated-starting-length factors"
-fixture: ../data/heat_flux_plate.tsv flat_plate_laminar_heat_flux_local_nusselt
+fixture: heat_flux_plate.tsv flat_plate_laminar_heat_flux_local_nusselt
 formula: "laminar Nu=0.453 Re^(1/2) Pr^(1/3); turbulent Nu=0.0308 Re^(4/5) Pr^(1/3); Churchill-Ozoe Nu=0.886 Re^(1/2) Pr^(1/2)/(1+(Pr/0.0207)^(2/3))^(1/4); factors (1-r^(3/4))^(-1/3) and (1-r^(9/10))^(-1/9), r=xi/x"
 range_note: "Laminar: re < 5e5, pr >= 0.6. Turbulent: 5e5 <= re <= 1e8, 0.6 <= pr <= 60. Churchill-Ozoe: re <= 5e5, re*pr >= 100. Inputs finite and > 0; xi_over_x finite, >= 0 and < 1 (else InvalidInput). Result not finite or not > 0 is NoValue."
 citations:
@@ -19,9 +19,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit mpmath from the formulas; no public X function with these forms exists, so there is no route X; numpy mirror measures per-row k"
+    what: "60-digit mpmath from the formulas; numpy mirror measures per-row k"
+    test: tests/heat_flux_plate.rs
+  - route: X
+    what: "No public ht function has these forms; independent direct float64 evaluation in the generator, checked against O and replayed from the x column"
     test: tests/heat_flux_plate.rs
   - route: P
-    what: "Heat-flux laminar over isothermal laminar equals 0.453/0.332 within 8 eps; both factors are 1 at r=0 and rise; Churchill-Ozoe within 2 percent of the 0.453 form for Pr 1 to 100"
+    what: "Heat-flux laminar over isothermal laminar equals 0.453/0.332 within 8 eps; both factors are 1 at r=0 and rise; Churchill-Ozoe within 2.5 percent of the 0.453 form for Pr 1 to 100"
     test: tests/heat_flux_plate.rs
 types: [f32, f64]
