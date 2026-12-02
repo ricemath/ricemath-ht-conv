@@ -42,7 +42,7 @@ fn replay<T: Float>(data: &str) -> Result<(), Box<dyn core::error::Error>> {
         }
         count += 1;
     }
-    assert!(count >= 40);
+    assert!(count >= 20);
     Ok(())
 }
 

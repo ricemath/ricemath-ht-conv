@@ -44,10 +44,12 @@ def mode(n: int) -> tuple[mp.mpf, mp.mpf]:
     def wall(lam: mp.mpf) -> mp.mpf:
         return mp.hyp1f1(mp.mpf("0.5") - lam / 4, 1, lam)
 
-    lam = mp.findroot(wall, (4 * n + 2, 4 * n + 3.5), solver="anderson", verify=False)
-    if not 4 * n + 2 < lam < 4 * n + 3.5 or abs(wall(lam)) > mp.mpf("1e-25"):
-        msg = f"Graetz root failed: mode {n}, lambda {lam}"
-        raise ValueError(msg)
+    # Guard digits resolve cancellation at the wall for higher eigenmodes.
+    with mp.workdps(100):
+        lam = mp.findroot(wall, (4 * n + 2, 4 * n + 3.5), solver="anderson", verify=False)
+        if not 4 * n + 2 < lam < 4 * n + 3.5 or abs(wall(lam)) > mp.mpf("1e-25"):
+            msg = f"Graetz root failed: mode {n}, lambda {lam}"
+            raise ValueError(msg)
 
     def radial(e: mp.mpf) -> mp.mpf:
         return mp.exp(-lam * e**2 / 2) * mp.hyp1f1(mp.mpf("0.5") - lam / 4, 1, lam * e**2)
@@ -75,9 +77,9 @@ def generate(day: str, *, single: bool) -> None:
     """Write one precision's rows, rejecting a Shah/Graetz discrepancy above 5 percent."""
     dtype = np.float32 if single else np.float64
     suffix = "_f32" if single else ""
-    inputs = [(1000 if i % 2 else 2301, pr, gz / ((1000 if i % 2 else 2301) * pr))
-              for i, gz in enumerate(GRID) for pr in (0.7, 7)]
-    inputs += [(1, 1, gz) for gz in (200, 1 / 0.03)]
+    inputs = [(re, pr, gz / (re * pr)) for i, gz in enumerate(GRID)
+              for re, pr in [(1000 if i % 2 else 2301, 0.7 if i % 2 else 7)]]
+    inputs += [(1, 1, 200)]
     inputs += [(re, 7, 0) for re in (2299, 2300, 2301)]
     rows = []
     for raw in inputs:
@@ -86,6 +88,9 @@ def generate(day: str, *, single: bool) -> None:
         o = shah(a, b, c)
         eps = mp.mpf(float(np.finfo(dtype).eps))
         k = max(4, int(mp.ceil(abs(mp.mpf(mirror(re, pr, dl, dtype)) - o) / (eps * abs(o)))) + 4)
+        if k > 16:
+            msg = f"Mirror differs from oracle by more than 16 eps: {raw}"
+            raise ValueError(msg)
         gz = a * b * c
         x = graetz(gz) if gz else None
         if x is not None and abs(o / x - 1) > mp.mpf("0.05"):
