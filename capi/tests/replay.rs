@@ -148,14 +148,25 @@ mod tests {
     }
 
     fn check_input_call<T: Bits>(
-        names: &[&str], result: Result<Estimate<T>, Error>, code: Option<i32>, null: bool,
+        names: &[&str],
+        result: Result<Estimate<T>, Error>,
+        code: Option<i32>,
+        null: bool,
         mut call: impl FnMut(*mut RmHtconvEstimate<T>, *mut RmHtconvErrorDetail) -> i32,
     ) {
-        let marker = RmHtconvEstimate { value: T::from_f64(-7.0), out_of_range: -7 };
+        let marker = RmHtconvEstimate {
+            value: T::from_f64(-7.0),
+            out_of_range: -7,
+        };
         let mut out = marker;
         let mut got = detail(true);
-        let actual = call(if null { ptr::null_mut() } else { &raw mut out }, &raw mut got);
-        if let Some(code) = code { assert_eq!(actual, code, "{names:?}"); }
+        let actual = call(
+            if null { ptr::null_mut() } else { &raw mut out },
+            &raw mut got,
+        );
+        if let Some(code) = code {
+            assert_eq!(actual, code, "{names:?}");
+        }
         let expected = if null {
             let mut d = detail(false);
             d.code = code.unwrap();
@@ -179,13 +190,25 @@ mod tests {
         };
         assert_eq!(actual, expected.code, "{names:?}");
         assert_eq!(got, expected, "{names:?}");
-        assert_eq!(got.expected_value.to_bits(), expected.expected_value.to_bits());
+        assert_eq!(
+            got.expected_value.to_bits(),
+            expected.expected_value.to_bits()
+        );
         assert_eq!(got.found_value.to_bits(), expected.found_value.to_bits());
         if actual != 0 {
             assert_eq!(out, marker);
             let mut fresh = marker;
-            assert_eq!(call(if null { ptr::null_mut() } else { &raw mut fresh },
-                ptr::null_mut()), actual);
+            assert_eq!(
+                call(
+                    if null {
+                        ptr::null_mut()
+                    } else {
+                        &raw mut fresh
+                    },
+                    ptr::null_mut()
+                ),
+                actual
+            );
             assert_eq!(fresh, marker);
         }
     }
@@ -247,6 +270,7 @@ mod tests {
                             $(let base = functions!(@arg $kind, $t, row, inputs);
                               let $arg = functions!(@change $kind, $t, base,
                                   (names[k] == stringify!($arg)).then_some(*probe));)+
+                            assert!(inputs.next().is_none());
                             let result = (|| {
                                 $(let $arg = $arg.0?;)+
                                 ricemath_ht_conv::$module::$core::<$t>($($arg),+)
@@ -266,6 +290,7 @@ mod tests {
                     }
                     let mut inputs = row.args.iter();
                     $(let $arg = functions!(@arg $kind, $t, row, inputs);)+
+                    assert!(inputs.next().is_none());
                     check_input_call(names,
                         ricemath_ht_conv::$module::$core::<$t>($($arg.0),+),
                         Some(4 + 256 * i32::try_from(names.len()).unwrap()), true,
@@ -433,9 +458,13 @@ functions! {
     fn input_checks() {
         let started = Instant::now();
         let mut checks = 0;
+        let run64: fn(&Row<'_>) -> usize = inputs64;
         for (text, run) in [
-            (include_str!("../../tests/fixtures/values.tsv"), inputs64 as fn(&Row<'_>) -> usize),
-            (include_str!("../../tests/fixtures/values_f32.tsv"), inputs32),
+            (include_str!("../../tests/fixtures/values.tsv"), run64),
+            (
+                include_str!("../../tests/fixtures/values_f32.tsv"),
+                inputs32,
+            ),
         ] {
             let mut lines = text.lines().filter(|line| !line.starts_with('#'));
             let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
@@ -444,19 +473,30 @@ functions! {
             for line in lines {
                 let cells: Vec<_> = line.split('\t').collect();
                 let get = |name| cells[column(name)];
-                if get("error") != "-" || seen.contains_key(get("function")) { continue; }
+                if get("error") != "-" || seen.contains_key(get("function")) {
+                    continue;
+                }
                 let row = Row {
-                    function: get("function"), variant: get("variant"),
-                    args: ["a1", "a2", "a3", "a4", "a5"].into_iter().map(get)
-                        .filter(|s| *s != "-").map(|s| s.parse().unwrap()).collect(),
-                    error: "-", range: get("range"),
+                    function: get("function"),
+                    variant: get("variant"),
+                    args: ["a1", "a2", "a3", "a4", "a5"]
+                        .into_iter()
+                        .map(get)
+                        .filter(|s| *s != "-")
+                        .map(|s| s.parse().unwrap())
+                        .collect(),
+                    error: "-",
+                    range: get("range"),
                 };
                 checks += run(&row);
                 seen.insert(row.function, ());
             }
             assert_eq!(seen.len(), 31);
         }
-        println!("input checks: {checks} probes, {:.6}s", started.elapsed().as_secs_f64());
+        println!(
+            "input checks: {checks} probes, {:.6}s",
+            started.elapsed().as_secs_f64()
+        );
     }
 
     #[test]
