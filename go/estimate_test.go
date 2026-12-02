@@ -122,3 +122,53 @@ func replayEstimate[T Float](t *testing.T, v T, flag string) {
 		t.Fatal(err)
 	}
 }
+
+// Given both float widths, when helpers run, then conversions and math preserve their semantics.
+func TestEstimateFloatHelpers(t *testing.T) {
+	type named32 float32
+	type named64 float64
+	if !is32[named32]() || is32[named64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
+		t.Fatal("float width or epsilon")
+	}
+	testEstimateFloatHelpers[float32](t)
+	testEstimateFloatHelpers[float64](t)
+}
+
+func testEstimateFloatHelpers[T Float](t *testing.T) {
+	t.Helper()
+	if fromF64[T](0.1) != T(0.1) || toF64(T(0.5)) != 0.5 || !isNaN(T(math.NaN())) ||
+		isFinite(T(math.Inf(1))) || !isFinite(T(1)) || math.Signbit(float64(abs(T(math.Copysign(0, -1))))) {
+		t.Fatal("conversion or classification")
+	}
+	if abs(T(-2.5)) != 2.5 || sqrt(T(9)) != 3 || cbrt(T(-8)) != -2 || powf(T(2), T(10)) != 1024 ||
+		exp(T(0)) != 1 || expM1(T(0)) != 0 || ln(T(1)) != 0 || ln1p(T(0)) != 0 {
+		t.Fatal("math helper")
+	}
+	// Cancellation-sensitive calls must keep tiny nonzero inputs.
+	x := T(0x1p-30)
+	if abs(expM1(x)-x) > epsilon[T]()*x || abs(ln1p(x)-x) > epsilon[T]()*x {
+		// The leading correction is x*x/2, larger than f64 epsilon*x.
+		if abs(expM1(x)-x) > x*x || abs(ln1p(x)-x) > x*x {
+			t.Fatal("small-input stability")
+		}
+	}
+	for _, zeroAllowed := range []bool{false, true} {
+		for _, v := range []float64{1e-30, 0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+			err := checkInput("re", T(v), zeroAllowed)
+			if v > 0 && !math.IsInf(v, 0) || zeroAllowed && v == 0 {
+				if err != nil {
+					t.Fatal(err)
+				}
+				continue
+			}
+			want := "must be finite and greater than 0"
+			if zeroAllowed {
+				want = "must be finite and at least 0"
+			}
+			var detail *InvalidInputError
+			if !errors.Is(err, ErrInvalidInput) || !errors.As(err, &detail) || detail.Name != "re" || detail.Reason != want {
+				t.Fatal(v, err)
+			}
+		}
+	}
+}
