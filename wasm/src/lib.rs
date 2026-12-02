@@ -6,18 +6,10 @@ use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
 
 /// A malformed dispatch request; no C function was called.
 pub const RM_HTCONV_WASM_BAD_CALL: i32 = 100;
+#[rustfmt::skip]
 const fn zero_detail() -> RmHtconvErrorDetail {
-    RmHtconvErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    RmHtconvErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
 }
 fn bad(detail: &mut RmHtconvErrorDetail, reason: &str) -> i32 {
     *detail = zero_detail();
@@ -30,31 +22,16 @@ fn bad(detail: &mut RmHtconvErrorDetail, reason: &str) -> i32 {
 trait Argument: Sized {
     fn get(value: f64) -> Option<Self>;
 }
-impl Argument for f64 {
-    fn get(value: f64) -> Option<Self> {
-        Some(value)
-    }
-}
-impl Argument for f32 {
-    fn get(value: f64) -> Option<Self> {
-        Some(ricemath_ht_conv::Float::from_f64(value))
-    }
-}
+#[rustfmt::skip]
+impl Argument for f64 { fn get(value: f64) -> Option<Self> { Some(value) } }
+#[rustfmt::skip]
+impl Argument for f32 { fn get(value: f64) -> Option<Self> { Some(ricemath_ht_conv::Float::from_f64(value)) } }
 // Decimal integer parsing rejects fractional, nonfinite and out-of-range inputs exactly.
-impl Argument for i32 {
-    fn get(value: f64) -> Option<Self> {
-        value.to_string().parse().ok()
-    }
-}
-impl Argument for u32 {
-    fn get(value: f64) -> Option<Self> {
-        if value == 0.0 {
-            Some(0)
-        } else {
-            value.to_string().parse().ok()
-        }
-    }
-}
+#[rustfmt::skip]
+impl Argument for i32 { fn get(value: f64) -> Option<Self> { value.to_string().parse().ok() } }
+#[rustfmt::skip]
+impl Argument for u32 { fn get(value: f64) -> Option<Self> { if value == 0.0 { Some(0) } else { value.to_string().parse().ok() } } }
+
 fn argument<T: Argument>(value: f64, detail: &mut RmHtconvErrorDetail) -> Result<T, i32> {
     T::get(value).ok_or_else(|| bad(detail, "integer argument must be whole and in range"))
 }
@@ -162,19 +139,11 @@ fn kind_name(code: i32) -> *const c_char {
         capi::rm_htconv_error_kind_name(code)
     }
 }
+#[rustfmt::skip]
 fn range_name(code: i32) -> Option<&'static CStr> {
     Some(match code {
-        0 => c"in",
-        1 => c"re",
-        2 => c"pr",
-        3 => c"ra",
-        4 => c"re_c",
-        5 => c"viscosity_ratio",
-        6 => c"h_over_l",
-        7 => c"st_over_sl",
-        8 => c"pe",
-        9 => c"gz",
-        255 => c"other",
+        0 => c"in", 1 => c"re", 2 => c"pr", 3 => c"ra", 4 => c"re_c",
+        5 => c"viscosity_ratio", 6 => c"h_over_l", 7 => c"st_over_sl", 8 => c"pe", 9 => c"gz", 255 => c"other",
         _ => return None,
     })
 }
@@ -269,7 +238,7 @@ mod tests {
         let mut out = capi::RmHtconvEstimate { value: 0.0, out_of_range: 0 };
         // SAFETY: independent, aligned local outputs are valid for writes.
         unsafe { capi::rm_htconv_colburn_nusselt(-1.0, 0.7, &raw mut out, &raw mut expected); }
-        STATE.with_borrow(|s| { assert_eq!(s.results, [] as [f64; 0]); assert_eq!(s.detail, expected); assert_eq!(text(&s.detail.field), "re"); });
+        STATE.with_borrow(|s| { assert_eq!(s.results, Vec::<f64>::new()); assert_eq!(s.detail, expected); assert_eq!(text(&s.detail.field), "re"); });
         for single in [false, true] {
             for (function, args, code, field) in [
                 (0, vec![1e4, 0.7, 2.0], 769, "heat_flow"),
@@ -284,7 +253,7 @@ mod tests {
             ] {
                 STATE.with_borrow_mut(|s| s.args = args);
                 assert_eq!(run(function, single), code);
-                STATE.with_borrow(|s| { assert_eq!(s.results, [] as [f64; 0]); assert_eq!(s.detail.code, code); assert_eq!(text(&s.detail.field), field); assert_ne!(text(&s.detail.reason), ""); });
+                STATE.with_borrow(|s| { assert_eq!(s.results, Vec::<f64>::new()); assert_eq!(s.detail.code, code); assert_eq!(text(&s.detail.field), field); assert_ne!(text(&s.detail.reason), ""); });
             }
             STATE.with_borrow_mut(|s| s.args = vec![1e4, 0.7]);
             assert_eq!(run(4, single), 0);
