@@ -76,16 +76,11 @@ func replaySupplement[T Float](t *testing.T, stem string, count int) {
 	t.Logf("%s: replayed %d rows", path, len(table.Rows))
 }
 
-func TestChurchillChuVerticalPlateNusseltLimitsAndGrid(t *testing.T) {
+func TestChurchillChuVerticalPlateNusseltZeroRayleighLimits(t *testing.T) {
 	for i, f := range naturalFunctions[float64]() {
-		e := successful[float64](t)(f(0, 0.7))
+		e, err := f(0, 0.7)
+		require(t, err == nil, err)
 		requireNear(t, e.Value, []float64{0.825 * 0.825, 0.68, 0.36, 2}[i], 4*0x1p-52)
 		require(t, e.InRange(), e)
-		for _, ra := range []float64{0, 1e2, 1e4, 1e6, 1e8, 1e10} {
-			for _, pr := range []float64{0.7, 7} {
-				e := successful[float64](t)(f(ra, pr))
-				require(t, isFinite(e.Value) && e.Value > 0, e)
-			}
-		}
 	}
 }

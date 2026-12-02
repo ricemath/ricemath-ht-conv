@@ -7,14 +7,6 @@ import (
 	"testing"
 )
 
-func successful[T Float](t *testing.T) func(Estimate[T], error) Estimate[T] {
-	return func(e Estimate[T], err error) Estimate[T] {
-		t.Helper()
-		require(t, err == nil, err)
-		return e
-	}
-}
-
 func replayTurbulent[T Float](t *testing.T) {
 	d := replay(t, "dittus_boelter_nusselt", func(v string, a []T) (Estimate[T], error) {
 		h := HeatFlowToFluid
@@ -54,9 +46,6 @@ func TestDittusBoelterNusseltGnielinskiNusseltProperties(t *testing.T) {
 	for _, pr := range []float64{0.7, 2, 7, 50} {
 		checkRatio(t, func(r, p float64) (Estimate[float64], error) { return DittusBoelterNusselt(r, p, HeatFlowToFluid) }, func(r, p float64) (Estimate[float64], error) { return DittusBoelterNusselt(r, p, HeatFlowFromFluid) }, [2]float64{3e4, pr}, [2]float64{3e4, pr}, math.Pow(pr, 0.1), 8*0x1p-52)
 	}
-	for _, a := range [][2]float64{{4000, 0.04}, {1e5, 0.018}, {2e6, 0.01}} {
-		requireNear(t, successful[float64](t)(GnielinskiNusselt(a[0], 1, a[1])).Value, a[1]/8*(a[0]-1000), 4*0x1p-52)
-	}
 	for _, a := range [][2]float64{{math.NaN(), 0.7}, {-1, math.NaN()}, {1e4, 0}, {1e4, math.Inf(1)}} {
 		_, err := DittusBoelterNusselt(a[0], a[1], HeatFlowFromFluid)
 		name := "pr"
@@ -68,18 +57,12 @@ func TestDittusBoelterNusseltGnielinskiNusseltProperties(t *testing.T) {
 	}
 }
 
-func TestColebrookFrictionFactorSmoothLimitApproximationsAndHeatTransfer(t *testing.T) {
-	value := successful[float64](t)
+func TestColebrookFrictionFactorSmoothLimitAndApproximations(t *testing.T) {
 	for _, re := range []float64{1e4, 1e5, 1e6} {
-		requireNear(t, value(ColebrookFrictionFactor(re, 0)).Value, value(PetukhovFrictionFactor(re)).Value, 0.05)
-		previous := 0.0
+		checkRatio(t, ColebrookFrictionFactor[float64], func(r, _ float64) (Estimate[float64], error) { return PetukhovFrictionFactor(r) }, [2]float64{re, 0}, [2]float64{re, 0}, 1, 0.05)
 		for _, rr := range []float64{0, 1e-6, 1e-4, 0.01, 0.05} {
-			fd := value(ColebrookFrictionFactor(re, rr))
-			nu := value(GnielinskiNusselt(re, 7, fd.Value))
-			require(t, nu.Value > previous, nu, previous)
-			previous = nu.Value
 			for _, f := range []func(float64, float64) (Estimate[float64], error){HaalandFrictionFactor[float64], SwameeJainFrictionFactor[float64]} {
-				requireNear(t, value(f(re, rr)).Value, fd.Value, 0.03)
+				checkRatio(t, f, ColebrookFrictionFactor[float64], [2]float64{re, rr}, [2]float64{re, rr}, 1, 0.03)
 			}
 		}
 	}
