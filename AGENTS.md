@@ -106,3 +106,11 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 | `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_htconv_error_kind`, `rm_htconv_error_kind_name` and `rm_htconv_version` have no detail argument.
+Use compact `Fault` results; `finish` writes the whole detail once, after panic handling.
+Write order: null checks, conversions, core call, outputs on success, detail, return code.
+The code identifies the C argument position; `field` gives the core input name.
+Each call in progress uses its own struct; there is no stored error state.
