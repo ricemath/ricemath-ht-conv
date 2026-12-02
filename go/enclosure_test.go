@@ -40,7 +40,6 @@ func replayConvection[T Float](t *testing.T, cases []convectionCase[T]) {
 	}
 }
 
-// Given subcritical Rayleigh numbers, when Hollands runs, then only conduction remains.
 func TestHollandsHorizontalEnclosureNusseltConductionLimit(t *testing.T) {
 	for _, ra := range []float64{0, 1000, 1708} {
 		e, err := HollandsHorizontalEnclosureNusselt(ra)
@@ -50,7 +49,6 @@ func TestHollandsHorizontalEnclosureNusseltConductionLimit(t *testing.T) {
 	}
 }
 
-// Given invalid Rayleigh numbers, when Hollands runs, then errors.As identifies ra.
 func TestHollandsHorizontalEnclosureNusseltInvalidInput(t *testing.T) {
 	for _, ra := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		_, err := HollandsHorizontalEnclosureNusselt(ra)
@@ -61,7 +59,6 @@ func TestHollandsHorizontalEnclosureNusseltInvalidInput(t *testing.T) {
 	}
 }
 
-// Given zero Rayleigh, when non-Hollands enclosures run, then no positive value exists.
 func TestCattonVerticalEnclosureNusseltZeroRayleighHasNoValue(t *testing.T) {
 	for _, tc := range enclosureCases[float64]()[1:] {
 		_, err := tc.call(0, 7, 20)
@@ -69,5 +66,13 @@ func TestCattonVerticalEnclosureNusseltZeroRayleighHasNoValue(t *testing.T) {
 		if !errors.As(err, &noValue) {
 			t.Fatalf("%s: %v", tc.name, err)
 		}
+	}
+}
+
+func TestGlobeDropkinHorizontalEnclosureNusseltRayleighScalingRatios(t *testing.T) {
+	for _, ra := range []float64{3e5, 1e6, 1e7} {
+		checkRatio(t, GlobeDropkinHorizontalEnclosureNusselt[float64], GlobeDropkinHorizontalEnclosureNusselt[float64], [2]float64{8 * ra, 7}, [2]float64{ra, 7}, 2, 1e-12)
+		m := func(r, p float64) (Estimate[float64], error) { return MacgregorEmeryVerticalEnclosureNusselt(r, p, 20) }
+		checkRatio(t, m, m, [2]float64{16 * ra, 7}, [2]float64{ra, 7}, 2, 1e-12)
 	}
 }
