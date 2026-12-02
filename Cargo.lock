@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-ht-conv",
 ]
+
+[[package]]
+name = "ricemath-ht-conv-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-ht-conv",
+ "ricemath-ht-conv-capi",
+]
