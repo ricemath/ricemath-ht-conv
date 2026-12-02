@@ -53,11 +53,8 @@ fn replay<T: Float>(data: &str) {
     assert!(count >= 100);
 }
 #[test]
-fn generated_f64_matches_mpmath_ht_and_ranges() {
+fn generated_float_types_match_mpmath_ht_and_ranges() {
     replay::<f64>(include_str!("data/cylinder_more.tsv"));
-}
-#[test]
-fn generated_f32_matches_mpmath_and_ranges() {
     replay::<f32>(include_str!("data/cylinder_more_f32.tsv"));
 }
 #[test]
