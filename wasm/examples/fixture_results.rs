@@ -101,13 +101,13 @@ fn row<T: Float + Into<f64>>(columns: &[&str], line: &str, id: &str, single: boo
                 Error::NoValue { .. } => ("NoValue".into(), ""),
                 _ => return Err(format!("unexpected core error {e}")),
             };
-            (Err(capi::error_code(&e, names)), error, "in", field)
+            (Err(capi::error_code(&e, names)), error, "-", field)
         }
     };
     if dispatched.map(|v| v.map(f64::to_bits)) != expected || dispatched == Err(100) {
         return Err(format!("dispatcher {dispatched:?} differs from core {expected:?}"));
     }
-    if get("error")? != error || (dispatched.is_ok() && get("range")? != range) || field != expected_field {
+    if get("error")? != error || get("range")? != range || field != expected_field {
         return Err(format!("fixture error/range or detail mismatch: {error}, {range}, {field:?}"));
     }
     let (code, results) = match dispatched { Ok(values) => (0, hex(&values)), Err(code) => (code, "-".into()) };
