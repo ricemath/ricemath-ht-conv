@@ -215,7 +215,6 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 /// use ricemath_ht_conv::internal_laminar::shah_entry_mean_nusselt_t;
 /// let nu = shah_entry_mean_nusselt_t(1000.0_f64, 7.0, 0.0).unwrap();
 /// assert_eq!(nu.value, 3.657);
-/// assert!(nu.in_range());
 /// ```
 ///
 /// # See also

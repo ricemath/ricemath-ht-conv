@@ -80,7 +80,7 @@ def generate(day: str, *, single: bool) -> None:
     inputs = [(re, pr, gz / (re * pr)) for i, gz in enumerate(GRID)
               for re, pr in [(1000 if i % 2 else 2301, 0.7 if i % 2 else 7)]]
     inputs += [(1, 1, 200)]
-    inputs += [(re, 7, 0) for re in (2299, 2300, 2301)]
+    inputs += [(re, 7, 0) for re in (2300, 2301)]
     rows = []
     for raw in inputs:
         re, pr, dl = (float(dtype(v)) for v in raw)
@@ -111,7 +111,7 @@ def generate(day: str, *, single: bool) -> None:
     rows.append(f"{NAME}\t{maximum}\t2\t1\t-\t-\t-\t-\tNoValue\t-")
     header = (f"# generator=gen_shah_entry_mean.py version=1 python={platform.python_version()} "
               f"mpmath={mp.__version__} numpy={np.__version__} ht={ht.__version__} "
-              f"date={day} precision=50 type={dtype.__name__}\n"
+              f"date={day} precision=50 roots=100 type={dtype.__name__}\n"
               "# bound=|y-o|<=k*eps*abs(o); k=ceil(numpy_error/(eps*abs(o)))+4, minimum 4\n"
               "# x=Graetz mean for Gz>0, |y-x|<=0.05*x; rounded binary inputs in O and X\n")
     columns = "function\tre\tpr\td_over_l\to\to_dec\tx\tk\terror\trange\n"

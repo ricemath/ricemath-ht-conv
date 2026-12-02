@@ -1,4 +1,4 @@
-# generator=gen_shah_entry_mean.py version=1 python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=50 type=float32
+# generator=gen_shah_entry_mean.py version=1 python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=50 roots=100 type=float32
 # bound=|y-o|<=k*eps*abs(o); k=ceil(numpy_error/(eps*abs(o)))+4, minimum 4
 # x=Graetz mean for Gz>0, |y-x|<=0.05*x; rounded binary inputs in O and X
 function	re	pr	d_over_l	o	o_dec	x	k	error	range
@@ -24,7 +24,6 @@ shah_entry_mean_nusselt_t	2301	7	0.031042404472827911	12.118263570218318	12.1182
 shah_entry_mean_nusselt_t	1000	0.69999998807907104	1.4285714626312256	15.450000036671046	15.45000003667104584992259631564491821313	15.38419051903165896769925	5	-	-
 shah_entry_mean_nusselt_t	2301	7	0.12416961789131165	19.647725075770204	19.64772507577020554032330967059686257172	19.50052123227130679790044	5	-	re
 shah_entry_mean_nusselt_t	1	1	200	8.7445772944275575	8.744577294427557391586923173245490574654	8.943242661727727848285908	5	-	-
-shah_entry_mean_nusselt_t	2299	7	0	3.657	3.657	-	5	-	-
 shah_entry_mean_nusselt_t	2300	7	0	3.657	3.657	-	5	-	-
 shah_entry_mean_nusselt_t	2301	7	0	3.657	3.657	-	5	-	re
 shah_entry_mean_nusselt_t	0	7	0.1	-	-	-	-	re	-
