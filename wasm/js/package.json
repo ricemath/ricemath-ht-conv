@@ -1,0 +1,11 @@
+{
+  "name": "@ricemath/ht-conv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-ht-conv WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./htconv.js",
+  "types": "./htconv.d.ts",
+  "exports": { ".": { "types": "./htconv.d.ts", "default": "./htconv.js" } }
+}

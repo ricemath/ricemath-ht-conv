@@ -1,13 +1,13 @@
 # WebAssembly module and JavaScript wrapper
 
-The module calls the C library for all 31 functions in f64 and f32, without host imports. The JavaScript wrapper and its validation are planned in the parts below.
+The module calls the C library for all 31 functions in f64 and f32, without host imports. The JavaScript wrapper supplies named calls and hand-written TypeScript declarations; further validation is planned in the parts below.
 
 ## Status
 
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for the 31 functions of the C library | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -68,3 +68,88 @@ Status is zero on success; C errors use `kind + 256 * (k + 1)` for the zero-base
 | 28 | `zukauskas_tube_bank_nusselt` | layout, re, pr, pr_wall, st_over_sl |
 | 29 | `zukauskas_row_correction` | layout, rows |
 | 30 | `tube_bank_max_velocity_ratio` | layout, st_over_d, sl_over_d |
+
+## JavaScript wrapper
+
+`wasm/js/htconv.js` is an ES module for Node 22 and browsers. Its exports are
+`KIND`, `HEAT_FLOW`, `TUBE_LAYOUT`, `HtconvError`, and `load`. The constants are
+frozen objects: `KIND` has `OK: 0`, `INVALID_INPUT: 1`, `NO_VALUE: 2`,
+`OUT_OF_RANGE: 3`, `NULL_POINTER: 4`, `PANIC: 5`, `UNKNOWN_ERROR: 6`, and
+`BAD_CALL: 100`; `HEAT_FLOW` has `TO_FLUID: 0` and `FROM_FLUID: 1`;
+`TUBE_LAYOUT` has `ALIGNED: 0` and `STAGGERED: 1`.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (including a Node
+`Buffer`), or a compiled `WebAssembly.Module`. It instantiates with `{}` imports
+and returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
+`version` is the module's version string; `exports` includes its memory and ABI
+functions. `functionNames` is a frozen array of the 31 snake_case names read
+from the module. The wrapper resolves function numbers through this array.
+The package is private and contains no `.wasm` file; the caller supplies bytes.
+`htconv.d.ts` declares the value exports and the types `Estimate`, `Functions`,
+and `Htconv`.
+
+Both `f64` and `f32` have the following 32 members. Each returns an `Estimate`,
+`{ value: number, outOfRange: string | null }`. A null range means the inputs
+are in range; otherwise the string names the first input outside its validity
+range. The named arguments follow the C order. `call` takes a snake_case name
+from `functionNames` and an array of numbers in that order.
+
+| Member | Arguments | Result |
+|---|---|---|
+| `call` | name, args | Estimate for the named function |
+| `dittusBoelterNusselt` | re, pr, heatFlow | Nusselt estimate |
+| `gnielinskiNusselt` | re, pr, fd | Nusselt estimate |
+| `petukhovFrictionFactor` | re | Darcy friction factor estimate |
+| `siederTateTurbulentNusselt` | re, pr, viscosityRatio | Nusselt estimate |
+| `colburnNusselt` | re, pr | Nusselt estimate |
+| `petukhovNusselt` | re, pr, fd | Nusselt estimate |
+| `hausenNusselt` | re, pr, dOverL | Nusselt estimate |
+| `siederTateLaminarNusselt` | re, pr, dOverL, viscosityRatio | Nusselt estimate |
+| `flatPlateLaminarLocalNusselt` | re, pr | Nusselt estimate |
+| `flatPlateLaminarAverageNusselt` | re, pr | Nusselt estimate |
+| `flatPlateTurbulentLocalNusselt` | re, pr | Nusselt estimate |
+| `flatPlateMixedAverageNusselt` | re, pr, reC | Nusselt estimate |
+| `churchillOzoeFlatPlateLocalNusselt` | re, pr | Nusselt estimate |
+| `churchillBernsteinCylinderNusselt` | re, pr | Nusselt estimate |
+| `zukauskasCylinderNusselt` | re, pr, prWall | Nusselt estimate |
+| `whitakerSphereNusselt` | re, pr, viscosityRatio | Nusselt estimate |
+| `churchillChuVerticalPlateNusselt` | ra, pr | Nusselt estimate |
+| `churchillChuVerticalPlateLaminarNusselt` | ra, pr | Nusselt estimate |
+| `churchillChuHorizontalCylinderNusselt` | ra, pr | Nusselt estimate |
+| `churchillSphereNaturalNusselt` | ra, pr | Nusselt estimate |
+| `horizontalPlateUpperHotNusselt` | ra | Nusselt estimate |
+| `horizontalPlateLowerHotNusselt` | ra | Nusselt estimate |
+| `hollandsHorizontalEnclosureNusselt` | ra | Nusselt estimate |
+| `globeDropkinHorizontalEnclosureNusselt` | ra, pr | Nusselt estimate |
+| `cattonVerticalEnclosureNusselt` | ra, pr, hOverL | Nusselt estimate |
+| `macgregorEmeryVerticalEnclosureNusselt` | ra, pr, hOverL | Nusselt estimate |
+| `concentricCylindersConductivityRatio` | ra, pr, diameterRatio | Conductivity ratio estimate |
+| `concentricSpheresConductivityRatio` | ra, pr, diameterRatio | Conductivity ratio estimate |
+| `zukauskasTubeBankNusselt` | layout, re, pr, prWall, stOverSl | Nusselt estimate |
+| `zukauskasRowCorrection` | layout, rows | Row multiplier estimate |
+| `tubeBankMaxVelocityRatio` | layout, stOverD, slOverD | Maximum / approach velocity estimate |
+
+In `f32`, the module rounds each floating input to f32 before evaluation and
+returns an f32 value represented exactly as a JavaScript number. Integer enum
+and row arguments keep their integer rules in both interfaces. The wrapper
+performs no correlation calculations. It refreshes memory views after export
+calls so module memory growth does not leave stale views.
+
+An unsuccessful call throws `HtconvError`, an `Error` with these fields:
+`name` is `"HtconvError"`; `status` is the whole status; `kind` is `status & 255`;
+`kindName` is the module's kind text; `position` is `(status >> 8) - 1`, or -1
+when status is below 256; `input` is the detail's field text, or an empty string;
+`reason` is its reason text. The message is `kindName (status N)`, followed by
+`: ` and the nonempty input and reason texts separated by a space. An unknown
+`call` name throws status 100 without dispatching a function. Wrong argument
+counts also throw status 100. WebAssembly compilation errors and traps retain
+their native JavaScript error types.
+
+```js
+import { load, HEAT_FLOW } from "./wasm/js/htconv.js";
+import { readFileSync } from "node:fs";
+const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_ht_conv_wasm.wasm"));
+const estimate = m.f64.dittusBoelterNusselt(1e5, 0.7, HEAT_FLOW.TO_FLUID);
+console.log(estimate.value.toPrecision(15), estimate.outOfRange);
+// 199.419237807658 null
+```
