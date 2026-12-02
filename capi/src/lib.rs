@@ -177,7 +177,6 @@ where
     }
 }
 
-/// Emits one export for one float type.
 macro_rules! emit {
     ($doc:expr, $name:ident, $t:ty, [$($a:ident : $at:ty),*], $body:expr) => {
         #[doc = $doc]
@@ -194,7 +193,6 @@ macro_rules! emit {
     };
 }
 
-/// One export line of a shape gives the `f64` and the `_f32` function.
 macro_rules! export {
     (floats, $doc:expr, $n64:ident, $n32:ident, $core:path, $($a:ident),+) => {
         emit!($doc, $n64, f64, [$($a: f64),+], $core($($a),+));
@@ -271,13 +269,9 @@ mod tests {
     use ricemath_ht_conv::internal_classic as cl;
     use ricemath_ht_conv::internal_laminar as la;
     use ricemath_ht_conv::internal_turbulent as tu;
-
     fn marker<T: Float>() -> RmHtconvEstimate<T> {
         RmHtconvEstimate { value: T::from_f64(-7.0), out_of_range: -7 }
     }
-
-    // Calls the C function and the core function at (in range, out of range, doc example) and
-    // compares the codes and the bits.
     macro_rules! same {
         ($t:ty, $cfn:ident, $core:expr, [$(($($x:expr),+)),+]) => {$({
             let mut out = marker::<$t>();
@@ -289,13 +283,11 @@ mod tests {
             assert_eq!(out.out_of_range, want.out_of_range);
         })+};
     }
-
     macro_rules! suite {
         ($m:ident, $t:ty,
          $db:ident, $gn:ident, $pf:ident, $st:ident, $co:ident, $pn:ident, $ha:ident, $sl:ident) => {
             mod $m {
                 use super::*;
-
                 #[test]
                 fn values_match_core() {
                     let h = |c: i32| heat_flow(c).unwrap();
@@ -316,7 +308,6 @@ mod tests {
                     same!($t, $ha, la::hausen_nusselt::<$t>, [(1e3, 3.0, 0.01), (1e5, 3.0, 0.5), (500.0, 1.0, 0.05)]);
                     same!($t, $sl, la::sieder_tate_laminar_nusselt::<$t>, [(1e3, 3.0, 0.01, 1.1), (1e5, 3.0, 0.5, 1.0), (500.0, 1.0, 0.05, 1.0)]);
                 }
-
                 #[test]
                 fn colburn_values() {
                     let mut out = marker::<$t>();
@@ -325,7 +316,6 @@ mod tests {
                     assert_eq!((a, b), (0, 0));
                     assert_eq!(out.out_of_range, RM_HTCONV_RANGE_RE);
                 }
-
                 #[test]
                 fn errors_leave_out_unchanged() {
                     let mut out = marker::<$t>();
@@ -342,7 +332,6 @@ mod tests {
     }
     suite!(f64s, f64, rm_htconv_dittus_boelter_nusselt, rm_htconv_gnielinski_nusselt, rm_htconv_petukhov_friction_factor, rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_colburn_nusselt, rm_htconv_petukhov_nusselt, rm_htconv_hausen_nusselt, rm_htconv_sieder_tate_laminar_nusselt);
     suite!(f32s, f32, rm_htconv_dittus_boelter_nusselt_f32, rm_htconv_gnielinski_nusselt_f32, rm_htconv_petukhov_friction_factor_f32, rm_htconv_sieder_tate_turbulent_nusselt_f32, rm_htconv_colburn_nusselt_f32, rm_htconv_petukhov_nusselt_f32, rm_htconv_hausen_nusselt_f32, rm_htconv_sieder_tate_laminar_nusselt_f32);
-
     #[test]
     fn range_and_error_codes() {
         let names = ["re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"];
@@ -356,7 +345,6 @@ mod tests {
         assert_eq!(tube_layout(1), Ok(TubeLayout::Staggered));
         assert!(matches!(tube_layout(2), Err(Error::InvalidInput { name: "layout", .. })));
     }
-
     #[test]
     fn kind_names_and_version() {
         // SAFETY: the function returns a static zero-terminated string.
@@ -372,7 +360,6 @@ mod tests {
         let v = unsafe { CStr::from_ptr(rm_htconv_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_ht_conv::VERSION);
     }
-
     #[test]
     fn layouts() {
         assert_eq!(size_of::<RmHtconvEstimate<f64>>(), 16);
