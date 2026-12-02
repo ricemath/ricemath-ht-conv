@@ -5,9 +5,15 @@ use ricemath_ht_conv::{Error, Float};
 
 fn replay<T: Float>(data: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut count = 0;
-    for line in data.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in data
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let [_, re, pr, dl, o, _, x, k, error, range]: [&str; 10] = line
-            .split('\t').collect::<Vec<_>>().try_into().map_err(|_| "columns")?;
+            .split('\t')
+            .collect::<Vec<_>>()
+            .try_into()
+            .map_err(|_| "columns")?;
         let inputs = [re, pr, dl].map(|s| s.parse::<f64>().map(T::from_f64));
         let [re, pr, dl] = inputs;
         let got = shah(re?, pr?, dl?);
@@ -23,10 +29,16 @@ fn replay<T: Float>(data: &str) -> Result<(), Box<dyn core::error::Error>> {
         let oracle = T::from_f64(o.parse()?);
         let bound = T::from_f64(k.parse()?) * T::EPSILON * oracle.abs();
         assert!((got.value - oracle).abs() <= bound, "{line}: {got:?}");
-        assert_eq!(got.out_of_range, if range == "-" { None } else { Some(range) });
+        assert_eq!(
+            got.out_of_range,
+            if range == "-" { None } else { Some(range) }
+        );
         if x != "-" {
             let exact = T::from_f64(x.parse()?);
-            assert!((got.value - exact).abs() <= T::from_f64(0.05) * exact, "{line}");
+            assert!(
+                (got.value - exact).abs() <= T::from_f64(0.05) * exact,
+                "{line}"
+            );
         }
         count += 1;
     }
@@ -46,7 +58,10 @@ fn zero_length_ratio_and_reynolds_flag() -> Result<(), Error> {
         for pr in [0.7, 7.0] {
             let got = shah(re, pr, 0.0_f64)?;
             assert!((got.value - 3.657).abs() < f64::EPSILON);
-            assert_eq!(got.out_of_range, if re > 2300.0 { Some("re") } else { None });
+            assert_eq!(
+                got.out_of_range,
+                if re > 2300.0 { Some("re") } else { None }
+            );
             let got32 = shah(f32::from_f64(re), f32::from_f64(pr), 0.0_f32)?;
             assert!((got32.value - 3.657).abs() < f32::EPSILON);
             assert_eq!(got32.out_of_range, got.out_of_range);
@@ -57,7 +72,11 @@ fn zero_length_ratio_and_reynolds_flag() -> Result<(), Error> {
 
 #[test]
 fn rises_inside_each_piece_and_agrees_across_precisions() -> Result<(), Error> {
-    for grid in [[0.5, 1.0, 10.0, 30.0], [34.0, 50.0, 100.0, 199.0], [200.0, 500.0, 1000.0, 2000.0]] {
+    for grid in [
+        [0.5, 1.0, 10.0, 30.0],
+        [34.0, 50.0, 100.0, 199.0],
+        [200.0, 500.0, 1000.0, 2000.0],
+    ] {
         let mut previous = 0.0;
         for gz in grid {
             let y = shah(1.0_f64, 1.0, gz)?.value;
