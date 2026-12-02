@@ -94,12 +94,8 @@ def generate(day: str, dtype: type, suffix: str) -> None:
             bad = next(
                 (
                     n
-                    for n, v in zip(
-                        ("re", "pr", "viscosity_ratio")[: 3 if kind == 1 else 2],
-                        a[: 3 if kind == 1 else 2],
-                        strict=True,
-                    )
-                    if not math.isfinite(v) or v <= 0
+                    for i, n in enumerate(("re", "pr", "viscosity_ratio")[: 3 if kind == 1 else 2])
+                    if not math.isfinite(a[i]) or a[i] <= 0
                 ),
                 None,
             )
