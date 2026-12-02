@@ -4,6 +4,7 @@ import (
  "errors"
  "math"
  "testing"
+ "strings"
 )
 
 func plateCases[T Float]() []struct {
@@ -92,4 +93,66 @@ func TestFlatPlateMixedAverageNusseltInputsAreCheckedInArgumentOrder(t *testing.
   _,err := FlatPlateMixedAverageNusselt(a[0],a[1],a[2]); var invalid *InvalidInputError
   if !errors.As(err,&invalid) || invalid.Name != []string{"re","pr","re_c"}[i] { t.Fatalf("%v: %v",a,err) }
  }
+}
+
+func heatFluxCalls[T Float]() map[string]func(T,T)(Estimate[T],error) {
+ return map[string]func(T,T)(Estimate[T],error){
+  "flat_plate_laminar_heat_flux_local_nusselt": FlatPlateLaminarHeatFluxLocalNusselt[T],
+  "flat_plate_turbulent_heat_flux_local_nusselt": FlatPlateTurbulentHeatFluxLocalNusselt[T],
+  "churchill_ozoe_heat_flux_local_nusselt": ChurchillOzoeHeatFluxLocalNusselt[T],
+  "unheated_start_laminar_factor": func(r,_ T)(Estimate[T],error){v,e:=UnheatedStartLaminarFactor(r);return Estimate[T]{Value:v},e},
+  "unheated_start_turbulent_factor": func(r,_ T)(Estimate[T],error){v,e:=UnheatedStartTurbulentFactor(r);return Estimate[T]{Value:v},e},
+ }
+}
+
+// Given generated heat-flux data, when both precisions replay, then all 190 rows match O and X.
+func TestChurchillOzoeHeatFluxLocalNusseltGeneratedRowsBothPrecisions(t *testing.T) {
+ heatFluxReplay[float64](t)
+ heatFluxReplay[float32](t)
+ for _,re := range []float64{1e3,1e5} {
+  for _,pr := range []float64{0.7,7,100} {
+   q,eq:=FlatPlateLaminarHeatFluxLocalNusselt(re,pr); v,ev:=FlatPlateLaminarLocalNusselt(re,pr)
+   want:=0.453/0.332
+   if eq!=nil || ev!=nil || math.Abs(q.Value/v.Value-want)>8*epsilon[float64]()*want {t.Fatalf("heat-flux ratio: %v %v %v %v",q,v,eq,ev)}
+  }
+  for _,pr:=range []float64{1,3,10,30,100} {
+   c,ec:=ChurchillOzoeHeatFluxLocalNusselt(re,pr); q,eq:=FlatPlateLaminarHeatFluxLocalNusselt(re,pr)
+   if ec!=nil || eq!=nil || math.Abs(c.Value/q.Value-1)>=0.025 {t.Fatalf("heat-flux limit: %v %v %v %v",c,q,ec,eq)}
+  }
+ }
+ for _,call:=range []func(float64)(float64,error){UnheatedStartLaminarFactor[float64],UnheatedStartTurbulentFactor[float64]} {
+  prev,err:=call(0)
+  if err!=nil || prev!=1 {t.Fatalf("unheated origin: %g %v",prev,err)}
+  for _,r:=range []float64{1e-6,0.1,0.5,0.9,0.999} {
+   v,err:=call(r)
+   if err!=nil || v<=prev {t.Fatalf("unheated rise: %g %g %v",r,v,err)}
+   prev=v
+  }
+ }
+}
+
+func heatFluxReplay[T Float](t *testing.T) {
+ t.Helper()
+ path,table:=replayFixture[T]("../tests/data/heat_flux_plate")
+ calls:=heatFluxCalls[T]()
+ for _,row:=range table.Rows {
+  get:=func(c string)string{return row[table.Col(c)]}
+  name:=get("function"); call,ok:=calls[name]
+  if !ok {t.Fatalf("unknown function %s",name)}
+  b:=T(1); if get("a2")!="-" {b=T(num(get("a2")))}
+  e,err:=call(T(num(get("a1"))),b)
+  if get("error")!="-" {
+   if !replayError("InvalidInput:"+get("error"),err) {t.Errorf("%s %v: %v",path,row,err)}
+   continue
+  }
+  if err!=nil {t.Errorf("%s %v: %v",path,row,err);continue}
+  bound:=T(T(num(get("k")))*epsilon[T]())*T(num(get("scale")))
+  for _,route:=range []string{"o","x"} {
+   if abs(e.Value-T(num(get(route))))>bound {t.Errorf("%s %v route %s: %g bound %g",path,row,route,e.Value,bound)}
+  }
+  flag:=get("range"); if flag=="-" {flag=""}
+  if !strings.HasPrefix(name,"unheated_start_") && e.OutOfRange!=flag {t.Errorf("%v: range %q want %q",row,e.OutOfRange,flag)}
+ }
+ if len(table.Rows)!=190 {t.Errorf("%s rows %d, want 190",path,len(table.Rows))}
+ t.Logf("%s: replayed %d rows (values, O, X, errors and ranges)",path,len(table.Rows))
 }
