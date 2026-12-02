@@ -26,19 +26,15 @@ fn replay<T: Float>(data: &str) -> Result<(), Box<dyn core::error::Error>> {
             continue;
         }
         let got = got?;
-        let oracle = T::from_f64(o.parse()?);
-        let bound = T::from_f64(k.parse()?) * T::EPSILON * oracle.abs();
-        assert!((got.value - oracle).abs() <= bound, "{line}: {got:?}");
-        assert_eq!(
-            got.out_of_range,
-            if range == "-" { None } else { Some(range) }
-        );
+        let oracle: f64 = o.parse()?;
+        let bound = k.parse::<f64>()? * T::EPSILON.to_f64() * oracle.abs();
+        let y = got.value.to_f64();
+        assert!((y - oracle).abs() <= bound, "{line}: {got:?}");
+        let flag = if range == "-" { None } else { Some(range) };
+        assert_eq!(got.out_of_range, flag);
         if x != "-" {
-            let exact = T::from_f64(x.parse()?);
-            assert!(
-                (got.value - exact).abs() <= T::from_f64(0.05) * exact,
-                "{line}"
-            );
+            let exact: f64 = x.parse()?;
+            assert!((y - exact).abs() <= 0.05 * exact, "{line}");
         }
         count += 1;
     }
@@ -58,10 +54,8 @@ fn zero_length_ratio_and_reynolds_flag() -> Result<(), Error> {
         for pr in [0.7, 7.0] {
             let got = shah(re, pr, 0.0_f64)?;
             assert!((got.value - 3.657).abs() < f64::EPSILON);
-            assert_eq!(
-                got.out_of_range,
-                if re > 2300.0 { Some("re") } else { None }
-            );
+            let flag = if re > 2300.0 { Some("re") } else { None };
+            assert_eq!(got.out_of_range, flag);
             let got32 = shah(f32::from_f64(re), f32::from_f64(pr), 0.0_f32)?;
             assert!((got32.value - 3.657).abs() < f32::EPSILON);
             assert_eq!(got32.out_of_range, got.out_of_range);
