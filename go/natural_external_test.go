@@ -117,10 +117,8 @@ func TestChurchillChuVerticalPlateNusseltLimitsGridAndPrecision(t *testing.T) {
 			}
 		}
 		for _, a := range [][2]float32{{0, 0.7}, {1e4, 0.7}, {1e6, 7}} {
-			small, err := naturalFunctions[float32]()[i](a[0], a[1])
-			require(t, err == nil, err)
-			large, err := f(float64(a[0]), float64(a[1]))
-			require(t, err == nil, err)
+			small := successful[float32](t)(naturalFunctions[float32]()[i](a[0], a[1]))
+			large := successful[float64](t)(f(float64(a[0]), float64(a[1])))
 			requireNear(t, float64(small.Value), large.Value, 32*0x1p-23)
 		}
 	}
@@ -156,18 +154,15 @@ func TestKuehnGoldsteinHorizontalCylinderNusseltPopielChurchillVerticalCylinderN
 			h, err := KuehnGoldsteinHorizontalCylinderNusselt(ra, pr)
 			require(t, err == nil && h.Value > previous, h, err)
 			previous = h.Value
-			single, err := KuehnGoldsteinHorizontalCylinderNusselt(float32(ra), float32(pr))
-			require(t, err == nil, err)
+			single := successful[float32](t)(KuehnGoldsteinHorizontalCylinderNusselt(float32(ra), float32(pr)))
 			requireNear(t, float64(single.Value), h.Value, 1e-5)
-			plate, err := ChurchillChuVerticalPlateNusselt(ra, pr)
-			require(t, err == nil, err)
+			plate := successful[float64](t)(ChurchillChuVerticalPlateNusselt(ra, pr))
 			vertical := plate.Value
 			for _, ratio := range []float64{0.1, 1, 10} {
 				e, err := PopielChurchillVerticalCylinderNusselt(ra, pr, ratio)
 				require(t, err == nil && e.Value > vertical, e, err)
 				vertical = e.Value
-				small, err := PopielChurchillVerticalCylinderNusselt(float32(ra), float32(pr), float32(ratio))
-				require(t, err == nil, err)
+				small := successful[float32](t)(PopielChurchillVerticalCylinderNusselt(float32(ra), float32(pr), float32(ratio)))
 				requireNear(t, float64(small.Value), e.Value, 1e-5)
 			}
 		}
