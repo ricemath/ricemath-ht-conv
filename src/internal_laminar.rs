@@ -144,6 +144,51 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
         .value(nu)
 }
 
+/// The mean VDI Nusselt number of laminar tube flow with a developing velocity profile and a
+/// constant wall temperature.
+///
+/// # Usage
+///
+/// Use for the mean Nusselt number over the tube length in laminar flow that develops its
+/// velocity and temperature profiles together. With `Gz = Re Pr D/L`:
+/// `Nu = (3.66^3 + 0.7^3 + (1.615 Gz^(1/3) - 0.7)^3 + ((2/(1 + 22 Pr))^(1/6) Gz^(1/2))^3)^(1/3)`.
+/// Inputs are dimensionless: finite `re > 0`, `pr > 0`, `d_over_l = D/L >= 0`.
+/// Validity: `re <= 2300` (flag `"re"`), `0.1 <= pr <= 1000` (flag `"pr"`).
+/// At `d_over_l = 0` the value is the fully developed limit `3.66`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite inputs, nonpositive `re` or `pr`, or negative
+/// `d_over_l`. [`Error::NoValue`] if the result is not finite and positive.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::vdi_laminar_mean_nusselt_t;
+/// let nu = vdi_laminar_mean_nusselt_t(1000.0_f64, 7.0, 1.0 / 14.0).unwrap();
+/// assert!((nu.value - 14.579).abs() < 1e-3);
+/// assert!(nu.in_range());
+/// ```
+///
+/// # See also
+///
+/// - [`hausen_nusselt`]: developed velocity profile, thermal entry only.
+pub fn vdi_laminar_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("d_over_l", d_over_l, true)?;
+    let c = T::from_f64;
+    let gz = (re * pr) * d_over_l;
+    let a = c(1.615) * gz.cbrt() - c(0.7);
+    let b = (c(2.0) / (T::ONE + c(22.0) * pr)).powf(c(1.0) / c(6.0)) * gz.sqrt();
+    let sum = c(3.66) * c(3.66) * c(3.66) + c(0.7) * c(0.7) * c(0.7) + a * a * a + b * b * b;
+    let nu = sum.cbrt();
+    Range::new()
+        .at_most("re", re, 2300.0)
+        .within("pr", pr, 0.1, 1000.0)
+        .value(nu)
+}
+
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London T form.
 ///
 /// # Usage
