@@ -198,17 +198,12 @@ mod tests {
         if actual != 0 {
             assert_eq!(out, marker);
             let mut fresh = marker;
-            assert_eq!(
-                call(
-                    if null {
-                        ptr::null_mut()
-                    } else {
-                        &raw mut fresh
-                    },
-                    ptr::null_mut()
-                ),
-                actual
-            );
+            let output = if null {
+                ptr::null_mut()
+            } else {
+                &raw mut fresh
+            };
+            assert_eq!(call(output, ptr::null_mut()), actual);
             assert_eq!(fresh, marker);
         }
     }
@@ -493,6 +488,7 @@ functions! {
             }
             assert_eq!(seen.len(), 31);
         }
+        assert_eq!(checks, 800);
         println!(
             "input checks: {checks} probes, {:.6}s",
             started.elapsed().as_secs_f64()
