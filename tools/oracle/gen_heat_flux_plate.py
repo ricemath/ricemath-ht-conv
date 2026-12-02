@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import importlib
 import importlib.metadata
 import math
 import pathlib
 import platform
 
+import mpmath as mp
 import numpy as np
-
-mp = importlib.import_module("mpmath")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = ["function", "a1", "a2", "error", "o", "o_dec", "scale", "k", "range"]
@@ -27,41 +25,34 @@ FACTORS = ("unheated_start_laminar_factor", "unheated_start_turbulent_factor")
 def oracle(name: str, a: float, b: float) -> mp.mpf:
     """Correlation in mpmath; no public function has these exact forms (no route X)."""
     a, b, third = mp.mpf(a), mp.mpf(b), mp.mpf(1) / 3
-    if name == FUNCS[0]:
-        return mp.mpf("0.453") * mp.sqrt(a) * b**third
-    if name == FUNCS[1]:
-        return mp.mpf("0.0308") * a ** mp.mpf("0.8") * b**third
-    if name == FUNCS[2]:
-        den = (1 + (b / mp.mpf("0.0207")) ** (mp.mpf(2) / 3)) ** mp.mpf("0.25")
-        return mp.mpf("0.886") * mp.sqrt(a) * mp.sqrt(b) / den
-    if name == FACTORS[0]:
-        return (1 - a ** mp.mpf("0.75")) ** (-third)
-    return (1 - a ** mp.mpf("0.9")) ** (-mp.mpf(1) / 9)
+    den = (1 + (b / mp.mpf("0.0207")) ** (mp.mpf(2) / 3)) ** mp.mpf("0.25")
+    return {
+        FUNCS[0]: lambda: mp.mpf("0.453") * mp.sqrt(a) * b**third,
+        FUNCS[1]: lambda: mp.mpf("0.0308") * a ** mp.mpf("0.8") * b**third,
+        FUNCS[2]: lambda: mp.mpf("0.886") * mp.sqrt(a) * mp.sqrt(b) / den,
+        FACTORS[0]: lambda: (1 - a ** mp.mpf("0.75")) ** (-third),
+        FACTORS[1]: lambda: (1 - a ** mp.mpf("0.9")) ** (-mp.mpf(1) / 9),
+    }[name]()
 
 
-def mirror(D: type, name: str, a: np.floating, b: np.floating) -> np.floating:
+def mirror(d: type, name: str, a: np.floating, b: np.floating) -> np.floating:
     """Float mirror of the stated operation order."""
-    if name == FUNCS[0]:
-        return (D(0.453) * np.sqrt(a)) * np.cbrt(b)
-    if name == FUNCS[1]:
-        return (D(0.0308) * np.power(a, D(0.8))) * np.cbrt(b)
-    if name == FUNCS[2]:
-        w = np.cbrt(b / D(0.0207))
-        return ((D(0.886) * np.sqrt(a)) * np.sqrt(b)) / np.sqrt(np.sqrt(D(1) + w * w))
+    w = np.cbrt(b / d(0.0207))
     p, q = (0.75, -1 / 3) if name == FACTORS[0] else (0.9, -1 / 9)
-    return np.power(D(1) - np.power(a, D(p)), D(q))
+    return {
+        FUNCS[0]: lambda: (d(0.453) * np.sqrt(a)) * np.cbrt(b),
+        FUNCS[1]: lambda: (d(0.0308) * np.power(a, d(0.8))) * np.cbrt(b),
+        FUNCS[2]: lambda: ((d(0.886) * np.sqrt(a)) * np.sqrt(b)) / np.sqrt(np.sqrt(d(1) + w * w)),
+    }.get(name, lambda: np.power(d(1) - np.power(a, d(p)), d(q)))()
 
 
-def flag(name: str, re: float, pr: float) -> str:
-    """First validity flag, as the Rust Range chain."""
-    if name == FUNCS[0]:
-        return "re" if re > 5e5 else "pr" if pr < 0.6 else "-"
-    if name == FUNCS[1]:
-        return "re" if not 5e5 <= re <= 1e8 else "pr" if not 0.6 <= pr <= 60 else "-"
-    if name == FUNCS[2]:
-        return "re" if re > 5e5 else "pe" if re * pr < 100 else "-"
-    return "-"
-
+FLAGS = {
+    FUNCS[0]: lambda re, pr: "re" if re > 5e5 else "pr" if pr < 0.6 else "-",
+    FUNCS[1]: lambda re, pr: "re" if not 5e5 <= re <= 1e8 else "pr" if not 0.6 <= pr <= 60 else "-",
+    FUNCS[2]: lambda re, pr: "re" if re > 5e5 else "pe" if re * pr < 100 else "-",
+    FACTORS[0]: lambda _a, _b: "-",
+    FACTORS[1]: lambda _a, _b: "-",
+}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -82,7 +73,7 @@ if __name__ == "__main__":
                 assert k <= 1024
                 rows.append([name, repr(a), repr(b) if name in FUNCS else "-", "-",
                              repr(float(o)), mp.nstr(o, 40), repr(float(abs(o))), str(k),
-                             flag(name, a, b)])
+                             FLAGS[name](a, b)])
             for name in FUNCS:
                 for a, b, e in ((0, 1, "re"), (-1, 1, "re"), (np.nan, 1, "re"),
                                 (np.inf, 1, "re"), (1e5, 0, "pr"), (1e5, -1, "pr"),
