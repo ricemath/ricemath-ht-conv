@@ -45,6 +45,7 @@ func replayMixed[T Float](t *testing.T) {
 		// The supplement expects ri=0 at gr=0, but Rust rejects nonpositive results.
 		if r[0] == "richardson_number" && num(r[2]) == 0 {
 			require(t, errors.Is(err, ErrNoValue), r, err)
+			t.Logf("%s: Richardson gr=0 re=1: fixture expects zero; preserved Rust NoValue", path)
 			continue
 		}
 		if r[5] != "-" {
