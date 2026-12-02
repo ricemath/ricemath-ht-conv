@@ -75,6 +75,18 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn generated_rows_both_precisions() {
+    assert_eq!(
+        flat_plate_laminar_heat_flux_local_nusselt(5e5_f64, 0.7)
+            .unwrap()
+            .out_of_range,
+        Some("re")
+    );
+    assert_eq!(
+        flat_plate_laminar_heat_flux_local_nusselt(5e5_f32, 0.7)
+            .unwrap()
+            .out_of_range,
+        Some("re")
+    );
     replay::<f64>(include_str!("data/heat_flux_plate.tsv"));
     replay::<f32>(include_str!("data/heat_flux_plate_f32.tsv"));
 
