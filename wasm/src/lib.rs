@@ -1,14 +1,23 @@
 //! Numbered C ABI calls over the C library. One instance is for one thread.
 //! A Rust panic is a trap; the module allocates its argument and result lists.
 use core::ffi::{CStr, c_char};
-use std::cell::RefCell;
 use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
+use std::cell::RefCell;
 
 /// A malformed dispatch request; no C function was called.
 pub const RM_HTCONV_WASM_BAD_CALL: i32 = 100;
 const fn zero_detail() -> RmHtconvErrorDetail {
-    RmHtconvErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmHtconvErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 fn bad(detail: &mut RmHtconvErrorDetail, reason: &str) -> i32 {
     *detail = zero_detail();
@@ -18,12 +27,34 @@ fn bad(detail: &mut RmHtconvErrorDetail, reason: &str) -> i32 {
     }
     RM_HTCONV_WASM_BAD_CALL
 }
-trait Argument: Sized { fn get(value: f64) -> Option<Self>; }
-impl Argument for f64 { fn get(value: f64) -> Option<Self> { Some(value) } }
-impl Argument for f32 { fn get(value: f64) -> Option<Self> { Some(ricemath_ht_conv::Float::from_f64(value)) } }
+trait Argument: Sized {
+    fn get(value: f64) -> Option<Self>;
+}
+impl Argument for f64 {
+    fn get(value: f64) -> Option<Self> {
+        Some(value)
+    }
+}
+impl Argument for f32 {
+    fn get(value: f64) -> Option<Self> {
+        Some(ricemath_ht_conv::Float::from_f64(value))
+    }
+}
 // Decimal integer parsing rejects fractional, nonfinite and out-of-range inputs exactly.
-impl Argument for i32 { fn get(value: f64) -> Option<Self> { value.to_string().parse().ok() } }
-impl Argument for u32 { fn get(value: f64) -> Option<Self> { if value == 0.0 { Some(0) } else { value.to_string().parse().ok() } } }
+impl Argument for i32 {
+    fn get(value: f64) -> Option<Self> {
+        value.to_string().parse().ok()
+    }
+}
+impl Argument for u32 {
+    fn get(value: f64) -> Option<Self> {
+        if value == 0.0 {
+            Some(0)
+        } else {
+            value.to_string().parse().ok()
+        }
+    }
+}
 fn argument<T: Argument>(value: f64, detail: &mut RmHtconvErrorDetail) -> Result<T, i32> {
     T::get(value).ok_or_else(|| bad(detail, "integer argument must be whole and in range"))
 }
@@ -92,7 +123,11 @@ table! {
     (30, c"tube_bank_max_velocity_ratio", rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [layout: i32, st_over_d: float, sl_over_d: float]),
 }
 #[derive(Debug)]
-struct State { args: Vec<f64>, results: Vec<f64>, detail: RmHtconvErrorDetail }
+struct State {
+    args: Vec<f64>,
+    results: Vec<f64>,
+    detail: RmHtconvErrorDetail,
+}
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), results: Vec::new(), detail: zero_detail() }) };
 }
@@ -108,19 +143,38 @@ fn run(function: u32, single: bool) -> i32 {
         s.results.clear();
         let call = if single { call_f32 } else { call_f64 };
         match call(function, &s.args, &mut s.detail) {
-            Ok(result) => { s.results.extend(result); s.detail = zero_detail(); 0 }
+            Ok(result) => {
+                s.results.extend(result);
+                s.detail = zero_detail();
+                0
+            }
             Err(code) => code,
         }
     })
 }
-fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize).unwrap_or(0)
+}
 fn kind_name(code: i32) -> *const c_char {
-    if code & 255 == RM_HTCONV_WASM_BAD_CALL { c"bad_call".as_ptr() } else { capi::rm_htconv_error_kind_name(code) }
+    if code & 255 == RM_HTCONV_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        capi::rm_htconv_error_kind_name(code)
+    }
 }
 fn range_name(code: i32) -> Option<&'static CStr> {
     Some(match code {
-        0 => c"in", 1 => c"re", 2 => c"pr", 3 => c"ra", 4 => c"re_c",
-        5 => c"viscosity_ratio", 6 => c"h_over_l", 7 => c"st_over_sl", 8 => c"pe", 9 => c"gz", 255 => c"other",
+        0 => c"in",
+        1 => c"re",
+        2 => c"pr",
+        3 => c"ra",
+        4 => c"re_c",
+        5 => c"viscosity_ratio",
+        6 => c"h_over_l",
+        7 => c"st_over_sl",
+        8 => c"pe",
+        9 => c"gz",
+        255 => c"other",
         _ => return None,
     })
 }
@@ -148,8 +202,14 @@ exports! {
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    fn text(buf: &[core::ffi::c_char]) -> String {
+    fn text(buf: &[c_char]) -> String {
         buf.iter().take_while(|b| **b != 0).map(|b| char::from(b.to_ne_bytes()[0])).collect()
+    }
+    macro_rules! c_call {
+        ($function:ident, $($a:expr),+) => {{
+            // SAFETY: each direct test call uses independent, aligned local outputs.
+            unsafe { capi::$function($($a),+) }
+        }};
     }
     macro_rules! compare {
         ($number:expr, $f64:ident, $f32:ident, $cases:expr, $wide:expr, $single:expr) => {
@@ -168,68 +228,37 @@ mod tests {
     }
     #[test]
     fn all_dispatch_bits() {
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(0, rm_htconv_dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt_f32, [[10000.0, 0.7, 0.0], [20000.0, 2.0, 1.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_dittus_boelter_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <i32 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_dittus_boelter_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <i32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(1, rm_htconv_gnielinski_nusselt, rm_htconv_gnielinski_nusselt_f32, [[10000.0, 0.7, 0.03], [20000.0, 2.0, 0.04]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_gnielinski_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_gnielinski_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(2, rm_htconv_petukhov_friction_factor, rm_htconv_petukhov_friction_factor_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_petukhov_friction_factor(<f64 as Argument>::get(a[0]).unwrap(), out, detail) }, |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_petukhov_friction_factor_f32(<f32 as Argument>::get(a[0]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(3, rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_sieder_tate_turbulent_nusselt_f32, [[10000.0, 0.7, 1.0], [20000.0, 2.0, 1.5]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_sieder_tate_turbulent_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_sieder_tate_turbulent_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(4, rm_htconv_colburn_nusselt, rm_htconv_colburn_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_colburn_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_colburn_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(5, rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, [[10000.0, 0.7, 0.03], [20000.0, 2.0, 0.04]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_petukhov_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_petukhov_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(6, rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, [[10000.0, 0.7, 0.1], [20000.0, 2.0, 0.2]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_hausen_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_hausen_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(7, rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, [[10000.0, 0.7, 0.1, 1.0], [20000.0, 2.0, 0.2, 1.5]], |a: [f64; 4], out, detail| unsafe { capi::rm_htconv_sieder_tate_laminar_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), <f64 as Argument>::get(a[3]).unwrap(), out, detail) }, |a: [f64; 4], out, detail| unsafe { capi::rm_htconv_sieder_tate_laminar_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), <f32 as Argument>::get(a[3]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(8, rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_flat_plate_laminar_local_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_flat_plate_laminar_local_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(9, rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_flat_plate_laminar_average_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_flat_plate_laminar_average_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(10, rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_flat_plate_turbulent_local_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_flat_plate_turbulent_local_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(11, rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, [[1000000.0, 0.7, 100000.0], [2000000.0, 2.0, 200000.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_flat_plate_mixed_average_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_flat_plate_mixed_average_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(12, rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_ozoe_flat_plate_local_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(13, rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_bernstein_cylinder_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_bernstein_cylinder_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(14, rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, [[10000.0, 0.7, 0.7], [20000.0, 2.0, 1.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_zukauskas_cylinder_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_zukauskas_cylinder_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(15, rm_htconv_whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt_f32, [[10000.0, 0.7, 1.0], [20000.0, 2.0, 1.5]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_whitaker_sphere_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_whitaker_sphere_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(16, rm_htconv_churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_chu_vertical_plate_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_chu_vertical_plate_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(17, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(18, rm_htconv_churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_chu_horizontal_cylinder_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(19, rm_htconv_churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_sphere_natural_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_churchill_sphere_natural_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(20, rm_htconv_horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_horizontal_plate_upper_hot_nusselt(<f64 as Argument>::get(a[0]).unwrap(), out, detail) }, |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_horizontal_plate_upper_hot_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(21, rm_htconv_horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_horizontal_plate_lower_hot_nusselt(<f64 as Argument>::get(a[0]).unwrap(), out, detail) }, |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_horizontal_plate_lower_hot_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(22, rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_hollands_horizontal_enclosure_nusselt(<f64 as Argument>::get(a[0]).unwrap(), out, detail) }, |a: [f64; 1], out, detail| unsafe { capi::rm_htconv_hollands_horizontal_enclosure_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(23, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(24, rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt_f32, [[10000.0, 0.7, 10.0], [20000.0, 2.0, 12.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_catton_vertical_enclosure_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_catton_vertical_enclosure_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(25, rm_htconv_macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, [[10000.0, 0.7, 10.0], [20000.0, 2.0, 12.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_macgregor_emery_vertical_enclosure_nusselt(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(26, rm_htconv_concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio_f32, [[10000.0, 0.7, 2.0], [20000.0, 2.0, 3.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_concentric_cylinders_conductivity_ratio(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_concentric_cylinders_conductivity_ratio_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(27, rm_htconv_concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio_f32, [[10000.0, 0.7, 2.0], [20000.0, 2.0, 3.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_concentric_spheres_conductivity_ratio(<f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_concentric_spheres_conductivity_ratio_f32(<f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(28, rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, [[0.0, 10000.0, 0.7, 0.7, 1.0], [1.0, 20000.0, 2.0, 1.0, 1.5]], |a: [f64; 5], out, detail| unsafe { capi::rm_htconv_zukauskas_tube_bank_nusselt(<i32 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), <f64 as Argument>::get(a[3]).unwrap(), <f64 as Argument>::get(a[4]).unwrap(), out, detail) }, |a: [f64; 5], out, detail| unsafe { capi::rm_htconv_zukauskas_tube_bank_nusselt_f32(<i32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), <f32 as Argument>::get(a[3]).unwrap(), <f32 as Argument>::get(a[4]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(29, rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, [[0.0, 5.0], [1.0, 20.0]], |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_zukauskas_row_correction(<i32 as Argument>::get(a[0]).unwrap(), <u32 as Argument>::get(a[1]).unwrap(), out, detail) }, |a: [f64; 2], out, detail| unsafe { capi::rm_htconv_zukauskas_row_correction_f32(<i32 as Argument>::get(a[0]).unwrap(), <u32 as Argument>::get(a[1]).unwrap(), out, detail) });
-        // SAFETY: each direct call receives independent, aligned local outputs.
-        compare!(30, rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [[0.0, 2.0, 2.0], [1.0, 3.0, 3.0]], |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_tube_bank_max_velocity_ratio(<i32 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail) }, |a: [f64; 3], out, detail| unsafe { capi::rm_htconv_tube_bank_max_velocity_ratio_f32(<i32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail) });
+        compare!(0, rm_htconv_dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt_f32, [[10000.0, 0.7, 0.0], [20000.0, 2.0, 1.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_dittus_boelter_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <i32 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_dittus_boelter_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <i32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(1, rm_htconv_gnielinski_nusselt, rm_htconv_gnielinski_nusselt_f32, [[10000.0, 0.7, 0.03], [20000.0, 2.0, 0.04]], |a: [f64; 3], out, detail| c_call!(rm_htconv_gnielinski_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_gnielinski_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(2, rm_htconv_petukhov_friction_factor, rm_htconv_petukhov_friction_factor_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| c_call!(rm_htconv_petukhov_friction_factor, <f64 as Argument>::get(a[0]).unwrap(), out, detail), |a: [f64; 1], out, detail| c_call!(rm_htconv_petukhov_friction_factor_f32, <f32 as Argument>::get(a[0]).unwrap(), out, detail));
+        compare!(3, rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_sieder_tate_turbulent_nusselt_f32, [[10000.0, 0.7, 1.0], [20000.0, 2.0, 1.5]], |a: [f64; 3], out, detail| c_call!(rm_htconv_sieder_tate_turbulent_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_sieder_tate_turbulent_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(4, rm_htconv_colburn_nusselt, rm_htconv_colburn_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_colburn_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_colburn_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(5, rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, [[10000.0, 0.7, 0.03], [20000.0, 2.0, 0.04]], |a: [f64; 3], out, detail| c_call!(rm_htconv_petukhov_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_petukhov_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(6, rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, [[10000.0, 0.7, 0.1], [20000.0, 2.0, 0.2]], |a: [f64; 3], out, detail| c_call!(rm_htconv_hausen_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_hausen_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(7, rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, [[10000.0, 0.7, 0.1, 1.0], [20000.0, 2.0, 0.2, 1.5]], |a: [f64; 4], out, detail| c_call!(rm_htconv_sieder_tate_laminar_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), <f64 as Argument>::get(a[3]).unwrap(), out, detail), |a: [f64; 4], out, detail| c_call!(rm_htconv_sieder_tate_laminar_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), <f32 as Argument>::get(a[3]).unwrap(), out, detail));
+        compare!(8, rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_local_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_local_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(9, rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_average_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_laminar_average_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(10, rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_turbulent_local_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_flat_plate_turbulent_local_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(11, rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, [[1000000.0, 0.7, 100000.0], [2000000.0, 2.0, 200000.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_flat_plate_mixed_average_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_flat_plate_mixed_average_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(12, rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_ozoe_flat_plate_local_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(13, rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_bernstein_cylinder_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_bernstein_cylinder_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(14, rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, [[10000.0, 0.7, 0.7], [20000.0, 2.0, 1.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_zukauskas_cylinder_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_zukauskas_cylinder_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(15, rm_htconv_whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt_f32, [[10000.0, 0.7, 1.0], [20000.0, 2.0, 1.5]], |a: [f64; 3], out, detail| c_call!(rm_htconv_whitaker_sphere_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_whitaker_sphere_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(16, rm_htconv_churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_chu_vertical_plate_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_chu_vertical_plate_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(17, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(18, rm_htconv_churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_chu_horizontal_cylinder_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(19, rm_htconv_churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_sphere_natural_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_churchill_sphere_natural_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(20, rm_htconv_horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| c_call!(rm_htconv_horizontal_plate_upper_hot_nusselt, <f64 as Argument>::get(a[0]).unwrap(), out, detail), |a: [f64; 1], out, detail| c_call!(rm_htconv_horizontal_plate_upper_hot_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), out, detail));
+        compare!(21, rm_htconv_horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| c_call!(rm_htconv_horizontal_plate_lower_hot_nusselt, <f64 as Argument>::get(a[0]).unwrap(), out, detail), |a: [f64; 1], out, detail| c_call!(rm_htconv_horizontal_plate_lower_hot_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), out, detail));
+        compare!(22, rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, [[10000.0], [20000.0]], |a: [f64; 1], out, detail| c_call!(rm_htconv_hollands_horizontal_enclosure_nusselt, <f64 as Argument>::get(a[0]).unwrap(), out, detail), |a: [f64; 1], out, detail| c_call!(rm_htconv_hollands_horizontal_enclosure_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), out, detail));
+        compare!(23, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, [[10000.0, 0.7], [20000.0, 2.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(24, rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt_f32, [[10000.0, 0.7, 10.0], [20000.0, 2.0, 12.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_catton_vertical_enclosure_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_catton_vertical_enclosure_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(25, rm_htconv_macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, [[10000.0, 0.7, 10.0], [20000.0, 2.0, 12.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_macgregor_emery_vertical_enclosure_nusselt, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(26, rm_htconv_concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio_f32, [[10000.0, 0.7, 2.0], [20000.0, 2.0, 3.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_concentric_cylinders_conductivity_ratio, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_concentric_cylinders_conductivity_ratio_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(27, rm_htconv_concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio_f32, [[10000.0, 0.7, 2.0], [20000.0, 2.0, 3.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_concentric_spheres_conductivity_ratio, <f64 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_concentric_spheres_conductivity_ratio_f32, <f32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
+        compare!(28, rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, [[0.0, 10000.0, 0.7, 0.7, 1.0], [1.0, 20000.0, 2.0, 1.0, 1.5]], |a: [f64; 5], out, detail| c_call!(rm_htconv_zukauskas_tube_bank_nusselt, <i32 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), <f64 as Argument>::get(a[3]).unwrap(), <f64 as Argument>::get(a[4]).unwrap(), out, detail), |a: [f64; 5], out, detail| c_call!(rm_htconv_zukauskas_tube_bank_nusselt_f32, <i32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), <f32 as Argument>::get(a[3]).unwrap(), <f32 as Argument>::get(a[4]).unwrap(), out, detail));
+        compare!(29, rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, [[0.0, 5.0], [1.0, 20.0]], |a: [f64; 2], out, detail| c_call!(rm_htconv_zukauskas_row_correction, <i32 as Argument>::get(a[0]).unwrap(), <u32 as Argument>::get(a[1]).unwrap(), out, detail), |a: [f64; 2], out, detail| c_call!(rm_htconv_zukauskas_row_correction_f32, <i32 as Argument>::get(a[0]).unwrap(), <u32 as Argument>::get(a[1]).unwrap(), out, detail));
+        compare!(30, rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [[0.0, 2.0, 2.0], [1.0, 3.0, 3.0]], |a: [f64; 3], out, detail| c_call!(rm_htconv_tube_bank_max_velocity_ratio, <i32 as Argument>::get(a[0]).unwrap(), <f64 as Argument>::get(a[1]).unwrap(), <f64 as Argument>::get(a[2]).unwrap(), out, detail), |a: [f64; 3], out, detail| c_call!(rm_htconv_tube_bank_max_velocity_ratio_f32, <i32 as Argument>::get(a[0]).unwrap(), <f32 as Argument>::get(a[1]).unwrap(), <f32 as Argument>::get(a[2]).unwrap(), out, detail));
     }
     #[test]
     fn errors_and_state() {
