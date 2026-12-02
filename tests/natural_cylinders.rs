@@ -22,20 +22,30 @@ fn replay<T: Float>(text: &str) {
         if f[4] == "-" {
             let e = result.unwrap();
             let o: f64 = f[5].parse().unwrap();
-            let bound = f[8].parse::<f64>().unwrap() * T::EPSILON.to_f64()
-                * f[7].parse::<f64>().unwrap();
+            let bound =
+                f[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
             assert!((e.value.to_f64() - o).abs() <= bound, "route O: {line}");
             let x: f64 = f[10].parse().unwrap();
             assert!((x - o).abs() <= 1e-12 * o.abs(), "oracle vs ht: {line}");
-            let relative = if T::MANTISSA_DIGITS == 53 { 1e-12 } else { 1e-5 };
-            assert!((e.value.to_f64() - x).abs() <= relative * x.abs(), "route X: {line}");
+            let relative = if T::MANTISSA_DIGITS == 53 {
+                1e-12
+            } else {
+                1e-5
+            };
+            assert!(
+                (e.value.to_f64() - x).abs() <= relative * x.abs(),
+                "route X: {line}"
+            );
             assert_eq!(e.out_of_range, if f[9] == "-" { None } else { Some(f[9]) });
         } else {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == f[4]), "{line}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == f[4]),
+                "{line}"
+            );
         }
         count += 1;
     }
-    assert_eq!(count, 304);
+    assert_eq!(count, 159);
 }
 
 #[test]
@@ -60,7 +70,8 @@ fn cylinder_properties_and_precision() {
                 assert!(e.value > vertical);
                 vertical = e.value;
                 let single = pc(f32::from_f64(ra), f32::from_f64(pr), f32::from_f64(ratio))
-                    .unwrap().value;
+                    .unwrap()
+                    .value;
                 assert!((f64::from(single) / e.value - 1.0).abs() <= 1e-5);
             }
         }

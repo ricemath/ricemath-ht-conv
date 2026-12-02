@@ -292,3 +292,97 @@ pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
     let ri = gr / (re * re);
     Range::new().within("ri", ri, 0.1, 10.0).value(ri)
 }
+
+/// Mean Nusselt number on an isothermal vertical cylinder (Popiel-Churchill).
+///
+/// # Usage
+///
+/// Supply finite positive `ra`, `pr`, and `l_over_d` (height divided by diameter).
+/// Use height for `Ra` and `Nu = h L / k` and properties at film temperature.
+/// The plate value is multiplied by `1 + b (sqrt(32) (Ra/Pr)^(-1/4) L/D)^c`,
+/// where `b = 0.0571322 + 0.20305 Pr^(-0.43)` and
+/// `c = 0.9165 - 0.0043 sqrt(Pr) + 0.01333 ln(Pr) + 0.0004809/Pr`.
+/// Validity: `ra <= 1e12`, `0.01 <= pr <= 100`; extrapolations are flagged in that order.
+/// Spec and validation: `spec/natural_cylinders.yaml`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite or nonpositive arguments, checked in order.
+/// [`Error::NoValue`] if evaluation produces no finite positive value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt;
+/// let nu = popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 0.7, 10.0).unwrap();
+/// assert!(nu.in_range() && nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`churchill_chu_vertical_plate_nusselt`]: the plate value used by the correction.
+pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+    l_over_d: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, false)?;
+    check_input("pr", pr, false)?;
+    check_input("l_over_d", l_over_d, false)?;
+    let fp = churchill_chu_vertical_plate_nusselt(ra, pr)?.value;
+    let gr = ra / pr;
+    let b = T::from_f64(0.0571322) + T::from_f64(0.20305) * pr.powf(T::from_f64(-0.43));
+    let c = T::from_f64(0.9165) - T::from_f64(0.0043) * pr.sqrt()
+        + T::from_f64(0.01333) * pr.ln()
+        + T::from_f64(0.0004809) / pr;
+    let nu = fp
+        * (T::ONE
+            + b * (T::from_f64(32.0).sqrt() * gr.powf(T::from_f64(-0.25)) * l_over_d).powf(c));
+    Range::new()
+        .at_most("ra", ra, 1e12)
+        .within("pr", pr, 0.01, 100.0)
+        .value(nu)
+}
+
+/// Mean Nusselt number on an isothermal horizontal cylinder (Kuehn-Goldstein).
+///
+/// # Usage
+///
+/// Supply finite positive `ra` and `pr`, with diameter as the length for `Ra` and
+/// `Nu = h D / k` and properties at film temperature. No validity flag is applied.
+/// Compute `p = 0.518 Ra^(1/4) (1 + (0.559/Pr)^0.6)^(-5/12)` and
+/// `q = 0.1 cbrt(Ra)`, then `s = (p^15 + q^15)^(1/15)` and `Nu = 2/ln_1p(2/s)`.
+/// Scaling the power sum by its larger term avoids overflow at large Rayleigh numbers.
+/// Spec and validation: `spec/natural_cylinders.yaml`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite or nonpositive inputs, checked in order.
+/// [`Error::NoValue`] if evaluation produces no finite positive value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt;
+/// let nu = kuehn_goldstein_horizontal_cylinder_nusselt(1e12_f32, 0.7).unwrap();
+/// assert!(nu.in_range() && nu.value.is_finite() && nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`churchill_chu_horizontal_cylinder_nusselt`]: another horizontal-cylinder form.
+pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("ra", ra, false)?;
+    check_input("pr", pr, false)?;
+    let p = T::from_f64(0.518)
+        * ra.powf(T::from_f64(0.25))
+        * (T::ONE + (T::from_f64(0.559) / pr).powf(T::from_f64(0.6)))
+            .powf(T::from_f64(-5.0 / 12.0));
+    let q = T::from_f64(0.1) * ra.cbrt();
+    let (hi, lo) = if p > q { (p, q) } else { (q, p) };
+    let s = hi * (T::ONE + (lo / hi).powf(T::from_f64(15.0))).powf(T::from_f64(1.0 / 15.0));
+    Range::new().value(T::TWO / (T::TWO / s).ln_1p())
+}
