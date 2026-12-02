@@ -31,11 +31,11 @@ func replayEntry[T Float](t *testing.T, stem string) {
 		e, err := f(re, pr, dl)
 		if want := get("error"); want != "-" {
 			if want == "InvalidInput" {
-				name := "re"
-				if isFinite(re) && re > 0 {
-					name = "pr"
-					if isFinite(pr) && pr > 0 {
-						name = "d_over_l"
+				name := "d_over_l"
+				for i, v := range []T{re, pr} {
+					if !isFinite(v) || v <= 0 {
+						name = []string{"re", "pr"}[i]
+						break
 					}
 				}
 				require(t, !(!replayError("InvalidInput:"+name, err)), r, err)
@@ -55,11 +55,7 @@ func replayEntry[T Float](t *testing.T, stem string) {
 			requireNear(t, float64(e.Value), num(get("x")), 0.05)
 		}
 	}
-	want := 148
-	if stem == "shah_entry_mean" {
-		want = 36
-	}
-	require(t, !(len(table.Rows) != want), path, len(table.Rows))
+	require(t, len(table.Rows) == map[string]int{"laminar_entry_mean": 148, "shah_entry_mean": 36}[stem], path, len(table.Rows))
 	t.Logf("%s: replayed %d rows", path, len(table.Rows))
 }
 
@@ -81,10 +77,7 @@ func rectangularProperties[T Float](t *testing.T) {
 	} {
 		for _, a := range []T{0, 1} {
 			e, err := c.f(a)
-			want := c.zero
-			if a == 1 {
-				want = c.square
-			}
+			want := [2]float64{c.zero, c.square}[int(a)]
 			require(t, !(err != nil || !e.InRange() || math.Abs(float64(e.Value)-want) > 0.01), a, e, err)
 		}
 		for _, a := range []T{T(-0.1), T(1.1), T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {

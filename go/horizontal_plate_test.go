@@ -15,9 +15,7 @@ func require(t *testing.T, ok bool, detail ...any) {
 
 func requireNear(t *testing.T, got, want, relative float64) {
 	t.Helper()
-	if math.Abs(got-want) > relative*math.Abs(want) {
-		t.Fatalf("got %.17g, want %.17g", got, want)
-	}
+	require(t, math.Abs(got-want) <= relative*math.Abs(want), got, want)
 }
 
 func replayHorizontal[T Float](t *testing.T) {
