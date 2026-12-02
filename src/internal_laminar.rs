@@ -173,7 +173,11 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 /// # See also
 ///
 /// - [`hausen_nusselt`]: developed velocity profile, thermal entry only.
-pub fn vdi_laminar_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error> {
+pub fn vdi_laminar_mean_nusselt_t<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
     check_input("d_over_l", d_over_l, true)?;
