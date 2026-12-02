@@ -220,9 +220,9 @@ pub fn whitaker_sphere_nusselt<T: Float>(
         .within("viscosity_ratio", viscosity_ratio, 1.0, 3.2)
         .value(nu)
 }
+
 /// The mean Fand cylinder Nusselt number,
 /// `(0.35 + 0.34 Re^0.5 + 0.15 Re^0.58) Pr^0.3`.
-///
 /// # Usage
 /// Use for forced cross flow over a cylinder with `f32` or `f64` inputs.
 /// `re` is based on diameter; `pr` is dimensionless. Both must be finite and positive.
@@ -247,10 +247,8 @@ pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Erro
         * pr.powf(T::from_f64(0.3));
     Range::new().within("re", re, 0.1, 1e5).value(nu)
 }
-
 /// The mean Perkins-Leppert (1964) cylinder Nusselt number,
 /// `(0.31 Re^0.5 + 0.11 Re^0.67) Pr^0.4 viscosity_ratio^0.25`.
-///
 /// # Usage
 /// Use for forced cross flow with `viscosity_ratio = mu_free_stream / mu_wall`.
 /// All inputs are dimensionless, finite and positive; `re` uses diameter.
@@ -283,9 +281,7 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(
         .within("pr", pr, 1.0, 7.0)
         .value(nu)
 }
-
 /// The mean Sanitjai-Goldstein cylinder Nusselt number.
-///
 /// # Usage
 /// Use for forced cross flow with finite, positive, dimensionless `re` and `pr`.
 /// `re` uses diameter. Supports `f32` and `f64`. Validity ranges:

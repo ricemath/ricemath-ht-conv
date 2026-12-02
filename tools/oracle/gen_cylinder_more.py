@@ -125,7 +125,8 @@ def generate(day: str, dtype: type, suffix: str) -> None:
             rows.append("\t".join([*fields, mp.nstr(o, 50), format(x, ".17g"), str(k), "-", flag]))
     header = (
         f"# generator=gen_cylinder_more.py version=1 python={platform.python_version()} "
-        f"mpmath={mp.__version__} numpy={np.__version__} ht={ht.__version__} date={day} precision=50\n"
+        f"mpmath={mp.__version__} numpy={np.__version__} ht={ht.__version__} "
+        f"date={day} precision=50\n"
         "# function re pr viscosity_ratio o x k invalid_name range; tab-separated\n"
         "# bound=|y-o|<=k*eps*abs(o); k=max(16,ceil(numpy_error/eps/abs(o))+8); X relative=1e-12\n"
     )
