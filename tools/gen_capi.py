@@ -2,6 +2,7 @@
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_htconv.h"
@@ -26,7 +27,7 @@ extern "C" {
 """
 
 
-def fail(number: int, line: str) -> None:
+def fail(number: int, line: str) -> NoReturn:
     """Reject unsupported ABI syntax at its source line."""
     sys.exit(f"capi/src/lib.rs:{number}: unsupported ABI line: {line}")
 
