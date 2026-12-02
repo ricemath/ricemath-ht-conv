@@ -8,8 +8,10 @@ func HorizontalPlateUpperHotNusselt[T Float](ra T) (Estimate[T], error) {
 	if err := checkInput("ra", ra, true); err != nil {
 		return Estimate[T]{}, err
 	}
-	nu := T(0.54) * sqrt(sqrt(ra))
-	if ra > T(1e7) {
+	var nu T
+	if ra <= T(1e7) {
+		nu = T(0.54) * sqrt(sqrt(ra))
+	} else {
 		nu = T(0.15) * cbrt(ra)
 	}
 	return rangeCheck[T]{}.within("ra", ra, 1e4, 1e11).value(nu)

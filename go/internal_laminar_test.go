@@ -33,7 +33,14 @@ func replayEntry[T Float](t *testing.T, stem string) {
 		e, err := f(re, pr, dl)
 		if want := get("error"); want != "-" {
 			if want == "InvalidInput" {
-				if !errors.Is(err, ErrInvalidInput) {
+				name := "re"
+				if isFinite(re) && re > 0 {
+					name = "pr"
+					if isFinite(pr) && pr > 0 {
+						name = "d_over_l"
+					}
+				}
+				if !replayError("InvalidInput:"+name, err) {
 					t.Fatal(r, err)
 				}
 			} else if !replayError("InvalidInput:"+want, err) && !(want == "NoValue" && errors.Is(err, ErrNoValue)) {
@@ -195,5 +202,65 @@ func TestRectangularHydraulicDiameterAndNusselt(t *testing.T) {
 		if err == nil {
 			t.Fatal(a)
 		}
+	}
+}
+
+// Given rectangular geometry in either precision, when evaluated, then endpoints,
+// symmetry, invalid arguments and overflow retain the Rust behavior.
+func TestRectangularHydraulicDiameterBothPrecisions(t *testing.T) {
+	rectangularProperties[float64](t)
+	rectangularProperties[float32](t)
+}
+
+func rectangularProperties[T Float](t *testing.T) {
+	t.Helper()
+	for _, c := range []struct {
+		f            func(T) (Estimate[T], error)
+		zero, square float64
+	}{
+		{ShahLondonRectangularNusseltT[T], 7.541, 2.98},
+		{ShahLondonRectangularNusseltH1[T], 8.235, 3.61},
+	} {
+		for _, a := range []T{0, 1} {
+			e, err := c.f(a)
+			want := c.zero
+			if a == 1 {
+				want = c.square
+			}
+			if err != nil || !e.InRange() || math.Abs(float64(e.Value)-want) > 0.01 {
+				t.Fatal(a, e, err)
+			}
+		}
+		for _, a := range []T{T(-0.1), T(1.1), T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
+			_, err := c.f(a)
+			if !replayError("InvalidInput:aspect", err) {
+				t.Fatal(a, err)
+			}
+		}
+	}
+	for _, a := range [][2]T{{2, 2}, {2, 4}, {4, 2}} {
+		v, err := RectangularHydraulicDiameter(a[0], a[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		requireNear(t, float64(v), 2*float64(a[0])*float64(a[1])/(float64(a[0])+float64(a[1])), 4*float64(epsilon[T]()))
+	}
+	for _, c := range []struct {
+		w, h T
+		name string
+	}{{0, 0, "width"}, {1, 0, "height"}, {T(math.NaN()), -1, "width"}, {1, T(math.Inf(1)), "height"}} {
+		_, err := RectangularHydraulicDiameter(c.w, c.h)
+		if !replayError("InvalidInput:"+c.name, err) {
+			t.Fatal(err)
+		}
+	}
+	large := T(math.MaxFloat32)
+	if !is32[T]() {
+		v := math.MaxFloat64
+		large = T(v)
+	}
+	_, err := RectangularHydraulicDiameter(large, large)
+	if !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
 	}
 }
