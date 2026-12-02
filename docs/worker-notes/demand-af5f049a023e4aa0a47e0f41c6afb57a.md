@@ -1,3 +1,5 @@
 Continue the retained heat-flux implementation; preserve its acceptance criteria.
 Resolve generator import and function-budget findings using existing oracle helpers.
 Verify focused Rust tests and the configured gate; record outcomes here.
+Focused baseline: 2 Rust tests pass. Reduced generator helpers and reused existing oracle plate formulas; now verifying lint, regeneration and the eight-function budget.
+Generator regenerated identical TSVs; Ruff and Pyright pass. Focused Rust replay and property checks pass in <1 s; eight added functions remain (six library, two tests). Running full gate next.
