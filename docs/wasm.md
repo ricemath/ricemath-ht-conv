@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The module calls the C library for all 31 functions in f64 and f32, without host imports. The JavaScript wrapper supplies named calls and hand-written TypeScript declarations; further validation is planned in the parts below.
+The module calls the C library for all 31 functions in f64 and f32, without host imports. The JavaScript wrapper supplies named calls and hand-written TypeScript declarations; the gate checks every fixture row against native Rust results.
 
 ## Status
 
@@ -8,7 +8,7 @@ The module calls the C library for all 31 functions in f64 and f32, without host
 |---|---|---|
 | 1 | Crate wasm/: call exports for the 31 functions of the C library | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -153,3 +153,22 @@ const estimate = m.f64.dittusBoelterNusselt(1e5, 0.7, HEAT_FLOW.TO_FLUID);
 console.log(estimate.value.toPrecision(15), estimate.outOfRange);
 // 199.419237807658 null
 ```
+
+## Tests and proof of equal bits
+
+The WebAssembly gate step follows the C library checks in `tools/gate.sh`. With Node and
+`wasm32-unknown-unknown` installed it builds the release module, checks declarations, and replays
+all fixtures. Without either prerequisite it prints the corresponding `SKIPPED:` line.
+
+`wasm/examples/fixture_results.rs` checks the native dispatcher against direct core calls and the
+fixture error/range columns. It emits tab-separated records:
+`R precision function file:line argument_bits status result_bits detail_field`.
+Arguments and results are comma-separated 16-digit f64 hex bit patterns; errors use `-` for results,
+and an absent detail field is `-`. The final line is `END 8052`.
+
+`wasm/tests/check-types.mjs` compares JavaScript exports and object members with the declarations
+and checks package metadata. `wasm/tests/replay.mjs` requires no module imports and compares every
+native record with the wasm export layer, then checks named wrappers, errors and the core version.
+Success prints `types check: 5 exports, 8 declarations, 37 members match` and
+`wasm replay: 8052 fixture rows with equal bits (f64 4026, f32 4026), 18 wrapper checks`.
+The core fixture tests separately check oracle values; this replay proves equal bits.
