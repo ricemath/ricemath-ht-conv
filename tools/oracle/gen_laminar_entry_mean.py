@@ -8,8 +8,8 @@ import argparse
 import platform
 from pathlib import Path
 
-import ht
-import mpmath as mp
+import ht  # pyright: ignore[reportMissingImports]
+import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,7 +45,6 @@ def baehr_stephan(re: float, pr: float, dl: float) -> float:
 
 def generate(day: str, suffix: str = "") -> None:
     """Write one TSV file; suffix selects the f32 bound."""
-    mp.mp.dps = 60
     k = 64
     path = ROOT / "tests" / "data" / f"laminar_entry_mean{suffix}.tsv"
     rows = []
@@ -53,8 +52,8 @@ def generate(day: str, suffix: str = "") -> None:
         for pr in PRS:
             for dl in D_OVER_L:
                 o = vdi_t(str(re), str(pr), str(dl))
-                x = vdi_t_float(float(re), float(pr), dl)
-                p = baehr_stephan(float(re), float(pr), dl)
+                x = vdi_t_float(float(re), pr, dl)
+                p = baehr_stephan(float(re), pr, dl)
                 rows.append(
                     f"{NAME}\t{re}\t{pr}\t{dl}\t{float(o):.17g}\t{mp.nstr(o, 40)}\t"
                     f"{x:.17g}\t{p:.17g}\t{k}\t-\t-"
@@ -69,14 +68,16 @@ def generate(day: str, suffix: str = "") -> None:
     path.write_text(header + columns + "\n".join(rows) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Parse the date and write both files."""
+def main(argv: list[str] | None = None) -> int:
+    """Write the f64 and f32 data files for the date given on the command line."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True, help="generation date, YYYY-MM-DD")
-    args = parser.parse_args()
-    generate(args.date)
-    generate(args.date, "_f32")
+    day = parser.parse_args(argv).date
+    with mp.workdps(60):
+        for suffix in ("", "_f32"):
+            generate(day, suffix)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
