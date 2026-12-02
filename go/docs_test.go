@@ -46,19 +46,10 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			continue
 		}
 		body := string(source[files.Position(fn.Pos()).Offset:files.Position(fn.End()).Offset])
-		_, rest, ok := strings.Cut(body, "// docs:start\n")
+		block, ok := markedGoBlock(t, fn.Name.Name, body)
 		if !ok {
 			continue
 		}
-		code, _, ok := strings.Cut(rest, "\t// docs:end")
-		if !ok {
-			t.Fatalf("%s: missing docs:end", fn.Name.Name)
-		}
-		lines := strings.Split(strings.TrimSuffix(code, "\n"), "\n")
-		for i := range lines {
-			lines[i] = strings.TrimPrefix(lines[i], "\t")
-		}
-		block := "```go\n" + strings.Join(lines, "\n") + "\n```"
 		if !strings.Contains(guide, block) {
 			t.Errorf("%s: marked code missing from a go block", fn.Name.Name)
 		}
@@ -80,6 +71,23 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err := compareGoOutput(changed, expected.String()); err == nil || !strings.Contains(err.Error(), "line 1") {
 		t.Fatalf("changed output must fail at line 1: %v", err)
 	}
+}
+
+func markedGoBlock(t *testing.T, name, body string) (string, bool) {
+	t.Helper()
+	_, rest, ok := strings.Cut(body, "// docs:start\n")
+	if !ok {
+		return "", false
+	}
+	code, _, ok := strings.Cut(rest, "\t// docs:end")
+	if !ok {
+		t.Fatalf("%s: missing docs:end", name)
+	}
+	lines := strings.Split(strings.TrimSuffix(code, "\n"), "\n")
+	for i := range lines {
+		lines[i] = strings.TrimPrefix(lines[i], "\t")
+	}
+	return "```go\n" + strings.Join(lines, "\n") + "\n```", true
 }
 
 func compareGoOutput(guide, want string) error {
