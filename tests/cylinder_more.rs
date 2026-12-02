@@ -3,7 +3,6 @@ use ricemath_ht_conv::cylinder_sphere::{
     fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt, sanitjai_goldstein_cylinder_nusselt,
 };
 use ricemath_ht_conv::{Error, Estimate, Float};
-
 fn evaluate<T: Float>(name: &str, a: [T; 3]) -> Result<Estimate<T>, Error> {
     match name {
         "fand_cylinder_nusselt" => fand_cylinder_nusselt(a[0], a[1]),
@@ -15,7 +14,6 @@ fn evaluate<T: Float>(name: &str, a: [T; 3]) -> Result<Estimate<T>, Error> {
         }),
     }
 }
-
 fn replay<T: Float>(data: &str) {
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -54,17 +52,14 @@ fn replay<T: Float>(data: &str) {
     }
     assert!(count >= 100);
 }
-
 #[test]
 fn generated_f64_matches_mpmath_ht_and_ranges() {
     replay::<f64>(include_str!("data/cylinder_more.tsv"));
 }
-
 #[test]
 fn generated_f32_matches_mpmath_and_ranges() {
     replay::<f32>(include_str!("data/cylinder_more_f32.tsv"));
 }
-
 #[test]
 fn rising_reynolds_and_float_agreement() {
     for name in [
@@ -85,7 +80,6 @@ fn rising_reynolds_and_float_agreement() {
         }
     }
 }
-
 #[test]
 fn sanitjai_extrapolation_is_finite_without_overflow() {
     for estimate in [
