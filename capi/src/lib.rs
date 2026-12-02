@@ -445,12 +445,16 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn panic_detail() {
-        let mut out = marker::<f64>();
-        let mut d = dirty_detail();
-        let result = run(&raw mut out, &["re", "out"], || panic!("test panic"));
-        assert_eq!(finish(result, &raw mut d), 5);
-        check_detail(&d, 5, "", "the library had an internal error");
-        assert_eq!(out, marker::<f64>());
+        fn check<T: Float>() {
+            let mut out = marker::<T>();
+            let mut d = dirty_detail();
+            let result = run(&raw mut out, &["re", "out"], || panic!("test panic"));
+            assert_eq!(finish(result, &raw mut d), 5);
+            check_detail(&d, 5, "", "the library had an internal error");
+            assert_eq!(out, marker::<T>());
+        }
+        check::<f64>();
+        check::<f32>();
     }
     macro_rules! failed_call {
         ($out:ident, $d:ident, $fun:ident, [$($a:expr),*], $ptr:expr, $code:expr, $field:expr, $reason:expr) => {
@@ -513,6 +517,18 @@ mod tests {
                     // SAFETY: output and detail are distinct valid locals.
                     assert_eq!(unsafe { $co(1e5, 1.0, &raw mut out, &raw mut d) }, 0);
                     check_detail(&d, 0, "", "");
+                    out = marker::<$t>();
+                    failed_call!(out, d, $db, [1e5, 1.0, 2], core::ptr::null_mut(), 1028, "out", "the pointer is null");
+                }
+                #[test]
+                fn uninitialized_detail_is_written() {
+                    let mut out = marker::<$t>();
+                    let mut d = core::mem::MaybeUninit::<RmHtconvErrorDetail>::uninit();
+                    // SAFETY: output and uninitialized detail are distinct aligned writable locals.
+                    assert_eq!(unsafe { $co(-1.0, 1.0, &raw mut out, d.as_mut_ptr()) }, 257);
+                    // SAFETY: the call above writes every member of the detail struct.
+                    let d = unsafe { d.assume_init() };
+                    check_detail(&d, 257, "re", "must be finite and greater than 0");
                 }
                 #[cfg(feature = "std")]
                 #[test]
