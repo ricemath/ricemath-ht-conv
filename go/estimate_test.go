@@ -17,7 +17,7 @@ func TestEstimateRangeKeepsTheFirstName(t *testing.T) {
 func testEstimateRange[T Float](t *testing.T) {
 	t.Helper()
 	cases := []struct {
-		r rangeCheck[T]
+		r    rangeCheck[T]
 		want string
 	}{
 		{rangeCheck[T]{}.atLeast("re", 10, 100).within("pr", -1, 0.5, 2), "re"},
