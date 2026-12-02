@@ -5,3 +5,4 @@ Run focused tests, no-default-features check, and the declared gate; leave chang
 Added tests first and confirmed compilation fails because RmHtconvErrorDetail is absent; implemented compact faults, final detail write, and macro argument changes next.
 Focused C API tests pass (16 tests). Required no-default-features host check fails on missing panic handler/unwinding for staticlib; investigating an in-scope solution while the gate runs.
 The no-default-features host check now passes using the platform panic runtime for hosted C artifacts; bare-metal handler and core no_std remain. Added uninitialized-detail and null-check priority coverage; finishing verification.
+All 18 focused tests pass, including f32/f64 uninitialized detail writes, null priority, clearing, and thread independence. Final changes remain below 400 added lines; rerunning the gate on the final source.
