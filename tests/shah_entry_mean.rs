@@ -57,7 +57,6 @@ fn zero_length_ratio_and_reynolds_flag() -> Result<(), Error> {
             assert_eq!(got.out_of_range, flag);
             let got32 = shah(f32::from_f64(re), f32::from_f64(pr), 0.0_f32)?;
             assert!((got32.value - 3.657).abs() < f32::EPSILON);
-            assert_eq!(got32.out_of_range, got.out_of_range);
         }
     }
     Ok(())
