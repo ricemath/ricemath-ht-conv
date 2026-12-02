@@ -40,7 +40,6 @@ pub const RM_HTCONV_NULL_POINTER: i32 = 4;
 pub const RM_HTCONV_PANIC: i32 = 5;
 /// An error variant that this version does not know.
 pub const RM_HTCONV_UNKNOWN_ERROR: i32 = 6;
-
 /// Heat flow code: the wall heats the fluid.
 pub const RM_HTCONV_HEAT_FLOW_TO_FLUID: i32 = 0;
 /// Heat flow code: the wall cools the fluid.
@@ -49,7 +48,6 @@ pub const RM_HTCONV_HEAT_FLOW_FROM_FLUID: i32 = 1;
 pub const RM_HTCONV_TUBE_LAYOUT_ALIGNED: i32 = 0;
 /// Tube layout code: staggered tubes.
 pub const RM_HTCONV_TUBE_LAYOUT_STAGGERED: i32 = 1;
-
 /// Range code: no input outside the validity range.
 pub const RM_HTCONV_RANGE_IN: i32 = 0;
 /// Range code: the Reynolds number `re`.
@@ -72,7 +70,6 @@ pub const RM_HTCONV_RANGE_PE: i32 = 8;
 pub const RM_HTCONV_RANGE_GZ: i32 = 9;
 /// Range code: a name that this table does not know.
 pub const RM_HTCONV_RANGE_OTHER: i32 = 255;
-
 /// The estimate as the C caller sees it.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -86,19 +83,24 @@ pub struct RmHtconvEstimate<T> {
 /// The range code of an input name (`None` gives 0, an unknown name gives 255).
 #[must_use]
 pub fn range_code(name: Option<&str>) -> i32 {
-    match name {
-        None => RM_HTCONV_RANGE_IN,
-        Some("re") => RM_HTCONV_RANGE_RE,
-        Some("pr") => RM_HTCONV_RANGE_PR,
-        Some("ra") => RM_HTCONV_RANGE_RA,
-        Some("re_c") => RM_HTCONV_RANGE_RE_C,
-        Some("viscosity_ratio") => RM_HTCONV_RANGE_VISCOSITY_RATIO,
-        Some("h_over_l") => RM_HTCONV_RANGE_H_OVER_L,
-        Some("st_over_sl") => RM_HTCONV_RANGE_ST_OVER_SL,
-        Some("pe") => RM_HTCONV_RANGE_PE,
-        Some("gz") => RM_HTCONV_RANGE_GZ,
-        Some(_) => RM_HTCONV_RANGE_OTHER,
-    }
+    const NAMES: [&str; 9] = [
+        "re",
+        "pr",
+        "ra",
+        "re_c",
+        "viscosity_ratio",
+        "h_over_l",
+        "st_over_sl",
+        "pe",
+        "gz",
+    ];
+    name.map_or(RM_HTCONV_RANGE_IN, |n| {
+        NAMES
+            .iter()
+            .position(|x| *x == n)
+            .and_then(|k| i32::try_from(k + 1).ok())
+            .unwrap_or(RM_HTCONV_RANGE_OTHER)
+    })
 }
 
 /// Converts a core estimate to the C struct.
@@ -267,84 +269,14 @@ pub extern "C" fn rm_htconv_version() -> *const c_char {
     VERSION_C.as_ptr().cast()
 }
 
-export!(
-    flow,
-    "Dittus-Boelter Nusselt number; `heat_flow` is 0 (to fluid) or 1 (from fluid).",
-    rm_htconv_dittus_boelter_nusselt,
-    rm_htconv_dittus_boelter_nusselt_f32,
-    ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt,
-    re,
-    pr,
-    heat_flow
-);
-export!(
-    floats,
-    "Gnielinski Nusselt number for a Darcy friction factor `fd`.",
-    rm_htconv_gnielinski_nusselt,
-    rm_htconv_gnielinski_nusselt_f32,
-    ricemath_ht_conv::internal_turbulent::gnielinski_nusselt,
-    re,
-    pr,
-    fd
-);
-export!(
-    floats,
-    "Petukhov friction factor of smooth tubes.",
-    rm_htconv_petukhov_friction_factor,
-    rm_htconv_petukhov_friction_factor_f32,
-    ricemath_ht_conv::internal_turbulent::petukhov_friction_factor,
-    re
-);
-export!(
-    floats,
-    "Sieder-Tate Nusselt number for turbulent flow.",
-    rm_htconv_sieder_tate_turbulent_nusselt,
-    rm_htconv_sieder_tate_turbulent_nusselt_f32,
-    ricemath_ht_conv::internal_classic::sieder_tate_turbulent_nusselt,
-    re,
-    pr,
-    viscosity_ratio
-);
-export!(
-    floats,
-    "Colburn Nusselt number.",
-    rm_htconv_colburn_nusselt,
-    rm_htconv_colburn_nusselt_f32,
-    ricemath_ht_conv::internal_classic::colburn_nusselt,
-    re,
-    pr
-);
-export!(
-    floats,
-    "Petukhov Nusselt number for a Darcy friction factor `fd`.",
-    rm_htconv_petukhov_nusselt,
-    rm_htconv_petukhov_nusselt_f32,
-    ricemath_ht_conv::internal_classic::petukhov_nusselt,
-    re,
-    pr,
-    fd
-);
-export!(
-    floats,
-    "Hausen Nusselt number for laminar thermal entry flow.",
-    rm_htconv_hausen_nusselt,
-    rm_htconv_hausen_nusselt_f32,
-    ricemath_ht_conv::internal_laminar::hausen_nusselt,
-    re,
-    pr,
-    d_over_l
-);
-export!(
-    floats,
-    "Sieder-Tate Nusselt number for laminar thermal entry flow.",
-    rm_htconv_sieder_tate_laminar_nusselt,
-    rm_htconv_sieder_tate_laminar_nusselt_f32,
-    ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt,
-    re,
-    pr,
-    d_over_l,
-    viscosity_ratio
-);
+export! { flow, "Dittus-Boelter Nusselt number; `heat_flow` is 0 (to fluid) or 1 (from fluid).", rm_htconv_dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt_f32, ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt, re, pr, heat_flow }
+export! { floats, "Gnielinski Nusselt number for a Darcy friction factor `fd`.", rm_htconv_gnielinski_nusselt, rm_htconv_gnielinski_nusselt_f32, ricemath_ht_conv::internal_turbulent::gnielinski_nusselt, re, pr, fd }
+export! { floats, "Petukhov friction factor of smooth tubes.", rm_htconv_petukhov_friction_factor, rm_htconv_petukhov_friction_factor_f32, ricemath_ht_conv::internal_turbulent::petukhov_friction_factor, re }
+export! { floats, "Sieder-Tate Nusselt number for turbulent flow.", rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_sieder_tate_turbulent_nusselt_f32, ricemath_ht_conv::internal_classic::sieder_tate_turbulent_nusselt, re, pr, viscosity_ratio }
+export! { floats, "Colburn Nusselt number.", rm_htconv_colburn_nusselt, rm_htconv_colburn_nusselt_f32, ricemath_ht_conv::internal_classic::colburn_nusselt, re, pr }
+export! { floats, "Petukhov Nusselt number for a Darcy friction factor `fd`.", rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, ricemath_ht_conv::internal_classic::petukhov_nusselt, re, pr, fd }
+export! { floats, "Hausen Nusselt number for laminar thermal entry flow.", rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, ricemath_ht_conv::internal_laminar::hausen_nusselt, re, pr, d_over_l }
+export! { floats, "Sieder-Tate Nusselt number for laminar thermal entry flow.", rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt, re, pr, d_over_l, viscosity_ratio }
 
 #[cfg(test)]
 mod tests {
