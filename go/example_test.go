@@ -16,8 +16,9 @@ func ExampleConcentricCylindersConductivityRatio() {
 	}
 	fmt.Printf("conductivity ratio: %.10g; in range: %t; flag: %s\n", estimate.Value, estimate.InRange(), estimate.OutOfRange)
 	// docs:end
+
 	// Output:
-	// pending
+	// conductivity ratio: 3.44887794e-05; in range: false; flag: ra
 }
 
 func ExampleHollandsHorizontalEnclosureNusselt() {
@@ -28,7 +29,7 @@ func ExampleHollandsHorizontalEnclosureNusselt() {
 	}
 	fmt.Printf("Hollands Nu: %.10g; in range: %t\n", estimate.Value, estimate.InRange())
 	// Output:
-	// pending
+	// Hollands Nu: 1; in range: true
 }
 
 func ExampleHorizontalPlateUpperHotNusselt() {
@@ -39,7 +40,7 @@ func ExampleHorizontalPlateUpperHotNusselt() {
 	}
 	fmt.Printf("upper hot plate Nu: %.10g; flag: %s\n", estimate.Value, estimate.OutOfRange)
 	// Output:
-	// pending
+	// upper hot plate Nu: 0.54; flag: ra
 }
 
 func ExampleDittusBoelterNusselt() {
@@ -50,7 +51,7 @@ func ExampleDittusBoelterNusselt() {
 	}
 	fmt.Printf("Dittus-Boelter Nu: %.10g; flag: %s\n", estimate.Value, estimate.OutOfRange)
 	// Output:
-	// pending
+	// Dittus-Boelter Nu: 0.001451201892; flag: re
 }
 
 func Example_errors() {
@@ -63,6 +64,9 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
-	// pending
+	// invalid input: true
+	// field: re; reason: must be finite and greater than 0
+	// error: invalid input re: must be finite and greater than 0
 }
