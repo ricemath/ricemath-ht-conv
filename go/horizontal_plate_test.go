@@ -34,17 +34,16 @@ func TestHorizontalPlateUpperHotNusseltReplay(t *testing.T) {
 
 func TestHorizontalPlateLowerHotNusseltProperties(t *testing.T) {
 	e, err := HorizontalPlateLowerHotNusselt(1e8)
-	require(t, !(err != nil), err)
+	require(t, err == nil, err)
 	requireNear(t, e.Value, 27, 1e-12)
-
 	for _, f := range []func(float64) (Estimate[float64], error){HorizontalPlateUpperHotNusselt[float64], HorizontalPlateLowerHotNusselt[float64]} {
 		for _, ra := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 			_, err := f(ra)
 			if ra == 0 {
-				require(t, !(!errors.Is(err, ErrNoValue)), err)
+				require(t, errors.Is(err, ErrNoValue), err)
 			} else {
 				var invalid *InvalidInputError
-				require(t, !(!errors.As(err, &invalid) || invalid.Name != "ra"), err)
+				require(t, errors.As(err, &invalid) && invalid.Name == "ra", err)
 			}
 		}
 	}
