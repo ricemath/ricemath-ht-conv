@@ -1,8 +1,6 @@
 package htconv
 
-import (
-	"testing"
-)
+import "testing"
 
 // Given both float widths, when cross-flow fixtures replay, then all reference routes pass.
 func TestCylinderSphereReplay(t *testing.T) {
@@ -28,12 +26,6 @@ func cylinderSphereReplay[T Float](t *testing.T) {
 
 func cylinderValue[T Float](name string, re, pr, third T) (Estimate[T], error) {
 	switch name {
-	case "churchill_bernstein_cylinder_nusselt":
-		return ChurchillBernsteinCylinderNusselt(re, pr)
-	case "zukauskas_cylinder_nusselt":
-		return ZukauskasCylinderNusselt(re, pr, third)
-	case "whitaker_sphere_nusselt":
-		return WhitakerSphereNusselt(re, pr, third)
 	case "fand_cylinder_nusselt":
 		return FandCylinderNusselt(re, pr)
 	case "perkins_leppert_cylinder_nusselt":

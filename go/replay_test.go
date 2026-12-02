@@ -4,12 +4,19 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
 )
+
+type replayChecks []string
+
+func (c *replayChecks) check(ok bool, format string, a ...any) {
+	if !ok {
+		*c = append(*c, fmt.Sprintf(format, a...))
+	}
+}
 
 type replayReport struct {
 	rows, errorRows, flaggedRows, xRows, monoSteps int
@@ -83,9 +90,9 @@ func replay[T Float](t replaySink, name string, f func(string, []T) (Estimate[T]
 	return report
 }
 
-func replayTable[T Float](table *fixture.Table, name string, f func(string, []T) (Estimate[T], error), xRelative float64) (replayReport, []string) {
+func replayTable[T Float](table *fixture.Table, name string, f func(string, []T) (Estimate[T], error), xRelative float64) (replayReport, replayChecks) {
 	report := replayReport{}
-	var failures []string
+	var failures replayChecks
 	last := make(map[string][2]float64)
 	for _, row := range table.Rows {
 		get := func(c string) string { return row[table.Col(c)] }
@@ -98,36 +105,25 @@ func replayTable[T Float](table *fixture.Table, name string, f func(string, []T)
 		est, err := f(get("variant"), a)
 		if get("error") != "-" {
 			report.errorRows++
-			if !replayError(get("error"), err) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, get("error"), err))
-			}
+			failures.check(replayError(get("error"), err), "%s: expected %s, got %v", at, get("error"), err)
 			continue
 		}
 		if err != nil {
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, err))
 			continue
 		}
-		y, bound, checks := replayValue[T](get, est, &report, xRelative)
-		for _, check := range checks {
-			failures = append(failures, at+": "+check)
-		}
+		y, bound := replayValue(get, est, &report, xRelative, at, &failures)
 		if get("mono") == "up" {
 			key := strings.Join([]string{get("variant"), get("a2"), get("a3"), get("a4"), get("a5")}, "\t")
 			if prev, ok := last[key]; ok {
 				report.monoSteps++
-				if prev[0]-y > 2*math.Max(bound, prev[1]) || math.IsNaN(y) {
-					failures = append(failures, at+": route P: not rising")
-				}
+				failures.check(prev[0]-y <= 2*math.Max(bound, prev[1]), "%s: route P: not rising", at)
 			}
 			last[key] = [2]float64{y, bound}
 		}
 	}
-	if report.rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
-	if report.errorRows+report.flaggedRows > report.rows || report.xRows+report.monoSteps > 2*report.rows || !isFinite(report.worst) {
-		failures = append(failures, "inconsistent report")
-	}
+	failures.check(report.rows > 0, "no rows of %s", name)
+	failures.check(report.errorRows+report.flaggedRows <= report.rows && report.xRows+report.monoSteps <= 2*report.rows && isFinite(report.worst), "inconsistent report")
 	return report, failures
 }
 
@@ -139,8 +135,7 @@ func replayError(want string, err error) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-func replayValue[T Float](get func(string) string, est Estimate[T], r *replayReport, xRelative float64) (float64, float64, []string) {
-	var failures []string
+func replayValue[T Float](get func(string) string, est Estimate[T], r *replayReport, xRelative float64, at string, failures *replayChecks) (float64, float64) {
 	o, y := num(get("o")), float64(est.Value)
 	flag := get("range")
 	if flag == "in" {
@@ -148,28 +143,22 @@ func replayValue[T Float](get func(string) string, est Estimate[T], r *replayRep
 	} else {
 		r.flaggedRows++
 	}
-	if est.OutOfRange != flag {
-		failures = append(failures, fmt.Sprintf("range: got %q, expected %q", est.OutOfRange, flag))
-	}
+	failures.check(est.OutOfRange == flag, "%s: range: got %q, expected %q", at, est.OutOfRange, flag)
 	unit := float64(epsilon[T]()) * num(get("scale"))
 	bound := num(get("k")) * unit
 	if unit > 0 {
 		r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
 	}
-	if math.Abs(y-o) > bound || math.IsNaN(y) {
-		failures = append(failures, fmt.Sprintf("route O: got %e, oracle %e, bound %e", y, o, bound))
-	}
+	failures.check(math.Abs(y-o) <= bound, "%s: route O: got %e, oracle %e, bound %e", at, y, o, bound)
 	if x, ok := opt(get("x")); ok {
 		r.xRows++
 		xBound := bound + math.Abs(x-o)
 		if xRelative > 0 {
 			xBound = xRelative * math.Abs(x)
 		}
-		if math.Abs(y-x) > xBound || math.IsNaN(y) {
-			failures = append(failures, fmt.Sprintf("route X: got %e, ht %e", y, x))
-		}
+		failures.check(math.Abs(y-x) <= xBound, "%s: route X: got %e, ht %e", at, y, x)
 	}
-	return y, bound, failures
+	return y, bound
 }
 
 // Normalize the comment-only supplement to reuse O, error and range checks;
@@ -180,16 +169,13 @@ func replayCylinderMore[T Float](t *testing.T) {
 	if is32[T]() {
 		path = "../tests/data/cylinder_more_f32.tsv"
 	}
-	data, err := os.ReadFile(path)
+	raw, err := fixture.Read(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k range x mono")}
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		r := strings.Split(line, "\t")
+	// The supplement has no column header: Read retained its first row as Columns.
+	for _, r := range append([][]string{raw.Columns}, raw.Rows...) {
 		e, flag, x := "-", r[8], r[5]
 		if r[7] != "-" {
 			e = "InvalidInput:" + r[7]
@@ -205,9 +191,7 @@ func replayCylinderMore[T Float](t *testing.T) {
 	r, failures := replayTable(table, "cylinder_more", func(name string, a []T) (Estimate[T], error) {
 		return cylinderValue(name, a[0], a[1], a[2])
 	}, 1e-12)
-	if r.rows != 140 || r.errorRows != 38 {
-		failures = append(failures, "wrong supplement row counts")
-	}
+	failures.check(r.rows == 140 && r.errorRows == 38, "wrong supplement row counts")
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s\n%s", path, strings.Join(failures, "\n"))
 	}
