@@ -77,7 +77,7 @@ def declarations(line: str, number: int) -> str:
                 fail(number, line)
             params.append(f"{kind} {arg}")
         params.extend((f"rm_htconv_estimate{suffix} *out", "rm_htconv_error_detail *detail"))
-        result.append(f"/* {doc} */ int32_t {name}({', '.join(params)});\n")
+        result.append(f"/* {doc} */\nint32_t {name}({', '.join(params)});\n")
     return "".join(result)
 
 
@@ -106,7 +106,7 @@ def fixed(line: str, number: int, doc: str) -> str:
         fail(number, line)
     name, arg, ret = match.groups()
     params = "int32_t code" if arg else "void"
-    return f"/* {doc} */ {TYPES.get(ret, 'const char *')} {name}({params});\n"
+    return f"/* {doc} */\n{TYPES.get(ret, 'const char *')} {name}({params});\n"
 
 
 def generate() -> str:
