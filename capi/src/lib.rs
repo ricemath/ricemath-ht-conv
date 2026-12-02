@@ -82,6 +82,7 @@ pub struct RmHtconvEstimate<T> {
 
 /// The range code of an input name (`None` gives 0, an unknown name gives 255).
 #[must_use]
+#[rustfmt::skip]
 pub fn range_code(name: Option<&str>) -> i32 {
     const NAMES: [&str; 9] = [
         "re",
@@ -279,6 +280,7 @@ export! { floats, "Hausen Nusselt number for laminar thermal entry flow.", rm_ht
 export! { floats, "Sieder-Tate Nusselt number for laminar thermal entry flow.", rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt, re, pr, d_over_l, viscosity_ratio }
 
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
@@ -325,52 +327,13 @@ mod tests {
                         assert_eq!(out.value.to_bits(), want.value.to_bits());
                         assert!((f64::from(out.value) - 230.0).abs() < 1e-3);
                     }
-                    same!(
-                        $t,
-                        $gn,
-                        tu::gnielinski_nusselt::<$t>,
-                        [(5e4, 3.0, 0.02), (2e3, 3.0, 0.03), (1e4, 1.0, 0.03)]
-                    );
-                    same!(
-                        $t,
-                        $pf,
-                        tu::petukhov_friction_factor::<$t>,
-                        [(5e4), (1e2), (1e5)]
-                    );
-                    same!(
-                        $t,
-                        $st,
-                        cl::sieder_tate_turbulent_nusselt::<$t>,
-                        [(5e4, 3.0, 1.1), (50.0, 3.0, 1.1), (1e5, 1.0, 1.0)]
-                    );
-                    same!(
-                        $t,
-                        $co,
-                        cl::colburn_nusselt::<$t>,
-                        [(5e4, 3.0), (1e3, 1.0), (1e5, 1.0)]
-                    );
-                    same!(
-                        $t,
-                        $pn,
-                        cl::petukhov_nusselt::<$t>,
-                        [(5e4, 3.0, 0.02), (2e3, 3.0, 0.03), (1e4, 1.0, 0.03)]
-                    );
-                    same!(
-                        $t,
-                        $ha,
-                        la::hausen_nusselt::<$t>,
-                        [(1e3, 3.0, 0.01), (1e5, 3.0, 0.5), (500.0, 1.0, 0.05)]
-                    );
-                    same!(
-                        $t,
-                        $sl,
-                        la::sieder_tate_laminar_nusselt::<$t>,
-                        [
-                            (1e3, 3.0, 0.01, 1.1),
-                            (1e5, 3.0, 0.5, 1.0),
-                            (500.0, 1.0, 0.05, 1.0)
-                        ]
-                    );
+                    same!($t, $gn, tu::gnielinski_nusselt::<$t>, [(5e4, 3.0, 0.02), (2e3, 3.0, 0.03), (1e4, 1.0, 0.03)]);
+                    same!($t, $pf, tu::petukhov_friction_factor::<$t>, [(5e4), (1e2), (1e5)]);
+                    same!($t, $st, cl::sieder_tate_turbulent_nusselt::<$t>, [(5e4, 3.0, 1.1), (50.0, 3.0, 1.1), (1e5, 1.0, 1.0)]);
+                    same!($t, $co, cl::colburn_nusselt::<$t>, [(5e4, 3.0), (1e3, 1.0), (1e5, 1.0)]);
+                    same!($t, $pn, cl::petukhov_nusselt::<$t>, [(5e4, 3.0, 0.02), (2e3, 3.0, 0.03), (1e4, 1.0, 0.03)]);
+                    same!($t, $ha, la::hausen_nusselt::<$t>, [(1e3, 3.0, 0.01), (1e5, 3.0, 0.5), (500.0, 1.0, 0.05)]);
+                    same!($t, $sl, la::sieder_tate_laminar_nusselt::<$t>, [(1e3, 3.0, 0.01, 1.1), (1e5, 3.0, 0.5, 1.0), (500.0, 1.0, 0.05, 1.0)]);
                 }
 
                 #[test]
@@ -405,44 +368,12 @@ mod tests {
             }
         };
     }
-    suite!(
-        f64s,
-        f64,
-        rm_htconv_dittus_boelter_nusselt,
-        rm_htconv_gnielinski_nusselt,
-        rm_htconv_petukhov_friction_factor,
-        rm_htconv_sieder_tate_turbulent_nusselt,
-        rm_htconv_colburn_nusselt,
-        rm_htconv_petukhov_nusselt,
-        rm_htconv_hausen_nusselt,
-        rm_htconv_sieder_tate_laminar_nusselt
-    );
-    suite!(
-        f32s,
-        f32,
-        rm_htconv_dittus_boelter_nusselt_f32,
-        rm_htconv_gnielinski_nusselt_f32,
-        rm_htconv_petukhov_friction_factor_f32,
-        rm_htconv_sieder_tate_turbulent_nusselt_f32,
-        rm_htconv_colburn_nusselt_f32,
-        rm_htconv_petukhov_nusselt_f32,
-        rm_htconv_hausen_nusselt_f32,
-        rm_htconv_sieder_tate_laminar_nusselt_f32
-    );
+    suite!(f64s, f64, rm_htconv_dittus_boelter_nusselt, rm_htconv_gnielinski_nusselt, rm_htconv_petukhov_friction_factor, rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_colburn_nusselt, rm_htconv_petukhov_nusselt, rm_htconv_hausen_nusselt, rm_htconv_sieder_tate_laminar_nusselt);
+    suite!(f32s, f32, rm_htconv_dittus_boelter_nusselt_f32, rm_htconv_gnielinski_nusselt_f32, rm_htconv_petukhov_friction_factor_f32, rm_htconv_sieder_tate_turbulent_nusselt_f32, rm_htconv_colburn_nusselt_f32, rm_htconv_petukhov_nusselt_f32, rm_htconv_hausen_nusselt_f32, rm_htconv_sieder_tate_laminar_nusselt_f32);
 
     #[test]
     fn range_and_error_codes() {
-        let names = [
-            "re",
-            "pr",
-            "ra",
-            "re_c",
-            "viscosity_ratio",
-            "h_over_l",
-            "st_over_sl",
-            "pe",
-            "gz",
-        ];
+        let names = ["re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"];
         for (i, n) in names.iter().enumerate() {
             assert_eq!(range_code(Some(n)), i32::try_from(i + 1).unwrap());
         }
@@ -471,15 +402,7 @@ mod tests {
                 .to_str()
                 .unwrap()
         };
-        let want = [
-            "ok",
-            "invalid_input",
-            "no_value",
-            "out_of_range",
-            "null_pointer",
-            "panic",
-            "unknown_error",
-        ];
+        let want = ["ok", "invalid_input", "no_value", "out_of_range", "null_pointer", "panic", "unknown_error"];
         for (i, w) in want.iter().enumerate() {
             assert_eq!(text(i32::try_from(i).unwrap()), *w);
         }
