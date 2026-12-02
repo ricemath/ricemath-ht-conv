@@ -4,7 +4,7 @@
 mod tests {
 
     use core::ptr;
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::time::Instant;
 
     use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
@@ -140,6 +140,74 @@ mod tests {
         differences
     }
 
+    #[derive(Clone, Copy)]
+    enum Probe {
+        Float(f64),
+        Code(i32),
+        Rows(u32),
+    }
+
+    fn check_input_call<T: Bits>(
+        names: &[&str],
+        result: Result<Estimate<T>, Error>,
+        code: Option<i32>,
+        null: bool,
+        mut call: impl FnMut(*mut RmHtconvEstimate<T>, *mut RmHtconvErrorDetail) -> i32,
+    ) {
+        let marker = RmHtconvEstimate {
+            value: T::from_f64(-7.0),
+            out_of_range: -7,
+        };
+        let mut out = marker;
+        let mut got = detail(true);
+        let actual = call(
+            if null { ptr::null_mut() } else { &raw mut out },
+            &raw mut got,
+        );
+        if let Some(code) = code {
+            assert_eq!(actual, code, "{names:?}");
+        }
+        let expected = if null {
+            let mut d = detail(false);
+            d.code = code.unwrap();
+            for (dest, byte) in d.field.iter_mut().zip(b"out") {
+                *dest = core::ffi::c_char::from_ne_bytes([*byte]);
+            }
+            for (dest, byte) in d.reason.iter_mut().zip(b"the pointer is null") {
+                *dest = core::ffi::c_char::from_ne_bytes([*byte]);
+            }
+            d
+        } else {
+            match result {
+                Ok(e) => {
+                    assert_eq!(actual, 0);
+                    assert_eq!(out.value.bits(), e.value.bits());
+                    assert_eq!(out.out_of_range, range_code(e.out_of_range));
+                    detail(false)
+                }
+                Err(e) => fault_of(&e, names).detail(),
+            }
+        };
+        assert_eq!(actual, expected.code, "{names:?}");
+        assert_eq!(got, expected, "{names:?}");
+        assert_eq!(
+            got.expected_value.to_bits(),
+            expected.expected_value.to_bits()
+        );
+        assert_eq!(got.found_value.to_bits(), expected.found_value.to_bits());
+        if actual != 0 {
+            assert_eq!(out, marker);
+            let mut fresh = marker;
+            let output = if null {
+                ptr::null_mut()
+            } else {
+                &raw mut fresh
+            };
+            assert_eq!(call(output, ptr::null_mut()), actual);
+            assert_eq!(fresh, marker);
+        }
+    }
+
     fn flow(variant: &str) -> (HeatFlow, i32) {
         match variant {
             "to_fluid" => (HeatFlow::ToFluid, RM_HTCONV_HEAT_FLOW_TO_FLUID),
@@ -160,6 +228,8 @@ mod tests {
     ($( $module:ident::$core:ident, $c64:ident, $c32:ident, [$($arg:ident: $kind:ident),+]; )+) => {
         functions!(@dispatch replay64, f64, [$($module::$core, $c64, [$($arg: $kind),+];)+]);
         functions!(@dispatch replay32, f32, [$($module::$core, $c32, [$($arg: $kind),+];)+]);
+        functions!(@inputs inputs64, f64, [$($module::$core, $c64, [$($arg: $kind),+];)+]);
+        functions!(@inputs inputs32, f32, [$($module::$core, $c32, [$($arg: $kind),+];)+]);
         const FUNCTIONS: &[&str] = &[$(stringify!($core)),+];
     };
     (@dispatch $name:ident, $t:ty,
@@ -181,6 +251,79 @@ mod tests {
             }
         }
     };
+    (@inputs $name:ident, $t:ty,
+        [$($module:ident::$core:ident, $c:ident, [$($arg:ident: $kind:ident),+];)+]) => {
+        fn $name(row: &Row<'_>) -> usize {
+            match row.function {
+                $(stringify!($core) => {
+                    let names = &[$(stringify!($arg),)+ "out"];
+                    let cases = [$(functions!(@cases $kind)),+];
+                    let mut count = 0;
+                    for (k, probes) in cases.iter().enumerate() {
+                        for probe in probes {
+                            let mut inputs = row.args.iter();
+                            $(let base = functions!(@arg $kind, $t, row, inputs);
+                              let $arg = functions!(@change $kind, $t, base,
+                                  (names[k] == stringify!($arg)).then_some(*probe));)+
+                            assert!(inputs.next().is_none());
+                            let result = (|| {
+                                $(let $arg = $arg.0?;)+
+                                ricemath_ht_conv::$module::$core::<$t>($($arg),+)
+                            })();
+                            let position = 256 * i32::try_from(k + 1).unwrap();
+                            let code = match probe {
+                                Probe::Float(v) if !v.is_finite() => Some(1 + position),
+                                Probe::Code(_) | Probe::Rows(0) => Some(1 + position),
+                                _ => None,
+                            };
+                            check_input_call(names, result, code, false, |out, detail| {
+                                // SAFETY: pointers refer to distinct writable local structs or null.
+                                unsafe { $c($($arg.1,)+ out, detail) }
+                            });
+                            count += 1;
+                        }
+                    }
+                    let mut inputs = row.args.iter();
+                    $(let $arg = functions!(@arg $kind, $t, row, inputs);)+
+                    assert!(inputs.next().is_none());
+                    check_input_call(names,
+                        ricemath_ht_conv::$module::$core::<$t>($($arg.0),+),
+                        Some(4 + 256 * i32::try_from(names.len()).unwrap()), true,
+                        |out, detail| {
+                            // SAFETY: pointers refer to distinct writable local structs or null.
+                            unsafe { $c($($arg.1,)+ out, detail) }
+                        });
+                    count + 1
+                },)+
+                _ => panic!("unknown function {}", row.function),
+            }
+        }
+    };
+    (@cases float) => { vec![Probe::Float(f64::NAN), Probe::Float(f64::INFINITY),
+        Probe::Float(f64::NEG_INFINITY), Probe::Float(-1.0), Probe::Float(0.0)] };
+    (@cases flow) => { vec![Probe::Code(-1), Probe::Code(2), Probe::Code(i32::MAX)] };
+    (@cases layout) => { functions!(@cases flow) };
+    (@cases rows) => { vec![Probe::Rows(0), Probe::Rows(u32::MAX)] };
+    (@change float, $t:ty, $base:ident, $probe:expr) => {{
+        let value = match $probe { Some(Probe::Float(v)) => <$t>::from_f64(v),
+            None => $base.0, _ => unreachable!() };
+        (Ok::<_, Error>(value), value)
+    }};
+    (@change flow, $t:ty, $base:ident, $probe:expr) => {{
+        let code = match $probe { Some(Probe::Code(v)) => v,
+            None => $base.1, _ => unreachable!() };
+        (heat_flow(code), code)
+    }};
+    (@change layout, $t:ty, $base:ident, $probe:expr) => {{
+        let code = match $probe { Some(Probe::Code(v)) => v,
+            None => $base.1, _ => unreachable!() };
+        (tube_layout(code), code)
+    }};
+    (@change rows, $t:ty, $base:ident, $probe:expr) => {{
+        let value = match $probe { Some(Probe::Rows(v)) => v,
+            None => $base.0, _ => unreachable!() };
+        (Ok::<_, Error>(value), value)
+    }};
     (@arg float, $t:ty, $row:ident, $inputs:ident) => {{
         let value = <$t>::from_f64(*$inputs.next().unwrap());
         (value, value)
@@ -304,6 +447,52 @@ functions! {
         for function in FUNCTIONS {
             assert!(functions.get(function).is_some_and(|n| *n > 0));
         }
+    }
+
+    #[test]
+    fn input_checks() {
+        let started = Instant::now();
+        let mut checks = 0;
+        let run64: fn(&Row<'_>) -> usize = inputs64;
+        for (text, run) in [
+            (include_str!("../../tests/fixtures/values.tsv"), run64),
+            (
+                include_str!("../../tests/fixtures/values_f32.tsv"),
+                inputs32,
+            ),
+        ] {
+            let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+            let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+            let column = |name| columns.iter().position(|c| *c == name).unwrap();
+            let mut seen = BTreeSet::new();
+            for line in lines {
+                let cells: Vec<_> = line.split('\t').collect();
+                let get = |name| cells[column(name)];
+                if get("error") != "-" || seen.contains(get("function")) {
+                    continue;
+                }
+                let row = Row {
+                    function: get("function"),
+                    variant: get("variant"),
+                    args: ["a1", "a2", "a3", "a4", "a5"]
+                        .into_iter()
+                        .map(get)
+                        .filter(|s| *s != "-")
+                        .map(|s| s.parse().unwrap())
+                        .collect(),
+                    error: "-",
+                    range: get("range"),
+                };
+                checks += run(&row);
+                seen.insert(row.function);
+            }
+            assert_eq!(seen.len(), 31);
+        }
+        assert_eq!(checks, 800);
+        println!(
+            "input checks: {checks} probes, {:.6}s",
+            started.elapsed().as_secs_f64()
+        );
     }
 
     #[test]
