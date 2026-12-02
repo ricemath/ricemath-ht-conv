@@ -138,7 +138,8 @@ if __name__ == "__main__":
                 f"mpmath={mp.__version__} numpy={np.__version__} ht={ht.__version__} "
                 f"date={day} precision=50\n"
                 "# function re pr viscosity_ratio o x k invalid_name range; tab-separated\n"
-                "# bound=|y-o|<=k*eps*abs(o); k=max(16,ceil(numpy_error/eps/abs(o))+8); X relative=1e-12\n"
+                "# bound=|y-o|<=k*eps*abs(o); k=max(16,ceil(numpy_error/eps/abs(o))+8); "
+                "X relative=1e-12\n"
             )
             (ROOT / "tests" / "data" / f"cylinder_more{suffix}.tsv").write_text(
                 header + "\n".join(rows) + "\n", encoding="utf-8"
