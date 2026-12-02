@@ -4,7 +4,7 @@
 mod tests {
 
     use core::ptr;
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::time::Instant;
 
     use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
@@ -469,11 +469,11 @@ functions! {
             let mut lines = text.lines().filter(|line| !line.starts_with('#'));
             let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
             let column = |name| columns.iter().position(|c| *c == name).unwrap();
-            let mut seen = BTreeMap::new();
+            let mut seen = BTreeSet::new();
             for line in lines {
                 let cells: Vec<_> = line.split('\t').collect();
                 let get = |name| cells[column(name)];
-                if get("error") != "-" || seen.contains_key(get("function")) {
+                if get("error") != "-" || seen.contains(get("function")) {
                     continue;
                 }
                 let row = Row {
@@ -489,7 +489,7 @@ functions! {
                     range: get("range"),
                 };
                 checks += run(&row);
-                seen.insert(row.function, ());
+                seen.insert(row.function);
             }
             assert_eq!(seen.len(), 31);
         }
