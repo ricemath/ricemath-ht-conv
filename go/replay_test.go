@@ -165,8 +165,7 @@ func replayValue[T Float](get func(string) string, est Estimate[T], r *replayRep
 	return y, bound
 }
 
-// Normalize the comment-only supplement to reuse O, error and range checks;
-// its X rule is separately 1e-12 relative in float64, absent in float32.
+// Normalize supplement rows for shared checks; X is 1e-12 relative in float64, absent in float32.
 func replayCylinderMore[T Float](t *testing.T) {
 	t.Helper()
 	path, raw := replayFixture[T]("../tests/data/cylinder_more")

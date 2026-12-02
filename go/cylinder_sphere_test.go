@@ -6,6 +6,8 @@ import "testing"
 func TestCylinderSphereReplay(t *testing.T) {
 	cylinderSphereReplay[float64](t)
 	cylinderSphereReplay[float32](t)
+	replayCylinderMore[float64](t)
+	replayCylinderMore[float32](t)
 }
 
 func cylinderSphereReplay[T Float](t *testing.T) {
@@ -16,5 +18,4 @@ func cylinderSphereReplay[T Float](t *testing.T) {
 	if c.rows+z.rows+w.rows != 379 {
 		t.Fatal(c, z, w)
 	}
-	replayCylinderMore[T](t)
 }
