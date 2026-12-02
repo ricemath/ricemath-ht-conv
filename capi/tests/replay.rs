@@ -1,7 +1,320 @@
-//! Replay the generated fixture inputs through the core and exported C functions.
+//! Replay fixture inputs through the Rust core and every exported C correlation.
+
+use core::ptr;
+use std::collections::BTreeMap;
+use std::time::Instant;
+
+use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
+use ricemath_ht_conv_capi::*;
+
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+struct Row<'a> {
+    function: &'a str,
+    variant: &'a str,
+    args: Vec<f64>,
+    error: &'a str,
+    range: &'a str,
+}
+
+fn detail(dirty: bool) -> RmHtconvErrorDetail {
+    if dirty {
+        RmHtconvErrorDetail {
+            code: -1,
+            set: 31,
+            expected: u64::MAX,
+            found: u64::MAX,
+            index: u64::MAX,
+            expected_value: f64::MAX,
+            found_value: f64::MAX,
+            field: [b'x'.into(); 32],
+            reason: [b'x'.into(); 128],
+        }
+    } else {
+        RmHtconvErrorDetail {
+            code: 0,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        }
+    }
+}
+
+fn compare<T: Bits>(
+    row: &Row<'_>,
+    names: &[&str],
+    core: Result<Estimate<T>, Error>,
+    mut call: impl FnMut(*mut RmHtconvEstimate<T>, *mut RmHtconvErrorDetail) -> i32,
+) -> Vec<String> {
+    let marker = RmHtconvEstimate {
+        value: T::from_f64(-7.0),
+        out_of_range: -7,
+    };
+    let mut out = marker;
+    let mut got_detail = detail(true);
+    let code = call(&raw mut out, &raw mut got_detail);
+    let mut differences = Vec::new();
+    macro_rules! check {
+        ($condition:expr, $message:expr) => {
+            if !$condition {
+                differences.push($message.to_string());
+            }
+        };
+    }
+    let expected_detail = match core {
+        Ok(e) => {
+            check!(code == 0, format!("success code: {code}"));
+            check!(
+                out.value.bits() == e.value.bits(),
+                format!("value bits: {out:?} vs {e:?}")
+            );
+            check!(
+                out.out_of_range == range_code(e.out_of_range),
+                "core range code"
+            );
+            let expected_range = (row.range != "in").then_some(row.range);
+            check!(e.out_of_range == expected_range, "fixture range name");
+            check!(row.error == "-", "fixture expected an error");
+            detail(false)
+        }
+        Err(err) => {
+            let expected = error_code(&err, names);
+            check!(
+                code == expected,
+                format!("error code: {code} vs {expected}")
+            );
+            check!(
+                out.value.bits() == marker.value.bits() && out.out_of_range == marker.out_of_range,
+                "error changed output"
+            );
+            let fixture_code = if row.error == "NoValue" {
+                RM_HTCONV_NO_VALUE
+            } else if let Some(name) = row.error.strip_prefix("InvalidInput:") {
+                let position = names.iter().position(|n| *n == name).unwrap();
+                RM_HTCONV_INVALID_INPUT + 256 * i32::try_from(position + 1).unwrap()
+            } else {
+                -1
+            };
+            check!(
+                code == fixture_code,
+                format!("fixture error: {code} vs {fixture_code}")
+            );
+            out = marker;
+            let null_code = call(&raw mut out, ptr::null_mut());
+            check!(null_code == expected, "null detail error code");
+            check!(
+                out.value.bits() == marker.value.bits() && out.out_of_range == marker.out_of_range,
+                "null detail error changed output"
+            );
+            fault_of(&err, names).detail()
+        }
+    };
+    check!(
+        got_detail == expected_detail
+            && got_detail.expected_value.to_bits() == expected_detail.expected_value.to_bits()
+            && got_detail.found_value.to_bits() == expected_detail.found_value.to_bits(),
+        format!("detail: {got_detail:?} vs {expected_detail:?}")
+    );
+    differences
+}
+
+fn flow(variant: &str) -> (HeatFlow, i32) {
+    match variant {
+        "to_fluid" => (HeatFlow::ToFluid, RM_HTCONV_HEAT_FLOW_TO_FLUID),
+        "from_fluid" => (HeatFlow::FromFluid, RM_HTCONV_HEAT_FLOW_FROM_FLUID),
+        _ => panic!("invalid heat flow {variant}"),
+    }
+}
+fn layout(variant: &str) -> (TubeLayout, i32) {
+    match variant.split('/').next().unwrap() {
+        "aligned" => (TubeLayout::Aligned, RM_HTCONV_TUBE_LAYOUT_ALIGNED),
+        "staggered" => (TubeLayout::Staggered, RM_HTCONV_TUBE_LAYOUT_STAGGERED),
+        _ => panic!("invalid layout {variant}"),
+    }
+}
+
+// One table supplies argument order, names, and types to both precisions and both APIs.
+macro_rules! functions {
+    ($( $module:ident::$core:ident, $c64:ident, $c32:ident, [$($arg:ident: $kind:ident),+]; )+) => {
+        functions!(@dispatch replay64, f64, [$($module::$core, $c64, [$($arg: $kind),+];)+]);
+        functions!(@dispatch replay32, f32, [$($module::$core, $c32, [$($arg: $kind),+];)+]);
+        const FUNCTIONS: &[&str] = &[$(stringify!($core)),+];
+    };
+    (@dispatch $name:ident, $t:ty,
+        [$($module:ident::$core:ident, $c:ident, [$($arg:ident: $kind:ident),+];)+]) => {
+        fn $name(row: &Row<'_>) -> Vec<String> {
+            let mut inputs = row.args.iter();
+            match row.function {
+                $(stringify!($core) => {
+                    $(let $arg = functions!(@arg $kind, $t, row, inputs);)+
+                    assert!(inputs.next().is_none(), "unused arguments");
+                    compare(row, &[$(stringify!($arg),)+ "out"],
+                        ricemath_ht_conv::$module::$core::<$t>($($arg.0),+),
+                        |out, detail| {
+                            // SAFETY: both pointers refer to distinct writable local structs or null.
+                            unsafe { $c($($arg.1,)+ out, detail) }
+                        })
+                },)+
+                _ => vec![format!("unknown function {}", row.function)],
+            }
+        }
+    };
+    (@arg float, $t:ty, $row:ident, $inputs:ident) => {{
+        let value = <$t>::from_f64(*$inputs.next().unwrap());
+        (value, value)
+    }};
+    (@arg flow, $t:ty, $row:ident, $inputs:ident) => { flow($row.variant) };
+    (@arg layout, $t:ty, $row:ident, $inputs:ident) => { layout($row.variant) };
+    (@arg rows, $t:ty, $row:ident, $inputs:ident) => {{
+        let value = $row.variant.split_once('/').unwrap().1.parse::<u32>().unwrap();
+        (value, value)
+    }};
+}
+
+#[rustfmt::skip]
+functions! {
+    internal_turbulent::dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt_f32, [re: float, pr: float, heat_flow: flow];
+    internal_turbulent::gnielinski_nusselt, rm_htconv_gnielinski_nusselt, rm_htconv_gnielinski_nusselt_f32, [re: float, pr: float, fd: float];
+    internal_turbulent::petukhov_friction_factor, rm_htconv_petukhov_friction_factor, rm_htconv_petukhov_friction_factor_f32, [re: float];
+    internal_classic::sieder_tate_turbulent_nusselt, rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_sieder_tate_turbulent_nusselt_f32, [re: float, pr: float, viscosity_ratio: float];
+    internal_classic::colburn_nusselt, rm_htconv_colburn_nusselt, rm_htconv_colburn_nusselt_f32, [re: float, pr: float];
+    internal_classic::petukhov_nusselt, rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, [re: float, pr: float, fd: float];
+    internal_laminar::hausen_nusselt, rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, [re: float, pr: float, d_over_l: float];
+    internal_laminar::sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, [re: float, pr: float, d_over_l: float, viscosity_ratio: float];
+    flat_plate::flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, [re: float, pr: float];
+    flat_plate::flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, [re: float, pr: float];
+    flat_plate::flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, [re: float, pr: float];
+    flat_plate::flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, [re: float, pr: float, re_c: float];
+    flat_plate::churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, [re: float, pr: float];
+    cylinder_sphere::churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, [re: float, pr: float];
+    cylinder_sphere::zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, [re: float, pr: float, pr_wall: float];
+    cylinder_sphere::whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt_f32, [re: float, pr: float, viscosity_ratio: float];
+    natural_external::churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt_f32, [ra: float, pr: float];
+    natural_external::churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, [ra: float, pr: float];
+    natural_external::churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, [ra: float, pr: float];
+    natural_external::churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt_f32, [ra: float, pr: float];
+    horizontal_plate::horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt_f32, [ra: float];
+    horizontal_plate::horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt_f32, [ra: float];
+    enclosure::hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, [ra: float];
+    enclosure::globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, [ra: float, pr: float];
+    enclosure::catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt_f32, [ra: float, pr: float, h_over_l: float];
+    enclosure::macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, [ra: float, pr: float, h_over_l: float];
+    annulus::concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio_f32, [ra: float, pr: float, diameter_ratio: float];
+    annulus::concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio_f32, [ra: float, pr: float, diameter_ratio: float];
+    tube_bank::zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, [layout: layout, re: float, pr: float, pr_wall: float, st_over_sl: float];
+    tube_bank::zukauskas_row_correction, rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, [layout: layout, rows: rows];
+    tube_bank::tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [layout: layout, st_over_d: float, sl_over_d: float];
+}
+
+fn replay_file(name: &str, text: &str, replay: fn(&Row<'_>) -> Vec<String>) {
+    let started = Instant::now();
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let column = |name| columns.iter().position(|c| *c == name).unwrap();
+    let mut functions = BTreeMap::new();
+    let mut ranges = BTreeMap::new();
+    let (mut rows, mut errors, mut no_value) = (0, 0, 0);
+    let mut differences = Vec::new();
+    for line in lines {
+        let cells: Vec<_> = line.split('\t').collect();
+        assert_eq!(cells.len(), columns.len());
+        let get = |name| cells[column(name)];
+        let row = Row {
+            function: get("function"),
+            variant: get("variant"),
+            args: ["a1", "a2", "a3", "a4", "a5"]
+                .into_iter()
+                .map(get)
+                .filter(|s| *s != "-")
+                .map(|s| s.parse::<f64>().unwrap())
+                .collect(),
+            error: get("error"),
+            range: get("range"),
+        };
+        rows += 1;
+        *functions.entry(row.function).or_insert(0) += 1;
+        if row.error == "-" {
+            *ranges.entry(row.range).or_insert(0) += 1;
+        } else {
+            errors += 1;
+            no_value += usize::from(row.error == "NoValue");
+        }
+        for difference in replay(&row) {
+            differences.push(format!(
+                "{name}: {} {} {:?}: {difference}",
+                row.function, row.variant, row.args
+            ));
+        }
+    }
+    println!(
+        "{name}: {rows} rows, {errors} errors ({no_value} NoValue), ranges {ranges:?}, functions {}, {:.3}s",
+        functions.len(),
+        started.elapsed().as_secs_f64()
+    );
+    assert!(
+        differences.is_empty(),
+        "{} differences:\n{}",
+        differences.len(),
+        differences
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert_eq!((rows, errors, no_value), (4026, 710, 433));
+    assert_eq!(
+        ranges,
+        BTreeMap::from([
+            ("in", 1372),
+            ("re", 744),
+            ("pr", 645),
+            ("ra", 363),
+            ("viscosity_ratio", 54),
+            ("st_over_sl", 44),
+            ("h_over_l", 34),
+            ("re_c", 22),
+            ("gz", 20),
+            ("pe", 18),
+        ])
+    );
+    assert_eq!(functions.len(), 31);
+    for function in FUNCTIONS {
+        assert!(functions.get(function).is_some_and(|n| *n > 0));
+    }
+}
 
 #[test]
-fn replay_values() {
-    let replayed = 0;
-    assert_eq!(replayed, 4026, "fixture replay is not implemented yet");
+fn replay_f64() {
+    replay_file(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        replay64,
+    );
+}
+
+#[test]
+fn replay_f32() {
+    replay_file(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        replay32,
+    );
 }
