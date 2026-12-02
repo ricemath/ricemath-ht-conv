@@ -185,8 +185,13 @@ func replayCylinderMore[T Float](t *testing.T) {
 		}
 		table.Rows = append(table.Rows, []string{"cylinder_more", r[0], r[1], r[2], r[3], "-", "-", e, r[4], r[4], r[6], flag, x, "-"})
 	}
+	functions := map[string]func(T, T, T) (Estimate[T], error){
+		"fand_cylinder_nusselt":               func(re, pr, _ T) (Estimate[T], error) { return FandCylinderNusselt(re, pr) },
+		"perkins_leppert_cylinder_nusselt":    PerkinsLeppertCylinderNusselt[T],
+		"sanitjai_goldstein_cylinder_nusselt": func(re, pr, _ T) (Estimate[T], error) { return SanitjaiGoldsteinCylinderNusselt(re, pr) },
+	}
 	r, failures := replayTable(table, "cylinder_more", func(name string, a []T) (Estimate[T], error) {
-		return cylinderValue(name, a[0], a[1], a[2])
+		return functions[name](a[0], a[1], a[2])
 	}, 1e-12)
 	failures.check(r.rows == 140 && r.errorRows == 38, "wrong supplement row counts")
 	if len(failures) > 0 {
