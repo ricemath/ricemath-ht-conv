@@ -13,15 +13,11 @@ import (
 
 func tubeBankLayout(t *testing.T, variant string) TubeLayout {
 	t.Helper()
-	switch variant {
-	case "aligned":
-		return TubeLayoutAligned
-	case "staggered":
-		return TubeLayoutStaggered
-	default:
+	layout, ok := map[string]TubeLayout{"aligned": TubeLayoutAligned, "staggered": TubeLayoutStaggered}[variant]
+	if !ok {
 		t.Fatalf("unknown layout %q", variant)
-		return TubeLayoutAligned
 	}
+	return layout
 }
 
 // Given either float width, when the three fixtures replay, then values, flags and errors match Rust.
@@ -53,36 +49,26 @@ func replayTubeBank[T Float](t *testing.T) {
 			return TubeBankMaxVelocityRatio(tubeBankLayout(t, v), a[0], a[1])
 		}, 92, 13, 0},
 	}
-	total := 0
 	for _, c := range cases {
 		r := replay(t, c.name, c.call)
 		t.Logf("%s report: %+v", c.name, r)
 		if r.rows != c.rows || r.errorRows != c.errors || r.flaggedRows != c.flags || r.xRows != 0 {
 			t.Errorf("%s: unexpected counts %+v", c.name, r)
 		}
-		total += r.rows
-	}
-	if total != 628 {
-		t.Errorf("got %d rows, want 628", total)
 	}
 }
 
 // Given row counts, when corrected, then the table ends match and factors never fall.
 func TestZukauskasRowCorrectionEndsAndTableEnds(t *testing.T) {
-	for _, c := range []struct {
-		layout TubeLayout
-		first  float64
-	}{
-		{TubeLayoutAligned, 0.70}, {TubeLayoutStaggered, 0.64},
-	} {
-		first, err := ZukauskasRowCorrection[float64](c.layout, 1)
-		if err != nil || math.Abs(first.Value-c.first) > 1e-15 {
+	for layout, want := range map[TubeLayout]float64{TubeLayoutAligned: 0.70, TubeLayoutStaggered: 0.64} {
+		first, err := ZukauskasRowCorrection[float64](layout, 1)
+		if err != nil || math.Abs(first.Value-want) > 1e-15 {
 			t.Fatalf("first: %+v, %v", first, err)
 		}
 		for _, rows := range []uint32{20, 21, 25, 30, 100, math.MaxUint32} {
-			got, err := ZukauskasRowCorrection[float64](c.layout, rows)
+			got, err := ZukauskasRowCorrection[float64](layout, rows)
 			if err != nil || got.Value != 1 || !got.InRange() {
-				t.Errorf("%v rows=%d: %+v, %v", c.layout, rows, got, err)
+				t.Errorf("%v rows=%d: %+v, %v", layout, rows, got, err)
 			}
 		}
 	}
