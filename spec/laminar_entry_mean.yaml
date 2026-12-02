@@ -15,7 +15,10 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath at 60 digits; ht Baehr-Stephan only as a plausibility column"
+    what: "mpmath at 60 digits"
+    test: tests/laminar_entry_mean.rs
+  - route: X
+    what: "ht Baehr-Stephan values (another form, no bound) and a numpy float mirror"
     test: tests/laminar_entry_mean.rs
   - route: P
     what: "value above 3.66 and falling toward 3.66 as d/L falls"
