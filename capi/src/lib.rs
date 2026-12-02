@@ -75,6 +75,115 @@ pub struct RmHtconvEstimate<T> {
     pub out_of_range: i32,
 }
 
+/// Optional numeric members valid in an error detail.
+pub const RM_HTCONV_DETAIL_EXPECTED: u32 = 1;
+/// The `found` member is valid.
+pub const RM_HTCONV_DETAIL_FOUND: u32 = 2;
+/// The `index` member is valid.
+pub const RM_HTCONV_DETAIL_INDEX: u32 = 4;
+/// The `expected_value` member is valid.
+pub const RM_HTCONV_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The `found_value` member is valid.
+pub const RM_HTCONV_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error details shared by the f64 and f32 interfaces.
+/// Numeric members are zero unless their bit in `set` is set; this version sets no bits.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmHtconvErrorDetail {
+    /// The same status code returned by the function.
+    pub code: i32,
+    /// Bits identifying valid numeric members.
+    pub set: u32,
+    /// Expected integer, when its bit is set.
+    pub expected: u64,
+    /// Observed integer, when its bit is set.
+    pub found: u64,
+    /// Failing index, when its bit is set.
+    pub index: u64,
+    /// Expected real value, when its bit is set.
+    pub expected_value: f64,
+    /// Observed real value, when its bit is set.
+    pub found_value: f64,
+    /// Core input name as zero-terminated UTF-8, at most 31 bytes.
+    pub field: [c_char; 32],
+    /// Core reason as zero-terminated UTF-8, at most 127 bytes.
+    pub reason: [c_char; 128],
+}
+
+impl RmHtconvErrorDetail {
+    const ZERO: Self = Self {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+}
+
+/// Compact error used until the final write to the caller's detail struct.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Converts a core error to a compact fault, preserving the C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        Error::OutOfRange { name } => (*name, ""),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+impl Fault {
+    /// Builds zero-padded UTF-8 details without allocating or storing state.
+    #[must_use]
+    pub fn detail(&self) -> RmHtconvErrorDetail {
+        let mut d = RmHtconvErrorDetail::ZERO;
+        d.code = self.code;
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+
+fn copy_text(text: &str, dest: &mut [c_char]) {
+    let mut len = text.len().min(dest.len().saturating_sub(1));
+    while !text.is_char_boundary(len) {
+        len -= 1;
+    }
+    for (d, b) in dest.iter_mut().zip(text.bytes().take(len)) {
+        *d = c_char::from_ne_bytes([b]);
+    }
+}
+
+/// Writes the caller-owned detail after the guarded call has finished.
+fn finish(result: Result<(), Fault>, detail: *mut RmHtconvErrorDetail) -> i32 {
+    let (code, d) = match result {
+        Ok(()) => (RM_HTCONV_OK, RmHtconvErrorDetail::ZERO),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees alignment, validity and no overlapping argument.
+        unsafe { detail.write(d) };
+    }
+    code
+}
+
 /// The range code of an input name (`None` gives 0, an unknown name gives 255).
 #[must_use]
 #[rustfmt::skip]
@@ -154,16 +263,24 @@ fn with_position(kind: i32, name: Option<&str>, inputs: &[&str]) -> i32 {
 }
 
 /// Runs one export: null check, core call (guarded against panics with `std`), one write.
-fn run<T: Float, F>(out: *mut RmHtconvEstimate<T>, names: &[&str], f: F) -> i32
+fn run<T: Float, F>(out: *mut RmHtconvEstimate<T>, names: &[&str], f: F) -> Result<(), Fault>
 where
     F: FnOnce() -> Result<Estimate<T>, Error>,
 {
     if out.is_null() {
-        return with_position(RM_HTCONV_NULL_POINTER, Some("out"), names);
+        return Err(Fault {
+            code: with_position(RM_HTCONV_NULL_POINTER, Some("out"), names),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_HTCONV_PANIC;
+        return Err(Fault {
+            code: RM_HTCONV_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -171,9 +288,9 @@ where
         Ok(est) => {
             // SAFETY: `out` is not null, and the caller guarantees it is valid for one write.
             unsafe { out.write(estimate_of(&est)) };
-            RM_HTCONV_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, names),
+        Err(e) => Err(fault_of(&e, names)),
     }
 }
 
@@ -186,9 +303,12 @@ macro_rules! emit {
         /// # Safety
         ///
         /// `out` must be null or valid for the write of one estimate.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does
+        /// not overlap another argument. Overlap is not checked. Each call in progress
+        /// uses its own struct.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: $at,)* out: *mut RmHtconvEstimate<$t>) -> i32 {
-            run(out, &[$(stringify!($a),)* "out"], || $body)
+        pub unsafe extern "C" fn $name($($a: $at,)* out: *mut RmHtconvEstimate<$t>, detail: *mut RmHtconvErrorDetail) -> i32 {
+            finish(run(out, &[$(stringify!($a),)* "out"], || $body), detail)
         }
     };
 }
@@ -344,7 +464,7 @@ mod tests {
         ($t:ty, $cfn:ident, $core:expr, [$(($($x:expr),+)),+]) => {$({
             let mut out = marker::<$t>();
             // SAFETY: `out` is a valid local.
-            let code = unsafe { $cfn($($x,)+ &raw mut out) };
+            let code = unsafe { $cfn($($x,)+ &raw mut out, core::ptr::null_mut()) };
             let want = estimate_of(&$core($($x),+).unwrap());
             assert_eq!(code, 0);
             assert_eq!(out.value.to_bits(), want.value.to_bits());
@@ -362,7 +482,7 @@ mod tests {
                     for c in [0, 1] {
                         let mut out = marker::<$t>();
                         // SAFETY: `out` is a valid local.
-                        assert_eq!(unsafe { $db(1e5, 1.0, c, &raw mut out) }, 0);
+                        assert_eq!(unsafe { $db(1e5, 1.0, c, &raw mut out, core::ptr::null_mut()) }, 0);
                         let want =
                             estimate_of(&tu::dittus_boelter_nusselt::<$t>(1e5, 1.0, h(c)).unwrap());
                         assert_eq!(out.value.to_bits(), want.value.to_bits());
@@ -421,7 +541,7 @@ mod tests {
                 fn colburn_values() {
                     let mut out = marker::<$t>();
                     // SAFETY: `out` is a valid local.
-                    let (a, b) = unsafe { ($co(1e5, 1.0, &raw mut out), $co(1e3, 1.0, &raw mut out)) };
+                    let (a, b) = unsafe { ($co(1e5, 1.0, &raw mut out, core::ptr::null_mut()), $co(1e3, 1.0, &raw mut out, core::ptr::null_mut())) };
                     assert_eq!((a, b), (0, 0));
                     assert_eq!(out.out_of_range, RM_HTCONV_RANGE_RE);
                 }
@@ -429,12 +549,12 @@ mod tests {
                 fn errors_leave_out_unchanged() {
                     let mut out = marker::<$t>();
                     // SAFETY: `out` is a valid local; a null `out` is allowed and gives the null code.
-                    let c = unsafe { [$db(1e5, 1.0, 2, &raw mut out), $db(1e5, 1.0, -1, &raw mut out),
-                        $co(-1.0, 1.0, &raw mut out), $co(1e5, <$t>::NAN, &raw mut out), $gn(1e5, 1.0, 0.0, &raw mut out)] };
+                    let c = unsafe { [$db(1e5, 1.0, 2, &raw mut out, core::ptr::null_mut()), $db(1e5, 1.0, -1, &raw mut out, core::ptr::null_mut()),
+                        $co(-1.0, 1.0, &raw mut out, core::ptr::null_mut()), $co(1e5, <$t>::NAN, &raw mut out, core::ptr::null_mut()), $gn(1e5, 1.0, 0.0, &raw mut out, core::ptr::null_mut())] };
                     assert_eq!(c, [769, 769, 257, 513, 769]);
                     assert_eq!(out, marker::<$t>());
                     // SAFETY: a null `out` is allowed and gives the null code.
-                    assert_eq!(unsafe { $co(1e5, 1.0, core::ptr::null_mut()) }, 772);
+                    assert_eq!(unsafe { $co(1e5, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
                 }
             }
         };
