@@ -14,8 +14,7 @@ fn replay<T: Float>(data: &str) -> Result<(), Box<dyn core::error::Error>> {
             .collect::<Vec<_>>()
             .try_into()
             .map_err(|_| "columns")?;
-        let inputs = [re, pr, dl].map(|s| s.parse::<f64>().map(T::from_f64));
-        let [re, pr, dl] = inputs;
+        let [re, pr, dl] = [re, pr, dl].map(|s| s.parse::<f64>().map(T::from_f64));
         let got = shah(re?, pr?, dl?);
         if error != "-" {
             match got {
