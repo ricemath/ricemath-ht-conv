@@ -23,6 +23,7 @@ macro_rules! table {
     (@arg $t:ident, layout, $v:expr) => { if $v.to_bits() == 0 { TubeLayout::Aligned } else { TubeLayout::Staggered } };
     (@arg $t:ident, rows, $v:expr) => { $v.to_string().parse::<u32>().unwrap_or(0) };
 }
+#[rustfmt::skip]
 table! {
     (internal_turbulent, dittus_boelter_nusselt, [re: float, pr: float, heat_flow: flow]),
     (internal_turbulent, gnielinski_nusselt, [re: float, pr: float, fd: float]),
@@ -56,15 +57,18 @@ table! {
     (tube_bank, zukauskas_row_correction, [layout: layout, rows: rows]),
     (tube_bank, tube_bank_max_velocity_ratio, [layout: layout, st_over_d: float, sl_over_d: float]),
 }
+#[rustfmt::skip]
 fn detail() -> RmHtconvErrorDetail {
     RmHtconvErrorDetail {
         code: 0, set: 0, expected: 0, found: 0, index: 0,
         expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
     }
 }
+#[rustfmt::skip]
 fn hex(values: &[f64]) -> String {
     values.iter().map(|v| format!("{:016x}", v.to_bits())).collect::<Vec<_>>().join(",")
 }
+#[rustfmt::skip]
 fn row<T: Float + Into<f64>>(columns: &[&str], line: &str, id: &str, single: bool) -> Result<String, String> {
     let fields: Vec<_> = line.split('\t').collect();
     let get = |name| columns.iter().position(|c| *c == name).and_then(|i| fields.get(i)).copied().ok_or_else(|| format!("missing {name}"));
@@ -88,7 +92,7 @@ fn row<T: Float + Into<f64>>(columns: &[&str], line: &str, id: &str, single: boo
     let (core, names) = core_call::<T>(name, &args);
     let mut detail = detail();
     let dispatched = if single { call_f32(number, &args, &mut detail) } else { call_f64(number, &args, &mut detail) };
-    let field: String = detail.field.iter().take_while(|b| **b != 0).map(|b| char::from(b.to_ne_bytes()[0])).collect();
+    let field: String = detail.field.iter().take_while(|b| **b != 0).map(|b| char::from(u8::from_ne_bytes(b.to_ne_bytes()))).collect();
     let (expected, error, range, expected_field) = match core {
         Ok(value) => (Ok([value.value.into().to_bits(), f64::from(capi::range_code(value.out_of_range)).to_bits()]), "-".to_string(), value.out_of_range.unwrap_or("in"), ""),
         Err(e) => {
@@ -110,6 +114,7 @@ fn row<T: Float + Into<f64>>(columns: &[&str], line: &str, id: &str, single: boo
     let precision = if single { "f32" } else { "f64" };
     Ok(format!("R\t{precision}\t{name}\t{id}\t{}\t{code}\t{results}\t{}", hex(&args), if field.is_empty() { "-" } else { &field }))
 }
+#[rustfmt::skip]
 fn replay<T: Float + Into<f64>>(text: &str, file: &str, single: bool, out: &mut impl Write) -> io::Result<bool> {
     let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
     let columns: Vec<_> = lines.next().map_or("", |(_, l)| l).split('\t').collect();
@@ -126,6 +131,7 @@ fn replay<T: Float + Into<f64>>(text: &str, file: &str, single: bool, out: &mut 
     if count != 4026 { writeln!(io::stderr().lock(), "{file}: expected 4026 rows, got {count}")?; passed = false; }
     Ok(passed)
 }
+#[rustfmt::skip]
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
     let wide = replay::<f64>(include_str!("../../tests/fixtures/values.tsv"), "values.tsv", false, &mut out)?;
