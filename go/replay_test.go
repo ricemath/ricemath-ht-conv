@@ -74,20 +74,24 @@ func replay3[T Float](t replaySink, name string, f func(T, T, T) (Estimate[T], e
 // Error kinds/names and range flags must match exactly. All failures share one Errorf.
 func replay[T Float](t replaySink, name string, f func(string, []T) (Estimate[T], error)) replayReport {
 	t.Helper()
-	path := "../tests/fixtures/values.tsv"
-	if is32[T]() {
-		path = "../tests/fixtures/values_f32.tsv"
-	}
-	table, err := fixture.Read(path)
-	if err != nil {
-		panic(err)
-	}
+	path, table := replayFixture[T]("../tests/fixtures/values")
 	report, failures := replayTable(table, name, f, 0)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s %s\n%s", path, name, strings.Join(failures, "\n"))
 	}
 	t.Logf("%s %s: %+v", path, name, report)
 	return report
+}
+
+func replayFixture[T Float](stem string) (string, *fixture.Table) {
+	if is32[T]() {
+		stem += "_f32"
+	}
+	table, err := fixture.Read(stem + ".tsv")
+	if err != nil {
+		panic(err)
+	}
+	return stem + ".tsv", table
 }
 
 func replayTable[T Float](table *fixture.Table, name string, f func(string, []T) (Estimate[T], error), xRelative float64) (replayReport, replayChecks) {
@@ -165,14 +169,7 @@ func replayValue[T Float](get func(string) string, est Estimate[T], r *replayRep
 // its X rule is separately 1e-12 relative in float64, absent in float32.
 func replayCylinderMore[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/cylinder_more.tsv"
-	if is32[T]() {
-		path = "../tests/data/cylinder_more_f32.tsv"
-	}
-	raw, err := fixture.Read(path)
-	if err != nil {
-		t.Fatal(err)
-	}
+	path, raw := replayFixture[T]("../tests/data/cylinder_more")
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k range x mono")}
 	// The supplement has no column header: Read retained its first row as Columns.
 	for _, r := range append([][]string{raw.Columns}, raw.Rows...) {

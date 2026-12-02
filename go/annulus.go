@@ -20,13 +20,11 @@ func ConcentricCylindersConductivityRatio[T Float](ra, pr, diameterRatio T) (Est
 	if err := checkAnnulus(ra, pr, diameterRatio); err != nil {
 		return Estimate[T]{}, err
 	}
-	r := diameterRatio
-	x := T((r - 1) * T(0.5))
+	r, x := diameterRatio, T((diameterRatio-1)*T(0.5))
 	q := sqrt(sqrt(pr / T(T(0.861)+pr)))
 	s := T(1 + powf(r, T(-0.6)))
 	nu := T(T(T(T(0.386)*q)*ln(r))*sqrt(sqrt(ra))) / (powf(x, T(0.75)) * powf(s, T(1.25)))
-	l2 := ln(r) * ln(r)
-	s2 := s * s
+	l2, s2 := ln(r)*ln(r), s*s
 	effective := ((l2 * l2) / (T(x*x*x) * T(T(s2*s2)*s))) * ra
 	return rangeCheck[T]{}.within("ra", effective, 1e2, 1e7).value(nu)
 }
@@ -38,13 +36,11 @@ func ConcentricSpheresConductivityRatio[T Float](ra, pr, diameterRatio T) (Estim
 	if err := checkAnnulus(ra, pr, diameterRatio); err != nil {
 		return Estimate[T]{}, err
 	}
-	r := diameterRatio
-	x := T((r - 1) * T(0.5))
+	r, x := diameterRatio, T((diameterRatio-1)*T(0.5))
 	q := sqrt(sqrt(pr / T(T(0.861)+pr)))
 	s := T(1 + powf(r, T(-1.4)))
 	nu := T(T(T(0.74)*q)*sqrt(sqrt(x*ra))) / (r * powf(s, T(1.25)))
-	r2 := r * r
-	s2 := s * s
+	r2, s2 := r*r, s*s
 	effective := (x / T(T(r2*r2)*T(T(s2*s2)*s))) * ra
 	return rangeCheck[T]{}.within("ra", effective, 1e2, 1e4).value(nu)
 }
