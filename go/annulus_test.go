@@ -26,4 +26,3 @@ func annulusReplay[T Float](t *testing.T) {
 		}
 	}
 }
-
