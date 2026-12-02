@@ -5,18 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 success; otherwise kind + 256 * (k + 1), k the zero-based named
- * argument position; kind alone when no argument is named. Kinds: 1 invalid_input,
- * 2 no_value, 3 out_of_range, 4 null_pointer, 5 panic, 6 unknown_error.
- * Success writes value and out_of_range: the first input outside the correlation's
- * validity range, or 0 inside. Outside the range, value is still the formula value.
- * Other status codes leave outputs untouched. A null out gives kind 4 with its
- * argument position; a null detail is allowed and never gives status 4.
- * Heat flow: 0 to fluid, 1 from fluid. Tube layout: 0 aligned, 1 staggered.
- * Calls have no shared state and may run concurrently; use one caller-owned detail
- * struct for each call in progress, aligned, writable and disjoint from outputs.
- * The static library supports no_std. Returned strings are static; do not free.
- */
+/* Code: 0 success; else kind + 256 * (k + 1), k the zero-based named argument position, or kind alone without a name. Kinds: 1 invalid_input, 2 no_value, 3 out_of_range, 4 null_pointer, 5 panic, 6 unknown_error. Success writes value and the first input outside validity in out_of_range (0 inside); outside the range value is still the formula value. Other codes leave outputs untouched. Null out gives kind 4 with its position; null detail is allowed, never status 4. Heat flow: 0 to fluid, 1 from fluid. Layout: 0 aligned, 1 staggered. No shared state: concurrent calls use separate aligned, writable detail structs disjoint from outputs. Static library supports no_std; static strings: do not free. */
 #define RM_HTCONV_OK 0 /* Success. */
 #define RM_HTCONV_INVALID_INPUT 1 /* An input is invalid (`Error::InvalidInput`). */
 #define RM_HTCONV_NO_VALUE 2 /* The inputs are valid but there is no value (`Error::NoValue`). */
