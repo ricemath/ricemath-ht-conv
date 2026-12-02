@@ -13,10 +13,8 @@ func ChurchillBernsteinCylinderNusselt[T Float](re, pr T) (Estimate[T], error) {
 	if err := checkCrossFlow(re, pr); err != nil {
 		return Estimate[T]{}, err
 	}
-	a := T(T(0.62)*sqrt(re)) * cbrt(pr)
-	w := cbrt(T(0.4) / pr)
-	den := sqrt(sqrt(T(1 + T(w*w))))
-	f := powf(T(1+powf(re/T(282000), T(0.625))), T(0.8))
+	a, w := T(T(0.62)*sqrt(re))*cbrt(pr), cbrt(T(0.4)/pr)
+	den, f := sqrt(sqrt(T(1+T(w*w)))), powf(T(1+powf(re/T(282000), T(0.625))), T(0.8))
 	nu := T(0.3) + T((a/den)*f)
 	return rangeCheck[T]{}.atLeast("pe", re*pr, 0.2).value(nu)
 }
@@ -70,8 +68,7 @@ func FandCylinderNusselt[T Float](re, pr T) (Estimate[T], error) {
 		return Estimate[T]{}, err
 	}
 	inner := T(T(0.35)+T(T(0.34)*sqrt(re))) + T(T(0.15)*powf(re, T(0.58)))
-	nu := inner * powf(pr, T(0.3))
-	return rangeCheck[T]{}.within("re", re, 0.1, 1e5).value(nu)
+	return rangeCheck[T]{}.within("re", re, 0.1, 1e5).value(inner * powf(pr, T(0.3)))
 }
 
 // PerkinsLeppertCylinderNusselt returns dimensionless Nu = (0.31 Re^0.5+0.11 Re^0.67) Pr^0.4 viscosityRatio^0.25; ranges Re [2e3,1.2e5], Pr [1,7].
