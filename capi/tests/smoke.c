@@ -1,4 +1,3 @@
-/* Given the generated header, exercise every export in both precisions. */
 #include "ricemath_htconv.h"
 #include <math.h>
 #include <stdio.h>
@@ -52,6 +51,5 @@ int main(void) {
     for (int32_t i = 0; i <= 6; ++i) { CHECK(strcmp(rm_htconv_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_htconv_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_htconv_version()) > 0U);
-    printf("%u checks\n", checks);
-    return failed;
+    printf("%u checks\n", checks); return failed;
 }
