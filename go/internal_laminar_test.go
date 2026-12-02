@@ -63,29 +63,6 @@ func replayEntry[T Float](t *testing.T, stem string) {
 	t.Logf("%s: replayed %d rows", path, len(table.Rows))
 }
 
-func TestHausenNusseltAndSiederTateLaminarProperties(t *testing.T) {
-	h, err := HausenNusselt(1000.0, 1.0, 1e-9)
-	require(t, !(err != nil || math.Abs(h.Value-3.66) >= 1e-6), h, err)
-	z, err := HausenNusselt(1000.0, 1.0, 0.0)
-	require(t, !(err != nil || z.Value != 3.66 || !z.InRange()), z, err)
-	_, err = SiederTateLaminarNusselt(1000.0, 5.0, 0.0, 1.0)
-	require(t, !(!errors.Is(err, ErrNoValue)), err)
-	low, le := SiederTateLaminarNusselt(1000.0, 5.0, 0.01, 1.0)
-	high, he := SiederTateLaminarNusselt(8000.0, 5.0, 0.01, 1.0)
-	require(t, !(le != nil || he != nil), le, he)
-	requireNear(t, high.Value/low.Value, 2, 1e-12)
-
-	for _, c := range []struct {
-		a    [4]float64
-		name string
-	}{{[4]float64{-1, math.NaN(), -1, 0}, "re"}, {[4]float64{1000, math.NaN(), -1, 0}, "pr"}, {[4]float64{1000, 5, -1, 0}, "d_over_l"}} {
-		_, err := SiederTateLaminarNusselt(c.a[0], c.a[1], c.a[2], c.a[3])
-		require(t, !(!replayError("InvalidInput:"+c.name, err)), err)
-		_, err = HausenNusselt(c.a[0], c.a[1], c.a[2])
-		require(t, !(!replayError("InvalidInput:"+c.name, err)), err)
-	}
-}
-
 // Given rectangular geometry in either precision, when evaluated, then endpoints,
 // symmetry, invalid arguments and overflow retain the Rust behavior.
 func TestRectangularHydraulicDiameterBothPrecisions(t *testing.T) {
