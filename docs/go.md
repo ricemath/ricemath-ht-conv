@@ -140,7 +140,7 @@ Products feeding a sum use `T(x*y) + z`: the conversion rounds the product befor
 
 Run `nice -n 10 tools/gate.sh` from the repository root. Go steps use `GOPROXY=off` and `GOWORK=off`, and reject third-party modules. Missing formatters and linters are reported as skipped; install them separately. Race tests need a C compiler; otherwise the gate runs ordinary tests with `CGO_ENABLED=0`.
 
-Go checks below run in `go/`; formatter output must be empty. The linter configuration is `go/.golangci.yml`:
+Go checks run in `go/`; formatter output must be empty. Cross builds compile without running binaries, including big-endian `linux/s390x`. Linter configuration: `go/.golangci.yml`.
 
 ```sh
 go build ./...
@@ -157,23 +157,15 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-Cross builds compile without executing target binaries, including big-endian `linux/s390x`.
-
 Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv`: oracle tolerances, independent comparisons, range flags, errors and monotonicity. Supplemental `tests/data/` tables are `rough_friction`, `liquid_metal`, `laminar_entry_mean`, `shah_entry_mean`, `heat_flux_plate`, `cylinder_more`, `mixed_convection` and `natural_cylinders`, each as `.tsv` and `_f32.tsv`, checking tolerances, errors and ranges. Property and edge tests cover each family. `TestEveryRustFunctionHasAGoFunction` checks the 54-function map; `TestDocsGoNamesEveryFunction` checks the document against that map.
 
-Run five executable examples and two document tests:
-
-```sh
-go test -race -run 'Example|Docs' -v ./...
-```
+The five examples and two document tests run with `go test -race -run 'Example|Docs' -v ./...`.
 
 ## Example
 
 [go/example_test.go](../go/example_test.go) uses each function's first good `values.tsv` row; a good row can be extrapolated. `Example_errors` uses the first Dittus-Boelter `InvalidInput:re` row. Values print to 10 significant digits.
 
 These snippets are function bodies; add `fmt` and `errors` to the import above. `TestDocsGoHoldsTheExample` checks their code and combined output against the marked examples.
-
-Conductivity ratio:
 
 ```go
 estimate, err := htconv.ConcentricCylindersConductivityRatio(100.0, 0.01, 1.0000000000000002)
@@ -183,8 +175,6 @@ if err != nil {
 }
 fmt.Printf("conductivity ratio: %.10g; in range: %t; flag: %s\n", estimate.Value, estimate.InRange(), estimate.OutOfRange)
 ```
-
-Errors:
 
 ```go
 _, err := htconv.DittusBoelterNusselt(0.0, 0.7, htconv.HeatFlowToFluid)

@@ -2,7 +2,6 @@ package htconv
 
 import (
 	"fmt"
-	"go/ast"
 	"go/doc"
 	"go/parser"
 	"go/token"
@@ -34,30 +33,22 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	outputs := make(map[string]string)
-	for _, example := range doc.Examples(file) {
-		outputs["Example"+example.Name] = example.Output
-	}
 	var expected strings.Builder
 	marked := 0
-	for _, decl := range file.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok {
-			continue
-		}
-		body := string(source[files.Position(fn.Pos()).Offset:files.Position(fn.End()).Offset])
-		block, ok := markedGoBlock(t, fn.Name.Name, body)
+	for _, example := range doc.Examples(file) {
+		name := "Example" + example.Name
+		body := string(source[files.Position(example.Code.Pos()).Offset:files.Position(example.Code.End()).Offset])
+		block, ok := markedGoBlock(t, name, body)
 		if !ok {
 			continue
 		}
 		if !strings.Contains(guide, block) {
-			t.Errorf("%s: marked code missing from a go block", fn.Name.Name)
+			t.Errorf("%s: marked code missing from a go block", name)
 		}
-		output, ok := outputs[fn.Name.Name]
-		if !ok || output == "" {
-			t.Fatalf("%s: missing Output", fn.Name.Name)
+		if example.Output == "" {
+			t.Fatalf("%s: missing Output", name)
 		}
-		expected.WriteString(output)
+		expected.WriteString(example.Output)
 		marked++
 	}
 	if marked != 2 {
