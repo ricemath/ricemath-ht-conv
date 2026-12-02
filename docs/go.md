@@ -209,10 +209,13 @@ The cross builds include big-endian `linux/s390x`; they compile the package,
 without executing target binaries. When no C compiler is present, the gate
 runs ordinary tests with `CGO_ENABLED=0` instead of race tests.
 
-The tests replay the generated files in `tests/fixtures/` for both widths:
-`values.tsv`, `values_f32.tsv`, `extension_values.tsv` and
-`extension_values_f32.tsv`. Each replay checks oracle tolerances, available
-independent comparisons, range flags, error rows and monotonicity. Property and
+The tests replay `tests/fixtures/values.tsv` and
+`tests/fixtures/values_f32.tsv`, checking oracle tolerances, available independent
+comparisons, range flags, error rows and monotonicity. They also replay the
+supplemental tables in `tests/data/`: `rough_friction`, `liquid_metal`,
+`laminar_entry_mean`, `shah_entry_mean`, `heat_flux_plate`, `cylinder_more`,
+`mixed_convection` and `natural_cylinders`, each in `.tsv` and `_f32.tsv` form.
+Those tests check their stated tolerances, errors and ranges. Property and
 edge-case tests cover the correlation families. `TestEveryRustFunctionHasAGoFunction`
 checks the 54-function Rust-to-Go map; `TestDocsGoNamesEveryFunction` checks that
 this document names every Go function in that same map.
