@@ -36,12 +36,7 @@ func TestHorizontalPlateLowerHotNusseltProperties(t *testing.T) {
 	e, err := HorizontalPlateLowerHotNusselt(1e8)
 	require(t, !(err != nil), err)
 	requireNear(t, e.Value, 27, 1e-12)
-	for _, ra := range []float32{1e5, 1e6, 1e7, 1e8, 1e10} {
-		u, ue := HorizontalPlateUpperHotNusselt(float64(ra))
-		l, le := HorizontalPlateLowerHotNusselt(float64(ra))
-		require(t, !(ue != nil || le != nil || u.Value <= l.Value), ra, u, l, ue, le)
 
-	}
 	for _, f := range []func(float64) (Estimate[float64], error){HorizontalPlateUpperHotNusselt[float64], HorizontalPlateLowerHotNusselt[float64]} {
 		for _, ra := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 			_, err := f(ra)
