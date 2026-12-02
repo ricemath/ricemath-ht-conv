@@ -47,7 +47,7 @@ fn zero_length_ratio_and_reynolds_flag() -> Result<(), Error> {
             let got = shah(re, pr, 0.0_f64)?;
             assert!((got.value - 3.657).abs() < f64::EPSILON);
             assert_eq!(got.out_of_range, if re > 2300.0 { Some("re") } else { None });
-            let got32 = shah(re as f32, pr as f32, 0.0_f32)?;
+            let got32 = shah(f32::from_f64(re), f32::from_f64(pr), 0.0_f32)?;
             assert!((got32.value - 3.657).abs() < f32::EPSILON);
             assert_eq!(got32.out_of_range, got.out_of_range);
         }
@@ -61,7 +61,7 @@ fn rises_inside_each_piece_and_agrees_across_precisions() -> Result<(), Error> {
         let mut previous = 0.0;
         for gz in grid {
             let y = shah(1.0_f64, 1.0, gz)?.value;
-            let y32 = f64::from(shah(1.0_f32, 1.0, gz as f32)?.value);
+            let y32 = f64::from(shah(1.0_f32, 1.0, f32::from_f64(gz))?.value);
             assert!(y > previous);
             assert!((y32 - y).abs() <= 1e-5 * y);
             previous = y;
