@@ -43,7 +43,7 @@ func replayEntry[T Float](t *testing.T, stem string) {
 				if !replayError("InvalidInput:"+name, err) {
 					t.Fatal(r, err)
 				}
-			} else if !replayError("InvalidInput:"+want, err) && !(want == "NoValue" && errors.Is(err, ErrNoValue)) {
+			} else if !replayError("InvalidInput:"+want, err) && (want != "NoValue" || !errors.Is(err, ErrNoValue)) {
 				t.Fatal(r, err)
 			}
 			continue
@@ -143,6 +143,9 @@ func TestHausenNusseltEntryMeanProperties(t *testing.T) {
 	if math.Abs(prev-3.66) >= 1e-3 {
 		t.Fatal(prev)
 	}
+}
+
+func TestHausenNusseltShahEntryProperties(t *testing.T) {
 	for _, re := range []float64{1, 2299, 2300, 2301} {
 		for _, pr := range []float64{0.7, 7} {
 			e, err := ShahEntryMeanNusseltT(re, pr, 0.0)
