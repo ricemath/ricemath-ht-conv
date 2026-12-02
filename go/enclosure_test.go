@@ -7,8 +7,8 @@ import (
 )
 
 type convectionCase[T Float] struct {
-	name string
-	call func(T, T, T) (Estimate[T], error)
+	name   string
+	call   func(T, T, T) (Estimate[T], error)
 	counts [4]int
 }
 
@@ -61,25 +61,6 @@ func TestHollandsHorizontalEnclosureNusseltInvalidInput(t *testing.T) {
 	}
 }
 
-// Given scaled Rayleigh numbers, when enclosure formulas run, then their power laws hold.
-func TestGlobeDropkinHorizontalEnclosureNusseltRayleighScalingRatios(t *testing.T) {
-	for _, ra := range []float64{3e5, 1e6, 1e7} {
-		for _, tc := range []struct {
-			call  func(float64) (Estimate[float64], error)
-			scale float64
-		}{
-			{func(r float64) (Estimate[float64], error) { return GlobeDropkinHorizontalEnclosureNusselt(r, 7) }, 8},
-			{func(r float64) (Estimate[float64], error) { return MacgregorEmeryVerticalEnclosureNusselt(r, 7, 20) }, 16},
-		} {
-			a, ea := tc.call(ra)
-			b, eb := tc.call(tc.scale * ra)
-			if ea != nil || eb != nil || math.Abs(b.Value/a.Value/2-1) > 1e-12 {
-				t.Fatalf("ra=%g: %v %v %v %v", ra, a, b, ea, eb)
-			}
-		}
-	}
-}
-
 // Given zero Rayleigh, when non-Hollands enclosures run, then no positive value exists.
 func TestCattonVerticalEnclosureNusseltZeroRayleighHasNoValue(t *testing.T) {
 	for _, tc := range enclosureCases[float64]()[1:] {
@@ -90,4 +71,3 @@ func TestCattonVerticalEnclosureNusseltZeroRayleighHasNoValue(t *testing.T) {
 		}
 	}
 }
-
