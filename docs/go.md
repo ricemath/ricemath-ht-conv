@@ -14,7 +14,7 @@
 | 6 | Natural convection, plates, enclosures and annuli | done |
 | 7 | Tube banks and complete public function coverage | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -193,3 +193,55 @@ invalid input: true
 field: re; reason: must be finite and greater than 0
 error: invalid input re: must be finite and greater than 0
 ```
+
+## cgo package
+
+The optional package imports as:
+
+```go
+import htconvcgo "github.com/ricemath/ricemath-ht-conv-rust/go/cgo"
+```
+
+Build the Rust static library from the repository root before building a Go application with cgo:
+
+```sh
+cargo build --release -p ricemath-ht-conv-capi
+cd go
+CGO_ENABLED=1 go test -race ./...
+```
+
+A C compiler is required. The package links `target/release/libricemath_ht_conv_capi.a`
+and the platform libraries `dl`, `pthread` and `m` using the repository's relative layout.
+The documented link settings target hosted systems that supply those libraries.
+It exposes all 31 correlations currently declared in the C header, each as a `float64`
+function and a `float32` function with the suffix `F32`. These return the exact Rust
+results through the C library, using the pure Go package's `Estimate`, enum and error types.
+For example, call `htconvcgo.ColburnNusselt(1e4, 0.7)` or
+`htconvcgo.ColburnNusseltF32(1e4, 0.7)`. The package documentation lists the 23 functions
+that remain pure Go only. Each call owns its output and error record; concurrent callers
+share no error state. `errors.As` reads the same concrete error types and Rust input names.
+
+With `CGO_ENABLED=0`, only package documentation is built. The pure Go package remains
+available on all five cross-build targets checked by the gate.
+
+The agreement test checks all 4,026 rows per precision, including error rows, range flags,
+each implementation's oracle bound and twice that bound between implementations.
+In the measured run, 2,255 of 3,316 float64 values and 2,962 of 3,316 float32 values had
+identical bits. Every other value satisfied the fixture bounds.
+
+One run on CPU model **Intel(R) Xeon(R) CPU @ 2.80GHz**, using the first successful fixture
+row for each correlation:
+
+```sh
+go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+| Benchmark | Pure Go (ns/op) | cgo (ns/op) |
+|---|---:|---:|
+| ZukauskasTubeBankNusselt | 7244 | 24792 |
+| ConcentricCylindersConductivityRatio | 3213 | 14341 |
+
+These single-iteration timings include startup effects and are illustrative, not stable
+throughput measurements. Choose pure Go by default for the complete API, portable builds,
+and no C or Rust toolchain requirement. Choose cgo when exact Rust bits are required for
+a correlation covered by the C API; each call also pays the Go-to-C boundary cost.
