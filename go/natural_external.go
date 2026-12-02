@@ -11,8 +11,7 @@ func checkNatural[T Float](ra, pr T, zeroAllowed bool) error {
 	return checkInput("pr", pr, false)
 }
 
-// ChurchillChuVerticalPlateNusselt returns dimensionless Nu =
-// [0.825+0.387 ra^(1/6)/(1+(0.492/pr)^(9/16))^(8/27)]^2.
+// ChurchillChuVerticalPlateNusselt returns dimensionless Nu = [0.825+0.387 ra^(1/6)/(1+(0.492/pr)^(9/16))^(8/27)]^2.
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillChuVerticalPlateNusselt[T Float](ra, pr T) (Estimate[T], error) {
 	if err := checkNatural(ra, pr, true); err != nil {
@@ -22,8 +21,7 @@ func ChurchillChuVerticalPlateNusselt[T Float](ra, pr T) (Estimate[T], error) {
 	return rangeCheck[T]{}.atMost("ra", ra, 1e12).value(v * v)
 }
 
-// ChurchillChuVerticalPlateLaminarNusselt returns dimensionless Nu =
-// 0.68+0.670 ra^(1/4)/(1+(0.492/pr)^(9/16))^(4/9).
+// ChurchillChuVerticalPlateLaminarNusselt returns dimensionless Nu = 0.68+0.670 ra^(1/4)/(1+(0.492/pr)^(9/16))^(4/9).
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillChuVerticalPlateLaminarNusselt[T Float](ra, pr T) (Estimate[T], error) {
 	if err := checkNatural(ra, pr, true); err != nil {
@@ -33,8 +31,7 @@ func ChurchillChuVerticalPlateLaminarNusselt[T Float](ra, pr T) (Estimate[T], er
 	return rangeCheck[T]{}.atMost("ra", ra, 1e9).value(nu)
 }
 
-// ChurchillChuHorizontalCylinderNusselt returns dimensionless Nu =
-// [0.60+0.387 ra^(1/6)/(1+(0.559/pr)^(9/16))^(8/27)]^2.
+// ChurchillChuHorizontalCylinderNusselt returns dimensionless Nu = [0.60+0.387 ra^(1/6)/(1+(0.559/pr)^(9/16))^(8/27)]^2.
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillChuHorizontalCylinderNusselt[T Float](ra, pr T) (Estimate[T], error) {
 	if err := checkNatural(ra, pr, true); err != nil {
@@ -44,8 +41,7 @@ func ChurchillChuHorizontalCylinderNusselt[T Float](ra, pr T) (Estimate[T], erro
 	return rangeCheck[T]{}.atMost("ra", ra, 1e12).value(v * v)
 }
 
-// ChurchillSphereNaturalNusselt returns dimensionless Nu =
-// 2+0.589 ra^(1/4)/(1+(0.469/pr)^(9/16))^(4/9).
+// ChurchillSphereNaturalNusselt returns dimensionless Nu = 2+0.589 ra^(1/4)/(1+(0.469/pr)^(9/16))^(4/9).
 // Negative/nonfinite ra or nonpositive/nonfinite pr gives InvalidInputError; invalid Nu gives NoValueError.
 func ChurchillSphereNaturalNusselt[T Float](ra, pr T) (Estimate[T], error) {
 	if err := checkNatural(ra, pr, true); err != nil {
@@ -98,8 +94,7 @@ func RichardsonNumber[T Float](gr, re T) (Estimate[T], error) {
 	return rangeCheck[T]{}.within("ri", ri, 0.1, 10).value(ri)
 }
 
-// PopielChurchillVerticalCylinderNusselt returns dimensionless Nu = NuPlate [1+b(sqrt(32)(ra/pr)^(-1/4)lOverD)^c],
-// b = 0.0571322+0.20305 pr^-0.43, c = 0.9165-0.0043 sqrt(pr)+0.01333 ln(pr)+0.0004809/pr.
+// PopielChurchillVerticalCylinderNusselt returns dimensionless Nu = NuPlate [1+b(sqrt(32)(ra/pr)^(-1/4)lOverD)^c], b = 0.0571322+0.20305 pr^-0.43, c = 0.9165-0.0043 sqrt(pr)+0.01333 ln(pr)+0.0004809/pr.
 // Nonpositive/nonfinite inputs give InvalidInputError; invalid Nu gives NoValueError.
 func PopielChurchillVerticalCylinderNusselt[T Float](ra, pr, lOverD T) (Estimate[T], error) {
 	if err := checkNatural(ra, pr, false); err != nil {
@@ -119,8 +114,7 @@ func PopielChurchillVerticalCylinderNusselt[T Float](ra, pr, lOverD T) (Estimate
 	return rangeCheck[T]{}.atMost("ra", ra, 1e12).within("pr", pr, 0.01, 100).value(nu)
 }
 
-// KuehnGoldsteinHorizontalCylinderNusselt returns dimensionless Nu = 2/ln(1+2/s),
-// s = (p^15+q^15)^(1/15), p = 0.518 ra^0.25 (1+(0.559/pr)^0.6)^(-5/12), q = 0.1 ra^(1/3).
+// KuehnGoldsteinHorizontalCylinderNusselt returns dimensionless Nu = 2/ln(1+2/s), s = (p^15+q^15)^(1/15), p = 0.518 ra^0.25 (1+(0.559/pr)^0.6)^(-5/12), q = 0.1 ra^(1/3).
 // Nonpositive/nonfinite ra or pr gives InvalidInputError; invalid Nu gives NoValueError.
 func KuehnGoldsteinHorizontalCylinderNusselt[T Float](ra, pr T) (Estimate[T], error) {
 	if err := checkNatural(ra, pr, false); err != nil {
