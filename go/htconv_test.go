@@ -116,20 +116,36 @@ func TestFixtureNumbers(t *testing.T) {
 		v, ok, err := fixture.Float(field)
 		switch field {
 		case "-":
-			if ok || err != nil { t.Fatal("missing field") }
+			if ok || err != nil {
+				t.Fatal("missing field")
+			}
 		case "nan":
-			if !ok || err != nil || !math.IsNaN(v) { t.Fatal("nan") }
+			if !ok || err != nil || !math.IsNaN(v) {
+				t.Fatal("nan")
+			}
 		case "inf", "-inf":
-			if !ok || err != nil || !math.IsInf(v, 0) || (v < 0) != (field == "-inf") { t.Fatal("inf") }
+			if !ok || err != nil || !math.IsInf(v, 0) || (v < 0) != (field == "-inf") {
+				t.Fatal("inf")
+			}
 		case "1.25":
-			if !ok || err != nil || v != 1.25 { t.Fatal("number") }
+			if !ok || err != nil || v != 1.25 {
+				t.Fatal("number")
+			}
 		case "bad":
-			if err == nil { t.Fatal("invalid number accepted") }
+			if err == nil {
+				t.Fatal("invalid number accepted")
+			}
 		}
 	}
 	values, err := fixture.Floats("1.25;-2", ";")
-	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2}) { t.Fatal(values, err) }
+	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2}) {
+		t.Fatal(values, err)
+	}
 	values, err = fixture.Floats("-", ",")
-	if err != nil || len(values) != 0 { t.Fatal(values, err) }
-	if _, err := fixture.Floats("1,bad", ","); err == nil { t.Fatal("invalid list accepted") }
+	if err != nil || len(values) != 0 {
+		t.Fatal(values, err)
+	}
+	if _, err := fixture.Floats("1,bad", ","); err == nil {
+		t.Fatal("invalid list accepted")
+	}
 }
