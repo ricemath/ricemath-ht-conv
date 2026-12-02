@@ -333,6 +333,19 @@ macro_rules! export {
             $core($re, $pr, flow)
         });
     };
+    (layout, $doc:expr, $n64:ident, $n32:ident, $core:ident, $layout:ident, $($a:ident : $kind:ident),+) => {
+        emit!($doc, $n64, f64, [$layout: i32, $($a: export!(@type f64, $kind)),+], {
+            let layout = tube_layout($layout)?;
+            ricemath_ht_conv::tube_bank::$core::<f64>(layout, $($a),+)
+        });
+        emit!($doc, $n32, f32, [$layout: i32, $($a: export!(@type f32, $kind)),+], {
+            let layout = tube_layout($layout)?;
+            ricemath_ht_conv::tube_bank::$core::<f32>(layout, $($a),+)
+        });
+    };
+    (@type $t:ty, float) => { $t };
+    (@type $t:ty, rows) => { u32 };
+
 }
 
 /// The error kind of a code (`code & 255`).
@@ -385,6 +398,30 @@ export! { floats, "Colburn Nusselt number.", rm_htconv_colburn_nusselt, rm_htcon
 export! { floats, "Petukhov Nusselt number for a Darcy friction factor `fd`.", rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, ricemath_ht_conv::internal_classic::petukhov_nusselt, re, pr, fd }
 export! { floats, "Hausen Nusselt number for laminar thermal entry flow.", rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, ricemath_ht_conv::internal_laminar::hausen_nusselt, re, pr, d_over_l }
 export! { floats, "Sieder-Tate Nusselt number for laminar thermal entry flow.", rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt, re, pr, d_over_l, viscosity_ratio }
+
+export! { floats, "The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`.", rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_local_nusselt, re, pr }
+export! { floats, "The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`.", rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_average_nusselt, re, pr }
+export! { floats, "The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`.", rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_turbulent_local_nusselt, re, pr }
+export! { floats, "The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)`", rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_mixed_average_nusselt, re, pr, re_c }
+export! { floats, "The Churchill-Ozoe laminar local Nusselt number", rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, ricemath_ht_conv::flat_plate::churchill_ozoe_flat_plate_local_nusselt, re, pr }
+export! { floats, "The mean Churchill-Bernstein cylinder Nusselt number", rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::churchill_bernstein_cylinder_nusselt, re, pr }
+export! { floats, "The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`.", rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::zukauskas_cylinder_nusselt, re, pr, pr_wall }
+export! { floats, "The mean Whitaker sphere Nusselt number", rm_htconv_whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt_f32, ricemath_ht_conv::cylinder_sphere::whitaker_sphere_nusselt, re, pr, viscosity_ratio }
+export! { floats, "The mean Nusselt number of natural convection on an isothermal vertical plate", rm_htconv_churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt_f32, ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number of laminar natural convection on an isothermal vertical plate", rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_laminar_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number of natural convection on an isothermal horizontal cylinder", rm_htconv_churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, ricemath_ht_conv::natural_external::churchill_chu_horizontal_cylinder_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number of natural convection on an isothermal sphere", rm_htconv_churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt_f32, ricemath_ht_conv::natural_external::churchill_sphere_natural_nusselt, ra, pr }
+export! { floats, "The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down).", rm_htconv_horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt_f32, ricemath_ht_conv::horizontal_plate::horizontal_plate_upper_hot_nusselt, ra }
+export! { floats, "The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up).", rm_htconv_horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt_f32, ricemath_ht_conv::horizontal_plate::horizontal_plate_lower_hot_nusselt, ra }
+export! { floats, "Hollands' horizontal air-layer Nusselt number", rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::hollands_horizontal_enclosure_nusselt, ra }
+export! { floats, "Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`.", rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::globe_dropkin_horizontal_enclosure_nusselt, ra, pr }
+export! { floats, "Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`:", rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::catton_vertical_enclosure_nusselt, ra, pr, h_over_l }
+export! { floats, "MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.", rm_htconv_macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, ricemath_ht_conv::enclosure::macgregor_emery_vertical_enclosure_nusselt, ra, pr, h_over_l }
+export! { floats, "The effective conductivity ratio `k_eff / k` between concentric cylinders", rm_htconv_concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio_f32, ricemath_ht_conv::annulus::concentric_cylinders_conductivity_ratio, ra, pr, diameter_ratio }
+export! { floats, "The effective conductivity ratio `k_eff / k` between concentric spheres", rm_htconv_concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio_f32, ricemath_ht_conv::annulus::concentric_spheres_conductivity_ratio, ra, pr, diameter_ratio }
+export! { layout, "The mean Nusselt number of a tube bank in cross flow (Zukauskas).", rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, zukauskas_tube_bank_nusselt, layout, re: float, pr: float, pr_wall: float, st_over_sl: float }
+export! { layout, "The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows.", rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, zukauskas_row_correction, layout, rows: rows }
+export! { layout, "The largest velocity in a tube bank over the approach velocity, `V_max / V`.", rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, tube_bank_max_velocity_ratio, layout, st_over_d: float, sl_over_d: float }
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -678,7 +715,7 @@ mod tests {
                         }
                         for rows in [1, 19, 20, 100] {
                             same!($t, $rows, |l, r| bank::zukauskas_row_correction::<$t>(tube_layout(l).unwrap(), r), [(layout, rows)]);
-                            if rows >= 20 { assert_eq!(bank::zukauskas_row_correction::<$t>(core_layout, rows).unwrap().value.to_bits(), (1.0 as $t).to_bits()); }
+                            if rows >= 20 { assert_eq!(bank::zukauskas_row_correction::<$t>(core_layout, rows).unwrap().value.to_bits(), <$t>::from_f64(1.0).to_bits()); }
                         }
                         same!($t, $velocity, |l, t, s| bank::tube_bank_max_velocity_ratio::<$t>(tube_layout(l).unwrap(), t, s), [(layout, 2.0, 2.0), (layout, 1.5, 1.0)]);
                         assert_eq!(bank::tube_bank_max_velocity_ratio::<$t>(core_layout, 2.0, 2.0).unwrap().out_of_range, None);
