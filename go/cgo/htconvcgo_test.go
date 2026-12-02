@@ -75,11 +75,11 @@ func inputs(t testing.TB, table *fixture.Table, row []string, f any) []reflect.V
 	col := 1
 	for i := range a {
 		arg := reflect.New(typ.In(i)).Elem()
-		switch arg.Kind() {
-		case reflect.Float32, reflect.Float64:
+		switch {
+		case arg.Kind() == reflect.Float32 || arg.Kind() == reflect.Float64:
 			arg.SetFloat(number(t, row[table.Col("a"+strconv.Itoa(col))]))
 			col++
-		case reflect.Uint32:
+		case arg.Kind() == reflect.Uint32:
 			if len(parts) != 2 {
 				t.Fatalf("missing rows: %q", variant)
 			}
@@ -88,7 +88,7 @@ func inputs(t testing.TB, table *fixture.Table, row []string, f any) []reflect.V
 				t.Fatal(err)
 			}
 			arg.SetUint(rows)
-		case reflect.Int:
+		case arg.Kind() == reflect.Int:
 			switch parts[0] {
 			case "aligned", "to_fluid":
 				arg.SetInt(0)
@@ -280,4 +280,42 @@ func BenchmarkConcentricCylindersConductivityRatioGo(b *testing.B) {
 
 func BenchmarkConcentricCylindersConductivityRatioCgo(b *testing.B) {
 	benchAnnulus(b, ConcentricCylindersConductivityRatio)
+}
+
+// Given encoded C failures, when mapped, then Go errors preserve names, reasons and status kinds.
+func TestStatusErrors(t *testing.T) {
+	for _, c := range []struct {
+		code        int32
+		field, want string
+	}{
+		{513, "", "InvalidInput:pr"},
+		{257, "rust_field", "InvalidInput:rust_field"},
+		{2, "", "NoValue"},
+		{515, "", "OutOfRange:pr"},
+	} {
+		err := statusError(c.code, c.field, "detail reason", "re pr")
+		if errorKind(err) != c.want {
+			t.Errorf("%d: %v", c.code, err)
+		}
+		if c.code&255 != 3 && !strings.Contains(err.Error(), "detail reason") {
+			t.Error(err)
+		}
+	}
+	for code, name := range map[int32]string{4: "null_pointer", 5: "panic", 6: "unknown_error", 7: "unknown"} {
+		if err := statusError(code, "", "", ""); !strings.Contains(err.Error(), name) || !strings.Contains(err.Error(), strconv.Itoa(int(code))) {
+			t.Error(err)
+		}
+	}
+}
+
+// Given enum values outside the C width, when converted, then they remain invalid.
+func TestInvalidEnums(t *testing.T) {
+	for _, bad := range []int{-1, 2, int(int64(1) << (strconv.IntSize - 2))} {
+		_, err := DittusBoelterNusselt(1e4, 1, htconv.HeatFlow(bad))
+		_, narrow := DittusBoelterNusseltF32(1e4, 1, htconv.HeatFlow(bad))
+		_, bank := ZukauskasRowCorrection(htconv.TubeLayout(bad), 1)
+		if errorKind(err) != "InvalidInput:heat_flow" || errorKind(narrow) != "InvalidInput:heat_flow" || errorKind(bank) != "InvalidInput:layout" {
+			t.Fatalf("%d: %v %v %v", bad, err, narrow, bank)
+		}
+	}
 }

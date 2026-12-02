@@ -9,27 +9,16 @@
 // Each call owns its error record, so concurrent calls share no error state.
 //
 // These functions have no C export and remain available only in htconv:
-// ChurchillOzoeHeatFluxLocalNusselt;
-// ColebrookFrictionFactor;
-// FandCylinderNusselt;
-// FlatPlateLaminarHeatFluxLocalNusselt;
-// FlatPlateTurbulentHeatFluxLocalNusselt;
-// HaalandFrictionFactor;
-// KuehnGoldsteinHorizontalCylinderNusselt;
-// LyonNusselt;
-// MixedConvectionNusselt;
-// PerkinsLeppertCylinderNusselt;
-// PopielChurchillVerticalCylinderNusselt;
-// RectangularHydraulicDiameter;
-// RichardsonNumber;
-// SanitjaiGoldsteinCylinderNusselt;
-// SebanShimazakiNusselt;
-// ShahEntryMeanNusseltT;
-// ShahLondonRectangularNusseltH1;
-// ShahLondonRectangularNusseltT;
-// SkupinskiNusselt;
-// SwameeJainFrictionFactor;
-// UnheatedStartLaminarFactor;
-// UnheatedStartTurbulentFactor;
-// VdiLaminarMeanNusseltT;
+// ChurchillOzoeHeatFluxLocalNusselt, ColebrookFrictionFactor,
+// FandCylinderNusselt, FlatPlateLaminarHeatFluxLocalNusselt,
+// FlatPlateTurbulentHeatFluxLocalNusselt, HaalandFrictionFactor,
+// KuehnGoldsteinHorizontalCylinderNusselt, LyonNusselt,
+// MixedConvectionNusselt, PerkinsLeppertCylinderNusselt,
+// PopielChurchillVerticalCylinderNusselt, RectangularHydraulicDiameter,
+// RichardsonNumber, SanitjaiGoldsteinCylinderNusselt,
+// SebanShimazakiNusselt, ShahEntryMeanNusseltT,
+// ShahLondonRectangularNusseltH1, ShahLondonRectangularNusseltT,
+// SkupinskiNusselt, SwameeJainFrictionFactor,
+// UnheatedStartLaminarFactor, UnheatedStartTurbulentFactor,
+// VdiLaminarMeanNusseltT,
 package htconvcgo
