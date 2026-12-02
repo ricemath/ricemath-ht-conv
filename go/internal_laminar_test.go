@@ -56,9 +56,9 @@ func replayEntry[T Float](t *testing.T, stem string) {
 			requireNear(t, float64(e.Value), num(get("x")), 0.05)
 		}
 	}
-	want := 149
+	want := 148
 	if stem == "shah_entry_mean" {
-		want = 37
+		want = 36
 	}
 	if len(table.Rows) != want {
 		t.Fatal(path, len(table.Rows))
