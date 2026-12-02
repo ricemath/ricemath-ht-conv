@@ -13,13 +13,9 @@ func checkAnnulus[T Float](ra, pr, diameterRatio T) error {
 	return nil
 }
 
-// ConcentricCylindersConductivityRatio returns dimensionless k_eff/k =
-// 0.386 (Pr/(0.861+Pr))^(1/4) Ra_c^(1/4), for gap-based ra and Do/Di.
-// Ra_c = ln(r)^4 ra / (x^3 (1+r^-0.6)^5), x=(r-1)/2.
-// Inputs are checked in order: ra finite and nonnegative, pr finite and positive,
-// diameterRatio finite and greater than one; failures return InvalidInputError.
-// Zero ra or a nonfinite/nonpositive result returns NoValueError.
-// The range flag names ra unless 1e2 <= Ra_c <= 1e7.
+// ConcentricCylindersConductivityRatio returns dimensionless k_eff/k = 0.386 (Pr/(0.861+Pr))^0.25 Ra_c^0.25,
+// where Ra_c = ln(r)^4 ra / (((r-1)/2)^3 (1+r^-0.6)^5), r=Do/Di; range Ra_c [1e2,1e7].
+// Inputs must be finite: ra >= 0, pr > 0, r > 1 (InvalidInputError); invalid results give NoValueError.
 func ConcentricCylindersConductivityRatio[T Float](ra, pr, diameterRatio T) (Estimate[T], error) {
 	if err := checkAnnulus(ra, pr, diameterRatio); err != nil {
 		return Estimate[T]{}, err
@@ -35,13 +31,9 @@ func ConcentricCylindersConductivityRatio[T Float](ra, pr, diameterRatio T) (Est
 	return rangeCheck[T]{}.within("ra", effective, 1e2, 1e7).value(nu)
 }
 
-// ConcentricSpheresConductivityRatio returns dimensionless k_eff/k =
-// 0.74 (Pr/(0.861+Pr))^(1/4) Ra_s^(1/4), for gap-based ra and r=Do/Di.
-// Ra_s = x ra / (r^4 (1+r^-1.4)^5), x=(r-1)/2.
-// Inputs are checked in order: ra finite and nonnegative, pr finite and positive,
-// diameterRatio finite and greater than one; failures return InvalidInputError.
-// Zero ra or a nonfinite/nonpositive result returns NoValueError.
-// The range flag names ra unless 1e2 <= Ra_s <= 1e4.
+// ConcentricSpheresConductivityRatio returns dimensionless k_eff/k = 0.74 (Pr/(0.861+Pr))^0.25 Ra_s^0.25,
+// where Ra_s = ((r-1)/2) ra / (r^4 (1+r^-1.4)^5), r=Do/Di; range Ra_s [1e2,1e4].
+// Inputs must be finite: ra >= 0, pr > 0, r > 1 (InvalidInputError); invalid results give NoValueError.
 func ConcentricSpheresConductivityRatio[T Float](ra, pr, diameterRatio T) (Estimate[T], error) {
 	if err := checkAnnulus(ra, pr, diameterRatio); err != nil {
 		return Estimate[T]{}, err
