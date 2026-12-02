@@ -3,19 +3,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include <stdint.h>
-static unsigned checks;
-static int failed;
-static void check(int ok, const char *name) {
-    ++checks;
-    if (!ok) { printf("FAIL: %s\n", name); failed = 1; }
-}
+static unsigned checks; static int failed;
+static void check(int ok, const char *name) { ++checks;
+    if (!ok) { printf("FAIL: %s\n", name); failed = 1; } }
 #define CHECK(x) check((x), #x)
-static void estimate(double value, int32_t range, const char *name) {
-    check(isfinite(value) && value > 0, name);
+static void estimate(double value, int32_t range, const char *name) { check(isfinite(value) && value > 0, name);
     check((range >= RM_HTCONV_RANGE_IN && range <= RM_HTCONV_RANGE_GZ)
-          || range == RM_HTCONV_RANGE_OTHER, name);
-}
+          || range == RM_HTCONV_RANGE_OTHER, name); }
 #define CALL(name, ...) (check(rm_htconv_##name(__VA_ARGS__, &out, NULL) == 0, #name), \
                         estimate((double)out.value, out.out_of_range, #name))
 /* Given example inputs, both ABI types return positive finite estimates and documented codes. */
@@ -41,15 +35,12 @@ static void estimate(double value, int32_t range, const char *name) {
     CHECK(rm_htconv_zukauskas_row_correction##S(0, 0U, &out, NULL) == 513); CHECK(rm_htconv_colburn_nusselt##S((T)1e5, (T)1, NULL, NULL) == 772); \
     CHECK(out.value == (T)-7 && out.out_of_range == -7); \
 }
-SUITE(f64_checks, , double, rm_htconv_estimate, 16U, 1e-12)
-SUITE(f32_checks, _f32, float, rm_htconv_estimate_f32, 8U, 1e-6)
+SUITE(f64_checks, , double, rm_htconv_estimate, 16U, 1e-12) SUITE(f32_checks, _f32, float, rm_htconv_estimate_f32, 8U, 1e-6)
 int main(void) {
-    static const char *const names[] = { "ok", "invalid_input", "no_value", "out_of_range",
-        "null_pointer", "panic", "unknown_error" };
+    static const char *const names[] = { "ok", "invalid_input", "no_value", "out_of_range", "null_pointer", "panic", "unknown_error" };
     f64_checks(); f32_checks();
     CHECK(rm_htconv_error_kind(772) == 4);
     for (int32_t i = 0; i <= 6; ++i) { CHECK(strcmp(rm_htconv_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_htconv_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_htconv_version()) > 0U);
-    printf("%u checks\n", checks); return failed;
-}
+    printf("%u checks\n", checks); return failed; }

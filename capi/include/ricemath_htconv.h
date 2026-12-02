@@ -36,71 +36,136 @@ typedef struct rm_htconv_estimate_f32 { float value; int32_t out_of_range; } rm_
 #define RM_HTCONV_DETAIL_EXPECTED_VALUE 8 /* The `expected_value` member is valid. */
 #define RM_HTCONV_DETAIL_FOUND_VALUE 16 /* The `found_value` member is valid. */
 typedef struct rm_htconv_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_htconv_error_detail;
-/* The error kind of a code (`code & 255`). */ int32_t rm_htconv_error_kind(int32_t code);
-/* The name of the error kind of a code, as a static C string. */ const char * rm_htconv_error_kind_name(int32_t code);
-/* The version of the core crate as a static, zero-terminated C string. */ const char * rm_htconv_version(void);
-/* Dittus-Boelter Nusselt number; `heat_flow` is 0 (to fluid) or 1 (from fluid). */ int32_t rm_htconv_dittus_boelter_nusselt(double re, double pr, int32_t heat_flow, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Dittus-Boelter Nusselt number; `heat_flow` is 0 (to fluid) or 1 (from fluid). */ int32_t rm_htconv_dittus_boelter_nusselt_f32(float re, float pr, int32_t heat_flow, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Gnielinski Nusselt number for a Darcy friction factor `fd`. */ int32_t rm_htconv_gnielinski_nusselt(double re, double pr, double fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Gnielinski Nusselt number for a Darcy friction factor `fd`. */ int32_t rm_htconv_gnielinski_nusselt_f32(float re, float pr, float fd, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Petukhov friction factor of smooth tubes. */ int32_t rm_htconv_petukhov_friction_factor(double re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Petukhov friction factor of smooth tubes. */ int32_t rm_htconv_petukhov_friction_factor_f32(float re, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Sieder-Tate Nusselt number for turbulent flow. */ int32_t rm_htconv_sieder_tate_turbulent_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Sieder-Tate Nusselt number for turbulent flow. */ int32_t rm_htconv_sieder_tate_turbulent_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Colburn Nusselt number. */ int32_t rm_htconv_colburn_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Colburn Nusselt number. */ int32_t rm_htconv_colburn_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Petukhov Nusselt number for a Darcy friction factor `fd`. */ int32_t rm_htconv_petukhov_nusselt(double re, double pr, double fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Petukhov Nusselt number for a Darcy friction factor `fd`. */ int32_t rm_htconv_petukhov_nusselt_f32(float re, float pr, float fd, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Hausen Nusselt number for laminar thermal entry flow. */ int32_t rm_htconv_hausen_nusselt(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Hausen Nusselt number for laminar thermal entry flow. */ int32_t rm_htconv_hausen_nusselt_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Sieder-Tate Nusselt number for laminar thermal entry flow. */ int32_t rm_htconv_sieder_tate_laminar_nusselt(double re, double pr, double d_over_l, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Sieder-Tate Nusselt number for laminar thermal entry flow. */ int32_t rm_htconv_sieder_tate_laminar_nusselt_f32(float re, float pr, float d_over_l, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. */ int32_t rm_htconv_flat_plate_laminar_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. */ int32_t rm_htconv_flat_plate_laminar_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`. */ int32_t rm_htconv_flat_plate_laminar_average_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`. */ int32_t rm_htconv_flat_plate_laminar_average_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`. */ int32_t rm_htconv_flat_plate_turbulent_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`. */ int32_t rm_htconv_flat_plate_turbulent_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)` */ int32_t rm_htconv_flat_plate_mixed_average_nusselt(double re, double pr, double re_c, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)` */ int32_t rm_htconv_flat_plate_mixed_average_nusselt_f32(float re, float pr, float re_c, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The Churchill-Ozoe laminar local Nusselt number */ int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The Churchill-Ozoe laminar local Nusselt number */ int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Churchill-Bernstein cylinder Nusselt number */ int32_t rm_htconv_churchill_bernstein_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Churchill-Bernstein cylinder Nusselt number */ int32_t rm_htconv_churchill_bernstein_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`. */ int32_t rm_htconv_zukauskas_cylinder_nusselt(double re, double pr, double pr_wall, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`. */ int32_t rm_htconv_zukauskas_cylinder_nusselt_f32(float re, float pr, float pr_wall, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Whitaker sphere Nusselt number */ int32_t rm_htconv_whitaker_sphere_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Whitaker sphere Nusselt number */ int32_t rm_htconv_whitaker_sphere_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of natural convection on an isothermal vertical plate */ int32_t rm_htconv_churchill_chu_vertical_plate_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of natural convection on an isothermal vertical plate */ int32_t rm_htconv_churchill_chu_vertical_plate_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of laminar natural convection on an isothermal vertical plate */ int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of laminar natural convection on an isothermal vertical plate */ int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of natural convection on an isothermal horizontal cylinder */ int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of natural convection on an isothermal horizontal cylinder */ int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of natural convection on an isothermal sphere */ int32_t rm_htconv_churchill_sphere_natural_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of natural convection on an isothermal sphere */ int32_t rm_htconv_churchill_sphere_natural_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down). */ int32_t rm_htconv_horizontal_plate_upper_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down). */ int32_t rm_htconv_horizontal_plate_upper_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up). */ int32_t rm_htconv_horizontal_plate_lower_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up). */ int32_t rm_htconv_horizontal_plate_lower_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Hollands' horizontal air-layer Nusselt number */ int32_t rm_htconv_hollands_horizontal_enclosure_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Hollands' horizontal air-layer Nusselt number */ int32_t rm_htconv_hollands_horizontal_enclosure_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`. */ int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`. */ int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`: */ int32_t rm_htconv_catton_vertical_enclosure_nusselt(double ra, double pr, double h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`: */ int32_t rm_htconv_catton_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`. */ int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt(double ra, double pr, double h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`. */ int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The effective conductivity ratio `k_eff / k` between concentric cylinders */ int32_t rm_htconv_concentric_cylinders_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The effective conductivity ratio `k_eff / k` between concentric cylinders */ int32_t rm_htconv_concentric_cylinders_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The effective conductivity ratio `k_eff / k` between concentric spheres */ int32_t rm_htconv_concentric_spheres_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The effective conductivity ratio `k_eff / k` between concentric spheres */ int32_t rm_htconv_concentric_spheres_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of a tube bank in cross flow (Zukauskas). */ int32_t rm_htconv_zukauskas_tube_bank_nusselt(int32_t layout, double re, double pr, double pr_wall, double st_over_sl, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The mean Nusselt number of a tube bank in cross flow (Zukauskas). */ int32_t rm_htconv_zukauskas_tube_bank_nusselt_f32(int32_t layout, float re, float pr, float pr_wall, float st_over_sl, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows. */ int32_t rm_htconv_zukauskas_row_correction(int32_t layout, uint32_t rows, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows. */ int32_t rm_htconv_zukauskas_row_correction_f32(int32_t layout, uint32_t rows, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* The largest velocity in a tube bank over the approach velocity, `V_max / V`. */ int32_t rm_htconv_tube_bank_max_velocity_ratio(int32_t layout, double st_over_d, double sl_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* The largest velocity in a tube bank over the approach velocity, `V_max / V`. */ int32_t rm_htconv_tube_bank_max_velocity_ratio_f32(int32_t layout, float st_over_d, float sl_over_d, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The error kind of a code (`code & 255`). */
+int32_t rm_htconv_error_kind(int32_t code);
+/* The name of the error kind of a code, as a static C string. */
+const char * rm_htconv_error_kind_name(int32_t code);
+/* The version of the core crate as a static, zero-terminated C string. */
+const char * rm_htconv_version(void);
+/* Dittus-Boelter Nusselt number; `heat_flow` is 0 (to fluid) or 1 (from fluid). */
+int32_t rm_htconv_dittus_boelter_nusselt(double re, double pr, int32_t heat_flow, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Dittus-Boelter Nusselt number; `heat_flow` is 0 (to fluid) or 1 (from fluid). */
+int32_t rm_htconv_dittus_boelter_nusselt_f32(float re, float pr, int32_t heat_flow, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Gnielinski Nusselt number for a Darcy friction factor `fd`. */
+int32_t rm_htconv_gnielinski_nusselt(double re, double pr, double fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Gnielinski Nusselt number for a Darcy friction factor `fd`. */
+int32_t rm_htconv_gnielinski_nusselt_f32(float re, float pr, float fd, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Petukhov friction factor of smooth tubes. */
+int32_t rm_htconv_petukhov_friction_factor(double re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Petukhov friction factor of smooth tubes. */
+int32_t rm_htconv_petukhov_friction_factor_f32(float re, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for turbulent flow. */
+int32_t rm_htconv_sieder_tate_turbulent_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for turbulent flow. */
+int32_t rm_htconv_sieder_tate_turbulent_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Colburn Nusselt number. */
+int32_t rm_htconv_colburn_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Colburn Nusselt number. */
+int32_t rm_htconv_colburn_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Petukhov Nusselt number for a Darcy friction factor `fd`. */
+int32_t rm_htconv_petukhov_nusselt(double re, double pr, double fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Petukhov Nusselt number for a Darcy friction factor `fd`. */
+int32_t rm_htconv_petukhov_nusselt_f32(float re, float pr, float fd, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Hausen Nusselt number for laminar thermal entry flow. */
+int32_t rm_htconv_hausen_nusselt(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hausen Nusselt number for laminar thermal entry flow. */
+int32_t rm_htconv_hausen_nusselt_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for laminar thermal entry flow. */
+int32_t rm_htconv_sieder_tate_laminar_nusselt(double re, double pr, double d_over_l, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for laminar thermal entry flow. */
+int32_t rm_htconv_sieder_tate_laminar_nusselt_f32(float re, float pr, float d_over_l, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. */
+int32_t rm_htconv_flat_plate_laminar_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. */
+int32_t rm_htconv_flat_plate_laminar_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`. */
+int32_t rm_htconv_flat_plate_laminar_average_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`. */
+int32_t rm_htconv_flat_plate_laminar_average_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`. */
+int32_t rm_htconv_flat_plate_turbulent_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`. */
+int32_t rm_htconv_flat_plate_turbulent_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)` */
+int32_t rm_htconv_flat_plate_mixed_average_nusselt(double re, double pr, double re_c, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)` */
+int32_t rm_htconv_flat_plate_mixed_average_nusselt_f32(float re, float pr, float re_c, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The Churchill-Ozoe laminar local Nusselt number */
+int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The Churchill-Ozoe laminar local Nusselt number */
+int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Churchill-Bernstein cylinder Nusselt number */
+int32_t rm_htconv_churchill_bernstein_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Churchill-Bernstein cylinder Nusselt number */
+int32_t rm_htconv_churchill_bernstein_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`. */
+int32_t rm_htconv_zukauskas_cylinder_nusselt(double re, double pr, double pr_wall, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`. */
+int32_t rm_htconv_zukauskas_cylinder_nusselt_f32(float re, float pr, float pr_wall, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Whitaker sphere Nusselt number */
+int32_t rm_htconv_whitaker_sphere_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Whitaker sphere Nusselt number */
+int32_t rm_htconv_whitaker_sphere_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal vertical plate */
+int32_t rm_htconv_churchill_chu_vertical_plate_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal vertical plate */
+int32_t rm_htconv_churchill_chu_vertical_plate_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of laminar natural convection on an isothermal vertical plate */
+int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of laminar natural convection on an isothermal vertical plate */
+int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal horizontal cylinder */
+int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal horizontal cylinder */
+int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal sphere */
+int32_t rm_htconv_churchill_sphere_natural_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal sphere */
+int32_t rm_htconv_churchill_sphere_natural_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down). */
+int32_t rm_htconv_horizontal_plate_upper_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down). */
+int32_t rm_htconv_horizontal_plate_upper_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up). */
+int32_t rm_htconv_horizontal_plate_lower_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up). */
+int32_t rm_htconv_horizontal_plate_lower_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Hollands' horizontal air-layer Nusselt number */
+int32_t rm_htconv_hollands_horizontal_enclosure_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hollands' horizontal air-layer Nusselt number */
+int32_t rm_htconv_hollands_horizontal_enclosure_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`. */
+int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`. */
+int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`: */
+int32_t rm_htconv_catton_vertical_enclosure_nusselt(double ra, double pr, double h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`: */
+int32_t rm_htconv_catton_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`. */
+int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt(double ra, double pr, double h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`. */
+int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric cylinders */
+int32_t rm_htconv_concentric_cylinders_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric cylinders */
+int32_t rm_htconv_concentric_cylinders_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric spheres */
+int32_t rm_htconv_concentric_spheres_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric spheres */
+int32_t rm_htconv_concentric_spheres_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of a tube bank in cross flow (Zukauskas). */
+int32_t rm_htconv_zukauskas_tube_bank_nusselt(int32_t layout, double re, double pr, double pr_wall, double st_over_sl, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of a tube bank in cross flow (Zukauskas). */
+int32_t rm_htconv_zukauskas_tube_bank_nusselt_f32(int32_t layout, float re, float pr, float pr_wall, float st_over_sl, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows. */
+int32_t rm_htconv_zukauskas_row_correction(int32_t layout, uint32_t rows, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows. */
+int32_t rm_htconv_zukauskas_row_correction_f32(int32_t layout, uint32_t rows, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* The largest velocity in a tube bank over the approach velocity, `V_max / V`. */
+int32_t rm_htconv_tube_bank_max_velocity_ratio(int32_t layout, double st_over_d, double sl_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The largest velocity in a tube bank over the approach velocity, `V_max / V`. */
+int32_t rm_htconv_tube_bank_max_velocity_ratio_f32(int32_t layout, float st_over_d, float sl_over_d, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
