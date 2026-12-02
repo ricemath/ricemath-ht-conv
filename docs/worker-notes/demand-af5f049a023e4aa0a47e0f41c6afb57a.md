@@ -4,3 +4,6 @@ Reduce added helper functions to the stated budget by reusing existing oracle de
 Run the focused Rust tests and declared gate; record outcomes here.
 Spec already has the corrected fixture basename and O/X/P routes; CodeGraph index is empty, so inspecting named files directly.
 Found five added doctest main wrappers beyond eight implementation/test functions; will remove wrappers and test the strict laminar transition boundary.
+Removed the three added Result-returning doctest main wrappers; five public APIs plus one shared helper plus two test functions now total eight explicit functions.
+Focused test encountered stale compiled-library imports; retrying with a task-local Cargo target directory to obtain a clean build.
+Clean-target regression failed at Re=5e5 as expected; fixed the strict laminar range and regenerated both precision fixtures through the authorized generator.
