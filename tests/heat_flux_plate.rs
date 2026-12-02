@@ -11,8 +11,12 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "bad row: {line}");
-        let num = |s: &str| T::from_f64(s.parse::<f64>().unwrap());
-        let (a, b) = (num(f[1]), if f[2] == "-" { T::ONE } else { num(f[2]) });
+        let a = T::from_f64(f[1].parse().unwrap());
+        let b = if f[2] == "-" {
+            T::ONE
+        } else {
+            T::from_f64(f[2].parse().unwrap())
+        };
         let is_factor = f[2] == "-";
         let (value, range, result): (Option<T>, Option<&str>, Result<(), Error>) = match f[0] {
             "unheated_start_laminar_factor" | "unheated_start_turbulent_factor" => {
@@ -44,10 +48,15 @@ fn replay<T: Float>(text: &str) {
         };
         if f[3] == "-" {
             result.unwrap();
-            let bound = num(f[7]) * T::EPSILON * num(f[6]);
-            assert!((value.unwrap() - num(f[4])).abs() <= bound, "{line}");
+            let bound = T::from_f64(f[7].parse().unwrap())
+                * T::EPSILON
+                * T::from_f64(f[6].parse().unwrap());
             assert!(
-                (value.unwrap() - num(f[9])).abs() <= bound,
+                (value.unwrap() - T::from_f64(f[4].parse().unwrap())).abs() <= bound,
+                "{line}"
+            );
+            assert!(
+                (value.unwrap() - T::from_f64(f[9].parse().unwrap())).abs() <= bound,
                 "route X: {line}"
             );
             if !is_factor {
@@ -68,10 +77,7 @@ fn replay<T: Float>(text: &str) {
 fn generated_rows_both_precisions() {
     replay::<f64>(include_str!("data/heat_flux_plate.tsv"));
     replay::<f32>(include_str!("data/heat_flux_plate_f32.tsv"));
-}
 
-#[test]
-fn heat_flux_ratio_factors_and_churchill_ozoe() {
     let eps = f64::EPSILON;
     for re in [1e3_f64, 1e5] {
         for pr in [0.7_f64, 7.0, 100.0] {
