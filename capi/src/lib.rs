@@ -272,6 +272,74 @@ mod tests {
     fn marker<T: Float>() -> RmHtconvEstimate<T> {
         RmHtconvEstimate { value: T::from_f64(-7.0), out_of_range: -7 }
     }
+    fn dirty_detail() -> RmHtconvErrorDetail {
+        RmHtconvErrorDetail { code: -7, set: u32::MAX, expected: 7, found: 7, index: 7,
+            expected_value: 7.0, found_value: 7.0, field: [7; 32], reason: [7; 128] }
+    }
+    fn check_text<const N: usize>(buf: &[c_char; N], want: &str) {
+        let bytes = buf.map(|b| b.to_ne_bytes()[0]);
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(&bytes[..end]).unwrap(), want);
+        assert!(bytes[end..].iter().all(|b| *b == 0));
+    }
+    fn check_detail(d: &RmHtconvErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmHtconvErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmHtconvErrorDetail, code), offset_of!(RmHtconvErrorDetail, set),
+            offset_of!(RmHtconvErrorDetail, expected), offset_of!(RmHtconvErrorDetail, found),
+            offset_of!(RmHtconvErrorDetail, index), offset_of!(RmHtconvErrorDetail, expected_value),
+            offset_of!(RmHtconvErrorDetail, found_value), offset_of!(RmHtconvErrorDetail, field),
+            offset_of!(RmHtconvErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_HTCONV_DETAIL_EXPECTED, RM_HTCONV_DETAIL_FOUND, RM_HTCONV_DETAIL_INDEX,
+            RM_HTCONV_DETAIL_EXPECTED_VALUE, RM_HTCONV_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn faults_and_text_boundaries() {
+        for (e, names, code, field, reason) in [
+            (Error::OutOfRange { name: "pr" }, &["re", "pr"][..], 515, "pr", ""),
+            (Error::NoValue { reason: "r" }, &[][..], 2, "", "r"),
+            (Error::InvalidInput { name: "fd", reason: "x" }, &["re", "pr", "fd"][..], 769, "fd", "x"),
+        ] { check_detail(&fault_of(&e, names).detail(), code, field, reason); }
+        for text in ["1234567890123456789012345678901", "12345678901234567890123456789012",
+            "1234567890123456789012345678901234567890", "123456789012345678901234567890é"] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            let want = if text.ends_with('é') { &text[..30] } else { &text[..31] };
+            check_detail(&d, 1, want, text);
+        }
+        let e = tube_layout(2).unwrap_err();
+        check_detail(&fault_of(&e, &["layout"]).detail(), 257, "layout",
+            "must be 0 (aligned) or 1 (staggered)");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut out = marker::<f64>();
+        let mut d = dirty_detail();
+        let result = run(&raw mut out, &["re", "out"], || panic!("test panic"));
+        assert_eq!(finish(result, &raw mut d), 5);
+        check_detail(&d, 5, "", "the library had an internal error");
+        assert_eq!(out, marker::<f64>());
+    }
+    macro_rules! failed_call {
+        ($out:ident, $d:ident, $fun:ident, [$($a:expr),*], $ptr:expr, $code:expr, $field:expr, $reason:expr) => {
+            $d = dirty_detail();
+            // SAFETY: pointers are distinct valid locals or null.
+            let code = unsafe { $fun($($a,)* $ptr, &raw mut $d) };
+            assert_eq!(code, $code);
+            check_detail(&$d, $code, $field, $reason);
+            assert_eq!($out, marker());
+            // SAFETY: the output pointer is valid or null; no detail is requested.
+            assert_eq!(unsafe { $fun($($a,)* $ptr, core::ptr::null_mut()) }, $code);
+            assert_eq!($out, marker());
+        };
+    }
     macro_rules! same {
         ($t:ty, $cfn:ident, $core:expr, [$(($($x:expr),+)),+]) => {$({
             let mut out = marker::<$t>();
@@ -307,6 +375,47 @@ mod tests {
                     same!($t, $pn, cl::petukhov_nusselt::<$t>, [(5e4, 3.0, 0.02), (2e3, 3.0, 0.03), (1e4, 1.0, 0.03)]);
                     same!($t, $ha, la::hausen_nusselt::<$t>, [(1e3, 3.0, 0.01), (1e5, 3.0, 0.5), (500.0, 1.0, 0.05)]);
                     same!($t, $sl, la::sieder_tate_laminar_nusselt::<$t>, [(1e3, 3.0, 0.01, 1.1), (1e5, 3.0, 0.5, 1.0), (500.0, 1.0, 0.05, 1.0)]);
+                }
+                #[test]
+                fn error_details_and_success_clear() {
+                    let mut out = marker::<$t>();
+                    let mut d;
+                    failed_call!(out, d, $co, [-1.0, 1.0], &raw mut out, 257, "re", "must be finite and greater than 0");
+                    failed_call!(out, d, $ha, [1e3, 1.0, -1.0], &raw mut out, 769, "d_over_l", "must be finite and at least 0");
+                    failed_call!(out, d, $db, [1e5, 1.0, 2], &raw mut out, 769, "heat_flow", "must be 0 (to fluid) or 1 (from fluid)");
+                    failed_call!(out, d, $pf, [1.0], &raw mut out, 2, "", "the correlation gives no finite value greater than 0 here");
+                    failed_call!(out, d, $co, [1e5, 1.0], core::ptr::null_mut(), 772, "out", "the pointer is null");
+                    // SAFETY: output and detail are distinct valid locals.
+                    assert_eq!(unsafe { $co(1e5, 1.0, &raw mut out, &raw mut d) }, 0);
+                    check_detail(&d, 0, "", "");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_thread_details() {
+                    std::thread::scope(|scope| {
+                        let jobs: [_; 4] = core::array::from_fn(|i| scope.spawn(move || {
+                            let mut out = marker::<$t>();
+                            let mut d = dirty_detail();
+                            let ptr = &raw mut out;
+                            let detail = &raw mut d;
+                            let code = match i {
+                                // SAFETY: pointers name distinct valid locals.
+                                0 => unsafe { $co(-1.0, 1.0, ptr, detail) },
+                                // SAFETY: pointers name distinct valid locals.
+                                1 => unsafe { $ha(1e3, 1.0, -1.0, ptr, detail) },
+                                // SAFETY: pointers name distinct valid locals.
+                                2 => unsafe { $db(1e5, 1.0, 2, ptr, detail) },
+                                // SAFETY: pointers name distinct valid locals.
+                                _ => unsafe { $pf(1.0, ptr, detail) },
+                            };
+                            (code, d)
+                        }));
+                        for (job, (code, field)) in jobs.into_iter().zip([(257, "re"), (769, "d_over_l"), (769, "heat_flow"), (2, "")]) {
+                            let (actual, d) = job.join().unwrap();
+                            assert_eq!((actual, d.code), (code, code));
+                            check_text(&d.field, field);
+                        }
+                    });
                 }
                 #[test]
                 fn colburn_values() {
