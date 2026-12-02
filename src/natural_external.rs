@@ -331,10 +331,10 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
     check_input("l_over_d", l_over_d, false)?;
     let fp = churchill_chu_vertical_plate_nusselt(ra, pr)?.value;
     let gr = ra / pr;
-    let b = T::from_f64(0.0571322) + T::from_f64(0.20305) * pr.powf(T::from_f64(-0.43));
+    let b = T::from_f64(0.057_132_2) + T::from_f64(0.20305) * pr.powf(T::from_f64(-0.43));
     let c = T::from_f64(0.9165) - T::from_f64(0.0043) * pr.sqrt()
         + T::from_f64(0.01333) * pr.ln()
-        + T::from_f64(0.0004809) / pr;
+        + T::from_f64(0.000_480_9) / pr;
     let nu = fp
         * (T::ONE
             + b * (T::from_f64(32.0).sqrt() * gr.powf(T::from_f64(-0.25)) * l_over_d).powf(c));
