@@ -1,0 +1,195 @@
+# Pure Go package
+
+`htconv` in `go/` ports all 54 public Rust functions with the standard library only. Nothing is published.
+
+## Status
+
+| Part | Content | Status |
+|---|---|---|
+| 1 | Module, shared types, errors, fixture reader | done |
+| 2 | Internal turbulent flow | done |
+| 3 | Internal classic and laminar flow | done |
+| 4 | Flat plates | done |
+| 5 | Cylinders and spheres in cross flow | done |
+| 6 | Natural convection, plates, enclosures and annuli | done |
+| 7 | Tube banks and complete public function coverage | done |
+| 8 | Document, checked examples and README | done |
+| 9 | cgo package | planned |
+
+## Use
+
+Use Go 1.24 or newer. Module: `github.com/ricemath/ricemath-ht-conv-rust/go`; package: `htconv`. No third-party dependencies or `go.sum`.
+The module is not published. Clone the repository and add this to your application's `go.mod`, substituting your clone's absolute path:
+
+```go
+require github.com/ricemath/ricemath-ht-conv-rust/go v0.0.0
+replace github.com/ricemath/ricemath-ht-conv-rust/go => /path/to/clone/go
+```
+
+```go
+import htconv "github.com/ricemath/ricemath-ht-conv-rust/go"
+```
+
+Choose `float32` or `float64` explicitly, for example `htconv.HollandsHorizontalEnclosureNusselt[float32](0)`, or infer from typed arguments. Untyped floating constants infer `float64`. `Float` is `~float32 | ~float64`, including named types with those underlying types.
+
+## API
+
+Functions keep Rust argument order and return `(Estimate[T], error)`, except `RectangularHydraulicDiameter`, `UnheatedStartLaminarFactor` and `UnheatedStartTurbulentFactor`, which return `(T, error)`. `ZukauskasRowCorrection` takes a `uint32` row count; mixed-convection `assisting` is a `bool`. Domains, characteristic lengths, operation order and validity ranges are in Go comments and `spec/`.
+
+Inputs and outputs are dimensionless groups, Nusselt numbers, Darcy friction factors and ratios. Form groups with consistent units. `RectangularHydraulicDiameter` takes lengths in the same unit and returns that unit. Annulus `diameterRatio` is outer / inner diameter; Ra uses the gap. Viscosity ratios are bulk / wall; `prWall` is wall Prandtl number. Tube-bank Re uses diameter and largest bank velocity; pitches are ratios to diameter, and `stOverSl` is transverse / longitudinal.
+
+| Rust function | Go function |
+|---|---|
+| `concentric_cylinders_conductivity_ratio` | `ConcentricCylindersConductivityRatio` |
+| `concentric_spheres_conductivity_ratio` | `ConcentricSpheresConductivityRatio` |
+| `churchill_bernstein_cylinder_nusselt` | `ChurchillBernsteinCylinderNusselt` |
+| `zukauskas_cylinder_nusselt` | `ZukauskasCylinderNusselt` |
+| `whitaker_sphere_nusselt` | `WhitakerSphereNusselt` |
+| `fand_cylinder_nusselt` | `FandCylinderNusselt` |
+| `perkins_leppert_cylinder_nusselt` | `PerkinsLeppertCylinderNusselt` |
+| `sanitjai_goldstein_cylinder_nusselt` | `SanitjaiGoldsteinCylinderNusselt` |
+| `hollands_horizontal_enclosure_nusselt` | `HollandsHorizontalEnclosureNusselt` |
+| `globe_dropkin_horizontal_enclosure_nusselt` | `GlobeDropkinHorizontalEnclosureNusselt` |
+| `catton_vertical_enclosure_nusselt` | `CattonVerticalEnclosureNusselt` |
+| `macgregor_emery_vertical_enclosure_nusselt` | `MacgregorEmeryVerticalEnclosureNusselt` |
+| `flat_plate_laminar_local_nusselt` | `FlatPlateLaminarLocalNusselt` |
+| `flat_plate_laminar_average_nusselt` | `FlatPlateLaminarAverageNusselt` |
+| `flat_plate_turbulent_local_nusselt` | `FlatPlateTurbulentLocalNusselt` |
+| `flat_plate_mixed_average_nusselt` | `FlatPlateMixedAverageNusselt` |
+| `churchill_ozoe_flat_plate_local_nusselt` | `ChurchillOzoeFlatPlateLocalNusselt` |
+| `flat_plate_laminar_heat_flux_local_nusselt` | `FlatPlateLaminarHeatFluxLocalNusselt` |
+| `flat_plate_turbulent_heat_flux_local_nusselt` | `FlatPlateTurbulentHeatFluxLocalNusselt` |
+| `churchill_ozoe_heat_flux_local_nusselt` | `ChurchillOzoeHeatFluxLocalNusselt` |
+| `unheated_start_laminar_factor` | `UnheatedStartLaminarFactor` |
+| `unheated_start_turbulent_factor` | `UnheatedStartTurbulentFactor` |
+| `horizontal_plate_upper_hot_nusselt` | `HorizontalPlateUpperHotNusselt` |
+| `horizontal_plate_lower_hot_nusselt` | `HorizontalPlateLowerHotNusselt` |
+| `sieder_tate_turbulent_nusselt` | `SiederTateTurbulentNusselt` |
+| `colburn_nusselt` | `ColburnNusselt` |
+| `petukhov_nusselt` | `PetukhovNusselt` |
+| `seban_shimazaki_nusselt` | `SebanShimazakiNusselt` |
+| `skupinski_nusselt` | `SkupinskiNusselt` |
+| `lyon_nusselt` | `LyonNusselt` |
+| `hausen_nusselt` | `HausenNusselt` |
+| `sieder_tate_laminar_nusselt` | `SiederTateLaminarNusselt` |
+| `vdi_laminar_mean_nusselt_t` | `VdiLaminarMeanNusseltT` |
+| `shah_entry_mean_nusselt_t` | `ShahEntryMeanNusseltT` |
+| `shah_london_rectangular_nusselt_t` | `ShahLondonRectangularNusseltT` |
+| `shah_london_rectangular_nusselt_h1` | `ShahLondonRectangularNusseltH1` |
+| `rectangular_hydraulic_diameter` | `RectangularHydraulicDiameter` |
+| `dittus_boelter_nusselt` | `DittusBoelterNusselt` |
+| `gnielinski_nusselt` | `GnielinskiNusselt` |
+| `petukhov_friction_factor` | `PetukhovFrictionFactor` |
+| `haaland_friction_factor` | `HaalandFrictionFactor` |
+| `swamee_jain_friction_factor` | `SwameeJainFrictionFactor` |
+| `colebrook_friction_factor` | `ColebrookFrictionFactor` |
+| `churchill_chu_vertical_plate_nusselt` | `ChurchillChuVerticalPlateNusselt` |
+| `churchill_chu_vertical_plate_laminar_nusselt` | `ChurchillChuVerticalPlateLaminarNusselt` |
+| `churchill_chu_horizontal_cylinder_nusselt` | `ChurchillChuHorizontalCylinderNusselt` |
+| `churchill_sphere_natural_nusselt` | `ChurchillSphereNaturalNusselt` |
+| `mixed_convection_nusselt` | `MixedConvectionNusselt` |
+| `richardson_number` | `RichardsonNumber` |
+| `popiel_churchill_vertical_cylinder_nusselt` | `PopielChurchillVerticalCylinderNusselt` |
+| `kuehn_goldstein_horizontal_cylinder_nusselt` | `KuehnGoldsteinHorizontalCylinderNusselt` |
+| `zukauskas_tube_bank_nusselt` | `ZukauskasTubeBankNusselt` |
+| `zukauskas_row_correction` | `ZukauskasRowCorrection` |
+| `tube_bank_max_velocity_ratio` | `TubeBankMaxVelocityRatio` |
+
+| Rust type, member or variant | Go name | Meaning |
+|---|---|---|
+| `Float`, `f32`, `f64` | `Float`, `float32`, `float64` | Generic floating-point width |
+| `Estimate<T>` | `Estimate[T]` | Value with applicability flag |
+| `Estimate::value` | `Estimate.Value` | Correlation result |
+| `Estimate::out_of_range` | `Estimate.OutOfRange` | First input outside validity range; empty string means none |
+| `Estimate::in_range` | `Estimate.InRange` | True when no range flag is set |
+| `Estimate::checked` | `Estimate.Checked` | Value or an out-of-range error |
+| `HeatFlow` | `HeatFlow` | Dittus-Boelter heat direction |
+| `HeatFlow::ToFluid` | `HeatFlowToFluid` | Wall heating the fluid |
+| `HeatFlow::FromFluid` | `HeatFlowFromFluid` | Wall cooling the fluid |
+| `TubeLayout` | `TubeLayout` | Tube-bank geometry |
+| `TubeLayout::Aligned` | `TubeLayoutAligned` | Rows directly behind preceding rows |
+| `TubeLayout::Staggered` | `TubeLayoutStaggered` | Offset rows |
+| `Error` | `error` | Go error interface with the concrete types below |
+| `Error::InvalidInput { name, reason }` | `InvalidInputError { Name, Reason }`, `ErrInvalidInput` | Domain violation |
+| `Error::NoValue { reason }` | `NoValueError { Reason }`, `ErrNoValue` | No finite positive result |
+| `Error::OutOfRange { name }` | `OutOfRangeError { Name }`, `ErrOutOfRange` | Applicability failure from Checked |
+
+`HeatFlow.String` and `TubeLayout.String` give fixture spellings (`to_fluid`, `from_fluid`, `aligned`, `staggered`). `Version` names the corresponding crate version.
+
+## Errors
+
+Invalid inputs fail before evaluation, in argument order. Valid inputs with no finite positive result return `ErrNoValue`. Extrapolation returns a value and the first failed applicability name in `OutOfRange`; `Checked()` returns zero and an `OutOfRangeError` for a flagged result.
+
+Classify errors, including `%w` wrappers, with `errors.Is(err, htconv.ErrInvalidInput)`, `errors.Is(err, htconv.ErrNoValue)` or `errors.Is(err, htconv.ErrOutOfRange)`. Read fields with `errors.As` and `*htconv.InvalidInputError`, `*htconv.NoValueError` or `*htconv.OutOfRangeError`. The example below shows both operations.
+
+Concrete `Error()` strings match Rust `Display`, substituting the braced fields:
+
+| Type (pointer) | Text |
+|---|---|
+| `InvalidInputError` | `invalid input {name}: {reason}` |
+| `NoValueError` | `no value: {reason}` |
+| `OutOfRangeError` | `{name} is outside the validity range of the correlation` |
+
+## Results and bits
+
+Go functions take the steps of Rust code, but Go's `math` transcendental algorithms differ from Rust's `libm`. Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits and are not bit-identical to Rust. Go tests hold every result within each fixture row's tolerance, using the same bounds as Rust tests.
+
+Products feeding a sum use `T(x*y) + z`: the conversion rounds the product before addition and prevents architecture-dependent FMA fusion.
+
+## Tests
+
+Run `nice -n 10 tools/gate.sh` from the repository root. Go steps use `GOPROXY=off` and `GOWORK=off`, and reject third-party modules. Missing formatters and linters are reported as skipped; install them separately. Race tests need a C compiler; otherwise the gate runs ordinary tests with `CGO_ENABLED=0`.
+
+Go checks run in `go/`; formatter output must be empty. Cross builds compile without running binaries, including big-endian `linux/s390x`. Linter configuration: `go/.golangci.yml`.
+
+```sh
+go build ./...
+go vet ./...
+gofumpt -l .
+goimports -l .
+staticcheck ./...
+golangci-lint run --config .golangci.yml ./...
+CGO_ENABLED=1 go test -race -count=1 ./...
+CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+    CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...
+done
+CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
+```
+
+Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv`: oracle tolerances, independent comparisons, range flags, errors and monotonicity. Supplemental `tests/data/` tables are `rough_friction`, `liquid_metal`, `laminar_entry_mean`, `shah_entry_mean`, `heat_flux_plate`, `cylinder_more`, `mixed_convection` and `natural_cylinders`, each as `.tsv` and `_f32.tsv`, checking tolerances, errors and ranges. Property and edge tests cover each family. `TestEveryRustFunctionHasAGoFunction` checks the 54-function map; `TestDocsGoNamesEveryFunction` checks the document against that map.
+
+The five examples and two document tests run with `go test -race -run 'Example|Docs' -v ./...`.
+
+## Example
+
+[go/example_test.go](../go/example_test.go) uses each function's first good `values.tsv` row; a good row can be extrapolated. `Example_errors` uses the first Dittus-Boelter `InvalidInput:re` row. Values print to 10 significant digits.
+
+These snippets are function bodies; add `fmt` and `errors` to the import above. `TestDocsGoHoldsTheExample` checks their code and combined output against the marked examples.
+
+```go
+estimate, err := htconv.ConcentricCylindersConductivityRatio(100.0, 0.01, 1.0000000000000002)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("conductivity ratio: %.10g; in range: %t; flag: %s\n", estimate.Value, estimate.InRange(), estimate.OutOfRange)
+```
+
+```go
+_, err := htconv.DittusBoelterNusselt(0.0, 0.7, htconv.HeatFlowToFluid)
+fmt.Printf("invalid input: %t\n", errors.Is(err, htconv.ErrInvalidInput))
+var invalid *htconv.InvalidInputError
+if errors.As(err, &invalid) {
+	fmt.Printf("field: %s; reason: %s\n", invalid.Name, invalid.Reason)
+}
+fmt.Printf("error: %v\n", err)
+```
+
+<!-- expected output of go/example_test.go -->
+```text
+conductivity ratio: 3.44887794e-05; in range: false; flag: ra
+invalid input: true
+field: re; reason: must be finite and greater than 0
+error: invalid input re: must be finite and greater than 0
+```
