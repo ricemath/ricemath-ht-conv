@@ -7,3 +7,6 @@ Found five added doctest main wrappers beyond eight implementation/test function
 Removed the three added Result-returning doctest main wrappers; five public APIs plus one shared helper plus two test functions now total eight explicit functions.
 Focused test encountered stale compiled-library imports; retrying with a task-local Cargo target directory to obtain a clean build.
 Clean-target regression failed at Re=5e5 as expected; fixed the strict laminar range and regenerated both precision fixtures through the authorized generator.
+Focused test passes (1 test, 0 failures, 0.00s); ruff passes; full gate has passed spec checks, formatting, Clippy and workspace tests so far.
+Complete: declared gate exited 0 with final line GATE GREEN, including workspace/no_std tests, all 51 doctests, lint checks and microcontroller build.
+Final check: eight added implementation/test/generator functions meet the budget; strict boundary regression passes in f32 and f64; no protected files changed.
