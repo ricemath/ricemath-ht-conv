@@ -146,6 +146,7 @@ mod tests {
             (include_str!("../../tests/fixtures/values_f32.tsv"), call32),
         ] {
             let rows = rows(text);
+            assert_eq!(rows.len(), 1632);
             let expected: Vec<_> = rows.iter().map(call).collect();
             assert!(expected.iter().any(|s| s.0 == RM_HTCONV_NO_VALUE));
             assert!(
