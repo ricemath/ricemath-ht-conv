@@ -200,3 +200,26 @@ native record with the wasm export layer, then checks named wrappers, errors and
 Success prints `types check: 5 exports, 8 declarations, 37 members match` and
 `wasm replay: 8052 fixture rows with equal bits (f64 4026, f32 4026), 18 wrapper checks`.
 The core fixture tests separately check oracle values; this replay proves equal bits.
+
+## Example
+
+The complete Node program is [wasm/js/example.mjs](../wasm/js/example.mjs).
+After the gate builds and copies the module to `target/wasm/`, run:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_ht_conv_wasm.wasm
+```
+
+The gate compares its output with this block and with the C example's expected output.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+dittus_boelter_to_fluid 199.419237807658 0
+dittus_boelter_from_fluid 206.660391611847 0
+gnielinski 79.4926450941091 0
+churchill_bernstein 53.32778867021 0
+zukauskas_tube_bank 77.3220462644556 0
+colburn_extrapolation 5.12972223325868 1 re
+dittus_boelter_f32 199.419 0
+colburn_error 257 1 invalid_input re
+```
