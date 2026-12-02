@@ -53,7 +53,7 @@ func TestErrors(t *testing.T) {
 			t.Errorf("text = %q, want %q", tc.err.Error(), tc.text)
 		}
 		for _, target := range []error{ErrInvalidInput, ErrNoValue, ErrOutOfRange, errors.New("other"), nil} {
-			if errors.Is(wrapped, target) != (target == tc.sentinel) {
+			if errors.Is(wrapped, target) != errors.Is(tc.sentinel, target) {
 				t.Errorf("Is(%v, %v)", wrapped, target)
 			}
 		}
@@ -137,6 +137,10 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Given list fields, when parsed, then values, absence and invalid entries stay distinct.
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1.25;-2", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2}) {
 		t.Fatal(values, err)
