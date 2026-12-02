@@ -5,6 +5,7 @@ import math
 import platform
 from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -12,12 +13,15 @@ import numpy as np
 ht = import_module("ht")
 mp = import_module("mpmath")
 
+if TYPE_CHECKING:
+    from numbers import Real
+
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ["fand", "perkins_leppert", "sanitjai_goldstein"]
 BOUNDS = [(0.1, 1e5, None), (2e3, 1.2e5, (1.0, 7.0)), (2e3, 9e4, (0.7, 176.0))]
 
 
-def oracle(kind: int, a: list[float]) -> mp.mpf:
+def oracle(kind: int, a: list[float]) -> "Real":
     """Route O: exact decimal coefficients and rounded binary inputs, 50 digits."""
     re, pr, ratio = map(mp.mpf, a)
     c = mp.mpf
