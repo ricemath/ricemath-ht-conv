@@ -1,8 +1,6 @@
 package htconv
 
-import (
-	"testing"
-)
+import "testing"
 
 func replayClassic[T Float](t *testing.T) {
 	t.Helper()
@@ -23,18 +21,18 @@ func replayLiquidMetal[T Float](t *testing.T) {
 	for _, r := range rows {
 		e, err := callLiquidMetal(r[0], T(num(r[2])))
 		if r[5] != "-" {
-			require(t, !(!replayError(r[5], err)), r, err)
+			require(t, replayError(r[5], err), r, err)
 			continue
 		}
-		require(t, !(err != nil), r, err)
+		require(t, err == nil, r, err)
 		requireNear(t, float64(e.Value), num(r[3]), 16*float64(epsilon[T]()))
 		flag := r[4]
 		if flag == "in" {
 			flag = ""
 		}
-		require(t, !(e.OutOfRange != flag), r, e)
+		require(t, e.OutOfRange == flag, r, e)
 	}
-	require(t, !(len(rows) != 48), path, len(rows))
+	require(t, len(rows) == 48, path, len(rows))
 	t.Logf("%s: replayed %d rows", path, len(rows))
 }
 
