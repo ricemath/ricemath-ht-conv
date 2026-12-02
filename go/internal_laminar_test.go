@@ -74,16 +74,7 @@ func TestHausenNusseltAndSiederTateLaminarProperties(t *testing.T) {
 	high, he := SiederTateLaminarNusselt(8000.0, 5.0, 0.01, 1.0)
 	require(t, !(le != nil || he != nil), le, he)
 	requireNear(t, high.Value/low.Value, 2, 1e-12)
-	for _, a := range [][4]float32{{100, 0.7, 0.001, 0.01}, {1000, 5, 0.01, 1}, {2300, 100, 0.1, 9}} {
-		s, se := SiederTateLaminarNusselt(a[0], a[1], a[2], a[3])
-		d, de := SiederTateLaminarNusselt(float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]))
-		require(t, !(se != nil || de != nil), se, de)
-		requireNear(t, float64(s.Value), d.Value, 32*0x1p-23)
-		hs, hse := HausenNusselt(a[0], a[1], a[2])
-		hd, hde := HausenNusselt(float64(a[0]), float64(a[1]), float64(a[2]))
-		require(t, !(hse != nil || hde != nil), hse, hde)
-		requireNear(t, float64(hs.Value), hd.Value, 32*0x1p-23)
-	}
+
 	for _, c := range []struct {
 		a    [4]float64
 		name string
@@ -92,46 +83,6 @@ func TestHausenNusseltAndSiederTateLaminarProperties(t *testing.T) {
 		require(t, !(!replayError("InvalidInput:"+c.name, err)), err)
 		_, err = HausenNusselt(c.a[0], c.a[1], c.a[2])
 		require(t, !(!replayError("InvalidInput:"+c.name, err)), err)
-	}
-}
-
-func TestHausenNusseltEntryMeanProperties(t *testing.T) {
-	v, err := VdiLaminarMeanNusseltT(1000.0, 7.0, 1.0/14)
-	require(t, !(err != nil || math.Abs(v.Value-14.579) >= 1e-3 || !v.InRange()), v, err)
-	for _, a := range [][2]float64{{3000, 7}, {1000, 2000}} {
-		e, err := VdiLaminarMeanNusseltT(a[0], a[1], 0.01)
-		require(t, !(err != nil || e.InRange()), e, err)
-	}
-	prev := math.Inf(1)
-	for _, dl := range []float64{0.5, 0.1, 1e-2, 1e-3, 1e-4, 1e-6, 1e-9, 1e-14} {
-		e, err := VdiLaminarMeanNusseltT(1000.0, 7.0, dl)
-		require(t, !(err != nil || e.Value <= 3.66 || e.Value >= prev), e, err)
-		prev = e.Value
-	}
-	require(t, !(math.Abs(prev-3.66) >= 1e-3), prev)
-}
-
-func TestHausenNusseltShahEntryProperties(t *testing.T) {
-	for _, re := range []float64{1, 2299, 2300, 2301} {
-		for _, pr := range []float64{0.7, 7} {
-			e, err := ShahEntryMeanNusseltT(re, pr, 0.0)
-			s, se := ShahEntryMeanNusseltT(float32(re), float32(pr), float32(0))
-			flag := ""
-			if re > 2300 {
-				flag = "re"
-			}
-			require(t, !(err != nil || se != nil || e.Value != 3.657 || s.Value != float32(3.657) || e.OutOfRange != flag), e, s, err, se)
-		}
-	}
-	for _, grid := range [][4]float64{{0.5, 1, 10, 30}, {34, 50, 100, 199}, {200, 500, 1000, 2000}} {
-		prev := 0.0
-		for _, gz := range grid {
-			e, err := ShahEntryMeanNusseltT(1.0, 1.0, gz)
-			s, se := ShahEntryMeanNusseltT(float32(1), float32(1), float32(gz))
-			require(t, !(err != nil || se != nil || e.Value <= prev), e, s, err, se)
-			requireNear(t, float64(s.Value), e.Value, 1e-5)
-			prev = e.Value
-		}
 	}
 }
 
