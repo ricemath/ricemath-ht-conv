@@ -6,6 +6,11 @@
 //! argument is named). Output rule: `*out` is written once on success, never on an error.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+// Hosted C artifacts need the platform panic runtime even with the std feature disabled.
+// Bare-metal artifacts use the handler below; the core remains built without std.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
+
 use core::ffi::{CStr, c_char};
 
 use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
@@ -73,6 +78,115 @@ pub struct RmHtconvEstimate<T> {
     pub value: T,
     /// The range code of `Estimate::out_of_range`; 0 when it is `None`.
     pub out_of_range: i32,
+}
+
+/// The `expected` member is valid.
+pub const RM_HTCONV_DETAIL_EXPECTED: u32 = 1;
+/// The `found` member is valid.
+pub const RM_HTCONV_DETAIL_FOUND: u32 = 2;
+/// The `index` member is valid.
+pub const RM_HTCONV_DETAIL_INDEX: u32 = 4;
+/// The `expected_value` member is valid.
+pub const RM_HTCONV_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The `found_value` member is valid.
+pub const RM_HTCONV_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error details shared by the f64 and f32 interfaces.
+/// Numeric members are zero unless their bit in `set` is set; this version sets no bits.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmHtconvErrorDetail {
+    /// The same status code returned by the function.
+    pub code: i32,
+    /// Bits identifying valid numeric members.
+    pub set: u32,
+    /// Expected integer, when its bit is set.
+    pub expected: u64,
+    /// Observed integer, when its bit is set.
+    pub found: u64,
+    /// Failing index, when its bit is set.
+    pub index: u64,
+    /// Expected real value, when its bit is set.
+    pub expected_value: f64,
+    /// Observed real value, when its bit is set.
+    pub found_value: f64,
+    /// Core input name as zero-terminated UTF-8, at most 31 bytes.
+    pub field: [c_char; 32],
+    /// Core reason as zero-terminated UTF-8, at most 127 bytes.
+    pub reason: [c_char; 128],
+}
+
+impl RmHtconvErrorDetail {
+    const ZERO: Self = Self {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+}
+
+/// Compact error used until the final write to the caller's detail struct.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Converts a core error to a compact fault, preserving the C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        Error::OutOfRange { name } => (*name, ""),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+impl Fault {
+    /// Builds zero-padded UTF-8 details without allocating or storing state.
+    #[must_use]
+    pub fn detail(&self) -> RmHtconvErrorDetail {
+        let mut d = RmHtconvErrorDetail::ZERO;
+        d.code = self.code;
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+
+fn copy_text(text: &str, dest: &mut [c_char]) {
+    let mut len = text.len().min(dest.len().saturating_sub(1));
+    while !text.is_char_boundary(len) {
+        len -= 1;
+    }
+    for (d, b) in dest.iter_mut().zip(text.bytes().take(len)) {
+        *d = c_char::from_ne_bytes([b]);
+    }
+}
+
+/// Writes the caller-owned detail after the guarded call has finished.
+fn finish(result: Result<(), Fault>, detail: *mut RmHtconvErrorDetail) -> i32 {
+    let (code, d) = match result {
+        Ok(()) => (RM_HTCONV_OK, RmHtconvErrorDetail::ZERO),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees alignment, validity and no overlapping argument.
+        unsafe { detail.write(d) };
+    }
+    code
 }
 
 /// The range code of an input name (`None` gives 0, an unknown name gives 255).
@@ -154,16 +268,24 @@ fn with_position(kind: i32, name: Option<&str>, inputs: &[&str]) -> i32 {
 }
 
 /// Runs one export: null check, core call (guarded against panics with `std`), one write.
-fn run<T: Float, F>(out: *mut RmHtconvEstimate<T>, names: &[&str], f: F) -> i32
+fn run<T: Float, F>(out: *mut RmHtconvEstimate<T>, names: &[&str], f: F) -> Result<(), Fault>
 where
     F: FnOnce() -> Result<Estimate<T>, Error>,
 {
     if out.is_null() {
-        return with_position(RM_HTCONV_NULL_POINTER, Some("out"), names);
+        return Err(Fault {
+            code: with_position(RM_HTCONV_NULL_POINTER, Some("out"), names),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_HTCONV_PANIC;
+        return Err(Fault {
+            code: RM_HTCONV_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -171,9 +293,9 @@ where
         Ok(est) => {
             // SAFETY: `out` is not null, and the caller guarantees it is valid for one write.
             unsafe { out.write(estimate_of(&est)) };
-            RM_HTCONV_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, names),
+        Err(e) => Err(fault_of(&e, names)),
     }
 }
 
@@ -186,9 +308,12 @@ macro_rules! emit {
         /// # Safety
         ///
         /// `out` must be null or valid for the write of one estimate.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does
+        /// not overlap another argument. Overlap is not checked. Each call in progress
+        /// uses its own struct.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: $at,)* out: *mut RmHtconvEstimate<$t>) -> i32 {
-            run(out, &[$(stringify!($a),)* "out"], || $body)
+        pub unsafe extern "C" fn $name($($a: $at,)* out: *mut RmHtconvEstimate<$t>, detail: *mut RmHtconvErrorDetail) -> i32 {
+            finish(run(out, &[$(stringify!($a),)* "out"], || $body), detail)
         }
     };
 }
@@ -272,11 +397,83 @@ mod tests {
     fn marker<T: Float>() -> RmHtconvEstimate<T> {
         RmHtconvEstimate { value: T::from_f64(-7.0), out_of_range: -7 }
     }
+    fn dirty_detail() -> RmHtconvErrorDetail {
+        RmHtconvErrorDetail { code: -7, set: u32::MAX, expected: 7, found: 7, index: 7,
+            expected_value: 7.0, found_value: 7.0, field: [7; 32], reason: [7; 128] }
+    }
+    fn check_text<const N: usize>(buf: &[c_char; N], want: &str) {
+        let bytes = buf.map(|b| b.to_ne_bytes()[0]);
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(&bytes[..end]).unwrap(), want);
+        assert!(bytes[end..].iter().all(|b| *b == 0));
+    }
+    fn check_detail(d: &RmHtconvErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmHtconvErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmHtconvErrorDetail, code), offset_of!(RmHtconvErrorDetail, set),
+            offset_of!(RmHtconvErrorDetail, expected), offset_of!(RmHtconvErrorDetail, found),
+            offset_of!(RmHtconvErrorDetail, index), offset_of!(RmHtconvErrorDetail, expected_value),
+            offset_of!(RmHtconvErrorDetail, found_value), offset_of!(RmHtconvErrorDetail, field),
+            offset_of!(RmHtconvErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_HTCONV_DETAIL_EXPECTED, RM_HTCONV_DETAIL_FOUND, RM_HTCONV_DETAIL_INDEX,
+            RM_HTCONV_DETAIL_EXPECTED_VALUE, RM_HTCONV_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn faults_and_text_boundaries() {
+        for (e, names, code, field, reason) in [
+            (Error::OutOfRange { name: "pr" }, &["re", "pr"][..], 515, "pr", ""),
+            (Error::NoValue { reason: "r" }, &[][..], 2, "", "r"),
+            (Error::InvalidInput { name: "fd", reason: "x" }, &["re", "pr", "fd"][..], 769, "fd", "x"),
+        ] { check_detail(&fault_of(&e, names).detail(), code, field, reason); }
+        for text in ["1234567890123456789012345678901", "12345678901234567890123456789012",
+            "1234567890123456789012345678901234567890", "123456789012345678901234567890é"] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            let want = if text.ends_with('é') { &text[..30] } else { &text[..31] };
+            check_detail(&d, 1, want, text);
+        }
+        let e = tube_layout(2).unwrap_err();
+        check_detail(&fault_of(&e, &["layout"]).detail(), 257, "layout",
+            "must be 0 (aligned) or 1 (staggered)");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        fn check<T: Float>() {
+            let mut out = marker::<T>();
+            let mut d = dirty_detail();
+            let result = run(&raw mut out, &["re", "out"], || panic!("test panic"));
+            assert_eq!(finish(result, &raw mut d), 5);
+            check_detail(&d, 5, "", "the library had an internal error");
+            assert_eq!(out, marker::<T>());
+        }
+        check::<f64>();
+        check::<f32>();
+    }
+    macro_rules! failed_call {
+        ($out:ident, $d:ident, $fun:ident, [$($a:expr),*], $ptr:expr, $code:expr, $field:expr, $reason:expr) => {
+            $d = dirty_detail();
+            // SAFETY: pointers are distinct valid locals or null.
+            let code = unsafe { $fun($($a,)* $ptr, &raw mut $d) };
+            assert_eq!(code, $code);
+            check_detail(&$d, $code, $field, $reason);
+            assert_eq!($out, marker());
+            // SAFETY: the output pointer is valid or null; no detail is requested.
+            assert_eq!(unsafe { $fun($($a,)* $ptr, core::ptr::null_mut()) }, $code);
+            assert_eq!($out, marker());
+        };
+    }
     macro_rules! same {
         ($t:ty, $cfn:ident, $core:expr, [$(($($x:expr),+)),+]) => {$({
             let mut out = marker::<$t>();
             // SAFETY: `out` is a valid local.
-            let code = unsafe { $cfn($($x,)+ &raw mut out) };
+            let code = unsafe { $cfn($($x,)+ &raw mut out, core::ptr::null_mut()) };
             let want = estimate_of(&$core($($x),+).unwrap());
             assert_eq!(code, 0);
             assert_eq!(out.value.to_bits(), want.value.to_bits());
@@ -294,7 +491,7 @@ mod tests {
                     for c in [0, 1] {
                         let mut out = marker::<$t>();
                         // SAFETY: `out` is a valid local.
-                        assert_eq!(unsafe { $db(1e5, 1.0, c, &raw mut out) }, 0);
+                        assert_eq!(unsafe { $db(1e5, 1.0, c, &raw mut out, core::ptr::null_mut()) }, 0);
                         let want =
                             estimate_of(&tu::dittus_boelter_nusselt::<$t>(1e5, 1.0, h(c)).unwrap());
                         assert_eq!(out.value.to_bits(), want.value.to_bits());
@@ -309,23 +506,87 @@ mod tests {
                     same!($t, $sl, la::sieder_tate_laminar_nusselt::<$t>, [(1e3, 3.0, 0.01, 1.1), (1e5, 3.0, 0.5, 1.0), (500.0, 1.0, 0.05, 1.0)]);
                 }
                 #[test]
+                fn error_details_and_success_clear() {
+                    let mut out = marker::<$t>();
+                    let mut d;
+                    failed_call!(out, d, $co, [-1.0, 1.0], &raw mut out, 257, "re", "must be finite and greater than 0");
+                    failed_call!(out, d, $ha, [1e3, 1.0, -1.0], &raw mut out, 769, "d_over_l", "must be finite and at least 0");
+                    failed_call!(out, d, $db, [1e5, 1.0, 2], &raw mut out, 769, "heat_flow", "must be 0 (to fluid) or 1 (from fluid)");
+                    failed_call!(out, d, $pf, [1.0], &raw mut out, 2, "", "the correlation gives no finite value greater than 0 here");
+                    failed_call!(out, d, $co, [1e5, 1.0], core::ptr::null_mut(), 772, "out", "the pointer is null");
+                    // SAFETY: output and detail are distinct valid locals.
+                    assert_eq!(unsafe { $co(1e5, 1.0, &raw mut out, &raw mut d) }, 0);
+                    check_detail(&d, 0, "", "");
+                    out = marker::<$t>();
+                    failed_call!(out, d, $db, [1e5, 1.0, 2], core::ptr::null_mut(), 1028, "out", "the pointer is null");
+                }
+                #[test]
+                fn uninitialized_detail_is_written() {
+                    let mut out = marker::<$t>();
+                    let mut d = core::mem::MaybeUninit::<RmHtconvErrorDetail>::uninit();
+                    // SAFETY: output and uninitialized detail are distinct aligned writable locals.
+                    assert_eq!(unsafe { $co(-1.0, 1.0, &raw mut out, d.as_mut_ptr()) }, 257);
+                    // SAFETY: the call above writes every member of the detail struct.
+                    let d = unsafe { d.assume_init() };
+                    check_detail(&d, 257, "re", "must be finite and greater than 0");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_thread_details() {
+                    std::thread::scope(|scope| {
+                        let jobs: [_; 4] = core::array::from_fn(|i| scope.spawn(move || {
+                            let mut out = marker::<$t>();
+                            let mut d = dirty_detail();
+                            let ptr = &raw mut out;
+                            let detail = &raw mut d;
+                            let code = match i {
+                                // SAFETY: pointers name distinct valid locals.
+                                0 => unsafe { $co(-1.0, 1.0, ptr, detail) },
+                                // SAFETY: pointers name distinct valid locals.
+                                1 => unsafe { $ha(1e3, 1.0, -1.0, ptr, detail) },
+                                // SAFETY: pointers name distinct valid locals.
+                                2 => unsafe { $db(1e5, 1.0, 2, ptr, detail) },
+                                // SAFETY: pointers name distinct valid locals.
+                                _ => unsafe { $pf(1.0, ptr, detail) },
+                            };
+                            (code, d)
+                        }));
+                        for (job, (code, field)) in jobs.into_iter().zip([(257, "re"), (769, "d_over_l"), (769, "heat_flow"), (2, "")]) {
+                            let (actual, d) = job.join().unwrap();
+                            assert_eq!((actual, d.code), (code, code));
+                            check_text(&d.field, field);
+                        }
+                    });
+                }
+                #[test]
                 fn colburn_values() {
                     let mut out = marker::<$t>();
-                    // SAFETY: `out` is a valid local.
-                    let (a, b) = unsafe { ($co(1e5, 1.0, &raw mut out), $co(1e3, 1.0, &raw mut out)) };
+                    // SAFETY: `out` is a valid local; detail is null.
+                    let a = unsafe { $co(1e5, 1.0, &raw mut out, core::ptr::null_mut()) };
+                    // SAFETY: `out` is a valid local; detail is null.
+                    let b = unsafe { $co(1e3, 1.0, &raw mut out, core::ptr::null_mut()) };
                     assert_eq!((a, b), (0, 0));
                     assert_eq!(out.out_of_range, RM_HTCONV_RANGE_RE);
                 }
                 #[test]
                 fn errors_leave_out_unchanged() {
                     let mut out = marker::<$t>();
-                    // SAFETY: `out` is a valid local; a null `out` is allowed and gives the null code.
-                    let c = unsafe { [$db(1e5, 1.0, 2, &raw mut out), $db(1e5, 1.0, -1, &raw mut out),
-                        $co(-1.0, 1.0, &raw mut out), $co(1e5, <$t>::NAN, &raw mut out), $gn(1e5, 1.0, 0.0, &raw mut out)] };
+                    let c = [
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $db(1e5, 1.0, 2, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $db(1e5, 1.0, -1, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $co(-1.0, 1.0, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $co(1e5, <$t>::NAN, &raw mut out, core::ptr::null_mut()) },
+                        // SAFETY: `out` is a valid local; detail is null.
+                        unsafe { $gn(1e5, 1.0, 0.0, &raw mut out, core::ptr::null_mut()) },
+                    ];
                     assert_eq!(c, [769, 769, 257, 513, 769]);
                     assert_eq!(out, marker::<$t>());
                     // SAFETY: a null `out` is allowed and gives the null code.
-                    assert_eq!(unsafe { $co(1e5, 1.0, core::ptr::null_mut()) }, 772);
+                    assert_eq!(unsafe { $co(1e5, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) }, 772);
                 }
             }
         };
