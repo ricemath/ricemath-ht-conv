@@ -18,14 +18,3 @@ func cylinderSphereReplay[T Float](t *testing.T) {
 	}
 	replayCylinderMore[T](t)
 }
-
-func cylinderValue[T Float](name string, re, pr, third T) (Estimate[T], error) {
-	switch name {
-	case "fand_cylinder_nusselt":
-		return FandCylinderNusselt(re, pr)
-	case "perkins_leppert_cylinder_nusselt":
-		return PerkinsLeppertCylinderNusselt(re, pr, third)
-	default:
-		return SanitjaiGoldsteinCylinderNusselt(re, pr)
-	}
-}
