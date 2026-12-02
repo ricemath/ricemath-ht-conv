@@ -89,11 +89,11 @@ fn row<T: Float + Into<f64>>(columns: &[&str], line: &str, id: &str, single: boo
         }
         _ => {}
     }
-    let (core, names) = core_call::<T>(name, &args);
+    let (direct, names) = core_call::<T>(name, &args);
     let mut detail = detail();
     let dispatched = if single { call_f32(number, &args, &mut detail) } else { call_f64(number, &args, &mut detail) };
     let field: String = detail.field.iter().take_while(|b| **b != 0).map(|b| char::from(u8::from_ne_bytes(b.to_ne_bytes()))).collect();
-    let (expected, error, range, expected_field) = match core {
+    let (expected, error, range, expected_field) = match direct {
         Ok(value) => (Ok([value.value.into().to_bits(), f64::from(capi::range_code(value.out_of_range)).to_bits()]), "-".to_string(), value.out_of_range.unwrap_or("in"), ""),
         Err(e) => {
             let (error, field) = match e {
