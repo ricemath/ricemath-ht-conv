@@ -1,3 +1,149 @@
+//! Numbered C ABI calls over the C library. One instance is for one thread.
+//! A Rust panic is a trap; the module allocates its argument and result lists.
+use core::ffi::{CStr, c_char};
+use std::cell::RefCell;
+use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
+
+/// A malformed dispatch request; no C function was called.
+pub const RM_HTCONV_WASM_BAD_CALL: i32 = 100;
+const fn zero_detail() -> RmHtconvErrorDetail {
+    RmHtconvErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+fn bad(detail: &mut RmHtconvErrorDetail, reason: &str) -> i32 {
+    *detail = zero_detail();
+    detail.code = RM_HTCONV_WASM_BAD_CALL;
+    for (d, b) in detail.reason.iter_mut().zip(reason.bytes().take(127)) {
+        *d = c_char::from_ne_bytes([b]);
+    }
+    RM_HTCONV_WASM_BAD_CALL
+}
+trait Argument: Sized { fn get(value: f64) -> Option<Self>; }
+impl Argument for f64 { fn get(value: f64) -> Option<Self> { Some(value) } }
+impl Argument for f32 { fn get(value: f64) -> Option<Self> { Some(ricemath_ht_conv::Float::from_f64(value)) } }
+// Decimal integer parsing rejects fractional, nonfinite and out-of-range inputs exactly.
+impl Argument for i32 { fn get(value: f64) -> Option<Self> { value.to_string().parse().ok() } }
+impl Argument for u32 { fn get(value: f64) -> Option<Self> { if value == 0.0 { Some(0) } else { value.to_string().parse().ok() } } }
+fn argument<T: Argument>(value: f64, detail: &mut RmHtconvErrorDetail) -> Result<T, i32> {
+    T::get(value).ok_or_else(|| bad(detail, "integer argument must be whole and in range"))
+}
+macro_rules! table {
+    ($(($number:literal, $name:literal, $wide:ident, $single:ident, [$($a:ident: $kind:ident),+])),+ $(,)?) => {
+        /// Function names in numbered C-export order, without the C prefix.
+        pub const FUNCTION_NAMES: [&CStr; 31] = [$($name),+];
+        dispatch!(call_f64, f64, $($number, $wide, [$($a: $kind),+]);+);
+        dispatch!(call_f32, f32, $($number, $single, [$($a: $kind),+]);+);
+    };
+}
+macro_rules! dispatch {
+    ($call:ident, $t:ty, $($number:literal, $export:ident, [$($a:ident: $kind:ident),+]);+) => {
+        /// Calls the numbered C export with arguments in C order; returns value and range code.
+        /// # Errors
+        /// Returns the C status, or 100 for an invalid number, count or integer argument.
+        pub fn $call(function: u32, args: &[f64], detail: &mut RmHtconvErrorDetail) -> Result<[f64; 2], i32> {
+            match function {
+                $($number => {
+                    let [$($a),+] = args else { return Err(bad(detail, "wrong argument count")); };
+                    $(let $a = argument::<dispatch!(@type $t, $kind)>(*$a, detail)?;)+
+                    let mut out = capi::RmHtconvEstimate { value: <$t>::default(), out_of_range: 0 };
+                    // SAFETY: independent local estimate and caller-borrowed detail are valid for writes.
+                    let code = unsafe { capi::$export($($a,)+ &mut out, detail) };
+                    if code == 0 { Ok([f64::from(out.value), f64::from(out.out_of_range)]) } else { Err(code) }
+                },)+
+                _ => Err(bad(detail, "unknown function number")),
+            }
+        }
+    };
+    (@type $t:ty, float) => { $t };
+    (@type $t:ty, i32) => { i32 };
+    (@type $t:ty, u32) => { u32 };
+}
+table! {
+    (0, c"dittus_boelter_nusselt", rm_htconv_dittus_boelter_nusselt, rm_htconv_dittus_boelter_nusselt_f32, [re: float, pr: float, heat_flow: i32]),
+    (1, c"gnielinski_nusselt", rm_htconv_gnielinski_nusselt, rm_htconv_gnielinski_nusselt_f32, [re: float, pr: float, fd: float]),
+    (2, c"petukhov_friction_factor", rm_htconv_petukhov_friction_factor, rm_htconv_petukhov_friction_factor_f32, [re: float]),
+    (3, c"sieder_tate_turbulent_nusselt", rm_htconv_sieder_tate_turbulent_nusselt, rm_htconv_sieder_tate_turbulent_nusselt_f32, [re: float, pr: float, viscosity_ratio: float]),
+    (4, c"colburn_nusselt", rm_htconv_colburn_nusselt, rm_htconv_colburn_nusselt_f32, [re: float, pr: float]),
+    (5, c"petukhov_nusselt", rm_htconv_petukhov_nusselt, rm_htconv_petukhov_nusselt_f32, [re: float, pr: float, fd: float]),
+    (6, c"hausen_nusselt", rm_htconv_hausen_nusselt, rm_htconv_hausen_nusselt_f32, [re: float, pr: float, d_over_l: float]),
+    (7, c"sieder_tate_laminar_nusselt", rm_htconv_sieder_tate_laminar_nusselt, rm_htconv_sieder_tate_laminar_nusselt_f32, [re: float, pr: float, d_over_l: float, viscosity_ratio: float]),
+    (8, c"flat_plate_laminar_local_nusselt", rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, [re: float, pr: float]),
+    (9, c"flat_plate_laminar_average_nusselt", rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, [re: float, pr: float]),
+    (10, c"flat_plate_turbulent_local_nusselt", rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, [re: float, pr: float]),
+    (11, c"flat_plate_mixed_average_nusselt", rm_htconv_flat_plate_mixed_average_nusselt, rm_htconv_flat_plate_mixed_average_nusselt_f32, [re: float, pr: float, re_c: float]),
+    (12, c"churchill_ozoe_flat_plate_local_nusselt", rm_htconv_churchill_ozoe_flat_plate_local_nusselt, rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32, [re: float, pr: float]),
+    (13, c"churchill_bernstein_cylinder_nusselt", rm_htconv_churchill_bernstein_cylinder_nusselt, rm_htconv_churchill_bernstein_cylinder_nusselt_f32, [re: float, pr: float]),
+    (14, c"zukauskas_cylinder_nusselt", rm_htconv_zukauskas_cylinder_nusselt, rm_htconv_zukauskas_cylinder_nusselt_f32, [re: float, pr: float, pr_wall: float]),
+    (15, c"whitaker_sphere_nusselt", rm_htconv_whitaker_sphere_nusselt, rm_htconv_whitaker_sphere_nusselt_f32, [re: float, pr: float, viscosity_ratio: float]),
+    (16, c"churchill_chu_vertical_plate_nusselt", rm_htconv_churchill_chu_vertical_plate_nusselt, rm_htconv_churchill_chu_vertical_plate_nusselt_f32, [ra: float, pr: float]),
+    (17, c"churchill_chu_vertical_plate_laminar_nusselt", rm_htconv_churchill_chu_vertical_plate_laminar_nusselt, rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32, [ra: float, pr: float]),
+    (18, c"churchill_chu_horizontal_cylinder_nusselt", rm_htconv_churchill_chu_horizontal_cylinder_nusselt, rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32, [ra: float, pr: float]),
+    (19, c"churchill_sphere_natural_nusselt", rm_htconv_churchill_sphere_natural_nusselt, rm_htconv_churchill_sphere_natural_nusselt_f32, [ra: float, pr: float]),
+    (20, c"horizontal_plate_upper_hot_nusselt", rm_htconv_horizontal_plate_upper_hot_nusselt, rm_htconv_horizontal_plate_upper_hot_nusselt_f32, [ra: float]),
+    (21, c"horizontal_plate_lower_hot_nusselt", rm_htconv_horizontal_plate_lower_hot_nusselt, rm_htconv_horizontal_plate_lower_hot_nusselt_f32, [ra: float]),
+    (22, c"hollands_horizontal_enclosure_nusselt", rm_htconv_hollands_horizontal_enclosure_nusselt, rm_htconv_hollands_horizontal_enclosure_nusselt_f32, [ra: float]),
+    (23, c"globe_dropkin_horizontal_enclosure_nusselt", rm_htconv_globe_dropkin_horizontal_enclosure_nusselt, rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32, [ra: float, pr: float]),
+    (24, c"catton_vertical_enclosure_nusselt", rm_htconv_catton_vertical_enclosure_nusselt, rm_htconv_catton_vertical_enclosure_nusselt_f32, [ra: float, pr: float, h_over_l: float]),
+    (25, c"macgregor_emery_vertical_enclosure_nusselt", rm_htconv_macgregor_emery_vertical_enclosure_nusselt, rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32, [ra: float, pr: float, h_over_l: float]),
+    (26, c"concentric_cylinders_conductivity_ratio", rm_htconv_concentric_cylinders_conductivity_ratio, rm_htconv_concentric_cylinders_conductivity_ratio_f32, [ra: float, pr: float, diameter_ratio: float]),
+    (27, c"concentric_spheres_conductivity_ratio", rm_htconv_concentric_spheres_conductivity_ratio, rm_htconv_concentric_spheres_conductivity_ratio_f32, [ra: float, pr: float, diameter_ratio: float]),
+    (28, c"zukauskas_tube_bank_nusselt", rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, [layout: i32, re: float, pr: float, pr_wall: float, st_over_sl: float]),
+    (29, c"zukauskas_row_correction", rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, [layout: i32, rows: u32]),
+    (30, c"tube_bank_max_velocity_ratio", rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [layout: i32, st_over_d: float, sl_over_d: float]),
+}
+#[derive(Debug)]
+struct State { args: Vec<f64>, results: Vec<f64>, detail: RmHtconvErrorDetail }
+std::thread_local! {
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), results: Vec::new(), detail: zero_detail() }) };
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with_borrow_mut(|s| {
+        s.args.clear();
+        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
+        s.args.as_mut_ptr()
+    })
+}
+fn run(function: u32, single: bool) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.results.clear();
+        let call = if single { call_f32 } else { call_f64 };
+        match call(function, &s.args, &mut s.detail) {
+            Ok(result) => { s.results.extend(result); s.detail = zero_detail(); 0 }
+            Err(code) => code,
+        }
+    })
+}
+fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn kind_name(code: i32) -> *const c_char {
+    if code & 255 == RM_HTCONV_WASM_BAD_CALL { c"bad_call".as_ptr() } else { capi::rm_htconv_error_kind_name(code) }
+}
+fn range_name(code: i32) -> Option<&'static CStr> {
+    Some(match code {
+        0 => c"in", 1 => c"re", 2 => c"pr", 3 => c"ra", 4 => c"re_c",
+        5 => c"viscosity_ratio", 6 => c"h_over_l", 7 => c"st_over_sl", 8 => c"pe", 9 => c"gz", 255 => c"other",
+        _ => return None,
+    })
+}
+macro_rules! exports {
+    ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr);+ $(;)?) => {
+        $(#[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body })+
+    };
+}
+exports! {
+    "Resizes and zeros the argument list; returns its byte address.", rm_htconv_wasm_args(count: u32) -> u32, address(args_ptr(count));
+    "Runs an f64 call over the argument list.", rm_htconv_wasm_call(function: u32) -> i32, run(function, false);
+    "Runs an f32 call over the f64 argument list.", rm_htconv_wasm_call_f32(function: u32) -> i32, run(function, true);
+    "Returns the result list byte address.", rm_htconv_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.results.as_ptr()));
+    "Returns the result count (two on success, zero on error).", rm_htconv_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0));
+    "Returns the last call detail byte address.", rm_htconv_wasm_detail_ptr() -> u32, STATE.with_borrow(|s| address(&raw const s.detail));
+    "Returns the number of numbered functions.", rm_htconv_wasm_function_count() -> u32, 31;
+    "Returns a static C function-name address, or zero for an unknown number.", rm_htconv_wasm_function_name(function: u32) -> u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |s| address(s.as_ptr()));
+    "Returns a static C error-kind name address.", rm_htconv_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
+    "Returns a static C range-name address, or zero for an unknown code.", rm_htconv_wasm_range_name(code: i32) -> u32, range_name(code).map_or(0, |s| address(s.as_ptr()));
+    "Returns the static C core-version address.", rm_htconv_wasm_version() -> u32, address(capi::rm_htconv_version());
+}
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
