@@ -1,0 +1,137 @@
+/** @typedef {{value: number, outOfRange: string | null}} Estimate */
+/** @typedef {(name: string, args: number[]) => Estimate} Call */
+/** @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory,
+ * rm_htconv_wasm_args: (count: number) => number,
+ * rm_htconv_wasm_call: (number: number) => number,
+ * rm_htconv_wasm_call_f32: (number: number) => number,
+ * rm_htconv_wasm_result_ptr: () => number,
+ * rm_htconv_wasm_detail_ptr: () => number,
+ * rm_htconv_wasm_function_count: () => number,
+ * rm_htconv_wasm_function_name: (number: number) => number,
+ * rm_htconv_wasm_kind_name: (code: number) => number,
+ * rm_htconv_wasm_range_name: (code: number) => number,
+ * rm_htconv_wasm_version: () => number}} ModuleExports */
+
+/** Stable status kinds. */
+export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, OUT_OF_RANGE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
+/** Heat flow enum values in C argument order. */
+export const HEAT_FLOW = Object.freeze({ TO_FLUID: 0, FROM_FLUID: 1 });
+/** Tube layout enum values in C argument order. */
+export const TUBE_LAYOUT = Object.freeze({ ALIGNED: 0, STAGGERED: 1 });
+
+/** A module status with its input and reason text. */
+export class HtconvError extends Error {
+    /** @override */
+    name = "HtconvError";
+    /** @param {number} status @param {string} kindName @param {string} [input] @param {string} [reason] */
+    constructor(status, kindName, input = "", reason = "") {
+        const detail = [input, reason].filter(Boolean).join(" ");
+        super(`${kindName} (status ${status})${detail ? `: ${detail}` : ""}`);
+        this.status = status;
+        this.kind = status & 255;
+        this.kindName = kindName;
+        this.position = status < 256 ? -1 : (status >> 8) - 1;
+        this.input = input;
+        this.reason = reason;
+    }
+}
+
+// Member name, module function name, argument count. Numbers come from the module.
+/** @type {ReadonlyArray<readonly [string, string, number]>} */
+const members = [
+    ["dittusBoelterNusselt", "dittus_boelter_nusselt", 3],
+    ["gnielinskiNusselt", "gnielinski_nusselt", 3],
+    ["petukhovFrictionFactor", "petukhov_friction_factor", 1],
+    ["siederTateTurbulentNusselt", "sieder_tate_turbulent_nusselt", 3],
+    ["colburnNusselt", "colburn_nusselt", 2],
+    ["petukhovNusselt", "petukhov_nusselt", 3],
+    ["hausenNusselt", "hausen_nusselt", 3],
+    ["siederTateLaminarNusselt", "sieder_tate_laminar_nusselt", 4],
+    ["flatPlateLaminarLocalNusselt", "flat_plate_laminar_local_nusselt", 2],
+    ["flatPlateLaminarAverageNusselt", "flat_plate_laminar_average_nusselt", 2],
+    ["flatPlateTurbulentLocalNusselt", "flat_plate_turbulent_local_nusselt", 2],
+    ["flatPlateMixedAverageNusselt", "flat_plate_mixed_average_nusselt", 3],
+    ["churchillOzoeFlatPlateLocalNusselt", "churchill_ozoe_flat_plate_local_nusselt", 2],
+    ["churchillBernsteinCylinderNusselt", "churchill_bernstein_cylinder_nusselt", 2],
+    ["zukauskasCylinderNusselt", "zukauskas_cylinder_nusselt", 3],
+    ["whitakerSphereNusselt", "whitaker_sphere_nusselt", 3],
+    ["churchillChuVerticalPlateNusselt", "churchill_chu_vertical_plate_nusselt", 2],
+    ["churchillChuVerticalPlateLaminarNusselt", "churchill_chu_vertical_plate_laminar_nusselt", 2],
+    ["churchillChuHorizontalCylinderNusselt", "churchill_chu_horizontal_cylinder_nusselt", 2],
+    ["churchillSphereNaturalNusselt", "churchill_sphere_natural_nusselt", 2],
+    ["horizontalPlateUpperHotNusselt", "horizontal_plate_upper_hot_nusselt", 1],
+    ["horizontalPlateLowerHotNusselt", "horizontal_plate_lower_hot_nusselt", 1],
+    ["hollandsHorizontalEnclosureNusselt", "hollands_horizontal_enclosure_nusselt", 1],
+    ["globeDropkinHorizontalEnclosureNusselt", "globe_dropkin_horizontal_enclosure_nusselt", 2],
+    ["cattonVerticalEnclosureNusselt", "catton_vertical_enclosure_nusselt", 3],
+    ["macgregorEmeryVerticalEnclosureNusselt", "macgregor_emery_vertical_enclosure_nusselt", 3],
+    ["concentricCylindersConductivityRatio", "concentric_cylinders_conductivity_ratio", 3],
+    ["concentricSpheresConductivityRatio", "concentric_spheres_conductivity_ratio", 3],
+    ["zukauskasTubeBankNusselt", "zukauskas_tube_bank_nusselt", 5],
+    ["zukauskasRowCorrection", "zukauskas_row_correction", 2],
+    ["tubeBankMaxVelocityRatio", "tube_bank_max_velocity_ratio", 3],
+];
+
+/** Decode a NUL-terminated string using the current memory buffer.
+ * @param {WebAssembly.Memory} memory @param {number} address @param {number} [length]
+ * @returns {string}
+ */
+function text(memory, address, length = memory.buffer.byteLength - address) {
+    const bytes = new Uint8Array(memory.buffer, address, length);
+    const end = bytes.indexOf(0);
+    return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
+}
+
+/** @param {ModuleExports} exports @param {readonly string[]} names @param {boolean} single */
+function makeFunctions(exports, names, single) {
+    /** @type {Call} */
+    const call = (name, args) => {
+        const number = names.indexOf(name);
+        if (number < 0) {
+            throw new HtconvError(KIND.BAD_CALL, text(exports.memory, exports.rm_htconv_wasm_kind_name(KIND.BAD_CALL)), "", "unknown function name");
+        }
+        const address = exports.rm_htconv_wasm_args(args.length);
+        new Float64Array(exports.memory.buffer, address, args.length).set(args);
+        const status = single ? exports.rm_htconv_wasm_call_f32(number) : exports.rm_htconv_wasm_call(number);
+        if (status !== KIND.OK) {
+            const detail = exports.rm_htconv_wasm_detail_ptr();
+            const input = text(exports.memory, detail + 48, 32);
+            const reason = text(exports.memory, detail + 80, 128);
+            throw new HtconvError(status, text(exports.memory, exports.rm_htconv_wasm_kind_name(status)), input, reason);
+        }
+        const result = exports.rm_htconv_wasm_result_ptr();
+        const [value, range] = new Float64Array(exports.memory.buffer, result, 2);
+        return { value, outOfRange: range === 0 ? null : text(exports.memory, exports.rm_htconv_wasm_range_name(range)) };
+    };
+    /** @type {Record<string, (...args: number[]) => Estimate>} */
+    const named = {};
+    for (const [member, name, count] of members) {
+        named[member] = (...args) => {
+            if (args.length !== count) {
+                throw new HtconvError(KIND.BAD_CALL, text(exports.memory, exports.rm_htconv_wasm_kind_name(KIND.BAD_CALL)), "", "wrong argument count");
+            }
+            return call(name, args);
+        };
+    }
+    return Object.assign({ call }, named);
+}
+
+/** Instantiate caller-supplied bytes or a compiled module, without imports.
+ * @param {BufferSource | WebAssembly.Module} source
+ * @returns {Promise<{version: string, exports: ModuleExports, functionNames: readonly string[], f64: ReturnType<typeof makeFunctions>, f32: ReturnType<typeof makeFunctions>}>}
+ */
+export async function load(source) {
+    const instance = source instanceof WebAssembly.Module
+        ? await WebAssembly.instantiate(source, {})
+        : (await WebAssembly.instantiate(source, {})).instance;
+    const exports = /** @type {ModuleExports} */ (instance.exports);
+    const functionNames = Object.freeze(Array.from({ length: exports.rm_htconv_wasm_function_count() },
+        (_, number) => text(exports.memory, exports.rm_htconv_wasm_function_name(number))));
+    return {
+        version: text(exports.memory, exports.rm_htconv_wasm_version()),
+        exports,
+        functionNames,
+        f64: makeFunctions(exports, functionNames, false),
+        f32: makeFunctions(exports, functionNames, true),
+    };
+}
