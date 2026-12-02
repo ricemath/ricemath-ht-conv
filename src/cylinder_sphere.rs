@@ -220,3 +220,94 @@ pub fn whitaker_sphere_nusselt<T: Float>(
         .within("viscosity_ratio", viscosity_ratio, 1.0, 3.2)
         .value(nu)
 }
+
+/// The mean Fand cylinder Nusselt number,
+/// `(0.35 + 0.34 Re^0.5 + 0.15 Re^0.58) Pr^0.3`.
+/// # Usage
+/// Use for forced cross flow over a cylinder with `f32` or `f64` inputs.
+/// `re` is based on diameter; `pr` is dimensionless. Both must be finite and positive.
+/// Valid for `0.1 <= re <= 1e5`; extrapolation sets the `"re"` flag.
+/// Common mistake: using the radius for `re`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
+/// [`Error::NoValue`] if the result is not finite and positive.
+/// # Examples
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::fand_cylinder_nusselt;
+/// assert!(fand_cylinder_nusselt(1e4_f64, 7.0).unwrap().in_range());
+/// ```
+/// # See also
+/// [`perkins_leppert_cylinder_nusselt`] for a viscosity correction.
+pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    let nu = (T::from_f64(0.35)
+        + T::from_f64(0.34) * re.sqrt()
+        + T::from_f64(0.15) * re.powf(T::from_f64(0.58)))
+        * pr.powf(T::from_f64(0.3));
+    Range::new().within("re", re, 0.1, 1e5).value(nu)
+}
+/// The mean Perkins-Leppert (1964) cylinder Nusselt number,
+/// `(0.31 Re^0.5 + 0.11 Re^0.67) Pr^0.4 viscosity_ratio^0.25`.
+/// # Usage
+/// Use for forced cross flow with `viscosity_ratio = mu_free_stream / mu_wall`.
+/// All inputs are dimensionless, finite and positive; `re` uses diameter.
+/// Supports `f32` and `f64`. Ranges: `2e3 <= re <= 1.2e5`, `1 <= pr <= 7`;
+/// the first exceeded range sets `"re"` or `"pr"`.
+/// Common mistake: reversing the viscosity ratio.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
+/// [`Error::NoValue`] if the result is not finite and positive.
+/// # Examples
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::perkins_leppert_cylinder_nusselt;
+/// assert!(perkins_leppert_cylinder_nusselt(1e4_f32, 7.0, 1.5).unwrap().in_range());
+/// ```
+/// # See also
+/// [`whitaker_sphere_nusselt`] uses the same viscosity ratio for a sphere.
+pub fn perkins_leppert_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("viscosity_ratio", viscosity_ratio, false)?;
+    let nu = (T::from_f64(0.31) * re.sqrt() + T::from_f64(0.11) * re.powf(T::from_f64(0.67)))
+        * pr.powf(T::from_f64(0.4))
+        * viscosity_ratio.sqrt().sqrt();
+    Range::new()
+        .within("re", re, 2e3, 1.2e5)
+        .within("pr", pr, 1.0, 7.0)
+        .value(nu)
+}
+/// The mean Sanitjai-Goldstein cylinder Nusselt number.
+/// # Usage
+/// Use for forced cross flow with finite, positive, dimensionless `re` and `pr`.
+/// `re` uses diameter. Supports `f32` and `f64`. Validity ranges:
+/// `2e3 <= re <= 9e4`, `0.7 <= pr <= 176`; first exceeded range flags `"re"` or `"pr"`.
+/// Computes `6.5^-5 exp(-re/1000)` directly to avoid a growing exponential.
+/// Common mistake: ignoring the range flag when extrapolating.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
+/// [`Error::NoValue`] if the result is not finite and positive.
+/// # Examples
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt;
+/// let nu = sanitjai_goldstein_cylinder_nusselt(1e5_f64, 0.7).unwrap();
+/// assert_eq!(nu.out_of_range, Some("re"));
+/// ```
+/// # See also
+/// [`fand_cylinder_nusselt`] for another cylinder cross-flow form.
+pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    let blend = T::from_f64(6.5).powf(T::from_f64(-5.0)) * (-re / T::from_f64(1000.0)).exp()
+        + (T::from_f64(0.031) * re.powf(T::from_f64(0.8))).powf(T::from_f64(-5.0));
+    let nu = T::from_f64(0.446) * re.sqrt() * pr.powf(T::from_f64(0.35))
+        + T::from_f64(0.528) * blend.powf(T::from_f64(-0.2)) * pr.powf(T::from_f64(0.42));
+    Range::new()
+        .within("re", re, 2e3, 9e4)
+        .within("pr", pr, 0.7, 176.0)
+        .value(nu)
+}

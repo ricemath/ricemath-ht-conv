@@ -1,0 +1,37 @@
+name: cylinder_more
+module: cylinder_sphere
+status: implemented
+row: HTCONV-CYLINDER-CROSS-FLOW-MORE-FORMS
+functions: [fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt, sanitjai_goldstein_cylinder_nusselt]
+signatures: |
+  pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+  pub fn perkins_leppert_cylinder_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+  pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+summary: "Three mean Nusselt forms for cylinder cross flow; Re and Nu use diameter"
+fixture: ../data/cylinder_more.tsv fand_cylinder_nusselt
+formula: |
+  Fand: (0.35 + 0.34 sqrt(Re) + 0.15 Re^0.58) Pr^0.3
+  Perkins-Leppert: (0.31 sqrt(Re) + 0.11 Re^0.67) Pr^0.4 sqrt(sqrt(viscosity_ratio))
+  Sanitjai-Goldstein: 0.446 sqrt(Re) Pr^0.35 + 0.528 (6.5^-5 exp(-Re/1000) + (0.031 Re^0.8)^-5)^-0.2 Pr^0.42
+range_note: "All inputs finite and > 0, checked in signature order. Fand Re [0.1,1e5]; Perkins-Leppert Re [2e3,1.2e5], Pr [1,7]; Sanitjai-Goldstein Re [2e3,9e4], Pr [0.7,176]. First range violation flags re then pr. viscosity_ratio = mu_free_stream/mu_wall."
+citations:
+  - source: "Fand (1965)"
+    locator: missing
+    read: none
+  - source: "Perkins and Leppert (1964)"
+    locator: missing
+    read: none
+  - source: "Sanitjai and Goldstein (2004)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath, 50 digits, exact decimal coefficients; f32 inputs rounded first; k measured by a numpy mirror with 8 epsilon margin and minimum 16"
+    test: tests/cylinder_more.rs
+  - route: X
+    what: "ht 1.2.0 public functions, f64 relative bound 1e-12; Perkins-Leppert mu=viscosity_ratio and muw=1; no upstream source read"
+    test: tests/cylinder_more.rs
+  - route: P
+    what: "rises with Re at fixed Pr; f32 vs f64 relative bound 1e-5; adjacent range boundaries, invalid inputs and finite Sanitjai extrapolation at Re=1e5"
+    test: tests/cylinder_more.rs
+types: [f32, f64]
