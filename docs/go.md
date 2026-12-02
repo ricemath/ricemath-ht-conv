@@ -1,8 +1,6 @@
 # Pure Go package
 
-The package `htconv` in `go/` ports all 54 public Rust functions using only the
-Go standard library. It evaluates the correlations in Go and needs no C library.
-Nothing is published.
+`htconv` in `go/` ports all 54 public Rust functions with the standard library only. Nothing is published.
 
 ## Status
 
@@ -20,48 +18,25 @@ Nothing is published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-ht-conv-rust/go`; its package name is `htconv`.
-There are no third-party dependencies, `require` entries or `go.sum`.
-
-The module is not published. Clone the repository, then add these lines to your
-application's `go.mod`, replacing `/path/to/clone` with its local absolute path:
+Use Go 1.24 or newer. Module: `github.com/ricemath/ricemath-ht-conv-rust/go`; package: `htconv`. No third-party dependencies or `go.sum`.
+The module is not published. Clone the repository and add this to your application's `go.mod`, substituting your clone's absolute path:
 
 ```go
 require github.com/ricemath/ricemath-ht-conv-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-ht-conv-rust/go => /path/to/clone/go
 ```
-
-Import the package with:
 
 ```go
 import htconv "github.com/ricemath/ricemath-ht-conv-rust/go"
 ```
 
-Choose `float32` or `float64` with an explicit type argument, such as
-`htconv.HollandsHorizontalEnclosureNusselt[float32](0)`, or let Go infer the
-width from typed arguments. Untyped floating constants infer `float64`.
-The type set `Float` is `~float32 | ~float64`, so named types with either
-underlying type also work.
+Choose `float32` or `float64` explicitly, for example `htconv.HollandsHorizontalEnclosureNusselt[float32](0)`, or infer from typed arguments. Untyped floating constants infer `float64`. `Float` is `~float32 | ~float64`, including named types with those underlying types.
 
 ## API
 
-Functions keep the Rust argument order and return `(Estimate[T], error)`, except
-`RectangularHydraulicDiameter`, `UnheatedStartLaminarFactor` and
-`UnheatedStartTurbulentFactor`, which return `(T, error)`.
-`ZukauskasRowCorrection` takes a `uint32` row count. The mixed-convection
-`assisting` argument is a `bool`. Full input domains, characteristic lengths,
-operation order and validity ranges are in the Go function comments and `spec/`.
+Functions keep Rust argument order and return `(Estimate[T], error)`, except `RectangularHydraulicDiameter`, `UnheatedStartLaminarFactor` and `UnheatedStartTurbulentFactor`, which return `(T, error)`. `ZukauskasRowCorrection` takes a `uint32` row count; mixed-convection `assisting` is a `bool`. Domains, characteristic lengths, operation order and validity ranges are in Go comments and `spec/`.
 
-Most inputs and outputs are dimensionless: Reynolds, Prandtl, Rayleigh, Peclet,
-Grashof and Richardson numbers, Nusselt numbers, Darcy friction factors and
-ratios. Form groups with one consistent set of units. The exception is
-`RectangularHydraulicDiameter`: width and height use the same length unit, and
-its result has that unit. Annulus `diameterRatio` is outer / inner diameter;
-annulus Ra uses the gap. Viscosity ratios are bulk / wall; `prWall` is the wall
-Prandtl number. Tube-bank Re uses tube diameter and largest bank velocity;
-pitches are ratios to diameter, while `stOverSl` is transverse / longitudinal.
+Inputs and outputs are dimensionless groups, Nusselt numbers, Darcy friction factors and ratios. Form groups with consistent units. `RectangularHydraulicDiameter` takes lengths in the same unit and returns that unit. Annulus `diameterRatio` is outer / inner diameter; Ra uses the gap. Viscosity ratios are bulk / wall; `prWall` is wall Prandtl number. Tube-bank Re uses diameter and largest bank velocity; pitches are ratios to diameter, and `stOverSl` is transverse / longitudinal.
 
 | Rust function | Go function |
 |---|---|
@@ -139,26 +114,15 @@ pitches are ratios to diameter, while `stOverSl` is transverse / longitudinal.
 | `Error::NoValue { reason }` | `NoValueError { Reason }`, `ErrNoValue` | No finite positive result |
 | `Error::OutOfRange { name }` | `OutOfRangeError { Name }`, `ErrOutOfRange` | Applicability failure from Checked |
 
-`HeatFlow.String` and `TubeLayout.String` give the fixture spellings (`to_fluid`,
-`from_fluid`, `aligned`, `staggered`). `Version` names the corresponding crate
-version.
+`HeatFlow.String` and `TubeLayout.String` give fixture spellings (`to_fluid`, `from_fluid`, `aligned`, `staggered`). `Version` names the corresponding crate version.
 
 ## Errors
 
-An invalid input returns an error before the formula is evaluated; checks follow
-argument order. Valid inputs with no finite positive result return `ErrNoValue`.
-A successful extrapolation returns its value and the first failed applicability
-name in `OutOfRange`. Call `Checked()` to require the stated validity range;
-it returns zero and an `OutOfRangeError` when the flag is set.
+Invalid inputs fail before evaluation, in argument order. Valid inputs with no finite positive result return `ErrNoValue`. Extrapolation returns a value and the first failed applicability name in `OutOfRange`; `Checked()` returns zero and an `OutOfRangeError` for a flagged result.
 
-Use `errors.Is(err, htconv.ErrInvalidInput)`, `errors.Is(err, htconv.ErrNoValue)`
-or `errors.Is(err, htconv.ErrOutOfRange)` to classify an error, including one
-wrapped with `%w`. Use `errors.As` with `*htconv.InvalidInputError`,
-`*htconv.NoValueError` or `*htconv.OutOfRangeError` to read its fields.
-The Errors example below shows both operations.
+Classify errors, including `%w` wrappers, with `errors.Is(err, htconv.ErrInvalidInput)`, `errors.Is(err, htconv.ErrNoValue)` or `errors.Is(err, htconv.ErrOutOfRange)`. Read fields with `errors.As` and `*htconv.InvalidInputError`, `*htconv.NoValueError` or `*htconv.OutOfRangeError`. The example below shows both operations.
 
-The concrete types' `Error()` strings match the Rust `Display` texts, with the
-braced fields substituted:
+Concrete `Error()` strings match Rust `Display`, substituting the braced fields:
 
 | Type (pointer) | Text |
 |---|---|
@@ -168,27 +132,15 @@ braced fields substituted:
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. Go's `math` transcendental
-functions use different algorithms from Rust's `libm`, and the Go wrappers
-compute the `float32` transcendental operations in `float64` before rounding.
-A Go result can therefore differ from Rust in the last bits: results are not
-bit-identical to Rust. The Go fixture tests hold every result within the
-tolerance of each fixture row, using the same bounds as the Rust tests.
+Go functions take the steps of Rust code, but Go's `math` transcendental algorithms differ from Rust's `libm`. Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits and are not bit-identical to Rust. Go tests hold every result within each fixture row's tolerance, using the same bounds as Rust tests.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion
-rounds the product before addition, so an architecture cannot fuse it into an
-FMA. This preserves the specified operation order for both widths.
+Products feeding a sum use `T(x*y) + z`: the conversion rounds the product before addition and prevents architecture-dependent FMA fusion.
 
 ## Tests
 
-Run checks from a clone; the gate is `nice -n 10 tools/gate.sh` from the repository
-root. Its Go steps use the local toolchain with `GOPROXY=off` and `GOWORK=off`.
-It checks that no third-party module is required. Install the formatters and
-linters separately if you want their checks; the gate reports missing tools as
-skipped. The race detector also needs a C compiler.
+Run `nice -n 10 tools/gate.sh` from the repository root. Go steps use `GOPROXY=off` and `GOWORK=off`, and reject third-party modules. Missing formatters and linters are reported as skipped; install them separately. Race tests need a C compiler; otherwise the gate runs ordinary tests with `CGO_ENABLED=0`.
 
-These are the Go checks (run in `go/`); formatter output must be empty.
-`golangci-lint` reads `go/.golangci.yml` from the repository:
+Go checks below run in `go/`; formatter output must be empty. The linter configuration is `go/.golangci.yml`:
 
 ```sh
 go build ./...
@@ -205,22 +157,11 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The cross builds include big-endian `linux/s390x`; they compile the package,
-without executing target binaries. When no C compiler is present, the gate
-runs ordinary tests with `CGO_ENABLED=0` instead of race tests.
+Cross builds compile without executing target binaries, including big-endian `linux/s390x`.
 
-The tests replay `tests/fixtures/values.tsv` and
-`tests/fixtures/values_f32.tsv`, checking oracle tolerances, available independent
-comparisons, range flags, error rows and monotonicity. They also replay the
-supplemental tables in `tests/data/`: `rough_friction`, `liquid_metal`,
-`laminar_entry_mean`, `shah_entry_mean`, `heat_flux_plate`, `cylinder_more`,
-`mixed_convection` and `natural_cylinders`, each in `.tsv` and `_f32.tsv` form.
-Those tests check their stated tolerances, errors and ranges. Property and
-edge-case tests cover the correlation families. `TestEveryRustFunctionHasAGoFunction`
-checks the 54-function Rust-to-Go map; `TestDocsGoNamesEveryFunction` checks that
-this document names every Go function in that same map.
+Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv`: oracle tolerances, independent comparisons, range flags, errors and monotonicity. Supplemental `tests/data/` tables are `rough_friction`, `liquid_metal`, `laminar_entry_mean`, `shah_entry_mean`, `heat_flux_plate`, `cylinder_more`, `mixed_convection` and `natural_cylinders`, each as `.tsv` and `_f32.tsv`, checking tolerances, errors and ranges. Property and edge tests cover each family. `TestEveryRustFunctionHasAGoFunction` checks the 54-function map; `TestDocsGoNamesEveryFunction` checks the document against that map.
 
-Run the five executable examples and two document tests with:
+Run five executable examples and two document tests:
 
 ```sh
 go test -race -run 'Example|Docs' -v ./...
@@ -228,15 +169,9 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-The examples in [go/example_test.go](../go/example_test.go) use the first good
-`values.tsv` row of each illustrated function. A good row can be an
-extrapolation; the conductivity example reports its `ra` range flag.
-`Example_errors` uses the first Dittus-Boelter `InvalidInput:re` row.
-The examples print values to 10 significant digits.
+[go/example_test.go](../go/example_test.go) uses each function's first good `values.tsv` row; a good row can be extrapolated. `Example_errors` uses the first Dittus-Boelter `InvalidInput:re` row. Values print to 10 significant digits.
 
-Use the import above, plus `fmt`; the error example also imports `errors`.
-These snippets are function bodies. `TestDocsGoHoldsTheExample` keeps the marked
-code and the combined output below equal to the executable examples.
+These snippets are function bodies; add `fmt` and `errors` to the import above. `TestDocsGoHoldsTheExample` checks their code and combined output against the marked examples.
 
 Conductivity ratio:
 
