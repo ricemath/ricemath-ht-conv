@@ -146,12 +146,14 @@ func testEstimateFloatHelpers[T Float](t *testing.T) {
 	}
 	// Cancellation-sensitive calls must keep tiny nonzero inputs.
 	x := T(0x1p-30)
-	if abs(expM1(x)-x) > epsilon[T]()*x || abs(ln1p(x)-x) > epsilon[T]()*x {
-		// The leading correction is x*x/2, larger than f64 epsilon*x.
-		if abs(expM1(x)-x) > x*x || abs(ln1p(x)-x) > x*x {
-			t.Fatal("small-input stability")
-		}
+	if abs(expM1(x)-x) > x*x || abs(ln1p(x)-x) > x*x {
+		t.Fatal("small-input stability")
 	}
+	testEstimateCheckInput[T](t)
+}
+
+func testEstimateCheckInput[T Float](t *testing.T) {
+	t.Helper()
 	for _, zeroAllowed := range []bool{false, true} {
 		for _, v := range []float64{1e-30, 0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 			err := checkInput("re", T(v), zeroAllowed)
