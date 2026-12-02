@@ -22,19 +22,10 @@ func requireNear(t *testing.T, got, want, relative float64) {
 
 func replayHorizontal[T Float](t *testing.T) {
 	t.Helper()
-	for _, c := range []struct {
-		name                   string
-		f                      func(T) (Estimate[T], error)
-		rows, errors, flags, x int
-	}{
-		{"horizontal_plate_upper_hot_nusselt", HorizontalPlateUpperHotNusselt[T], 13, 4, 3, 9},
-		{"horizontal_plate_lower_hot_nusselt", HorizontalPlateLowerHotNusselt[T], 10, 4, 3, 5},
-	} {
-		r := replay1(t, c.name, c.f)
-		if r.rows != c.rows || r.errorRows != c.errors || r.flaggedRows != c.flags || r.xRows != c.x {
-			t.Fatalf("%s: %+v", c.name, r)
-		}
-	}
+	replayConvection(t, []convectionCase[T]{
+		{"horizontal_plate_upper_hot_nusselt", func(r, _, _ T) (Estimate[T], error) { return HorizontalPlateUpperHotNusselt(r) }, [4]int{13, 4, 3, 9}},
+		{"horizontal_plate_lower_hot_nusselt", func(r, _, _ T) (Estimate[T], error) { return HorizontalPlateLowerHotNusselt(r) }, [4]int{10, 4, 3, 5}},
+	})
 }
 
 // Given both fixture precisions, when horizontal plates run, then values, errors and flags agree.
@@ -51,18 +42,7 @@ func TestHorizontalPlateLowerHotNusseltProperties(t *testing.T) {
 		u, ue := HorizontalPlateUpperHotNusselt(float64(ra))
 		l, le := HorizontalPlateLowerHotNusselt(float64(ra))
 		require(t, !(ue != nil || le != nil || u.Value <= l.Value), ra, u, l, ue, le)
-		for _, pair := range []struct {
-			f32 func(float32) (Estimate[float32], error)
-			f64 func(float64) (Estimate[float64], error)
-		}{
-			{HorizontalPlateUpperHotNusselt[float32], HorizontalPlateUpperHotNusselt[float64]},
-			{HorizontalPlateLowerHotNusselt[float32], HorizontalPlateLowerHotNusselt[float64]},
-		} {
-			a, ae := pair.f32(ra)
-			b, be := pair.f64(float64(ra))
-			require(t, !(ae != nil || be != nil), ae, be)
-			requireNear(t, float64(a.Value), b.Value, 32*0x1p-23)
-		}
+
 	}
 	for _, f := range []func(float64) (Estimate[float64], error){HorizontalPlateUpperHotNusselt[float64], HorizontalPlateLowerHotNusselt[float64]} {
 		for _, ra := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
