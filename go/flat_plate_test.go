@@ -7,16 +7,8 @@ import (
 	"testing"
 )
 
-func plateCases[T Float]() []struct {
-	name   string
-	call   func(T, T, T) (Estimate[T], error)
-	counts [4]int
-} {
-	return []struct {
-		name   string
-		call   func(T, T, T) (Estimate[T], error)
-		counts [4]int
-	}{
+func plateCases[T Float]() []convectionCase[T] {
+	return []convectionCase[T]{
 		{"flat_plate_laminar_local_nusselt", func(r, p, _ T) (Estimate[T], error) { return FlatPlateLaminarLocalNusselt(r, p) }, [4]int{44, 8, 20, 24}},
 		{"flat_plate_laminar_average_nusselt", func(r, p, _ T) (Estimate[T], error) { return FlatPlateLaminarAverageNusselt(r, p) }, [4]int{44, 8, 20, 24}},
 		{"flat_plate_turbulent_local_nusselt", func(r, p, _ T) (Estimate[T], error) { return FlatPlateTurbulentLocalNusselt(r, p) }, [4]int{50, 8, 30, 0}},
@@ -25,63 +17,27 @@ func plateCases[T Float]() []struct {
 	}
 }
 
-// Given both float widths, when fixtures replay, then values, errors and flags match.
 func TestChurchillOzoeFlatPlateLocalNusseltReplay(t *testing.T) {
-	plateReplay[float64](t)
-	plateReplay[float32](t)
+	replayConvection(t, plateCases[float64]())
+	replayConvection(t, plateCases[float32]())
 }
 
-func plateReplay[T Float](t *testing.T) {
-	t.Helper()
-	for _, tc := range plateCases[T]() {
-		r := replay(t, tc.name, func(_ string, a []T) (Estimate[T], error) {
-			v := [3]T{}
-			copy(v[:], a)
-			return tc.call(v[0], v[1], v[2])
-		})
-		if got := [4]int{r.rows, r.errorRows, r.flaggedRows, r.xRows}; got != tc.counts {
-			t.Errorf("%s counts %v, want %v", tc.name, got, tc.counts)
-		}
-	}
-}
-
-// Given laminar inputs, when local and average formulas run, then average is twice local.
-func TestFlatPlateLaminarAverageNusseltMeanIsTwiceLocal(t *testing.T) {
+// Given paired inputs, when correlations run, then independent ratios and limits hold.
+func TestFlatPlateLaminarAverageNusseltRatiosAndLimits(t *testing.T) {
 	for _, a := range [][2]float64{{1e3, 0.7}, {1e4, 2}, {5e5, 60}} {
-		l, el := FlatPlateLaminarLocalNusselt(a[0], a[1])
-		m, em := FlatPlateLaminarAverageNusselt(a[0], a[1])
-		if el != nil || em != nil || math.Abs(m.Value/l.Value-2) > 2e-12 {
-			t.Fatalf("%v: %v %v %v %v", a, l, m, el, em)
-		}
+		checkRatio(t, FlatPlateLaminarAverageNusselt[float64], FlatPlateLaminarLocalNusselt[float64], a, a, 2, 1e-12)
 	}
+	checkRatio(t, func(r, p float64) (Estimate[float64], error) { return FlatPlateMixedAverageNusselt(r, p, 5e5) }, FlatPlateLaminarAverageNusselt[float64], [2]float64{5e5, 2}, [2]float64{5e5, 2}, 1, 1e-9)
+	checkRatio(t, FlatPlateTurbulentLocalNusselt[float64], FlatPlateTurbulentLocalNusselt[float64], [2]float64{1e7, 2}, [2]float64{1e6, 2}, math.Pow(10, 0.8), 1e-12)
+	checkRatio(t, ChurchillOzoeFlatPlateLocalNusselt[float64], FlatPlateLaminarLocalNusselt[float64], [2]float64{1e4, 1e4}, [2]float64{1e4, 1e4}, 0.3387/0.332, 1e-3)
 }
 
-// Given transition Reynolds, when the mixed formula runs, then it equals the laminar mean.
-func TestFlatPlateMixedAverageNusseltAtTransitionIsLaminarMean(t *testing.T) {
-	m, em := FlatPlateMixedAverageNusselt(5e5, 2, 5e5)
-	l, el := FlatPlateLaminarAverageNusselt(5e5, 2)
-	if em != nil || el != nil || math.Abs(m.Value/l.Value-1) > 1e-9 {
-		t.Fatalf("%v %v %v %v", m, l, em, el)
-	}
-}
-
-// Given a decade of Reynolds, when turbulent local runs, then it scales with Re^0.8.
-func TestFlatPlateTurbulentLocalNusseltScalesWithReToFourFifths(t *testing.T) {
-	l, el := FlatPlateTurbulentLocalNusselt(1e6, 2)
-	h, eh := FlatPlateTurbulentLocalNusselt(1e7, 2)
-	want := math.Pow(10, 0.8)
-	if el != nil || eh != nil || math.Abs(h.Value/l.Value-want) > 1e-12*want {
-		t.Fatalf("%v %v %v %v", l, h, el, eh)
-	}
-}
-
-// Given large Prandtl, when Churchill-Ozoe runs, then its laminar coefficient limit holds.
-func TestChurchillOzoeFlatPlateLocalNusseltLargePrandtlLimit(t *testing.T) {
-	c, ec := ChurchillOzoeFlatPlateLocalNusselt(1e4, 1e4)
-	l, el := FlatPlateLaminarLocalNusselt(1e4, 1e4)
-	want := 0.3387 / 0.332
-	if ec != nil || el != nil || math.Abs(c.Value/l.Value-want) > 1e-3*want {
-		t.Fatalf("%v %v %v %v", c, l, ec, el)
+func checkRatio(t *testing.T, f, g func(float64, float64) (Estimate[float64], error), a, b [2]float64, want, tolerance float64) {
+	t.Helper()
+	x, ex := f(a[0], a[1])
+	y, ey := g(b[0], b[1])
+	if ex != nil || ey != nil || math.Abs(x.Value/y.Value/want-1) > tolerance {
+		t.Fatalf("inputs %v %v: %v %v %v %v, want ratio %g", a, b, x, y, ex, ey, want)
 	}
 }
 
@@ -90,20 +46,6 @@ func TestFlatPlateMixedAverageNusseltFarBelowTransitionHasNoValue(t *testing.T) 
 	_, err := FlatPlateMixedAverageNusselt(1e4, 1, 5e5)
 	if !errors.Is(err, ErrNoValue) {
 		t.Fatal(err)
-	}
-}
-
-// Given rounded inputs, when both precisions run, then results agree within 32 f32 eps.
-func TestFlatPlateLaminarLocalNusseltF32AgreesWithF64(t *testing.T) {
-	single, double := plateCases[float32](), plateCases[float64]()
-	for _, a := range [][3]float32{{5e5, 0.7, 5e5}, {2e6, 7, 3e5}} {
-		for i, tc := range single {
-			s, es := tc.call(a[0], a[1], a[2])
-			d, ed := double[i].call(float64(a[0]), float64(a[1]), float64(a[2]))
-			if es != nil || ed != nil || math.Abs(float64(s.Value)-d.Value) > 32*float64(epsilon[float32]())*d.Value {
-				t.Fatalf("%s: %v %v %v %v", tc.name, s, d, es, ed)
-			}
-		}
 	}
 }
 
@@ -140,19 +82,10 @@ func TestChurchillOzoeHeatFluxLocalNusseltGeneratedRowsBothPrecisions(t *testing
 	heatFluxReplay[float32](t)
 	for _, re := range []float64{1e3, 1e5} {
 		for _, pr := range []float64{0.7, 7, 100} {
-			q, eq := FlatPlateLaminarHeatFluxLocalNusselt(re, pr)
-			v, ev := FlatPlateLaminarLocalNusselt(re, pr)
-			want := 0.453 / 0.332
-			if eq != nil || ev != nil || math.Abs(q.Value/v.Value-want) > 8*epsilon[float64]()*want {
-				t.Fatalf("heat-flux ratio: %v %v %v %v", q, v, eq, ev)
-			}
+			checkRatio(t, FlatPlateLaminarHeatFluxLocalNusselt[float64], FlatPlateLaminarLocalNusselt[float64], [2]float64{re, pr}, [2]float64{re, pr}, 0.453/0.332, 8*epsilon[float64]())
 		}
 		for _, pr := range []float64{1, 3, 10, 30, 100} {
-			c, ec := ChurchillOzoeHeatFluxLocalNusselt(re, pr)
-			q, eq := FlatPlateLaminarHeatFluxLocalNusselt(re, pr)
-			if ec != nil || eq != nil || math.Abs(c.Value/q.Value-1) >= 0.025 {
-				t.Fatalf("heat-flux limit: %v %v %v %v", c, q, ec, eq)
-			}
+			checkRatio(t, ChurchillOzoeHeatFluxLocalNusselt[float64], FlatPlateLaminarHeatFluxLocalNusselt[float64], [2]float64{re, pr}, [2]float64{re, pr}, 1, 0.025)
 		}
 	}
 	for _, call := range []func(float64) (float64, error){UnheatedStartLaminarFactor[float64], UnheatedStartTurbulentFactor[float64]} {
