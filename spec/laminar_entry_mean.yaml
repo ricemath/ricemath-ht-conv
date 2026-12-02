@@ -1,0 +1,23 @@
+name: laminar_entry_mean
+module: internal_laminar
+status: implemented
+row: HTCONV-LAMINAR-ENTRY-SHAH-AND-VDI-MEAN
+functions: [vdi_laminar_mean_nusselt_t]
+signatures: |
+  pub fn vdi_laminar_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+summary: "mean Nusselt number of laminar tube flow with developing profiles, wall temperature, VDI form"
+fixture: ../data/laminar_entry_mean.tsv vdi_laminar_mean_nusselt_t
+formula: "Gz = Re Pr d/L; Nu = (3.66^3 + 0.7^3 + (1.615 Gz^(1/3) - 0.7)^3 + ((2/(1 + 22 Pr))^(1/6) Gz^(1/2))^3)^(1/3)"
+range_note: "re <= 2300 (flag re); 0.1 <= pr <= 1000 (flag pr); inputs finite, re and pr > 0, d_over_l >= 0"
+citations:
+  - source: "VDI heat atlas, laminar tube flow with developing profiles"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; ht Baehr-Stephan only as a plausibility column"
+    test: tests/laminar_entry_mean.rs
+  - route: P
+    what: "value above 3.66 and falling toward 3.66 as d/L falls"
+    test: tests/laminar_entry_mean.rs
+types: [f32, f64]
