@@ -5,3 +5,4 @@ Record progress and any remaining limits here for the launcher.
 The standard is already installed; its self-test passes. Added Rust regression probes for nested exception counting, reasons with brackets, and failed Ruff execution before correcting enforcement.
 Initial gate reached C, JavaScript, Python and shell lint successfully; compilation is still in progress. Focused regression tests are queued behind the gate build lock.
 Confirmed regression failures: nested exceptions counted three names instead of two, and failed Ruff execution passed. Corrected independent expect parsing, string-aware delimiters, and Ruff failure handling; rerunning focused checks.
+All three regression probes passed in no_std host mode in 0.23 seconds. Existing fixture replays and validation-report tests passed; lint baseline stays at one exception, with no fixture, lockfile, or numerical changes.

@@ -47,8 +47,8 @@ fn probe() {}
 }
 
 #[test]
-fn brackets_in_exception_reasons_do_not_hide_attributes() {
-    // Given a reason containing brackets, when R3 runs, then it still sees the full attribute.
+fn brackets_in_attribute_strings_do_not_hide_exceptions() {
+    // Given brackets in an attribute string, when R3 runs, then it sees every exception.
     probe(
         r#"
 with tempfile.TemporaryDirectory() as tmp:
