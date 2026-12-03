@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Kevin J. Rice
-"""Package surface and loader checks."""
+"""Copyright (c) 2026 Kevin J. Rice. Package surface and loader checks."""
 
 import ast
 import ctypes as ct
@@ -18,7 +17,7 @@ from test_internal_flow import require
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_public_surface() -> None:
+def test_public_surface(tmp_path: Path) -> None:
     """Given the stub, exported functions have the same parameter names."""
     tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
     declarations = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
@@ -35,10 +34,6 @@ def test_public_surface() -> None:
     require((ht.TubeLayout.ALIGNED, ht.TubeLayout.STAGGERED) == (0, 1))
     version = re.findall('version = "(.*?)"', (ROOT / "Cargo.toml").read_text())[0]
     require(ht.__version__ == version)
-
-
-def test_missing_library(tmp_path: Path) -> None:
-    """Given an explicit missing library, import reports both lookup locations."""
     missing = tmp_path / "missing.so"
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_ht_conv"],

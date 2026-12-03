@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Kevin J. Rice
-"""Convection correlations backed by the ricemath C library."""
+"""Copyright (c) 2026 Kevin J. Rice. Convection correlations backed by the ricemath C library."""
 
 from . import _functions
 from ._errors import HtconvError, InvalidInputError, NoValueError, OutOfRangeError

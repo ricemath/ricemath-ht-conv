@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Kevin J. Rice
-"""Internal-flow correlations with native float precision."""
+"""Copyright (c) 2026 Kevin J. Rice. Internal-flow correlations with native float precision."""
 
 import ctypes as ct
 from collections.abc import Callable

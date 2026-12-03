@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Kevin J. Rice
-"""Exceptions derived from each call's C error detail."""
+"""Copyright (c) 2026 Kevin J. Rice. Exceptions derived from each call's C error detail."""
 
 from ._native import LIB, ErrorDetail
 
