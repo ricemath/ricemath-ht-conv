@@ -349,31 +349,27 @@ def rule_r5(root: pathlib.Path) -> list[str]:
     ]
     if not py or ruff is None:
         return []
-    run = subprocess.run(
+    code, out_text, err_text = spawn(
         [
             ruff,
             "check",
             "--config",
-            "tools/lint/ruff.toml",
+            str(root / "tools/lint/ruff.toml"),
             "--output-format",
             "json",
             "--exit-zero",
-            *py,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
+            *[str(root / p) for p in py],
+        ]
     )
-    if run.returncode != 0:
-        return [f"ruff: invocation failed: {run.stderr.strip()[:200]}"]
+    if code != 0:
+        return [f"ruff: invocation failed: {err_text.strip()[:200]}"]
     try:
         found = {
             (
                 pathlib.Path(d["filename"]).resolve().relative_to(root.resolve()).as_posix(),
                 d["code"],
             )
-            for d in json.loads(run.stdout)
+            for d in json.loads(out_text)
         }
     except (ValueError, KeyError):
         return [f"ruff: no JSON output: {run.stderr.strip()[:200]}"]
