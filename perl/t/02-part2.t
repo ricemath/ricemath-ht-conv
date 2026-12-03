@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use File::Spec;
+use JSON::PP                    qw(decode_json);
 use File::Temp                  qw(tempdir);
 use Cwd                         qw(abs_path);
 use FindBin                     qw($Bin);
@@ -77,8 +78,12 @@ sub core_bits {
     open my $fh, '>', $source or croak "Cannot open $source: $!";
     print {$fh} $program;
     close $fh or croak "Cannot close $source: $!";
-    my $root   = abs_path( File::Spec->catdir( $Bin, '..', '..' ) );
-    my $deps   = File::Spec->catdir( $root, 'target', 'release', 'deps' );
+    my $root = abs_path( File::Spec->catdir( $Bin, '..', '..' ) );
+    open my $meta, '-|', 'cargo', 'metadata', '--offline', '--no-deps', '--format-version=1'
+        or croak 'Cannot locate Rust artifacts';
+    my $target = decode_json( do { local $/ = undef; <$meta> } )->{target_directory};
+    close $meta or croak 'Cargo metadata failed';
+    my $deps   = File::Spec->catdir( $target, 'release', 'deps' );
     my ($rlib) = glob File::Spec->catfile( $deps, 'libricemath_ht_conv-*.rlib' );
     my $exe    = File::Spec->catfile( $dir, 'core' );
     system 'nice', '-n', '10', 'rustc', '--edition=2024', '-L', "dependency=$deps",
