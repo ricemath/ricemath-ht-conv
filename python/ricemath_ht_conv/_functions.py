@@ -1,4 +1,4 @@
-"""Copyright (c) 2026 Kevin J. Rice. Internal-flow correlations with native float precision."""
+"""Copyright (c) 2026 Kevin J. Rice. Convection correlations with native float precision."""
 
 import ctypes as ct
 from collections.abc import Callable
@@ -23,16 +23,22 @@ TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
 _RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
 RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}
+_UINT32_MAX = (1 << 32) - 1
 _ARGS = (
     "re pr heat_flow;re pr fd;re;re pr viscosity_ratio;re pr;re pr fd;"
-    "re pr d_over_l;re pr d_over_l viscosity_ratio"
+    "re pr d_over_l;re pr d_over_l viscosity_ratio;"
+    "re pr;re pr;re pr;re pr re_c;re pr;re pr;re pr pr_wall;re pr viscosity_ratio;"
+    "ra pr;ra pr;ra pr;ra pr;ra;ra;ra;ra pr;ra pr h_over_l;ra pr h_over_l;"
+    "ra pr diameter_ratio;ra pr diameter_ratio;layout re pr pr_wall st_over_sl;"
+    "layout rows;layout st_over_d sl_over_d"
 )
 FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
-    annotations = {p: HeatFlow | int if p == "heat_flow" else float for p in parameters}
+    types = {"heat_flow": HeatFlow | int, "layout": TubeLayout | int, "rows": int}
+    annotations = {p: types.get(p, float) for p in parameters}
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
         [Parameter(p, kind, annotation=annotations[p]) for p in parameters],
@@ -43,6 +49,15 @@ def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
         bound = signature.bind(*args, **kwargs)
         out = NativeEstimateF32() if name.endswith("_f32") else NativeEstimate()
         detail = ErrorDetail()
+        if "rows" in bound.arguments:
+            rows = bound.arguments["rows"]
+            if not isinstance(rows, int):
+                message = "rows must be an int"
+                raise TypeError(message)
+            if not 0 <= rows <= _UINT32_MAX:
+                detail.code, detail.field = 513, b"rows"
+                detail.reason = b"must fit in uint32"
+                check(513, detail)
         code = getattr(LIB, "rm_htconv_" + name)(
             *bound.arguments.values(),
             ct.byref(out),
