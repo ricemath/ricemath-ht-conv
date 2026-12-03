@@ -39,6 +39,7 @@ def check(code: int, detail: ErrorDetail) -> None:
     """
     if code:
         error = {1: InvalidInputError, 2: NoValueError, 3: OutOfRangeError}.get(
-            LIB.rm_htconv_error_kind(code), HtconvError
+            LIB.rm_htconv_error_kind(code),
+            HtconvError,
         )
         raise error(code, detail)

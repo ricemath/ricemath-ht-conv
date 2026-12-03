@@ -23,7 +23,7 @@ def test_public_surface() -> None:
             pytest.fail(name)
         node = declarations[name]
         if isinstance(node, ast.FunctionDef) and list(
-            inspect.signature(getattr(ht, name)).parameters
+            inspect.signature(getattr(ht, name)).parameters,
         ) != [arg.arg for arg in node.args.args]:
             pytest.fail(name)
 

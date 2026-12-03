@@ -35,8 +35,8 @@ class TubeLayout(IntEnum):
 
 RANGES = dict(
     enumerate(
-        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"]
-    )
+        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"],
+    ),
 )
 RANGES[255] = "other"
 FUNCTIONS = {
@@ -62,15 +62,10 @@ def _call(name: str, arguments: tuple[float, ...]) -> Estimate:
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
+    annotations = {p: HeatFlow | int if p == "heat_flow" else float for p in parameters}
+    kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
-        [
-            Parameter(
-                p,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=HeatFlow if p == "heat_flow" else float,
-            )
-            for p in parameters
-        ],
+        [Parameter(p, kind, annotation=annotations[p]) for p in parameters],
         return_annotation=Estimate,
     )
 
@@ -81,7 +76,7 @@ def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     function.__name__ = name
     function.__doc__ = f"Compute {name} with the native correlation and range report."
     function.__signature__ = signature
-    function.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
+    function.__annotations__ = annotations
     function.__annotations__["return"] = Estimate
     return function
 
