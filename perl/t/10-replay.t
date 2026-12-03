@@ -47,7 +47,7 @@ for my $precision (qw(f64 f32)) {
     );
 }
 {
-    local $ENV{RICEMATH_HT_CONV_RESULTS};
+    local $ENV{RICEMATH_HT_CONV_RESULTS} = undef;
     delete $ENV{RICEMATH_HT_CONV_RESULTS};
     my $ok = eval { Replay::read_results(); 1 };
     ok( !$ok, 'missing results variable fails' );
