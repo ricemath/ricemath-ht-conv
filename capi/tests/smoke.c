@@ -34,6 +34,12 @@ static void estimate(double value, int32_t range, const char *name) { check(isfi
     CALL(flat_plate_laminar_heat_flux_local_nusselt##S, (T)1e4, (T)0.7); CALL(flat_plate_turbulent_heat_flux_local_nusselt##S, (T)1e6, (T)0.7); CALL(churchill_ozoe_heat_flux_local_nusselt##S, (T)1e4, (T)0.7); \
     CALL(unheated_start_laminar_factor##S, (T)0.5); CALL(unheated_start_turbulent_factor##S, (T)0.5); CALL(seban_shimazaki_nusselt##S, (T)1e3); \
     CALL(skupinski_nusselt##S, (T)1e3); CALL(lyon_nusselt##S, (T)1e3); \
+    CALL(vdi_laminar_mean_nusselt_t##S, (T)1000, (T)1, (T)0.01); CALL(shah_entry_mean_nusselt_t##S, (T)1000, (T)1, (T)0.01); \
+    CALL(shah_london_rectangular_nusselt_t##S, (T)0.5); CALL(shah_london_rectangular_nusselt_h1##S, (T)0.5); CALL(rectangular_hydraulic_diameter##S, (T)2, (T)1); \
+    CALL(haaland_friction_factor##S, (T)1e5, (T)0.001); CALL(swamee_jain_friction_factor##S, (T)1e5, (T)0.001); CALL(colebrook_friction_factor##S, (T)1e5, (T)0.001); \
+    CALL(mixed_convection_nusselt##S, (T)10, (T)5, (T)3, 1); CALL(richardson_number##S, (T)1e6, (T)1e3); \
+    CALL(popiel_churchill_vertical_cylinder_nusselt##S, (T)1e6, (T)0.7, (T)1); CALL(kuehn_goldstein_horizontal_cylinder_nusselt##S, (T)1e6, (T)0.7); \
+    CHECK(rm_htconv_mixed_convection_nusselt##S((T)10, (T)5, (T)3, 2, &out, NULL) == 1025); \
     out.value = (T)-7; out.out_of_range = -7; CHECK(rm_htconv_colburn_nusselt##S((T)-1, (T)1, &out, NULL) == 257); CHECK(out.value == (T)-7 && out.out_of_range == -7); \
     CHECK(rm_htconv_dittus_boelter_nusselt##S((T)1e5, (T)1, 5, &out, NULL) == 769); CHECK(rm_htconv_zukauskas_row_correction##S(2, 20U, &out, NULL) == 257); \
     CHECK(rm_htconv_zukauskas_row_correction##S(0, 0U, &out, NULL) == 513); CHECK(rm_htconv_colburn_nusselt##S((T)1e5, (T)1, NULL, NULL) == 772); \

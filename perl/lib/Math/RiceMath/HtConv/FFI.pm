@@ -56,8 +56,11 @@ sub _throw_code {
     return $class->throw(%args);
 }
 
+my %INTEGER_ARG
+    = ( layout => 'sint32', heat_flow => 'sint32', assisting => 'sint32', rows => 'uint32' );
+
 sub call_estimate {
-    my ( $c_name, $is_f32, @args ) = @_;
+    my ( $c_name, $is_f32, $arg_names, @args ) = @_;
     if ( !$ffi ) {
 
         # Loaded on first call, so the files compile where FFI::Platypus is absent.
@@ -70,8 +73,11 @@ sub call_estimate {
     my $detail_buffer = "\0" x $DETAIL_SIZE;
     my ($out_ptr)     = FFI::Platypus::Buffer::scalar_to_buffer($out_buffer);
     my ($detail_ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($detail_buffer);
-    my $fn            = $function{$c_name} //= $ffi->function(
-        $c_name => [ ( $is_f32 ? 'float' : 'double' ) x @args, 'opaque', 'opaque' ] => 'sint32' );
+    my $float         = $is_f32 ? 'float' : 'double';
+    my $fn            = $function{$c_name}
+        //= $ffi->function(
+        $c_name => [ ( map { $INTEGER_ARG{$_} // $float } @{$arg_names} ), 'opaque', 'opaque' ] =>
+            'sint32' );
     my $code = $fn->( @args, $out_ptr, $detail_ptr );
     _throw_code( $code, $detail_buffer ) if $code != 0;
     my ( $value, $out_of_range ) = unpack $layout, $out_buffer;
