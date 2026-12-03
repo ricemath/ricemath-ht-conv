@@ -13,83 +13,40 @@ use Math::RiceMath::HtConv::FFI ();
 require Test2::V0;
 Test2::V0->import();
 
-# Inputs come from generated fixtures; expected bits come from a fresh Rust core run.
-sub read_rows {
-    my ($file) = @_;
-    my $path = File::Spec->catfile( $Bin, '..', '..', 'tests', 'fixtures', $file );
-    open my $fh, '<', $path or croak "Cannot open $path: $!";
-    my %rows;
-    while ( my $line = <$fh> ) {
-        my ( $name, undef, @col ) = split /\t/xms, $line;
-        next if !defined $col[5] || $col[5] ne q{-};
-        push @{ $rows{$name} }, [ grep { $_ ne q{-} } @col[ 0 .. 4 ] ];
-    }
-    close $fh or croak "Cannot close $path: $!";
-    return \%rows;
-}
-my @rows_for = ( read_rows('values.tsv'), read_rows('values_f32.tsv') );
-my %extra    = (
-    fand_cylinder_nusselt                        => [ [ 1e4, 0.7 ],  [ 2e4, 7 ] ],
-    perkins_leppert_cylinder_nusselt             => [ [ 1e4, 1, 1 ], [ 2e4, 7, 2 ] ],
-    sanitjai_goldstein_cylinder_nusselt          => [ [ 1e4, 0.7 ],  [ 2e4, 7 ] ],
-    flat_plate_laminar_heat_flux_local_nusselt   => [ [ 1e4, 0.7 ],  [ 2e4, 7 ] ],
-    flat_plate_turbulent_heat_flux_local_nusselt => [ [ 1e6, 0.7 ],  [ 2e6, 7 ] ],
-    churchill_ozoe_heat_flux_local_nusselt       => [ [ 1e4, 0.7 ],  [ 2e4, 7 ] ],
-    unheated_start_laminar_factor                => [ [0],           [0.5] ],
-    unheated_start_turbulent_factor              => [ [0],           [0.5] ],
-    seban_shimazaki_nusselt                      => [ [0],           [1e3] ],
-    skupinski_nusselt                            => [ [0],           [1e3] ],
-    lyon_nusselt                                 => [ [0],           [1e3] ],
-);
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 60, 'all thirty function pairs' );
-my @names = sort grep { !/_f32\z/xms } @Math::RiceMath::HtConv::EXPORT_OK;
 my @cases;
-for my $name (@names) {
+while ( my $row = <DATA> ) {
+    my ( $name, @inputs ) = split /\s+/xms, $row;
     for my $single ( 0, 1 ) {
-        my @good   = @{ $rows_for[$single]{$name} // [] };
-        my @inputs = exists $extra{$name} ? @{ $extra{$name} } : @good[ 0 .. 1 ];
-        push @cases, map { [ $name, $single, $_ ] } @inputs;
+        push @cases, map { [ $name, $single, [ split /,/xms, $_ ] ] } @inputs;
     }
 }
-
 # One fresh run of the Rust core supplies the expected bits, independently of the C ABI.
 # No reference values are typed or saved as fixtures; f32 comparisons use pack 'f'.
 sub core_bits {
     my ($cases) = @_;
     my $dir     = tempdir( CLEANUP => 1 );
     my $source  = File::Spec->catfile( $dir, 'core.rs' );
-    my $program = "fn main() {\n";
+    my $program = "use ricemath_ht_conv::{annulus::*, cylinder_sphere::*, enclosure::*, flat_plate::*, horizontal_plate::*, internal_classic::*}; fn main() {\n";
     for my $case ( @{$cases} ) {
         my ( $name, $single, $args ) = @{$case};
-        my $module
-            = $name =~ /cylinder|sphere/xms               ? 'cylinder_sphere'
-            : $name =~ /enclosure/xms                     ? 'enclosure'
-            : $name =~ /horizontal_plate/xms              ? 'horizontal_plate'
-            : $name =~ /flat_plate|unheated|heat_flux/xms ? 'flat_plate'
-            :                                               'internal_classic';
-        $module = 'annulus' if $name =~ /concentric/xms;
         my $type   = $single ? 'f32' : 'f64';
         my $inputs = join q{,}, map {"${_}_${type}"} @{$args};
         my $value  = $name =~ /unheated/xms ? q{} : '.value';
         $program
-            .= qq{println!("{:x}", ricemath_ht_conv::$module\::${name}::<$type>($inputs).unwrap()$value.to_bits());\n};
+            .= qq{println!("{:x}", ${name}::<$type>($inputs).unwrap()$value.to_bits());\n};
     }
     $program .= "}\n";
     open my $fh, '>', $source or croak "Cannot open $source: $!";
     print {$fh} $program;
     close $fh or croak "Cannot close $source: $!";
+    my $manifest = File::Spec->catfile( $dir, 'Cargo.toml' );
     my $root = abs_path( File::Spec->catdir( $Bin, '..', '..' ) );
-    open my $meta, '-|', 'cargo', 'metadata', '--offline', '--no-deps', '--format-version=1'
-        or croak 'Cannot locate Rust artifacts';
-    my $target = decode_json( do { local $/ = undef; <$meta> } )->{target_directory};
-    close $meta or croak 'Cargo metadata failed';
-    my $deps   = File::Spec->catdir( $target, 'release', 'deps' );
-    my ($rlib) = glob File::Spec->catfile( $deps, 'libricemath_ht_conv-*.rlib' );
-    my $exe    = File::Spec->catfile( $dir, 'core' );
-    system 'nice', '-n', '10', 'rustc', '--edition=2024', '-L', "dependency=$deps",
-        '--extern', "ricemath_ht_conv=$rlib", $source, '-o', $exe;
-    croak 'Cannot compile Rust reference' if $?;
-    open my $out, '-|', $exe or croak 'Cannot run Rust reference';
+    open my $toml, '>', $manifest or croak "Cannot open $manifest: $!";
+    print {$toml} qq{[workspace]\n[package]\nname = "perl-core-proof"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "core"\npath = "core.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n};
+    close $toml or croak "Cannot close $manifest: $!";
+    open my $out, '-|', 'nice', '-n', '10', 'cargo', 'run', '--offline', '--quiet', '-j', '2',
+        '--manifest-path', $manifest or croak 'Cannot run Rust reference';
     my @bits = <$out>;
     close $out or croak 'Rust reference execution failed';
     chomp @bits;
@@ -106,15 +63,11 @@ for my $case (@cases) {
     is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
 }
 
-# Given a rejected first argument, errors preserve every detail member and caller ownership.
-sub check_errors {
     my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
-    for my $name (@names) {
-        for my $single ( 0, 1 ) {
+    for my $case (@cases) {
+            my ( $name, $single, $input ) = @{$case};
             my $public = $name . ( $single ? '_f32' : q{} );
-            my @inputs = map { $_->[2] }
-                grep { $_->[0] eq $name && $_->[1] == $single } @cases;
-            my @args = @{ $inputs[0] };
+            my @args = @{$input};
             $args[0] = -1;
             my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
             my $result_class = 'Math::RiceMath::HtConv::FFI::Estimate' . ( $single ? 'F32' : q{} );
@@ -138,13 +91,9 @@ sub check_errors {
                 [ (undef) x 5 ],
                 "$public unset numbers"
             );
-            Math::RiceMath::HtConv->can($public)->( @{ $inputs[1] } );
-            is( $err->status, $code, "$public success preserves previous exception" );
-        }
+            Math::RiceMath::HtConv->can($public)->(@{$input});
+            is( $err->status, $code, "$public success preserves exception" );
     }
-    return;
-}
-check_errors();
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
 {
@@ -167,3 +116,34 @@ like( $text, qr/^ [ ] .* \b \Q$_\E (?: [,\s] | $ )/xms, "POD for $_" )
     for @Math::RiceMath::HtConv::EXPORT_OK;
 done_testing();
 1;
+__DATA__
+concentric_cylinders_conductivity_ratio 1e5,0.7,2 1e6,7,3
+concentric_spheres_conductivity_ratio 1e5,0.7,2 1e6,7,3
+churchill_bernstein_cylinder_nusselt 1e4,0.7 2e4,7
+zukauskas_cylinder_nusselt 1e4,0.7,0.7 2e4,7,7
+whitaker_sphere_nusselt 1e4,0.7,1 2e4,7,2
+hollands_horizontal_enclosure_nusselt 1e5 1e6
+globe_dropkin_horizontal_enclosure_nusselt 1e5,0.7 1e6,7
+catton_vertical_enclosure_nusselt 1e5,0.7,10 1e6,7,20
+macgregor_emery_vertical_enclosure_nusselt 1e5,0.7,10 1e6,7,20
+flat_plate_laminar_local_nusselt 1e4,0.7 2e4,7
+flat_plate_laminar_average_nusselt 1e4,0.7 2e4,7
+flat_plate_turbulent_local_nusselt 1e6,0.7 2e6,7
+flat_plate_mixed_average_nusselt 1e6,0.7,5e5 2e6,7,5e5
+churchill_ozoe_flat_plate_local_nusselt 1e4,0.7 2e4,7
+horizontal_plate_upper_hot_nusselt 1e5 1e6
+horizontal_plate_lower_hot_nusselt 1e5 1e6
+sieder_tate_turbulent_nusselt 1e6,0.7,1 2e6,7,2
+colburn_nusselt 1e4,0.7 2e4,7
+petukhov_nusselt 1e4,0.7,0.03 2e4,7,0.02
+fand_cylinder_nusselt 1e4,0.7 2e4,7
+perkins_leppert_cylinder_nusselt 1e4,0.7,1 2e4,7,2
+sanitjai_goldstein_cylinder_nusselt 1e4,0.7 2e4,7
+flat_plate_laminar_heat_flux_local_nusselt 1e4,0.7 2e4,7
+flat_plate_turbulent_heat_flux_local_nusselt 1e6,0.7 2e6,7
+churchill_ozoe_heat_flux_local_nusselt 1e4,0.7 2e4,7
+unheated_start_laminar_factor 0 0.5
+unheated_start_turbulent_factor 0 0.5
+seban_shimazaki_nusselt 0 1e3
+skupinski_nusselt 0 1e3
+lyon_nusselt 0 1e3
