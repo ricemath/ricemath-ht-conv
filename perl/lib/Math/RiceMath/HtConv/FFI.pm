@@ -53,34 +53,11 @@ sub library_path {
     return;    # not reached
 }
 
-sub _ffi {
-    return $ffi if $ffi;
-    my $path = library_path();
-    my $new  = FFI::Platypus->new( api => 2, lib => $path );
-    $new->type( 'record(Math::RiceMath::HtConv::FFI::Detail)'      => 'detail_t' );
-    $new->type( 'record(Math::RiceMath::HtConv::FFI::Estimate)'    => 'estimate_t' );
-    $new->type( 'record(Math::RiceMath::HtConv::FFI::EstimateF32)' => 'estimate_f32_t' );
-    $ffi = $new;
-    return $ffi;
-}
-
-sub _function {
-    my ( $c_name, $nargs, $is_f32 ) = @_;
-    my $key = "$c_name/$nargs";
-    return $function{$key} //= _ffi()->function(
-        $c_name => [
-            ( $is_f32 ? 'float' : 'double' ) x $nargs,
-            $is_f32 ? 'estimate_f32_t*' : 'estimate_t*',
-            'detail_t*'
-        ] => 'sint32'
-    );
-}
-
 sub _throw_code {
     my ( $code, $detail ) = @_;
     my $kind = $code & 255;
     my $fn   = $function{kind_name}
-        //= _ffi()->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
+        //= $ffi->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
     my $mask = $detail->set;
     my %args = (
         status    => $code,
@@ -88,16 +65,10 @@ sub _throw_code {
         kind_name => $fn->($code),
         position  => ( $code >> 8 ) ? ( $code >> 8 ) - 1 : undef,
     );
-    for my $part (
-        [ 1,  'expected' ],
-        [ 2,  'found' ],
-        [ 4,  'index' ],
-        [ 8,  'expected_value' ],
-        [ 16, 'found_value' ]
-        )
-    {
-        my ( $bit, $name ) = @{$part};
+    my $bit = 1;
+    for my $name (qw(expected found index expected_value found_value)) {
         $args{$name} = $mask & $bit ? $detail->$name : undef;
+        $bit <<= 1;
     }
     for my $name (qw(field reason)) {
         my $text = $detail->$name // q{};
@@ -110,13 +81,17 @@ sub _throw_code {
 
 sub call_estimate {
     my ( $c_name, $is_f32, @args ) = @_;
-    my $out = (
-        $is_f32
-        ? 'Math::RiceMath::HtConv::FFI::EstimateF32'
-        : 'Math::RiceMath::HtConv::FFI::Estimate'
-    )->new;
-    my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
-    my $code   = _function( $c_name, scalar @args, $is_f32 )->( @args, $out, $detail );
+    $ffi //= FFI::Platypus->new( api => 2, lib => library_path() );
+    my $result_class = __PACKAGE__ . '::Estimate' . ( $is_f32 ? 'F32' : q{} );
+    my $out          = $result_class->new;
+    my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
+    my $fn           = $function{$c_name} //= $ffi->function(
+        $c_name => [
+            ( $is_f32 ? 'float' : 'double' ) x @args, "record($result_class)*",
+            'record(Math::RiceMath::HtConv::FFI::Detail)*'
+        ] => 'sint32'
+    );
+    my $code = $fn->( @args, $out, $detail );
     _throw_code( $code, $detail ) if $code != 0;
     return { value => $out->value, out_of_range => $out->out_of_range };
 }

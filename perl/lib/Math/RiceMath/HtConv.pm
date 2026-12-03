@@ -24,8 +24,9 @@ sub _make_sub {
 
     # The POD table is also the declaration table, so names and argument order stay together.
     while ( my $row = <DATA> ) {
-        next if $row !~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xms;
-        my ( $name, @arg_names ) = ( $1, split /, [ ]/xms, $2 );
+        my ( $name, $args ) = $row =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xms;
+        next if !defined $name;
+        my @arg_names = split /, [ ]/xms, $args;
         for my $is_f32 ( 0, 1 ) {
             my $public = $name . ( $is_f32 ? '_f32' : q{} );
             *{ __PACKAGE__ . "::$public" } = _make_sub( $name, $is_f32, @arg_names );
