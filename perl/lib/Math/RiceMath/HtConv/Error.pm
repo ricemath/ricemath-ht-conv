@@ -61,18 +61,9 @@ C<LibraryNotFound> (the shared library is missing).
 
 =head1 METHODS
 
-=head2 throw
-
-Class method. Builds an object from key and value pairs and dies with it.
-
-=head2 status, kind, kind_name, field, reason, position, message
-
-The C status code, its kind (C<status & 255>), the kind name, the argument at
-fault, the reason text, the zero-based argument position (undef if none) and the
-message.
-
-=head2 expected, found, index, expected_value, found_value
-
-The number fields of the C detail. Each is undef unless the C C<set> mask marks it.
+C<throw> (class method: builds an object from key and value pairs and dies with it);
+C<status>, C<kind> (C<status & 255>), C<kind_name>, C<field>, C<reason>, C<position>
+(zero-based, undef if none), C<message>; and the number fields C<expected>, C<found>,
+C<index>, C<expected_value>, C<found_value>, each undef unless the C C<set> mask marks it.
 
 =cut

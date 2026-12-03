@@ -18,15 +18,11 @@ record_layout_1(
 );
 
 package Math::RiceMath::HtConv::FFI::Estimate;    ## no critic (Modules::ProhibitMultiplePackages)
-
 use FFI::Platypus::Record;
-
 record_layout_1( double => 'value', sint32 => 'out_of_range' );
 
 package Math::RiceMath::HtConv::FFI::EstimateF32;    ## no critic (Modules::ProhibitMultiplePackages)
-
 use FFI::Platypus::Record;
-
 record_layout_1( float => 'value', sint32 => 'out_of_range' );
 
 package Math::RiceMath::HtConv::FFI;    ## no critic (Modules::ProhibitMultiplePackages)
