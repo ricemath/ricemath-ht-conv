@@ -47,18 +47,13 @@ my %extra    = (
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 60, 'all thirty function pairs' );
 my @names = sort grep { !/_f32\z/xms } @Math::RiceMath::HtConv::EXPORT_OK;
 
-sub cases {
-    my @cases;
-    for my $name (@names) {
-        for my $single ( 0, 1 ) {
-            my @good = @{ $rows_for[$single]{$name} // [] };
-            my @inputs
-                = exists $extra{$name} ? @{ $extra{$name} } : @good[ 0 .. 1 ];
-            push @cases, map { [ $name, $single, $_ ] } @inputs;
-        }
+my @cases;
+for my $name (@names) {
+    for my $single ( 0, 1 ) {
+        my @good   = @{ $rows_for[$single]{$name} // [] };
+        my @inputs = exists $extra{$name} ? @{ $extra{$name} } : @good[ 0 .. 1 ];
+        push @cases, map { [ $name, $single, $_ ] } @inputs;
     }
-
-    return \@cases;
 }
 
 # One fresh run of the Rust core supplies the expected bits, independently of the C ABI.
@@ -102,31 +97,26 @@ sub core_bits {
     return \@bits;
 }
 
-sub check_bits {
-    my $cases = cases();
-    my $bits  = core_bits($cases);
-    for my $case ( @{$cases} ) {
-        my ( $name, $single, $args ) = @{$case};
-        my $public = $name . ( $single ? '_f32' : q{} );
-        my $result = Math::RiceMath::HtConv->can($public)->( @{$args} );
-        my $format = $single ? 'f<' : 'd<';
-        my $hex    = shift @{$bits};
-        $hex = ( q{0} x ( ( $single ? 8 : 16 ) - length $hex ) ) . $hex;
-        my $expected = reverse pack 'H*', $hex;
-        is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
-    }
-
-    return;
+my $bits = core_bits( \@cases );
+for my $case (@cases) {
+    my ( $name, $single, $args ) = @{$case};
+    my $public = $name . ( $single ? '_f32' : q{} );
+    my $result = Math::RiceMath::HtConv->can($public)->( @{$args} );
+    my $format = $single ? 'f<' : 'd<';
+    my $hex    = shift @{$bits};
+    $hex = ( q{0} x ( ( $single ? 8 : 16 ) - length $hex ) ) . $hex;
+    my $expected = reverse pack 'H*', $hex;
+    is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
 }
 
 # Given a rejected first argument, errors preserve every detail member and caller ownership.
-sub check_errors {
+{
     my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
     for my $name (@names) {
         for my $single ( 0, 1 ) {
             my $public = $name . ( $single ? '_f32' : q{} );
             my @inputs = map { $_->[2] }
-                grep { $_->[0] eq $name && $_->[1] == $single } @{ cases() };
+                grep { $_->[0] eq $name && $_->[1] == $single } @cases;
             my @args = @{ $inputs[0] };
             $args[0] = -1;
             my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
@@ -160,11 +150,7 @@ sub check_errors {
         }
     }
 
-    return;
 }
-
-check_bits();
-check_errors();
 
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
