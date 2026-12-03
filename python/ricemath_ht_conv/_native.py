@@ -64,16 +64,15 @@ def load() -> ct.CDLL:
     except OSError as error:
         message = f"Cannot load RICEMATH_HT_CONV_LIB={selected}; repository default: {default}"
         raise LibraryNotFoundError(message) from error
-    for suffix, real, estimate in (
-        ("", ct.c_double, NativeEstimate),
-        ("_f32", ct.c_float, NativeEstimateF32),
-    ):
+    ptr = ct.POINTER
+    for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
+        estimate = NativeEstimateF32 if suffix else NativeEstimate
         kinds = {"f": real, "i32": ct.c_int32, "u32": ct.c_uint32}
         for name, arguments in PROTOTYPES.items():
             function = getattr(library, "rm_htconv_" + name + suffix)
-            function.argtypes = [kinds[arg] for arg in arguments.split()] + [
-                ct.POINTER(estimate),
-                ct.POINTER(ErrorDetail),
+            function.argtypes = [kinds[a] for a in arguments.split()] + [
+                ptr(estimate),
+                ptr(ErrorDetail),
             ]
             function.restype = ct.c_int32
     for name, arguments, result in (

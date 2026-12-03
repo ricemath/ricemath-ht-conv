@@ -3,13 +3,27 @@
 """Internal-flow bits, documented output and native errors."""
 
 from struct import pack
-from unittest import TestCase
 
 import pytest
 import ricemath_ht_conv as ht
-from ricemath_ht_conv._functions import FUNCTIONS
 
-CHECK = TestCase()
+PAIRS = (
+    (ht.dittus_boelter_nusselt, ht.dittus_boelter_nusselt_f32),
+    (ht.gnielinski_nusselt, ht.gnielinski_nusselt_f32),
+    (ht.petukhov_friction_factor, ht.petukhov_friction_factor_f32),
+    (ht.sieder_tate_turbulent_nusselt, ht.sieder_tate_turbulent_nusselt_f32),
+    (ht.colburn_nusselt, ht.colburn_nusselt_f32),
+    (ht.petukhov_nusselt, ht.petukhov_nusselt_f32),
+    (ht.hausen_nusselt, ht.hausen_nusselt_f32),
+    (ht.sieder_tate_laminar_nusselt, ht.sieder_tate_laminar_nusselt_f32),
+)
+
+
+def require(condition: bool) -> None:
+    """Fail a test when a required condition is false."""
+    if not condition:
+        pytest.fail("required condition failed")
+
 
 # Captured from one run of the Rust direct-core fixture_results example.
 CASES = [
@@ -43,9 +57,8 @@ def test_core_bits(
     single: bool,
 ) -> None:
     """Given two valid inputs per function, both precisions match Rust bits."""
-    name = list(FUNCTIONS)[index] + ("_f32" if single else "")
-    value = getattr(ht, name)(*args)
-    CHECK.assertEqual(pack("<f" if single else "<d", value.value).hex(), narrow if single else wide)
+    value = PAIRS[index][single](*args)
+    require(pack("<f" if single else "<d", value.value).hex() == narrow if single else wide)
 
 
 def test_documented_output() -> None:
@@ -61,8 +74,8 @@ def test_documented_output() -> None:
     actual = [
         format(v.value, ".6g" if i == len(values) - 1 else ".15g") for i, v in enumerate(values)
     ]
-    CHECK.assertEqual(actual, expected.split())
-    CHECK.assertEqual([v.out_of_range for v in values], [None] * 3 + ["re", None])
+    require(actual == expected.split())
+    require([v.out_of_range for v in values] == [None] * 3 + ["re", None])
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -81,13 +94,9 @@ def test_invalid_input(suffix: str, args: tuple[float, ...], field: str, status:
     with pytest.raises(ht.InvalidInputError) as caught:
         getattr(ht, "dittus_boelter_nusselt" + suffix)(*args)
     error = caught.value
-    CHECK.assertEqual(
-        (error.status, error.name, error.position), (status, field, (status >> 8) - 1)
-    )
-    CHECK.assertEqual((error.kind, error.kind_name), (1, "invalid_input"))
-    CHECK.assertTrue(error.reason)
+    require((error.status, error.name, error.position) == (status, field, (status >> 8) - 1))
+    require((error.kind, error.kind_name) == (1, "invalid_input"))
+    require(error.reason)
     with pytest.raises(ht.InvalidInputError) as colburn:
         getattr(ht, "colburn_nusselt" + suffix)(-1.0, 0.7)
-    CHECK.assertEqual(
-        (colburn.value.status, colburn.value.name, colburn.value.position), (257, "re", 0)
-    )
+    require((colburn.value.status, colburn.value.name, colburn.value.position) == (257, "re", 0))

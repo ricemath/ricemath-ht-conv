@@ -3,17 +3,18 @@
 """Package surface and loader checks."""
 
 import ast
+import ctypes as ct
 import inspect
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
-from unittest import TestCase
 
 import ricemath_ht_conv as ht
+from ricemath_ht_conv._native import LIB
+from test_internal_flow import require
 
-CHECK = TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -22,16 +23,18 @@ def test_public_surface() -> None:
     tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
     declarations = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     imports = {a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
-    CHECK.assertTrue(set(vars(ht)["__all__"]) <= declarations.keys() | imports)
+    require(set(vars(ht)["__all__"]) <= declarations.keys() | imports)
     for name, node in declarations.items():
         fn = getattr(ht, name)
-        CHECK.assertEqual(list(inspect.signature(fn).parameters), [a.arg for a in node.args.args])
-        CHECK.assertEqual(fn.__name__, name)
-        CHECK.assertTrue(fn.__doc__)
-        CHECK.assertEqual(fn.__signature__.return_annotation, fn.__annotations__["return"])
-    CHECK.assertEqual((ht.TubeLayout.ALIGNED, ht.TubeLayout.STAGGERED), (0, 1))
+        require(list(inspect.signature(fn).parameters) == [a.arg for a in node.args.args])
+        require(fn.__name__ == name)
+        require(bool(fn.__doc__))
+        native = getattr(LIB, "rm_htconv_" + name)
+        require(len(native.argtypes) == len(node.args.args) + 2 and native.restype is ct.c_int32)
+        require(fn.__signature__.return_annotation == fn.__annotations__["return"])
+    require((ht.TubeLayout.ALIGNED, ht.TubeLayout.STAGGERED) == (0, 1))
     version = re.findall('version = "(.*?)"', (ROOT / "Cargo.toml").read_text())[0]
-    CHECK.assertEqual(ht.__version__, version)
+    require(ht.__version__ == version)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -45,6 +48,6 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    CHECK.assertNotEqual(result.returncode, 0)
+    require(result.returncode != 0)
     for item in ("LibraryNotFoundError", str(missing), "target/release"):
-        CHECK.assertIn(item, result.stderr)
+        require(item in result.stderr)
