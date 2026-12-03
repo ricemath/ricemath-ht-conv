@@ -7,11 +7,10 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from unittest import TestCase
 
+import pytest
 import ricemath_ht_conv as ht
 
-CHECK = TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -20,19 +19,22 @@ def test_public_surface() -> None:
     tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
     declarations = {node.name: node for node in tree.body if hasattr(node, "name")}
     for name in ht.__all__:
-        CHECK.assertIn(name, declarations)
+        if name not in declarations:
+            pytest.fail(name)
         node = declarations[name]
         if isinstance(node, ast.FunctionDef):
-            CHECK.assertEqual(
-                list(inspect.signature(getattr(ht, name)).parameters),
-                [arg.arg for arg in node.args.args],
-            )
+            if list(inspect.signature(getattr(ht, name)).parameters) != [
+                arg.arg for arg in node.args.args
+            ]:
+                pytest.fail(name)
+
     version = next(
         line
         for line in (ROOT / "Cargo.toml").read_text().splitlines()
         if line.startswith("version = ")
     ).split('"')[1]
-    CHECK.assertEqual(ht.__version__, version)
+    if ht.__version__ != version:
+        pytest.fail("version differs")
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -46,7 +48,8 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    CHECK.assertNotEqual(result.returncode, 0)
-    CHECK.assertIn("LibraryNotFoundError", result.stderr)
-    CHECK.assertIn(str(missing), result.stderr)
-    CHECK.assertIn("target/release", result.stderr)
+    if result.returncode == 0 or any(
+        item not in result.stderr
+        for item in ("LibraryNotFoundError", str(missing), "target/release")
+    ):
+        pytest.fail(result.stderr)
