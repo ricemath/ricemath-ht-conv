@@ -29,8 +29,8 @@ class ErrorDetail(ct.Structure):
 
 
 # C export order; f is precision-dependent, integers retain their ABI widths.
-PROTOTYPES: dict[str, str] = dict(
-    tuple(entry.split(":"))
+PROTOTYPES = {
+    entry.split(":")[0]: entry.split(":")[1]
     for entry in """
 dittus_boelter_nusselt:f f i32;gnielinski_nusselt:f f f;petukhov_friction_factor:f;
 sieder_tate_turbulent_nusselt:f f f;colburn_nusselt:f f;petukhov_nusselt:f f f;
@@ -48,7 +48,7 @@ concentric_spheres_conductivity_ratio:f f f;zukauskas_tube_bank_nusselt:i32 f f 
 zukauskas_row_correction:i32 u32;tube_bank_max_velocity_ratio:i32 f f;
 """.replace("\n", "").split(";")
     if entry
-)
+}
 
 
 def load() -> ct.CDLL:

@@ -56,7 +56,9 @@ def test_documented_output() -> None:
         ht.dittus_boelter_nusselt_f32(1e5, 0.7, 0),
     ]
     expected = "199.419237807658 206.660391611847 79.4926450941091 5.12972223325868 199.419"
-    actual = [format(v.value, ".6g" if i == 4 else ".15g") for i, v in enumerate(values)]
+    actual = [
+        format(v.value, ".6g" if i == len(values) - 1 else ".15g") for i, v in enumerate(values)
+    ]
     if actual != expected.split() or [v.out_of_range for v in values] != [None] * 3 + ["re", None]:
         pytest.fail(str(values))
 
