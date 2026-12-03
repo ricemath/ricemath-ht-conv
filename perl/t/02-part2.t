@@ -174,10 +174,11 @@ sub check_oracles {
 # Given a rejected first argument, errors preserve every detail member and caller ownership.
 sub check_errors {
     my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
-    for my $name ( sort keys %extra ) {
+    for my $name (@names) {
         for my $single ( 0, 1 ) {
             my $public = $name . ( $single ? '_f32' : q{} );
-            my @args   = @{ $extra{$name}[0] };
+            my $inputs = $extra{$name} // [ map { $_->{args} } grep { $_->{error} eq q{-} } @{ $rows_for[$single]{$name} } ];
+            my @args = @{ $inputs->[0] };
             $args[0] = -1;
             my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
             my $out    = (
@@ -214,7 +215,7 @@ sub check_errors {
                 [ (undef) x 5 ],
                 "$public unset fields"
             );
-            Math::RiceMath::HtConv->can($public)->( @{ $extra{$name}[1] } );
+            Math::RiceMath::HtConv->can($public)->( @{ $inputs->[1] } );
             is( $err->status, $code, "$public success preserves previous exception" );
         }
     }

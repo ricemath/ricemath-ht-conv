@@ -25,10 +25,10 @@ package Math::RiceMath::HtConv::FFI::EstimateF32;    ## no critic (Modules::Proh
 use FFI::Platypus::Record;
 record_layout_1( float => 'value', sint32 => 'out_of_range' );
 
-package Math::RiceMath::HtConv::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
+package Math::RiceMath::HtConv::FFI;                 ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 
-use Carp qw(croak);
-use Cwd  qw(abs_path);
+use Carp           qw(croak);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -37,10 +37,15 @@ use Math::RiceMath::HtConv::Error ();
 our $VERSION = '0.1.0';
 
 my $ENV_NAME = 'RICEMATH_HT_CONV_LIB';
-my @KIND_CLASS = (
-    undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError',
-);
+my @KIND_CLASS
+    = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
 my ( $ffi, %function );
+
+# Release call wrappers while their record cleanup callbacks are still alive.
+END {
+    %function = ();
+    undef $ffi;
+}
 
 sub library_path {
     my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) ) // q{};
@@ -51,7 +56,7 @@ sub library_path {
     return $file if !( defined $env && length $env ) && -f $file;
     my $named = defined $env && length $env ? $env : q{(unset)};
     Math::RiceMath::HtConv::Error::LibraryNotFound->throw(
-        message => "C library not found: $ENV_NAME=$named; default path $file",
+        message   => "C library not found: $ENV_NAME=$named; default path $file",
         kind_name => 'LibraryNotFound',
     );
     return;    # not reached
@@ -72,14 +77,19 @@ sub _function {
     my ( $c_name, $nargs, $is_f32 ) = @_;
     my $key = "$c_name/$nargs";
     return $function{$key} //= _ffi()->function(
-        $c_name => [ ( $is_f32 ? 'float' : 'double' ) x $nargs, $is_f32 ? 'estimate_f32_t*' : 'estimate_t*', 'detail_t*' ] =>
-            'sint32' );
+        $c_name => [
+            ( $is_f32 ? 'float' : 'double' ) x $nargs,
+            $is_f32 ? 'estimate_f32_t*' : 'estimate_t*',
+            'detail_t*'
+        ] => 'sint32'
+    );
 }
 
 sub _throw_code {
     my ( $code, $detail ) = @_;
     my $kind = $code & 255;
-    my $fn   = $function{kind_name} //= _ffi()->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
+    my $fn   = $function{kind_name}
+        //= _ffi()->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
     my $set  = $detail->set;
     my %args = (
         status    => $code,
@@ -87,7 +97,14 @@ sub _throw_code {
         kind_name => $fn->($code),
         position  => ( $code >> 8 ) ? ( $code >> 8 ) - 1 : undef,
     );
-    for my $part ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ], [ 8, 'expected_value' ], [ 16, 'found_value' ] ) {
+    for my $part (
+        [ 1,  'expected' ],
+        [ 2,  'found' ],
+        [ 4,  'index' ],
+        [ 8,  'expected_value' ],
+        [ 16, 'found_value' ]
+        )
+    {
         my ( $bit, $name ) = @{$part};
         $args{$name} = $set & $bit ? $detail->$name : undef;
     }
@@ -102,7 +119,10 @@ sub _throw_code {
 
 sub call_estimate {
     my ( $c_name, $is_f32, @args ) = @_;
-    my $out    = ( $is_f32 ? 'Math::RiceMath::HtConv::FFI::EstimateF32' : 'Math::RiceMath::HtConv::FFI::Estimate' )->new;
+    my $out
+        = ( $is_f32
+        ? 'Math::RiceMath::HtConv::FFI::EstimateF32'
+        : 'Math::RiceMath::HtConv::FFI::Estimate' )->new;
     my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
     my $code   = _function( $c_name, scalar @args, $is_f32 )->( @args, $out, $detail );
     _throw_code( $code, $detail ) if $code != 0;
