@@ -474,10 +474,15 @@ export! { floats, "VDI laminar mean Nusselt number at constant wall temperature.
 export! { floats, "Shah entry-length mean Nusselt number at constant wall temperature.", rm_htconv_shah_entry_mean_nusselt_t, rm_htconv_shah_entry_mean_nusselt_t_f32, ricemath_ht_conv::internal_laminar::shah_entry_mean_nusselt_t, re, pr, d_over_l }
 export! { floats, "Shah-London rectangular duct Nusselt number at constant wall temperature.", rm_htconv_shah_london_rectangular_nusselt_t, rm_htconv_shah_london_rectangular_nusselt_t_f32, ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t, aspect }
 export! { floats, "Shah-London rectangular duct Nusselt number at constant heat flux.", rm_htconv_shah_london_rectangular_nusselt_h1, rm_htconv_shah_london_rectangular_nusselt_h1_f32, ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1, aspect }
-fn rectangular_hydraulic_diameter_estimate<T: Float>(width: T, height: T) -> Result<Estimate<T>, Error> {
-    ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter(width, height).map(|value| Estimate {
-        value,
-        out_of_range: None,
+fn rectangular_hydraulic_diameter_estimate<T: Float>(
+    width: T,
+    height: T,
+) -> Result<Estimate<T>, Error> {
+    ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter(width, height).map(|value| {
+        Estimate {
+            value,
+            out_of_range: None,
+        }
     })
 }
 export! { floats, "Hydraulic diameter of a rectangular duct; no range flag.", rm_htconv_rectangular_hydraulic_diameter, rm_htconv_rectangular_hydraulic_diameter_f32, rectangular_hydraulic_diameter_estimate, width, height }
