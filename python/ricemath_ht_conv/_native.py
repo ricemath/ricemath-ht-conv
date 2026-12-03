@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Kevin J. Rice
-"""ctypes ABI declarations and library discovery."""
+"""Copyright (c) 2026 Kevin J. Rice. ctypes ABI declarations and library discovery."""
 
 import ctypes as ct
 import os
@@ -70,10 +69,8 @@ def load() -> ct.CDLL:
         kinds = {"f": real, "i32": ct.c_int32, "u32": ct.c_uint32}
         for name, arguments in PROTOTYPES.items():
             function = getattr(library, "rm_htconv_" + name + suffix)
-            function.argtypes = [kinds[a] for a in arguments.split()] + [
-                ptr(estimate),
-                ptr(ErrorDetail),
-            ]
+            args = [kinds[a] for a in arguments.split()]
+            function.argtypes = [*args, ptr(estimate), ptr(ErrorDetail)]
             function.restype = ct.c_int32
     for name, arguments, result in (
         ("error_kind", [ct.c_int32], ct.c_int32),

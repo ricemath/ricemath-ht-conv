@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Kevin J. Rice
-"""Internal-flow bits, documented output and native errors."""
+"""Copyright (c) 2026 Kevin J. Rice. Internal-flow bits, documented output and native errors."""
 
 from struct import pack
 
@@ -19,7 +18,7 @@ PAIRS = (
 )
 
 
-def require(condition: bool) -> None:
+def require(condition: object) -> None:
     """Fail a test when a required condition is false."""
     if not condition:
         pytest.fail("required condition failed")
@@ -47,18 +46,12 @@ CASES = [
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize(("index", "args", "wide", "narrow"), CASES)
-def test_core_bits(
-    index: int,
-    args: tuple[float, ...],
-    wide: str,
-    narrow: str,
-    *,
-    single: bool,
-) -> None:
+@pytest.mark.parametrize("case", CASES)
+def test_core_bits(case: tuple[int, tuple[float, ...], str, str], *, single: bool) -> None:
     """Given two valid inputs per function, both precisions match Rust bits."""
-    value = PAIRS[index][single](*args)
-    require(pack("<f" if single else "<d", value.value).hex() == narrow if single else wide)
+    index, args, wide, narrow = case
+    value = getattr(ht, PAIRS[index][single].__name__)(*args)
+    require(pack("<f" if single else "<d", value.value).hex() == (narrow if single else wide))
 
 
 def test_documented_output() -> None:
