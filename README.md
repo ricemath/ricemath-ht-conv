@@ -115,7 +115,7 @@ The crate is `no_std` when you turn off the default feature `std` (`default-feat
 
 ## Other languages
 
-The C library is in `capi/` and the WebAssembly module with its JavaScript wrapper in `wasm/` (sections below). There is no `go/` or `python/` folder.
+The C library is in `capi/`, the WebAssembly module with its JavaScript wrapper in `wasm/`, and the Python package in `python/` (sections below). There is no `go/` folder.
 
 ## Citations
 
@@ -137,6 +137,12 @@ A pure Go port of every function is in `go/` (package `htconv`, standard library
 
 The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` expose the 31 functions of the C library in f64 and f32.
 The JavaScript wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
+
+## Python
+
+The package `ricemath_ht_conv` in `python/` binds the C library with ctypes (standard library only).
+It exposes all 31 functions of the C library in f64 and f32, replayed bit for bit against the fixtures.
+It is not published; see [docs/python.md](docs/python.md).
 
 ## Licence
 
