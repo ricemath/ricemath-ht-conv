@@ -210,6 +210,54 @@ int32_t rm_htconv_skupinski_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, r
 int32_t rm_htconv_lyon_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* lyon nusselt; Pe from 100 to 1e4. */
 int32_t rm_htconv_lyon_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* VDI laminar mean Nusselt number at constant wall temperature. */
+int32_t rm_htconv_vdi_laminar_mean_nusselt_t(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* VDI laminar mean Nusselt number at constant wall temperature. */
+int32_t rm_htconv_vdi_laminar_mean_nusselt_t_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Shah entry-length mean Nusselt number at constant wall temperature. */
+int32_t rm_htconv_shah_entry_mean_nusselt_t(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah entry-length mean Nusselt number at constant wall temperature. */
+int32_t rm_htconv_shah_entry_mean_nusselt_t_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant wall temperature. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_t(double aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant wall temperature. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_t_f32(float aspect, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant heat flux. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_h1(double aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant heat flux. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_h1_f32(float aspect, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Hydraulic diameter of a rectangular duct; no range flag. */
+int32_t rm_htconv_rectangular_hydraulic_diameter(double width, double height, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hydraulic diameter of a rectangular duct; no range flag. */
+int32_t rm_htconv_rectangular_hydraulic_diameter_f32(float width, float height, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Haaland friction factor for a rough tube. */
+int32_t rm_htconv_haaland_friction_factor(double re, double rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Haaland friction factor for a rough tube. */
+int32_t rm_htconv_haaland_friction_factor_f32(float re, float rel_roughness, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Swamee-Jain friction factor for a rough tube. */
+int32_t rm_htconv_swamee_jain_friction_factor(double re, double rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Swamee-Jain friction factor for a rough tube. */
+int32_t rm_htconv_swamee_jain_friction_factor_f32(float re, float rel_roughness, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Colebrook friction factor for a rough tube. */
+int32_t rm_htconv_colebrook_friction_factor(double re, double rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Colebrook friction factor for a rough tube. */
+int32_t rm_htconv_colebrook_friction_factor_f32(float re, float rel_roughness, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Mixed convection Nusselt number; `assisting` is 0 (opposing) or 1 (assisting). */
+int32_t rm_htconv_mixed_convection_nusselt(double nu_forced, double nu_natural, double exponent, int32_t assisting, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Mixed convection Nusselt number; `assisting` is 0 (opposing) or 1 (assisting). */
+int32_t rm_htconv_mixed_convection_nusselt_f32(float nu_forced, float nu_natural, float exponent, int32_t assisting, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Richardson number `Gr / Re^2`. */
+int32_t rm_htconv_richardson_number(double gr, double re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Richardson number `Gr / Re^2`. */
+int32_t rm_htconv_richardson_number_f32(float gr, float re, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Popiel-Churchill vertical cylinder natural convection Nusselt number. */
+int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt(double ra, double pr, double l_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Popiel-Churchill vertical cylinder natural convection Nusselt number. */
+int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32(float ra, float pr, float l_over_d, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Kuehn-Goldstein horizontal cylinder natural convection Nusselt number. */
+int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Kuehn-Goldstein horizontal cylinder natural convection Nusselt number. */
+int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
