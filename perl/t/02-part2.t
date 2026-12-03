@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use File::Spec;
-use JSON::PP                    qw(decode_json);
 use File::Temp                  qw(tempdir);
 use Cwd                         qw(abs_path);
 use FindBin                     qw($Bin);
@@ -14,11 +13,32 @@ require Test2::V0;
 Test2::V0->import();
 
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 60, 'all thirty function pairs' );
+my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm' );
+open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
+my $text = do { local $/ = undef; <$pm_fh> };
+close $pm_fh or croak "Cannot close $pm: $!";
+my %inputs = (
+    ra              => [ 1e5,  1e6 ],
+    pr              => [ 0.7,  7 ],
+    re              => [ 1e4,  2e4 ],
+    diameter_ratio  => [ 2,    3 ],
+    pr_wall         => [ 0.7,  7 ],
+    viscosity_ratio => [ 1,    2 ],
+    h_over_l        => [ 10,   20 ],
+    re_c            => [ 1e3,  1e3 ],
+    xi_over_x       => [ 0,    0.5 ],
+    pe              => [ 0,    1e3 ],
+    fd              => [ 0.03, 0.02 ]
+);
 my @cases;
-while ( my $row = <DATA> ) {
-    my ( $name, @inputs ) = split /\s+/xms, $row;
+
+while ( $text =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xmsg ) {
+    my ( $name, @args ) = ( $1, split /, [ ]/xms, $2 );
     for my $single ( 0, 1 ) {
-        push @cases, map { [ $name, $single, [ split /,/xms, $_ ] ] } @inputs;
+        push @cases, map {
+            my $i = $_;
+            [ $name, $single, [ map { $inputs{$_}[$i] } @args ] ]
+        } 0, 1;
     }
 }
 
@@ -56,21 +76,16 @@ sub core_bits {
     return \@bits;
 }
 my $bits = core_bits( \@cases );
+my $ffi  = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
 for my $case (@cases) {
-    my ( $name, $single, $args ) = @{$case};
+    my ( $name, $single, $input ) = @{$case};
     my $public   = $name . ( $single ? '_f32' : q{} );
-    my $result   = Math::RiceMath::HtConv->can($public)->( @{$args} );
+    my $result   = Math::RiceMath::HtConv->can($public)->( @{$input} );
     my $format   = $single ? 'f<' : 'd<';
     my $hex      = shift @{$bits};
     my $expected = reverse pack 'H*', ( q{0} x ( ( $single ? 8 : 16 ) - length $hex ) ) . $hex;
     is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
-}
-
-my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
-for my $case (@cases) {
-    my ( $name, $single, $input ) = @{$case};
-    my $public = $name . ( $single ? '_f32' : q{} );
-    my @args   = @{$input};
+    my @args = @{$input};
     $args[0] = -1;
     my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
     my $result_class = 'Math::RiceMath::HtConv::FFI::Estimate' . ( $single ? 'F32' : q{} );
@@ -110,43 +125,7 @@ like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
     ) if ref $err;
 }
 
-# Every exported name has POD.
-my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm' );
-open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
-my $text = do { local $/ = undef; <$pm_fh> };
-close $pm_fh or croak "Cannot close $pm: $!";
 like( $text, qr/^ [ ] .* \b \Q$_\E (?: [,\s] | $ )/xms, "POD for $_" )
     for @Math::RiceMath::HtConv::EXPORT_OK;
 done_testing();
 1;
-__DATA__
-concentric_cylinders_conductivity_ratio 1e5,0.7,2 1e6,7,3
-concentric_spheres_conductivity_ratio 1e5,0.7,2 1e6,7,3
-churchill_bernstein_cylinder_nusselt 1e4,0.7 2e4,7
-zukauskas_cylinder_nusselt 1e4,0.7,0.7 2e4,7,7
-whitaker_sphere_nusselt 1e4,0.7,1 2e4,7,2
-hollands_horizontal_enclosure_nusselt 1e5 1e6
-globe_dropkin_horizontal_enclosure_nusselt 1e5,0.7 1e6,7
-catton_vertical_enclosure_nusselt 1e5,0.7,10 1e6,7,20
-macgregor_emery_vertical_enclosure_nusselt 1e5,0.7,10 1e6,7,20
-flat_plate_laminar_local_nusselt 1e4,0.7 2e4,7
-flat_plate_laminar_average_nusselt 1e4,0.7 2e4,7
-flat_plate_turbulent_local_nusselt 1e6,0.7 2e6,7
-flat_plate_mixed_average_nusselt 1e6,0.7,5e5 2e6,7,5e5
-churchill_ozoe_flat_plate_local_nusselt 1e4,0.7 2e4,7
-horizontal_plate_upper_hot_nusselt 1e5 1e6
-horizontal_plate_lower_hot_nusselt 1e5 1e6
-sieder_tate_turbulent_nusselt 1e6,0.7,1 2e6,7,2
-colburn_nusselt 1e4,0.7 2e4,7
-petukhov_nusselt 1e4,0.7,0.03 2e4,7,0.02
-fand_cylinder_nusselt 1e4,0.7 2e4,7
-perkins_leppert_cylinder_nusselt 1e4,0.7,1 2e4,7,2
-sanitjai_goldstein_cylinder_nusselt 1e4,0.7 2e4,7
-flat_plate_laminar_heat_flux_local_nusselt 1e4,0.7 2e4,7
-flat_plate_turbulent_heat_flux_local_nusselt 1e6,0.7 2e6,7
-churchill_ozoe_heat_flux_local_nusselt 1e4,0.7 2e4,7
-unheated_start_laminar_factor 0 0.5
-unheated_start_turbulent_factor 0 0.5
-seban_shimazaki_nusselt 0 1e3
-skupinski_nusselt 0 1e3
-lyon_nusselt 0 1e3
