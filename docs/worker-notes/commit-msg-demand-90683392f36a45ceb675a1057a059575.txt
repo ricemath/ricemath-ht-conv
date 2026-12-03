@@ -1,0 +1,5 @@
+perl: fix lint exception format and the redefined message sub
+
+Every no critic line now names a policy and a reason. The message accessor is no longer generated twice.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
