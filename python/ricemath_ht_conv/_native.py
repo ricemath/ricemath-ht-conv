@@ -72,13 +72,10 @@ def load() -> ct.CDLL:
             args = [kinds[a] for a in arguments.split()]
             function.argtypes = [*args, ptr(estimate), ptr(ErrorDetail)]
             function.restype = ct.c_int32
-    for name, arguments, result in (
-        ("error_kind", [ct.c_int32], ct.c_int32),
-        ("error_kind_name", [ct.c_int32], ct.c_char_p),
-        ("version", [], ct.c_char_p),
-    ):
+    for name in ("error_kind", "error_kind_name", "version"):
         function = getattr(library, "rm_htconv_" + name)
-        function.argtypes, function.restype = arguments, result
+        function.argtypes = [] if name == "version" else [ct.c_int32]
+        function.restype = ct.c_int32 if name == "error_kind" else ct.c_char_p
     return library
 
 

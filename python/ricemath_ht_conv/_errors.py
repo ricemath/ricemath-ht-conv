@@ -8,11 +8,9 @@ class HtconvError(Exception):
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the error detail so subsequent calls cannot change it."""
-        self.status = status
-        self.kind = LIB.rm_htconv_error_kind(status)
+        self.status, self.kind = status, LIB.rm_htconv_error_kind(status)
         self.kind_name = LIB.rm_htconv_error_kind_name(status).decode()
-        self.name = detail.field.decode()
-        self.reason = detail.reason.decode()
+        self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
