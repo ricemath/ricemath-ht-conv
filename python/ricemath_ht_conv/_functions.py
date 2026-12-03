@@ -23,6 +23,7 @@ TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
 _RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
 RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}
+_UINT32_MAX = (1 << 32) - 1
 _ARGS = (
     "re pr heat_flow;re pr fd;re;re pr viscosity_ratio;re pr;re pr fd;"
     "re pr d_over_l;re pr d_over_l viscosity_ratio;"
@@ -53,7 +54,7 @@ def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
             if not isinstance(rows, int):
                 message = "rows must be an int"
                 raise TypeError(message)
-            if not 0 <= rows <= 0xFFFF_FFFF:
+            if not 0 <= rows <= _UINT32_MAX:
                 detail.code, detail.field = 513, b"rows"
                 detail.reason = b"must fit in uint32"
                 check(513, detail)
