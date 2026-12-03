@@ -27,7 +27,7 @@ _ARGS = (
     "re pr heat_flow;re pr fd;re;re pr viscosity_ratio;re pr;re pr fd;"
     "re pr d_over_l;re pr d_over_l viscosity_ratio"
 )
-FUNCTIONS = {n: tuple(p.split()) for n, p in zip(PROTOTYPES, _ARGS.split(";"), strict=False)}
+FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
