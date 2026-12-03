@@ -162,8 +162,4 @@ A non-zero C status throws a subclass of L<Math::RiceMath::HtConv::Error>
 C<UnknownError>). A missing library throws C<LibraryNotFound>. A wrong argument
 count croaks.
 
-=head1 LICENSE
-
-Licensed under MIT OR Apache-2.0, at your option.
-
 =cut
