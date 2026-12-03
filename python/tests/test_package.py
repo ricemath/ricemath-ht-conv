@@ -23,8 +23,11 @@ def test_public_surface() -> None:
             assert list(inspect.signature(getattr(ht, name)).parameters) == [
                 arg.arg for arg in node.args.args
             ]
-    version = next(line for line in (ROOT / "Cargo.toml").read_text().splitlines()
-                   if line.startswith("version = ")).split('"')[1]
+    version = next(
+        line
+        for line in (ROOT / "Cargo.toml").read_text().splitlines()
+        if line.startswith("version = ")
+    ).split('"')[1]
     assert ht.__version__ == version
 
 
@@ -34,7 +37,10 @@ def test_missing_library(tmp_path: Path) -> None:
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_ht_conv"],
         env={**os.environ, "RICEMATH_HT_CONV_LIB": str(missing)},
-        capture_output=True, text=True, check=False, timeout=10,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
     )
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
