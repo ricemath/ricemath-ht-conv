@@ -435,14 +435,14 @@ fn unheated_start_laminar_factor_estimate<T: Float>(xi_over_x: T) -> Result<Esti
         out_of_range: None,
     })
 }
-export! { floats, "unheated start laminar factor; No range flag; returns a multiplier; 0 <= xi_over_x < 1.", rm_htconv_unheated_start_laminar_factor, rm_htconv_unheated_start_laminar_factor_f32, unheated_start_laminar_factor_estimate, xi_over_x }
+export! { floats, "unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1.", rm_htconv_unheated_start_laminar_factor, rm_htconv_unheated_start_laminar_factor_f32, unheated_start_laminar_factor_estimate, xi_over_x }
 fn unheated_start_turbulent_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
     ricemath_ht_conv::flat_plate::unheated_start_turbulent_factor(xi_over_x).map(|value| Estimate {
         value,
         out_of_range: None,
     })
 }
-export! { floats, "unheated start turbulent factor; No range flag; returns a multiplier; 0 <= xi_over_x < 1.", rm_htconv_unheated_start_turbulent_factor, rm_htconv_unheated_start_turbulent_factor_f32, unheated_start_turbulent_factor_estimate, xi_over_x }
+export! { floats, "unheated start turbulent factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1.", rm_htconv_unheated_start_turbulent_factor, rm_htconv_unheated_start_turbulent_factor_f32, unheated_start_turbulent_factor_estimate, xi_over_x }
 export! { floats, "seban shimazaki nusselt; Pe from 100 to 1e4.", rm_htconv_seban_shimazaki_nusselt, rm_htconv_seban_shimazaki_nusselt_f32, ricemath_ht_conv::internal_classic::seban_shimazaki_nusselt, pe }
 export! { floats, "skupinski nusselt; Pe from 100 to 1e4.", rm_htconv_skupinski_nusselt, rm_htconv_skupinski_nusselt_f32, ricemath_ht_conv::internal_classic::skupinski_nusselt, pe }
 export! { floats, "lyon nusselt; Pe from 100 to 1e4.", rm_htconv_lyon_nusselt, rm_htconv_lyon_nusselt_f32, ricemath_ht_conv::internal_classic::lyon_nusselt, pe }
