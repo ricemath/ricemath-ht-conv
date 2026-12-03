@@ -18,14 +18,33 @@ for my $row ( @{$rows} ) {
     push @differences, "$row->{precision} $row->{name} $row->{id}: $@" if !$ok;
 }
 note($_) for @differences[ 0 .. ( @differences < 10 ? $#differences : 9 ) ];
-note("Replayed $counts{f64} f64 and $counts{f32} f32 rows; differences: " . scalar @differences);
-is( scalar @differences, 0, 'every R line has equal status, bits and detail field' );
-is( scalar @{$rows}, $end, 'R count equals END' );
-is( $counts{f64}, 4026, 'all f64 fixture rows' );
-is( $counts{f32}, 4026, 'all f32 fixture rows' );
+note( "Replayed $counts{f64} f64 and $counts{f32} f32 rows; differences: " . scalar @differences );
+is( scalar @differences, 0,    'every R line has equal status, bits and detail field' );
+is( scalar @{$rows},     $end, 'R count equals END' );
+is( $counts{f64},        4026, 'all f64 fixture rows' );
+is( $counts{f32},        4026, 'all f32 fixture rows' );
 for my $precision (qw(f64 f32)) {
-    is( [ sort keys %{ $seen{$precision} } ], [ sort Replay::function_names() ],
-        "$precision covers every native function" );
+    is( [ sort keys %{ $seen{$precision} } ],
+        [ sort Replay::native_names() ],
+        "$precision covers every native function"
+    );
+}
+my $extra = Replay::extra_results();
+@differences = ();
+for my $row ( @{$extra} ) {
+    $seen{ $row->{precision} }{ $row->{name} }++;
+    $counts{ $row->{precision} }++;
+    my $ok = eval { Replay::compare_call($row); 1 };
+    push @differences, "$row->{precision} $row->{name} $row->{id}: $@" if !$ok;
+}
+note($_) for @differences[ 0 .. ( @differences < 10 ? $#differences : 9 ) ];
+note( 'Additional rows: ' . scalar @{$extra} . '; differences: ' . scalar @differences );
+is( scalar @differences, 0, 'additional fixtures have equal Rust bits, status and detail field' );
+for my $precision (qw(f64 f32)) {
+    is( [ sort keys %{ $seen{$precision} } ],
+        [ sort Replay::function_names() ],
+        "$precision covers every public function"
+    );
 }
 {
     local $ENV{RICEMATH_HT_CONV_RESULTS};

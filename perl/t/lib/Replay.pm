@@ -4,37 +4,54 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use File::Spec;
-use File::Temp qw(tempdir);
-use File::Basename qw(dirname);
-use Cwd qw(abs_path);
+use File::Temp             qw(tempdir);
+use File::Basename         qw(dirname);
+use Cwd                    qw(abs_path);
 use Math::RiceMath::HtConv ();
 my %functions;
+
 while ( my $line = <DATA> ) {
     my ( $name, $module, @args ) = split /\s+/xms, $line;
-    my $group = pop @args;
+    my $group    = pop @args;
     my @integers = grep { $args[$_] =~ /\A(?:layout|rows|heat_flow|assisting)\z/xms } 0 .. $#args;
-    $functions{$name} = { module => $module, args => \@args, integers => \@integers,
-        group => $group, f64 => Math::RiceMath::HtConv->can($name),
-        f32 => Math::RiceMath::HtConv->can("${name}_f32") };
+    $functions{$name} = {
+        module   => $module,
+        args     => \@args,
+        integers => \@integers,
+        group    => $group,
+        f64      => Math::RiceMath::HtConv->can($name),
+        f32      => Math::RiceMath::HtConv->can("${name}_f32")
+    };
 }
 sub function_names { return sort keys %functions; }
-sub native_names { return grep { $functions{$_}{group} eq 'native' } function_names(); }
+
+sub native_names {
+    return grep { $functions{$_}{group} eq 'native' } function_names();
+}
 sub number { return unpack 'd<', pack 'Q<', hex $_[0]; }
 sub bits { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0]; }
+
 sub decode_line {
     my ($line) = @_;
     chomp $line;
     my @fields = split /\t/xms, $line, -1;
     croak 'expected eight fields in R line' if @fields != 8 || $fields[0] ne 'R';
     my ( undef, $precision, $name, $id, $args, $status, $result, $field ) = @fields;
-    croak 'unknown precision' if $precision ne 'f64' && $precision ne 'f32';
+    croak 'unknown precision'      if $precision ne 'f64' && $precision ne 'f32';
     croak "unknown function $name" if !exists $functions{$name};
-    croak 'invalid argument bits' if $args !~ /\A[0-9a-f]{16}(?:,[0-9a-f]{16})*\z/xms;
-    croak 'invalid status' if $status !~ /\A[0-9]+\z/xms;
-    return { precision => $precision, name => $name, id => $id,
-        args => [ map { number($_) } split /,/xms, $args ], status => 0 + $status,
-        result => $result, field => $field eq '-' ? q{} : $field };
+    croak 'invalid argument bits'  if $args   !~ /\A[0-9a-f]{16}(?:,[0-9a-f]{16})*\z/xms;
+    croak 'invalid status'         if $status !~ /\A[0-9]+\z/xms;
+    return {
+        precision => $precision,
+        name      => $name,
+        id        => $id,
+        args      => [ map { number($_) } split /,/xms, $args ],
+        status    => 0 + $status,
+        result    => $result,
+        field     => $field eq '-' ? q{} : $field
+    };
 }
+
 sub read_results {
     my $file = $ENV{RICEMATH_HT_CONV_RESULTS};
     croak 'RICEMATH_HT_CONV_RESULTS must name the native fixture results file' if !$file;
@@ -43,27 +60,31 @@ sub read_results {
     while ( my $line = <$fh> ) {
         croak 'record after END' if defined $end;
         if ( $line =~ /\AEND ([0-9]+)\s*\z/xms ) { $end = 0 + $1; }
-        else { push @rows, decode_line($line); }
+        else                                     { push @rows, decode_line($line); }
     }
     close $fh or croak "Cannot close $file: $!";
     croak 'missing END' if !defined $end;
     return ( \@rows, $end );
 }
+
 sub compare_call {
     my ($row) = @_;
     my $entry = $functions{ $row->{name} };
-    my @args = @{ $row->{args} };
+    my @args  = @{ $row->{args} };
     for my $position ( @{ $entry->{integers} } ) {
         croak 'noninteger C argument' if int( $args[$position] ) != $args[$position];
         $args[$position] = int $args[$position];
     }
     my $result;
-    my $ok = eval { $result = $entry->{ $row->{precision} }->(@args); 1 };
+    my $ok    = eval { $result = $entry->{ $row->{precision} }->(@args); 1 };
     my $error = $@;
     if ( !$ok ) {
-        croak "unexpected exception: $error" if !ref $error || !$error->isa('Math::RiceMath::HtConv::Error');
-        croak "status: " . $error->status . " != $row->{status}" if $error->status != $row->{status};
-        croak "detail field: " . $error->field . " != $row->{field}" if $error->field ne $row->{field};
+        croak "unexpected exception: $error"
+            if !ref $error || !$error->isa('Math::RiceMath::HtConv::Error');
+        croak "status: " . $error->status . " != $row->{status}"
+            if $error->status != $row->{status};
+        croak "detail field: " . $error->field . " != $row->{field}"
+            if $error->field ne $row->{field};
         croak 'error has result bits' if $row->{result} ne '-';
         return;
     }
@@ -72,7 +93,7 @@ sub compare_call {
     $value = unpack 'f<', pack 'f<', $value if $row->{precision} eq 'f32';
     my $actual = join q{,}, map { bits($_) } $value, $result->{out_of_range};
     croak "result bits: $actual != $row->{result}" if $actual ne $row->{result};
-    croak 'success detail field is not empty' if length $row->{field};
+    croak 'success detail field is not empty'      if length $row->{field};
     return;
 }
 
@@ -89,14 +110,17 @@ sub extra_inputs {
             chomp $line;
             my @values = split /\t/xms, $line;
             if ( $values[0] eq 'function' ) { @columns = @values; next; }
-            my $name = $values[0];
+            my $name  = $values[0];
             my $entry = $functions{$name} or croak "unknown fixture function $name";
             my %values;
             @values{@columns} = @values if @columns;
             my @args;
+
             for my $i ( 0 .. $#{ $entry->{args} } ) {
                 my $arg = $entry->{args}[$i];
-                my $value = @columns ? ( $values{$arg} // $values{ 'a' . ( $i + 1 ) } )
+                my $value
+                    = @columns
+                    ? ( $values{$arg} // $values{ 'a' . ( $i + 1 ) } )
                     : $values[ $i + ( $file =~ /liquid_metal/xms ? 2 : 1 ) ];
                 $value = $values{variant} eq 'assisting' ? 1 : 0 if $arg eq 'assisting';
                 croak "missing $arg in $file:$line_number" if !defined $value || $value eq '-';
@@ -109,29 +133,35 @@ sub extra_inputs {
     }
     return \@records;
 }
+
 sub extra_results {
-    my $root = abs_path( File::Spec->catdir( dirname(__FILE__), '..', '..', '..' ) );
+    my $root    = abs_path( File::Spec->catdir( dirname(__FILE__), '..', '..', '..' ) );
     my $records = extra_inputs($root);
-    my $dir = tempdir( CLEANUP => 1 );
-    my $input = File::Spec->catfile( $dir, 'inputs.tsv' );
+    my $dir     = tempdir( CLEANUP => 1 );
+    my $input   = File::Spec->catfile( $dir, 'inputs.tsv' );
     open my $in, '>', $input or croak "Cannot open $input: $!";
     print {$in} join "\n", @{$records};
     close $in or croak "Cannot close $input: $!";
     my $source = File::Spec->catfile( $dir, 'reference.rs' );
     open my $src, '>', $source or croak "Cannot open $source: $!";
     print {$src} "use ricemath_ht_conv::{Error, Estimate};\n";
+
     for my $type (qw(f64 f32)) {
-        print {$src} "fn call_$type(name: &str, a: &[f64]) -> (Result<Estimate<$type>, Error>, Vec<&str>) { match name {\n";
+        print {$src}
+            "fn call_$type(name: &str, a: &[f64]) -> (Result<Estimate<$type>, Error>, Vec<&str>) { match name {\n";
         for my $name ( function_names() ) {
             next if $functions{$name}{group} ne 'extra';
             my $entry = $functions{$name};
-            my @args = map { $entry->{args}[$_] eq 'assisting' ? "a[$_] != 0.0" : "a[$_] as $type" } 0 .. $#{ $entry->{args} };
-            my $call = "ricemath_ht_conv::$entry->{module}::$name::<$type>(" . join( q{,}, @args ) . ')';
-            $call .= '.map(|value| Estimate { value, out_of_range: None })' if $name =~ /\A(?:rectangular_hydraulic_diameter|unheated_start_)/xms;
-            my $names = join q{,}, map { qq{"$_"} } @{ $entry->{args} };
+            my @args = map { $entry->{args}[$_] eq 'assisting' ? "a[$_] != 0.0" : "a[$_] as $type" }
+                0 .. $#{ $entry->{args} };
+            my $call
+                = "ricemath_ht_conv::$entry->{module}::$name::<$type>(" . join( q{,}, @args ) . ')';
+            $call .= '.map(|value| Estimate { value, out_of_range: None })'
+                if $name =~ /\A(?:rectangular_hydraulic_diameter|unheated_start_)/xms;
+            my $names = join q{,}, map {qq{"$_"}} @{ $entry->{args} };
             print {$src} qq{"$name" => ($call, vec![$names]),\n};
         }
-        print {$src} qq{_ => panic!("unknown function") } }\n};
+        print {$src} "_ => panic!(\"unknown function\") } }\n";
     }
     print {$src} <<'RUST';
 fn main() {
