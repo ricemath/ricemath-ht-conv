@@ -56,7 +56,8 @@ sub _throw_code {
     return $class->throw(%args);
 }
 
-my %INTEGER_ARG = ( layout => 'sint32', heat_flow => 'sint32', assisting => 'sint32', rows => 'uint32' );
+my %INTEGER_ARG
+    = ( layout => 'sint32', heat_flow => 'sint32', assisting => 'sint32', rows => 'uint32' );
 
 sub call_estimate {
     my ( $c_name, $is_f32, $arg_names, @args ) = @_;
@@ -73,7 +74,8 @@ sub call_estimate {
     my ($out_ptr)     = FFI::Platypus::Buffer::scalar_to_buffer($out_buffer);
     my ($detail_ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($detail_buffer);
     my $float         = $is_f32 ? 'float' : 'double';
-    my $fn            = $function{$c_name} //= $ffi->function(
+    my $fn            = $function{$c_name}
+        //= $ffi->function(
         $c_name => [ ( map { $INTEGER_ARG{$_} // $float } @{$arg_names} ), 'opaque', 'opaque' ] =>
             'sint32' );
     my $code = $fn->( @args, $out_ptr, $detail_ptr );
