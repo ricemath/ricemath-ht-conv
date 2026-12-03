@@ -93,8 +93,6 @@ __END__
 
 Math::RiceMath::HtConv::FFI - Internal FFI::Platypus plumbing of Math::RiceMath::HtConv
 
-=head1 DESCRIPTION
-
 C<library_path> resolves the environment override or repository release library.
 C<call_estimate> uses caller-owned result and detail records and throws on error.
 

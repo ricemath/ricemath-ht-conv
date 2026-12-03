@@ -36,7 +36,7 @@ while ( $text =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xmsg ) {
     my ( $name, @args ) = ( $1, split /, [ ]/xms, $2 );
     for my $single ( 0, 1 ) {
         for my $i ( 0, 1 ) {
-            push @cases, [ $name, $single, [ map { $inputs{$_}[$i] } @args ] ];
+            push @cases, [ $name, $single, [ map { $inputs{$_}[$i] } @args ], $args[0] ];
         }
     }
 }
@@ -83,30 +83,20 @@ for my $case (@cases) {
     is( pack( $single ? 'f<' : 'd<', $result->{value} ), $expected, "$public Rust bits" );
     my @args = @{$input};
     $args[0] = -1;
-    my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
-    my $result_class = 'Math::RiceMath::HtConv::FFI::Estimate' . ( $single ? 'F32' : q{} );
-    my $out          = $result_class->new;
-    my $raw          = $ffi->function(
-        "rm_htconv_$public" => [
-            ( $single ? 'float' : 'double' ) x @args, "record($result_class)*",
-            'record(Math::RiceMath::HtConv::FFI::Detail)*'
-        ] => 'sint32'
-    );
-    my $code = $raw->( @args, $out, $detail );
-    my $err  = eval { Math::RiceMath::HtConv->can($public)->(@args); 1 } ? undef : $@;
+    my $err = eval { Math::RiceMath::HtConv->can($public)->(@args); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::InvalidInput'], $public );
     my %expected = (
-        status    => $code,
+        status    => 257,
         kind      => 1,
         kind_name => 'invalid_input',
         position  => 0,
-        field     => unpack( 'Z*', $detail->field ),
-        reason    => unpack( 'Z*', $detail->reason ),
+        field     => $case->[3],
+        reason => 'must be finite and ' . ( $case->[3] eq 're' ? 'greater than 0' : 'at least 0' ),
         map { $_ => undef } qw(expected found index expected_value found_value)
     );
     is( { map { $_ => $err->$_ } keys %expected }, \%expected, "$public detail" );
     Math::RiceMath::HtConv->can($public)->( @{$input} );
-    is( $err->status, $code, "$public success preserves exception" );
+    is( $err->status, 257, "$public success preserves exception" );
 }
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
