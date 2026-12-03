@@ -190,13 +190,13 @@ int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32(float re, flo
 int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* churchill ozoe heat flux local nusselt; Re below 5e5. */
 int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* unheated start laminar factor; No range flag; returns a multiplier; 0 <= xi_over_x < 1. */
+/* unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
 int32_t rm_htconv_unheated_start_laminar_factor(double xi_over_x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* unheated start laminar factor; No range flag; returns a multiplier; 0 <= xi_over_x < 1. */
+/* unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
 int32_t rm_htconv_unheated_start_laminar_factor_f32(float xi_over_x, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* unheated start turbulent factor; No range flag; returns a multiplier; 0 <= xi_over_x < 1. */
+/* unheated start turbulent factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
 int32_t rm_htconv_unheated_start_turbulent_factor(double xi_over_x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* unheated start turbulent factor; No range flag; returns a multiplier; 0 <= xi_over_x < 1. */
+/* unheated start turbulent factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
 int32_t rm_htconv_unheated_start_turbulent_factor_f32(float xi_over_x, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 /* seban shimazaki nusselt; Pe from 100 to 1e4. */
 int32_t rm_htconv_seban_shimazaki_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
