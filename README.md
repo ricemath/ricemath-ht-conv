@@ -115,9 +115,8 @@ The crate is `no_std` when you turn off the default feature `std` (`default-feat
 
 ## Other languages
 
-- Perl: FFI::Platypus binding in `perl/`; see [docs/perl.md](docs/perl.md).
-
 The C library is in `capi/`, the WebAssembly module with its JavaScript wrapper in `wasm/`, and the Python package in `python/` (sections below). There is no `go/` folder.
+The Perl binding in `perl/` uses FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 ## Citations
 
