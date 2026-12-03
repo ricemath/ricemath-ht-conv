@@ -35,10 +35,9 @@ my @cases;
 while ( $text =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xmsg ) {
     my ( $name, @args ) = ( $1, split /, [ ]/xms, $2 );
     for my $single ( 0, 1 ) {
-        push @cases, map {
-            my $i = $_;
-            [ $name, $single, [ map { $inputs{$_}[$i] } @args ] ]
-        } 0, 1;
+        for my $i ( 0, 1 ) {
+            push @cases, [ $name, $single, [ map { $inputs{$_}[$i] } @args ] ];
+        }
     }
 }
 
