@@ -99,7 +99,7 @@ sub core_bits {
     my $root     = abs_path( File::Spec->catdir( $Bin, '..', '..' ) );
     open my $toml, '>', $manifest or croak "Cannot open $manifest: $!";
     print {$toml}
-        qq{[package]\nname = "perl-core-proof"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "core"\npath = "core.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n};
+        qq{[workspace]\n[package]\nname = "perl-core-proof"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "core"\npath = "core.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n};
     close $toml or croak "Cannot close $manifest: $!";
     open my $out, '-|', 'nice', '-n', '10', 'cargo', 'run', '--offline', '--quiet', '-j', '2',
         '--manifest-path', $manifest
