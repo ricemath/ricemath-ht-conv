@@ -69,15 +69,15 @@ fn a_failed_ruff_invocation_cannot_pass_the_baseline_check() {
     probe(
         r#"
 from unittest.mock import patch
-import subprocess
 with tempfile.TemporaryDirectory() as tmp:
     root = pathlib.Path(tmp)
     (root / 'tools/lint').mkdir(parents=True)
     (root / 'tools/probe.py').write_text('')
     (root / 'tools/lint/ruff-baseline.toml').write_text(
         'extend = "ruff.toml"\n[lint.extend-per-file-ignores]\n')
-    failed = subprocess.CompletedProcess([], 2, '', 'invalid configuration')
-    with patch('shutil.which', return_value='/ruff'), patch('subprocess.run', return_value=failed):
+    failed = (2, '', 'invalid configuration')
+    scope = checker['rule_r5'].__globals__
+    with patch('shutil.which', return_value='/ruff'), patch.dict(scope, spawn=lambda argv: failed):
         faults = checker['rule_r5'](root)
     assert faults, 'a failed Ruff invocation passed'
     assert any('invalid configuration' in fault for fault in faults), faults
