@@ -75,9 +75,9 @@ Math::RiceMath::HtConv - Convection correlations through the RiceMath C library
 =head1 DESCRIPTION
 
 Perl bindings to the RiceMath heat convection C library (FFI::Platypus). Each
-function returns a hash reference with C<value> and C<out_of_range> (0 inside the
-validity range, else the code of the first input outside it). The C<_f32> twin
-computes in single precision.
+function takes the numbers named in its Rust twin and returns a hash reference with
+C<value> and C<out_of_range> (0 inside the validity range, else the code of the first
+input outside it). The C<_f32> function of each pair computes in single precision.
 
 =head1 FUNCTIONS
 
@@ -117,61 +117,9 @@ Arguments C<(re, pr, viscosity_ratio)>.
 
 =item hollands_horizontal_enclosure_nusselt_f32
 
-Arguments C<(ra)>.
-
-=item globe_dropkin_horizontal_enclosure_nusselt
-
-=item globe_dropkin_horizontal_enclosure_nusselt_f32
-
-Arguments C<(ra, pr)>.
-
-=item catton_vertical_enclosure_nusselt
-
-=item catton_vertical_enclosure_nusselt_f32
-
-Arguments C<(ra, pr, h_over_l)>.
-
-=item macgregor_emery_vertical_enclosure_nusselt
-
-=item macgregor_emery_vertical_enclosure_nusselt_f32
-
-Arguments C<(ra, pr, h_over_l)>.
-
-=item flat_plate_laminar_local_nusselt
-
-=item flat_plate_laminar_local_nusselt_f32
-
-Arguments C<(re, pr)>.
-
-=item flat_plate_laminar_average_nusselt
-
-=item flat_plate_laminar_average_nusselt_f32
-
-Arguments C<(re, pr)>.
-
-=item flat_plate_turbulent_local_nusselt
-
-=item flat_plate_turbulent_local_nusselt_f32
-
-Arguments C<(re, pr)>.
-
-=item flat_plate_mixed_average_nusselt
-
-=item flat_plate_mixed_average_nusselt_f32
-
-Arguments C<(re, pr, re_c)>.
-
-=item churchill_ozoe_flat_plate_local_nusselt
-
-=item churchill_ozoe_flat_plate_local_nusselt_f32
-
-Arguments C<(re, pr)>.
-
 =item horizontal_plate_upper_hot_nusselt
 
 =item horizontal_plate_upper_hot_nusselt_f32
-
-Arguments C<(ra)>.
 
 =item horizontal_plate_lower_hot_nusselt
 
@@ -179,17 +127,53 @@ Arguments C<(ra)>.
 
 Arguments C<(ra)>.
 
-=item sieder_tate_turbulent_nusselt
+=item globe_dropkin_horizontal_enclosure_nusselt
 
-=item sieder_tate_turbulent_nusselt_f32
+=item globe_dropkin_horizontal_enclosure_nusselt_f32
 
-Arguments C<(re, pr, viscosity_ratio)>.
+=item flat_plate_laminar_local_nusselt
+
+=item flat_plate_laminar_local_nusselt_f32
+
+=item flat_plate_laminar_average_nusselt
+
+=item flat_plate_laminar_average_nusselt_f32
+
+=item flat_plate_turbulent_local_nusselt
+
+=item flat_plate_turbulent_local_nusselt_f32
+
+=item churchill_ozoe_flat_plate_local_nusselt
+
+=item churchill_ozoe_flat_plate_local_nusselt_f32
 
 =item colburn_nusselt
 
 =item colburn_nusselt_f32
 
-Arguments C<(re, pr)>.
+Arguments C<(re, pr)> (the first one takes C<(ra, pr)>).
+
+=item catton_vertical_enclosure_nusselt
+
+=item catton_vertical_enclosure_nusselt_f32
+
+=item macgregor_emery_vertical_enclosure_nusselt
+
+=item macgregor_emery_vertical_enclosure_nusselt_f32
+
+Arguments C<(ra, pr, h_over_l)>.
+
+=item flat_plate_mixed_average_nusselt
+
+=item flat_plate_mixed_average_nusselt_f32
+
+Arguments C<(re, pr, re_c)>.
+
+=item sieder_tate_turbulent_nusselt
+
+=item sieder_tate_turbulent_nusselt_f32
+
+Arguments C<(re, pr, viscosity_ratio)>.
 
 =item petukhov_nusselt
 
