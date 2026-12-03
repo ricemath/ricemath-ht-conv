@@ -23,14 +23,31 @@ while ( my $line = <DATA> ) {
         f32      => Math::RiceMath::HtConv->can("${name}_f32")
     };
 }
-sub function_names { return sort keys %functions; }
+sub function_names { my @names = sort keys %functions; return @names; }
 
 sub native_names {
     return grep { $functions{$_}{group} eq 'native' } function_names();
 }
-sub number { return unpack 'd<', pack 'Q<', hex $_[0]; }
-sub bits { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0]; }
-
+sub number {
+    my ($hex) = @_;
+    my $word = unpack 'Q>', pack 'H16', $hex;
+    return unpack 'd<', pack 'Q<', $word;
+}
+sub bits { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
+sub read_lines {
+    my ($file) = @_;
+    open my $fh, '<', $file or croak "Cannot open $file: $!";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $file: $!";
+    return @lines;
+}
+sub write_text {
+    my ( $file, $text ) = @_;
+    open my $fh, '>', $file or croak "Cannot open $file: $!";
+    print {$fh} $text;
+    close $fh or croak "Cannot close $file: $!";
+    return;
+}
 sub decode_line {
     my ($line) = @_;
     chomp $line;
@@ -55,14 +72,12 @@ sub decode_line {
 sub read_results {
     my $file = $ENV{RICEMATH_HT_CONV_RESULTS};
     croak 'RICEMATH_HT_CONV_RESULTS must name the native fixture results file' if !$file;
-    open my $fh, '<', $file or croak "Cannot open $file: $!";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line ( read_lines($file) ) {
         croak 'record after END' if defined $end;
-        if ( $line =~ /\AEND ([0-9]+)\s*\z/xms ) { $end = 0 + $1; }
+        if ( $line =~ /\AEND[ ]([0-9]+)\s*\z/xms ) { $end = 0 + $1; }
         else                                     { push @rows, decode_line($line); }
     }
-    close $fh or croak "Cannot close $file: $!";
     croak 'missing END' if !defined $end;
     return ( \@rows, $end );
 }
@@ -90,7 +105,8 @@ sub compare_call {
     }
     croak "success instead of status $row->{status}" if $row->{status} != 0;
     my $value = $result->{value};
-    $value = unpack 'f<', pack 'f<', $value if $row->{precision} eq 'f32';
+    croak 'non-f32 result' if $row->{precision} eq 'f32'
+        && bits($value) ne bits( unpack 'f<', pack 'f<', $value );
     my $actual = join q{,}, map { bits($_) } $value, $result->{out_of_range};
     croak "result bits: $actual != $row->{result}" if $actual ne $row->{result};
     croak 'success detail field is not empty'      if length $row->{field};
@@ -102,9 +118,8 @@ sub extra_inputs {
     my ($root) = @_;
     my @records;
     for my $file ( sort glob File::Spec->catfile( $root, 'tests', 'data', '*.tsv' ) ) {
-        open my $fh, '<', $file or croak "Cannot open $file: $!";
         my ( @columns, $line_number );
-        while ( my $line = <$fh> ) {
+        for my $line ( read_lines($file) ) {
             $line_number++;
             next if $line =~ /\A\#/xms;
             chomp $line;
@@ -129,7 +144,6 @@ sub extra_inputs {
             my $type = $file =~ /_f32[.]tsv\z/xms ? 'f32' : 'f64';
             push @records, join "\t", 'R', $type, $name, "$file:$line_number", join q{,}, @args;
         }
-        close $fh or croak "Cannot close $file: $!";
     }
     return \@records;
 }
@@ -143,12 +157,12 @@ sub extra_results {
     print {$in} join "\n", @{$records};
     close $in or croak "Cannot close $input: $!";
     my $source = File::Spec->catfile( $dir, 'reference.rs' );
-    open my $src, '>', $source or croak "Cannot open $source: $!";
-    print {$src} "use ricemath_ht_conv::{Error, Estimate};\n";
+    my $program_source = q{};
+    $program_source .= "use ricemath_ht_conv::{Error, Estimate};\n";
 
     for my $type (qw(f64 f32)) {
-        print {$src}
-            "fn call_$type(name: &str, a: &[f64]) -> (Result<Estimate<$type>, Error>, Vec<&str>) { match name {\n";
+        $program_source .=
+            "fn call_$type(name: &str, a: &[f64]) -> (Result<Estimate<$type>, Error>, Vec<&'static str>) { match name {\n";
         for my $name ( function_names() ) {
             next if $functions{$name}{group} ne 'extra';
             my $entry = $functions{$name};
@@ -159,11 +173,11 @@ sub extra_results {
             $call .= '.map(|value| Estimate { value, out_of_range: None })'
                 if $name =~ /\A(?:rectangular_hydraulic_diameter|unheated_start_)/xms;
             my $names = join q{,}, map {qq{"$_"}} @{ $entry->{args} };
-            print {$src} qq{"$name" => ($call, vec![$names]),\n};
+            $program_source .= qq{"$name" => ($call, vec![$names]),\n};
         }
-        print {$src} "_ => panic!(\"unknown function\") } }\n";
+        $program_source .= "_ => panic!(\"unknown function\") } }\n";
     }
-    print {$src} <<'RUST';
+    $program_source .= <<'RUST';
 fn main() {
     let text = std::fs::read_to_string(std::env::args().nth(1).unwrap()).unwrap();
     for line in text.lines() {
@@ -190,7 +204,7 @@ fn main() {
     }
 }
 RUST
-    close $src or croak "Cannot close $source: $!";
+    write_text( $source, $program_source );
     my $deps = File::Spec->catdir( $root, 'target', 'debug', 'deps' );
     my @libs = glob File::Spec->catfile( $deps, 'libricemath_ht_conv-*.rlib' );
     croak 'build the native fixture exporter before replay' if !@libs;
