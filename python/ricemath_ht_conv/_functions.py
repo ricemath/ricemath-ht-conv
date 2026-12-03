@@ -40,15 +40,6 @@ FUNCTIONS = {
 }
 
 
-def _call(name: str, arguments: tuple[float, ...]) -> Estimate:
-    """Call with independent output and error storage."""
-    out = NativeEstimateF32() if name.endswith("_f32") else NativeEstimate()
-    detail = ErrorDetail()
-    code = getattr(LIB, "rm_htconv_" + name)(*arguments, ct.byref(out), ct.byref(detail))
-    check(code, detail)
-    return Estimate(out.value, RANGES[out.out_of_range])
-
-
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
     annotations: dict[str, object] = {
@@ -62,7 +53,15 @@ def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
 
     def function(*args: float, **kwargs: float) -> Estimate:
         bound = signature.bind(*args, **kwargs)
-        return _call(name, tuple(bound.arguments.values()))
+        out = NativeEstimateF32() if name.endswith("_f32") else NativeEstimate()
+        detail = ErrorDetail()
+        code = getattr(LIB, "rm_htconv_" + name)(
+            *bound.arguments.values(),
+            ct.byref(out),
+            ct.byref(detail),
+        )
+        check(code, detail)
+        return Estimate(out.value, RANGES[out.out_of_range])
 
     function.__name__ = name
     function.__doc__ = f"Compute {name} with the native correlation and range report."
