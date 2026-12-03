@@ -8,6 +8,10 @@ from pathlib import Path
 
 import ricemath_ht_conv as ht
 
+EXPECTED_FUNCTIONS = 31
+EXPECTED_ROWS_PER_PRECISION = 4026
+EXPECTED_ROWS = 8052
+
 # C argument order; integer positions are zero-based and shared by both precisions.
 FUNCTIONS = {
     "dittus_boelter_nusselt": (ht.dittus_boelter_nusselt, (2,)),
@@ -36,9 +40,15 @@ FUNCTIONS = {
     "horizontal_plate_upper_hot_nusselt": (ht.horizontal_plate_upper_hot_nusselt, ()),
     "horizontal_plate_lower_hot_nusselt": (ht.horizontal_plate_lower_hot_nusselt, ()),
     "hollands_horizontal_enclosure_nusselt": (ht.hollands_horizontal_enclosure_nusselt, ()),
-    "globe_dropkin_horizontal_enclosure_nusselt": (ht.globe_dropkin_horizontal_enclosure_nusselt, ()),
+    "globe_dropkin_horizontal_enclosure_nusselt": (
+        ht.globe_dropkin_horizontal_enclosure_nusselt,
+        (),
+    ),
     "catton_vertical_enclosure_nusselt": (ht.catton_vertical_enclosure_nusselt, ()),
-    "macgregor_emery_vertical_enclosure_nusselt": (ht.macgregor_emery_vertical_enclosure_nusselt, ()),
+    "macgregor_emery_vertical_enclosure_nusselt": (
+        ht.macgregor_emery_vertical_enclosure_nusselt,
+        (),
+    ),
     "concentric_cylinders_conductivity_ratio": (ht.concentric_cylinders_conductivity_ratio, ()),
     "concentric_spheres_conductivity_ratio": (ht.concentric_spheres_conductivity_ratio, ()),
     "zukauskas_tube_bank_nusselt": (ht.zukauskas_tube_bank_nusselt, (0,)),
@@ -62,6 +72,12 @@ RANGE_CODES = {
 }
 
 
+def require(condition: object, message: str) -> None:
+    """Raise a comparison failure with context, including under optimized Python."""
+    if not condition:
+        raise AssertionError(message)
+
+
 @dataclass(frozen=True)
 class ReplayRow:
     """One native result, reusable by concurrent replay tests."""
@@ -78,8 +94,8 @@ class ReplayRow:
 def decode_line(line: str) -> ReplayRow:
     """Decode an R line without rounding its binary64 argument patterns."""
     tag, precision, name, row_id, args, status, results, field = line.rstrip("\n").split("\t")
-    assert tag == "R", f"expected R line: {line!r}"
-    assert precision in {"f64", "f32"}, f"unknown precision {precision}"
+    require(tag == "R", f"expected R line: {line!r}")
+    require(precision in {"f64", "f32"}, f"unknown precision {precision}")
     return ReplayRow(
         precision,
         name,
@@ -94,16 +110,16 @@ def decode_line(line: str) -> ReplayRow:
 def read_results() -> tuple[list[ReplayRow], int]:
     """Read the required native results, rejecting missing or misplaced END records."""
     filename = os.environ.get("RICEMATH_HT_CONV_RESULTS")
-    assert filename, "RICEMATH_HT_CONV_RESULTS must name the native fixture results file"
+    require(filename, "RICEMATH_HT_CONV_RESULTS must name the native fixture results file")
     rows = []
     end = None
     for line in Path(filename).read_text(encoding="utf-8").splitlines():
-        assert end is None, "record after END"
+        require(end is None, "record after END")
         if line.startswith("END "):
             end = int(line[4:])
         else:
             rows.append(decode_line(line))
-    assert end is not None, "missing END record"
+    require(end is not None, "missing END record")
     return rows, end
 
 
@@ -114,19 +130,19 @@ def compare_call(row: ReplayRow) -> None:
         function = getattr(ht, function.__name__ + "_f32")
     args = list(row.args)
     for position in integer_positions:
-        assert args[position].is_integer(), f"noninteger C argument at {position}"
+        require(args[position].is_integer(), f"noninteger C argument at {position}")
         args[position] = int(args[position])
     try:
         estimate = function(*args)
     except ht.HtconvError as error:
-        assert row.status != 0, f"unexpected error {error.status}: {error.name}"
-        assert error.status == row.status, f"status {error.status} != {row.status}"
-        assert error.name == row.field, f"error name {error.name!r} != {row.field!r}"
+        require(row.status != 0, f"unexpected error {error.status}: {error.name}")
+        require(error.status == row.status, f"status {error.status} != {row.status}")
+        require(error.name == row.field, f"error name {error.name!r} != {row.field!r}")
     else:
-        assert row.status == 0, f"success instead of error {row.status}: {row.field}"
+        require(row.status == 0, f"success instead of error {row.status}: {row.field}")
         actual = (estimate.value, float(RANGE_CODES[estimate.out_of_range]))
         bits = tuple(f"{struct.unpack('<Q', struct.pack('<d', value))[0]:016x}" for value in actual)
-        assert bits == row.results, f"value/range bits {bits} != {row.results}"
+        require(bits == row.results, f"value/range bits {bits} != {row.results}")
 
 
 def test_fixture_rows_replay() -> None:
@@ -138,16 +154,22 @@ def test_fixture_rows_replay() -> None:
             compare_call(row)
         except (AssertionError, KeyError, TypeError, ValueError) as error:
             differences.append(f"{row.precision} {row.name} {row.row_id}: {error}")
-    assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10])
+    require(
+        not differences,
+        f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10]),
+    )
 
 
 def test_every_function_covered() -> None:
     """Given the file, when counted, then all 31 functions and 8052 rows are covered."""
     rows, end = read_results()
-    assert len(FUNCTIONS) == 31, "function table count"
-    assert {row.name for row in rows} == set(FUNCTIONS), "fixture names differ from function table"
-    assert len(rows) == end == 8052, "fixture count differs from END or expected total"
+    require(len(FUNCTIONS) == EXPECTED_FUNCTIONS, "function table count")
+    require(
+        {row.name for row in rows} == set(FUNCTIONS),
+        "fixture names differ from function table",
+    )
+    require(len(rows) == end == EXPECTED_ROWS, "fixture count differs from END or expected total")
     for precision in ("f64", "f32"):
         typed = [row for row in rows if row.precision == precision]
-        assert len(typed) == 4026, f"{precision} fixture count"
-        assert {row.name for row in typed} == set(FUNCTIONS), f"{precision} function coverage"
+        require(len(typed) == EXPECTED_ROWS_PER_PRECISION, f"{precision} fixture count")
+        require({row.name for row in typed} == set(FUNCTIONS), f"{precision} function coverage")
