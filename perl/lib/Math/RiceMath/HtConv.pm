@@ -66,12 +66,6 @@ __END__
 
 Math::RiceMath::HtConv - Convection correlations through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::HtConv qw(colburn_nusselt);
-    my $r = colburn_nusselt( 1000.0, 0.7 );
-    print "$r->{value} $r->{out_of_range}\n";
-
 =head1 DESCRIPTION
 
 Perl bindings to the RiceMath heat convection C library (FFI::Platypus). Each
