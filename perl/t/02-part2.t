@@ -121,6 +121,7 @@ sub check_bits {
 
 # Given a rejected first argument, errors preserve every detail member and caller ownership.
 sub check_errors {
+    my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
     for my $name (@names) {
         for my $single ( 0, 1 ) {
             my $public = $name . ( $single ? '_f32' : q{} );
@@ -131,8 +132,12 @@ sub check_errors {
             my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
             my $result_class = 'Math::RiceMath::HtConv::FFI::Estimate' . ( $single ? 'F32' : q{} );
             my $out          = $result_class->new;
-            my $raw = Math::RiceMath::HtConv::FFI::_function( "rm_htconv_$public", scalar @args,
-                $single );
+            my $raw          = $ffi->function(
+                "rm_htconv_$public" => [
+                    ( $single ? 'float' : 'double' ) x @args, "record($result_class)*",
+                    'record(Math::RiceMath::HtConv::FFI::Detail)*'
+                ] => 'sint32'
+            );
             my $code = $raw->( @args, $out, $detail );
             my $err  = eval { Math::RiceMath::HtConv->can($public)->(@args); 1 } ? undef : $@;
             isa_ok(
@@ -140,19 +145,15 @@ sub check_errors {
                 ['Math::RiceMath::HtConv::Error::InvalidInput'],
                 "$public rejects negative input"
             );
-            is( [ $err->status, $err->kind, $err->kind_name, $err->position ],
-                [ $code,        1,          'invalid_input', 0 ],
-                "$public status details"
-            );
-            is( [ $err->field, $err->reason ],
-                [ map { unpack 'Z*', $_ } ( $detail->field, $detail->reason ) ],
-                "$public text details"
-            );
-            is( [   $err->expected,       $err->found, $err->index,
-                    $err->expected_value, $err->found_value
+            is( [   map { $err->$_ }
+                        qw(status kind kind_name position field reason
+                        expected found index expected_value found_value)
                 ],
-                [ (undef) x 5 ],
-                "$public unset fields"
+                [   $code, 1, 'invalid_input', 0,
+                    ( map { unpack 'Z*', $_ } ( $detail->field, $detail->reason ) ),
+                    (undef) x 5
+                ],
+                "$public error detail"
             );
             Math::RiceMath::HtConv->can($public)->( @{ $inputs[1] } );
             is( $err->status, $code, "$public success preserves previous exception" );
