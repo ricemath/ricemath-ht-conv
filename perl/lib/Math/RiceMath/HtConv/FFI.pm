@@ -123,21 +123,9 @@ Math::RiceMath::HtConv::FFI - Internal FFI::Platypus plumbing of Math::RiceMath:
 
 =head1 DESCRIPTION
 
-Internal. Finds the C library, defines the record types of the C structs and
-calls a C function with its own error detail record.
-
-=head1 FUNCTIONS
-
-=head2 library_path
-
-Returns the path of the library: the file named by C<RICEMATH_HT_CONV_LIB>, else
-C<target/release/libricemath_ht_conv_capi.so> (C<.dylib> on macOS) under the repository
-root. Throws C<Math::RiceMath::HtConv::Error::LibraryNotFound>, which names both places,
-when the file is missing.
-
-=head2 call_estimate
-
-Calls a C function by C name with the numeric arguments, and returns a hash reference
-with C<value> and C<out_of_range>. Throws the error class of a non-zero code.
+Internal. C<library_path> returns C<RICEMATH_HT_CONV_LIB>, else
+C<target/release/libricemath_ht_conv_capi.so> (C<.dylib> on macOS) under the
+repository root, or throws C<LibraryNotFound> naming both. C<call_estimate>
+calls a C function with its own error detail and throws the class of a non-zero code.
 
 =cut
