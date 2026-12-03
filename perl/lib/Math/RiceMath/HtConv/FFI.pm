@@ -43,7 +43,6 @@ my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
 my ( $ffi, %function );
 
-
 sub library_path {
     my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) ) // q{};
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
@@ -87,7 +86,7 @@ sub _throw_code {
     my $kind = $code & 255;
     my $fn   = $function{kind_name}
         //= _ffi()->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
-    my $mask  = $detail->set;
+    my $mask = $detail->set;
     my %args = (
         status    => $code,
         kind      => $kind,
@@ -116,10 +115,11 @@ sub _throw_code {
 
 sub call_estimate {
     my ( $c_name, $is_f32, @args ) = @_;
-    my $out
-        = ( $is_f32
+    my $out = (
+        $is_f32
         ? 'Math::RiceMath::HtConv::FFI::EstimateF32'
-        : 'Math::RiceMath::HtConv::FFI::Estimate' )->new;
+        : 'Math::RiceMath::HtConv::FFI::Estimate'
+    )->new;
     my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
     my $code   = _function( $c_name, scalar @args, $is_f32 )->( @args, $out, $detail );
     _throw_code( $code, $detail ) if $code != 0;
