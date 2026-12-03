@@ -423,6 +423,30 @@ export! { layout, "The mean Nusselt number of a tube bank in cross flow (Zukausk
 export! { layout, "The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows.", rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, zukauskas_row_correction, layout, rows: rows }
 export! { layout, "The largest velocity in a tube bank over the approach velocity, `V_max / V`.", rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, tube_bank_max_velocity_ratio, layout, st_over_d: float, sl_over_d: float }
 
+export! { floats, "fand cylinder nusselt; Re from 0.1 to 1e5.", rm_htconv_fand_cylinder_nusselt, rm_htconv_fand_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::fand_cylinder_nusselt, re, pr }
+export! { floats, "perkins leppert cylinder nusselt; Re from 2e3 to 1.2e5; Pr from 1 to 7.", rm_htconv_perkins_leppert_cylinder_nusselt, rm_htconv_perkins_leppert_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::perkins_leppert_cylinder_nusselt, re, pr, viscosity_ratio }
+export! { floats, "sanitjai goldstein cylinder nusselt; Re from 2e3 to 9e4; Pr from 0.7 to 176.", rm_htconv_sanitjai_goldstein_cylinder_nusselt, rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32, ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt, re, pr }
+export! { floats, "flat plate laminar heat flux local nusselt; Re below 5e5; Pr at least 0.6.", rm_htconv_flat_plate_laminar_heat_flux_local_nusselt, rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_heat_flux_local_nusselt, re, pr }
+export! { floats, "flat plate turbulent heat flux local nusselt; Re from 5e5 to 1e8; Pr from 0.6 to 60.", rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt, rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_turbulent_heat_flux_local_nusselt, re, pr }
+export! { floats, "churchill ozoe heat flux local nusselt; Re below 5e5.", rm_htconv_churchill_ozoe_heat_flux_local_nusselt, rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32, ricemath_ht_conv::flat_plate::churchill_ozoe_heat_flux_local_nusselt, re, pr }
+fn unheated_start_laminar_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
+    ricemath_ht_conv::flat_plate::unheated_start_laminar_factor(xi_over_x).map(|value| Estimate {
+        value,
+        out_of_range: None,
+    })
+}
+export! { floats, "unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1.", rm_htconv_unheated_start_laminar_factor, rm_htconv_unheated_start_laminar_factor_f32, unheated_start_laminar_factor_estimate, xi_over_x }
+fn unheated_start_turbulent_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
+    ricemath_ht_conv::flat_plate::unheated_start_turbulent_factor(xi_over_x).map(|value| Estimate {
+        value,
+        out_of_range: None,
+    })
+}
+export! { floats, "unheated start turbulent factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1.", rm_htconv_unheated_start_turbulent_factor, rm_htconv_unheated_start_turbulent_factor_f32, unheated_start_turbulent_factor_estimate, xi_over_x }
+export! { floats, "seban shimazaki nusselt; Pe from 100 to 1e4.", rm_htconv_seban_shimazaki_nusselt, rm_htconv_seban_shimazaki_nusselt_f32, ricemath_ht_conv::internal_classic::seban_shimazaki_nusselt, pe }
+export! { floats, "skupinski nusselt; Pe from 100 to 1e4.", rm_htconv_skupinski_nusselt, rm_htconv_skupinski_nusselt_f32, ricemath_ht_conv::internal_classic::skupinski_nusselt, pe }
+export! { floats, "lyon nusselt; Pe from 100 to 1e4.", rm_htconv_lyon_nusselt, rm_htconv_lyon_nusselt_f32, ricemath_ht_conv::internal_classic::lyon_nusselt, pe }
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {

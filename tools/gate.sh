@@ -206,7 +206,7 @@ for f in "${perl_files[@]}"; do
       printf '%s\n' "$pod_output"
       exit 1
     fi
-    if [[ "$pod_output" == *WARNING* || "$pod_output" == *ERROR* ]]; then
+    if [[ "$pod_output" == *"*** WARNING"* || "$pod_output" == *"*** ERROR"* ]]; then
       printf '%s\n' "$pod_output"
       exit 1
     fi

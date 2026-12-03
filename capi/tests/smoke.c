@@ -30,6 +30,10 @@ static void estimate(double value, int32_t range, const char *name) { check(isfi
     CALL(concentric_spheres_conductivity_ratio##S, (T)1e5, (T)0.7, (T)2); CALL(zukauskas_tube_bank_nusselt##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, (T)1e4, (T)0.7, (T)0.7, (T)1); \
     CALL(zukauskas_row_correction##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, 1U); CALL(zukauskas_row_correction##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, 20U); CHECK(out.value == (T)1); \
     CALL(tube_bank_max_velocity_ratio##S, RM_HTCONV_TUBE_LAYOUT_ALIGNED, (T)2, (T)2); \
+    CALL(fand_cylinder_nusselt##S, (T)1e4, (T)0.7); CALL(perkins_leppert_cylinder_nusselt##S, (T)1e4, (T)1, (T)1); CALL(sanitjai_goldstein_cylinder_nusselt##S, (T)1e4, (T)0.7); \
+    CALL(flat_plate_laminar_heat_flux_local_nusselt##S, (T)1e4, (T)0.7); CALL(flat_plate_turbulent_heat_flux_local_nusselt##S, (T)1e6, (T)0.7); CALL(churchill_ozoe_heat_flux_local_nusselt##S, (T)1e4, (T)0.7); \
+    CALL(unheated_start_laminar_factor##S, (T)0.5); CALL(unheated_start_turbulent_factor##S, (T)0.5); CALL(seban_shimazaki_nusselt##S, (T)1e3); \
+    CALL(skupinski_nusselt##S, (T)1e3); CALL(lyon_nusselt##S, (T)1e3); \
     out.value = (T)-7; out.out_of_range = -7; CHECK(rm_htconv_colburn_nusselt##S((T)-1, (T)1, &out, NULL) == 257); CHECK(out.value == (T)-7 && out.out_of_range == -7); \
     CHECK(rm_htconv_dittus_boelter_nusselt##S((T)1e5, (T)1, 5, &out, NULL) == 769); CHECK(rm_htconv_zukauskas_row_correction##S(2, 20U, &out, NULL) == 257); \
     CHECK(rm_htconv_zukauskas_row_correction##S(0, 0U, &out, NULL) == 513); CHECK(rm_htconv_colburn_nusselt##S((T)1e5, (T)1, NULL, NULL) == 772); \

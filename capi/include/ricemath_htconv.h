@@ -166,6 +166,50 @@ int32_t rm_htconv_zukauskas_row_correction_f32(int32_t layout, uint32_t rows, rm
 int32_t rm_htconv_tube_bank_max_velocity_ratio(int32_t layout, double st_over_d, double sl_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* The largest velocity in a tube bank over the approach velocity, `V_max / V`. */
 int32_t rm_htconv_tube_bank_max_velocity_ratio_f32(int32_t layout, float st_over_d, float sl_over_d, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* fand cylinder nusselt; Re from 0.1 to 1e5. */
+int32_t rm_htconv_fand_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* fand cylinder nusselt; Re from 0.1 to 1e5. */
+int32_t rm_htconv_fand_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* perkins leppert cylinder nusselt; Re from 2e3 to 1.2e5; Pr from 1 to 7. */
+int32_t rm_htconv_perkins_leppert_cylinder_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* perkins leppert cylinder nusselt; Re from 2e3 to 1.2e5; Pr from 1 to 7. */
+int32_t rm_htconv_perkins_leppert_cylinder_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* sanitjai goldstein cylinder nusselt; Re from 2e3 to 9e4; Pr from 0.7 to 176. */
+int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* sanitjai goldstein cylinder nusselt; Re from 2e3 to 9e4; Pr from 0.7 to 176. */
+int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* flat plate laminar heat flux local nusselt; Re below 5e5; Pr at least 0.6. */
+int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* flat plate laminar heat flux local nusselt; Re below 5e5; Pr at least 0.6. */
+int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* flat plate turbulent heat flux local nusselt; Re from 5e5 to 1e8; Pr from 0.6 to 60. */
+int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* flat plate turbulent heat flux local nusselt; Re from 5e5 to 1e8; Pr from 0.6 to 60. */
+int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* churchill ozoe heat flux local nusselt; Re below 5e5. */
+int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* churchill ozoe heat flux local nusselt; Re below 5e5. */
+int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
+int32_t rm_htconv_unheated_start_laminar_factor(double xi_over_x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
+int32_t rm_htconv_unheated_start_laminar_factor_f32(float xi_over_x, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* unheated start turbulent factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
+int32_t rm_htconv_unheated_start_turbulent_factor(double xi_over_x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* unheated start turbulent factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1. */
+int32_t rm_htconv_unheated_start_turbulent_factor_f32(float xi_over_x, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* seban shimazaki nusselt; Pe from 100 to 1e4. */
+int32_t rm_htconv_seban_shimazaki_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* seban shimazaki nusselt; Pe from 100 to 1e4. */
+int32_t rm_htconv_seban_shimazaki_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* skupinski nusselt; Pe from 100 to 1e4. */
+int32_t rm_htconv_skupinski_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* skupinski nusselt; Pe from 100 to 1e4. */
+int32_t rm_htconv_skupinski_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* lyon nusselt; Pe from 100 to 1e4. */
+int32_t rm_htconv_lyon_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* lyon nusselt; Pe from 100 to 1e4. */
+int32_t rm_htconv_lyon_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

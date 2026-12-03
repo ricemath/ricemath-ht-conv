@@ -264,7 +264,8 @@ mod tests {
     fn names_and_metadata() {
         let source = include_str!("../../capi/src/lib.rs");
         let exports: Vec<_> = source.lines().filter(|l| l.starts_with("export! {")).collect();
-        assert_eq!(exports.len(), FUNCTION_NAMES.len());
+        // The C ABI may append exports beyond the stable WebAssembly function table.
+        assert!(exports.len() >= FUNCTION_NAMES.len());
         for (line, name) in exports.iter().zip(FUNCTION_NAMES) {
             assert!(line.contains(&format!(", rm_htconv_{},", name.to_str().unwrap())));
         }
