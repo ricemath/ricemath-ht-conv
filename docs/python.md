@@ -1,0 +1,157 @@
+# Python binding
+
+## Status
+
+Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
+fixture replay, thread tests, this document and a checked example. The package is
+not published. There is no wheel.
+
+## Why ctypes
+
+`python/ricemath_ht_conv` is pure Python over the [C library](c-api.md). It uses
+only the Python standard library at runtime. Users need a built shared C library,
+but no compiler to run the Python package. Building that library from this
+checkout requires the Rust toolchain. pytest and ruff are development tools,
+not runtime dependencies.
+
+## Setup
+
+From the repository root, build the shared library and expose the Python package:
+
+```sh
+cargo build --release -p ricemath-ht-conv-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package finds the shared library in this checkout's `target/release/`:
+`libricemath_ht_conv_capi.so` on Linux, `libricemath_ht_conv_capi.dylib` on macOS,
+or `ricemath_ht_conv_capi.dll` on Windows. To use a library at another location,
+set `RICEMATH_HT_CONV_LIB` to its path before importing:
+
+```sh
+PYTHONPATH=python RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so python3 python/examples/example.py
+```
+
+`PYTHONPATH` locates the Python package; `RICEMATH_HT_CONV_LIB` selects the native
+library. Set both when neither is at its default location. A failed load raises
+`LibraryNotFoundError` with the selected path and the repository default.
+
+## API
+
+Import the package as `import ricemath_ht_conv as ht`. The unsuffixed functions
+use C binary64. Their `_f32` twins round inputs to C binary32, compute in that
+precision, and return a Python float containing the exact binary32 result.
+All inputs and outputs are dimensionless. Argument names, validity ranges and
+the C status contract are documented in [the C API](c-api.md).
+
+Every function returns an immutable `Estimate` with `value: float` and
+`out_of_range: str | None`. A validity-range extrapolation returns a value;
+it does not raise an exception. `None` means in range. Otherwise the first
+out-of-range group is named: `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`,
+`h_over_l`, `st_over_sl`, `pe`, `gz`, or the reserved fallback `other`.
+
+| Public type | Meaning |
+|---|---|
+| `Estimate` | Immutable value and validity-range name |
+| `HeatFlow` | Integer enum: `TO_FLUID` = 0, `FROM_FLUID` = 1 |
+| `TubeLayout` | Integer enum: `ALIGNED` = 0, `STAGGERED` = 1 |
+| `HtconvError` | Base exception for a nonzero C status |
+| `InvalidInputError` | Domain error; also a `ValueError` |
+| `NoValueError` | No positive finite result; also an `ArithmeticError` |
+| `OutOfRangeError` | Core range error; also an `ArithmeticError` |
+| `LibraryNotFoundError` | Library load failure; an `OSError` |
+
+`HtconvError` and its subclasses copy six fields from the call: `status` (full
+integer C code), `kind` (low eight bits), `kind_name` (such as `invalid_input`),
+`name` (core input name, or an empty string), `reason` (core explanation, or an
+empty string), and `position` (zero-based C argument position, or `None`).
+The code rule is `kind + 256 * (position + 1)` when a position is known, and
+just `kind` otherwise. Invalid Colburn `re` gives status 257, kind 1, position 0.
+Library load errors have the `OSError` interface rather than these C fields.
+Python call/signature errors can raise `TypeError`; `rows` must be an integer
+that fits in uint32. Enum arguments accept their enum members or integer codes.
+
+Each row below names both Python functions and their C counterparts.
+
+| Python f64 | C f64 | Python f32 | C f32 |
+|---|---|---|---|
+| `dittus_boelter_nusselt` | `rm_htconv_dittus_boelter_nusselt` | `dittus_boelter_nusselt_f32` | `rm_htconv_dittus_boelter_nusselt_f32` |
+| `gnielinski_nusselt` | `rm_htconv_gnielinski_nusselt` | `gnielinski_nusselt_f32` | `rm_htconv_gnielinski_nusselt_f32` |
+| `petukhov_friction_factor` | `rm_htconv_petukhov_friction_factor` | `petukhov_friction_factor_f32` | `rm_htconv_petukhov_friction_factor_f32` |
+| `sieder_tate_turbulent_nusselt` | `rm_htconv_sieder_tate_turbulent_nusselt` | `sieder_tate_turbulent_nusselt_f32` | `rm_htconv_sieder_tate_turbulent_nusselt_f32` |
+| `colburn_nusselt` | `rm_htconv_colburn_nusselt` | `colburn_nusselt_f32` | `rm_htconv_colburn_nusselt_f32` |
+| `petukhov_nusselt` | `rm_htconv_petukhov_nusselt` | `petukhov_nusselt_f32` | `rm_htconv_petukhov_nusselt_f32` |
+| `hausen_nusselt` | `rm_htconv_hausen_nusselt` | `hausen_nusselt_f32` | `rm_htconv_hausen_nusselt_f32` |
+| `sieder_tate_laminar_nusselt` | `rm_htconv_sieder_tate_laminar_nusselt` | `sieder_tate_laminar_nusselt_f32` | `rm_htconv_sieder_tate_laminar_nusselt_f32` |
+| `flat_plate_laminar_local_nusselt` | `rm_htconv_flat_plate_laminar_local_nusselt` | `flat_plate_laminar_local_nusselt_f32` | `rm_htconv_flat_plate_laminar_local_nusselt_f32` |
+| `flat_plate_laminar_average_nusselt` | `rm_htconv_flat_plate_laminar_average_nusselt` | `flat_plate_laminar_average_nusselt_f32` | `rm_htconv_flat_plate_laminar_average_nusselt_f32` |
+| `flat_plate_turbulent_local_nusselt` | `rm_htconv_flat_plate_turbulent_local_nusselt` | `flat_plate_turbulent_local_nusselt_f32` | `rm_htconv_flat_plate_turbulent_local_nusselt_f32` |
+| `flat_plate_mixed_average_nusselt` | `rm_htconv_flat_plate_mixed_average_nusselt` | `flat_plate_mixed_average_nusselt_f32` | `rm_htconv_flat_plate_mixed_average_nusselt_f32` |
+| `churchill_ozoe_flat_plate_local_nusselt` | `rm_htconv_churchill_ozoe_flat_plate_local_nusselt` | `churchill_ozoe_flat_plate_local_nusselt_f32` | `rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32` |
+| `churchill_bernstein_cylinder_nusselt` | `rm_htconv_churchill_bernstein_cylinder_nusselt` | `churchill_bernstein_cylinder_nusselt_f32` | `rm_htconv_churchill_bernstein_cylinder_nusselt_f32` |
+| `zukauskas_cylinder_nusselt` | `rm_htconv_zukauskas_cylinder_nusselt` | `zukauskas_cylinder_nusselt_f32` | `rm_htconv_zukauskas_cylinder_nusselt_f32` |
+| `whitaker_sphere_nusselt` | `rm_htconv_whitaker_sphere_nusselt` | `whitaker_sphere_nusselt_f32` | `rm_htconv_whitaker_sphere_nusselt_f32` |
+| `churchill_chu_vertical_plate_nusselt` | `rm_htconv_churchill_chu_vertical_plate_nusselt` | `churchill_chu_vertical_plate_nusselt_f32` | `rm_htconv_churchill_chu_vertical_plate_nusselt_f32` |
+| `churchill_chu_vertical_plate_laminar_nusselt` | `rm_htconv_churchill_chu_vertical_plate_laminar_nusselt` | `churchill_chu_vertical_plate_laminar_nusselt_f32` | `rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32` |
+| `churchill_chu_horizontal_cylinder_nusselt` | `rm_htconv_churchill_chu_horizontal_cylinder_nusselt` | `churchill_chu_horizontal_cylinder_nusselt_f32` | `rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32` |
+| `churchill_sphere_natural_nusselt` | `rm_htconv_churchill_sphere_natural_nusselt` | `churchill_sphere_natural_nusselt_f32` | `rm_htconv_churchill_sphere_natural_nusselt_f32` |
+| `horizontal_plate_upper_hot_nusselt` | `rm_htconv_horizontal_plate_upper_hot_nusselt` | `horizontal_plate_upper_hot_nusselt_f32` | `rm_htconv_horizontal_plate_upper_hot_nusselt_f32` |
+| `horizontal_plate_lower_hot_nusselt` | `rm_htconv_horizontal_plate_lower_hot_nusselt` | `horizontal_plate_lower_hot_nusselt_f32` | `rm_htconv_horizontal_plate_lower_hot_nusselt_f32` |
+| `hollands_horizontal_enclosure_nusselt` | `rm_htconv_hollands_horizontal_enclosure_nusselt` | `hollands_horizontal_enclosure_nusselt_f32` | `rm_htconv_hollands_horizontal_enclosure_nusselt_f32` |
+| `globe_dropkin_horizontal_enclosure_nusselt` | `rm_htconv_globe_dropkin_horizontal_enclosure_nusselt` | `globe_dropkin_horizontal_enclosure_nusselt_f32` | `rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32` |
+| `catton_vertical_enclosure_nusselt` | `rm_htconv_catton_vertical_enclosure_nusselt` | `catton_vertical_enclosure_nusselt_f32` | `rm_htconv_catton_vertical_enclosure_nusselt_f32` |
+| `macgregor_emery_vertical_enclosure_nusselt` | `rm_htconv_macgregor_emery_vertical_enclosure_nusselt` | `macgregor_emery_vertical_enclosure_nusselt_f32` | `rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32` |
+| `concentric_cylinders_conductivity_ratio` | `rm_htconv_concentric_cylinders_conductivity_ratio` | `concentric_cylinders_conductivity_ratio_f32` | `rm_htconv_concentric_cylinders_conductivity_ratio_f32` |
+| `concentric_spheres_conductivity_ratio` | `rm_htconv_concentric_spheres_conductivity_ratio` | `concentric_spheres_conductivity_ratio_f32` | `rm_htconv_concentric_spheres_conductivity_ratio_f32` |
+| `zukauskas_tube_bank_nusselt` | `rm_htconv_zukauskas_tube_bank_nusselt` | `zukauskas_tube_bank_nusselt_f32` | `rm_htconv_zukauskas_tube_bank_nusselt_f32` |
+| `zukauskas_row_correction` | `rm_htconv_zukauskas_row_correction` | `zukauskas_row_correction_f32` | `rm_htconv_zukauskas_row_correction_f32` |
+| `tube_bank_max_velocity_ratio` | `rm_htconv_tube_bank_max_velocity_ratio` | `tube_bank_max_velocity_ratio_f32` | `rm_htconv_tube_bank_max_velocity_ratio_f32` |
+
+## Threads
+
+The C library has no state: no stored error record, no thread-local error and
+no allocation (see [Output, pointers, panics and threads](c-api.md#output-pointers-panics-and-threads)).
+Each Python call creates its own estimate and error detail struct. ctypes
+releases the Python lock during the C call, so independent calls can run
+concurrently. Each exception copies its detail before returning to the caller;
+a later failure cannot replace it. Decoding a returned status needs no stored
+error data, even when the call used a null detail pointer.
+
+`python/tests/test_threads.py` runs all fixture arguments four times with eight
+workers, comparing value bits, range names and error class/status/name with a
+serial run. It also decodes a worker's failure code after another call fails.
+
+## Equal bits
+
+The part 3 replay in `python/tests/test_replay.py` compares all 8052 fixture rows
+(4026 per precision) with native direct-core results. It checks returned value
+bits, range codes, error status codes and error names for all 31 functions.
+Binary32 outputs are widened exactly to Python floats for the bit comparison;
+the inputs come from the native result records without decimal rounding.
+This proves the binding preserves the Rust core's results for those fixtures;
+the oracle accuracy and correlation validity limits are separate checks.
+
+## Example
+
+Run [python/examples/example.py](../python/examples/example.py) with the setup
+above. It shows heating and cooling in a tube, Gnielinski with the Petukhov
+friction factor, cross flow, a tube bank, a flagged extrapolation, binary32,
+and an invalid input. Values use 15 significant digits (6 for binary32).
+The number after a value is the C range code; `re` appears for that range flag.
+The error line gives `status`, `kind`, `kind_name` and `name`.
+
+`python/tests/test_example.py` runs this program under the pytest environment,
+compares its output with this block and the C example's block, and checks the
+API tables against every public name in `__all__`.
+
+<!-- expected output of python/examples/example.py -->
+```text
+dittus_boelter_to_fluid 199.419237807658 0
+dittus_boelter_from_fluid 206.660391611847 0
+gnielinski 79.4926450941091 0
+churchill_bernstein 53.32778867021 0
+zukauskas_tube_bank 77.3220462644556 0
+colburn_extrapolation 5.12972223325868 1 re
+dittus_boelter_f32 199.419 0
+colburn_error 257 1 invalid_input re
+```
