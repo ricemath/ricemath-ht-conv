@@ -53,7 +53,7 @@ fn brackets_in_exception_reasons_do_not_hide_attributes() {
         r#"
 with tempfile.TemporaryDirectory() as tmp:
     root = pathlib.Path(tmp)
-    (root / 'probe.rs').write_text('''#[expect(dead_code, reason = "slice ] boundary")]
+    (root / 'probe.rs').write_text('''#[cfg_attr(feature = "slice ] boundary", expect(dead_code, reason = "why"))]
 fn probe() {}
 ''')
     faults, counts = checker['rule_r3_r4'](root)
