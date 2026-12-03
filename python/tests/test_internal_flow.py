@@ -31,7 +31,12 @@ CASES = [
 @pytest.mark.parametrize("single", [False, True])
 @pytest.mark.parametrize(("index", "args", "wide", "narrow"), CASES)
 def test_core_bits(
-    index: int, args: tuple[float, ...], wide: str, narrow: str, single: bool
+    index: int,
+    args: tuple[float, ...],
+    wide: str,
+    narrow: str,
+    *,
+    single: bool,
 ) -> None:
     """Given two valid inputs per function, both precisions match Rust bits."""
     name = list(FUNCTIONS)[index] + ("_f32" if single else "")
