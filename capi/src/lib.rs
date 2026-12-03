@@ -333,6 +333,16 @@ macro_rules! export {
             $core($re, $pr, flow)
         });
     };
+    (assist, $doc:expr, $n64:ident, $n32:ident, $core:path, $x:ident, $y:ident, $e:ident, $s:ident) => {
+        emit!($doc, $n64, f64, [$x: f64, $y: f64, $e: f64, $s: i32], {
+            let flag = assisting_flag($s)?;
+            $core($x, $y, $e, flag)
+        });
+        emit!($doc, $n32, f32, [$x: f32, $y: f32, $e: f32, $s: i32], {
+            let flag = assisting_flag($s)?;
+            $core($x, $y, $e, flag)
+        });
+    };
     (layout, $doc:expr, $n64:ident, $n32:ident, $core:ident, $layout:ident, $($a:ident : $kind:ident),+) => {
         emit!($doc, $n64, f64, [$layout: i32, $($a: export!(@type f64, $kind)),+], {
             let layout = tube_layout($layout)?;
