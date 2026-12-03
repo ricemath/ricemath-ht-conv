@@ -1,34 +1,89 @@
 package Math::RiceMath::HtConv;
-
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
-
+use Carp                          qw(croak);
+use Exporter                      qw(import);
+use Math::RiceMath::HtConv::Error ();
+use Math::RiceMath::HtConv::FFI   ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
-1;
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make the subs from the table
+{
+    no strict 'refs';
 
-__END__
+    # The POD table is also the declaration table, so names and argument order stay together.
+    while ( my $row = <DATA> ) {
+        my ( $name, $args ) = $row =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xms;
+        next if !defined $name;
+        my @arg_names = split /, [ ]/xms, $args;
+        for my $is_f32 ( 0, 1 ) {
+            my $public = $name . ( $is_f32 ? '_f32' : q{} );
+            my $count  = scalar @arg_names;
+            *{ __PACKAGE__ . "::$public" } = sub {
+                croak "$name needs $count arguments (@arg_names)" if @_ != $count;
+                return Math::RiceMath::HtConv::FFI::call_estimate( "rm_htconv_$public", $is_f32,
+                    @_ );
+            };
+            push @EXPORT_OK, $public;
+        }
+    }
+}
+## use critic
+1;
+__DATA__
 
 =head1 NAME
 
 Math::RiceMath::HtConv - Convection correlations through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::HtConv ();
-
 =head1 DESCRIPTION
 
-This distribution provides Perl bindings to the RiceMath heat convection C library
-using FFI::Platypus 2.x. The distribution skeleton exports no functions yet.
+Functions take Rust arguments in the order below and return C<value> and
+C<out_of_range> in a hash reference. Zero means in range; other range codes name
+an input. C<_f32> variants compute in single precision through FFI::Platypus.
+
+=head1 FUNCTIONS
+
+ concentric_cylinders_conductivity_ratio, concentric_cylinders_conductivity_ratio_f32 (ra, pr, diameter_ratio)
+ concentric_spheres_conductivity_ratio, concentric_spheres_conductivity_ratio_f32 (ra, pr, diameter_ratio)
+ churchill_bernstein_cylinder_nusselt, churchill_bernstein_cylinder_nusselt_f32 (re, pr)
+ zukauskas_cylinder_nusselt, zukauskas_cylinder_nusselt_f32 (re, pr, pr_wall)
+ whitaker_sphere_nusselt, whitaker_sphere_nusselt_f32 (re, pr, viscosity_ratio)
+ hollands_horizontal_enclosure_nusselt, hollands_horizontal_enclosure_nusselt_f32 (ra)
+ globe_dropkin_horizontal_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt_f32 (ra, pr)
+ catton_vertical_enclosure_nusselt, catton_vertical_enclosure_nusselt_f32 (ra, pr, h_over_l)
+ macgregor_emery_vertical_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt_f32 (ra, pr, h_over_l)
+ flat_plate_laminar_local_nusselt, flat_plate_laminar_local_nusselt_f32 (re, pr)
+ flat_plate_laminar_average_nusselt, flat_plate_laminar_average_nusselt_f32 (re, pr)
+ flat_plate_turbulent_local_nusselt, flat_plate_turbulent_local_nusselt_f32 (re, pr)
+ flat_plate_mixed_average_nusselt, flat_plate_mixed_average_nusselt_f32 (re, pr, re_c)
+ churchill_ozoe_flat_plate_local_nusselt, churchill_ozoe_flat_plate_local_nusselt_f32 (re, pr)
+ horizontal_plate_upper_hot_nusselt, horizontal_plate_upper_hot_nusselt_f32 (ra)
+ horizontal_plate_lower_hot_nusselt, horizontal_plate_lower_hot_nusselt_f32 (ra)
+ sieder_tate_turbulent_nusselt, sieder_tate_turbulent_nusselt_f32 (re, pr, viscosity_ratio)
+ colburn_nusselt, colburn_nusselt_f32 (re, pr)
+ petukhov_nusselt, petukhov_nusselt_f32 (re, pr, fd)
+ fand_cylinder_nusselt, fand_cylinder_nusselt_f32 (re, pr)
+ perkins_leppert_cylinder_nusselt, perkins_leppert_cylinder_nusselt_f32 (re, pr, viscosity_ratio)
+ sanitjai_goldstein_cylinder_nusselt, sanitjai_goldstein_cylinder_nusselt_f32 (re, pr)
+ flat_plate_laminar_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt_f32 (re, pr)
+ flat_plate_turbulent_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt_f32 (re, pr)
+ churchill_ozoe_heat_flux_local_nusselt, churchill_ozoe_heat_flux_local_nusselt_f32 (re, pr)
+ unheated_start_laminar_factor, unheated_start_laminar_factor_f32 (xi_over_x)
+ unheated_start_turbulent_factor, unheated_start_turbulent_factor_f32 (xi_over_x)
+ seban_shimazaki_nusselt, seban_shimazaki_nusselt_f32 (pe)
+ skupinski_nusselt, skupinski_nusselt_f32 (pe)
+ lyon_nusselt, lyon_nusselt_f32 (pe)
+
+=head1 ERRORS
+
+Non-zero C status throws the matching L<Math::RiceMath::HtConv::Error> subclass.
+Missing libraries throw C<LibraryNotFound>; wrong argument counts croak.
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice.
-
-Licensed under MIT OR Apache-2.0, at your option.
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut
