@@ -15,7 +15,7 @@ Test2::V0->import();
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path();
-plan skip_all => 'make is not installed; distribution checks need make' if !defined $make;
+plan( skip_all => 'make is not installed; distribution checks need make' ) if !defined $make;
 
 # Given the dist, when packaging runs, then all generated files stay in a temporary copy.
 my $source = File::Spec->rel2abs( File::Spec->catdir( $Bin, '..' ) );
