@@ -95,9 +95,7 @@ Math::RiceMath::HtConv::FFI - Internal FFI::Platypus plumbing of Math::RiceMath:
 
 =head1 DESCRIPTION
 
-Internal. C<library_path> returns C<RICEMATH_HT_CONV_LIB>, else
-C<target/release/libricemath_ht_conv_capi.so> (C<.dylib> on macOS) under the
-repository root, or throws C<LibraryNotFound> naming both. C<call_estimate>
-calls a C function with its own error detail and throws the class of a non-zero code.
+C<library_path> resolves the environment override or repository release library.
+C<call_estimate> uses caller-owned result and detail records and throws on error.
 
 =cut

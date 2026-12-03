@@ -42,8 +42,7 @@ while ( $text =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xmsg ) {
     }
 }
 
-# One fresh run of the Rust core supplies the expected bits, independently of the C ABI.
-# No reference values are typed or saved as fixtures; f32 comparisons use pack 'f'.
+# A fresh Rust core run supplies independent bits; f32 comparisons use pack 'f'.
 sub core_bits {
     my ($cases) = @_;
     my $dir     = tempdir( CLEANUP => 1 );
@@ -55,7 +54,7 @@ sub core_bits {
         my $type   = $single ? 'f32' : 'f64';
         my $inputs = join q{,}, map {"${_}_${type}"} @{$args};
         my $value  = $name =~ /unheated/xms ? q{} : '.value';
-        $program .= qq{println!("{:x}", ${name}::<$type>($inputs).unwrap()$value.to_bits());\n};
+        $program .= qq{println!("{:016x}", ${name}::<$type>($inputs).unwrap()$value.to_bits());\n};
     }
     $program .= "}\n";
     open my $fh, '>', $source or croak "Cannot open $source: $!";
@@ -81,10 +80,8 @@ for my $case (@cases) {
     my ( $name, $single, $input ) = @{$case};
     my $public   = $name . ( $single ? '_f32' : q{} );
     my $result   = Math::RiceMath::HtConv->can($public)->( @{$input} );
-    my $format   = $single ? 'f<' : 'd<';
-    my $hex      = shift @{$bits};
-    my $expected = reverse pack 'H*', ( q{0} x ( ( $single ? 8 : 16 ) - length $hex ) ) . $hex;
-    is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
+    my $expected = reverse pack 'H*', substr shift( @{$bits} ), $single ? -8 : -16;
+    is( pack( $single ? 'f<' : 'd<', $result->{value} ), $expected, "$public Rust bits" );
     my @args = @{$input};
     $args[0] = -1;
     my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
@@ -99,16 +96,16 @@ for my $case (@cases) {
     my $code = $raw->( @args, $out, $detail );
     my $err  = eval { Math::RiceMath::HtConv->can($public)->(@args); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::InvalidInput'], $public );
-    is( [ map { $err->$_ } qw(status kind kind_name position field reason) ],
-        [   $code, 1, 'invalid_input', 0,
-            map { unpack 'Z*', $_ } ( $detail->field, $detail->reason )
-        ],
-        "$public detail"
+    my %expected = (
+        status    => $code,
+        kind      => 1,
+        kind_name => 'invalid_input',
+        position  => 0,
+        field     => unpack( 'Z*', $detail->field ),
+        reason    => unpack( 'Z*', $detail->reason ),
+        map { $_ => undef } qw(expected found index expected_value found_value)
     );
-    is( [ map { $err->$_ } qw(expected found index expected_value found_value) ],
-        [ (undef) x 5 ],
-        "$public unset numbers"
-    );
+    is( { map { $_ => $err->$_ } keys %expected }, \%expected, "$public detail" );
     Math::RiceMath::HtConv->can($public)->( @{$input} );
     is( $err->status, $code, "$public success preserves exception" );
 }
@@ -118,11 +115,7 @@ like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
     local $ENV{RICEMATH_HT_CONV_LIB} = File::Spec->catfile( $Bin, 'no-such-library.so' );
     my $err = eval { Math::RiceMath::HtConv::FFI::library_path(); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::LibraryNotFound'], 'missing library' );
-    like(
-        "$err",
-        qr/RICEMATH_HT_CONV_LIB.*libricemath_ht_conv_capi/xms,
-        'message names both places'
-    ) if ref $err;
+    like( "$err", qr/RICEMATH_HT_CONV_LIB.*libricemath_ht_conv_capi/xms, 'both paths' );
 }
 
 like( $text, qr/^ [ ] .* \b \Q$_\E (?: [,\s] | $ )/xms, "POD for $_" )

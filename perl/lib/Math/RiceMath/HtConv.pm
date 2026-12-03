@@ -44,10 +44,9 @@ Math::RiceMath::HtConv - Convection correlations through the RiceMath C library
 
 =head1 DESCRIPTION
 
-Perl bindings to the RiceMath heat convection C library (FFI::Platypus). Each
-function takes the arguments of its Rust twin, in the order shown, and returns a hash
-reference with C<value> and C<out_of_range> (0 inside the validity range, else the code
-of the first input outside it). The C<_f32> function of each pair computes in single precision.
+Functions take Rust arguments in the order below and return C<value> and
+C<out_of_range> in a hash reference. Zero means in range; other range codes name
+an input. C<_f32> variants compute in single precision through FFI::Platypus.
 
 =head1 FUNCTIONS
 
@@ -84,9 +83,7 @@ of the first input outside it). The C<_f32> function of each pair computes in si
 
 =head1 ERRORS
 
-A non-zero C status throws a subclass of L<Math::RiceMath::HtConv::Error>
-(C<InvalidInput>, C<NoValue>, C<OutOfRange>, C<NullPointer>, C<Panic>,
-C<UnknownError>). A missing library throws C<LibraryNotFound>. A wrong argument
-count croaks.
+Non-zero C status throws the matching L<Math::RiceMath::HtConv::Error> subclass.
+Missing libraries throw C<LibraryNotFound>; wrong argument counts croak.
 
 =cut
