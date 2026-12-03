@@ -22,7 +22,8 @@ def test_public_surface() -> None:
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     for name in ht.__all__:
-        assert name in declarations
+        if name not in declarations:
+            pytest.fail(name)
         node = declarations[name]
         if isinstance(node, ast.FunctionDef) and list(
             inspect.signature(getattr(ht, name)).parameters,

@@ -22,7 +22,11 @@ class Estimate:
 HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1})
 TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
-RANGES = dict(enumerate([None, *"re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz".split()]))
+RANGES = dict(
+    enumerate(
+        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"]
+    )
+)
 RANGES[255] = "other"
 FUNCTIONS = {
     "dittus_boelter_nusselt": ("re", "pr", "heat_flow"),
