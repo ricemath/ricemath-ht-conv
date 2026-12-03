@@ -72,7 +72,7 @@ my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm'
 open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
 my $text = do { local $/ = undef; <$pm_fh> };
 close $pm_fh or croak "Cannot close $pm: $!";
-like( $text, qr/^=item \s .* \b \Q$_\E (?: , | $ )/xms, "POD for $_" ) for @Math::RiceMath::HtConv::EXPORT_OK;
+like( $text, qr/^=item \s .* \b \Q$_\E (?: [,\s] | $ )/xms, "POD for $_" ) for @Math::RiceMath::HtConv::EXPORT_OK;
 
 done_testing();
 
