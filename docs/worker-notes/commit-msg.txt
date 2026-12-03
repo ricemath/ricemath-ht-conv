@@ -1,6 +1,0 @@
-perl: cut part 2 to the line budget
-
-Merge the POD items of each function pair, shorten the Error and FFI POD
-and condense the test.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
