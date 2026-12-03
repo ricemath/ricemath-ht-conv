@@ -110,8 +110,10 @@ def decode_line(line: str) -> ReplayRow:
 def read_results() -> tuple[list[ReplayRow], int]:
     """Read the required native results, rejecting missing or misplaced END records."""
     filename = os.environ.get("RICEMATH_HT_CONV_RESULTS")
-    require(filename, "RICEMATH_HT_CONV_RESULTS must name the native fixture results file")
-    rows = []
+    if not filename:
+        message = "RICEMATH_HT_CONV_RESULTS must name the native fixture results file"
+        raise AssertionError(message)
+    rows: list[ReplayRow] = []
     end = None
     for line in Path(filename).read_text(encoding="utf-8").splitlines():
         require(end is None, "record after END")
@@ -119,7 +121,9 @@ def read_results() -> tuple[list[ReplayRow], int]:
             end = int(line[4:])
         else:
             rows.append(decode_line(line))
-    require(end is not None, "missing END record")
+    if end is None:
+        message = "missing END record"
+        raise AssertionError(message)
     return rows, end
 
 
