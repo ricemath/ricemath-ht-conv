@@ -11,16 +11,10 @@ class LibraryNotFoundError(OSError):
     """The explicit or repository library cannot be loaded."""
 
 
-class NativeEstimate(ct.Structure):
-    """Double-precision C estimate."""
-
-    _fields_ = [("value", ct.c_double), ("out_of_range", ct.c_int32)]
-
-
-class NativeEstimateF32(ct.Structure):
-    """Single-precision C estimate."""
-
-    _fields_ = [("value", ct.c_float), ("out_of_range", ct.c_int32)]
+NativeEstimate, NativeEstimateF32 = (
+    type(name, (ct.Structure,), {"_fields_": [("value", real), ("out_of_range", ct.c_int32)]})
+    for name, real in (("NativeEstimate", ct.c_double), ("NativeEstimateF32", ct.c_float))
+)
 
 
 class ErrorDetail(ct.Structure):
@@ -35,8 +29,8 @@ class ErrorDetail(ct.Structure):
 
 
 # C export order; f is precision-dependent, integers retain their ABI widths.
-PROTOTYPES = {
-    name: arguments
+PROTOTYPES: dict[str, str] = dict(
+    tuple(entry.split(":"))
     for entry in """
 dittus_boelter_nusselt:f f i32;gnielinski_nusselt:f f f;petukhov_friction_factor:f;
 sieder_tate_turbulent_nusselt:f f f;colburn_nusselt:f f;petukhov_nusselt:f f f;
@@ -54,8 +48,7 @@ concentric_spheres_conductivity_ratio:f f f;zukauskas_tube_bank_nusselt:i32 f f 
 zukauskas_row_correction:i32 u32;tube_bank_max_velocity_ratio:i32 f f;
 """.replace("\n", "").split(";")
     if entry
-    for name, arguments in [entry.split(":")]
-}
+)
 
 
 def load() -> ct.CDLL:

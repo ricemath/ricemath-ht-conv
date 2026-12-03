@@ -1,34 +1,21 @@
 # Copyright (c) 2026 Kevin J. Rice
 
-from dataclasses import dataclass
-from enum import IntEnum
-
-@dataclass(frozen=True)
-class Estimate:
-    value: float
-    out_of_range: str | None
-
-class HeatFlow(IntEnum):
-    TO_FLUID = 0
-    FROM_FLUID = 1
-
-class TubeLayout(IntEnum):
-    ALIGNED = 0
-    STAGGERED = 1
-
-class LibraryNotFoundError(OSError): ...
-
-class HtconvError(Exception):
-    status: int
-    kind: int
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-
-class InvalidInputError(HtconvError, ValueError): ...
-class NoValueError(HtconvError, ArithmeticError): ...
-class OutOfRangeError(HtconvError, ArithmeticError): ...
+from ._errors import (
+    HtconvError as HtconvError,
+)
+from ._errors import (
+    InvalidInputError as InvalidInputError,
+)
+from ._errors import (
+    NoValueError as NoValueError,
+)
+from ._errors import (
+    OutOfRangeError as OutOfRangeError,
+)
+from ._functions import Estimate as Estimate
+from ._functions import HeatFlow as HeatFlow
+from ._functions import TubeLayout as TubeLayout
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
 

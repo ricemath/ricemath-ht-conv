@@ -55,16 +55,9 @@ def test_documented_output() -> None:
         ht.colburn_nusselt(1e3, 0.7),
         ht.dittus_boelter_nusselt_f32(1e5, 0.7, 0),
     ]
-    formatted = [
-        format(v.value, ".6g" if i == len(values) - 1 else ".15g") for i, v in enumerate(values)
-    ]
-    if formatted != [
-        "199.419237807658",
-        "206.660391611847",
-        "79.4926450941091",
-        "5.12972223325868",
-        "199.419",
-    ] or [v.out_of_range for v in values] != [None, None, None, "re", None]:
+    expected = "199.419237807658 206.660391611847 79.4926450941091 5.12972223325868 199.419"
+    actual = [format(v.value, ".6g" if i == 4 else ".15g") for i, v in enumerate(values)]
+    if actual != expected.split() or [v.out_of_range for v in values] != [None] * 3 + ["re", None]:
         pytest.fail(str(values))
 
 
@@ -84,13 +77,8 @@ def test_invalid_input(suffix: str, args: tuple[float, ...], field: str, status:
     with pytest.raises(ht.InvalidInputError) as caught:
         getattr(ht, "dittus_boelter_nusselt" + suffix)(*args)
     error = caught.value
-    if (error.status, error.name, error.position, error.kind, error.kind_name) != (
-        status,
-        field,
-        (status >> 8) - 1,
-        1,
-        "invalid_input",
-    ) or not error.reason:
+    actual = (error.status, error.name, error.position, error.kind, error.kind_name)
+    if actual != (status, field, (status >> 8) - 1, 1, "invalid_input") or not error.reason:
         pytest.fail(str(error))
     with pytest.raises(ht.InvalidInputError) as colburn:
         getattr(ht, "colburn_nusselt" + suffix)(-1.0, 0.7)
