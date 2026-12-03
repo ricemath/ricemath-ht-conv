@@ -4,12 +4,14 @@ use 5.020;
 use strict;
 use warnings;
 
-use Test2::V0;
 use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
 use FindBin                qw($Bin);
 use Math::RiceMath::HtConv ();
+
+require Test2::V0;
+Test2::V0->import();
 
 my $dist          = File::Spec->catdir( $Bin, '..' );
 my $manifest_path = File::Spec->catfile( $dist, 'MANIFEST' );
@@ -46,6 +48,6 @@ close $cargo_fh or croak "Cannot close $cargo_path: $!";
 ok( defined $version, 'Cargo.toml declares a version' );
 is( Math::RiceMath::HtConv->VERSION, $version, 'Perl version matches Cargo.toml' );
 ok( Math::RiceMath::HtConv->can('VERSION'), 'module loads' );
-done_testing;
+done_testing();
 
 1;
