@@ -177,7 +177,8 @@ sub check_errors {
     for my $name (@names) {
         for my $single ( 0, 1 ) {
             my $public = $name . ( $single ? '_f32' : q{} );
-            my $inputs = $extra{$name} // [ map { $_->{args} } grep { $_->{error} eq q{-} } @{ $rows_for[$single]{$name} } ];
+            my $inputs = $extra{$name} // [ map { $_->{args} }
+                grep { $_->{error} eq q{-} } @{ $rows_for[$single]{$name} } ];
             my @args = @{ $inputs->[0] };
             $args[0] = -1;
             my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
