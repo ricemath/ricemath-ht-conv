@@ -6,15 +6,10 @@ use strict;
 use warnings;
 use FFI::Platypus::Record;
 record_layout_1(
-    sint32        => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
+    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+        double expected_value double found_value),
     'string(32)'  => 'field',
-    'string(128)' => 'reason',
+    'string(128)' => 'reason'
 );
 
 package Math::RiceMath::HtConv::FFI::Estimate;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
@@ -26,7 +21,6 @@ use FFI::Platypus::Record;
 record_layout_1( float => 'value', sint32 => 'out_of_range' );
 
 package Math::RiceMath::HtConv::FFI;                 ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
-use Carp           qw(croak);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
@@ -42,12 +36,11 @@ sub library_path {
     my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) ) // q{};
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_ht_conv_capi.$ext" );
-    my $env  = $ENV{$ENV_NAME};
-    return $env if defined $env && length $env && -f $env;
-    return $file if !( defined $env && length $env ) && -f $file;
-    my $named = defined $env && length $env ? $env : q{(unset)};
+    my $env  = $ENV{$ENV_NAME} // q{};
+    my $path = length $env ? $env : $file;
+    return $path if -f $path;
     Math::RiceMath::HtConv::Error::LibraryNotFound->throw(
-        message   => "C library not found: $ENV_NAME=$named; default path $file",
+        message   => "C library not found: $ENV_NAME=$env; default path $file",
         kind_name => 'LibraryNotFound',
     );
     return;    # not reached
@@ -71,9 +64,7 @@ sub _throw_code {
         $bit <<= 1;
     }
     for my $name (qw(field reason)) {
-        my $text = $detail->$name // q{};
-        $text =~ s/\0.*//xms;
-        $args{$name} = $text;
+        $args{$name} = unpack 'Z*', $detail->$name;
     }
     my $class = 'Math::RiceMath::HtConv::Error::' . ( $KIND_CLASS[$kind] // 'UnknownError' );
     return $class->throw(%args);
