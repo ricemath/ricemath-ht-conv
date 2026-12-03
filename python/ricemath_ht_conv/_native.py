@@ -11,20 +11,16 @@ class LibraryNotFoundError(OSError):
     """The explicit or repository library cannot be loaded."""
 
 
-NativeEstimate = type(
-    "NativeEstimate",
-    (ct.Structure,),
-    {
-        "_fields_": [("value", ct.c_double), ("out_of_range", ct.c_int32)],
-    },
-)
-NativeEstimateF32 = type(
-    "NativeEstimateF32",
-    (ct.Structure,),
-    {
-        "_fields_": [("value", ct.c_float), ("out_of_range", ct.c_int32)],
-    },
-)
+class NativeEstimate(ct.Structure):
+    """Double-precision C estimate."""
+
+    _fields_ = [("value", ct.c_double), ("out_of_range", ct.c_int32)]
+
+
+class NativeEstimateF32(ct.Structure):
+    """Single-precision C estimate."""
+
+    _fields_ = [("value", ct.c_float), ("out_of_range", ct.c_int32)]
 
 
 class ErrorDetail(ct.Structure):
@@ -39,8 +35,9 @@ class ErrorDetail(ct.Structure):
 
 
 # C export order; f is precision-dependent, integers retain their ABI widths.
-PROTOTYPES = dict(
-    entry.split(":")
+PROTOTYPES = {
+    name: arguments
+    for entry
     for entry in """
 dittus_boelter_nusselt:f f i32;gnielinski_nusselt:f f f;petukhov_friction_factor:f;
 sieder_tate_turbulent_nusselt:f f f;colburn_nusselt:f f;petukhov_nusselt:f f f;
@@ -58,16 +55,12 @@ concentric_spheres_conductivity_ratio:f f f;zukauskas_tube_bank_nusselt:i32 f f 
 zukauskas_row_correction:i32 u32;tube_bank_max_velocity_ratio:i32 f f;
 """.replace("\n", "").split(";")
     if entry
-)
+    for name, arguments in [entry.split(":")]
+}
 
 
 def load() -> ct.CDLL:
-    """Load the explicit library or the repository release artifact.
-
-    Raises:
-        LibraryNotFoundError: The selected library is absent or cannot load.
-
-    """
+    """Load the explicit library or the repository release artifact."""
     filename = {
         "darwin": "libricemath_ht_conv_capi.dylib",
         "win32": "ricemath_ht_conv_capi.dll",
@@ -79,10 +72,10 @@ def load() -> ct.CDLL:
     except OSError as error:
         message = f"Cannot load RICEMATH_HT_CONV_LIB={selected}; repository default: {default}"
         raise LibraryNotFoundError(message) from error
-    for suffix, real, estimate in [
+    for suffix, real, estimate in (
         ("", ct.c_double, NativeEstimate),
         ("_f32", ct.c_float, NativeEstimateF32),
-    ]:
+    ):
         kinds = {"f": real, "i32": ct.c_int32, "u32": ct.c_uint32}
         for name, arguments in PROTOTYPES.items():
             function = getattr(library, "rm_htconv_" + name + suffix)
@@ -91,12 +84,13 @@ def load() -> ct.CDLL:
                 ct.POINTER(ErrorDetail),
             ]
             function.restype = ct.c_int32
-    library.rm_htconv_error_kind.argtypes = [ct.c_int32]
-    library.rm_htconv_error_kind.restype = ct.c_int32
-    library.rm_htconv_error_kind_name.argtypes = [ct.c_int32]
-    library.rm_htconv_error_kind_name.restype = ct.c_char_p
-    library.rm_htconv_version.argtypes = []
-    library.rm_htconv_version.restype = ct.c_char_p
+    for name, arguments, result in (
+        ("error_kind", [ct.c_int32], ct.c_int32),
+        ("error_kind_name", [ct.c_int32], ct.c_char_p),
+        ("version", [], ct.c_char_p),
+    ):
+        function = getattr(library, "rm_htconv_" + name)
+        function.argtypes, function.restype = arguments, result
     return library
 
 

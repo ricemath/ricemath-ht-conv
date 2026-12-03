@@ -22,11 +22,7 @@ class Estimate:
 HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1})
 TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
-RANGES = dict(
-    enumerate(
-        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"],
-    ),
-)
+RANGES = dict(enumerate([None, *"re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz".split()]))
 RANGES[255] = "other"
 FUNCTIONS = {
     "dittus_boelter_nusselt": ("re", "pr", "heat_flow"),
@@ -51,7 +47,9 @@ def _call(name: str, arguments: tuple[float, ...]) -> Estimate:
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
-    annotations = {p: HeatFlow | int if p == "heat_flow" else float for p in parameters}
+    annotations: dict[str, object] = {
+        p: HeatFlow | int if p == "heat_flow" else float for p in parameters
+    }
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
         [Parameter(p, kind, annotation=annotations[p]) for p in parameters],
@@ -65,8 +63,7 @@ def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     function.__name__ = name
     function.__doc__ = f"Compute {name} with the native correlation and range report."
     function.__signature__ = signature
-    function.__annotations__ = annotations
-    function.__annotations__["return"] = Estimate
+    function.__annotations__ = annotations | {"return": Estimate}
     return function
 
 
