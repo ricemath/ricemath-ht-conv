@@ -28,12 +28,14 @@ sub function_names { my @names = sort keys %functions; return @names; }
 sub native_names {
     return grep { $functions{$_}{group} eq 'native' } function_names();
 }
+
 sub number {
     my ($hex) = @_;
-    my $word = unpack 'Q>', pack 'H16', $hex;
+    my $word  = unpack 'Q>', pack 'H16', $hex;
     return unpack 'd<', pack 'Q<', $word;
 }
 sub bits { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
+
 sub read_lines {
     my ($file) = @_;
     open my $fh, '<', $file or croak "Cannot open $file: $!";
@@ -41,6 +43,7 @@ sub read_lines {
     close $fh or croak "Cannot close $file: $!";
     return @lines;
 }
+
 sub write_text {
     my ( $file, $text ) = @_;
     open my $fh, '>', $file or croak "Cannot open $file: $!";
@@ -48,6 +51,7 @@ sub write_text {
     close $fh or croak "Cannot close $file: $!";
     return;
 }
+
 sub decode_line {
     my ($line) = @_;
     chomp $line;
@@ -76,7 +80,7 @@ sub read_results {
     for my $line ( read_lines($file) ) {
         croak 'record after END' if defined $end;
         if ( $line =~ /\AEND[ ]([0-9]+)\s*\z/xms ) { $end = 0 + $1; }
-        else                                     { push @rows, decode_line($line); }
+        else                                       { push @rows, decode_line($line); }
     }
     croak 'missing END' if !defined $end;
     return ( \@rows, $end );
@@ -105,7 +109,8 @@ sub compare_call {
     }
     croak "success instead of status $row->{status}" if $row->{status} != 0;
     my $value = $result->{value};
-    croak 'non-f32 result' if $row->{precision} eq 'f32'
+    croak 'non-f32 result'
+        if $row->{precision} eq 'f32'
         && bits($value) ne bits( unpack 'f<', pack 'f<', $value );
     my $actual = join q{,}, map { bits($_) } $value, $result->{out_of_range};
     croak "result bits: $actual != $row->{result}" if $actual ne $row->{result};
@@ -156,13 +161,13 @@ sub extra_results {
     open my $in, '>', $input or croak "Cannot open $input: $!";
     print {$in} join "\n", @{$records};
     close $in or croak "Cannot close $input: $!";
-    my $source = File::Spec->catfile( $dir, 'reference.rs' );
+    my $source         = File::Spec->catfile( $dir, 'reference.rs' );
     my $program_source = q{};
     $program_source .= "use ricemath_ht_conv::{Error, Estimate};\n";
 
     for my $type (qw(f64 f32)) {
-        $program_source .=
-            "fn call_$type(name: &str, a: &[f64]) -> (Result<Estimate<$type>, Error>, Vec<&'static str>) { match name {\n";
+        $program_source
+            .= "fn call_$type(name: &str, a: &[f64]) -> (Result<Estimate<$type>, Error>, Vec<&'static str>) { match name {\n";
         for my $name ( function_names() ) {
             next if $functions{$name}{group} ne 'extra';
             my $entry = $functions{$name};
