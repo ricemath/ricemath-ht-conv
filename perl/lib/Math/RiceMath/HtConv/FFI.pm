@@ -1,3 +1,5 @@
+package Math::RiceMath::HtConv::FFI;
+
 package Math::RiceMath::HtConv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 
 use 5.020;
@@ -85,7 +87,7 @@ sub _throw_code {
     my $kind = $code & 255;
     my $fn   = $function{kind_name}
         //= _ffi()->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
-    my $set  = $detail->set;
+    my $mask  = $detail->set;
     my %args = (
         status    => $code,
         kind      => $kind,
@@ -101,7 +103,7 @@ sub _throw_code {
         )
     {
         my ( $bit, $name ) = @{$part};
-        $args{$name} = $set & $bit ? $detail->$name : undef;
+        $args{$name} = $mask & $bit ? $detail->$name : undef;
     }
     for my $name (qw(field reason)) {
         my $text = $detail->$name // q{};
