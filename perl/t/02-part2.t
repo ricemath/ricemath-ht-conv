@@ -204,8 +204,8 @@ sub check_errors {
                 [ $code,        1,          'invalid_input', 0 ],
                 "$public status details"
             );
-            is( [ $err->field,    $err->reason ],
-                [ $detail->field, $detail->reason ],
+            is( [ $err->field, $err->reason ],
+                [ map { unpack 'Z*', $_ } ( $detail->field, $detail->reason ) ],
                 "$public text details"
             );
             is( [   $err->expected,       $err->found, $err->index,
@@ -227,7 +227,7 @@ check_oracles();
 check_errors();
 
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
-like( $err_wrong, qr/needs 2 arguments/xms, 'wrong argument count croaks' );
+like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
 
 {
     local $ENV{RICEMATH_HT_CONV_LIB} = File::Spec->catfile( $Bin, 'no-such-library.so' );
