@@ -5,8 +5,8 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use File::Spec;
-use File::Glob qw(bsd_glob);
 use File::Temp qw(tempdir);
+use Cwd qw(abs_path);
 use FindBin qw($Bin);
 use Math::RiceMath::HtConv ();
 use Math::RiceMath::HtConv::FFI ();
@@ -48,6 +48,7 @@ my %extra = (
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 60, 'all thirty function pairs' );
 my @names = sort grep { !/_f32\z/xms } @Math::RiceMath::HtConv::EXPORT_OK;
 
+sub cases {
 my @cases;
 for my $name (@names) {
     for my $single ( 0, 1 ) {
@@ -57,15 +58,16 @@ for my $name (@names) {
     }
 }
 
+return \@cases;
+}
+
 # One fresh run of the Rust core supplies the expected bits, independently of the C ABI.
 # No reference values are typed or saved as fixtures; f32 comparisons use pack 'f'.
 sub core_bits {
     my ($cases) = @_;
     my $dir = tempdir( CLEANUP => 1 );
     my $source = File::Spec->catfile( $dir, 'core.rs' );
-    my $exe = File::Spec->catfile( $dir, 'core' );
-    open my $fh, '>', $source or croak "Cannot open $source: $!";
-    print {$fh} "fn main() {\n";
+    my $program = "fn main() {\n";
     for my $case ( @{$cases} ) {
         my ( $name, $single, $args ) = @{$case};
         my $module = $name =~ /cylinder|sphere/xms ? 'cylinder_sphere'
@@ -76,24 +78,28 @@ sub core_bits {
         my $type = $single ? 'f32' : 'f64';
         my $inputs = join q{,}, map { "${_}_${type}" } @{$args};
         my $value = $name =~ /unheated/xms ? q{} : '.value';
-        print {$fh} qq{println!("{:x}", ricemath_ht_conv::$module\::${name}::<$type>($inputs).unwrap()$value.to_bits());\n};
+        $program .= qq{println!("{:x}", ricemath_ht_conv::$module\::${name}::<$type>($inputs).unwrap()$value.to_bits());\n};
     }
-    print {$fh} "}\n";
+    $program .= "}\n";
+    open my $fh, '>', $source or croak "Cannot open $source: $!";
+    print {$fh} $program;
     close $fh or croak "Cannot close $source: $!";
-    my $deps = File::Spec->catdir( $Bin, '..', '..', 'target', 'release', 'deps' );
-    my ($rlib) = bsd_glob( File::Spec->catfile( $deps, 'libricemath_ht_conv-*.rlib' ) );
-    croak 'Build the release C library before running this test' if !defined $rlib;
-    system 'rustc', '--edition=2024', '-L', "dependency=$deps", '--extern', "ricemath_ht_conv=$rlib", $source, '-o', $exe;
-    croak 'Rust reference compilation failed' if $? != 0;
-    open my $out, '-|', $exe or croak "Cannot run $exe: $!";
+    my $manifest = File::Spec->catfile($dir, 'Cargo.toml');
+    my $root = abs_path(File::Spec->catdir($Bin, '..', '..'));
+    open my $toml, '>', $manifest or croak "Cannot open $manifest: $!";
+    print {$toml} qq{[package]\nname = "perl-core-proof"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "core"\npath = "core.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n};
+    close $toml or croak "Cannot close $manifest: $!";
+    open my $out, '-|', 'nice', '-n', '10', 'cargo', 'run', '--offline', '--quiet', '-j', '2', '--manifest-path', $manifest or croak 'Cannot run Rust reference';
     my @bits = <$out>;
     close $out or croak 'Rust reference execution failed';
     chomp @bits;
     return \@bits;
 }
 
-my $bits = core_bits(\@cases);
-for my $case (@cases) {
+sub check_bits {
+my $cases = cases();
+my $bits = core_bits($cases);
+for my $case (@{$cases}) {
     my ( $name, $single, $args ) = @{$case};
     my $public = $name . ( $single ? '_f32' : q{} );
     my $result = Math::RiceMath::HtConv->can($public)->( @{$args} );
@@ -104,6 +110,10 @@ for my $case (@cases) {
     is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
 }
 
+return;
+}
+
+sub check_oracles {
 for my $name (@names) {
     for my $is_f32 ( 0, 1 ) {
         my $public = $name . ( $is_f32 ? '_f32' : q{} );
@@ -130,7 +140,12 @@ for my $name (@names) {
     }
 }
 
+return;
+}
+
 # Given a rejected first argument, errors preserve every detail member and caller ownership.
+sub check_errors {
+my $ffi = FFI::Platypus->new(api => 2, lib => Math::RiceMath::HtConv::FFI::library_path());
 for my $name (sort keys %extra) {
     for my $single (0, 1) {
         my $public = $name . ($single ? '_f32' : q{});
@@ -138,7 +153,9 @@ for my $name (sort keys %extra) {
         $args[0] = -1;
         my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
         my $out = ($single ? 'Math::RiceMath::HtConv::FFI::EstimateF32' : 'Math::RiceMath::HtConv::FFI::Estimate')->new;
-        my $code = Math::RiceMath::HtConv::FFI::_function("rm_htconv_$public", scalar @args, $single)->(@args, $out, $detail);
+        my $record = $single ? 'EstimateF32' : 'Estimate';
+        my $raw = $ffi->function("rm_htconv_$public" => [($single ? 'float' : 'double') x @args, "record(Math::RiceMath::HtConv::FFI::$record)*", 'record(Math::RiceMath::HtConv::FFI::Detail)*'] => 'sint32');
+        my $code = $raw->(@args, $out, $detail);
         my $err = eval { Math::RiceMath::HtConv->can($public)->(@args); 1 } ? undef : $@;
         isa_ok($err, ['Math::RiceMath::HtConv::Error::InvalidInput'], "$public rejects negative input");
         is([$err->status, $err->kind, $err->kind_name, $err->position], [$code, 1, 'invalid_input', 0], "$public status details");
@@ -148,6 +165,13 @@ for my $name (sort keys %extra) {
         is($err->status, $code, "$public success preserves previous exception");
     }
 }
+
+return;
+}
+
+check_bits();
+check_oracles();
+check_errors();
 
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs 2 arguments/xms, 'wrong argument count croaks' );
