@@ -100,17 +100,15 @@ sub core_bits {
 my $bits = core_bits( \@cases );
 for my $case (@cases) {
     my ( $name, $single, $args ) = @{$case};
-    my $public = $name . ( $single ? '_f32' : q{} );
-    my $result = Math::RiceMath::HtConv->can($public)->( @{$args} );
-    my $format = $single ? 'f<' : 'd<';
-    my $hex    = shift @{$bits};
-    $hex = ( q{0} x ( ( $single ? 8 : 16 ) - length $hex ) ) . $hex;
-    my $expected = reverse pack 'H*', $hex;
+    my $public   = $name . ( $single ? '_f32' : q{} );
+    my $result   = Math::RiceMath::HtConv->can($public)->( @{$args} );
+    my $format   = $single ? 'f<' : 'd<';
+    my $expected = pack $single ? 'L<' : 'Q<', hex shift @{$bits};
     is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
 }
 
 # Given a rejected first argument, errors preserve every detail member and caller ownership.
-{
+sub check_errors {
     my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
     for my $name (@names) {
         for my $single ( 0, 1 ) {
@@ -149,8 +147,10 @@ for my $case (@cases) {
             is( $err->status, $code, "$public success preserves previous exception" );
         }
     }
-
+    return;
 }
+
+check_errors();
 
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
