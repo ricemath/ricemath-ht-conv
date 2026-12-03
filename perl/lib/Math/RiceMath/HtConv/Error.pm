@@ -37,15 +37,11 @@ Math::RiceMath::HtConv::Error - Exception classes of Math::RiceMath::HtConv
 
 =head1 DESCRIPTION
 
-The base class stores C error details and stringifies to its message.
-Subclasses are C<InvalidInput>, C<NoValue>, C<OutOfRange>, C<NullPointer>,
-C<Panic>, C<UnknownError>, and C<LibraryNotFound>.
-
-=head1 METHODS
-
-C<throw> (class method: builds an object from key and value pairs and dies with it);
-C<status>, C<kind> (C<status & 255>), C<kind_name>, C<field>, C<reason>, C<position>
-(zero-based, undef if none), C<message>; and the number fields C<expected>, C<found>,
-C<index>, C<expected_value>, C<found_value>, each undef unless the C C<set> mask marks it.
+C<throw> creates and throws an exception that stringifies to C<message>.
+Subclasses: C<InvalidInput>, C<NoValue>, C<OutOfRange>, C<NullPointer>, C<Panic>,
+C<UnknownError>, and C<LibraryNotFound>. Accessors expose C<status>, C<kind>,
+C<kind_name>, C<field>, C<reason>, C<position> (zero-based or undef), and
+C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>
+(undef unless the corresponding C C<set> bit is present).
 
 =cut
