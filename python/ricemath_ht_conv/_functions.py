@@ -24,8 +24,8 @@ TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
 RANGES = dict(
     enumerate(
-        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"]
-    )
+        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"],
+    ),
 )
 RANGES[255] = "other"
 FUNCTIONS = {
