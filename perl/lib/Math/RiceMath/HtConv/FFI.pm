@@ -1,12 +1,10 @@
 package Math::RiceMath::HtConv::FFI;
 
 package Math::RiceMath::HtConv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
-
 use 5.020;
 use strict;
 use warnings;
 use FFI::Platypus::Record;
-
 record_layout_1(
     sint32        => 'code',
     uint32        => 'set',
@@ -28,16 +26,13 @@ use FFI::Platypus::Record;
 record_layout_1( float => 'value', sint32 => 'out_of_range' );
 
 package Math::RiceMath::HtConv::FFI;                 ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
-
 use Carp           qw(croak);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::HtConv::Error ();
-
 our $VERSION = '0.1.0';
-
 my $ENV_NAME = 'RICEMATH_HT_CONV_LIB';
 my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
@@ -125,9 +120,7 @@ sub call_estimate {
     _throw_code( $code, $detail ) if $code != 0;
     return { value => $out->value, out_of_range => $out->out_of_range };
 }
-
 1;
-
 __END__
 
 =head1 NAME

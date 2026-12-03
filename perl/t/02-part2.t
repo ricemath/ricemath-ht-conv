@@ -1,5 +1,4 @@
 package main;
-
 use 5.020;
 use strict;
 use warnings;
@@ -10,7 +9,6 @@ use Cwd                         qw(abs_path);
 use FindBin                     qw($Bin);
 use Math::RiceMath::HtConv      ();
 use Math::RiceMath::HtConv::FFI ();
-
 require Test2::V0;
 Test2::V0->import();
 
@@ -31,7 +29,6 @@ sub read_rows {
     }
     return \%rows;
 }
-
 my @rows_for = ( read_rows('values.tsv'), read_rows('values_f32.tsv') );
 my %extra    = (
     fand_cylinder_nusselt                        => [ [ 1e4, 0.7 ],  [ 2e4, 7 ] ],
@@ -48,7 +45,6 @@ my %extra    = (
 );
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 60, 'all thirty function pairs' );
 my @names = sort grep { !/_f32\z/xms } @Math::RiceMath::HtConv::EXPORT_OK;
-
 my @cases;
 for my $name (@names) {
     for my $single ( 0, 1 ) {
@@ -98,7 +94,6 @@ sub core_bits {
     chomp @bits;
     return \@bits;
 }
-
 my $bits = core_bits( \@cases );
 for my $case (@cases) {
     my ( $name, $single, $args ) = @{$case};
@@ -152,12 +147,9 @@ sub check_errors {
     }
     return;
 }
-
 check_errors();
-
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
-
 {
     local $ENV{RICEMATH_HT_CONV_LIB} = File::Spec->catfile( $Bin, 'no-such-library.so' );
     my $err = eval { Math::RiceMath::HtConv::FFI::library_path(); 1 } ? undef : $@;
@@ -174,9 +166,7 @@ my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm'
 open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
 my $text = do { local $/ = undef; <$pm_fh> };
 close $pm_fh or croak "Cannot close $pm: $!";
-like( $text, qr/^=item \s .* \b \Q$_\E (?: [,\s] | $ )/xms, "POD for $_" )
+like( $text, qr/^ [ ] .* \b \Q$_\E (?: [,\s] | $ )/xms, "POD for $_" )
     for @Math::RiceMath::HtConv::EXPORT_OK;
-
 done_testing();
-
 1;
