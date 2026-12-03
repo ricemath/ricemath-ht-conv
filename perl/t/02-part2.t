@@ -5,12 +5,14 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use File::Spec;
-use File::Temp qw(tempdir);
-use Cwd        qw(abs_path);
-use FindBin    qw($Bin);
-use Test2::V0;
+use File::Temp                  qw(tempdir);
+use Cwd                         qw(abs_path);
+use FindBin                     qw($Bin);
 use Math::RiceMath::HtConv      ();
 use Math::RiceMath::HtConv::FFI ();
+
+require Test2::V0;
+Test2::V0->import();
 
 # Inputs come from generated fixtures; expected bits come from a fresh Rust core run.
 sub read_rows {
