@@ -11,10 +11,10 @@ use overload
 
 our $VERSION = '0.1.0';
 
-my @FIELDS = qw(status kind kind_name field reason position expected found index expected_value found_value message);
+my @FIELDS = qw(status kind kind_name field reason position expected found index expected_value found_value);
 my @KINDS  = qw(InvalidInput NoValue OutOfRange NullPointer Panic UnknownError LibraryNotFound);
 
-## no critic (TestingAndDebugging::ProhibitNoStrict)
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make accessors and subclasses
 {
     no strict 'refs';
     for my $field (@FIELDS) {
@@ -30,7 +30,7 @@ sub throw {
     my ( $class, %args ) = @_;
     my $self = bless {%args}, $class;
     $self->{message} //= $self->_default_message;
-    die $self;    ## no critic (ErrorHandling::RequireCarping)
+    die $self;    ## no critic (ErrorHandling::RequireCarping) -- the exception object is thrown as is
 }
 
 sub _default_message {

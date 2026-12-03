@@ -1,4 +1,4 @@
-package Math::RiceMath::HtConv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages)
+package Math::RiceMath::HtConv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 
 use 5.020;
 use strict;
@@ -17,15 +17,15 @@ record_layout_1(
     'string(128)' => 'reason',
 );
 
-package Math::RiceMath::HtConv::FFI::Estimate;    ## no critic (Modules::ProhibitMultiplePackages)
+package Math::RiceMath::HtConv::FFI::Estimate;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 use FFI::Platypus::Record;
 record_layout_1( double => 'value', sint32 => 'out_of_range' );
 
-package Math::RiceMath::HtConv::FFI::EstimateF32;    ## no critic (Modules::ProhibitMultiplePackages)
+package Math::RiceMath::HtConv::FFI::EstimateF32;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 use FFI::Platypus::Record;
 record_layout_1( float => 'value', sint32 => 'out_of_range' );
 
-package Math::RiceMath::HtConv::FFI;    ## no critic (Modules::ProhibitMultiplePackages)
+package Math::RiceMath::HtConv::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 
 use Carp qw(croak);
 use Cwd  qw(abs_path);

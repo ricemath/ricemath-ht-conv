@@ -44,7 +44,7 @@ sub _make_sub {
     };
 }
 
-## no critic (TestingAndDebugging::ProhibitNoStrict)
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make the subs from the table
 {
     no strict 'refs';
     for my $row (@TABLE) {
