@@ -1,23 +1,26 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
 
 use Test2::V0;
+use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin                qw($Bin);
 use Math::RiceMath::HtConv ();
 
-my $dist = File::Spec->catdir( $Bin, '..' );
+my $dist          = File::Spec->catdir( $Bin, '..' );
 my $manifest_path = File::Spec->catfile( $dist, 'MANIFEST' );
-open my $manifest_fh, '<', $manifest_path or die "Cannot open $manifest_path: $!";
-my @manifest = map { chomp; $_ } <$manifest_fh>;
-close $manifest_fh or die "Cannot close $manifest_path: $!";
+open my $manifest_fh, '<', $manifest_path or croak "Cannot open $manifest_path: $!";
+my @manifest = <$manifest_fh>;
+chomp @manifest;
+close $manifest_fh or croak "Cannot close $manifest_path: $!";
 
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -31,7 +34,7 @@ for my $file (@manifest) {
 }
 
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
-open my $cargo_fh, '<', $cargo_path or die "Cannot open $cargo_path: $!";
+open my $cargo_fh, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
 my $version;
 while ( my $line = <$cargo_fh> ) {
     if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
@@ -39,8 +42,10 @@ while ( my $line = <$cargo_fh> ) {
         last;
     }
 }
-close $cargo_fh or die "Cannot close $cargo_path: $!";
+close $cargo_fh or croak "Cannot close $cargo_path: $!";
 ok( defined $version, 'Cargo.toml declares a version' );
 is( Math::RiceMath::HtConv->VERSION, $version, 'Perl version matches Cargo.toml' );
 ok( Math::RiceMath::HtConv->can('VERSION'), 'module loads' );
 done_testing;
+
+1;
