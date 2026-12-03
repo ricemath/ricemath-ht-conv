@@ -6,3 +6,4 @@ The new distribution test failed because the module was absent; the skeleton and
 The focused test passes. Strict lint required an explicit main package and Carp in the test; those are fixed. Gate steps and the sole AGENTS quality item are added; full gate validation starts next.
 Perlcritic and the 10 distribution assertions pass. Simulated missing modules/checkers reach SKIPPED and GATE GREEN; five malformed lint suppressions and a zero-exit POD warning are rejected. The full gate is running through existing checks.
 Direct perltidy comparisons found two alignment changes, now applied. Test2 is loaded at runtime so perl -c can succeed on hosts without the optional test dependency; focused tests are rerun after this adjustment.
+The test also compiles with Test2 explicitly unavailable, confirming the optional-dependency skip remains reachable. Full gate has passed Rust/C checks and reached Go; final source-scope verification is in progress.
