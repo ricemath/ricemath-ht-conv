@@ -80,7 +80,7 @@ open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
 my $text = do { local $/ = undef; <$pm_fh> };
 close $pm_fh or croak "Cannot close $pm: $!";
 for my $name (@Math::RiceMath::HtConv::EXPORT_OK) {
-    like( $text, qr/^=item \s+ \Q$name\E $/xms, "POD for $name" );
+    like( $text, qr/^=item \s .* \b \Q$name\E (?: , | $ )/xms, "POD for $name" );
 }
 
 done_testing();

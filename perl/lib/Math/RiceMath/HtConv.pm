@@ -75,109 +75,87 @@ Math::RiceMath::HtConv - Convection correlations through the RiceMath C library
 =head1 DESCRIPTION
 
 Perl bindings to the RiceMath heat convection C library (FFI::Platypus). Each
-function takes the numbers named in its Rust twin and returns a hash reference with
-C<value> and C<out_of_range> (0 inside the validity range, else the code of the first
-input outside it). The C<_f32> function of each pair computes in single precision.
+function returns a hash reference with C<value> and C<out_of_range> (0 inside the
+validity range, else the code of the first input outside it). The C<_f32> function
+of each pair computes in single precision.
 
 =head1 FUNCTIONS
 
 =over 4
 
-=item concentric_cylinders_conductivity_ratio
-
-=item concentric_cylinders_conductivity_ratio_f32
+=item concentric_cylinders_conductivity_ratio, concentric_cylinders_conductivity_ratio_f32
 
 Arguments C<(ra, pr, diameter_ratio)>.
 
-=item concentric_spheres_conductivity_ratio
-
-=item concentric_spheres_conductivity_ratio_f32
+=item concentric_spheres_conductivity_ratio, concentric_spheres_conductivity_ratio_f32
 
 Arguments C<(ra, pr, diameter_ratio)>.
 
-=item churchill_bernstein_cylinder_nusselt
-
-=item churchill_bernstein_cylinder_nusselt_f32
+=item churchill_bernstein_cylinder_nusselt, churchill_bernstein_cylinder_nusselt_f32
 
 Arguments C<(re, pr)>.
 
-=item zukauskas_cylinder_nusselt
-
-=item zukauskas_cylinder_nusselt_f32
+=item zukauskas_cylinder_nusselt, zukauskas_cylinder_nusselt_f32
 
 Arguments C<(re, pr, pr_wall)>.
 
-=item whitaker_sphere_nusselt
-
-=item whitaker_sphere_nusselt_f32
+=item whitaker_sphere_nusselt, whitaker_sphere_nusselt_f32
 
 Arguments C<(re, pr, viscosity_ratio)>.
 
-=item hollands_horizontal_enclosure_nusselt
-
-=item hollands_horizontal_enclosure_nusselt_f32
-
-=item horizontal_plate_upper_hot_nusselt
-
-=item horizontal_plate_upper_hot_nusselt_f32
-
-=item horizontal_plate_lower_hot_nusselt
-
-=item horizontal_plate_lower_hot_nusselt_f32
+=item hollands_horizontal_enclosure_nusselt, hollands_horizontal_enclosure_nusselt_f32
 
 Arguments C<(ra)>.
 
-=item globe_dropkin_horizontal_enclosure_nusselt
+=item globe_dropkin_horizontal_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt_f32
 
-=item globe_dropkin_horizontal_enclosure_nusselt_f32
+Arguments C<(ra, pr)>.
 
-=item flat_plate_laminar_local_nusselt
-
-=item flat_plate_laminar_local_nusselt_f32
-
-=item flat_plate_laminar_average_nusselt
-
-=item flat_plate_laminar_average_nusselt_f32
-
-=item flat_plate_turbulent_local_nusselt
-
-=item flat_plate_turbulent_local_nusselt_f32
-
-=item churchill_ozoe_flat_plate_local_nusselt
-
-=item churchill_ozoe_flat_plate_local_nusselt_f32
-
-=item colburn_nusselt
-
-=item colburn_nusselt_f32
-
-Arguments C<(re, pr)> (the first one takes C<(ra, pr)>).
-
-=item catton_vertical_enclosure_nusselt
-
-=item catton_vertical_enclosure_nusselt_f32
-
-=item macgregor_emery_vertical_enclosure_nusselt
-
-=item macgregor_emery_vertical_enclosure_nusselt_f32
+=item catton_vertical_enclosure_nusselt, catton_vertical_enclosure_nusselt_f32
 
 Arguments C<(ra, pr, h_over_l)>.
 
-=item flat_plate_mixed_average_nusselt
+=item macgregor_emery_vertical_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt_f32
 
-=item flat_plate_mixed_average_nusselt_f32
+Arguments C<(ra, pr, h_over_l)>.
+
+=item flat_plate_laminar_local_nusselt, flat_plate_laminar_local_nusselt_f32
+
+Arguments C<(re, pr)>.
+
+=item flat_plate_laminar_average_nusselt, flat_plate_laminar_average_nusselt_f32
+
+Arguments C<(re, pr)>.
+
+=item flat_plate_turbulent_local_nusselt, flat_plate_turbulent_local_nusselt_f32
+
+Arguments C<(re, pr)>.
+
+=item flat_plate_mixed_average_nusselt, flat_plate_mixed_average_nusselt_f32
 
 Arguments C<(re, pr, re_c)>.
 
-=item sieder_tate_turbulent_nusselt
+=item churchill_ozoe_flat_plate_local_nusselt, churchill_ozoe_flat_plate_local_nusselt_f32
 
-=item sieder_tate_turbulent_nusselt_f32
+Arguments C<(re, pr)>.
+
+=item horizontal_plate_upper_hot_nusselt, horizontal_plate_upper_hot_nusselt_f32
+
+Arguments C<(ra)>.
+
+=item horizontal_plate_lower_hot_nusselt, horizontal_plate_lower_hot_nusselt_f32
+
+Arguments C<(ra)>.
+
+=item sieder_tate_turbulent_nusselt, sieder_tate_turbulent_nusselt_f32
 
 Arguments C<(re, pr, viscosity_ratio)>.
 
-=item petukhov_nusselt
+=item colburn_nusselt, colburn_nusselt_f32
 
-=item petukhov_nusselt_f32
+Arguments C<(re, pr)>.
+
+=item petukhov_nusselt, petukhov_nusselt_f32
 
 Arguments C<(re, pr, fd)>.
 
