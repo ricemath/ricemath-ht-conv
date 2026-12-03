@@ -35,8 +35,6 @@ __END__
 
 Math::RiceMath::HtConv::Error - Exception classes of Math::RiceMath::HtConv
 
-=head1 DESCRIPTION
-
 C<throw> creates and throws an exception that stringifies to C<message>.
 Subclasses: C<InvalidInput>, C<NoValue>, C<OutOfRange>, C<NullPointer>, C<Panic>,
 C<UnknownError>, and C<LibraryNotFound>. Accessors expose C<status>, C<kind>,
