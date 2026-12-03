@@ -17,16 +17,13 @@ sub read_rows {
     my ($file) = @_;
     my $path = File::Spec->catfile( $Bin, '..', '..', 'tests', 'fixtures', $file );
     open my $fh, '<', $path or croak "Cannot open $path: $!";
-    my @lines = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
     my %rows;
-    for my $line (@lines) {
-        next if $line =~ /\A (?: \# | function \t )/xms;
-        chomp $line;
+    while ( my $line = <$fh> ) {
         my ( $name, undef, @col ) = split /\t/xms, $line;
-        push @{ $rows{$name} }, [ grep { $_ ne q{-} } @col[ 0 .. 4 ] ]
-            if $col[5] eq q{-};
+        next if !defined $col[5] || $col[5] ne q{-};
+        push @{ $rows{$name} }, [ grep { $_ ne q{-} } @col[ 0 .. 4 ] ];
     }
+    close $fh or croak "Cannot close $path: $!";
     return \%rows;
 }
 my @rows_for = ( read_rows('values.tsv'), read_rows('values_f32.tsv') );
@@ -80,15 +77,14 @@ sub core_bits {
     open my $fh, '>', $source or croak "Cannot open $source: $!";
     print {$fh} $program;
     close $fh or croak "Cannot close $source: $!";
-    my $manifest = File::Spec->catfile( $dir, 'Cargo.toml' );
-    my $root     = abs_path( File::Spec->catdir( $Bin, '..', '..' ) );
-    open my $toml, '>', $manifest or croak "Cannot open $manifest: $!";
-    print {$toml}
-        qq{[workspace]\n[package]\nname = "perl-core-proof"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "core"\npath = "core.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n};
-    close $toml or croak "Cannot close $manifest: $!";
-    open my $out, '-|', 'nice', '-n', '10', 'cargo', 'run', '--offline', '--quiet', '-j', '2',
-        '--manifest-path', $manifest
-        or croak 'Cannot run Rust reference';
+    my $root   = abs_path( File::Spec->catdir( $Bin, '..', '..' ) );
+    my $deps   = File::Spec->catdir( $root, 'target', 'release', 'deps' );
+    my ($rlib) = glob File::Spec->catfile( $deps, 'libricemath_ht_conv-*.rlib' );
+    my $exe    = File::Spec->catfile( $dir, 'core' );
+    system 'nice', '-n', '10', 'rustc', '--edition=2024', '-L', "dependency=$deps",
+        '--extern', "ricemath_ht_conv=$rlib", $source, '-o', $exe;
+    croak 'Cannot compile Rust reference' if $?;
+    open my $out, '-|', $exe or croak 'Cannot run Rust reference';
     my @bits = <$out>;
     close $out or croak 'Rust reference execution failed';
     chomp @bits;
@@ -126,20 +122,16 @@ sub check_errors {
             );
             my $code = $raw->( @args, $out, $detail );
             my $err  = eval { Math::RiceMath::HtConv->can($public)->(@args); 1 } ? undef : $@;
-            isa_ok(
-                $err,
-                ['Math::RiceMath::HtConv::Error::InvalidInput'],
-                "$public rejects negative input"
-            );
-            is( [   map { $err->$_ }
-                        qw(status kind kind_name position field reason
-                        expected found index expected_value found_value)
-                ],
+            isa_ok( $err, ['Math::RiceMath::HtConv::Error::InvalidInput'], $public );
+            is( [ map { $err->$_ } qw(status kind kind_name position field reason) ],
                 [   $code, 1, 'invalid_input', 0,
-                    ( map { unpack 'Z*', $_ } ( $detail->field, $detail->reason ) ),
-                    (undef) x 5
+                    map { unpack 'Z*', $_ } ( $detail->field, $detail->reason )
                 ],
-                "$public error detail"
+                "$public detail"
+            );
+            is( [ map { $err->$_ } qw(expected found index expected_value found_value) ],
+                [ (undef) x 5 ],
+                "$public unset numbers"
             );
             Math::RiceMath::HtConv->can($public)->( @{ $inputs[1] } );
             is( $err->status, $code, "$public success preserves previous exception" );
