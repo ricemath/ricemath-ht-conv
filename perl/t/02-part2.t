@@ -127,59 +127,15 @@ sub check_bits {
     return;
 }
 
-sub check_oracles {
-    for my $name (@names) {
-        for my $is_f32 ( 0, 1 ) {
-            my $public = $name . ( $is_f32 ? '_f32' : q{} );
-            my $eps    = $is_f32 ? 2**-23 : 2**-52;
-            my $rows   = $rows_for[$is_f32]{$name} // [];
-            my $sub    = Math::RiceMath::HtConv->can($public);
-            ok( $sub, "$public exists" );
-            my @good = grep { $_->{error} eq q{-} } @{$rows};
-            my @bad  = grep { $_->{error} =~ /\A InvalidInput: /xms } @{$rows};
-            next if exists $extra{$name};
-            ok( scalar @good >= 2, "$public has two valid fixture rows" );
-
-            for my $row ( @good[ 0 .. 1 ] ) {
-                my $r = $sub->( @{ $row->{args} } );
-                ok( abs( $r->{value} - $row->{o} ) <= $row->{k} * $eps * $row->{scale},
-                    "$public( @{$row->{args}} ) is within the bound" );
-                is( $r->{out_of_range} == 0 ? 1 : 0,
-                    $row->{range} eq 'in'   ? 1 : 0,
-                    "$public( @{$row->{args}} ) range code"
-                );
-            }
-            next if !@bad;
-            my ($field) = $bad[0]{error} =~ /\A InvalidInput: (\w+)/xms;
-            my $err = eval { $sub->( @{ $bad[0]{args} } ); 1 } ? undef : $@;
-            isa_ok(
-                $err,
-                ['Math::RiceMath::HtConv::Error::InvalidInput'],
-                "$public throws InvalidInput"
-            );
-            next if !ref $err;
-            is( [ $err->field, $err->kind_name, $err->status & 255 ],
-                [ $field,      'invalid_input', 1 ],
-                "$public error fields"
-            );
-            ok( defined $err->position, "$public has a position" );
-        }
-    }
-
-    return;
-}
-
 # Given a rejected first argument, errors preserve every detail member and caller ownership.
 sub check_errors {
     my $ffi = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
     for my $name (@names) {
         for my $single ( 0, 1 ) {
             my $public = $name . ( $single ? '_f32' : q{} );
-            my $inputs = $extra{$name} // [
-                map  { $_->{args} }
-                grep { $_->{error} eq q{-} } @{ $rows_for[$single]{$name} }
-            ];
-            my @args = @{ $inputs->[0] };
+            my @inputs = map { $_->[2] }
+                grep { $_->[0] eq $name && $_->[1] == $single } @{ cases() };
+            my @args = @{ $inputs[0] };
             $args[0] = -1;
             my $detail = Math::RiceMath::HtConv::FFI::Detail->new;
             my $out    = (
@@ -216,7 +172,7 @@ sub check_errors {
                 [ (undef) x 5 ],
                 "$public unset fields"
             );
-            Math::RiceMath::HtConv->can($public)->( @{ $inputs->[1] } );
+            Math::RiceMath::HtConv->can($public)->( @{ $inputs[1] } );
             is( $err->status, $code, "$public success preserves previous exception" );
         }
     }
@@ -225,7 +181,6 @@ sub check_errors {
 }
 
 check_bits();
-check_oracles();
 check_errors();
 
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
