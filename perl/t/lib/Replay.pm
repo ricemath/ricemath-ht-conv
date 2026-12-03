@@ -174,7 +174,8 @@ sub extra_results {
             my @args = map { $entry->{args}[$_] eq 'assisting' ? "a[$_] != 0.0" : "a[$_] as $type" }
                 0 .. $#{ $entry->{args} };
             my $call
-                = "ricemath_ht_conv::$entry->{module}::$name::<$type>(" . join( q{,}, @args ) . ')';
+                = "ricemath_ht_conv::$entry->{module}::${name}::<$type>("
+                . join( q{,}, @args ) . ')';
             $call .= '.map(|value| Estimate { value, out_of_range: None })'
                 if $name =~ /\A(?:rectangular_hydraulic_diameter|unheated_start_)/xms;
             my $names = join q{,}, map {qq{"$_"}} @{ $entry->{args} };
@@ -210,14 +211,23 @@ fn main() {
 }
 RUST
     write_text( $source, $program_source );
-    my $deps = File::Spec->catdir( $root, 'target', 'debug', 'deps' );
-    my @libs = glob File::Spec->catfile( $deps, 'libricemath_ht_conv-*.rlib' );
-    croak 'build the native fixture exporter before replay' if !@libs;
-    my $program = File::Spec->catfile( $dir, 'reference' );
-    system 'nice', '-n', '10', 'rustc', '--edition=2024', $source, '-o', $program,
-        '-L', "dependency=$deps", '--extern', "ricemath_ht_conv=$libs[0]";
-    croak 'Rust reference compilation failed' if $?;
-    open my $out, '-|', $program, $input or croak 'Cannot run Rust reference';
+    my $manifest = File::Spec->catfile( $dir, 'Cargo.toml' );
+    write_text(
+        $manifest, qq{[workspace]
+[package]
+name = "perl-fixture-reference"
+version = "0.0.0"
+edition = "2024"
+[[bin]]
+name = "reference"
+path = "reference.rs"
+[dependencies]
+ricemath-ht-conv = { path = "$root" }
+}
+    );
+    open my $out, '-|', 'nice', '-n', '10', 'cargo', 'run', '--offline', '--quiet', '-j', '2',
+        '--manifest-path', $manifest, '--', $input
+        or croak 'Cannot run Rust reference';
     my @rows = map { decode_line($_) } <$out>;
     close $out or croak 'Rust reference execution failed';
     croak 'Rust reference row count' if @rows != @{$records};
