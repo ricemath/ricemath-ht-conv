@@ -2,11 +2,14 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Internal-flow bits, documented output and native errors."""
 
-import struct
+from struct import pack
+from unittest import TestCase
 
 import pytest
 import ricemath_ht_conv as ht
 from ricemath_ht_conv._functions import FUNCTIONS
+
+CHECK = TestCase()
 
 # Captured from one run of the Rust direct-core fixture_results example.
 CASES = [
@@ -42,8 +45,7 @@ def test_core_bits(
     """Given two valid inputs per function, both precisions match Rust bits."""
     name = list(FUNCTIONS)[index] + ("_f32" if single else "")
     value = getattr(ht, name)(*args)
-    if struct.pack("<f" if single else "<d", value.value).hex() != (narrow if single else wide):
-        pytest.fail(name)
+    CHECK.assertEqual(pack("<f" if single else "<d", value.value).hex(), narrow if single else wide)
 
 
 def test_documented_output() -> None:
@@ -59,8 +61,8 @@ def test_documented_output() -> None:
     actual = [
         format(v.value, ".6g" if i == len(values) - 1 else ".15g") for i, v in enumerate(values)
     ]
-    if actual != expected.split() or [v.out_of_range for v in values] != [None] * 3 + ["re", None]:
-        pytest.fail(str(values))
+    CHECK.assertEqual(actual, expected.split())
+    CHECK.assertEqual([v.out_of_range for v in values], [None] * 3 + ["re", None])
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -79,10 +81,13 @@ def test_invalid_input(suffix: str, args: tuple[float, ...], field: str, status:
     with pytest.raises(ht.InvalidInputError) as caught:
         getattr(ht, "dittus_boelter_nusselt" + suffix)(*args)
     error = caught.value
-    actual = (error.status, error.name, error.position, error.kind, error.kind_name)
-    if actual != (status, field, (status >> 8) - 1, 1, "invalid_input") or not error.reason:
-        pytest.fail(str(error))
+    CHECK.assertEqual(
+        (error.status, error.name, error.position), (status, field, (status >> 8) - 1)
+    )
+    CHECK.assertEqual((error.kind, error.kind_name), (1, "invalid_input"))
+    CHECK.assertTrue(error.reason)
     with pytest.raises(ht.InvalidInputError) as colburn:
         getattr(ht, "colburn_nusselt" + suffix)(-1.0, 0.7)
-    if (colburn.value.status, colburn.value.name, colburn.value.position) != (257, "re", 0):
-        pytest.fail(str(colburn.value))
+    CHECK.assertEqual(
+        (colburn.value.status, colburn.value.name, colburn.value.position), (257, "re", 0)
+    )
