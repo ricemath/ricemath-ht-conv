@@ -71,119 +71,65 @@ Integer inputs: `heat_flow` is 0 to the fluid or 1 from the fluid; `layout` is
 an unsigned 32-bit count. Supply valid integer codes and counts; floating inputs
 are converted by FFI::Platypus to the selected C precision.
 
-Every exported name is listed below. The result column describes `value`;
+Each row lists both precisions with shared arguments. The result column describes `value`;
 `out_of_range` always accompanies it.
 
 | Function | Arguments, in order | Result (`value`) |
 |---|---|---|
-| `concentric_cylinders_conductivity_ratio` | `ra, pr, diameter_ratio` | Effective conductivity ratio |
-| `concentric_cylinders_conductivity_ratio_f32` | `ra, pr, diameter_ratio` | Effective conductivity ratio |
-| `concentric_spheres_conductivity_ratio` | `ra, pr, diameter_ratio` | Effective conductivity ratio |
-| `concentric_spheres_conductivity_ratio_f32` | `ra, pr, diameter_ratio` | Effective conductivity ratio |
-| `churchill_bernstein_cylinder_nusselt` | `re, pr` | Nusselt number |
-| `churchill_bernstein_cylinder_nusselt_f32` | `re, pr` | Nusselt number |
-| `zukauskas_cylinder_nusselt` | `re, pr, pr_wall` | Nusselt number |
-| `zukauskas_cylinder_nusselt_f32` | `re, pr, pr_wall` | Nusselt number |
-| `whitaker_sphere_nusselt` | `re, pr, viscosity_ratio` | Nusselt number |
-| `whitaker_sphere_nusselt_f32` | `re, pr, viscosity_ratio` | Nusselt number |
-| `hollands_horizontal_enclosure_nusselt` | `ra` | Nusselt number |
-| `hollands_horizontal_enclosure_nusselt_f32` | `ra` | Nusselt number |
-| `globe_dropkin_horizontal_enclosure_nusselt` | `ra, pr` | Nusselt number |
-| `globe_dropkin_horizontal_enclosure_nusselt_f32` | `ra, pr` | Nusselt number |
-| `catton_vertical_enclosure_nusselt` | `ra, pr, h_over_l` | Nusselt number |
-| `catton_vertical_enclosure_nusselt_f32` | `ra, pr, h_over_l` | Nusselt number |
-| `macgregor_emery_vertical_enclosure_nusselt` | `ra, pr, h_over_l` | Nusselt number |
-| `macgregor_emery_vertical_enclosure_nusselt_f32` | `ra, pr, h_over_l` | Nusselt number |
-| `flat_plate_laminar_local_nusselt` | `re, pr` | Nusselt number |
-| `flat_plate_laminar_local_nusselt_f32` | `re, pr` | Nusselt number |
-| `flat_plate_laminar_average_nusselt` | `re, pr` | Nusselt number |
-| `flat_plate_laminar_average_nusselt_f32` | `re, pr` | Nusselt number |
-| `flat_plate_turbulent_local_nusselt` | `re, pr` | Nusselt number |
-| `flat_plate_turbulent_local_nusselt_f32` | `re, pr` | Nusselt number |
-| `flat_plate_mixed_average_nusselt` | `re, pr, re_c` | Nusselt number |
-| `flat_plate_mixed_average_nusselt_f32` | `re, pr, re_c` | Nusselt number |
-| `churchill_ozoe_flat_plate_local_nusselt` | `re, pr` | Nusselt number |
-| `churchill_ozoe_flat_plate_local_nusselt_f32` | `re, pr` | Nusselt number |
-| `horizontal_plate_upper_hot_nusselt` | `ra` | Nusselt number |
-| `horizontal_plate_upper_hot_nusselt_f32` | `ra` | Nusselt number |
-| `horizontal_plate_lower_hot_nusselt` | `ra` | Nusselt number |
-| `horizontal_plate_lower_hot_nusselt_f32` | `ra` | Nusselt number |
-| `sieder_tate_turbulent_nusselt` | `re, pr, viscosity_ratio` | Nusselt number |
-| `sieder_tate_turbulent_nusselt_f32` | `re, pr, viscosity_ratio` | Nusselt number |
-| `colburn_nusselt` | `re, pr` | Nusselt number |
-| `colburn_nusselt_f32` | `re, pr` | Nusselt number |
-| `petukhov_nusselt` | `re, pr, fd` | Nusselt number |
-| `petukhov_nusselt_f32` | `re, pr, fd` | Nusselt number |
-| `fand_cylinder_nusselt` | `re, pr` | Nusselt number |
-| `fand_cylinder_nusselt_f32` | `re, pr` | Nusselt number |
-| `perkins_leppert_cylinder_nusselt` | `re, pr, viscosity_ratio` | Nusselt number |
-| `perkins_leppert_cylinder_nusselt_f32` | `re, pr, viscosity_ratio` | Nusselt number |
-| `sanitjai_goldstein_cylinder_nusselt` | `re, pr` | Nusselt number |
-| `sanitjai_goldstein_cylinder_nusselt_f32` | `re, pr` | Nusselt number |
-| `flat_plate_laminar_heat_flux_local_nusselt` | `re, pr` | Nusselt number |
-| `flat_plate_laminar_heat_flux_local_nusselt_f32` | `re, pr` | Nusselt number |
-| `flat_plate_turbulent_heat_flux_local_nusselt` | `re, pr` | Nusselt number |
-| `flat_plate_turbulent_heat_flux_local_nusselt_f32` | `re, pr` | Nusselt number |
-| `churchill_ozoe_heat_flux_local_nusselt` | `re, pr` | Nusselt number |
-| `churchill_ozoe_heat_flux_local_nusselt_f32` | `re, pr` | Nusselt number |
-| `unheated_start_laminar_factor` | `xi_over_x` | Unheated-start correction factor |
-| `unheated_start_laminar_factor_f32` | `xi_over_x` | Unheated-start correction factor |
-| `unheated_start_turbulent_factor` | `xi_over_x` | Unheated-start correction factor |
-| `unheated_start_turbulent_factor_f32` | `xi_over_x` | Unheated-start correction factor |
-| `seban_shimazaki_nusselt` | `pe` | Nusselt number |
-| `seban_shimazaki_nusselt_f32` | `pe` | Nusselt number |
-| `skupinski_nusselt` | `pe` | Nusselt number |
-| `skupinski_nusselt_f32` | `pe` | Nusselt number |
-| `lyon_nusselt` | `pe` | Nusselt number |
-| `lyon_nusselt_f32` | `pe` | Nusselt number |
-| `hausen_nusselt` | `re, pr, d_over_l` | Nusselt number |
-| `hausen_nusselt_f32` | `re, pr, d_over_l` | Nusselt number |
-| `sieder_tate_laminar_nusselt` | `re, pr, d_over_l, viscosity_ratio` | Nusselt number |
-| `sieder_tate_laminar_nusselt_f32` | `re, pr, d_over_l, viscosity_ratio` | Nusselt number |
-| `vdi_laminar_mean_nusselt_t` | `re, pr, d_over_l` | Nusselt number |
-| `vdi_laminar_mean_nusselt_t_f32` | `re, pr, d_over_l` | Nusselt number |
-| `shah_entry_mean_nusselt_t` | `re, pr, d_over_l` | Nusselt number |
-| `shah_entry_mean_nusselt_t_f32` | `re, pr, d_over_l` | Nusselt number |
-| `shah_london_rectangular_nusselt_t` | `aspect` | Nusselt number |
-| `shah_london_rectangular_nusselt_t_f32` | `aspect` | Nusselt number |
-| `shah_london_rectangular_nusselt_h1` | `aspect` | Nusselt number |
-| `shah_london_rectangular_nusselt_h1_f32` | `aspect` | Nusselt number |
-| `rectangular_hydraulic_diameter` | `width, height` | Hydraulic diameter |
-| `rectangular_hydraulic_diameter_f32` | `width, height` | Hydraulic diameter |
-| `dittus_boelter_nusselt` | `re, pr, heat_flow` | Nusselt number |
-| `dittus_boelter_nusselt_f32` | `re, pr, heat_flow` | Nusselt number |
-| `gnielinski_nusselt` | `re, pr, fd` | Nusselt number |
-| `gnielinski_nusselt_f32` | `re, pr, fd` | Nusselt number |
-| `petukhov_friction_factor` | `re` | Darcy friction factor |
-| `petukhov_friction_factor_f32` | `re` | Darcy friction factor |
-| `haaland_friction_factor` | `re, rel_roughness` | Darcy friction factor |
-| `haaland_friction_factor_f32` | `re, rel_roughness` | Darcy friction factor |
-| `swamee_jain_friction_factor` | `re, rel_roughness` | Darcy friction factor |
-| `swamee_jain_friction_factor_f32` | `re, rel_roughness` | Darcy friction factor |
-| `colebrook_friction_factor` | `re, rel_roughness` | Darcy friction factor |
-| `colebrook_friction_factor_f32` | `re, rel_roughness` | Darcy friction factor |
-| `churchill_chu_vertical_plate_nusselt` | `ra, pr` | Nusselt number |
-| `churchill_chu_vertical_plate_nusselt_f32` | `ra, pr` | Nusselt number |
-| `churchill_chu_vertical_plate_laminar_nusselt` | `ra, pr` | Nusselt number |
-| `churchill_chu_vertical_plate_laminar_nusselt_f32` | `ra, pr` | Nusselt number |
-| `churchill_chu_horizontal_cylinder_nusselt` | `ra, pr` | Nusselt number |
-| `churchill_chu_horizontal_cylinder_nusselt_f32` | `ra, pr` | Nusselt number |
-| `churchill_sphere_natural_nusselt` | `ra, pr` | Nusselt number |
-| `churchill_sphere_natural_nusselt_f32` | `ra, pr` | Nusselt number |
-| `mixed_convection_nusselt` | `nu_forced, nu_natural, exponent, assisting` | Nusselt number |
-| `mixed_convection_nusselt_f32` | `nu_forced, nu_natural, exponent, assisting` | Nusselt number |
-| `richardson_number` | `gr, re` | Richardson number |
-| `richardson_number_f32` | `gr, re` | Richardson number |
-| `popiel_churchill_vertical_cylinder_nusselt` | `ra, pr, l_over_d` | Nusselt number |
-| `popiel_churchill_vertical_cylinder_nusselt_f32` | `ra, pr, l_over_d` | Nusselt number |
-| `kuehn_goldstein_horizontal_cylinder_nusselt` | `ra, pr` | Nusselt number |
-| `kuehn_goldstein_horizontal_cylinder_nusselt_f32` | `ra, pr` | Nusselt number |
-| `zukauskas_tube_bank_nusselt` | `layout, re, pr, pr_wall, st_over_sl` | Nusselt number |
-| `zukauskas_tube_bank_nusselt_f32` | `layout, re, pr, pr_wall, st_over_sl` | Nusselt number |
-| `zukauskas_row_correction` | `layout, rows` | Tube-row correction factor |
-| `zukauskas_row_correction_f32` | `layout, rows` | Tube-row correction factor |
-| `tube_bank_max_velocity_ratio` | `layout, st_over_d, sl_over_d` | Maximum / free-stream velocity ratio |
-| `tube_bank_max_velocity_ratio_f32` | `layout, st_over_d, sl_over_d` | Maximum / free-stream velocity ratio |
+| `concentric_cylinders_conductivity_ratio`, `concentric_cylinders_conductivity_ratio_f32` | `ra, pr, diameter_ratio` | Effective conductivity ratio |
+| `concentric_spheres_conductivity_ratio`, `concentric_spheres_conductivity_ratio_f32` | `ra, pr, diameter_ratio` | Effective conductivity ratio |
+| `churchill_bernstein_cylinder_nusselt`, `churchill_bernstein_cylinder_nusselt_f32` | `re, pr` | Nusselt number |
+| `zukauskas_cylinder_nusselt`, `zukauskas_cylinder_nusselt_f32` | `re, pr, pr_wall` | Nusselt number |
+| `whitaker_sphere_nusselt`, `whitaker_sphere_nusselt_f32` | `re, pr, viscosity_ratio` | Nusselt number |
+| `hollands_horizontal_enclosure_nusselt`, `hollands_horizontal_enclosure_nusselt_f32` | `ra` | Nusselt number |
+| `globe_dropkin_horizontal_enclosure_nusselt`, `globe_dropkin_horizontal_enclosure_nusselt_f32` | `ra, pr` | Nusselt number |
+| `catton_vertical_enclosure_nusselt`, `catton_vertical_enclosure_nusselt_f32` | `ra, pr, h_over_l` | Nusselt number |
+| `macgregor_emery_vertical_enclosure_nusselt`, `macgregor_emery_vertical_enclosure_nusselt_f32` | `ra, pr, h_over_l` | Nusselt number |
+| `flat_plate_laminar_local_nusselt`, `flat_plate_laminar_local_nusselt_f32` | `re, pr` | Nusselt number |
+| `flat_plate_laminar_average_nusselt`, `flat_plate_laminar_average_nusselt_f32` | `re, pr` | Nusselt number |
+| `flat_plate_turbulent_local_nusselt`, `flat_plate_turbulent_local_nusselt_f32` | `re, pr` | Nusselt number |
+| `flat_plate_mixed_average_nusselt`, `flat_plate_mixed_average_nusselt_f32` | `re, pr, re_c` | Nusselt number |
+| `churchill_ozoe_flat_plate_local_nusselt`, `churchill_ozoe_flat_plate_local_nusselt_f32` | `re, pr` | Nusselt number |
+| `horizontal_plate_upper_hot_nusselt`, `horizontal_plate_upper_hot_nusselt_f32` | `ra` | Nusselt number |
+| `horizontal_plate_lower_hot_nusselt`, `horizontal_plate_lower_hot_nusselt_f32` | `ra` | Nusselt number |
+| `sieder_tate_turbulent_nusselt`, `sieder_tate_turbulent_nusselt_f32` | `re, pr, viscosity_ratio` | Nusselt number |
+| `colburn_nusselt`, `colburn_nusselt_f32` | `re, pr` | Nusselt number |
+| `petukhov_nusselt`, `petukhov_nusselt_f32` | `re, pr, fd` | Nusselt number |
+| `fand_cylinder_nusselt`, `fand_cylinder_nusselt_f32` | `re, pr` | Nusselt number |
+| `perkins_leppert_cylinder_nusselt`, `perkins_leppert_cylinder_nusselt_f32` | `re, pr, viscosity_ratio` | Nusselt number |
+| `sanitjai_goldstein_cylinder_nusselt`, `sanitjai_goldstein_cylinder_nusselt_f32` | `re, pr` | Nusselt number |
+| `flat_plate_laminar_heat_flux_local_nusselt`, `flat_plate_laminar_heat_flux_local_nusselt_f32` | `re, pr` | Nusselt number |
+| `flat_plate_turbulent_heat_flux_local_nusselt`, `flat_plate_turbulent_heat_flux_local_nusselt_f32` | `re, pr` | Nusselt number |
+| `churchill_ozoe_heat_flux_local_nusselt`, `churchill_ozoe_heat_flux_local_nusselt_f32` | `re, pr` | Nusselt number |
+| `unheated_start_laminar_factor`, `unheated_start_laminar_factor_f32` | `xi_over_x` | Unheated-start correction factor |
+| `unheated_start_turbulent_factor`, `unheated_start_turbulent_factor_f32` | `xi_over_x` | Unheated-start correction factor |
+| `seban_shimazaki_nusselt`, `seban_shimazaki_nusselt_f32` | `pe` | Nusselt number |
+| `skupinski_nusselt`, `skupinski_nusselt_f32` | `pe` | Nusselt number |
+| `lyon_nusselt`, `lyon_nusselt_f32` | `pe` | Nusselt number |
+| `hausen_nusselt`, `hausen_nusselt_f32` | `re, pr, d_over_l` | Nusselt number |
+| `sieder_tate_laminar_nusselt`, `sieder_tate_laminar_nusselt_f32` | `re, pr, d_over_l, viscosity_ratio` | Nusselt number |
+| `vdi_laminar_mean_nusselt_t`, `vdi_laminar_mean_nusselt_t_f32` | `re, pr, d_over_l` | Nusselt number |
+| `shah_entry_mean_nusselt_t`, `shah_entry_mean_nusselt_t_f32` | `re, pr, d_over_l` | Nusselt number |
+| `shah_london_rectangular_nusselt_t`, `shah_london_rectangular_nusselt_t_f32` | `aspect` | Nusselt number |
+| `shah_london_rectangular_nusselt_h1`, `shah_london_rectangular_nusselt_h1_f32` | `aspect` | Nusselt number |
+| `rectangular_hydraulic_diameter`, `rectangular_hydraulic_diameter_f32` | `width, height` | Hydraulic diameter |
+| `dittus_boelter_nusselt`, `dittus_boelter_nusselt_f32` | `re, pr, heat_flow` | Nusselt number |
+| `gnielinski_nusselt`, `gnielinski_nusselt_f32` | `re, pr, fd` | Nusselt number |
+| `petukhov_friction_factor`, `petukhov_friction_factor_f32` | `re` | Darcy friction factor |
+| `haaland_friction_factor`, `haaland_friction_factor_f32` | `re, rel_roughness` | Darcy friction factor |
+| `swamee_jain_friction_factor`, `swamee_jain_friction_factor_f32` | `re, rel_roughness` | Darcy friction factor |
+| `colebrook_friction_factor`, `colebrook_friction_factor_f32` | `re, rel_roughness` | Darcy friction factor |
+| `churchill_chu_vertical_plate_nusselt`, `churchill_chu_vertical_plate_nusselt_f32` | `ra, pr` | Nusselt number |
+| `churchill_chu_vertical_plate_laminar_nusselt`, `churchill_chu_vertical_plate_laminar_nusselt_f32` | `ra, pr` | Nusselt number |
+| `churchill_chu_horizontal_cylinder_nusselt`, `churchill_chu_horizontal_cylinder_nusselt_f32` | `ra, pr` | Nusselt number |
+| `churchill_sphere_natural_nusselt`, `churchill_sphere_natural_nusselt_f32` | `ra, pr` | Nusselt number |
+| `mixed_convection_nusselt`, `mixed_convection_nusselt_f32` | `nu_forced, nu_natural, exponent, assisting` | Nusselt number |
+| `richardson_number`, `richardson_number_f32` | `gr, re` | Richardson number |
+| `popiel_churchill_vertical_cylinder_nusselt`, `popiel_churchill_vertical_cylinder_nusselt_f32` | `ra, pr, l_over_d` | Nusselt number |
+| `kuehn_goldstein_horizontal_cylinder_nusselt`, `kuehn_goldstein_horizontal_cylinder_nusselt_f32` | `ra, pr` | Nusselt number |
+| `zukauskas_tube_bank_nusselt`, `zukauskas_tube_bank_nusselt_f32` | `layout, re, pr, pr_wall, st_over_sl` | Nusselt number |
+| `zukauskas_row_correction`, `zukauskas_row_correction_f32` | `layout, rows` | Tube-row correction factor |
+| `tube_bank_max_velocity_ratio`, `tube_bank_max_velocity_ratio_f32` | `layout, st_over_d, sl_over_d` | Maximum / free-stream velocity ratio |
 
 ## Errors
 
