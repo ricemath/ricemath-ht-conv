@@ -234,6 +234,20 @@ pub fn heat_flow(code: i32) -> Result<HeatFlow, Error> {
     }
 }
 
+/// Converts the `assisting` flag of mixed convection: 0 opposing, 1 assisting.
+///
+/// # Errors
+///
+/// `Error::InvalidInput` when `code` is not 0 or 1.
+#[rustfmt::skip]
+pub fn assisting_flag(code: i32) -> Result<bool, Error> {
+    match code {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(Error::InvalidInput { name: "assisting", reason: "must be 0 (opposing) or 1 (assisting)" }),
+    }
+}
+
 /// Converts a tube layout code; any other code is `InvalidInput` named `layout`.
 ///
 /// # Errors
@@ -331,6 +345,16 @@ macro_rules! export {
         emit!($doc, $n32, f32, [$re: f32, $pr: f32, $h: i32], {
             let flow = heat_flow($h)?;
             $core($re, $pr, flow)
+        });
+    };
+    (assist, $doc:expr, $n64:ident, $n32:ident, $core:path, $x:ident, $y:ident, $e:ident, $s:ident) => {
+        emit!($doc, $n64, f64, [$x: f64, $y: f64, $e: f64, $s: i32], {
+            let flag = assisting_flag($s)?;
+            $core($x, $y, $e, flag)
+        });
+        emit!($doc, $n32, f32, [$x: f32, $y: f32, $e: f32, $s: i32], {
+            let flag = assisting_flag($s)?;
+            $core($x, $y, $e, flag)
         });
     };
     (layout, $doc:expr, $n64:ident, $n32:ident, $core:ident, $layout:ident, $($a:ident : $kind:ident),+) => {
@@ -446,6 +470,29 @@ export! { floats, "unheated start turbulent factor; No range flag; returns a mul
 export! { floats, "seban shimazaki nusselt; Pe from 100 to 1e4.", rm_htconv_seban_shimazaki_nusselt, rm_htconv_seban_shimazaki_nusselt_f32, ricemath_ht_conv::internal_classic::seban_shimazaki_nusselt, pe }
 export! { floats, "skupinski nusselt; Pe from 100 to 1e4.", rm_htconv_skupinski_nusselt, rm_htconv_skupinski_nusselt_f32, ricemath_ht_conv::internal_classic::skupinski_nusselt, pe }
 export! { floats, "lyon nusselt; Pe from 100 to 1e4.", rm_htconv_lyon_nusselt, rm_htconv_lyon_nusselt_f32, ricemath_ht_conv::internal_classic::lyon_nusselt, pe }
+export! { floats, "VDI laminar mean Nusselt number at constant wall temperature.", rm_htconv_vdi_laminar_mean_nusselt_t, rm_htconv_vdi_laminar_mean_nusselt_t_f32, ricemath_ht_conv::internal_laminar::vdi_laminar_mean_nusselt_t, re, pr, d_over_l }
+export! { floats, "Shah entry-length mean Nusselt number at constant wall temperature.", rm_htconv_shah_entry_mean_nusselt_t, rm_htconv_shah_entry_mean_nusselt_t_f32, ricemath_ht_conv::internal_laminar::shah_entry_mean_nusselt_t, re, pr, d_over_l }
+export! { floats, "Shah-London rectangular duct Nusselt number at constant wall temperature.", rm_htconv_shah_london_rectangular_nusselt_t, rm_htconv_shah_london_rectangular_nusselt_t_f32, ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t, aspect }
+export! { floats, "Shah-London rectangular duct Nusselt number at constant heat flux.", rm_htconv_shah_london_rectangular_nusselt_h1, rm_htconv_shah_london_rectangular_nusselt_h1_f32, ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1, aspect }
+fn rectangular_hydraulic_diameter_estimate<T: Float>(
+    width: T,
+    height: T,
+) -> Result<Estimate<T>, Error> {
+    ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter(width, height).map(|value| {
+        Estimate {
+            value,
+            out_of_range: None,
+        }
+    })
+}
+export! { floats, "Hydraulic diameter of a rectangular duct; no range flag.", rm_htconv_rectangular_hydraulic_diameter, rm_htconv_rectangular_hydraulic_diameter_f32, rectangular_hydraulic_diameter_estimate, width, height }
+export! { floats, "Haaland friction factor for a rough tube.", rm_htconv_haaland_friction_factor, rm_htconv_haaland_friction_factor_f32, ricemath_ht_conv::internal_turbulent::haaland_friction_factor, re, rel_roughness }
+export! { floats, "Swamee-Jain friction factor for a rough tube.", rm_htconv_swamee_jain_friction_factor, rm_htconv_swamee_jain_friction_factor_f32, ricemath_ht_conv::internal_turbulent::swamee_jain_friction_factor, re, rel_roughness }
+export! { floats, "Colebrook friction factor for a rough tube.", rm_htconv_colebrook_friction_factor, rm_htconv_colebrook_friction_factor_f32, ricemath_ht_conv::internal_turbulent::colebrook_friction_factor, re, rel_roughness }
+export! { assist, "Mixed convection Nusselt number; `assisting` is 0 (opposing) or 1 (assisting).", rm_htconv_mixed_convection_nusselt, rm_htconv_mixed_convection_nusselt_f32, ricemath_ht_conv::natural_external::mixed_convection_nusselt, nu_forced, nu_natural, exponent, assisting }
+export! { floats, "Richardson number `Gr / Re^2`.", rm_htconv_richardson_number, rm_htconv_richardson_number_f32, ricemath_ht_conv::natural_external::richardson_number, gr, re }
+export! { floats, "Popiel-Churchill vertical cylinder natural convection Nusselt number.", rm_htconv_popiel_churchill_vertical_cylinder_nusselt, rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32, ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt, ra, pr, l_over_d }
+export! { floats, "Kuehn-Goldstein horizontal cylinder natural convection Nusselt number.", rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt, rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32, ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt, ra, pr }
 
 #[cfg(test)]
 #[rustfmt::skip]

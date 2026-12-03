@@ -53,7 +53,7 @@ def fields(lines: list[str], number: int, scalar: str) -> str:
 
 def declarations(line: str, number: int) -> str:
     """Expand one supported export macro shape for both floating types."""
-    match = re.fullmatch(r'export! \{ (floats|flow|layout), "([^"]+)", (.+) \}', line)
+    match = re.fullmatch(r'export! \{ (floats|flow|assist|layout), "([^"]+)", (.+) \}', line)
     if not match:
         fail(number, line)
     shape, doc, tail = match.groups()
@@ -71,7 +71,8 @@ def declarations(line: str, number: int) -> str:
                     fail(number, line)
                 arg, category = item.groups()
                 kind = "uint32_t" if category == "rows" else scalar
-            elif (shape == "layout" and index == 0) or (shape == "flow" and index == 2):
+            elif (shape == "layout" and index == 0) or (shape == "flow" and index == 2) \
+                    or (shape == "assist" and index == 3):
                 kind = "int32_t"
             if not re.fullmatch(r"[a-z][a-z0-9_]*", arg):
                 fail(number, line)

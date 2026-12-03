@@ -15,7 +15,7 @@ our @EXPORT_OK = ();
 
     # The POD table is also the declaration table, so names and argument order stay together.
     while ( my $row = <DATA> ) {
-        my ( $name, $args ) = $row =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xms;
+        my ( $name, $args ) = $row =~ /^ [ ] (\w+), [ ] \w+ [ ] (?: takes [ ] )? \(([^)]+)\)/xms;
         next if !defined $name;
         my @arg_names = split /, [ ]/xms, $args;
         for my $is_f32 ( 0, 1 ) {
@@ -24,7 +24,7 @@ our @EXPORT_OK = ();
             *{ __PACKAGE__ . "::$public" } = sub {
                 croak "$name needs $count arguments (@arg_names)" if @_ != $count;
                 return Math::RiceMath::HtConv::FFI::call_estimate( "rm_htconv_$public", $is_f32,
-                    @_ );
+                    \@arg_names, @_ );
             };
             push @EXPORT_OK, $public;
         }
@@ -76,6 +76,35 @@ an input. C<_f32> variants compute in single precision through FFI::Platypus.
  seban_shimazaki_nusselt, seban_shimazaki_nusselt_f32 (pe)
  skupinski_nusselt, skupinski_nusselt_f32 (pe)
  lyon_nusselt, lyon_nusselt_f32 (pe)
+
+Part 3 functions follow. C<layout>, C<heat_flow> and C<assisting> are integer
+codes (layout 0 aligned, 1 staggered; heat_flow 0 to fluid, 1 from fluid;
+assisting 0 opposing, 1 assisting); C<rows> is an unsigned integer.
+
+ hausen_nusselt, hausen_nusselt_f32 takes (re, pr, d_over_l)
+ sieder_tate_laminar_nusselt, sieder_tate_laminar_nusselt_f32 takes (re, pr, d_over_l, viscosity_ratio)
+ vdi_laminar_mean_nusselt_t, vdi_laminar_mean_nusselt_t_f32 takes (re, pr, d_over_l)
+ shah_entry_mean_nusselt_t, shah_entry_mean_nusselt_t_f32 takes (re, pr, d_over_l)
+ shah_london_rectangular_nusselt_t, shah_london_rectangular_nusselt_t_f32 takes (aspect)
+ shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_h1_f32 takes (aspect)
+ rectangular_hydraulic_diameter, rectangular_hydraulic_diameter_f32 takes (width, height)
+ dittus_boelter_nusselt, dittus_boelter_nusselt_f32 takes (re, pr, heat_flow)
+ gnielinski_nusselt, gnielinski_nusselt_f32 takes (re, pr, fd)
+ petukhov_friction_factor, petukhov_friction_factor_f32 takes (re)
+ haaland_friction_factor, haaland_friction_factor_f32 takes (re, rel_roughness)
+ swamee_jain_friction_factor, swamee_jain_friction_factor_f32 takes (re, rel_roughness)
+ colebrook_friction_factor, colebrook_friction_factor_f32 takes (re, rel_roughness)
+ churchill_chu_vertical_plate_nusselt, churchill_chu_vertical_plate_nusselt_f32 takes (ra, pr)
+ churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_vertical_plate_laminar_nusselt_f32 takes (ra, pr)
+ churchill_chu_horizontal_cylinder_nusselt, churchill_chu_horizontal_cylinder_nusselt_f32 takes (ra, pr)
+ churchill_sphere_natural_nusselt, churchill_sphere_natural_nusselt_f32 takes (ra, pr)
+ mixed_convection_nusselt, mixed_convection_nusselt_f32 takes (nu_forced, nu_natural, exponent, assisting)
+ richardson_number, richardson_number_f32 takes (gr, re)
+ popiel_churchill_vertical_cylinder_nusselt, popiel_churchill_vertical_cylinder_nusselt_f32 takes (ra, pr, l_over_d)
+ kuehn_goldstein_horizontal_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt_f32 takes (ra, pr)
+ zukauskas_tube_bank_nusselt, zukauskas_tube_bank_nusselt_f32 takes (layout, re, pr, pr_wall, st_over_sl)
+ zukauskas_row_correction, zukauskas_row_correction_f32 takes (layout, rows)
+ tube_bank_max_velocity_ratio, tube_bank_max_velocity_ratio_f32 takes (layout, st_over_d, sl_over_d)
 
 =head1 ERRORS
 
