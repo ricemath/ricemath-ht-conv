@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions derived from each call's C error detail."""
 
 from ._native import LIB, ErrorDetail
@@ -13,7 +14,7 @@ class HtconvError(Exception):
         self.kind_name = LIB.rm_htconv_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
@@ -38,6 +39,7 @@ def check(code: int, detail: ErrorDetail) -> None:
     """
     if code:
         error = {1: InvalidInputError, 2: NoValueError, 3: OutOfRangeError}.get(
-            LIB.rm_htconv_error_kind(code), HtconvError
+            LIB.rm_htconv_error_kind(code),
+            HtconvError,
         )
         raise error(code, detail)

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Package surface and loader checks."""
 
 import ast
@@ -6,9 +7,11 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import ricemath_ht_conv as ht
 
+CHECK = TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -17,18 +20,19 @@ def test_public_surface() -> None:
     tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
     declarations = {node.name: node for node in tree.body if hasattr(node, "name")}
     for name in ht.__all__:
-        assert name in declarations
+        CHECK.assertIn(name, declarations)
         node = declarations[name]
         if isinstance(node, ast.FunctionDef):
-            assert list(inspect.signature(getattr(ht, name)).parameters) == [
-                arg.arg for arg in node.args.args
-            ]
+            CHECK.assertEqual(
+                list(inspect.signature(getattr(ht, name)).parameters),
+                [arg.arg for arg in node.args.args],
+            )
     version = next(
         line
         for line in (ROOT / "Cargo.toml").read_text().splitlines()
         if line.startswith("version = ")
     ).split('"')[1]
-    assert ht.__version__ == version
+    CHECK.assertEqual(ht.__version__, version)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -42,7 +46,7 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert str(missing) in result.stderr
-    assert "target/release" in result.stderr
+    CHECK.assertNotEqual(result.returncode, 0)
+    CHECK.assertIn("LibraryNotFoundError", result.stderr)
+    CHECK.assertIn(str(missing), result.stderr)
+    CHECK.assertIn("target/release", result.stderr)
