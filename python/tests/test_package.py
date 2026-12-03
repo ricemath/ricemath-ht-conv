@@ -18,17 +18,19 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_public_surface() -> None:
     """Given the stub, exported functions have the same parameter names."""
     tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
-    declarations = {
-        node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
-    }
-    for name in ht.__all__:
-        if name not in declarations:
-            pytest.fail(name)
+    declarations = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    for name in vars(ht)["__all__"]:
         node = declarations[name]
-        if isinstance(node, ast.FunctionDef) and list(
-            inspect.signature(getattr(ht, name)).parameters,
-        ) != [arg.arg for arg in node.args.args]:
+        function = getattr(ht, name)
+        if isinstance(node, ast.FunctionDef) and (
+            list(inspect.signature(function).parameters) != [arg.arg for arg in node.args.args]
+            or function.__name__ != name
+            or not function.__doc__
+            or function.__signature__.return_annotation != function.__annotations__["return"]
+        ):
             pytest.fail(name)
+    if (ht.TubeLayout.ALIGNED, ht.TubeLayout.STAGGERED) != (0, 1):
+        pytest.fail("tube layout ABI")
 
     version = next(
         line
