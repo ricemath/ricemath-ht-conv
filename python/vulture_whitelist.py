@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # vulture whitelist: public stub parameters (owner 2026-12-02)
 # Copyright (c) 2026 Kevin J. Rice
 """References for parameters declared in the public typing stub."""

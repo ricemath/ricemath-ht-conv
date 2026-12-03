@@ -1,10 +1,12 @@
-# Copyright (c) 2026 Kevin J. Rice
+from builtins import float as _F
 
+# Copyright (c) 2026 Kevin J. Rice
 from ._errors import HtconvError as HtconvError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError
 from ._errors import OutOfRangeError as OutOfRangeError
 from ._functions import Estimate as Estimate
+from ._functions import Estimate as _E
 from ._functions import HeatFlow as HeatFlow
 from ._functions import TubeLayout as TubeLayout
 from ._native import LibraryNotFoundError as LibraryNotFoundError
@@ -25,15 +27,5 @@ def petukhov_nusselt(re: float, pr: float, fd: float) -> Estimate: ...
 def petukhov_nusselt_f32(re: float, pr: float, fd: float) -> Estimate: ...
 def hausen_nusselt(re: float, pr: float, d_over_l: float) -> Estimate: ...
 def hausen_nusselt_f32(re: float, pr: float, d_over_l: float) -> Estimate: ...
-def sieder_tate_laminar_nusselt(
-    re: float,
-    pr: float,
-    d_over_l: float,
-    viscosity_ratio: float,
-) -> Estimate: ...
-def sieder_tate_laminar_nusselt_f32(
-    re: float,
-    pr: float,
-    d_over_l: float,
-    viscosity_ratio: float,
-) -> Estimate: ...
+def sieder_tate_laminar_nusselt(re: _F, pr: _F, d_over_l: _F, viscosity_ratio: _F) -> _E: ...
+def sieder_tate_laminar_nusselt_f32(re: _F, pr: _F, d_over_l: _F, viscosity_ratio: _F) -> _E: ...

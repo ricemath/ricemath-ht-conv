@@ -7,8 +7,16 @@ from ._functions import Estimate, HeatFlow, TubeLayout
 from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_htconv_version().decode()
-_EXPORTS = "Estimate HeatFlow HtconvError InvalidInputError LibraryNotFoundError"
-__all__ = _EXPORTS.split() + ["NoValueError", "OutOfRangeError", "TubeLayout"]
+__all__ = [
+    "Estimate",
+    "HeatFlow",
+    "HtconvError",
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "OutOfRangeError",
+    "TubeLayout",
+]
 __all__ += [name + suffix for name in _functions.FUNCTIONS for suffix in ("", "_f32")]
 for _name in _functions.FUNCTIONS:
     for _suffix in ("", "_f32"):
