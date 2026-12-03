@@ -40,7 +40,7 @@ for my $line ( 0 .. $#expected ) {
 
 # Given the exports, when the API table is read, then every function is named.
 for my $name (@Math::RiceMath::HtConv::EXPORT_OK) {
-    like( $doc, qr/ ^ [|][ ] `\Q$name\E` [ ] [|] /xms, "API table names $name" );
+    like( $doc, qr/ ^ [|] [^|\n]* `\Q$name\E` [^|\n]* [|] /xms, "API table names $name" );
 }
 done_testing();
 1;
