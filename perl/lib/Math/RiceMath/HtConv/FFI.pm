@@ -41,11 +41,6 @@ my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
 my ( $ffi, %function );
 
-# Release call wrappers while their record cleanup callbacks are still alive.
-END {
-    %function = ();
-    undef $ffi;
-}
 
 sub library_path {
     my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) ) // q{};
