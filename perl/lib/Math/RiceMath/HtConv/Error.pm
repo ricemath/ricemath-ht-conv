@@ -11,8 +11,9 @@ use overload
 
 our $VERSION = '0.1.0';
 
-my @FIELDS = qw(status kind kind_name field reason position expected found index expected_value found_value);
-my @KINDS  = qw(InvalidInput NoValue OutOfRange NullPointer Panic UnknownError LibraryNotFound);
+my @FIELDS
+    = qw(status kind kind_name field reason position expected found index expected_value found_value);
+my @KINDS = qw(InvalidInput NoValue OutOfRange NullPointer Panic UnknownError LibraryNotFound);
 
 ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make accessors and subclasses
 {
@@ -37,12 +38,15 @@ sub _default_message {
     my ($self) = @_;
     my $name   = $self->{kind_name} // 'error';
     my $text   = "htconv $name";
-    $text .= " in argument $self->{field}" if defined $self->{field} && length $self->{field};
+    $text .= " in argument $self->{field}" if defined $self->{field}  && length $self->{field};
     $text .= ": $self->{reason}"           if defined $self->{reason} && length $self->{reason};
     return $text;
 }
 
-sub message { return $_[0]{message} }
+sub message {
+    my ($self) = @_;
+    return $self->{message};
+}
 
 1;
 
