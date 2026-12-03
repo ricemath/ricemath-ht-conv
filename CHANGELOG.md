@@ -4,6 +4,7 @@
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_htconv.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/ht-conv`, private, not published) for the 31 functions of the C library; every fixture row replays under Node with the bits of the native build.
+- Python package `python/ricemath_ht_conv` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the Rust core.
 
 ## 0.1.0 (not published)
 
