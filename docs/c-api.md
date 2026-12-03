@@ -133,6 +133,18 @@ The core rustdoc and `spec/` give the full input definitions and methods.
 | internal_classic | `seban_shimazaki_nusselt` | pe | Pe from 100 to 1e4 |
 | internal_classic | `skupinski_nusselt` | pe | Pe from 100 to 1e4 |
 | internal_classic | `lyon_nusselt` | pe | Pe from 100 to 1e4 |
+| internal_laminar | `vdi_laminar_mean_nusselt_t` | re, pr, d_over_l | Constant wall temperature; range as the core docs |
+| internal_laminar | `shah_entry_mean_nusselt_t` | re, pr, d_over_l | Constant wall temperature; range as the core docs |
+| internal_laminar | `shah_london_rectangular_nusselt_t` | aspect | Rectangular duct; range as the core docs |
+| internal_laminar | `shah_london_rectangular_nusselt_h1` | aspect | Rectangular duct; range as the core docs |
+| internal_laminar | `rectangular_hydraulic_diameter` | width, height | No range flag; returns 2 w h / (w + h) |
+| internal_turbulent | `haaland_friction_factor` | re, rel_roughness | Range as the core docs |
+| internal_turbulent | `swamee_jain_friction_factor` | re, rel_roughness | Range as the core docs |
+| internal_turbulent | `colebrook_friction_factor` | re, rel_roughness | Range as the core docs |
+| natural_external | `mixed_convection_nusselt` | nu_forced, nu_natural, exponent, assisting | `assisting` is int32: 0 opposing, 1 assisting; any other value is invalid input at position 3 |
+| natural_external | `richardson_number` | gr, re | Range as the core docs |
+| natural_external | `popiel_churchill_vertical_cylinder_nusselt` | ra, pr, l_over_d | Range as the core docs |
+| natural_external | `kuehn_goldstein_horizontal_cylinder_nusselt` | ra, pr | Range as the core docs |
 
 `fd` is the Darcy friction factor; viscosity ratios are bulk / wall.
 `pr_wall` is Pr at the wall. Bank Re uses tube diameter and largest bank velocity.
