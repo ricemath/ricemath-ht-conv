@@ -16,6 +16,7 @@ __all__ = [
     "OutOfRangeError",
     "TubeLayout",
 ]
+# The factory table exports every correlation in both native precisions.
 __all__ += [name + suffix for name in _functions.FUNCTIONS for suffix in ("", "_f32")]
 for _name in _functions.FUNCTIONS:
     for _suffix in ("", "_f32"):
