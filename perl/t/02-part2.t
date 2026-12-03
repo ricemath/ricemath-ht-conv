@@ -74,7 +74,6 @@ sub core_bits {
     return \@bits;
 }
 my $bits = core_bits( \@cases );
-my $ffi  = FFI::Platypus->new( api => 2, lib => Math::RiceMath::HtConv::FFI::library_path() );
 for my $case (@cases) {
     my ( $name, $single, $input ) = @{$case};
     my $public   = $name . ( $single ? '_f32' : q{} );
