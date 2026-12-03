@@ -9,15 +9,6 @@ use Math::RiceMath::HtConv::FFI   ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
-sub _make_sub {
-    my ( $name, $is_f32, @arg_names ) = @_;
-    my $c_name = "rm_htconv_$name" . ( $is_f32 ? '_f32' : q{} );
-    my $count  = scalar @arg_names;
-    return sub {
-        croak "$name needs $count arguments (@arg_names)" if @_ != $count;
-        return Math::RiceMath::HtConv::FFI::call_estimate( $c_name, $is_f32, @_ );
-    };
-}
 ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make the subs from the table
 {
     no strict 'refs';
@@ -29,7 +20,12 @@ sub _make_sub {
         my @arg_names = split /, [ ]/xms, $args;
         for my $is_f32 ( 0, 1 ) {
             my $public = $name . ( $is_f32 ? '_f32' : q{} );
-            *{ __PACKAGE__ . "::$public" } = _make_sub( $name, $is_f32, @arg_names );
+            my $count  = scalar @arg_names;
+            *{ __PACKAGE__ . "::$public" } = sub {
+                croak "$name needs $count arguments (@arg_names)" if @_ != $count;
+                return Math::RiceMath::HtConv::FFI::call_estimate( "rm_htconv_$public", $is_f32,
+                    @_ );
+            };
             push @EXPORT_OK, $public;
         }
     }
@@ -85,5 +81,9 @@ an input. C<_f32> variants compute in single precision through FFI::Platypus.
 
 Non-zero C status throws the matching L<Math::RiceMath::HtConv::Error> subclass.
 Missing libraries throw C<LibraryNotFound>; wrong argument counts croak.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
 
 =cut
