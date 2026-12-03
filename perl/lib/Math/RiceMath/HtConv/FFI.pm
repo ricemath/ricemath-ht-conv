@@ -1,35 +1,22 @@
 package Math::RiceMath::HtConv::FFI;
-
-package Math::RiceMath::HtConv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 use 5.020;
 use strict;
 use warnings;
-use FFI::Platypus::Record;
-record_layout_1(
-    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-        double expected_value double found_value),
-    'string(32)'  => 'field',
-    'string(128)' => 'reason'
-);
-
-package Math::RiceMath::HtConv::FFI::Estimate;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
-use FFI::Platypus::Record;
-record_layout_1( double => 'value', sint32 => 'out_of_range' );
-
-package Math::RiceMath::HtConv::FFI::EstimateF32;    ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
-use FFI::Platypus::Record;
-record_layout_1( float => 'value', sint32 => 'out_of_range' );
-
-package Math::RiceMath::HtConv::FFI;                 ## no critic (Modules::ProhibitMultiplePackages) -- record packages sit with the loader
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::HtConv::Error ();
 our $VERSION = '0.1.0';
 my $ENV_NAME = 'RICEMATH_HT_CONV_LIB';
 my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
+
+# Record layouts as the C header: detail is code, set, three u64, two doubles, field[32], reason[128].
+my $DETAIL_PACK   = 'l L Q Q Q d d Z32 Z128';
+my $DETAIL_SIZE   = 208;
+my %ESTIMATE_PACK = ( 0 => [ 'd l', 16 ], 1 => [ 'f l', 8 ] );
 my ( $ffi, %function );
 
 sub library_path {
@@ -47,24 +34,24 @@ sub library_path {
 }
 
 sub _throw_code {
-    my ( $code, $detail ) = @_;
+    my ( $code, $detail_buffer ) = @_;
     my $kind = $code & 255;
     my $fn   = $function{kind_name}
         //= $ffi->function( rm_htconv_error_kind_name => ['sint32'] => 'string' );
-    my $mask = $detail->set;
+    my ( undef, $mask, @rest ) = unpack $DETAIL_PACK, $detail_buffer;
+    my ( $field, $reason ) = splice @rest, -2;
     my %args = (
         status    => $code,
         kind      => $kind,
         kind_name => $fn->($code),
         position  => ( $code >> 8 ) ? ( $code >> 8 ) - 1 : undef,
+        field     => $field,
+        reason    => $reason,
     );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
-        $args{$name} = $mask & $bit ? $detail->$name : undef;
+        $args{$name} = $mask & $bit ? shift @rest : undef;
         $bit <<= 1;
-    }
-    for my $name (qw(field reason)) {
-        $args{$name} = unpack 'Z*', $detail->$name;
     }
     my $class = 'Math::RiceMath::HtConv::Error::' . ( $KIND_CLASS[$kind] // 'UnknownError' );
     return $class->throw(%args);
@@ -73,18 +60,17 @@ sub _throw_code {
 sub call_estimate {
     my ( $c_name, $is_f32, @args ) = @_;
     $ffi //= FFI::Platypus->new( api => 2, lib => library_path() );
-    my $result_class = __PACKAGE__ . '::Estimate' . ( $is_f32 ? 'F32' : q{} );
-    my $out          = $result_class->new;
-    my $detail       = Math::RiceMath::HtConv::FFI::Detail->new;
-    my $fn           = $function{$c_name} //= $ffi->function(
-        $c_name => [
-            ( $is_f32 ? 'float' : 'double' ) x @args, "record($result_class)*",
-            'record(Math::RiceMath::HtConv::FFI::Detail)*'
-        ] => 'sint32'
-    );
-    my $code = $fn->( @args, $out, $detail );
-    _throw_code( $code, $detail ) if $code != 0;
-    return { value => $out->value, out_of_range => $out->out_of_range };
+    my ( $layout, $size ) = @{ $ESTIMATE_PACK{ $is_f32 ? 1 : 0 } };
+    my $out_buffer    = "\0" x $size;
+    my $detail_buffer = "\0" x $DETAIL_SIZE;
+    my ($out_ptr)     = scalar_to_buffer($out_buffer);
+    my ($detail_ptr)  = scalar_to_buffer($detail_buffer);
+    my $fn            = $function{$c_name} //= $ffi->function(
+        $c_name => [ ( $is_f32 ? 'float' : 'double' ) x @args, 'opaque', 'opaque' ] => 'sint32' );
+    my $code = $fn->( @args, $out_ptr, $detail_ptr );
+    _throw_code( $code, $detail_buffer ) if $code != 0;
+    my ( $value, $out_of_range ) = unpack $layout, $out_buffer;
+    return { value => $value, out_of_range => $out_of_range };
 }
 1;
 __END__
@@ -94,6 +80,7 @@ __END__
 Math::RiceMath::HtConv::FFI - Internal FFI::Platypus plumbing of Math::RiceMath::HtConv
 
 C<library_path> resolves the environment override or repository release library.
-C<call_estimate> uses caller-owned result and detail records and throws on error.
+C<call_estimate> uses caller-owned result and detail buffers laid out as the C
+header structs, and throws on error.
 
 =cut
