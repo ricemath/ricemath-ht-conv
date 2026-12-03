@@ -30,6 +30,9 @@ class OutOfRangeError(HtconvError, ArithmeticError):
     """The core returned a range error."""
 
 
+_ERRORS = {1: InvalidInputError, 2: NoValueError, 3: OutOfRangeError}
+
+
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the exception corresponding to a nonzero C status.
 
@@ -38,8 +41,4 @@ def check(code: int, detail: ErrorDetail) -> None:
 
     """
     if code:
-        error = {1: InvalidInputError, 2: NoValueError, 3: OutOfRangeError}.get(
-            LIB.rm_htconv_error_kind(code),
-            HtconvError,
-        )
-        raise error(code, detail)
+        raise _ERRORS.get(LIB.rm_htconv_error_kind(code), HtconvError)(code, detail)

@@ -36,10 +36,8 @@ def test_public_surface() -> None:
             pytest.fail(name)
     if (ht.TubeLayout.ALIGNED, ht.TubeLayout.STAGGERED) != (0, 1):
         pytest.fail("tube layout ABI")
-    if (
-        ht.__version__
-        != re.findall(r'^version = "(.*?)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[0]
-    ):
+    version = re.findall('version = "(.*?)"', (ROOT / "Cargo.toml").read_text())[0]
+    if ht.__version__ != version:
         pytest.fail("version differs")
 
 
