@@ -7,7 +7,7 @@ from enum import IntEnum
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, ErrorDetail, NativeEstimate, NativeEstimateF32
+from ._native import LIB, PROTOTYPES, ErrorDetail, NativeEstimate, NativeEstimateF32
 
 
 @dataclass(frozen=True)
@@ -23,16 +23,17 @@ TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
 _RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
 RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}
-FUNCTIONS = {
-    "dittus_boelter_nusselt": ("re", "pr", "heat_flow"),
-    "gnielinski_nusselt": ("re", "pr", "fd"),
-    "petukhov_friction_factor": ("re",),
-    "sieder_tate_turbulent_nusselt": ("re", "pr", "viscosity_ratio"),
-    "colburn_nusselt": ("re", "pr"),
-    "petukhov_nusselt": ("re", "pr", "fd"),
-    "hausen_nusselt": ("re", "pr", "d_over_l"),
-    "sieder_tate_laminar_nusselt": ("re", "pr", "d_over_l", "viscosity_ratio"),
-}
+_PARAMETERS = [
+    "re pr heat_flow",
+    "re pr fd",
+    "re",
+    "re pr viscosity_ratio",
+    "re pr",
+    "re pr fd",
+    "re pr d_over_l",
+    "re pr d_over_l viscosity_ratio",
+]
+FUNCTIONS = {n: tuple(p.split()) for n, p in zip(PROTOTYPES, _PARAMETERS, strict=False)}
 
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
