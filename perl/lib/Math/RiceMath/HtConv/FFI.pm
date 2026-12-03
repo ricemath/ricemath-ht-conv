@@ -5,8 +5,6 @@ use warnings;
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus 2.00;
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::HtConv::Error ();
 our $VERSION = '0.1.0';
 my $ENV_NAME = 'RICEMATH_HT_CONV_LIB';
@@ -60,12 +58,18 @@ sub _throw_code {
 
 sub call_estimate {
     my ( $c_name, $is_f32, @args ) = @_;
-    $ffi //= FFI::Platypus->new( api => 2, lib => library_path() );
+    if ( !$ffi ) {
+
+        # Loaded on first call, so the files compile where FFI::Platypus is absent.
+        require FFI::Platypus;
+        require FFI::Platypus::Buffer;
+        $ffi = FFI::Platypus->new( api => 2, lib => library_path() );
+    }
     my ( $layout, $size ) = @{ $ESTIMATE_PACK{ $is_f32 ? 1 : 0 } };
     my $out_buffer    = "\0" x $size;
     my $detail_buffer = "\0" x $DETAIL_SIZE;
-    my ($out_ptr)     = scalar_to_buffer($out_buffer);
-    my ($detail_ptr)  = scalar_to_buffer($detail_buffer);
+    my ($out_ptr)     = FFI::Platypus::Buffer::scalar_to_buffer($out_buffer);
+    my ($detail_ptr)  = FFI::Platypus::Buffer::scalar_to_buffer($detail_buffer);
     my $fn            = $function{$c_name} //= $ffi->function(
         $c_name => [ ( $is_f32 ? 'float' : 'double' ) x @args, 'opaque', 'opaque' ] => 'sint32' );
     my $code = $fn->( @args, $out_ptr, $detail_ptr );
