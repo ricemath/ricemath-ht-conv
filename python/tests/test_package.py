@@ -22,11 +22,10 @@ def test_public_surface() -> None:
         if name not in declarations:
             pytest.fail(name)
         node = declarations[name]
-        if isinstance(node, ast.FunctionDef):
-            if list(inspect.signature(getattr(ht, name)).parameters) != [
-                arg.arg for arg in node.args.args
-            ]:
-                pytest.fail(name)
+        if isinstance(node, ast.FunctionDef) and list(
+            inspect.signature(getattr(ht, name)).parameters
+        ) != [arg.arg for arg in node.args.args]:
+            pytest.fail(name)
 
     version = next(
         line
