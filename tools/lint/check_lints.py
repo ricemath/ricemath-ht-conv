@@ -24,10 +24,10 @@ Prints "check_lints: <path>: <fault>" per fault and exits 1; else
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -191,6 +191,30 @@ def files(root: pathlib.Path, suffixes: tuple[str, ...]) -> list[pathlib.Path]:
         for p in root.rglob("*")
         if p.is_file() and p.suffix in suffixes and not SKIP & set(p.relative_to(root).parts)
     )
+
+
+def spawn(argv: list[str]) -> tuple[int, str, str]:
+    """Run a program (argv[0] is a full path) and return its exit code, stdout and stderr."""
+    with tempfile.TemporaryDirectory() as scratch:
+        out_path = pathlib.Path(scratch) / "out"
+        err_path = pathlib.Path(scratch) / "err"
+        out_fd = os.open(out_path, os.O_WRONLY | os.O_CREAT, 0o600)
+        err_fd = os.open(err_path, os.O_WRONLY | os.O_CREAT, 0o600)
+        try:
+            actions = [
+                (os.POSIX_SPAWN_DUP2, out_fd, 1),
+                (os.POSIX_SPAWN_DUP2, err_fd, 2),
+            ]
+            pid = os.posix_spawn(argv[0], argv, os.environ, file_actions=actions)
+        finally:
+            os.close(out_fd)
+            os.close(err_fd)
+        _, status = os.waitpid(pid, 0)
+        return (
+            os.waitstatus_to_exitcode(status),
+            out_path.read_text(encoding="utf-8"),
+            err_path.read_text(encoding="utf-8"),
+        )
 
 
 def significant(text: str) -> list[str]:
@@ -372,7 +396,7 @@ def rule_r5(root: pathlib.Path) -> list[str]:
             for d in json.loads(out_text)
         }
     except (ValueError, KeyError):
-        return [f"ruff: no JSON output: {run.stderr.strip()[:200]}"]
+        return [f"ruff: no JSON output: {err_text.strip()[:200]}"]
     if found != want:
         extra = sorted(found - want)
         gone = sorted(want - found)
