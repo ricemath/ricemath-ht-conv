@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Copyright (c) 2026 Kevin J. Rice. Concurrent calls retain serial bits and errors."""
 
 import ctypes as ct
@@ -7,7 +8,7 @@ from time import monotonic
 
 import ricemath_ht_conv as ht
 from ricemath_ht_conv._native import LIB, NativeEstimate
-from test_replay import FUNCTIONS, ReplayRow, read_results
+from test_replay import FUNCTIONS, ReplayRow, read_results, require
 
 
 def outcome(row: ReplayRow) -> tuple[object, ...]:
@@ -27,6 +28,7 @@ def outcome(row: ReplayRow) -> tuple[object, ...]:
 
 def test_threads_equal_serial_bits() -> None:
     """Given fixture calls, when eight threads repeat them, then serial bits agree."""
+    time_limit = 20
     started = monotonic()
     rows, _ = read_results()
     serial = [outcome(row) for row in rows]
@@ -35,8 +37,8 @@ def test_threads_equal_serial_bits() -> None:
     # ctypes releases the Python lock during the C call.
     with ThreadPoolExecutor(max_workers=8) as pool:
         for _ in range(4):
-            assert list(pool.map(outcome, rows)) == serial
-    assert monotonic() - started < 20
+            require(list(pool.map(outcome, rows)) == serial, "concurrent outcome differs")
+    require(monotonic() - started < time_limit, "thread replay exceeded 20 seconds")
 
 
 def failing_code() -> int:
@@ -51,6 +53,6 @@ def test_error_code_survives_other_thread_and_call() -> None:
         code = pool.submit(failing_code).result()
     out = NativeEstimate()
     other = LIB.rm_htconv_colburn_nusselt(-1.0, 0.7, ct.byref(out), None)
-    assert other != code
-    assert (LIB.rm_htconv_error_kind(other), (other >> 8) - 1) == (1, 0)
-    assert (LIB.rm_htconv_error_kind(code), (code >> 8) - 1) == (1, 1)
+    require(other != code, "failures must identify different arguments")
+    require((LIB.rm_htconv_error_kind(other), (other >> 8) - 1) == (1, 0), "main code")
+    require((LIB.rm_htconv_error_kind(code), (code >> 8) - 1) == (1, 1), "worker code")
