@@ -50,7 +50,8 @@ sub _throw_code {
     );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
-        $args{$name} = $mask & $bit ? shift @rest : undef;
+        my $value = shift @rest;
+        $args{$name} = $mask & $bit ? $value : undef;
         $bit <<= 1;
     }
     my $class = 'Math::RiceMath::HtConv::Error::' . ( $KIND_CLASS[$kind] // 'UnknownError' );

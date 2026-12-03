@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use overload
-    '""'     => \&message,
+    '""'     => sub { return $_[0]{message} },
     'bool'   => sub {1},
     fallback => 1;
 our $VERSION = '0.1.0';
