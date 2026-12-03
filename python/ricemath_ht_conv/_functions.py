@@ -23,17 +23,11 @@ TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
 _RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
 RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}
-_PARAMETERS = [
-    "re pr heat_flow",
-    "re pr fd",
-    "re",
-    "re pr viscosity_ratio",
-    "re pr",
-    "re pr fd",
-    "re pr d_over_l",
-    "re pr d_over_l viscosity_ratio",
-]
-FUNCTIONS = {n: tuple(p.split()) for n, p in zip(PROTOTYPES, _PARAMETERS, strict=False)}
+_ARGS = (
+    "re pr heat_flow;re pr fd;re;re pr viscosity_ratio;re pr;re pr fd;"
+    "re pr d_over_l;re pr d_over_l viscosity_ratio"
+)
+FUNCTIONS = {n: tuple(p.split()) for n, p in zip(PROTOTYPES, _ARGS.split(";"), strict=False)}
 
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:

@@ -31,11 +31,6 @@ _ERRORS = {1: InvalidInputError, 2: NoValueError, 3: OutOfRangeError}
 
 
 def check(code: int, detail: ErrorDetail) -> None:
-    """Raise the exception corresponding to a nonzero C status.
-
-    Raises:
-        HtconvError: The native call failed, with a subclass for kinds 1 to 3.
-
-    """
+    """Raise the exception corresponding to a nonzero C status."""
     if code:
         raise _ERRORS.get(LIB.rm_htconv_error_kind(code), HtconvError)(code, detail)
