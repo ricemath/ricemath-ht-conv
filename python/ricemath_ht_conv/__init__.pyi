@@ -47,14 +47,8 @@ def petukhov_nusselt_f32(re: float, pr: float, fd: float) -> Estimate: ...
 def hausen_nusselt(re: float, pr: float, d_over_l: float) -> Estimate: ...
 def hausen_nusselt_f32(re: float, pr: float, d_over_l: float) -> Estimate: ...
 def sieder_tate_laminar_nusselt(
-    re: float,
-    pr: float,
-    d_over_l: float,
-    viscosity_ratio: float,
+    re: float, pr: float, d_over_l: float, viscosity_ratio: float
 ) -> Estimate: ...
 def sieder_tate_laminar_nusselt_f32(
-    re: float,
-    pr: float,
-    d_over_l: float,
-    viscosity_ratio: float,
+    re: float, pr: float, d_over_l: float, viscosity_ratio: float
 ) -> Estimate: ...

@@ -30,10 +30,7 @@ class ErrorDetail(ct.Structure):
         [("code", ct.c_int32), ("set", ct.c_uint32)]
         + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
         + [(name, ct.c_double) for name in ("expected_value", "found_value")]
-        + [
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ]
+        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
     )
 
 
