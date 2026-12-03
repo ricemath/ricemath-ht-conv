@@ -103,7 +103,8 @@ for my $case (@cases) {
     my $public   = $name . ( $single ? '_f32' : q{} );
     my $result   = Math::RiceMath::HtConv->can($public)->( @{$args} );
     my $format   = $single ? 'f<' : 'd<';
-    my $expected = pack $single ? 'L<' : 'Q<', hex shift @{$bits};
+    my $hex      = shift @{$bits};
+    my $expected = reverse pack 'H*', ( q{0} x ( ( $single ? 8 : 16 ) - length $hex ) ) . $hex;
     is( pack( $format, $result->{value} ), $expected, "$public matches Rust bits" );
 }
 
