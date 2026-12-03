@@ -18,10 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_public_surface() -> None:
     """Given the stub, exported functions have the same parameter names."""
     tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
-    declarations = {node.name: node for node in tree.body if hasattr(node, "name")}
+    declarations = {
+        node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    }
     for name in ht.__all__:
-        if name not in declarations:
-            pytest.fail(name)
+        assert name in declarations
         node = declarations[name]
         if isinstance(node, ast.FunctionDef) and list(
             inspect.signature(getattr(ht, name)).parameters,
@@ -42,7 +43,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_ht_conv"],
-        env={**os.environ, "RICEMATH_HT_CONV_LIB": str(missing)},
+        env=os.environ | {"RICEMATH_HT_CONV_LIB": str(missing)},
         capture_output=True,
         text=True,
         check=False,
