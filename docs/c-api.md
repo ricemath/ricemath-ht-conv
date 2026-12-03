@@ -78,10 +78,11 @@ Enum values are fixed:
 
 ## Functions
 
-The 31 functions below each have f64 and f32 exports. Names omit `rm_htconv_`
+The 42 functions below each have f64 and f32 exports. Names omit `rm_htconv_`
 and `_f32`; the arguments column omits the final `out` and `detail` pointers.
 All groups and ratios are dimensionless. Floating inputs must be finite and
-positive, except `ra` and `d_over_l`, which allow zero. Diameter ratios must be
+positive, except `ra`, `d_over_l` and `pe`, which allow zero.
+`xi_over_x` must be finite, at least zero and below one. Diameter ratios must be
 above 1; `st_over_d` must be above 1, and staggered diagonal pitches must not
 overlap. `rows` must be at least 1. A finite positive result is required.
 Ranges describe applicability; an extrapolation is flagged rather than rejected.
@@ -120,6 +121,18 @@ The core rustdoc and `spec/` give the full input definitions and methods.
 | enclosure | `macgregor_emery_vertical_enclosure_nusselt` | ra, pr, h_over_l | Ra from 1e4 to 1e7; Pr from 1 to 2e4; H/L from 10 to 40 |
 | annulus | `concentric_cylinders_conductivity_ratio` | ra, pr, diameter_ratio | Effective Ra_c from 1e2 to 1e7; returns k_eff / k |
 | annulus | `concentric_spheres_conductivity_ratio` | ra, pr, diameter_ratio | Effective Ra_s from 1e2 to 1e4; returns k_eff / k |
+
+| cylinder_sphere | `fand_cylinder_nusselt` | re, pr | Re from 0.1 to 1e5 |
+| cylinder_sphere | `perkins_leppert_cylinder_nusselt` | re, pr, viscosity_ratio | Re from 2e3 to 1.2e5; Pr from 1 to 7 |
+| cylinder_sphere | `sanitjai_goldstein_cylinder_nusselt` | re, pr | Re from 2e3 to 9e4; Pr from 0.7 to 176 |
+| flat_plate | `flat_plate_laminar_heat_flux_local_nusselt` | re, pr | Re below 5e5; Pr at least 0.6 |
+| flat_plate | `flat_plate_turbulent_heat_flux_local_nusselt` | re, pr | Re from 5e5 to 1e8; Pr from 0.6 to 60 |
+| flat_plate | `churchill_ozoe_heat_flux_local_nusselt` | re, pr | Re below 5e5 |
+| flat_plate | `unheated_start_laminar_factor` | xi_over_x | No range flag; returns a multiplier; 0 <= xi_over_x < 1 |
+| flat_plate | `unheated_start_turbulent_factor` | xi_over_x | No range flag; returns a multiplier; 0 <= xi_over_x < 1 |
+| internal_classic | `seban_shimazaki_nusselt` | pe | Pe from 100 to 1e4 |
+| internal_classic | `skupinski_nusselt` | pe | Pe from 100 to 1e4 |
+| internal_classic | `lyon_nusselt` | pe | Pe from 100 to 1e4 |
 
 `fd` is the Darcy friction factor; viscosity ratios are bulk / wall.
 `pr_wall` is Pr at the wall. Bank Re uses tube diameter and largest bank velocity.

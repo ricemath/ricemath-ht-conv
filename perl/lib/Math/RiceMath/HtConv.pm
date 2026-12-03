@@ -32,6 +32,17 @@ my @TABLE = (
     [ sieder_tate_turbulent_nusselt              => qw(re pr viscosity_ratio) ],
     [ colburn_nusselt                            => qw(re pr) ],
     [ petukhov_nusselt                           => qw(re pr fd) ],
+    [ fand_cylinder_nusselt => qw(re pr) ],
+    [ perkins_leppert_cylinder_nusselt => qw(re pr viscosity_ratio) ],
+    [ sanitjai_goldstein_cylinder_nusselt => qw(re pr) ],
+    [ flat_plate_laminar_heat_flux_local_nusselt => qw(re pr) ],
+    [ flat_plate_turbulent_heat_flux_local_nusselt => qw(re pr) ],
+    [ churchill_ozoe_heat_flux_local_nusselt => qw(re pr) ],
+    [ unheated_start_laminar_factor => qw(xi_over_x) ],
+    [ unheated_start_turbulent_factor => qw(xi_over_x) ],
+    [ seban_shimazaki_nusselt => qw(pe) ],
+    [ skupinski_nusselt => qw(pe) ],
+    [ lyon_nusselt => qw(pe) ],
 );
 
 sub _make_sub {
@@ -114,6 +125,28 @@ of the first input outside it). The C<_f32> function of each pair computes in si
 =item colburn_nusselt, colburn_nusselt_f32 (re, pr)
 
 =item petukhov_nusselt, petukhov_nusselt_f32 (re, pr, fd)
+
+=item fand_cylinder_nusselt, fand_cylinder_nusselt_f32 (re, pr)
+
+=item perkins_leppert_cylinder_nusselt, perkins_leppert_cylinder_nusselt_f32 (re, pr, viscosity_ratio)
+
+=item sanitjai_goldstein_cylinder_nusselt, sanitjai_goldstein_cylinder_nusselt_f32 (re, pr)
+
+=item flat_plate_laminar_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt_f32 (re, pr)
+
+=item flat_plate_turbulent_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt_f32 (re, pr)
+
+=item churchill_ozoe_heat_flux_local_nusselt, churchill_ozoe_heat_flux_local_nusselt_f32 (re, pr)
+
+=item unheated_start_laminar_factor, unheated_start_laminar_factor_f32 (xi_over_x)
+
+=item unheated_start_turbulent_factor, unheated_start_turbulent_factor_f32 (xi_over_x)
+
+=item seban_shimazaki_nusselt, seban_shimazaki_nusselt_f32 (pe)
+
+=item skupinski_nusselt, skupinski_nusselt_f32 (pe)
+
+=item lyon_nusselt, lyon_nusselt_f32 (pe)
 
 =back
 
