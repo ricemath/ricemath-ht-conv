@@ -11,16 +11,20 @@ class LibraryNotFoundError(OSError):
     """The explicit or repository library cannot be loaded."""
 
 
-class NativeEstimate(ct.Structure):
-    """Double precision C estimate."""
-
-    _fields_ = [("value", ct.c_double), ("out_of_range", ct.c_int32)]
-
-
-class NativeEstimateF32(ct.Structure):
-    """Single precision C estimate."""
-
-    _fields_ = [("value", ct.c_float), ("out_of_range", ct.c_int32)]
+NativeEstimate = type(
+    "NativeEstimate",
+    (ct.Structure,),
+    {
+        "_fields_": [("value", ct.c_double), ("out_of_range", ct.c_int32)],
+    },
+)
+NativeEstimateF32 = type(
+    "NativeEstimateF32",
+    (ct.Structure,),
+    {
+        "_fields_": [("value", ct.c_float), ("out_of_range", ct.c_int32)],
+    },
+)
 
 
 class ErrorDetail(ct.Structure):
@@ -35,39 +39,26 @@ class ErrorDetail(ct.Structure):
 
 
 # C export order; f is precision-dependent, integers retain their ABI widths.
-PROTOTYPES = {
-    "dittus_boelter_nusselt": "f f i32",
-    "gnielinski_nusselt": "f f f",
-    "petukhov_friction_factor": "f",
-    "sieder_tate_turbulent_nusselt": "f f f",
-    "colburn_nusselt": "f f",
-    "petukhov_nusselt": "f f f",
-    "hausen_nusselt": "f f f",
-    "sieder_tate_laminar_nusselt": "f f f f",
-    "flat_plate_laminar_local_nusselt": "f f",
-    "flat_plate_laminar_average_nusselt": "f f",
-    "flat_plate_turbulent_local_nusselt": "f f",
-    "flat_plate_mixed_average_nusselt": "f f f",
-    "churchill_ozoe_flat_plate_local_nusselt": "f f",
-    "churchill_bernstein_cylinder_nusselt": "f f",
-    "zukauskas_cylinder_nusselt": "f f f",
-    "whitaker_sphere_nusselt": "f f f",
-    "churchill_chu_vertical_plate_nusselt": "f f",
-    "churchill_chu_vertical_plate_laminar_nusselt": "f f",
-    "churchill_chu_horizontal_cylinder_nusselt": "f f",
-    "churchill_sphere_natural_nusselt": "f f",
-    "horizontal_plate_upper_hot_nusselt": "f",
-    "horizontal_plate_lower_hot_nusselt": "f",
-    "hollands_horizontal_enclosure_nusselt": "f",
-    "globe_dropkin_horizontal_enclosure_nusselt": "f f",
-    "catton_vertical_enclosure_nusselt": "f f f",
-    "macgregor_emery_vertical_enclosure_nusselt": "f f f",
-    "concentric_cylinders_conductivity_ratio": "f f f",
-    "concentric_spheres_conductivity_ratio": "f f f",
-    "zukauskas_tube_bank_nusselt": "i32 f f f f",
-    "zukauskas_row_correction": "i32 u32",
-    "tube_bank_max_velocity_ratio": "i32 f f",
-}
+PROTOTYPES = dict(
+    entry.split(":")
+    for entry in """
+dittus_boelter_nusselt:f f i32;gnielinski_nusselt:f f f;petukhov_friction_factor:f;
+sieder_tate_turbulent_nusselt:f f f;colburn_nusselt:f f;petukhov_nusselt:f f f;
+hausen_nusselt:f f f;sieder_tate_laminar_nusselt:f f f f;flat_plate_laminar_local_nusselt:f f;
+flat_plate_laminar_average_nusselt:f f;flat_plate_turbulent_local_nusselt:f f;
+flat_plate_mixed_average_nusselt:f f f;churchill_ozoe_flat_plate_local_nusselt:f f;
+churchill_bernstein_cylinder_nusselt:f f;zukauskas_cylinder_nusselt:f f f;
+whitaker_sphere_nusselt:f f f;churchill_chu_vertical_plate_nusselt:f f;
+churchill_chu_vertical_plate_laminar_nusselt:f f;churchill_chu_horizontal_cylinder_nusselt:f f;
+churchill_sphere_natural_nusselt:f f;horizontal_plate_upper_hot_nusselt:f;
+horizontal_plate_lower_hot_nusselt:f;hollands_horizontal_enclosure_nusselt:f;
+globe_dropkin_horizontal_enclosure_nusselt:f f;catton_vertical_enclosure_nusselt:f f f;
+macgregor_emery_vertical_enclosure_nusselt:f f f;concentric_cylinders_conductivity_ratio:f f f;
+concentric_spheres_conductivity_ratio:f f f;zukauskas_tube_bank_nusselt:i32 f f f f;
+zukauskas_row_correction:i32 u32;tube_bank_max_velocity_ratio:i32 f f;
+""".replace("\n", "").split(";")
+    if entry
+)
 
 
 def load() -> ct.CDLL:

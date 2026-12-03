@@ -19,19 +19,8 @@ class Estimate:
     out_of_range: str | None
 
 
-class HeatFlow(IntEnum):
-    """Direction of heat flow at the wall."""
-
-    TO_FLUID = 0
-    FROM_FLUID = 1
-
-
-class TubeLayout(IntEnum):
-    """Tube bank arrangement."""
-
-    ALIGNED = 0
-    STAGGERED = 1
-
+HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1})
+TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
 RANGES = dict(
     enumerate(
