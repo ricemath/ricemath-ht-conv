@@ -1,0 +1,63 @@
+"""Copyright (c) 2026 Kevin J. Rice. Internal-flow correlations with native float precision."""
+
+import ctypes as ct
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import IntEnum
+from inspect import Parameter, Signature
+
+from ._errors import check
+from ._native import LIB, PROTOTYPES, ErrorDetail, NativeEstimate, NativeEstimateF32
+
+
+@dataclass(frozen=True)
+class Estimate:
+    """Correlation value and first input outside its validity range."""
+
+    value: float
+    out_of_range: str | None
+
+
+HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1})
+TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
+
+_RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
+RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}
+_ARGS = (
+    "re pr heat_flow;re pr fd;re;re pr viscosity_ratio;re pr;re pr fd;"
+    "re pr d_over_l;re pr d_over_l viscosity_ratio"
+)
+FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
+
+
+def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
+    """Build a wrapper with an enforced, inspectable public signature."""
+    annotations = {p: HeatFlow | int if p == "heat_flow" else float for p in parameters}
+    kind = Parameter.POSITIONAL_OR_KEYWORD
+    signature = Signature(
+        [Parameter(p, kind, annotation=annotations[p]) for p in parameters],
+        return_annotation=Estimate,
+    )
+
+    def function(*args: float, **kwargs: float) -> Estimate:
+        bound = signature.bind(*args, **kwargs)
+        out = NativeEstimateF32() if name.endswith("_f32") else NativeEstimate()
+        detail = ErrorDetail()
+        code = getattr(LIB, "rm_htconv_" + name)(
+            *bound.arguments.values(),
+            ct.byref(out),
+            ct.byref(detail),
+        )
+        check(code, detail)
+        return Estimate(out.value, RANGES[out.out_of_range])
+
+    function.__name__ = name
+    function.__doc__ = f"Compute {name} with the native correlation and range report."
+    function.__signature__ = signature
+    function.__annotations__ = annotations | {"return": Estimate}
+    return function
+
+
+for _name, _parameters in FUNCTIONS.items():
+    for _suffix in ("", "_f32"):
+        globals()[_name + _suffix] = _factory(_name + _suffix, _parameters)
