@@ -29,6 +29,10 @@ for my $precision (qw(f64 f32)) {
         "$precision covers every native function"
     );
 }
+is( [ Replay::function_names() ],
+    [ sort grep { !/_f32\z/xms } @Math::RiceMath::HtConv::EXPORT_OK ],
+    'replay table covers the complete public API'
+);
 my $extra = Replay::extra_results();
 @differences = ();
 for my $row ( @{$extra} ) {
@@ -39,6 +43,7 @@ for my $row ( @{$extra} ) {
 }
 note($_) for @differences[ 0 .. ( @differences < 10 ? $#differences : 9 ) ];
 note( 'Additional rows: ' . scalar @{$extra} . '; differences: ' . scalar @differences );
+is( scalar @{$extra},    2380, 'all additional fixture rows' );
 is( scalar @differences, 0, 'additional fixtures have equal Rust bits, status and detail field' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],
@@ -52,6 +57,22 @@ for my $precision (qw(f64 f32)) {
     my $ok = eval { Replay::read_results(); 1 };
     ok( !$ok, 'missing results variable fails' );
     like( $@, qr/RICEMATH_HT_CONV_RESULTS/xms, 'failure names results variable' );
+}
+
+# Given mismatched expectations, comparison must fail for each observable field.
+my ($success) = grep { $_->{status} == 0 } @{$rows};
+my ($failure) = grep { $_->{status} != 0 } @{$rows};
+for my $change (
+    [ $success, 'result', '-' ],
+    [ $success, 'status', 1 ],
+    [ $failure, 'field',  'wrong_field' ],
+    [ $failure, 'status', 0 ]
+    )
+{
+    my ( $original, $key, $value ) = @{$change};
+    my %changed = ( %{$original}, $key => $value );
+    my $ok      = eval { Replay::compare_call( \%changed ); 1 };
+    ok( !$ok, "replay rejects changed $key" );
 }
 done_testing();
 1;
