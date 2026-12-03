@@ -22,12 +22,8 @@ class Estimate:
 HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1})
 TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
 
-RANGES = dict(
-    enumerate(
-        [None, "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"],
-    ),
-)
-RANGES[255] = "other"
+_RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
+RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}
 FUNCTIONS = {
     "dittus_boelter_nusselt": ("re", "pr", "heat_flow"),
     "gnielinski_nusselt": ("re", "pr", "fd"),
@@ -42,9 +38,7 @@ FUNCTIONS = {
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
-    annotations: dict[str, object] = {
-        p: HeatFlow | int if p == "heat_flow" else float for p in parameters
-    }
+    annotations = {p: HeatFlow | int if p == "heat_flow" else float for p in parameters}
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
         [Parameter(p, kind, annotation=annotations[p]) for p in parameters],
