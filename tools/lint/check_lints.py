@@ -203,10 +203,11 @@ def significant(text: str) -> list[str]:
 def attributes(text: str) -> list[str]:
     """Return the text of each attribute #[..] or #![..] (brackets balanced, may span lines)."""
     out = []
-    for m in re.finditer(r"#!?\[", text):
+    masked = mask_strings(text)
+    for m in re.finditer(r"#!?\[", masked):
         depth, i = 0, m.end() - 1
         while i < len(text):
-            depth += {"[": 1, "]": -1}.get(text[i], 0)
+            depth += {"[": 1, "]": -1}.get(masked[i], 0)
             if depth == 0:
                 out.append(text[m.end() : i])
                 break
@@ -214,13 +215,31 @@ def attributes(text: str) -> list[str]:
     return out
 
 
+def mask_strings(text: str) -> str:
+    """Hide quoted strings while preserving offsets for delimiter matching."""
+    return re.sub(r'"(?:\\.|[^"\\])*"', lambda m: " " * len(m.group()), text)
+
+
+def expectations(attr: str) -> list[str]:
+    """Return each expect argument list, including separate lists inside cfg_attr."""
+    masked = mask_strings(attr)
+    out = []
+    for match in re.finditer(r"\bexpect\s*\(", masked):
+        depth = 1
+        for end in range(match.end(), len(masked)):
+            depth += {"(": 1, ")": -1}.get(masked[end], 0)
+            if depth == 0:
+                out.append(attr[match.end() : end])
+                break
+    return out
+
+
 def expect_lints(attr: str) -> int:
-    """Return the number of lint names of an expect attribute (0 if it is not one)."""
-    m = re.search(r"\bexpect\s*\((.*)", attr, re.DOTALL)
-    if m is None:
-        return 0
-    names = m.group(1).split("reason", 1)[0]
-    return len(re.findall(r"[A-Za-z_][\w:]*", names))
+    """Return the number of lint names across all expect lists in an attribute."""
+    return sum(
+        len(re.findall(r"[A-Za-z_][\w:]*", args.split("reason", 1)[0]))
+        for args in expectations(attr)
+    )
 
 
 def rule_r1(root: pathlib.Path) -> list[str]:
@@ -276,8 +295,11 @@ def rule_r3_r4(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
             if re.search(r"\ballow\s*\(", attr):
                 faults.append(f"{rel}: an allow lint attribute (use expect with a reason)")
             n = expect_lints(attr)
-            if n and 'reason = "' not in attr:
-                faults.append(f"{rel}: an expect attribute without reason")
+            faults.extend(
+                f"{rel}: an expect attribute without reason"
+                for args in expectations(attr)
+                if not re.search(r'(?:^|,)\s*reason\s*=\s*"', args)
+            )
             if n:
                 counts[rel] = counts.get(rel, 0) + n
     faults.extend(
@@ -319,15 +341,13 @@ def rule_r5(root: pathlib.Path) -> list[str]:
             )
         ]
     ruff = shutil.which("ruff")
-    if ruff is None:
-        return []
     want = {(f, c) for f, codes in lint.get("extend-per-file-ignores", {}).items() for c in codes}
     py = [
         p.relative_to(root).as_posix()
         for p in files(root, (".py",))
         if p.relative_to(root).parts[0] in {"tools", "tests"}
     ]
-    if not py:
+    if not py or ruff is None:
         return []
     run = subprocess.run(
         [
@@ -345,13 +365,15 @@ def rule_r5(root: pathlib.Path) -> list[str]:
         text=True,
         check=False,
     )
+    if run.returncode != 0:
+        return [f"ruff: invocation failed: {run.stderr.strip()[:200]}"]
     try:
         found = {
             (
                 pathlib.Path(d["filename"]).resolve().relative_to(root.resolve()).as_posix(),
                 d["code"],
             )
-            for d in json.loads(run.stdout or "[]")
+            for d in json.loads(run.stdout)
         }
     except (ValueError, KeyError):
         return [f"ruff: no JSON output: {run.stderr.strip()[:200]}"]
