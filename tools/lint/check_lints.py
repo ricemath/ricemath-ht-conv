@@ -295,9 +295,11 @@ def rule_r3_r4(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
             if re.search(r"\ballow\s*\(", attr):
                 faults.append(f"{rel}: an allow lint attribute (use expect with a reason)")
             n = expect_lints(attr)
-            for args in expectations(attr):
-                if not re.search(r'(?:^|,)\s*reason\s*=\s*"', args):
-                    faults.append(f"{rel}: an expect attribute without reason")
+            faults.extend(
+                f"{rel}: an expect attribute without reason"
+                for args in expectations(attr)
+                if not re.search(r'(?:^|,)\s*reason\s*=\s*"', args)
+            )
             if n:
                 counts[rel] = counts.get(rel, 0) + n
     faults.extend(
@@ -339,15 +341,13 @@ def rule_r5(root: pathlib.Path) -> list[str]:
             )
         ]
     ruff = shutil.which("ruff")
-    if ruff is None:
-        return []
     want = {(f, c) for f, codes in lint.get("extend-per-file-ignores", {}).items() for c in codes}
     py = [
         p.relative_to(root).as_posix()
         for p in files(root, (".py",))
         if p.relative_to(root).parts[0] in {"tools", "tests"}
     ]
-    if not py:
+    if not py or ruff is None:
         return []
     run = subprocess.run(
         [
