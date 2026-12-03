@@ -1,10 +1,12 @@
 //! Tests that kill mutants of the float trait, the annulus, flat plate, laminar and turbulent
 //! internal-flow modules. Reference values come from exact mathematics.
 
-use ricemath_ht_conv::flat_plate::{unheated_start_laminar_factor, unheated_start_turbulent_factor};
+use ricemath_ht_conv::flat_plate::{
+    unheated_start_laminar_factor, unheated_start_turbulent_factor,
+};
 use ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter;
 use ricemath_ht_conv::internal_turbulent::colebrook_friction_factor;
-use ricemath_ht_conv::{concentric_spheres_conductivity_ratio, Error, Float};
+use ricemath_ht_conv::{Error, Float, concentric_spheres_conductivity_ratio};
 
 #[test]
 fn float_trait_abs_and_is_nan() {
@@ -37,7 +39,10 @@ fn hydraulic_diameter_value_and_limits() {
 fn unheated_factor_stays_finite_or_errors() {
     let below_one = 1.0 - f64::EPSILON / 2.0;
     for r in [0.0, 0.5, below_one] {
-        for f in [unheated_start_laminar_factor(r), unheated_start_turbulent_factor(r)] {
+        for f in [
+            unheated_start_laminar_factor(r),
+            unheated_start_turbulent_factor(r),
+        ] {
             match f {
                 Ok(v) => assert!(v.is_finite() && v >= 1.0),
                 Err(Error::NoValue { .. }) => {}
@@ -52,9 +57,13 @@ fn unheated_factor_stays_finite_or_errors() {
 fn spheres_range_flag_follows_the_modified_rayleigh_number() {
     // For a diameter ratio of 2 the modified Rayleigh number is ra / K with K = 15953.6378 (low
     // edge ra for 1e2) and 1595363.78 (high edge for 1e4), from exact mathematics.
-    let lo = 15953.637790315202_f64;
-    let hi = 1595363.7790315202_f64;
-    let flag = |ra: f64| concentric_spheres_conductivity_ratio(ra, 0.7, 2.0).unwrap().in_range();
+    let lo = 15_953.637_790_315_202_f64;
+    let hi = 1_595_363.779_031_520_2_f64;
+    let flag = |ra: f64| {
+        concentric_spheres_conductivity_ratio(ra, 0.7, 2.0)
+            .unwrap()
+            .in_range()
+    };
     assert!(flag(lo * 1.01));
     assert!(!flag(lo * 0.99));
     assert!(flag(lo * 1.03));
