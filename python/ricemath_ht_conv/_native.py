@@ -37,7 +37,6 @@ class ErrorDetail(ct.Structure):
 # C export order; f is precision-dependent, integers retain their ABI widths.
 PROTOTYPES = {
     name: arguments
-    for entry
     for entry in """
 dittus_boelter_nusselt:f f i32;gnielinski_nusselt:f f f;petukhov_friction_factor:f;
 sieder_tate_turbulent_nusselt:f f f;colburn_nusselt:f f;petukhov_nusselt:f f f;
