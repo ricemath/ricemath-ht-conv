@@ -14,6 +14,16 @@ assert.ok(wasm, "RICEMATH_HT_CONV_WASM must name the wasm module");
 setEngine(await load(await readFile(wasm)));
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
 
+await test("Given fixture files, when parsed, then rows stay inside the checkout and retain arguments", async (): Promise<void> => {
+  const base = new URL("../../tests/data/", import.meta.url);
+  const cylinder = await fixtures(new URL("cylinder_more.tsv", base));
+  assert.equal(cylinder.length, 139);
+  assert.ok(cylinder.every((row: string[]): boolean => row[2] !== "-" && row[3] !== "-"));
+  const metal = await fixtures(new URL("liquid_metal.tsv", base));
+  assert.ok(metal.length > 0);
+  assert.ok(metal.every((row: string[]): boolean => row[2] !== "-"));
+});
+
 await test("Given all fixtures, when Excel replays native R rows, then bits and errors match", async (): Promise<void> => {
   const rows = await results(source);
   const ids = new Set(rows.map((r: string[]): string | undefined => r[3]));
