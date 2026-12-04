@@ -11,3 +11,4 @@ Focused Excel dispatch tests pass: 7/7, including required-tool errors and packa
 Full gate stopped at staticcheck because its default cache is outside writable roots. I will rerun with XDG_CACHE_HOME under target/; no gate checks will be bypassed.
 The cache override resolved staticcheck. Full gate now passes Go lint with 0 issues and is running Go race tests.
 Go race tests and benchmarks pass. Full gate is running the required cross-platform Go builds.
+Python tests pass (159), Perl tests pass (981), and MATLAB replay passes (8052 rows, zero differences). Full gate reached Excel checks.
