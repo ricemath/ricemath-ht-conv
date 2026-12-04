@@ -17,3 +17,4 @@ XLL lint fails because Windows headers define size_t before the existing stddef.
 The explicit MinGW -isystem path precedes Clang standard headers. Testing -idirafter preserves the target headers while giving Clang standard headers their normal precedence.
 XLL clang-tidy passes with -idirafter. Updated only the gate include search order, preserving every lint rule and leaving C sources unchanged. Running the full gate again.
 Final full-gate rerun is in progress with writable caches and corrected XLL standard-header precedence.
+Final rerun passed Rust, C, WebAssembly, Go, Python, and Perl again; awaiting the final MATLAB, Excel, and XLL results.
