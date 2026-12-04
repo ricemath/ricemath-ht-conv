@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -26,18 +35,30 @@ function sandbox(run) {
 }
 
 function runGate(options = {}) {
-  const { missingTool, missingTarget, rustupFails, missingModule, missingPytest, missingComponent, missingJs } =
-    options;
+  const {
+    missingTool,
+    missingTarget,
+    rustupFails,
+    missingModule,
+    missingPytest,
+    missingComponent,
+    missingJs,
+  } = options;
   let result;
   sandbox((root) => {
     const bin = join(root, "bin");
     mkdirSync(bin);
     mkdirSync(join(root, "work", "tools"), { recursive: true });
-    copyFileSync(new URL("../../tools/gate.sh", import.meta.url), join(root, "work", "tools", "gate.sh"));
+    copyFileSync(
+      new URL("../../tools/gate.sh", import.meta.url),
+      join(root, "work", "tools", "gate.sh"),
+    );
     symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
     for (const name of officePackages) {
       if (name === missingJs) continue;
-      mkdirSync(join(bin, ".local/share/ricemath-js-tools/node_modules", name), { recursive: true });
+      mkdirSync(join(bin, ".local/share/ricemath-js-tools/node_modules", name), {
+        recursive: true,
+      });
     }
     for (const tool of [...tools, ...officeTools]) {
       if (tool === missingTool || tool === missingJs) continue;
@@ -52,7 +73,9 @@ exit 73`;
       }
       if (tool === "rustup") {
         const present = targets.filter((name) => name !== missingTarget);
-        body = rustupFails ? "exit 9" : `printf '%s\\n' ${present.map((name) => `'${name}'`).join(" ")}`;
+        body = rustupFails
+          ? "exit 9"
+          : `printf '%s\\n' ${present.map((name) => `'${name}'`).join(" ")}`;
       }
       if (tool === "perl") body = `[[ "$1" != '-M${missingModule ?? ""}' ]]`;
       if (tool === "python3" && missingPytest) body = `[[ "$1" != -c || "$2" != 'import pytest' ]]`;
@@ -74,7 +97,10 @@ function failsEarly(options, message) {
   assert.equal(result.error, undefined, String(result.error));
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.ok((result.stderr || "").includes(`gate: ERROR: ${message}`), result.stderr);
-  assert.doesNotMatch(`${result.stdout}${result.stderr}`, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  assert.doesNotMatch(
+    `${result.stdout}${result.stderr}`,
+    /SKIPPED|GATE GREEN|unexpected cargo invocation/,
+  );
 }
 
 for (const tool of tools) {
@@ -90,7 +116,8 @@ for (const target of targets) {
     );
   });
 }
-test("rustup failure", () => failsEarly({ rustupFails: true }, "cannot list installed Rust targets"));
+test("rustup failure", () =>
+  failsEarly({ rustupFails: true }, "cannot list installed Rust targets"));
 for (const name of ["FFI::Platypus", "Test2::V0"]) {
   test(`missing Perl module ${name}`, () => {
     failsEarly({ missingModule: name }, `required Perl module ${name} is missing`);
@@ -104,15 +131,17 @@ for (const [command, component] of [
   ["clippy", "clippy"],
 ]) {
   test(`missing ${component}`, () => {
-    failsEarly({ missingComponent: command }, `required Rust component ${component} is not installed`);
+    failsEarly(
+      { missingComponent: command },
+      `required Rust component ${component} is not installed`,
+    );
   });
 }
 for (const name of [...officePackages, ...officeTools]) {
   test(`missing Office.js prerequisite ${name}`, () => {
-    const message =
-      officeTools.includes(name)
-        ? `required tool ${name} is not installed`
-        : `required Office.js package ${name} is missing`;
+    const message = officeTools.includes(name)
+      ? `required tool ${name} is not installed`
+      : `required Office.js package ${name} is missing`;
     failsEarly({ missingJs: name }, message);
   });
 }
@@ -208,7 +237,9 @@ test("XLL harness resolves its library beside the executable and reads repositor
       writeFileSync(join(output, name), "");
     }
     writeFileSync(join(bin, "cargo"), "#!/bin/bash\nprintf 'fixture replay\\n'\n");
-    writeFileSync(join(bin, "wine"), `#!${process.execPath}
+    writeFileSync(
+      join(bin, "wine"),
+      `#!${process.execPath}
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 const path = require('node:path');
@@ -218,14 +249,19 @@ fs.accessSync(args[2]);
 fs.accessSync(args[3]);
 fs.accessSync('docs/excel-xll.md');
 process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.env.WINEPREFIX }));
-`);
+`,
+    );
     for (const name of ["cargo", "wine"]) chmodSync(join(bin, name), 0o755);
-    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${block}`], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 5000,
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
-    });
+    const result = spawnSync(
+      "/bin/bash",
+      ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${block}`],
+      {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 5000,
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      },
+    );
     assert.equal(result.status, 0, result.stderr);
     const invocation = JSON.parse(result.stdout);
     assert.equal(invocation.cwd, root);
@@ -249,18 +285,28 @@ test("XLL and harness link the GCC runtime statically", () => {
     const bin = join(root, "bin");
     mkdirSync(bin);
     writeFileSync(join(bin, "cargo"), "#!/bin/bash\nexit 0\n");
-    writeFileSync(join(bin, "x86_64-w64-mingw32-gcc"), `#!${process.execPath}
+    writeFileSync(
+      join(bin, "x86_64-w64-mingw32-gcc"),
+      `#!${process.execPath}
 process.stdout.write(JSON.stringify(process.argv.slice(2)) + '\\n');
-`);
+`,
+    );
     for (const name of ["cargo", "x86_64-w64-mingw32-gcc"]) chmodSync(join(bin, name), 0o755);
-    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}`], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 5000,
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
-    });
+    const result = spawnSync(
+      "/bin/bash",
+      ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}`],
+      {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 5000,
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      },
+    );
     assert.equal(result.status, 0, result.stderr);
-    const commands = result.stdout.trim().split("\n").map((line) => JSON.parse(line));
+    const commands = result.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
     assert.equal(commands.length, 2);
     for (const args of commands) assert.ok(args.includes("-static-libgcc"), JSON.stringify(args));
     assert.ok(commands[0].includes("excel-xll/src/xll.c"));
@@ -294,14 +340,45 @@ for (const [name, mutateCitation, mutateZenodo, status] of [
   ["real release files pass", (text) => text, (data) => data, 0],
   ["CITATION filled doi fails", (text) => `${text}\ndoi: "10.1234/example"\n`, (data) => data, 1],
   ["Zenodo filled doi fails", (text) => text, (data) => ({ ...data, doi: "10.1234/example" }), 1],
-  ["CITATION filled author orcid fails", (text) => text.replace('given-names: "Kevin J."', 'given-names: "Kevin J."\n    orcid: "filled"'), (data) => data, 1],
-  ["CITATION filled release date fails", (text) => `${text}\ndate-released: "2026-12-04"\n`, (data) => data, 1],
-  ["Zenodo filled publication date fails", (text) => text, (data) => ({ ...data, publication_date: "2026-12-04" }), 1],
-  ["Zenodo filled creator orcid fails", (text) => text, (data) => ({ ...data, creators: [{ name: "Rice, Kevin J.", orcid: "filled" }] }), 1],
+  [
+    "CITATION filled author orcid fails",
+    (text) =>
+      text.replace('given-names: "Kevin J."', 'given-names: "Kevin J."\n    orcid: "filled"'),
+    (data) => data,
+    1,
+  ],
+  [
+    "CITATION filled release date fails",
+    (text) => `${text}\ndate-released: "2026-12-04"\n`,
+    (data) => data,
+    1,
+  ],
+  [
+    "Zenodo filled publication date fails",
+    (text) => text,
+    (data) => ({ ...data, publication_date: "2026-12-04" }),
+    1,
+  ],
+  [
+    "Zenodo filled creator orcid fails",
+    (text) => text,
+    (data) => ({ ...data, creators: [{ name: "Rice, Kevin J.", orcid: "filled" }] }),
+    1,
+  ],
   ["mismatched titles fail", (text) => text, (data) => ({ ...data, title: "other" }), 1],
   ["wrong Zenodo license fails", (text) => text, (data) => ({ ...data, license: "MIT" }), 1],
-  ["wrong CFF version fails", (text) => text.replace("cff-version: 1.2.0", "cff-version: 1.1.0"), (data) => data, 1],
-  ["explicit empty CFF owner fields pass", (text) => `${text}\norcid: ""\ndoi: ""\ndate-released: ""\n`, (data) => data, 0],
+  [
+    "wrong CFF version fails",
+    (text) => text.replace("cff-version: 1.2.0", "cff-version: 1.1.0"),
+    (data) => data,
+    1,
+  ],
+  [
+    "explicit empty CFF owner fields pass",
+    (text) => `${text}\norcid: ""\ndoi: ""\ndate-released: ""\n`,
+    (data) => data,
+    0,
+  ],
 ]) {
   test(name, () => {
     const zenodo = JSON.parse(readFileSync(join(repo, ".zenodo.json"), "utf8"));
