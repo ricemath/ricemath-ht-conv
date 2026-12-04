@@ -231,7 +231,10 @@ process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.
     assert.equal(invocation.cwd, root);
     assert.equal(invocation.args[1], basename(invocation.args[1]));
     assert.equal(resolve(invocation.cwd, invocation.args[0]), join(output, "harness.exe"));
-    assert.equal(resolve(dirname(resolve(invocation.cwd, invocation.args[0])), invocation.args[1]), join(output, "ricemath_htconv.xll"));
+    assert.equal(
+      resolve(dirname(resolve(invocation.cwd, invocation.args[0])), invocation.args[1]),
+      join(output, "ricemath_htconv.xll"),
+    );
     assert.equal(resolve(invocation.cwd, invocation.args[2]), join(output, "fixture_results.tsv"));
     assert.equal(resolve(invocation.cwd, invocation.args[3]), join(root, "tests/fixtures"));
     assert.equal(invocation.prefix, join(output, "wine"));
