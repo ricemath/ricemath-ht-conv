@@ -86,11 +86,14 @@ await test("error kinds use the configured Excel factory; other errors pass thro
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = `${gate.slice(
-  gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS'),
+  gate.indexOf("step() {"),
+  gate.indexOf('step "gate prerequisite regression tests"'),
+)}${gate.slice(
+  gate.indexOf('step "Excel:'),
   gate.indexOf("XLL_CC=x86_64-w64-mingw32-gcc"),
 )}\nprintf '\\nGATE GREEN\\n'\n`;
 
-await test("Excel gate skips unavailable tools and does not change package files", async (): Promise<void> => {
+await test("Excel gate rejects unavailable tools and does not change package files", async (): Promise<void> => {
   const files = [
     "package.json",
     "tsconfig.json",
@@ -104,29 +107,28 @@ await test("Excel gate skips unavailable tools and does not change package files
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
     ),
   );
-  const result = spawnSync(
-    "bash",
-    [
-      "-c",
-      `
+  for (const tool of ["node", "tsc", "eslint", "prettier"]) {
+    const result = spawnSync(
+      "bash",
+      [
+        "-c",
+        `
   set -euo pipefail
   step() { :; }
   command() {
     case "$*" in
-      "-v node"|"-v tsc"|"-v eslint"|"-v prettier") return 1 ;;
+      "-v ${tool}") return 1 ;;
       *) builtin command "$@" ;;
     esac
   }
-  have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
   ${excelGate}`,
-    ],
-    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/unavailable-js-tools" } },
-  );
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
-    assert.match(result.stdout, new RegExp(`SKIPPED: ${tool}`));
+      ],
+      { encoding: "utf8", env: process.env },
+    );
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
-  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
   const after = await Promise.all(
     files.map((file: string): Promise<string> =>
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
