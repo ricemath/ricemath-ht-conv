@@ -70,6 +70,16 @@ const members = [
     ["zukauskasTubeBankNusselt", "zukauskas_tube_bank_nusselt", 5],
     ["zukauskasRowCorrection", "zukauskas_row_correction", 2],
     ["tubeBankMaxVelocityRatio", "tube_bank_max_velocity_ratio", 3],
+    ["fandCylinderNusselt", "fand_cylinder_nusselt", 2],
+    ["perkinsLeppertCylinderNusselt", "perkins_leppert_cylinder_nusselt", 3],
+    ["sanitjaiGoldsteinCylinderNusselt", "sanitjai_goldstein_cylinder_nusselt", 2],
+    ["flatPlateLaminarHeatFluxLocalNusselt", "flat_plate_laminar_heat_flux_local_nusselt", 2],
+    ["flatPlateTurbulentHeatFluxLocalNusselt", "flat_plate_turbulent_heat_flux_local_nusselt", 2],
+    ["churchillOzoeHeatFluxLocalNusselt", "churchill_ozoe_heat_flux_local_nusselt", 2],
+    ["unheatedStartLaminarFactor", "unheated_start_laminar_factor", 1],
+    ["unheatedStartTurbulentFactor", "unheated_start_turbulent_factor", 1],
+    ["sebanShimazakiNusselt", "seban_shimazaki_nusselt", 1],
+    ["skupinskiNusselt", "skupinski_nusselt", 1],
 ];
 
 /** Decode a NUL-terminated string using the current memory buffer.

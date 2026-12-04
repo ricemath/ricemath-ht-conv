@@ -6,6 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results } from "./lib/fixtures.ts";
 
+assert.equal(Object.keys(functions).length, 29, "all 29 custom functions must exist");
 const source = process.env.RICEMATH_HT_CONV_RESULTS;
 assert.ok(source, "RICEMATH_HT_CONV_RESULTS must name native fixture results");
 const wasm = process.env.RICEMATH_HT_CONV_WASM;
