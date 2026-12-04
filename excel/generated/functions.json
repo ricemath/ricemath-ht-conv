@@ -1,0 +1,1324 @@
+{
+  "functions": [
+    {
+      "id": "CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO",
+      "name": "CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO",
+      "description": "Effective conductivity ratio between concentric cylinders.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number, finite and >= 0; effective Ra_c: 1e2 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio",
+          "description": "Dimensionless outer/inner diameter ratio, finite and > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONCENTRIC_SPHERES_CONDUCTIVITY_RATIO",
+      "name": "CONCENTRIC_SPHERES_CONDUCTIVITY_RATIO",
+      "description": "Effective conductivity ratio between concentric spheres.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number, finite and >= 0; effective Ra_s: 1e2 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio",
+          "description": "Dimensionless outer/inner diameter ratio, finite and > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT",
+      "name": "CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT",
+      "description": "Mean Churchill-Bernstein Nusselt number for cylinder cross flow.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on the diameter, finite and > 0; re*pr >= 0.2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0; re*pr >= 0.2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZUKAUSKAS_CYLINDER_NUSSELT",
+      "name": "ZUKAUSKAS_CYLINDER_NUSSELT",
+      "description": "Mean Zukauskas Nusselt number for cylinder cross flow with wall correction.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on the diameter, finite and > 0; range 1 to 1e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0; range 0.7 to 500.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_wall",
+          "description": "Dimensionless Prandtl number at the wall temperature, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WHITAKER_SPHERE_NUSSELT",
+      "name": "WHITAKER_SPHERE_NUSSELT",
+      "description": "Whitaker mean sphere Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 3.5 to 7.6e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.71 to 380.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless free-stream/wall viscosity ratio; finite > 0; 1 to 3.2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FAND_CYLINDER_NUSSELT",
+      "name": "FAND_CYLINDER_NUSSELT",
+      "description": "Fand mean cylinder Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 0.1 to 1e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PERKINS_LEPPERT_CYLINDER_NUSSELT",
+      "name": "PERKINS_LEPPERT_CYLINDER_NUSSELT",
+      "description": "Perkins-Leppert mean cylinder Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 2e3 to 1.2e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 1 to 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless free-stream/wall viscosity ratio; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SANITJAI_GOLDSTEIN_CYLINDER_NUSSELT",
+      "name": "SANITJAI_GOLDSTEIN_CYLINDER_NUSSELT",
+      "description": "Sanitjai-Goldstein mean cylinder Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 2e3 to 9e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.7 to 176.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT",
+      "name": "HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT",
+      "description": "Hollands horizontal enclosure Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; <= 1e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GLOBE_DROPKIN_HORIZONTAL_ENCLOSURE_NUSSELT",
+      "name": "GLOBE_DROPKIN_HORIZONTAL_ENCLOSURE_NUSSELT",
+      "description": "Globe-Dropkin horizontal enclosure Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; 3e5 to 7e9.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CATTON_VERTICAL_ENCLOSURE_NUSSELT",
+      "name": "CATTON_VERTICAL_ENCLOSURE_NUSSELT",
+      "description": "Catton vertical enclosure Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; <= 1e10; g = pr*ra/(0.2+pr) >= 1e3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 1e-3 to 1e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_over_l",
+          "description": "Dimensionless height/gap ratio; finite > 0; 1 to 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACGREGOR_EMERY_VERTICAL_ENCLOSURE_NUSSELT",
+      "name": "MACGREGOR_EMERY_VERTICAL_ENCLOSURE_NUSSELT",
+      "description": "MacGregor-Emery vertical enclosure Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; 1e4 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 1 to 2e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_over_l",
+          "description": "Dimensionless height/gap ratio; finite > 0; 10 to 40.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_LAMINAR_LOCAL_NUSSELT",
+      "name": "FLAT_PLATE_LAMINAR_LOCAL_NUSSELT",
+      "description": "Laminar local isothermal plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; <= 5e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; >= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_LAMINAR_AVERAGE_NUSSELT",
+      "name": "FLAT_PLATE_LAMINAR_AVERAGE_NUSSELT",
+      "description": "Laminar mean isothermal plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on plate length; finite > 0; <= 5e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; >= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_TURBULENT_LOCAL_NUSSELT",
+      "name": "FLAT_PLATE_TURBULENT_LOCAL_NUSSELT",
+      "description": "Turbulent local isothermal plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; 5e5 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; 0.6 to 60.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_MIXED_AVERAGE_NUSSELT",
+      "name": "FLAT_PLATE_MIXED_AVERAGE_NUSSELT",
+      "description": "Mixed mean isothermal plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on plate length; finite > 0; re_c to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; 0.6 to 60.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_c",
+          "description": "Dimensionless transition Reynolds number; finite > 0; 1e5 to 3e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_OZOE_FLAT_PLATE_LOCAL_NUSSELT",
+      "name": "CHURCHILL_OZOE_FLAT_PLATE_LOCAL_NUSSELT",
+      "description": "Churchill-Ozoe local isothermal plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; <= 5e5; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_LAMINAR_HEAT_FLUX_LOCAL_NUSSELT",
+      "name": "FLAT_PLATE_LAMINAR_HEAT_FLUX_LOCAL_NUSSELT",
+      "description": "Laminar local uniform heat flux plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; < 5e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; >= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_TURBULENT_HEAT_FLUX_LOCAL_NUSSELT",
+      "name": "FLAT_PLATE_TURBULENT_HEAT_FLUX_LOCAL_NUSSELT",
+      "description": "Turbulent local uniform heat flux plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; 5e5 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; 0.6 to 60.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_OZOE_HEAT_FLUX_LOCAL_NUSSELT",
+      "name": "CHURCHILL_OZOE_HEAT_FLUX_LOCAL_NUSSELT",
+      "description": "Churchill-Ozoe local uniform heat flux plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; <= 5e5; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNHEATED_START_LAMINAR_FACTOR",
+      "name": "UNHEATED_START_LAMINAR_FACTOR",
+      "description": "Unheated start multiplier for a laminar plate.",
+      "parameters": [
+        {
+          "name": "xi_over_x",
+          "description": "Dimensionless unheated length/distance from leading edge; finite >= 0 and < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNHEATED_START_TURBULENT_FACTOR",
+      "name": "UNHEATED_START_TURBULENT_FACTOR",
+      "description": "Unheated start multiplier for a turbulent plate.",
+      "parameters": [
+        {
+          "name": "xi_over_x",
+          "description": "Dimensionless unheated length/distance from leading edge; finite >= 0 and < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HORIZONTAL_PLATE_UPPER_HOT_NUSSELT",
+      "name": "HORIZONTAL_PLATE_UPPER_HOT_NUSSELT",
+      "description": "Mean horizontal plate Nusselt number with hot surface facing up.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number on area/perimeter; finite >= 0; 1e4 to 1e11.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HORIZONTAL_PLATE_LOWER_HOT_NUSSELT",
+      "name": "HORIZONTAL_PLATE_LOWER_HOT_NUSSELT",
+      "description": "Mean horizontal plate Nusselt number with hot surface facing down.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number on area/perimeter; finite >= 0; 1e5 to 1e10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIEDER_TATE_TURBULENT_NUSSELT",
+      "name": "SIEDER_TATE_TURBULENT_NUSSELT",
+      "description": "Sieder-Tate turbulent tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless inner-diameter Reynolds number; finite > 0; >= 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.7 to 16700.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless bulk/wall viscosity ratio; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COLBURN_NUSSELT",
+      "name": "COLBURN_NUSSELT",
+      "description": "Colburn turbulent tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless inner-diameter Reynolds number; finite > 0; >= 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.7 to 160.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PETUKHOV_NUSSELT",
+      "name": "PETUKHOV_NUSSELT",
+      "description": "Petukhov turbulent tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless inner-diameter Reynolds number; finite > 0; 1e4 to 5e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.5 to 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SEBAN_SHIMAZAKI_NUSSELT",
+      "name": "SEBAN_SHIMAZAKI_NUSSELT",
+      "description": "Seban-Shimazaki liquid-metal tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "pe",
+          "description": "Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SKUPINSKI_NUSSELT",
+      "name": "SKUPINSKI_NUSSELT",
+      "description": "Skupinski liquid-metal tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "pe",
+          "description": "Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LYON_NUSSELT",
+      "name": "LYON_NUSSELT",
+      "description": "Lyon liquid-metal tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "pe",
+          "description": "Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAUSEN_NUSSELT",
+      "name": "HAUSEN_NUSSELT",
+      "description": "Hausen mean Nusselt number for laminar thermal entry flow.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless inner diameter/length; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIEDER_TATE_LAMINAR_NUSSELT",
+      "name": "SIEDER_TATE_LAMINAR_NUSSELT",
+      "description": "Sieder-Tate mean laminar tube Nusselt number with wall viscosity correction.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.48 to 16700.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless D/L; finite >= 0; cbrt(Gz)*viscosity_ratio^0.14 >= 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless bulk/wall viscosity; finite > 0; 0.0044 to 9.75.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VDI_LAMINAR_MEAN_NUSSELT_T",
+      "name": "VDI_LAMINAR_MEAN_NUSSELT_T",
+      "description": "VDI mean laminar tube Nusselt number at constant wall temperature.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless inner diameter/length; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAH_ENTRY_MEAN_NUSSELT_T",
+      "name": "SHAH_ENTRY_MEAN_NUSSELT_T",
+      "description": "Shah mean thermal entry Nusselt number at constant wall temperature.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless inner diameter/length; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAH_LONDON_RECTANGULAR_NUSSELT_T",
+      "name": "SHAH_LONDON_RECTANGULAR_NUSSELT_T",
+      "description": "Shah-London rectangular Nusselt number at constant wall temperature.",
+      "parameters": [
+        {
+          "name": "aspect",
+          "description": "Dimensionless short/long side ratio; finite 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAH_LONDON_RECTANGULAR_NUSSELT_H1",
+      "name": "SHAH_LONDON_RECTANGULAR_NUSSELT_H1",
+      "description": "Shah-London rectangular Nusselt number at constant axial heat flux.",
+      "parameters": [
+        {
+          "name": "aspect",
+          "description": "Dimensionless short/long side ratio; finite 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECTANGULAR_HYDRAULIC_DIAMETER",
+      "name": "RECTANGULAR_HYDRAULIC_DIAMETER",
+      "description": "Rectangular hydraulic diameter.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Length in the same unit as height; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Length in the same unit as width; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DITTUS_BOELTER_NUSSELT",
+      "name": "DITTUS_BOELTER_NUSSELT",
+      "description": "Dittus-Boelter mean turbulent tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; >= 1e4; L/D >= 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.6 to 160.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flow",
+          "description": "Dimensionless enum: 0 TO_FLUID, 1 FROM_FLUID; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GNIELINSKI_NUSSELT",
+      "name": "GNIELINSKI_NUSSELT",
+      "description": "Gnielinski mean turbulent tube Nusselt number.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.5 to 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PETUKHOV_FRICTION_FACTOR",
+      "name": "PETUKHOV_FRICTION_FACTOR",
+      "description": "Petukhov friction factor.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAALAND_FRICTION_FACTOR",
+      "name": "HAALAND_FRICTION_FACTOR",
+      "description": "Haaland friction factor.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; 4000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness",
+          "description": "Dimensionless roughness/diameter; finite >= 0; 0 to 0.05.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SWAMEE_JAIN_FRICTION_FACTOR",
+      "name": "SWAMEE_JAIN_FRICTION_FACTOR",
+      "description": "Swamee-Jain Darcy friction factor for a rough circular tube.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; 5000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness",
+          "description": "Dimensionless roughness/diameter; finite >= 0; 1e-6 to 0.05.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COLEBROOK_FRICTION_FACTOR",
+      "name": "COLEBROOK_FRICTION_FACTOR",
+      "description": "Colebrook friction factor.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; 4000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness",
+          "description": "Dimensionless roughness/diameter; finite >= 0; 0 to 0.05.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_CHU_VERTICAL_PLATE_NUSSELT",
+      "name": "CHURCHILL_CHU_VERTICAL_PLATE_NUSSELT",
+      "description": "Churchill-Chu mean vertical plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_CHU_VERTICAL_PLATE_LAMINAR_NUSSELT",
+      "name": "CHURCHILL_CHU_VERTICAL_PLATE_LAMINAR_NUSSELT",
+      "description": "Churchill-Chu mean laminar vertical plate Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e9.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT",
+      "name": "CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT",
+      "description": "Churchill-Chu mean horizontal cylinder Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_SPHERE_NATURAL_NUSSELT",
+      "name": "CHURCHILL_SPHERE_NATURAL_NUSSELT",
+      "description": "Churchill mean sphere Nusselt number for natural convection.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e11.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0. Range >= 0.7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXED_CONVECTION_NUSSELT",
+      "name": "MIXED_CONVECTION_NUSSELT",
+      "description": "Mixed convection Nusselt number for assisting or opposing buoyancy.",
+      "parameters": [
+        {
+          "name": "nu_forced",
+          "description": "Dimensionless forced Nusselt number; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_natural",
+          "description": "Dimensionless natural Nusselt number; finite >= 0; same length scale.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exponent",
+          "description": "Dimensionless mixing exponent; finite > 0; 3 to 4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "assisting",
+          "description": "Dimensionless flag: 0 opposing, 1 assisting; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RICHARDSON_NUMBER",
+      "name": "RICHARDSON_NUMBER",
+      "description": "Richardson number.",
+      "parameters": [
+        {
+          "name": "gr",
+          "description": "Dimensionless Grashof number; finite >= 0; Ri = Gr/Re^2: 0.1 to 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; same length scale as Gr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POPIEL_CHURCHILL_VERTICAL_CYLINDER_NUSSELT",
+      "name": "POPIEL_CHURCHILL_VERTICAL_CYLINDER_NUSSELT",
+      "description": "Popiel-Churchill mean isothermal vertical cylinder Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless height Rayleigh number; finite > 0; <= 1e12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0; 0.01 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_over_d",
+          "description": "Dimensionless height/diameter ratio; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KUEHN_GOLDSTEIN_HORIZONTAL_CYLINDER_NUSSELT",
+      "name": "KUEHN_GOLDSTEIN_HORIZONTAL_CYLINDER_NUSSELT",
+      "description": "Kuehn-Goldstein mean isothermal horizontal cylinder Nusselt number.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless diameter Rayleigh number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZUKAUSKAS_TUBE_BANK_NUSSELT",
+      "name": "ZUKAUSKAS_TUBE_BANK_NUSSELT",
+      "description": "Zukauskas mean tube bank Nusselt number for at least 20 rows.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number at maximum velocity; finite > 0; 10 to 2e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.7 to 500.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_wall",
+          "description": "Dimensionless wall Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st_over_sl",
+          "description": "Dimensionless transverse/longitudinal pitch; finite > 0; aligned >= 0.7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZUKAUSKAS_ROW_CORRECTION",
+      "name": "ZUKAUSKAS_ROW_CORRECTION",
+      "description": "Zukauskas row correction.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rows",
+          "description": "Dimensionless row count; finite integer 1 to 4294967295; factor 1 at >= 20.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TUBE_BANK_MAX_VELOCITY_RATIO",
+      "name": "TUBE_BANK_MAX_VELOCITY_RATIO",
+      "description": "Tube bank max velocity ratio.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st_over_d",
+          "description": "Dimensionless transverse pitch/diameter; finite > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudinal_pitch",
+          "description": "Dimensionless longitudinal pitch/diameter; finite > 0; staggered diagonal/D > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
