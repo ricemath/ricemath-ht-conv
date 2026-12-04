@@ -7,18 +7,15 @@ published and is not signed. Owner decision D55: this add-in is never code-signe
 
 ## Which route
 
-Use the Office.js add-in where it exists: Excel on the web, Mac and Windows.
-Use the XLL for Windows desktop when you want no web server and faster evaluation
-on large sheets. Both routes use the same names, `HTCONV.<ID>`; load only one
-route in an Excel session to avoid name collisions.
+Use Office.js where it exists: Excel on the web, Mac and Windows. The XLL needs
+no web server and is faster on large sheets in Windows desktop Excel. Both use
+`HTCONV.<ID>` names; load only one route per session to avoid name collisions.
 
 ## Functions
 
-The table lists every registered UDF in argument order. The C function column
-names the f64 entry point in [the C library](c-api.md). The XLL returns its
-numeric value as an Excel double. It does not expose the estimate's range flag:
-an extrapolation remains a number. Check the validity ranges in the core
-function documentation before using a result.
+The table lists every registered UDF in argument order and its f64 entry point
+in [the C library](c-api.md). Results are Excel doubles; range flags are not
+exposed. Check the core validity ranges: extrapolations remain numbers.
 
 All arguments and results have unit 1 (dimensionless), except `width`, `height`
 and the result of `RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit.
@@ -102,11 +99,10 @@ numbers and `exponent` is their mixing power.
 
 ## Errors
 
-`#NUM!` means invalid numeric input (including an invalid enum or row count),
-or no finite positive value from the correlation. `#VALUE!` represents other
-C-library errors, including a caught panic or an unknown error kind. Excel may
-also return `#VALUE!` when it cannot convert an argument to a number. The XLL
-passes numeric arguments to the core; no error detail structure is shown in cells.
+`#NUM!` means invalid numeric input (including enums and row counts) or no finite
+positive correlation value. `#VALUE!` means another C-library error, including a
+caught panic or unknown error kind, or Excel cannot convert an argument to a
+number. Cells do not expose the C error detail structure.
 
 ## Build
 
@@ -116,20 +112,18 @@ From the repository root, run the declared gate:
 nice -n 10 tools/gate.sh
 ```
 
-For the XLL build and harness steps, provision `x86_64-w64-mingw32-gcc`, the Rust
-`x86_64-pc-windows-gnu` target and Wine before running the offline gate. Without
-them, the corresponding gate steps print `SKIPPED`. A successful complete gate
-ends with `GATE GREEN`. Its Windows static-library command is:
+The offline gate needs `x86_64-w64-mingw32-gcc`, Rust target
+`x86_64-pc-windows-gnu` and Wine for the XLL steps; missing prerequisites produce
+`SKIPPED`. Success ends with `GATE GREEN`. The Windows static-library command is:
 
 ```sh
 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-ht-conv-capi
 ```
 
-The gate links `excel-xll/src/xll.c` against that static library with MinGW's
-`-shared` option, producing `target/xll/ricemath_htconv.xll`. It also links
-`excel-xll/tests/harness.c` to `target/xll/harness.exe`. The gate obtains native
-link libraries from `cargo rustc --print native-static-libs`. No signing step or
-certificate is part of the build.
+MinGW links `excel-xll/src/xll.c` with `-shared` and the static library to produce
+`target/xll/ricemath_htconv.xll`, and `excel-xll/tests/harness.c` to produce
+`target/xll/harness.exe`. Native libraries come from
+`cargo rustc --print native-static-libs`. There is no signing step or certificate.
 
 ## Install and unblock (owner steps)
 
@@ -153,9 +147,8 @@ certificate is part of the build.
 `excel-xll/src/xll_abi.h` contains our own minimal declarations written from
 the public reference names already recorded in its comments: `data-types-used-by-excel`,
 `excel4v-excel12v`, `calling-into-excel-from-the-dll-or-xll` and `xlfregister-form-1`.
-No Microsoft SDK file is in the tree or fetched by the build. These declarations
-are repository text under MIT OR Apache-2.0, like the rest of this project;
-they are not a redistributed SDK header.
+No Microsoft SDK file is in the tree or fetched. These declarations are our own
+repository text under MIT OR Apache-2.0, not a redistributed SDK header.
 
 Compile-time size checks pin `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes and its
 `xltype` field offset to 24 bytes. The header rejects targets other than 64-bit
@@ -188,20 +181,17 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The Wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
 `mshtml`. Run from the repository root so the document and fixture paths resolve.
-The harness checks every registration and export, compares numeric results with
-the C library, checks invalid input and enum cases, and replays registered f64
-fixture results bit for bit. It reports unregistered rows and skipped f32 rows.
-`excel-xll/tests/docs.c` is included in the harness: it checks every function
-table row and compares the example block below with the exported UDF results.
-A missing document, missing or duplicate function, or changed example fails;
-the first differing example line is printed to standard error.
+The harness checks registrations, exports, C-library result bits, invalid inputs
+and enums, and registered f64 fixtures; it reports unregistered and f32 rows.
+Its included `excel-xll/tests/docs.c` checks every function table row and the
+example against exported UDFs. Missing documents, missing or duplicate functions
+and changed examples fail; standard error prints the first differing line.
 
 ## Example
 
-Enter each formula below with a leading `=` in Excel (use your locale's argument
-separator). The harness prints three numeric results from the internal-flow,
-external-cylinder and enclosure modules with 12 significant digits, followed by
-one invalid-input case. These are display values; the UDFs return full doubles.
+Enter formulas with a leading `=` and your locale's argument separator. The
+harness prints internal-flow, external-cylinder and enclosure results with 12
+significant digits, then an invalid-input case. UDFs return full doubles.
 
 <!-- expected output of the XLL harness example -->
 ```text
