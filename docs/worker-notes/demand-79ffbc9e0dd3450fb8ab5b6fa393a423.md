@@ -9,3 +9,5 @@ Corrected wasm count and added native bit tests for all 13 exports in both preci
 All new Excel tests pass, including 50 direct Rust bit comparisons and input errors. First gate stopped on numeric-literal grouping in the new Rust tests; corrected it and restarted the gate.
 Replay reached newly covered fixture formats and found named laminar columns plus mixed-convection variants that the old three-column helper did not retain. Added normalization within the authorized replay test; focused replay is running. Clippy now passes.
 Focused replay is waiting for Cargo while the gate builds the workspace tests. No fixture, generator, core correlation, or gate source was changed; type/lint validation for Excel is running too.
+Replay passes all 5,216 f64 rows with equal bits/errors and zero unbound fixture rows. Its first run waited on the gate's Cargo lock; correcting the test-only dynamic-call type before final validation.
+Kept original wasm test lines intact while retaining the new 13 comparisons and updated count checks. The main gate passed workspace tests and is building the no_std host checks.
