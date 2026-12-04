@@ -1,3 +1,4 @@
 Check the two comparison mutants using the current implementation and focused Rust tests.
 Document equivalence only where the boundary yields identical observable results.
 Keep production code unchanged; run focused tests and the declared project gate.
+CodeGraph index is empty; direct reads are needed. Initial mutant run lacked target directory; retrying with two workers per CPU limit.
