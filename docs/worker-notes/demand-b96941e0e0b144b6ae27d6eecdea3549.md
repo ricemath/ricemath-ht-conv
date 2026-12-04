@@ -12,3 +12,5 @@ Gate reached Go lint, then staticcheck could not write its default cache outside
 Cache relocation resolved Go lint (0 issues). Gate now runs race tests; only the four task files and this required note differ from checkout base.
 Verified README bytes against checkout base using /usr/bin/git: removing the new bullet restores it exactly. Go race tests and benchmark checks pass; cross-build checks continue.
 Go cross-build checks passed. Gate is checking the remaining language bindings before Excel; no implementation changes since the focused tests.
+Python (159), Perl (981) and MATLAB/Octave checks passed. Gate has reached the Excel metadata, type, lint, documentation and wasm tests.
+All four new tests and 26 of 27 Excel tests passed. Existing dispatch skip-path test inherits an unset J for XLL steps; retry with J exported, preserving all protected files.
