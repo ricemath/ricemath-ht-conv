@@ -28,28 +28,35 @@ func ZukauskasTubeBankNusselt[T Float](layout TubeLayout, re, pr, prWall, stOver
 	return r.value(nu)
 }
 
+// The shared single-cylinder interval is selected before the layout tables.
 func tubeBankCoefficients[T Float](layout TubeLayout, re, stOverSl T) (T, float64) {
-	aligned := layout == TubeLayoutAligned
+	if re >= T(100) && re < T(1000) {
+		return T(0.51), 0.50
+	}
+	if layout == TubeLayoutAligned {
+		switch {
+		case re < T(100):
+			return T(0.80), 0.40
+		case re < T(2e5):
+			return T(0.27), 0.63
+		default:
+			return T(0.021), 0.84
+		}
+	}
+	return staggeredTubeBankCoefficients(re, stOverSl)
+}
+
+// Keep the staggered pitch power in the intermediate Reynolds interval only.
+func staggeredTubeBankCoefficients[T Float](re, stOverSl T) (T, float64) {
 	switch {
 	case re < T(100):
-		if aligned {
-			return T(0.80), 0.40
-		}
 		return T(0.90), 0.40
-	case re < T(1000):
-		return T(0.51), 0.50
 	case re < T(2e5):
-		if aligned {
-			return T(0.27), 0.63
-		}
 		if stOverSl < T(2) {
 			return T(0.35) * powf(stOverSl, T(0.2)), 0.60
 		}
 		return T(0.40), 0.60
 	default:
-		if aligned {
-			return T(0.021), 0.84
-		}
 		return T(0.022), 0.84
 	}
 }
