@@ -48,6 +48,17 @@ await test("Given a missing custom function, when coverage runs, then it names t
     );
   }
 });
+await test("Given a noncallable export, when coverage runs, then it names the wrapper member", (): void => {
+  const member = members[0];
+  assert.ok(member);
+  const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+  assert.throws(
+    (): void => {
+      checkCoverage({ ...functions, [name]: undefined });
+    },
+    { message: `missing custom function for ${member}` },
+  );
+});
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
 
 async function replayFixtures(file: URL): Promise<string[][]> {
