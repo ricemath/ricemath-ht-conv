@@ -16,3 +16,4 @@ Legacy wasm replay also assumed exactly 31 functions. Aligned its metadata count
 Legacy wasm replay passes all 8052 original f64/f32 rows and 18 wrapper checks after metadata alignment. Final full gate rerun is in progress; diff whitespace check is clean.
 Final gate passed Rust/C/wasm checks, then Go staticcheck failed writing its read-only home cache. Rerunning the unchanged gate with XDG and golangci caches under target; no project configuration change.
 Gate rerun uses writable caches through environment variables only. Waiting for remaining Go and language-wrapper checks; source work is complete.
+Validation continues with writable caches. No fixtures, library dependencies, task plan, or gate script changed.
