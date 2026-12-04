@@ -8,7 +8,7 @@ static int32_t call_dittus_boelter_nusselt(const double *a, double *value, int32
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_dittus_boelter_nusselt(a[0], a[1], (int32_t)a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -30,7 +30,7 @@ static int32_t call_gnielinski_nusselt(const double *a, double *value, int32_t *
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_gnielinski_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -52,7 +52,7 @@ static int32_t call_petukhov_friction_factor(const double *a, double *value, int
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_petukhov_friction_factor(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -74,7 +74,7 @@ static int32_t call_sieder_tate_turbulent_nusselt(const double *a, double *value
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_sieder_tate_turbulent_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -96,7 +96,7 @@ static int32_t call_colburn_nusselt(const double *a, double *value, int32_t *oor
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_colburn_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -118,7 +118,7 @@ static int32_t call_petukhov_nusselt(const double *a, double *value, int32_t *oo
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_petukhov_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -140,7 +140,7 @@ static int32_t call_hausen_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_hausen_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -162,7 +162,7 @@ static int32_t call_sieder_tate_laminar_nusselt(const double *a, double *value, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_sieder_tate_laminar_nusselt(a[0], a[1], a[2], a[3], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -184,7 +184,7 @@ static int32_t call_flat_plate_laminar_local_nusselt(const double *a, double *va
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_flat_plate_laminar_local_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -206,7 +206,7 @@ static int32_t call_flat_plate_laminar_average_nusselt(const double *a, double *
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_flat_plate_laminar_average_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -228,7 +228,7 @@ static int32_t call_flat_plate_turbulent_local_nusselt(const double *a, double *
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_flat_plate_turbulent_local_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -250,7 +250,7 @@ static int32_t call_flat_plate_mixed_average_nusselt(const double *a, double *va
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_flat_plate_mixed_average_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -272,7 +272,7 @@ static int32_t call_churchill_ozoe_flat_plate_local_nusselt(const double *a, dou
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_ozoe_flat_plate_local_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -294,7 +294,7 @@ static int32_t call_churchill_bernstein_cylinder_nusselt(const double *a, double
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_bernstein_cylinder_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -316,7 +316,7 @@ static int32_t call_zukauskas_cylinder_nusselt(const double *a, double *value, i
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_zukauskas_cylinder_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -338,7 +338,7 @@ static int32_t call_whitaker_sphere_nusselt(const double *a, double *value, int3
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_whitaker_sphere_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -360,7 +360,7 @@ static int32_t call_churchill_chu_vertical_plate_nusselt(const double *a, double
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_chu_vertical_plate_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -382,7 +382,7 @@ static int32_t call_churchill_chu_vertical_plate_laminar_nusselt(const double *a
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -404,7 +404,7 @@ static int32_t call_churchill_chu_horizontal_cylinder_nusselt(const double *a, d
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_chu_horizontal_cylinder_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -426,7 +426,7 @@ static int32_t call_churchill_sphere_natural_nusselt(const double *a, double *va
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_sphere_natural_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -448,7 +448,7 @@ static int32_t call_horizontal_plate_upper_hot_nusselt(const double *a, double *
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_horizontal_plate_upper_hot_nusselt(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -470,7 +470,7 @@ static int32_t call_horizontal_plate_lower_hot_nusselt(const double *a, double *
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_horizontal_plate_lower_hot_nusselt(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -492,7 +492,7 @@ static int32_t call_hollands_horizontal_enclosure_nusselt(const double *a, doubl
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_hollands_horizontal_enclosure_nusselt(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -514,7 +514,7 @@ static int32_t call_globe_dropkin_horizontal_enclosure_nusselt(const double *a, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -536,7 +536,7 @@ static int32_t call_catton_vertical_enclosure_nusselt(const double *a, double *v
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_catton_vertical_enclosure_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -558,7 +558,7 @@ static int32_t call_macgregor_emery_vertical_enclosure_nusselt(const double *a, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_macgregor_emery_vertical_enclosure_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -580,7 +580,7 @@ static int32_t call_concentric_cylinders_conductivity_ratio(const double *a, dou
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_concentric_cylinders_conductivity_ratio(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -602,7 +602,7 @@ static int32_t call_concentric_spheres_conductivity_ratio(const double *a, doubl
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_concentric_spheres_conductivity_ratio(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -624,7 +624,7 @@ static int32_t call_zukauskas_tube_bank_nusselt(const double *a, double *value, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_zukauskas_tube_bank_nusselt((int32_t)a[0], a[1], a[2], a[3], a[4], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -646,7 +646,7 @@ static int32_t call_zukauskas_row_correction(const double *a, double *value, int
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_zukauskas_row_correction((int32_t)a[0], (uint32_t)a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -668,7 +668,7 @@ static int32_t call_tube_bank_max_velocity_ratio(const double *a, double *value,
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_tube_bank_max_velocity_ratio((int32_t)a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -690,7 +690,7 @@ static int32_t call_fand_cylinder_nusselt(const double *a, double *value, int32_
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_fand_cylinder_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -712,7 +712,7 @@ static int32_t call_perkins_leppert_cylinder_nusselt(const double *a, double *va
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_perkins_leppert_cylinder_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -734,7 +734,7 @@ static int32_t call_sanitjai_goldstein_cylinder_nusselt(const double *a, double 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_sanitjai_goldstein_cylinder_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -756,7 +756,7 @@ static int32_t call_flat_plate_laminar_heat_flux_local_nusselt(const double *a, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_flat_plate_laminar_heat_flux_local_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -778,7 +778,7 @@ static int32_t call_flat_plate_turbulent_heat_flux_local_nusselt(const double *a
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -800,7 +800,7 @@ static int32_t call_churchill_ozoe_heat_flux_local_nusselt(const double *a, doub
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_churchill_ozoe_heat_flux_local_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -822,7 +822,7 @@ static int32_t call_unheated_start_laminar_factor(const double *a, double *value
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_unheated_start_laminar_factor(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -844,7 +844,7 @@ static int32_t call_unheated_start_turbulent_factor(const double *a, double *val
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_unheated_start_turbulent_factor(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -866,7 +866,7 @@ static int32_t call_seban_shimazaki_nusselt(const double *a, double *value, int3
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_seban_shimazaki_nusselt(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -888,7 +888,7 @@ static int32_t call_skupinski_nusselt(const double *a, double *value, int32_t *o
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_skupinski_nusselt(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -910,7 +910,7 @@ static int32_t call_lyon_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_lyon_nusselt(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -932,7 +932,7 @@ static int32_t call_vdi_laminar_mean_nusselt_t(const double *a, double *value, i
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_vdi_laminar_mean_nusselt_t(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -954,7 +954,7 @@ static int32_t call_shah_entry_mean_nusselt_t(const double *a, double *value, in
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_shah_entry_mean_nusselt_t(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -976,7 +976,7 @@ static int32_t call_shah_london_rectangular_nusselt_t(const double *a, double *v
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_shah_london_rectangular_nusselt_t(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -998,7 +998,7 @@ static int32_t call_shah_london_rectangular_nusselt_h1(const double *a, double *
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_shah_london_rectangular_nusselt_h1(a[0], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1020,7 +1020,7 @@ static int32_t call_rectangular_hydraulic_diameter(const double *a, double *valu
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_rectangular_hydraulic_diameter(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1042,7 +1042,7 @@ static int32_t call_haaland_friction_factor(const double *a, double *value, int3
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_haaland_friction_factor(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1064,7 +1064,7 @@ static int32_t call_swamee_jain_friction_factor(const double *a, double *value, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_swamee_jain_friction_factor(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1086,7 +1086,7 @@ static int32_t call_colebrook_friction_factor(const double *a, double *value, in
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_colebrook_friction_factor(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1108,7 +1108,7 @@ static int32_t call_mixed_convection_nusselt(const double *a, double *value, int
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_mixed_convection_nusselt(a[0], a[1], a[2], (int32_t)a[3], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1130,7 +1130,7 @@ static int32_t call_richardson_number(const double *a, double *value, int32_t *o
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_richardson_number(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1152,7 +1152,7 @@ static int32_t call_popiel_churchill_vertical_cylinder_nusselt(const double *a, 
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_popiel_churchill_vertical_cylinder_nusselt(a[0], a[1], a[2], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;
@@ -1174,7 +1174,7 @@ static int32_t call_kuehn_goldstein_horizontal_cylinder_nusselt(const double *a,
     rm_htconv_estimate e = {0, 0};
     const int32_t code = rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt(a[0], a[1], &e, detail);
     if (code == 0) {
-        *value = (double)e.value;
+        *value = e.value;
         *oor = e.out_of_range;
     }
     return code;

@@ -54,7 +54,7 @@ def table(funcs: list) -> str:
                       "    rm_htconv_error_detail *detail)", "{",
                       f"    {est} e = {{0, 0}};",
                       f"    const int32_t code = {full}{suffix}({call}, &e, detail);",
-                      "    if (code == 0) {", "        *value = (double)e.value;",
+                      "    if (code == 0) {", f"        *value = {'(double)' if cast else ''}e.value;",
                       "        *oor = e.out_of_range;", "    }", "    return code;", "}"]
     lines += ["typedef int32_t (*rm_mex_fn)(const double *, double *, int32_t *,",
               "    rm_htconv_error_detail *);",

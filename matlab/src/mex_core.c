@@ -48,7 +48,7 @@ static const mxArray *common_shape(int count, const mxArray *const *args)
         const mwSize nd = mxGetNumberOfDimensions(shape);
         const mwSize *d0 = mxGetDimensions(shape);
         const mwSize *d1 = mxGetDimensions(args[i]);
-        if (nd != mxGetNumberOfDimensions(args[i]) || memcmp(d0, d1, nd * sizeof(mwSize)) != 0) {
+        if (nd != mxGetNumberOfDimensions(args[i]) || memcmp(d0, d1, (size_t)nd * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:htconv:invalid_input",
                               "the sizes of the arguments do not match");
         }
@@ -129,6 +129,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     const rm_mex_entry *entry = find_entry(name);
     if (entry == NULL) {
         mexErrMsgIdAndTxt("ricemath:htconv:unknown_error", "unknown function");
+        return;
     }
     if (nrhs != entry->nargs + 2) {
         mexErrMsgIdAndTxt("ricemath:htconv:invalid_input", "wrong number of arguments");
