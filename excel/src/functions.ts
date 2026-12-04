@@ -351,7 +351,12 @@ export function hausen_nusselt(re: number, pr: number, d_over_l: number): number
  * @param viscosity_ratio Dimensionless bulk/wall viscosity; finite > 0; 0.0044 to 9.75.
  * @returns Dimensionless Nusselt number.
  */
-export function sieder_tate_laminar_nusselt(re: number, pr: number, d_over_l: number, viscosity_ratio: number): number {
+export function sieder_tate_laminar_nusselt(
+  re: number,
+  pr: number,
+  d_over_l: number,
+  viscosity_ratio: number,
+): number {
   return call(() => engine().f64.siederTateLaminarNusselt(re, pr, d_over_l, viscosity_ratio).value);
 }
 
@@ -514,8 +519,15 @@ export function churchill_sphere_natural_nusselt(ra: number, pr: number): number
  * @param assisting Dimensionless flag: 0 opposing, 1 assisting; whole and finite.
  * @returns Dimensionless Nusselt number.
  */
-export function mixed_convection_nusselt(nu_forced: number, nu_natural: number, exponent: number, assisting: number): number {
-  return call(() => engine().f64.mixedConvectionNusselt(nu_forced, nu_natural, exponent, assisting).value);
+export function mixed_convection_nusselt(
+  nu_forced: number,
+  nu_natural: number,
+  exponent: number,
+  assisting: number,
+): number {
+  return call(
+    () => engine().f64.mixedConvectionNusselt(nu_forced, nu_natural, exponent, assisting).value,
+  );
 }
 
 /** Richardson number.
@@ -535,7 +547,11 @@ export function richardson_number(gr: number, re: number): number {
  * @param l_over_d Dimensionless height/diameter ratio; finite > 0.
  * @returns Dimensionless Nusselt number.
  */
-export function popiel_churchill_vertical_cylinder_nusselt(ra: number, pr: number, l_over_d: number): number {
+export function popiel_churchill_vertical_cylinder_nusselt(
+  ra: number,
+  pr: number,
+  l_over_d: number,
+): number {
   return call(() => engine().f64.popielChurchillVerticalCylinderNusselt(ra, pr, l_over_d).value);
 }
 
@@ -558,8 +574,16 @@ export function kuehn_goldstein_horizontal_cylinder_nusselt(ra: number, pr: numb
  * @param st_over_sl Dimensionless transverse/longitudinal pitch; finite > 0; aligned >= 0.7.
  * @returns Dimensionless Nusselt number.
  */
-export function zukauskas_tube_bank_nusselt(layout: number, re: number, pr: number, pr_wall: number, st_over_sl: number): number {
-  return call(() => engine().f64.zukauskasTubeBankNusselt(layout, re, pr, pr_wall, st_over_sl).value);
+export function zukauskas_tube_bank_nusselt(
+  layout: number,
+  re: number,
+  pr: number,
+  pr_wall: number,
+  st_over_sl: number,
+): number {
+  return call(
+    () => engine().f64.zukauskasTubeBankNusselt(layout, re, pr, pr_wall, st_over_sl).value,
+  );
 }
 
 /** Zukauskas row correction.
@@ -579,6 +603,12 @@ export function zukauskas_row_correction(layout: number, rows: number): number {
  * @param longitudinal_pitch Dimensionless longitudinal pitch/diameter; finite > 0; staggered diagonal/D > 1.
  * @returns Dimensionless maximum/approach velocity ratio.
  */
-export function tube_bank_max_velocity_ratio(layout: number, st_over_d: number, longitudinal_pitch: number): number {
-  return call(() => engine().f64.tubeBankMaxVelocityRatio(layout, st_over_d, longitudinal_pitch).value);
+export function tube_bank_max_velocity_ratio(
+  layout: number,
+  st_over_d: number,
+  longitudinal_pitch: number,
+): number {
+  return call(
+    () => engine().f64.tubeBankMaxVelocityRatio(layout, st_over_d, longitudinal_pitch).value,
+  );
 }
