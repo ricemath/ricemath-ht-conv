@@ -85,7 +85,10 @@ await test("error kinds use the configured Excel factory; other errors pass thro
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS'));
+const excelGate = `${gate.slice(
+  gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS'),
+  gate.indexOf("XLL_CC=x86_64-w64-mingw32-gcc"),
+)}\nprintf '\\nGATE GREEN\\n'\n`;
 
 await test("Excel gate skips unavailable tools and does not change package files", async (): Promise<void> => {
   const files = [
