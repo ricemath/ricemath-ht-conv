@@ -500,3 +500,27 @@ fn unheated_factor<T: Float>(r: T, p: f64, q: f64) -> Result<T, Error> {
         })
     }
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::unheated_factor;
+    use crate::Error;
+
+    /// Given an underflowed factor, the helper must reject zero even though it is finite.
+    #[test]
+    fn unheated_factor_rejects_zero() {
+        assert!(matches!(
+            unheated_factor(0.5_f64, f64::MIN_POSITIVE, 1.0),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    /// Given an overflowing factor, positivity alone must not admit infinity.
+    #[test]
+    fn unheated_factor_rejects_infinity() {
+        assert!(matches!(
+            unheated_factor(0.5_f64, 1.0, -f64::MAX),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
