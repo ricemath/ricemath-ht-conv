@@ -11,3 +11,4 @@ Targeted run exposed a gap in the inherited sphere range test: its broad lower-b
 Added a mathematically simple sphere geometry (diameter ratio 32) that moves the effective-Rayleigh flag under the reported mutation. Full and targeted mutation scans continue; gate compilation is still active.
 Updated focused suite passes all 9 tests in 0.00 seconds, including f32 zero-root errors and the tighter sphere range case; boundary mutation recheck started.
 - 2026-12-04T15:22:38Z launcher: no commit for 60 s; 431 s elapsed. Files changed so far: docs/mutants/3-internal-turbulent-natural-external.md, docs/worker-notes/demand-0f0fb56c7ffb441fbed42afbb2af8a1a.md, tests/mutants_3_internal_turbulent_natural_external.rs.
+All 9 focused tests and formatting pass. Waiting for mutation evidence and the gate; compilation dominates runtime, not test execution.
