@@ -4,3 +4,4 @@ Use the existing wasm wrapper and Excel function metadata; change only authorize
 Run focused Node checks and the declared project gate; leave commits to the launcher.
 Confirmed 54 registered functions and an empty CodeGraph index; use repository sources for the guide.
 Documentation tests fail as required with ENOENT for docs/excel.md. Added the seven-cell example using real registered functions.
+Generated the full 54-function guide and README bullet. Runtime showed invalid enum 9 maps to NUM, so use a wrapper argument-type failure for VALUE and correct the guide.
