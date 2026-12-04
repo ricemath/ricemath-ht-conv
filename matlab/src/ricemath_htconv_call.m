@@ -53,9 +53,10 @@ function err = status_struct(name, caught)
         kind = numel(kinds) - 1;
     end
     message = regexprep(caught.message, '^ricemath_htconv_mex: ', '');
-    parts = regexp(message, '^([^:]*): (.*)$', 'tokens', 'once');
-    if isempty(parts)
-        parts = {'', message};
+    separator = strfind(message, ': ');
+    parts = {'', message};
+    if ~isempty(separator)
+        parts = {message(1:separator(1) - 1), message(separator(1) + 2:end)};
     end
     position = find(strcmp(argument_names(name), parts{1}));
     status = kind;
