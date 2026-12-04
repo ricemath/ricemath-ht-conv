@@ -44,7 +44,7 @@ end
 %! assert(ok);
 
 %!test
-%! text = fileread(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'Cargo.toml'));
+%! text = fileread(fullfile(fileparts(which('run_tests')), '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'lineanchors', 'once');
 %! assert(ricemath.htconv.version(), tok{1});
 
@@ -52,6 +52,5 @@ end
 %! names = ricemath_htconv_mex('functions');
 %! assert(numel(names), 54);
 %! for k = 1:numel(names)
-%!   assert(exist(['ricemath.htconv.' names{k}]) > 0 || ...
-%!          ~isempty(which(['ricemath.htconv.' names{k}])));
+%!   assert(~isempty(which(['ricemath.htconv.' names{k}])), names{k});
 %! end
