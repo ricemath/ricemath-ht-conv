@@ -19,6 +19,29 @@ for (const member of Object.keys(wrapper.f64).filter((name: string): boolean => 
 assert.equal(Object.keys(functions).length, Object.keys(wrapper.f64).length - 1);
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
 
+async function replayFixtures(file: URL): Promise<string[][]> {
+  const rows = await fixtures(file);
+  const lines = (await readFile(file, "utf8")).split("\n");
+  const header = lines.find((line: string): boolean => line.startsWith("function\t"))?.split("\t");
+  for (const row of rows) {
+    const [name, id] = row;
+    assert.ok(name && id);
+    const fields = lines[Number(id.split(":")[1]) - 1]?.split("\t");
+    assert.ok(fields);
+    if (header?.includes("d_over_l"))
+      row.splice(
+        2,
+        3,
+        ...["re", "pr", "d_over_l"].map(
+          (key: string): string => fields[header.indexOf(key)] ?? "-",
+        ),
+      );
+    if (name === "mixed_convection_nusselt")
+      row.push(fields[header?.indexOf("variant") ?? -1] === "assisting" ? "1" : "0");
+  }
+  return rows;
+}
+
 await test("Given fixture files, when parsed, then rows stay inside the checkout and retain arguments", async (): Promise<void> => {
   const base = new URL("../../tests/data/", import.meta.url);
   const cylinder = await fixtures(new URL("cylinder_more.tsv", base));
@@ -39,7 +62,7 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
     for (const file of (await readdir(base)).filter((name: string): boolean =>
       name.endsWith(".tsv"),
     )) {
-      for (const [name, id, ...args] of await fixtures(new URL(file, base))) {
+      for (const [name, id, ...args] of await replayFixtures(new URL(file, base))) {
         assert.ok(name && id);
         if (file.includes("f32")) continue;
         const fn = bound[name];
