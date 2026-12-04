@@ -150,3 +150,19 @@ await test("gate rejects lint exceptions without a named rule and reason", (): v
     assert.match(result.stdout, /excel\/.*:1: lint exception requires a named rule and -- reason/);
   }
 });
+
+await test("gate accepts lint examples as string data and valid exceptions", (): void => {
+  const validator = gate.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
+  assert.ok(validator);
+  for (const line of [
+    'const example = "// eslint-disable";',
+    "// eslint-disable-next-line no-console -- required diagnostic",
+  ]) {
+    const script: string = validator.replace(
+      "bad = False",
+      `pathlib.Path.read_text = lambda self: ${JSON.stringify(line)}\nbad = False`,
+    );
+    const result = spawnSync("python3", ["-I", "-"], { input: script, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  }
+});
