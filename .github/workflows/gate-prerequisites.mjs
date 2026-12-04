@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -192,10 +192,41 @@ test("skipped lines name only a missing repository file", () => {
   assert.doesNotMatch(gate, /\bhave(_go|_xll)?\b/);
 });
 
-test("XLL harness loads the library from its working directory", () => {
+test("XLL harness resolves its library and fixtures beside the executable", () => {
   const start = gate.indexOf('step "XLL: UDF harness under wine"');
   assert.notEqual(start, -1);
-  const block = gate.slice(start);
-  assert.match(block, /cd target\/xll/);
-  assert.match(block, /wine (?:\.\/)?harness\.exe (?:\.\/)?ricemath_htconv\.xll/);
+  const block = gate.slice(start, gate.indexOf("\nprintf ", start));
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    const output = join(root, "target/xll");
+    mkdirSync(bin);
+    mkdirSync(output, { recursive: true });
+    mkdirSync(join(root, "tests/fixtures"), { recursive: true });
+    for (const name of ["harness.exe", "ricemath_htconv.xll"]) {
+      writeFileSync(join(output, name), "");
+    }
+    writeFileSync(join(bin, "cargo"), "#!/bin/bash\nprintf 'fixture replay\\n'\n");
+    writeFileSync(join(bin, "wine"), `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+for (const path of args) fs.accessSync(path);
+process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.env.WINEPREFIX }));
+`);
+    for (const name of ["cargo", "wine"]) chmodSync(join(bin, name), 0o755);
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${block}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const invocation = JSON.parse(result.stdout);
+    assert.equal(invocation.cwd, output);
+    assert.equal(invocation.args[1], basename(invocation.args[1]));
+    assert.equal(resolve(invocation.cwd, invocation.args[0]), join(output, "harness.exe"));
+    assert.equal(resolve(invocation.cwd, invocation.args[1]), join(output, "ricemath_htconv.xll"));
+    assert.equal(resolve(invocation.cwd, invocation.args[2]), join(output, "fixture_results.tsv"));
+    assert.equal(resolve(invocation.cwd, invocation.args[3]), join(root, "tests/fixtures"));
+    assert.equal(invocation.prefix, join(output, "wine"));
+  });
 });
