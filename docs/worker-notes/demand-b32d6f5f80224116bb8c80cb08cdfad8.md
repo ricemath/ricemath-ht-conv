@@ -14,3 +14,4 @@ The writable-cache gate rerun reaches Go checks. The broad mutation sweep has co
 With the temporary cache, staticcheck and golangci-lint report zero issues. The gate now runs Go race tests; the earlier read-only-cache failure is resolved.
 The broad sweep was stopped after 101 cases: 80 caught, 20 unviable, one documented equivalent missed, zero timeouts. A second run now selects exactly the supplied 24 mutations and keeps all crate tests enabled.
 The supplied-mutation run is building its baseline. Go race tests pass; the gate is checking cross-platform builds.
+The 24-mutation run has a passing unmutated baseline. Go cross builds pass; the gate continues through binding tests.
