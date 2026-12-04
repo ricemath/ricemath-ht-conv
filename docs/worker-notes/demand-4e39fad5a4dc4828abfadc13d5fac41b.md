@@ -14,3 +14,5 @@ Go race tests and benchmarks pass. Full gate is running the required cross-platf
 Python tests pass (159), Perl tests pass (981), and MATLAB replay passes (8052 rows, zero differences). Full gate reached Excel checks.
 Full gate passed all 27 Excel tests and Windows cross builds, then failed XLL include-cleaner: size_t has no directly included provider in both C files. I will inspect the permitted include-only correction.
 XLL lint fails because Windows headers define size_t before the existing stddef.h include. Testing a gate-only preinclude of the standard header, without changing or disabling lint checks.
+The explicit MinGW -isystem path precedes Clang standard headers. Testing -idirafter preserves the target headers while giving Clang standard headers their normal precedence.
+XLL clang-tidy passes with -idirafter. Updated only the gate include search order, preserving every lint rule and leaving C sources unchanged. Running the full gate again.
