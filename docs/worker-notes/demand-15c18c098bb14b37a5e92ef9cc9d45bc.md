@@ -11,3 +11,7 @@ First gate stopped at staticcheck: its default cache is read-only. Retrying with
 Native fixture proof passed 5216 f64 rows across all 54 functions, zero unbound rows. TypeScript passed; corrected the void callback lint in the new mutation test.
 
 ESLint now passes. Coverage guard is checked independently against the declared wrapper members while the gate continues; wasm runtime replay remains unavailable on this host.
+
+The missing-binding mutation check passed for all 54 declared wrapper members (55 ms). TypeScript, ESLint and Prettier pass; gate has reached Go race/benchmark checks.
+
+All 50 valid inputs from part3.test.ts also passed the native dispatcher/direct-core bit check. Go lint and race tests pass; cross builds are running.
