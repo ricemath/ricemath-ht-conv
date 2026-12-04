@@ -30,3 +30,5 @@ Gate retry passed through MATLAB, then Excel extracted gate test failed because 
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
+Initial full sweep finished: 246 tested, 2 missed, 188 caught, 56 unviable, no timeouts. Full rerun against the new tests has started.
+Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
