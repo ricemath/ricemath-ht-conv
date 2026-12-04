@@ -77,8 +77,8 @@ end
 %! stated = -1;
 %! for k = 1:numel(lines)
 %!   f = strsplit(lines{k}, "\t");
-%!   if strcmp(f{1}, 'END')
-%!     stated = str2double(f{2});
+%!   if strncmp(lines{k}, 'END ', 4)
+%!     stated = str2double(lines{k}(5:end));
 %!     continue;
 %!   end
 %!   assert(strcmp(f{1}, 'R') && numel(f) == 8, 'bad line %d', k);
