@@ -51,7 +51,13 @@ await test("Given two inputs per new function, when called, then Excel and wasm 
     const member = name.replace(/_([a-z0-9])/g, (_: string, c: string): string => c.toUpperCase());
     const inputs = args.split(",").map(number);
     assert.equal(
-      bits(wrapper.f64[member as Exclude<keyof typeof wrapper.f64, "call">](...inputs).value),
+      bits(
+        (
+          wrapper.f64[member as Exclude<keyof typeof wrapper.f64, "call">] as (
+            ...args: number[]
+          ) => { value: number }
+        )(...inputs).value,
+      ),
       output.split(",")[0],
       id,
     );
