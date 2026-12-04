@@ -183,7 +183,7 @@ test("skipped lines name only a missing repository file", () => {
   assert.deepEqual(
     skipped.map((line) => line.trim()),
     [
-      'echo "SKIPPED: no C files"',
+      'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"',
       'echo "SKIPPED: excel/manifest.xml is not present; manifest check"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"',
