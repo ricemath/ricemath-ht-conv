@@ -205,8 +205,7 @@ fprintf('row_factor %.12g range %.12g\n', r.value, r.out_of_range);
 r = ricemath.htconv.hausen_nusselt(single(1000), single(7), single(0.01));
 fprintf('hausen_single %.12g range %.12g\n', r.value, r.out_of_range);
 [r, err] = ricemath_htconv_call('colburn_nusselt', -1, 3);
-fprintf('error %.12g %s %s empty %.12g\n', ...
-        err.status, err.kind_name, err.field, isempty(r));
+fprintf('error %s empty %.12g\n', err.kind_name, isempty(r));
 ```
 
 <!-- expected output of matlab/examples/example.m -->
@@ -216,5 +215,5 @@ cylinder 53.3277886702 range 0
 vertical_plate 60.9491838924 range 0
 row_factor 0.92 range 0
 hausen_single 6.44432830811 range 0
-error 1 invalid_input ricemath_htconv_mex empty 1
+error invalid_input empty 1
 ```

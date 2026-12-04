@@ -43,3 +43,25 @@ end
 %! [status, output] = system(command);
 %! assert(status == 0, 'temporary package installation failed:\n%s', output);
 %! assert(toc() < 60, 'package test exceeded one minute');
+
+%!test
+%! saved_path = path();
+%! cleanup = onCleanup(@() path(saved_path));
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
+%! cargo = fileread(fullfile(root, 'Cargo.toml'));
+%! version = regexp(cargo, '(?m)^version = "([^"]+)"', 'tokens', 'once');
+%! assert(~isempty(strfind(description, ['Version: ' version{1}])));
+%! copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+%!                    'Copyright[^\r\n]+', 'match', 'once');
+%! assert(~isempty(strfind(description, ['Author: ' copyright])));
+%! assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+%! caught = false;
+%! try
+%!   build_pkg(fullfile(root, 'matlab', 'must_not_be_created'), which('ricemath_htconv_mex'));
+%! catch err
+%!   caught = strcmp(err.identifier, 'build_pkg:source_tree');
+%! end
+%! assert(caught, 'builder must reject output inside the checkout');
+%! assert(~exist(fullfile(root, 'matlab', 'must_not_be_created'), 'dir'));
