@@ -18,3 +18,5 @@ All 50 valid inputs from part3.test.ts also passed the native dispatcher/direct-
 
 No further source changes needed. Gate remains in Go cross builds after passing native, lint and race checks; waiting for the configured gate to finish.
 - 2026-12-04T13:12:48Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: docs/worker-notes/demand-15c18c098bb14b37a5e92ef9cc9d45bc.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, tools/lint/baseline.txt.
+
+Gate passed Go cross builds, Python tests, Perl tests and MATLAB checks. Waiting for Excel/XLL checks; wasm runtime tests require the unavailable target.
