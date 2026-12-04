@@ -18,3 +18,4 @@ The 24-mutation run has a passing unmutated baseline. Go cross builds pass; the 
 Python passes 159 tests and Perl passes 981 tests. The supplied-mutation run reports only documented equivalents so far; MATLAB and Excel checks remain in the gate.
 MATLAB checks pass, including all 8,052 replay rows with zero differences. The gate has reached Excel validation, the area implicated by the retained Node test failure.
 The targeted run completes: exactly 24 mutants tested, 14 caught and 10 missed, all documented equivalents. The gate reproduces the retained failure: Excel dispatch.test.ts runs an extracted gate fragment without defining J.
+The only reproduced review failure requires changing the out-of-scope Excel test extraction boundary. I will record an owner scope question rather than alter that file or bypass the failing test.
