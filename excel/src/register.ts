@@ -54,7 +54,8 @@ export async function registerAll(): Promise<void> {
     });
   });
   const response = await fetch(new URL("ricemath_ht_conv_wasm.wasm", window.location.href));
-  if (!response.ok) throw new Error(`HTCONV wasm module request failed: ${String(response.status)}`);
+  if (!response.ok)
+    throw new Error(`HTCONV wasm module request failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory(excelError);
   for (const [id, implementation] of Object.entries(customFunctions)) {

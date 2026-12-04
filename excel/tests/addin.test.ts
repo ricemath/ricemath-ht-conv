@@ -72,8 +72,7 @@ await test("a changed @param makes --check fail and names the function", (): Pro
     },
     ["functions-json", "--check"],
     /TUBE_BANK_MAX_VELOCITY_RATIO/,
-  ),
-);
+  ));
 
 await test("a wrong namespace fails check-manifest", (): Promise<void> =>
   withCopy(
@@ -86,8 +85,7 @@ await test("a wrong namespace fails check-manifest", (): Promise<void> =>
     },
     ["check-manifest"],
     /namespace/,
-  ),
-);
+  ));
 
 await test("a missing resource fails check-manifest", (): Promise<void> =>
   withCopy(
@@ -102,8 +100,7 @@ await test("a missing resource fails check-manifest", (): Promise<void> =>
     },
     ["check-manifest"],
     /excel\/missing-resource\.js/,
-  ),
-);
+  ));
 
 await test("a custom function block without a description names the function", (): Promise<void> =>
   withCopy(
@@ -119,8 +116,7 @@ await test("a custom function block without a description names the function", (
     },
     ["functions-json", "--check"],
     /LYON_NUSSELT/,
-  ),
-);
+  ));
 
 await test("a @param without text names the function", (): Promise<void> =>
   withCopy(
@@ -136,8 +132,7 @@ await test("a @param without text names the function", (): Promise<void> =>
     },
     ["functions-json"],
     /LYON_NUSSELT/,
-  ),
-);
+  ));
 
 await test("build fails when a manifest resource is not a build output", (): Promise<void> =>
   withCopy(
@@ -153,5 +148,4 @@ await test("build fails when a manifest resource is not a build output", (): Pro
     },
     ["build", "dist"],
     /excel\/not-written\.js/,
-  ),
-);
+  ));

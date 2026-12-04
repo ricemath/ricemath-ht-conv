@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 
 const planned = new Set([
@@ -189,7 +196,8 @@ function assertWellFormed(source) {
     if (source[i] !== "<") {
       const next = source.indexOf("<", i);
       const text = source.slice(i, next < 0 ? source.length : next);
-      if (/&(?!(?:amp|lt|gt|quot|apos);|#\d+;|#x[0-9A-Fa-f]+;)/.test(text)) failXml(source, i, "bad text");
+      if (/&(?!(?:amp|lt|gt|quot|apos);|#\d+;|#x[0-9A-Fa-f]+;)/.test(text))
+        failXml(source, i, "bad text");
       i = next < 0 ? source.length : next;
       continue;
     }
@@ -206,7 +214,8 @@ function assertWellFormed(source) {
     i = end + 1;
     if (raw.startsWith("/")) {
       const name = raw.slice(1).trim();
-      if (!/^[A-Za-z_][\w:.-]*$/.test(name) || stack.pop() !== name) failXml(source, i, `mismatched end tag ${name}`);
+      if (!/^[A-Za-z_][\w:.-]*$/.test(name) || stack.pop() !== name)
+        failXml(source, i, `mismatched end tag ${name}`);
       continue;
     }
     const self = raw.endsWith("/");
@@ -295,7 +304,8 @@ function build(out) {
 }
 
 const [command, ...rest] = process.argv.slice(2);
-if (command === "functions-json" && rest.every((arg) => arg === "--check")) functionsJson(rest.includes("--check"));
+if (command === "functions-json" && rest.every((arg) => arg === "--check"))
+  functionsJson(rest.includes("--check"));
 else if (command === "check-manifest" && rest.length === 0) checkManifest();
 else if (command === "build" && rest.length === 1) build(rest[0]);
 else fail("usage: addin.mjs functions-json [--check] | check-manifest | build <out>");
