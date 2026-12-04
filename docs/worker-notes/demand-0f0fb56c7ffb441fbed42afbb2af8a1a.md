@@ -5,3 +5,4 @@ Run focused tests, mutation checks when available, and the declared project gate
 Initial mutation run started (652 candidates); empty CodeGraph index requires direct source reads. Existing flat-plate tests already target two listed guard mutants.
 Inherited regression tests were present in the checkout; added exact Hollands threshold coverage and started focused tests while the full mutation run continues.
 Focused regression suite: 8 passed, 0.00 seconds. Full mutation scan remains running; preparing equivalent-mutant explanations from the guarded operations.
+Found an observable zero-root boundary: at enormous Reynolds number and roughness 3.7, the Colebrook >= mutant returns a different NoValue reason. Added exact error checks for both precisions.
