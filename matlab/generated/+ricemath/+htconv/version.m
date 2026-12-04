@@ -1,5 +1,5 @@
 function v = version()
-%VERSION Version of the core crate, a character vector.
+%VERSION Version of the core crate.
 %   V = VERSION() returns the version text of the C library.
 %   Errors: none.
 %
