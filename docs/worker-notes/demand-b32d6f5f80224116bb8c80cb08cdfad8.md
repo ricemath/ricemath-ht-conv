@@ -12,3 +12,4 @@ The gate stops at staticcheck because its default cache is read-only. I will rer
 - 2026-12-04T16:11:38Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: docs/worker-notes/demand-b32d6f5f80224116bb8c80cb08cdfad8.md.
 The writable-cache gate rerun reaches Go checks. The broad mutation sweep has completed 79 cases with zero missed and zero timeouts; its current rate exceeds the session budget.
 With the temporary cache, staticcheck and golangci-lint report zero issues. The gate now runs Go race tests; the earlier read-only-cache failure is resolved.
+The broad sweep was stopped after 101 cases: 80 caught, 20 unviable, one documented equivalent missed, zero timeouts. A second run now selects exactly the supplied 24 mutations and keeps all crate tests enabled.
