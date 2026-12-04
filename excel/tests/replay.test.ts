@@ -20,7 +20,10 @@ const customIds = [...functionSource.matchAll(/@customfunction (\w+)/g)].map(
 function checkCoverage(exports: object): void {
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
-    assert.ok(Object.hasOwn(exports, name), `missing custom function for ${member}`);
+    assert.ok(
+      Object.hasOwn(exports, name) && typeof Reflect.get(exports, name) === "function",
+      `missing custom function for ${member}`,
+    );
     assert.equal(
       customIds.filter((id: string): boolean => id === name.toUpperCase()).length,
       1,
