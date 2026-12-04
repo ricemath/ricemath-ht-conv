@@ -38,7 +38,7 @@ fn argument<T: Argument>(value: f64, detail: &mut RmHtconvErrorDetail) -> Result
 macro_rules! table {
     ($(($number:literal, $name:literal, $wide:ident, $single:ident, [$($a:ident: $kind:ident),+])),+ $(,)?) => {
         /// Function names in numbered C-export order, without the C prefix.
-        pub const FUNCTION_NAMES: [&CStr; 41] = [$($name),+];
+        pub const FUNCTION_NAMES: [&CStr; 54] = [$($name),+];
         dispatch!(call_f64, f64, $($number, $wide, [$($a: $kind),+]);+);
         dispatch!(call_f32, f32, $($number, $single, [$($a: $kind),+]);+);
     };
@@ -108,6 +108,19 @@ table! {
     (38, c"unheated_start_turbulent_factor", rm_htconv_unheated_start_turbulent_factor, rm_htconv_unheated_start_turbulent_factor_f32, [xi_over_x: float]),
     (39, c"seban_shimazaki_nusselt", rm_htconv_seban_shimazaki_nusselt, rm_htconv_seban_shimazaki_nusselt_f32, [pe: float]),
     (40, c"skupinski_nusselt", rm_htconv_skupinski_nusselt, rm_htconv_skupinski_nusselt_f32, [pe: float]),
+    (41, c"lyon_nusselt", rm_htconv_lyon_nusselt, rm_htconv_lyon_nusselt_f32, [pe: float]),
+    (42, c"vdi_laminar_mean_nusselt_t", rm_htconv_vdi_laminar_mean_nusselt_t, rm_htconv_vdi_laminar_mean_nusselt_t_f32, [re: float, pr: float, d_over_l: float]),
+    (43, c"shah_entry_mean_nusselt_t", rm_htconv_shah_entry_mean_nusselt_t, rm_htconv_shah_entry_mean_nusselt_t_f32, [re: float, pr: float, d_over_l: float]),
+    (44, c"shah_london_rectangular_nusselt_t", rm_htconv_shah_london_rectangular_nusselt_t, rm_htconv_shah_london_rectangular_nusselt_t_f32, [aspect: float]),
+    (45, c"shah_london_rectangular_nusselt_h1", rm_htconv_shah_london_rectangular_nusselt_h1, rm_htconv_shah_london_rectangular_nusselt_h1_f32, [aspect: float]),
+    (46, c"rectangular_hydraulic_diameter", rm_htconv_rectangular_hydraulic_diameter, rm_htconv_rectangular_hydraulic_diameter_f32, [width: float, height: float]),
+    (47, c"haaland_friction_factor", rm_htconv_haaland_friction_factor, rm_htconv_haaland_friction_factor_f32, [re: float, rel_roughness: float]),
+    (48, c"swamee_jain_friction_factor", rm_htconv_swamee_jain_friction_factor, rm_htconv_swamee_jain_friction_factor_f32, [re: float, rel_roughness: float]),
+    (49, c"colebrook_friction_factor", rm_htconv_colebrook_friction_factor, rm_htconv_colebrook_friction_factor_f32, [re: float, rel_roughness: float]),
+    (50, c"mixed_convection_nusselt", rm_htconv_mixed_convection_nusselt, rm_htconv_mixed_convection_nusselt_f32, [nu_forced: float, nu_natural: float, exponent: float, assisting: i32]),
+    (51, c"richardson_number", rm_htconv_richardson_number, rm_htconv_richardson_number_f32, [gr: float, re: float]),
+    (52, c"popiel_churchill_vertical_cylinder_nusselt", rm_htconv_popiel_churchill_vertical_cylinder_nusselt, rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32, [ra: float, pr: float, l_over_d: float]),
+    (53, c"kuehn_goldstein_horizontal_cylinder_nusselt", rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt, rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32, [ra: float, pr: float]),
 }
 #[derive(Debug)]
 struct State {

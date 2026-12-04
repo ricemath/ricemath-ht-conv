@@ -19,10 +19,12 @@ macro_rules! table {
         }
     };
     (@call scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::flat_plate::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
+    (@call laminar_scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::internal_laminar::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
     (@call $module:ident, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::$module::$function($($arg),+) };
     (@arg $t:ident, float, $v:expr) => { $t::from_f64($v) };
     (@arg $t:ident, flow, $v:expr) => { if $v.to_bits() == 0 { HeatFlow::ToFluid } else { HeatFlow::FromFluid } };
     (@arg $t:ident, layout, $v:expr) => { if $v.to_bits() == 0 { TubeLayout::Aligned } else { TubeLayout::Staggered } };
+    (@arg $t:ident, assist, $v:expr) => { $v != 0.0 };
     (@arg $t:ident, rows, $v:expr) => { $v.to_string().parse::<u32>().unwrap_or(0) };
 }
 #[rustfmt::skip]
@@ -68,6 +70,19 @@ table! {
     (scalar, unheated_start_turbulent_factor, [xi_over_x: float]),
     (internal_classic, seban_shimazaki_nusselt, [pe: float]),
     (internal_classic, skupinski_nusselt, [pe: float]),
+    (internal_classic, lyon_nusselt, [pe: float]),
+    (internal_laminar, vdi_laminar_mean_nusselt_t, [re: float, pr: float, d_over_l: float]),
+    (internal_laminar, shah_entry_mean_nusselt_t, [re: float, pr: float, d_over_l: float]),
+    (internal_laminar, shah_london_rectangular_nusselt_t, [aspect: float]),
+    (internal_laminar, shah_london_rectangular_nusselt_h1, [aspect: float]),
+    (laminar_scalar, rectangular_hydraulic_diameter, [width: float, height: float]),
+    (internal_turbulent, haaland_friction_factor, [re: float, rel_roughness: float]),
+    (internal_turbulent, swamee_jain_friction_factor, [re: float, rel_roughness: float]),
+    (internal_turbulent, colebrook_friction_factor, [re: float, rel_roughness: float]),
+    (natural_external, mixed_convection_nusselt, [nu_forced: float, nu_natural: float, exponent: float, assisting: assist]),
+    (natural_external, richardson_number, [gr: float, re: float]),
+    (natural_external, popiel_churchill_vertical_cylinder_nusselt, [ra: float, pr: float, l_over_d: float]),
+    (natural_external, kuehn_goldstein_horizontal_cylinder_nusselt, [ra: float, pr: float]),
 }
 #[rustfmt::skip]
 fn detail() -> RmHtconvErrorDetail {
