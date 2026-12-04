@@ -11,3 +11,4 @@ Wasm validation passes all 8,052 fixture rows with equal native bits. The gate h
 The gate stops at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME in /tmp, without changing repository configuration.
 - 2026-12-04T16:11:38Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: docs/worker-notes/demand-b32d6f5f80224116bb8c80cb08cdfad8.md.
 The writable-cache gate rerun reaches Go checks. The broad mutation sweep has completed 79 cases with zero missed and zero timeouts; its current rate exceeds the session budget.
+With the temporary cache, staticcheck and golangci-lint report zero issues. The gate now runs Go race tests; the earlier read-only-cache failure is resolved.
