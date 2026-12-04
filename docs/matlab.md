@@ -1,0 +1,182 @@
+# MATLAB and Octave binding
+
+## Status
+
+The unpublished `ricemath.htconv` binding uses one MEX gateway. Rebuild the local Octave package for each Octave version, platform and
+architecture. Nothing is uploaded to File Exchange.
+
+## Build with Octave
+
+Use Octave 8 or newer, its development headers and `mkoctfile`, Python 3 for the generated function list, and the Rust toolchain. From the
+repository root, the Linux build commands used by the gate are:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-ht-conv-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_htconv_mex.mex
+```
+
+In Octave, still at the repository root:
+
+```octave
+addpath('matlab/src', 'matlab/generated', 'target/matlab');
+r = ricemath.htconv.colburn_nusselt(5e4, 3);
+addpath('matlab/pkg');
+archive = build_pkg(tempname(), fullfile(pwd, 'target', 'matlab', 'ricemath_htconv_mex.mex'));
+pkg('install', '-local', archive);
+pkg('load', 'ricemath-htconv');
+```
+
+Use `pkg load ricemath-htconv` in fresh sessions and `pkg uninstall ricemath-htconv` to uninstall. `build_pkg(out_dir, mex_file)` returns
+`ricemath-htconv-0.1.0.tar.gz` outside the checkout and cleans staging. It bundles the helper, namespace, MEX, DESCRIPTION, generated INDEX
+and both licences without compiling. DESCRIPTION requires Octave 8 or newer and matches Cargo.toml’s version.
+
+## Build with MATLAB
+
+Build the C library with the cargo command above. On Linux, run this command in MATLAB from the repository root (adapt system libraries for
+other platforms):
+
+```octave
+mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
+    'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', ...
+    'target/release/libricemath_ht_conv_capi.a', '-ldl', '-lpthread', '-lm', ...
+    '-outdir', 'target/matlab', '-output', 'ricemath_htconv_mex');
+addpath('matlab/src', 'matlab/generated', 'target/matlab');
+```
+
+The gate does not run MATLAB: no MATLAB licence is available. MATLAB `checkcode` is an owner step (D54). The Octave package builder and
+`%!test` runner are Octave utilities; MATLAB users use the direct paths above.
+
+## API
+
+The table names binary64 C exports; append `_f32` for binary32. Any `single` input selects binary32; otherwise results are `double`.
+Integer/logical inputs are accepted; enums and counts must be exact integers. Scalars expand; non-scalar shapes must match. Results are
+scalar structs containing arrays `value` and `out_of_range`. The latter contains double C range codes: 0 in range; 1 re; 2 pr; 3 ra; 4 re_c;
+5 viscosity_ratio; 6 h_over_l; 7 st_over_sl; 8 pe; 9 gz; 255 other. Nonzero flags mean extrapolation. See [the C API](c-api.md) and `spec/`
+for domains, validity ranges and methods. Groups are dimensionless; lengths use consistent units. `heat_flow`: 0 to fluid, 1 from fluid;
+`layout`: 0 aligned, 1 staggered; `assisting`: 0 opposing, 1 assisting; `rows`: uint32. `fd` is Darcy friction factor, viscosity ratios are
+bulk / wall, `pr_wall` is wall Prandtl number, and diameter ratios are outer / inner.
+
+| C export (double) | MATLAB call | Arguments in order | Result fields |
+|---|---|---|---|
+| `rm_htconv_catton_vertical_enclosure_nusselt` | `ricemath.htconv.catton_vertical_enclosure_nusselt(ra, pr, h_over_l)` | `ra, pr, h_over_l` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_bernstein_cylinder_nusselt` | `ricemath.htconv.churchill_bernstein_cylinder_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_chu_horizontal_cylinder_nusselt` | `ricemath.htconv.churchill_chu_horizontal_cylinder_nusselt(ra, pr)` | `ra, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_chu_vertical_plate_laminar_nusselt` | `ricemath.htconv.churchill_chu_vertical_plate_laminar_nusselt(ra, pr)` | `ra, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_chu_vertical_plate_nusselt` | `ricemath.htconv.churchill_chu_vertical_plate_nusselt(ra, pr)` | `ra, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_ozoe_flat_plate_local_nusselt` | `ricemath.htconv.churchill_ozoe_flat_plate_local_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_ozoe_heat_flux_local_nusselt` | `ricemath.htconv.churchill_ozoe_heat_flux_local_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_churchill_sphere_natural_nusselt` | `ricemath.htconv.churchill_sphere_natural_nusselt(ra, pr)` | `ra, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_colburn_nusselt` | `ricemath.htconv.colburn_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_colebrook_friction_factor` | `ricemath.htconv.colebrook_friction_factor(re, rel_roughness)` | `re, rel_roughness` | `value`: Darcy friction factor; `out_of_range`: range code |
+| `rm_htconv_concentric_cylinders_conductivity_ratio` | `ricemath.htconv.concentric_cylinders_conductivity_ratio(ra, pr, diameter_ratio)` | `ra, pr, diameter_ratio` | `value`: effective conductivity / conductivity; `out_of_range`: range code |
+| `rm_htconv_concentric_spheres_conductivity_ratio` | `ricemath.htconv.concentric_spheres_conductivity_ratio(ra, pr, diameter_ratio)` | `ra, pr, diameter_ratio` | `value`: effective conductivity / conductivity; `out_of_range`: range code |
+| `rm_htconv_dittus_boelter_nusselt` | `ricemath.htconv.dittus_boelter_nusselt(re, pr, heat_flow)` | `re, pr, heat_flow` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_fand_cylinder_nusselt` | `ricemath.htconv.fand_cylinder_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_flat_plate_laminar_average_nusselt` | `ricemath.htconv.flat_plate_laminar_average_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_flat_plate_laminar_heat_flux_local_nusselt` | `ricemath.htconv.flat_plate_laminar_heat_flux_local_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_flat_plate_laminar_local_nusselt` | `ricemath.htconv.flat_plate_laminar_local_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_flat_plate_mixed_average_nusselt` | `ricemath.htconv.flat_plate_mixed_average_nusselt(re, pr, re_c)` | `re, pr, re_c` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt` | `ricemath.htconv.flat_plate_turbulent_heat_flux_local_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_flat_plate_turbulent_local_nusselt` | `ricemath.htconv.flat_plate_turbulent_local_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_globe_dropkin_horizontal_enclosure_nusselt` | `ricemath.htconv.globe_dropkin_horizontal_enclosure_nusselt(ra, pr)` | `ra, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_gnielinski_nusselt` | `ricemath.htconv.gnielinski_nusselt(re, pr, fd)` | `re, pr, fd` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_haaland_friction_factor` | `ricemath.htconv.haaland_friction_factor(re, rel_roughness)` | `re, rel_roughness` | `value`: Darcy friction factor; `out_of_range`: range code |
+| `rm_htconv_hausen_nusselt` | `ricemath.htconv.hausen_nusselt(re, pr, d_over_l)` | `re, pr, d_over_l` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_hollands_horizontal_enclosure_nusselt` | `ricemath.htconv.hollands_horizontal_enclosure_nusselt(ra)` | `ra` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_horizontal_plate_lower_hot_nusselt` | `ricemath.htconv.horizontal_plate_lower_hot_nusselt(ra)` | `ra` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_horizontal_plate_upper_hot_nusselt` | `ricemath.htconv.horizontal_plate_upper_hot_nusselt(ra)` | `ra` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt` | `ricemath.htconv.kuehn_goldstein_horizontal_cylinder_nusselt(ra, pr)` | `ra, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_lyon_nusselt` | `ricemath.htconv.lyon_nusselt(pe)` | `pe` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_macgregor_emery_vertical_enclosure_nusselt` | `ricemath.htconv.macgregor_emery_vertical_enclosure_nusselt(ra, pr, h_over_l)` | `ra, pr, h_over_l` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_mixed_convection_nusselt` | `ricemath.htconv.mixed_convection_nusselt(nu_forced, nu_natural, exponent, assisting)` | `nu_forced, nu_natural, exponent, assisting` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_perkins_leppert_cylinder_nusselt` | `ricemath.htconv.perkins_leppert_cylinder_nusselt(re, pr, viscosity_ratio)` | `re, pr, viscosity_ratio` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_petukhov_friction_factor` | `ricemath.htconv.petukhov_friction_factor(re)` | `re` | `value`: Darcy friction factor; `out_of_range`: range code |
+| `rm_htconv_petukhov_nusselt` | `ricemath.htconv.petukhov_nusselt(re, pr, fd)` | `re, pr, fd` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_popiel_churchill_vertical_cylinder_nusselt` | `ricemath.htconv.popiel_churchill_vertical_cylinder_nusselt(ra, pr, l_over_d)` | `ra, pr, l_over_d` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_rectangular_hydraulic_diameter` | `ricemath.htconv.rectangular_hydraulic_diameter(width, height)` | `width, height` | `value`: hydraulic diameter; `out_of_range`: range code |
+| `rm_htconv_richardson_number` | `ricemath.htconv.richardson_number(gr, re)` | `gr, re` | `value`: Richardson number; `out_of_range`: range code |
+| `rm_htconv_sanitjai_goldstein_cylinder_nusselt` | `ricemath.htconv.sanitjai_goldstein_cylinder_nusselt(re, pr)` | `re, pr` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_seban_shimazaki_nusselt` | `ricemath.htconv.seban_shimazaki_nusselt(pe)` | `pe` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_shah_entry_mean_nusselt_t` | `ricemath.htconv.shah_entry_mean_nusselt_t(re, pr, d_over_l)` | `re, pr, d_over_l` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_shah_london_rectangular_nusselt_h1` | `ricemath.htconv.shah_london_rectangular_nusselt_h1(aspect)` | `aspect` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_shah_london_rectangular_nusselt_t` | `ricemath.htconv.shah_london_rectangular_nusselt_t(aspect)` | `aspect` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_sieder_tate_laminar_nusselt` | `ricemath.htconv.sieder_tate_laminar_nusselt(re, pr, d_over_l, viscosity_ratio)` | `re, pr, d_over_l, viscosity_ratio` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_sieder_tate_turbulent_nusselt` | `ricemath.htconv.sieder_tate_turbulent_nusselt(re, pr, viscosity_ratio)` | `re, pr, viscosity_ratio` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_skupinski_nusselt` | `ricemath.htconv.skupinski_nusselt(pe)` | `pe` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_swamee_jain_friction_factor` | `ricemath.htconv.swamee_jain_friction_factor(re, rel_roughness)` | `re, rel_roughness` | `value`: Darcy friction factor; `out_of_range`: range code |
+| `rm_htconv_tube_bank_max_velocity_ratio` | `ricemath.htconv.tube_bank_max_velocity_ratio(layout, st_over_d, sl_over_d)` | `layout, st_over_d, sl_over_d` | `value`: maximum / approach velocity; `out_of_range`: range code |
+| `rm_htconv_unheated_start_laminar_factor` | `ricemath.htconv.unheated_start_laminar_factor(xi_over_x)` | `xi_over_x` | `value`: multiplier; `out_of_range`: range code |
+| `rm_htconv_unheated_start_turbulent_factor` | `ricemath.htconv.unheated_start_turbulent_factor(xi_over_x)` | `xi_over_x` | `value`: multiplier; `out_of_range`: range code |
+| `rm_htconv_vdi_laminar_mean_nusselt_t` | `ricemath.htconv.vdi_laminar_mean_nusselt_t(re, pr, d_over_l)` | `re, pr, d_over_l` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_whitaker_sphere_nusselt` | `ricemath.htconv.whitaker_sphere_nusselt(re, pr, viscosity_ratio)` | `re, pr, viscosity_ratio` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_zukauskas_cylinder_nusselt` | `ricemath.htconv.zukauskas_cylinder_nusselt(re, pr, pr_wall)` | `re, pr, pr_wall` | `value`: Nusselt number; `out_of_range`: range code |
+| `rm_htconv_zukauskas_row_correction` | `ricemath.htconv.zukauskas_row_correction(layout, rows)` | `layout, rows` | `value`: multiplier; `out_of_range`: range code |
+| `rm_htconv_zukauskas_tube_bank_nusselt` | `ricemath.htconv.zukauskas_tube_bank_nusselt(layout, re, pr, pr_wall, st_over_sl)` | `layout, re, pr, pr_wall, st_over_sl` | `value`: Nusselt number; `out_of_range`: range code |
+
+`ricemath.htconv.version()` returns the core version text, using `rm_htconv_version`. `ricemath_htconv_mex('functions')` returns the bound
+value function names; `python3 -I tools/matlab/gen_mex.py --list` lists the same names. C status helpers `rm_htconv_error_kind` and
+`rm_htconv_error_kind_name` are used by the gateway; there are no separate MATLAB wrappers for these helpers.
+
+One output, `r = ricemath.htconv.colburn_nusselt(re, pr)`, throws on error. The shared helper supports one output or `[r, err] =
+ricemath_htconv_call('colburn_nusselt', re, pr)`: success gives `err = []`; error gives `r = []` and fields `status`, `kind_name`,
+`message`, `field`, `reason`. Arrays stop at the first error without partial results. Non-binding exceptions are rethrown.
+
+Identifiers are `ricemath:htconv:<kind_name>`: `invalid_input`, `no_value`, `out_of_range`, `null_pointer`, `panic`, `unknown_error`, or
+`unknown` for an unrecognized kind. Wrapper validation uses `invalid_input`. `status` is kind + 256 times the one-based C argument position
+when a field matches, otherwise kind alone. Input errors name their field; `no_value` need not. Kinds and messages follow the C API.
+
+Octave 11.1 prefixes gateway errors: the helper may report `err.field = ricemath_htconv_mex` and status 1 instead of 257 for invalid `re`.
+`test_errors.m` exposes this issue; field and position decoding are unreliable on that release, though the error kind remains available.
+
+## Bits
+
+The gateway preserves Rust binary64 bits for double and binary32 bits for single results. Range codes are exact integers. Core
+transcendental math uses `libm`.
+
+## Lint and tests
+
+The gate checks generated files (`python3 -I tools/matlab/gen_mex.py --check`), runs miss_hit (`mh_style .`, `mh_lint .`, `mh_metric --ci .`
+in `matlab/`) when installed, and lints gateway C with GCC warnings as errors, plus clang-tidy/cppcheck when available. Never edit generated
+files manually. Exceptions need reasons: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+
+After building the MEX and Rust fixture result stream, the gate runs:
+
+```sh
+RICEMATH_HT_CONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+```
+
+`run_tests.m` runs every `test_*.m`. Replay checks bits, range codes, error statuses and details in both precisions. `test_docs.m` checks
+API coverage, script equality and output, naming changed lines. `test_pkg.m` builds, installs, loads, calls and uninstalls with an isolated
+temporary prefix/registry and `onCleanup` removal. Each new test runs within one minute.
+
+## Example
+
+[example.m](../matlab/examples/example.m) is checked verbatim by `test_docs.m`.
+
+```matlab
+% EXAMPLE Typical dimensionless convection calls and the two-output error form.
+%   Copyright (c) 2026 Kevin J. Rice
+r = ricemath.htconv.colburn_nusselt(5e4, 3);
+fprintf('colburn %.12g range %.12g\n', r.value, r.out_of_range);
+r = ricemath.htconv.churchill_bernstein_cylinder_nusselt(1e4, 0.7);
+fprintf('cylinder %.12g range %.12g\n', r.value, r.out_of_range);
+r = ricemath.htconv.churchill_chu_vertical_plate_nusselt(1e8, 0.7);
+fprintf('vertical_plate %.12g range %.12g\n', r.value, r.out_of_range);
+r = ricemath.htconv.zukauskas_row_correction(1, 5);
+fprintf('row_factor %.12g range %.12g\n', r.value, r.out_of_range);
+r = ricemath.htconv.hausen_nusselt(single(1000), single(7), single(0.01));
+fprintf('hausen_single %.12g range %.12g\n', r.value, r.out_of_range);
+[r, err] = ricemath_htconv_call('colburn_nusselt', -1, 3);
+fprintf('error %s empty %.12g\n', err.kind_name, isempty(r));
+```
+
+<!-- expected output of matlab/examples/example.m -->
+```text
+colburn 190.521616524 range 0
+cylinder 53.3277886702 range 0
+vertical_plate 60.9491838924 range 0
+row_factor 0.92 range 0
+hausen_single 6.44432830811 range 0
+error invalid_input empty 1
+```
