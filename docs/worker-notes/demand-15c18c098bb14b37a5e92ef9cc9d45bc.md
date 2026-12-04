@@ -9,3 +9,5 @@ Added missing-binding mutation checks, unique custom-function ID coverage, and d
 First gate stopped at staticcheck: its default cache is read-only. Retrying with build caches inside target; no source or gate changes needed.
 
 Native fixture proof passed 5216 f64 rows across all 54 functions, zero unbound rows. TypeScript passed; corrected the void callback lint in the new mutation test.
+
+ESLint now passes. Coverage guard is checked independently against the declared wrapper members while the gate continues; wasm runtime replay remains unavailable on this host.
