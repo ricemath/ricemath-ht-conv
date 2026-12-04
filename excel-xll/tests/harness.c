@@ -8,6 +8,7 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 #include <string.h>
+#include <math.h>
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
 
@@ -93,19 +94,19 @@ static void invalid(const XLOPER12 *result) {
     numeric(call(1000, 0.7, 0.1, 1), &expected); invalid(call(-1, 0.7, 0.1, 1)); } while (0)
 #define TEST_D3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(10000, 0.7, 0, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10000, 0.7, 0), &expected); invalid(call(-1, 0.7, 0)); invalid(call(10000, 0.7, 0.5)); invalid(call(10000, 0.7, 2)); } while (0)
+    numeric(call(10000, 0.7, 0), &expected); invalid(call(-1, 0.7, 0)); invalid(call(10000, 0.7, 0.5)); invalid(call(10000, 0.7, 2)); invalid(call(10000, 0.7, NAN)); invalid(call(10000, 0.7, INFINITY)); invalid(call(10000, 0.7, -INFINITY)); check(rm_htconv_##name(10000, 0.7, 1, &expected, NULL) == 0, "C alternate enum"); numeric(call(10000, 0.7, 1), &expected); } while (0)
 #define TEST_M4(name) do { Call4 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(10, 5, 3, 1, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10, 5, 3, 1), &expected); invalid(call(-1, 5, 3, 1)); invalid(call(10, 5, 3, 0.5)); invalid(call(10, 5, 3, 2)); } while (0)
+    numeric(call(10, 5, 3, 1), &expected); invalid(call(-1, 5, 3, 1)); invalid(call(10, 5, 3, 0.5)); invalid(call(10, 5, 3, 2)); invalid(call(10, 5, 3, NAN)); invalid(call(10, 5, 3, INFINITY)); invalid(call(10, 5, 3, -INFINITY)); check(rm_htconv_##name(10, 5, 3, 0, &expected, NULL) == 0, "C alternate enum"); numeric(call(10, 5, 3, 0), &expected); } while (0)
 #define TEST_L5(name) do { Call5 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(0, 10000, 0.7, 0.7, 1, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(0, 10000, 0.7, 0.7, 1), &expected); invalid(call(-1, 10000, 0.7, 0.7, 1)); invalid(call(0.5, 10000, 0.7, 0.7, 1)); invalid(call(2, 10000, 0.7, 0.7, 1)); } while (0)
+    numeric(call(0, 10000, 0.7, 0.7, 1), &expected); invalid(call(-1, 10000, 0.7, 0.7, 1)); invalid(call(0.5, 10000, 0.7, 0.7, 1)); invalid(call(2, 10000, 0.7, 0.7, 1)); invalid(call(NAN, 10000, 0.7, 0.7, 1)); invalid(call(INFINITY, 10000, 0.7, 0.7, 1)); invalid(call(-INFINITY, 10000, 0.7, 0.7, 1)); check(rm_htconv_##name(1, 10000, 0.7, 0.7, 1, &expected, NULL) == 0, "C alternate enum"); numeric(call(1, 10000, 0.7, 0.7, 1), &expected); } while (0)
 #define TEST_L3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(0, 2, 2, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(0, 2, 2), &expected); invalid(call(-1, 2, 2)); invalid(call(0.5, 2, 2)); invalid(call(2, 2, 2)); } while (0)
+    numeric(call(0, 2, 2), &expected); invalid(call(-1, 2, 2)); invalid(call(0.5, 2, 2)); invalid(call(2, 2, 2)); invalid(call(NAN, 2, 2)); invalid(call(INFINITY, 2, 2)); invalid(call(-INFINITY, 2, 2)); check(rm_htconv_##name(1, 2, 2, &expected, NULL) == 0, "C alternate enum"); numeric(call(1, 2, 2), &expected); } while (0)
 #define TEST_LR2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(0, 5, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(0, 5), &expected); invalid(call(-1, 5)); invalid(call(0.5, 5)); invalid(call(2, 5)); invalid(call(0, -1)); invalid(call(0, 0)); invalid(call(0, 0.5)); invalid(call(0, 4294967296.0)); } while (0)
+    numeric(call(0, 5), &expected); invalid(call(-1, 5)); invalid(call(0.5, 5)); invalid(call(2, 5)); invalid(call(0, -1)); invalid(call(0, 0)); invalid(call(0, 0.5)); invalid(call(0, 4294967296.0)); invalid(call(NAN, 5)); invalid(call(INFINITY, 5)); invalid(call(-INFINITY, 5)); invalid(call(0, NAN)); invalid(call(0, INFINITY)); invalid(call(0, -INFINITY)); check(rm_htconv_##name(1, 5, &expected, NULL) == 0, "C alternate enum"); numeric(call(1, 5), &expected); check(rm_htconv_##name(1, UINT32_MAX, &expected, NULL) == 0, "maximum rows"); numeric(call(1, UINT32_MAX), &expected); } while (0)
 static void coverage(void) {
     static const char *const required[] = {
         "xll_dittus_boelter_nusselt",

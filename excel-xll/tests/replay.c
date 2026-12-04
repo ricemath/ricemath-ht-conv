@@ -70,7 +70,7 @@ static int split_row(char *line, char *fields[8]) {
     return n == 8 && strcmp(fields[0], "R") == 0;
 }
 static unsigned parse_end(const char *text) {
-    char *end; errno = 0; unsigned long value = strtoul(text, &end, 10);
+    char *end; errno = 0; unsigned long long value = strtoull(text, &end, 10);
     check(errno == 0 && value <= UINT_MAX && end != text && strspn(end, "\r\n") == strlen(end), "END count");
     return (unsigned)value;
 }
