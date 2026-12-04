@@ -5,3 +5,4 @@ Run focused Node checks and the full project gate; leave all changes for launche
 Existing attempt already contains all 25 functions and authorized wasm extensions. Found the replay fixture URL escapes the checkout; checking parser and gate before fixes.
 Confirmed unset-results replay fails explicitly. Added fixture parser regression test; existing replay URL resolves outside checkout. Full gate running to expose further failures.
 Gate exposed inherited fixture_results macro resolving scalar as a crate module. Fixed its direct-core dispatch within the authorized wasm exception; building native and wasm results for focused Node tests.
+Focused Node replay passes 2262 f64 rows with exact bits/errors in under one second; parser regression found 140 cylinder rows against task estimate of 139. Checking actual fixture records before correcting the assertion.
