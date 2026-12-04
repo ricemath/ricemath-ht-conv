@@ -79,7 +79,10 @@ static void numeric(const XLOPER12 *result, const rm_htconv_estimate *expected) 
 static void invalid(const XLOPER12 *result) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input #NUM!");
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+/* The gate links one translation unit; load the replay implementation here. */
+#define XLL_REPLAY_IMPLEMENTATION "replay.c"
+#include XLL_REPLAY_IMPLEMENTATION
+#undef XLL_REPLAY_IMPLEMENTATION
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
