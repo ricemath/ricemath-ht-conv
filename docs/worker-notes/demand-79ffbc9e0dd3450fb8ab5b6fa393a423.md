@@ -5,3 +5,4 @@ Run focused Excel/wasm checks and the declared project gate; record outcomes her
 Wrote part3 tests first: two inputs for each function, direct Rust bit comparisons, module errors, integer/enum edges. Added strict wrapper coverage to replay; base wasm build is running to demonstrate failure.
 Base tests failed as expected (unknown native function and missing lyon_nusselt). Added 13 wasm entries without changing existing entries, native core comparisons, and all 25 documented Excel functions.
 First implementation run exposed a separate hard-coded wasm function-count export. Fixing that export before rerunning the focused suite and replay.
+Corrected wasm count and added native bit tests for all 13 exports in both precisions. Fixed an ESLint unbound-method finding; full Excel tests and the first project gate are running.

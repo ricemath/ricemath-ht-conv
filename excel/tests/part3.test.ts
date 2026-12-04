@@ -49,9 +49,12 @@ await test("Given two inputs per new function, when called, then Excel and wasm 
     const fn = bound[name];
     assert.ok(fn, `missing ${name}`);
     const member = name.replace(/_([a-z0-9])/g, (_: string, c: string): string => c.toUpperCase());
-    const wrapped = wrapper.f64[member as Exclude<keyof typeof wrapper.f64, "call">];
     const inputs = args.split(",").map(number);
-    assert.equal(bits(wrapped(...inputs).value), output.split(",")[0], id);
+    assert.equal(
+      bits(wrapper.f64[member as Exclude<keyof typeof wrapper.f64, "call">](...inputs).value),
+      output.split(",")[0],
+      id,
+    );
     assert.equal(bits(fn(...inputs)), output.split(",")[0], id);
   }
 });
