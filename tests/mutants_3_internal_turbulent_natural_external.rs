@@ -6,7 +6,7 @@ use ricemath_ht_conv::flat_plate::{
 };
 use ricemath_ht_conv::internal_turbulent::{colebrook_friction_factor, gnielinski_nusselt};
 use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt as kg;
-use ricemath_ht_conv::{Error, Float};
+use ricemath_ht_conv::{Error, Float, hollands_horizontal_enclosure_nusselt};
 
 /// Given two negative intermediate terms, division must not produce a valid estimate.
 #[test]
@@ -94,5 +94,20 @@ fn colebrook_extrapolated_roots_remain_available() {
         let value = colebrook_friction_factor(re, roughness).unwrap();
         assert_eq!(value.out_of_range, Some("re"));
         assert!(value.value.is_finite() && value.value > 0.0);
+    }
+}
+
+/// Given the conduction threshold, equality must retain a unit Nusselt number.
+#[test]
+fn hollands_conduction_threshold_is_exact() {
+    for ra in [0.0_f64, 1708.0, f64::from_bits(1708.0_f64.to_bits() - 1)] {
+        let estimate = hollands_horizontal_enclosure_nusselt(ra).unwrap();
+        assert_eq!(estimate.value.to_bits(), 1.0_f64.to_bits());
+        assert!(estimate.in_range());
+    }
+    for ra in [0.0_f32, 1708.0, f32::from_bits(1708.0_f32.to_bits() - 1)] {
+        let estimate = hollands_horizontal_enclosure_nusselt(ra).unwrap();
+        assert_eq!(estimate.value.to_bits(), 1.0_f32.to_bits());
+        assert!(estimate.in_range());
     }
 }
