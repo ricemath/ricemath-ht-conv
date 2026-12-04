@@ -6,3 +6,4 @@ Wrote part3 tests first: two inputs for each function, direct Rust bit compariso
 Base tests failed as expected (unknown native function and missing lyon_nusselt). Added 13 wasm entries without changing existing entries, native core comparisons, and all 25 documented Excel functions.
 First implementation run exposed a separate hard-coded wasm function-count export. Fixing that export before rerunning the focused suite and replay.
 Corrected wasm count and added native bit tests for all 13 exports in both precisions. Fixed an ESLint unbound-method finding; full Excel tests and the first project gate are running.
+All new Excel tests pass, including 50 direct Rust bit comparisons and input errors. First gate stopped on numeric-literal grouping in the new Rust tests; corrected it and restarted the gate.
