@@ -1,4 +1,8 @@
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
@@ -44,19 +48,19 @@ static const struct { const char *procedure, *types, *name, *help; } rows[] = {
 #undef E2
 #undef E3
 static void text(XLOPER12 *value, XCHAR buffer[256], const char *source) {
-    size_t length = 0;
-    while (length < 255 && source[length] != '\0') {
-        buffer[length + 1] = (unsigned char)source[length]; ++length;
-    }
+    size_t length = strlen(source);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     buffer[0] = (XCHAR)length; value->xltype = xltypeStr; value->val.str = buffer;
 }
 static int register_row(size_t index, XLOPER12 *module) {
-    XLOPER12 values[10] = {0}, result = {0}; XLOPER12 *args[10];
+    XLOPER12 values[10] = {0}; XLOPER12 result = {0}; XLOPER12 *args[10];
     XCHAR buffers[10][256];
     const char *strings[] = {"", rows[index].procedure, rows[index].types, rows[index].name,
                             "", "", "ricemath htconv", "", "", rows[index].help};
     for (size_t i = 0; i < 10; ++i) { text(&values[i], buffers[i], strings[i]); args[i] = &values[i]; }
-    args[0] = module; values[5].xltype = xltypeNum; values[5].val.num = 1;
+    values[5].xltype = xltypeNum; values[5].val.num = 1;
+    args[0] = module; args[5] = &values[5];
     return excel(xlfRegister, &result, 10, args) == xlretSuccess && result.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
@@ -64,7 +68,7 @@ int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (address == NULL) { return 0; }
     _Static_assert(sizeof excel == sizeof address, "callback pointer size");
-    memcpy(&excel, &address, sizeof excel);
+    memcpy((void *)&excel, (const void *)&address, sizeof excel);
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = module.xltype == xltypeStr;
@@ -75,8 +79,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1) ||
                           (action->xltype == xltypeInt && action->val.w == 1))) {
