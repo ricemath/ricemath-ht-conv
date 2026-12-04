@@ -17,3 +17,4 @@ Legacy wasm replay passes all 8052 original f64/f32 rows and 18 wrapper checks a
 Final gate passed Rust/C/wasm checks, then Go staticcheck failed writing its read-only home cache. Rerunning the unchanged gate with XDG and golangci caches under target; no project configuration change.
 Gate rerun uses writable caches through environment variables only. Waiting for remaining Go and language-wrapper checks; source work is complete.
 Validation continues with writable caches. No fixtures, library dependencies, task plan, or gate script changed.
+- 2026-12-04T06:52:45Z launcher: no commit for 60 s; 549 s elapsed. Files changed so far: docs/worker-notes/demand-63cc3dfc502e4470abb944dfe7bad9fe.md, excel/src/functions.ts, excel/tests/replay.test.ts, wasm/examples/fixture_results.rs, wasm/src/lib.rs, wasm/tests/replay.mjs.
