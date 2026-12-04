@@ -9,3 +9,4 @@ Found an observable zero-root boundary: at enormous Reynolds number and roughnes
 Drafted the 10 genuine equivalence explanations; unlike earlier notes, no Newton start-value or derivative mutation is assumed equivalent. Targeted mutation run tests 51 candidates at the supplied locations.
 Targeted run exposed a gap in the inherited sphere range test: its broad lower-bound inputs do not kill the annulus multiplication mutation. Tightening the observable boundary next.
 Added a mathematically simple sphere geometry (diameter ratio 32) that moves the effective-Rayleigh flag under the reported mutation. Full and targeted mutation scans continue; gate compilation is still active.
+Updated focused suite passes all 9 tests in 0.00 seconds, including f32 zero-root errors and the tighter sphere range case; boundary mutation recheck started.
