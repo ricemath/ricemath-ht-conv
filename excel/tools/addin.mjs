@@ -56,13 +56,7 @@ function readFunctions() {
       if (!description) fail(`${label}: missing description`);
       if (functions.some((f) => f.id === id)) fail(`${label}: duplicate id`);
       const types = new Map(
-        signature[2]
-          .split(",")
-          .filter((p) => p.trim())
-          .map((p) => {
-            const [name, type] = p.split(":");
-            return [name.trim(), classify(type)];
-          }),
+        [...signature[2].matchAll(/(\w+)\??\s*:\s*([^,]+)/g)].map((m) => [m[1], classify(m[2])]),
       );
       const parameters = [...doc.matchAll(/@param\s+(\w+)([^@]*)/g)].map((p) => {
         const description = p[2].replace(/\s+/g, " ").trim();
@@ -89,12 +83,10 @@ function functionsJson(check) {
   for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
     if (left[i] === right[i]) continue;
     const id =
-      [
-        ...left
-          .slice(0, i + 1)
-          .join("\n")
-          .matchAll(/"id": "([^"]+)"/g),
-      ].at(-1)?.[1] ?? "functions.json";
+      left
+        .slice(0, i + 1)
+        .findLast((line) => line.includes('"id":'))
+        ?.trim() ?? "functions.json";
     fail(`${id}: line ${i + 1}\n- ${right[i] ?? ""}\n+ ${left[i] ?? ""}`);
   }
 }
