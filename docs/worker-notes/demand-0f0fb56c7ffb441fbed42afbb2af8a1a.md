@@ -17,3 +17,4 @@ Restarted the broad scan against the final tests with --iterate to retain prior 
 Added the mutation-to-test mapping to the report, including all Newton start and derivative changes. The report explains the exact smooth roots used by inherited tests.
 Targeted run has reached 43 of 51 candidates: all tested Colebrook initializer and derivative mutations are caught. Broad final-test scan restarted successfully; gate is checking language bindings.
 Gate stopped at Go staticcheck because its default cache is read-only. Restarted unchanged gate with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under target/cache; no check was skipped or weakened.
+The 51-candidate scan completed, confirming all Colebrook variants and the natural-cylinder reversals are caught. Started an exact 24-mutant final-test run; extra address-matched variants in the 51-run lacked unrelated existing integration suites and are outside that targeted result.
