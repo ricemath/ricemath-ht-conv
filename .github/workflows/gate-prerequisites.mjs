@@ -267,3 +267,72 @@ process.stdout.write(JSON.stringify(process.argv.slice(2)) + '\\n');
     assert.ok(commands[1].includes("excel-xll/tests/harness.c"));
   });
 });
+
+function releaseBlock() {
+  const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.notEqual(start, -1);
+  const end = gate.indexOf("\nstep ", start + 1);
+  return gate.slice(start, end === -1 ? undefined : end);
+}
+
+function checkRelease(citation, zenodo) {
+  let result;
+  sandbox((root) => {
+    writeFileSync(join(root, "CITATION.cff"), citation);
+    writeFileSync(join(root, ".zenodo.json"), zenodo);
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${releaseBlock()}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+    });
+  });
+  return result;
+}
+
+const citation = readFileSync(join(repo, "CITATION.cff"), "utf8");
+for (const [name, mutateCitation, mutateZenodo, status] of [
+  ["real release files pass", (text) => text, (data) => data, 0],
+  ["CITATION filled doi fails", (text) => `${text}\ndoi: "10.1234/example"\n`, (data) => data, 1],
+  ["Zenodo filled doi fails", (text) => text, (data) => ({ ...data, doi: "10.1234/example" }), 1],
+  ["CITATION filled author orcid fails", (text) => text.replace('given-names: "Kevin J."', 'given-names: "Kevin J."\n    orcid: "filled"'), (data) => data, 1],
+  ["CITATION filled release date fails", (text) => `${text}\ndate-released: "2026-12-04"\n`, (data) => data, 1],
+  ["Zenodo filled publication date fails", (text) => text, (data) => ({ ...data, publication_date: "2026-12-04" }), 1],
+  ["Zenodo filled creator orcid fails", (text) => text, (data) => ({ ...data, creators: [{ name: "Rice, Kevin J.", orcid: "filled" }] }), 1],
+  ["mismatched titles fail", (text) => text, (data) => ({ ...data, title: "other" }), 1],
+  ["wrong Zenodo license fails", (text) => text, (data) => ({ ...data, license: "MIT" }), 1],
+  ["wrong CFF version fails", (text) => text.replace("cff-version: 1.2.0", "cff-version: 1.1.0"), (data) => data, 1],
+  ["explicit empty CFF owner fields pass", (text) => `${text}\norcid: ""\ndoi: ""\ndate-released: ""\n`, (data) => data, 0],
+]) {
+  test(name, () => {
+    const zenodo = JSON.parse(readFileSync(join(repo, ".zenodo.json"), "utf8"));
+    const result = checkRelease(mutateCitation(citation), JSON.stringify(mutateZenodo(zenodo)));
+    assert.equal(result.status, status, result.stdout + result.stderr);
+  });
+}
+
+test("invalid release JSON fails", () => {
+  const result = checkRelease(citation, "{");
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24.04/);
+  const commands = [
+    "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt",
+    "rustup default 1.100.1",
+    "bash .github/workflows/gate-setup.sh",
+    "node --test .github/workflows/gate-prerequisites.mjs",
+    "nice -n 10 tools/gate.sh",
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const index = workflow.indexOf(command);
+    assert.ok(index > previous, `missing or unordered command: ${command}`);
+    previous = index;
+  }
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+});
