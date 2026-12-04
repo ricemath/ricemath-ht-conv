@@ -22,3 +22,4 @@ Confirmed the in-memory missing-binding mutation fails with the expected member 
 Writable-cache gate passes Go static analysis (zero issues) and race tests; cross-build checks are running. All added function and replay tests pass.
 Gate remains in the Go cross-build stage with no reported failure. Source and tests are complete; waiting for the declared gate to finish.
 Go cross-builds passed. Gate also passed 159 Python binding tests and reached Perl checks. Review note: existing native test literals retain separator-only formatting; existing wasm dispatch behavior is unchanged.
+Gate passed Go cross-builds, Python tests, 981 Perl tests, and MATLAB replay (8,052 rows, zero differences). It has reached the Excel type/lint/format/test steps.
