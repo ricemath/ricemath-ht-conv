@@ -6,3 +6,4 @@ Initial mutation run started (652 candidates); empty CodeGraph index requires di
 Inherited regression tests were present in the checkout; added exact Hollands threshold coverage and started focused tests while the full mutation run continues.
 Focused regression suite: 8 passed, 0.00 seconds. Full mutation scan remains running; preparing equivalent-mutant explanations from the guarded operations.
 Found an observable zero-root boundary: at enormous Reynolds number and roughness 3.7, the Colebrook >= mutant returns a different NoValue reason. Added exact error checks for both precisions.
+Drafted the 10 genuine equivalence explanations; unlike earlier notes, no Newton start-value or derivative mutation is assumed equivalent. Targeted mutation run tests 51 candidates at the supplied locations.
