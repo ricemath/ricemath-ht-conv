@@ -87,27 +87,25 @@ await test("error kinds use the configured Excel factory; other errors pass thro
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS'));
 
-await test(
-  "Excel gate skips unavailable tools and does not change package files",
-  async (): Promise<void> => {
-    const files = [
-      "package.json",
-      "tsconfig.json",
-      "eslint.config.mjs",
-      "src/engine.ts",
-      "src/functions.ts",
-      "tests/dispatch.test.ts",
-    ];
-    const before = await Promise.all(
-      files.map((file: string): Promise<string> =>
-        readFile(new URL(`../${file}`, import.meta.url), "utf8"),
-      ),
-    );
-    const result = spawnSync(
-      "bash",
-      [
-        "-c",
-        `
+await test("Excel gate skips unavailable tools and does not change package files", async (): Promise<void> => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const before = await Promise.all(
+    files.map((file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `
   set -euo pipefail
   step() { :; }
   command() {
@@ -118,22 +116,21 @@ await test(
   }
   have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
   ${excelGate}`,
-      ],
-      { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/unavailable-js-tools" } },
-    );
-    assert.equal(result.status, 0, result.stderr);
-    for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
-      assert.match(result.stdout, new RegExp(`SKIPPED: ${tool}`));
-    }
-    assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
-    const after = await Promise.all(
-      files.map((file: string): Promise<string> =>
-        readFile(new URL(`../${file}`, import.meta.url), "utf8"),
-      ),
-    );
-    assert.deepEqual(after, before);
-  },
-);
+    ],
+    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/unavailable-js-tools" } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: ${tool}`));
+  }
+  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  const after = await Promise.all(
+    files.map((file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  assert.deepEqual(after, before);
+});
 
 await test("gate rejects lint exceptions without a named rule and reason", (): void => {
   const validator = gate.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
