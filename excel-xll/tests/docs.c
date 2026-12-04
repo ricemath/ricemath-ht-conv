@@ -44,8 +44,8 @@ static void docs_function(const char *line, unsigned seen[]) {
     check(0, "document function registered");
 }
 static void docs_difference(size_t index, const char *expected, const char *actual) {
-    (void)fprintf(stderr, "document example line %zu differs:\n  document: %s\n  harness:  %s\n",
-                  index + 1, expected, actual);
+    (void)fprintf(stderr, "document example line %u differs:\n  document: %s\n  harness:  %s\n",
+                  (unsigned)(index + 1), expected, actual);
     check(0, "document example equality");
 }
 static void docs_check(HMODULE library) {
