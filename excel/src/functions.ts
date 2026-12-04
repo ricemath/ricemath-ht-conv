@@ -13,9 +13,7 @@ export function concentric_cylinders_conductivity_ratio(
   pr: number,
   diameter_ratio: number,
 ): number {
-  return call(
-    () => engine().f64.concentricCylindersConductivityRatio(ra, pr, diameter_ratio).value,
-  );
+  return call(() => engine().f64.concentricCylindersConductivityRatio(ra, pr, diameter_ratio).value);
 }
 
 /**
