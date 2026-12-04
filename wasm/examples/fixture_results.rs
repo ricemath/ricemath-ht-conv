@@ -12,12 +12,14 @@ macro_rules! table {
                 $(stringify!($function) => {
                     let [$($arg),+] = args else { return (Err(Error::NoValue { reason: "argument count" }), &[]); };
                     $(let $arg = table!(@arg T, $kind, *$arg);)+
-                    (ricemath_ht_conv::$module::$function($($arg),+), &[$(stringify!($arg),)+ "out"])
+                    (table!(@call $module, $function, $($arg),+), &[$(stringify!($arg),)+ "out"])
                 },)+
                 _ => (Err(Error::NoValue { reason: "unknown function" }), &[]),
             }
         }
     };
+    (@call scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::flat_plate::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
+    (@call $module:ident, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::$module::$function($($arg),+) };
     (@arg $t:ident, float, $v:expr) => { $t::from_f64($v) };
     (@arg $t:ident, flow, $v:expr) => { if $v.to_bits() == 0 { HeatFlow::ToFluid } else { HeatFlow::FromFluid } };
     (@arg $t:ident, layout, $v:expr) => { if $v.to_bits() == 0 { TubeLayout::Aligned } else { TubeLayout::Staggered } };
@@ -56,6 +58,16 @@ table! {
     (tube_bank, zukauskas_tube_bank_nusselt, [layout: layout, re: float, pr: float, pr_wall: float, st_over_sl: float]),
     (tube_bank, zukauskas_row_correction, [layout: layout, rows: rows]),
     (tube_bank, tube_bank_max_velocity_ratio, [layout: layout, st_over_d: float, sl_over_d: float]),
+    (cylinder_sphere, fand_cylinder_nusselt, [re: float, pr: float]),
+    (cylinder_sphere, perkins_leppert_cylinder_nusselt, [re: float, pr: float, viscosity_ratio: float]),
+    (cylinder_sphere, sanitjai_goldstein_cylinder_nusselt, [re: float, pr: float]),
+    (flat_plate, flat_plate_laminar_heat_flux_local_nusselt, [re: float, pr: float]),
+    (flat_plate, flat_plate_turbulent_heat_flux_local_nusselt, [re: float, pr: float]),
+    (flat_plate, churchill_ozoe_heat_flux_local_nusselt, [re: float, pr: float]),
+    (scalar, unheated_start_laminar_factor, [xi_over_x: float]),
+    (scalar, unheated_start_turbulent_factor, [xi_over_x: float]),
+    (internal_classic, seban_shimazaki_nusselt, [pe: float]),
+    (internal_classic, skupinski_nusselt, [pe: float]),
 }
 #[rustfmt::skip]
 fn detail() -> RmHtconvErrorDetail {
@@ -134,8 +146,30 @@ fn replay<T: Float + Into<f64>>(text: &str, file: &str, single: bool, out: &mut 
 #[rustfmt::skip]
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
+    if std::env::args().any(|arg| arg == "--excel") { return excel(&mut out); }
     let wide = replay::<f64>(include_str!("../../tests/fixtures/values.tsv"), "values.tsv", false, &mut out)?;
     let single = replay::<f32>(include_str!("../../tests/fixtures/values_f32.tsv"), "values_f32.tsv", true, &mut out)?;
     if !wide || !single { out.flush()?; std::process::exit(1); }
     writeln!(out, "END 8052")
+}
+
+#[rustfmt::skip]
+fn excel(out: &mut impl Write) -> io::Result<()> {
+    let mut count = 0;
+    for line in io::stdin().lines() {
+        let line = line?;
+        let fields: Vec<_> = line.split('\t').collect();
+        let [name, id, arguments] = fields.as_slice() else { return Err(io::Error::other("request fields")); };
+        let args: Vec<f64> = arguments.split(',').map(str::parse).collect::<Result<_, _>>().map_err(io::Error::other)?;
+        let number = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(*name)).and_then(|n| u32::try_from(n).ok()).ok_or_else(|| io::Error::other("unknown function"))?;
+        let (direct, names) = core_call::<f64>(name, &args);
+        let expected = direct.map(|v| [v.value.to_bits(), f64::from(capi::range_code(v.out_of_range)).to_bits()]).map_err(|e| capi::error_code(&e, names));
+        let mut detail = detail();
+        let actual = call_f64(number, &args, &mut detail);
+        if actual.map(|v| v.map(f64::to_bits)) != expected { return Err(io::Error::other("dispatcher differs from core")); }
+        let (code, values) = match actual { Ok(v) => (0, hex(&v)), Err(code) => (code, "-".into()) };
+        writeln!(out, "R\tf64\t{name}\t{id}\t{}\t{code}\t{values}\t-", hex(&args))?;
+        count += 1;
+    }
+    writeln!(out, "END {count}")
 }
