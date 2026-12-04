@@ -39,3 +39,5 @@ Gate remains blocked by existing Excel test that extracts through XLL section; p
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
+Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
+Replaced next_up/next_down in tests with identical adjacent bit patterns to retain compatibility with declared Rust 1.85; rerunning focused tests and clippy.
