@@ -11,3 +11,4 @@ Replay reached newly covered fixture formats and found named laminar columns plu
 Focused replay is waiting for Cargo while the gate builds the workspace tests. No fixture, generator, core correlation, or gate source was changed; type/lint validation for Excel is running too.
 Replay passes all 5,216 f64 rows with equal bits/errors and zero unbound fixture rows. Its first run waited on the gate's Cargo lock; correcting the test-only dynamic-call type before final validation.
 Kept original wasm test lines intact while retaining the new 13 comparisons and updated count checks. The main gate passed workspace tests and is building the no_std host checks.
+Excel strict type checking and ESLint now pass. Restored pre-existing native comparison lines after an initial restoration script found a different test layout; only the added export comparisons and count changes remain intended.
