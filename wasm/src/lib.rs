@@ -38,7 +38,7 @@ fn argument<T: Argument>(value: f64, detail: &mut RmHtconvErrorDetail) -> Result
 macro_rules! table {
     ($(($number:literal, $name:literal, $wide:ident, $single:ident, [$($a:ident: $kind:ident),+])),+ $(,)?) => {
         /// Function names in numbered C-export order, without the C prefix.
-        pub const FUNCTION_NAMES: [&CStr; 31] = [$($name),+];
+        pub const FUNCTION_NAMES: [&CStr; 41] = [$($name),+];
         dispatch!(call_f64, f64, $($number, $wide, [$($a: $kind),+]);+);
         dispatch!(call_f32, f32, $($number, $single, [$($a: $kind),+]);+);
     };
@@ -98,6 +98,16 @@ table! {
     (28, c"zukauskas_tube_bank_nusselt", rm_htconv_zukauskas_tube_bank_nusselt, rm_htconv_zukauskas_tube_bank_nusselt_f32, [layout: i32, re: float, pr: float, pr_wall: float, st_over_sl: float]),
     (29, c"zukauskas_row_correction", rm_htconv_zukauskas_row_correction, rm_htconv_zukauskas_row_correction_f32, [layout: i32, rows: u32]),
     (30, c"tube_bank_max_velocity_ratio", rm_htconv_tube_bank_max_velocity_ratio, rm_htconv_tube_bank_max_velocity_ratio_f32, [layout: i32, st_over_d: float, sl_over_d: float]),
+    (31, c"fand_cylinder_nusselt", rm_htconv_fand_cylinder_nusselt, rm_htconv_fand_cylinder_nusselt_f32, [re: float, pr: float]),
+    (32, c"perkins_leppert_cylinder_nusselt", rm_htconv_perkins_leppert_cylinder_nusselt, rm_htconv_perkins_leppert_cylinder_nusselt_f32, [re: float, pr: float, viscosity_ratio: float]),
+    (33, c"sanitjai_goldstein_cylinder_nusselt", rm_htconv_sanitjai_goldstein_cylinder_nusselt, rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32, [re: float, pr: float]),
+    (34, c"flat_plate_laminar_heat_flux_local_nusselt", rm_htconv_flat_plate_laminar_heat_flux_local_nusselt, rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_f32, [re: float, pr: float]),
+    (35, c"flat_plate_turbulent_heat_flux_local_nusselt", rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt, rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32, [re: float, pr: float]),
+    (36, c"churchill_ozoe_heat_flux_local_nusselt", rm_htconv_churchill_ozoe_heat_flux_local_nusselt, rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32, [re: float, pr: float]),
+    (37, c"unheated_start_laminar_factor", rm_htconv_unheated_start_laminar_factor, rm_htconv_unheated_start_laminar_factor_f32, [xi_over_x: float]),
+    (38, c"unheated_start_turbulent_factor", rm_htconv_unheated_start_turbulent_factor, rm_htconv_unheated_start_turbulent_factor_f32, [xi_over_x: float]),
+    (39, c"seban_shimazaki_nusselt", rm_htconv_seban_shimazaki_nusselt, rm_htconv_seban_shimazaki_nusselt_f32, [pe: float]),
+    (40, c"skupinski_nusselt", rm_htconv_skupinski_nusselt, rm_htconv_skupinski_nusselt_f32, [pe: float]),
 }
 #[derive(Debug)]
 struct State {
@@ -161,7 +171,7 @@ exports! {
     "Returns the result list byte address.", rm_htconv_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.results.as_ptr()));
     "Returns the result count (two on success, zero on error).", rm_htconv_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0));
     "Returns the last call detail byte address.", rm_htconv_wasm_detail_ptr() -> u32, STATE.with_borrow(|s| address(&raw const s.detail));
-    "Returns the number of numbered functions.", rm_htconv_wasm_function_count() -> u32, 31;
+    "Returns the number of numbered functions.", rm_htconv_wasm_function_count() -> u32, 41;
     "Returns a static C function-name address, or zero for an unknown number.", rm_htconv_wasm_function_name(function: u32) -> u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |s| address(s.as_ptr()));
     "Returns a static C error-kind name address.", rm_htconv_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
     "Returns a static C range-name address, or zero for an unknown code.", rm_htconv_wasm_range_name(code: i32) -> u32, range_name(code).map_or(0, |s| address(s.as_ptr()));
