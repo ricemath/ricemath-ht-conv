@@ -1,7 +1,9 @@
 //! Boundary and exact-root regressions for the third mutation group.
 
 use ricemath_ht_conv::annulus::concentric_spheres_conductivity_ratio;
-use ricemath_ht_conv::flat_plate::{unheated_start_laminar_factor, unheated_start_turbulent_factor};
+use ricemath_ht_conv::flat_plate::{
+    unheated_start_laminar_factor, unheated_start_turbulent_factor,
+};
 use ricemath_ht_conv::internal_turbulent::{colebrook_friction_factor, gnielinski_nusselt};
 use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt as kg;
 use ricemath_ht_conv::{Error, Float};
@@ -9,14 +11,23 @@ use ricemath_ht_conv::{Error, Float};
 /// Given two negative intermediate terms, division must not produce a valid estimate.
 #[test]
 fn gnielinski_rejects_two_negative_terms() {
-    assert!(matches!(gnielinski_nusselt(500.0_f64, 0.01, 8.0), Err(Error::NoValue { .. })));
-    assert!(matches!(gnielinski_nusselt(500.0_f32, 0.01, 8.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gnielinski_nusselt(500.0_f64, 0.01, 8.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        gnielinski_nusselt(500.0_f32, 0.01, 8.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 /// Given the closest valid unheated start, the factor remains finite and positive.
 #[test]
 fn unheated_start_at_last_representable_ratio() {
-    for factor in [unheated_start_laminar_factor::<f64>, unheated_start_turbulent_factor] {
+    for factor in [
+        unheated_start_laminar_factor::<f64>,
+        unheated_start_turbulent_factor,
+    ] {
         let value = factor(f64::from_bits(1.0_f64.to_bits() - 1)).unwrap();
         assert!(value.is_finite() && value > 1.0);
     }
@@ -42,15 +53,30 @@ fn colebrook_exact_smooth_roots() {
         let value = colebrook_friction_factor(re, 0.0).unwrap();
         assert!((value.value - expected).abs() <= 4.0 * f64::EPSILON * expected);
         let value = colebrook_friction_factor(f32::from_f64(re), 0.0).unwrap();
-        assert!((f64::from(value.value) - expected).abs() <= 4.0 * f64::from(f32::EPSILON) * expected);
+        assert!(
+            (f64::from(value.value) - expected).abs() <= 4.0 * f64::from(f32::EPSILON) * expected
+        );
     }
 }
 
 /// Given a sphere near the effective-Rayleigh lower bound, report its range status.
 #[test]
 fn sphere_effective_rayleigh_lower_boundary() {
-    for ra in [15_000.0_f64, 16_000.0, 17_000.0] {
-        let value = concentric_spheres_conductivity_ratio(ra, 0.7, 2.0).unwrap();
-        println!("sphere {ra}: {:?}", value.out_of_range);
+    let below = concentric_spheres_conductivity_ratio(15_000.0_f64, 0.7, 2.0).unwrap();
+    let above = concentric_spheres_conductivity_ratio(16_000.0_f64, 0.7, 2.0).unwrap();
+    assert_eq!(below.out_of_range, Some("ra"));
+    assert_eq!(above.out_of_range, None);
+}
+
+/// Given a zero Colebrook root, iteration must reject it as nonconvergent.
+#[test]
+fn colebrook_zero_root_error() {
+    for re in [100.0_f64, 1e4, 1e8] {
+        assert_eq!(
+            colebrook_friction_factor(re, 3.7),
+            Err(Error::NoValue {
+                reason: "Colebrook iteration did not converge",
+            })
+        );
     }
 }
