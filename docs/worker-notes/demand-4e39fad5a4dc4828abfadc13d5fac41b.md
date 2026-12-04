@@ -20,3 +20,8 @@ Final full-gate rerun is in progress with writable caches and corrected XLL stan
 Final rerun passed Rust, C, WebAssembly, Go, Python, and Perl again; awaiting the final MATLAB, Excel, and XLL results.
 Full gate now passes XLL builds and both linters. Wine cannot create its server directory under read-only /run/user; retrying with XDG_RUNTIME_DIR under target/.
 Setting XDG_RUNTIME_DIR alone did not redirect Wine server storage; checking the available Wine executables and supported temporary-directory environment.
+All implementation changes are complete: Excel assertions require missing-tool failures, and XLL lint uses standard-header precedence without disabling checks.
+Verification: 51 prerequisite regressions, 27 Excel tests, Rust/C/WebAssembly/Go/Python/Perl/MATLAB checks, and Windows builds and linters pass.
+Final limitation: the full gate cannot reach GATE GREEN in this sandbox because the Wine UDF harness cannot create /run/user/1001/wine/server-801-609b2c (read-only filesystem); XDG_RUNTIME_DIR does not override that Wine path.
+Repository-file guards remain: missing C/JavaScript sources, optional wasm comparison output, Excel functions.json generation, TypeScript inputs, manifest, and add-in build inputs. No workflow was added.
+Finished with code complete. The remaining verification is the XLL UDF harness under Wine and a full gate run where Wine server storage is writable.
