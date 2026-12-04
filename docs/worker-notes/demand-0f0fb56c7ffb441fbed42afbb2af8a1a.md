@@ -15,3 +15,4 @@ All 9 focused tests and formatting pass. Waiting for mutation evidence and the g
 Boundary mutation recheck completed: both annulus multiplication and Colebrook >= changes caught, no misses or timeouts. Gate has passed std/no_std tests, docs, embedded builds and C smoke tests; binding checks continue.
 Restarted the broad scan against the final tests with --iterate to retain prior caught results; disabled debug information only for this verification run to reduce compile cost. No project settings changed.
 Added the mutation-to-test mapping to the report, including all Newton start and derivative changes. The report explains the exact smooth roots used by inherited tests.
+Targeted run has reached 43 of 51 candidates: all tested Colebrook initializer and derivative mutations are caught. Broad final-test scan restarted successfully; gate is checking language bindings.
