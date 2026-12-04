@@ -141,7 +141,7 @@ await test("gate rejects lint exceptions without a named rule and reason", (): v
     "// eslint-disable-next-line no-console",
     "// eslint-disable-next-line no-console -- ",
   ]) {
-    const script = validator.replace(
+    const script: string = validator.replace(
       "bad = False",
       `pathlib.Path.read_text = lambda self: ${JSON.stringify(comment)}\nbad = False`,
     );
