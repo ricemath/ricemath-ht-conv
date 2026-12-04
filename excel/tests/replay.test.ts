@@ -6,12 +6,17 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results, supplement } from "./lib/fixtures.ts";
 
-assert.equal(Object.keys(functions).length, 29, "all 29 custom functions must exist");
 const source = process.env.RICEMATH_HT_CONV_RESULTS;
 assert.ok(source, "RICEMATH_HT_CONV_RESULTS must name native fixture results");
 const wasm = process.env.RICEMATH_HT_CONV_WASM;
 assert.ok(wasm, "RICEMATH_HT_CONV_WASM must name the wasm module");
-setEngine(await load(await readFile(wasm)));
+const wrapper = await load(await readFile(wasm));
+setEngine(wrapper);
+for (const member of Object.keys(wrapper.f64).filter((name: string): boolean => name !== "call")) {
+  const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+  assert.ok(Object.hasOwn(functions, name), `missing custom function for ${member}`);
+}
+assert.equal(Object.keys(functions).length, Object.keys(wrapper.f64).length - 1);
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
 
 await test("Given fixture files, when parsed, then rows stay inside the checkout and retain arguments", async (): Promise<void> => {
@@ -48,14 +53,10 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
   }
   if (requests.length) rows.push(...supplement(requests));
   let replayed = 0;
-  let unboundResults = 0;
   for (const [, , name, id, args, status, output] of rows) {
     assert.ok(name && id && args && status && output);
     const fn = bound[name];
-    if (!fn) {
-      unboundResults++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
     const inputs = args === "-" ? [] : args.split(",").map(number);
     if (status === "0") assert.equal(bits(fn(...inputs)), output.split(",")[0], id);
     else {
@@ -76,6 +77,6 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
     );
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unboundResults)} unbound R rows; ${String(unbound)} unbound fixture rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound fixture rows`,
   );
 });
