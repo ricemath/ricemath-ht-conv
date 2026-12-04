@@ -15,3 +15,4 @@ Go cross-build checks passed. Gate is checking the remaining language bindings b
 Python (159), Perl (981) and MATLAB/Octave checks passed. Gate has reached the Excel metadata, type, lint, documentation and wasm tests.
 All four new tests and 26 of 27 Excel tests passed. Existing dispatch skip-path test inherits an unset J for XLL steps; retry with J exported, preserving all protected files.
 Exporting J reached XLL checks, but the pre-existing dispatch skip-path test still failed during the XLL harness. Checking its direct output without changing protected code.
+- 2026-12-04T15:25:01Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-b96941e0e0b144b6ae27d6eecdea3549.md, excel/examples/example.ts, excel/tests/docs.test.ts.
