@@ -80,6 +80,19 @@ const members = [
     ["unheatedStartTurbulentFactor", "unheated_start_turbulent_factor", 1],
     ["sebanShimazakiNusselt", "seban_shimazaki_nusselt", 1],
     ["skupinskiNusselt", "skupinski_nusselt", 1],
+    ["lyonNusselt", "lyon_nusselt", 1],
+    ["vdiLaminarMeanNusseltT", "vdi_laminar_mean_nusselt_t", 3],
+    ["shahEntryMeanNusseltT", "shah_entry_mean_nusselt_t", 3],
+    ["shahLondonRectangularNusseltT", "shah_london_rectangular_nusselt_t", 1],
+    ["shahLondonRectangularNusseltH1", "shah_london_rectangular_nusselt_h1", 1],
+    ["rectangularHydraulicDiameter", "rectangular_hydraulic_diameter", 2],
+    ["haalandFrictionFactor", "haaland_friction_factor", 2],
+    ["swameeJainFrictionFactor", "swamee_jain_friction_factor", 2],
+    ["colebrookFrictionFactor", "colebrook_friction_factor", 2],
+    ["mixedConvectionNusselt", "mixed_convection_nusselt", 4],
+    ["richardsonNumber", "richardson_number", 2],
+    ["popielChurchillVerticalCylinderNusselt", "popiel_churchill_vertical_cylinder_nusselt", 3],
+    ["kuehnGoldsteinHorizontalCylinderNusselt", "kuehn_goldstein_horizontal_cylinder_nusselt", 2],
 ];
 
 /** Decode a NUL-terminated string using the current memory buffer.
