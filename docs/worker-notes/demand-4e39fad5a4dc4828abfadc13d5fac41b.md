@@ -6,3 +6,5 @@ The retained Excel dispatch test still expects skipped tools; I will update its 
 Updated the Excel missing-tool checks to require exit 1 with the exact error and no SKIPPED or GATE GREEN; package integrity and lint checks remain.
 Full gate has passed prerequisite, pinning, formatting, Clippy, and initial lint checks; Rust workspace tests are running.
 The full gate passed Rust workspace tests and is completing host no_std tests; focused TypeScript and ESLint validation is running.
+TypeScript and ESLint checks pass. Full gate passed host no_std, C smoke (607 checks), thumb build, and WebAssembly replay (8052 rows).
+Focused Excel dispatch tests pass: 7/7, including required-tool errors and package-file integrity. The full gate is running Go lint checks.
