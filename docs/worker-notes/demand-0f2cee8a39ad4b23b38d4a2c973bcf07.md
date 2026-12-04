@@ -14,3 +14,5 @@ Validation continues: polling mutation sweeps and project gate; production sourc
 Validation continues: polling mutation sweeps and project gate; production source remains unchanged.
 Shah mutation is caught by the new f64 test; Petukhov is missed as proved equivalent. Waiting for full sweep and remaining binding checks.
 Shah mutation is caught by the new f64 test; Petukhov is missed as proved equivalent. Waiting for full sweep and remaining binding checks.
+Gate reached Go lint then failed on read-only staticcheck cache outside checkout; retrying with XDG_CACHE_HOME in writable /tmp.
+Shah mutation is caught by the new f64 test; Petukhov is missed as proved equivalent. Waiting for full sweep and remaining binding checks.
