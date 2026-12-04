@@ -85,7 +85,11 @@ export function fand_cylinder_nusselt(re: number, pr: number): number {
  * @param viscosity_ratio Dimensionless free-stream/wall viscosity ratio; finite > 0.
  * @returns Dimensionless Nusselt number.
  */
-export function perkins_leppert_cylinder_nusselt(re: number, pr: number, viscosity_ratio: number): number {
+export function perkins_leppert_cylinder_nusselt(
+  re: number,
+  pr: number,
+  viscosity_ratio: number,
+): number {
   return call(() => engine().f64.perkinsLeppertCylinderNusselt(re, pr, viscosity_ratio).value);
 }
 
@@ -125,7 +129,11 @@ export function globe_dropkin_horizontal_enclosure_nusselt(ra: number, pr: numbe
  * @param h_over_l Dimensionless height/gap ratio; finite > 0; 1 to 10.
  * @returns Dimensionless Nusselt number.
  */
-export function catton_vertical_enclosure_nusselt(ra: number, pr: number, h_over_l: number): number {
+export function catton_vertical_enclosure_nusselt(
+  ra: number,
+  pr: number,
+  h_over_l: number,
+): number {
   return call(() => engine().f64.cattonVerticalEnclosureNusselt(ra, pr, h_over_l).value);
 }
 
@@ -136,7 +144,11 @@ export function catton_vertical_enclosure_nusselt(ra: number, pr: number, h_over
  * @param h_over_l Dimensionless height/gap ratio; finite > 0; 10 to 40.
  * @returns Dimensionless Nusselt number.
  */
-export function macgregor_emery_vertical_enclosure_nusselt(ra: number, pr: number, h_over_l: number): number {
+export function macgregor_emery_vertical_enclosure_nusselt(
+  ra: number,
+  pr: number,
+  h_over_l: number,
+): number {
   return call(() => engine().f64.macgregorEmeryVerticalEnclosureNusselt(ra, pr, h_over_l).value);
 }
 
@@ -264,7 +276,11 @@ export function horizontal_plate_lower_hot_nusselt(ra: number): number {
  * @param viscosity_ratio Dimensionless bulk/wall viscosity ratio; finite > 0.
  * @returns Dimensionless Nusselt number.
  */
-export function sieder_tate_turbulent_nusselt(re: number, pr: number, viscosity_ratio: number): number {
+export function sieder_tate_turbulent_nusselt(
+  re: number,
+  pr: number,
+  viscosity_ratio: number,
+): number {
   return call(() => engine().f64.siederTateTurbulentNusselt(re, pr, viscosity_ratio).value);
 }
 
