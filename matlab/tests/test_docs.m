@@ -5,8 +5,8 @@ function test_docs()
 end
 
 %!function check_output(expected, actual)
-%!  want = strsplit(expected, char(10));
-%!  got = strsplit(actual, char(10));
+%!  want = strsplit(expected, char(10), 'collapsedelimiters', false);
+%!  got = strsplit(actual, char(10), 'collapsedelimiters', false);
 %!  for k = 1:max(numel(want), numel(got))
 %!    assert(k <= numel(want) && k <= numel(got), 'example output line %d missing', k);
 %!    assert(strcmp(want{k}, got{k}), 'example output line %d: expected "%s", got "%s"', ...

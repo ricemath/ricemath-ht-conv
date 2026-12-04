@@ -4,7 +4,7 @@ function archive = build_pkg(out_dir, mex_file)
     %   OUT_DIR must be outside this checkout. No compilation or publication occurs.
     %   Copyright (c) 2026 Kevin J. Rice
     here = fileparts(mfilename('fullpath'));
-    root = fileparts(fileparts(here));
+    root = canonicalize_file_name(fileparts(fileparts(here)));
     out_dir = resolved_path(out_dir);
     if strcmp(out_dir, root) || strncmp(out_dir, [root filesep], numel(root) + 1)
         error('build_pkg:source_tree', 'out_dir must be outside the source tree');
@@ -55,7 +55,15 @@ function result = resolved_path(value)
     result = canonicalize_file_name(value);
     if isempty(result)
         [parent, leaf, ext] = fileparts(value);
-        result = fullfile(resolved_path(parent), [leaf ext]);
+        parent = resolved_path(parent);
+        name = [leaf ext];
+        if strcmp(name, '..')
+            result = fileparts(parent);
+        elseif strcmp(name, '.')
+            result = parent;
+        else
+            result = fullfile(parent, name);
+        end
     end
 end
 
