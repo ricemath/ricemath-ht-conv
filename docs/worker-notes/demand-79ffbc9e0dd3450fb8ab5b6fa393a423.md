@@ -8,3 +8,4 @@ First implementation run exposed a separate hard-coded wasm function-count expor
 Corrected wasm count and added native bit tests for all 13 exports in both precisions. Fixed an ESLint unbound-method finding; full Excel tests and the first project gate are running.
 All new Excel tests pass, including 50 direct Rust bit comparisons and input errors. First gate stopped on numeric-literal grouping in the new Rust tests; corrected it and restarted the gate.
 Replay reached newly covered fixture formats and found named laminar columns plus mixed-convection variants that the old three-column helper did not retain. Added normalization within the authorized replay test; focused replay is running. Clippy now passes.
+Focused replay is waiting for Cargo while the gate builds the workspace tests. No fixture, generator, core correlation, or gate source was changed; type/lint validation for Excel is running too.
