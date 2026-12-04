@@ -59,7 +59,7 @@ await test("error kinds use the configured Excel factory; other errors pass thro
   ] as const) {
     assert.throws((): never => call((): never => {
       throw new HtconvError(kind, "test error", "pr", "test reason");
-    }), new RegExp(`${code.replace(/[!]/g, "!")}.*pr.*test reason`));
+    }), new RegExp(`${code}.*pr.*test reason`));
   }
   const original = new Error("unrelated");
   assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
