@@ -57,11 +57,24 @@ await test("error kinds use the configured Excel factory; other errors pass thro
     [KIND.OUT_OF_RANGE, "#VALUE!"],
     [KIND.BAD_CALL, "#VALUE!"],
   ] as const) {
-    assert.throws((): never => call((): never => {
-      throw new HtconvError(kind, "test error", "pr", "test reason");
-    }), new RegExp(`${code}.*pr.*test reason`));
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new HtconvError(kind, "test error", "pr", "test reason");
+        }),
+      new RegExp(`${code}.*pr.*test reason`),
+    );
   }
   const original = new Error("unrelated");
-  assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
-  assert.equal(call((): number => 42), 42);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  assert.equal(
+    call((): number => 42),
+    42,
+  );
 });
