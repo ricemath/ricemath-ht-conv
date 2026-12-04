@@ -54,11 +54,19 @@ await test("changed output lines fail with the document line number", async (): 
     const changed = [...lines];
     changed[index] = `${changed[index] ?? ""} changed`;
     const mutated = document.replace(block.text, `${changed.join("\n")}\n`);
-    assert.throws((): void => { { { { { { { { { { compareOutput(mu; }ta; }te; }d,; } b; }lo; }ck; }.t; }ex; }t); }, {
-      message: new RegExp(`docs/excel\\.md:${String(block.line + index)}\ { b`), {      { );
-  { }
-   {; } sser {; } .thr {; } ws(( {; } : vo {; } d => {; } { compar; } { Output; } { docume; } { t, ""); } {; }  /docs\/e {; } cel\.md:/ {; } ;
-  asser {; } .throws(( {; } : void => {; } compareOutp; }ut(document,; } `${block.te; }xt}extra\n`); }, /docs\/excel\.md:/);
+    assert.throws(
+      (): void => {
+        compareOutput(mutated, block.text);
+      },
+      { message: new RegExp(`docs/excel\\.md:${String(block.line + index)}\\b`) },
+    );
+  }
+  assert.throws((): void => {
+    compareOutput(document, "");
+  }, /docs\/excel\.md:/);
+  assert.throws((): void => {
+    compareOutput(document, `${block.text}extra\n`);
+  }, /docs\/excel\.md:/);
 });
 
 await test("guide names every generated function and its arguments", async (): Promise<void> => {

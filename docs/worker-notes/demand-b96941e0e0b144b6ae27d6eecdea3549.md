@@ -5,3 +5,4 @@ Run focused Node checks and the declared project gate; leave commits to the laun
 Confirmed 54 registered functions and an empty CodeGraph index; use repository sources for the guide.
 Documentation tests fail as required with ENOENT for docs/excel.md. Added the seven-cell example using real registered functions.
 Generated the full 54-function guide and README bullet. Runtime showed invalid enum 9 maps to NUM, so use a wrapper argument-type failure for VALUE and correct the guide.
+Focused docs tests pass: exact output/source, 54 IDs, required sections, and per-line mutation diagnostics. Fractional enum 0.5 demonstrates VALUE via real wasm validation.
