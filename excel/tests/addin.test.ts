@@ -29,7 +29,6 @@ await test("functions.json matches JSDoc, lists 54 functions and exactly the reg
 
 const cases = [
   [
-    "changed @param",
     "src/functions.ts",
     "@param longitudinal_pitch Dimensionless",
     "@param longitudinal_pitch Changed",
@@ -37,7 +36,6 @@ const cases = [
     /TUBE_BANK_MAX_VELOCITY_RATIO/,
   ],
   [
-    "missing description",
     "src/functions.ts",
     "Lyon liquid-metal tube Nusselt number.",
     "",
@@ -45,7 +43,6 @@ const cases = [
     /LYON_NUSSELT: missing description/,
   ],
   [
-    "empty @param",
     "src/functions.ts",
     "@param re Dimensionless Reynolds number on the diameter, finite and > 0; re*pr >= 0.2.",
     "@param re",
@@ -53,7 +50,6 @@ const cases = [
     /CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text/,
   ],
   [
-    "wrong namespace",
     "manifest.xml",
     'DefaultValue="HTCONV"',
     'DefaultValue="OTHER"',
@@ -61,7 +57,6 @@ const cases = [
     /namespace/,
   ],
   [
-    "missing resource",
     "manifest.xml",
     "excel/generated/functions.json",
     "excel/missing.js",
@@ -69,24 +64,16 @@ const cases = [
     /excel\/missing.js/,
   ],
   [
-    "missing build resource",
     "manifest.xml",
     "excel/generated/functions.json",
     "excel/missing.js",
     ["build", "dist"],
     /excel\/missing.js/,
   ],
-  [
-    "malformed XML",
-    "manifest.xml",
-    "</Resources>",
-    "</Other>",
-    ["check-manifest"],
-    /not well formed/,
-  ],
+  ["manifest.xml", "</Resources>", "</Other>", ["check-manifest"], /not well formed/],
 ] as const;
-for (const [name, file, before, after, args, pattern] of cases) {
-  await test(name, async (): Promise<void> => {
+for (const [file, before, after, args, pattern] of cases) {
+  await test(`rejects ${pattern.source} (${args.join(" ")})`, async (): Promise<void> => {
     const dir = await mkdtemp(join(tmpdir(), "htconv-addin-"));
     try {
       await mkdir(join(dir, "excel"));

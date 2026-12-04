@@ -18,23 +18,14 @@ declare const CustomFunctions: {
 
 type ScalarFn = (...args: number[]) => number;
 
-function scalarFn(value: unknown): ScalarFn {
-  if (typeof value !== "function") throw new Error("HTCONV export is not a function");
-  return value as ScalarFn;
-}
-
 export const customFunctions: Readonly<Record<string, ScalarFn>> = Object.freeze(
   Object.fromEntries(
     Object.entries(implementations).map(([name, value]): [string, ScalarFn] => [
       name.toUpperCase(),
-      scalarFn(value),
+      value,
     ]),
   ),
 );
-
-function officePresent(): boolean {
-  return "Office" in globalThis;
-}
 
 function excelError(code: ExcelErrorCode, message: string): object {
   const errorCode =
@@ -47,11 +38,9 @@ function excelError(code: ExcelErrorCode, message: string): object {
 }
 
 export async function registerAll(): Promise<void> {
-  if (!officePresent()) return;
+  if (!("Office" in globalThis)) return;
   await new Promise<void>((resolve): void => {
-    Office.onReady((): void => {
-      resolve();
-    });
+    Office.onReady(resolve);
   });
   const response = await fetch(new URL("ricemath_ht_conv_wasm.wasm", window.location.href));
   if (!response.ok)
@@ -63,4 +52,4 @@ export async function registerAll(): Promise<void> {
   }
 }
 
-if (officePresent()) void registerAll();
+if ("Office" in globalThis) void registerAll();
