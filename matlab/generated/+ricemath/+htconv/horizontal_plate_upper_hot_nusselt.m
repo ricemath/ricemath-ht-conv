@@ -1,0 +1,13 @@
+function r = horizontal_plate_upper_hot_nusselt(ra)
+%HORIZONTAL_PLATE_UPPER_HOT_NUSSELT The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down).
+%   R = HORIZONTAL_PLATE_UPPER_HOT_NUSSELT(RA) calls the C library through the MEX gateway.
+%
+%   Inputs: real numeric arrays, broadcast; scalars expand. Dimensionless unless
+%   the C header says otherwise; heat_flow, layout, assisting, rows: integer codes.
+%   A single input calls the single precision export and gives single results.
+%   Outputs: struct R with fields value and out_of_range, in the shape of the input.
+%   Errors: ricemath:htconv:<kind name> with the error detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+    r = ricemath_htconv_call('horizontal_plate_upper_hot_nusselt', ra);
+end
