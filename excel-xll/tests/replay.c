@@ -1,7 +1,6 @@
 /* Included by harness.c because the gate builds a single harness translation unit. */
 #include <stdlib.h>
 #include <errno.h>
-#include <inttypes.h>
 
 typedef XLOPER12 *(WINAPI *Call1)(double);
 typedef XLOPER12 *(WINAPI *Call4)(double, double, double, double);
@@ -27,7 +26,7 @@ static int hex_double(const char *text, double *value) {
 }
 static size_t arguments(char *text, double values[5]) {
     size_t count = 0; char *context = NULL;
-    for (char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+    for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
         if (count == 5 || !hex_double(part, &values[count])) { return 0; }
         ++count;
     }
@@ -40,7 +39,7 @@ static int replay_row(HMODULE library, char *fields[8]) {
     if (address == NULL) { return -1; }
     size_t count = arguments(fields[4], args);
     XLOPER12 *actual = invoke(address, args, count);
-    char *end; errno = 0; long status = strtol(fields[5], &end, 10);
+    char *end; errno = 0; long long status = strtoll(fields[5], &end, 10);
     if (errno != 0 || *end != '\0' || status < 0 || status > INT32_MAX || actual == NULL) { return 0; }
     if (status != 0) {
         int32_t kind = rm_htconv_error_kind((int32_t)status);
