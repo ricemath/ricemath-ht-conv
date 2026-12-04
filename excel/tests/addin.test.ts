@@ -27,7 +27,7 @@ await test("functions.json matches JSDoc, lists 54 functions and exactly the reg
 const cases = [
   ["changed @param", "src/functions.ts", "@param longitudinal_pitch Dimensionless", "@param longitudinal_pitch Changed", ["functions-json", "--check"], /TUBE_BANK_MAX_VELOCITY_RATIO/],
   ["missing description", "src/functions.ts", "Lyon liquid-metal tube Nusselt number.", "", ["functions-json"], /LYON_NUSSELT: missing description/],
-  ["empty @param", "src/functions.ts", "@param re Dimensionless Reynolds number; finite > 0; 1 to 1e7.", "@param re", ["functions-json"], /CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text/],
+  ["empty @param", "src/functions.ts", "@param re Dimensionless Reynolds number on the diameter, finite and > 0; re*pr >= 0.2.", "@param re", ["functions-json"], /CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text/],
   ["wrong namespace", "manifest.xml", 'DefaultValue="HTCONV"', 'DefaultValue="OTHER"', ["check-manifest"], /namespace/],
   ["missing resource", "manifest.xml", "excel/generated/functions.json", "excel/missing.js", ["check-manifest"], /excel\/missing.js/],
   ["missing build resource", "manifest.xml", "excel/generated/functions.json", "excel/missing.js", ["build", "dist"], /excel\/missing.js/],
@@ -44,7 +44,7 @@ for (const [name, file, before, after, args, pattern] of cases) {
       const path = join(dir, "excel", file);
       const source = await readFile(path, "utf8");
       const changed = source.replace(before, after);
-      assert.notEqual(changed, source);
+      assert.ok(changed !== source, "test mutation must match");
       await writeFile(path, changed);
       const result = run(dir, args);
       assert.notEqual(result.status, 0, result.output);
