@@ -20,18 +20,70 @@ await test("functions.json matches JSDoc, lists 54 functions and exactly the reg
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   assert.equal(metadata.functions.length, 54);
-  assert.deepEqual(Object.keys(customFunctions).sort(), metadata.functions.map((f): string => f.id).sort());
+  assert.deepEqual(
+    Object.keys(customFunctions).sort(),
+    metadata.functions.map((f): string => f.id).sort(),
+  );
   assert.equal(run(repo, ["check-manifest"]).status, 0);
 });
 
 const cases = [
-  ["changed @param", "src/functions.ts", "@param longitudinal_pitch Dimensionless", "@param longitudinal_pitch Changed", ["functions-json", "--check"], /TUBE_BANK_MAX_VELOCITY_RATIO/],
-  ["missing description", "src/functions.ts", "Lyon liquid-metal tube Nusselt number.", "", ["functions-json"], /LYON_NUSSELT: missing description/],
-  ["empty @param", "src/functions.ts", "@param re Dimensionless Reynolds number on the diameter, finite and > 0; re*pr >= 0.2.", "@param re", ["functions-json"], /CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text/],
-  ["wrong namespace", "manifest.xml", 'DefaultValue="HTCONV"', 'DefaultValue="OTHER"', ["check-manifest"], /namespace/],
-  ["missing resource", "manifest.xml", "excel/generated/functions.json", "excel/missing.js", ["check-manifest"], /excel\/missing.js/],
-  ["missing build resource", "manifest.xml", "excel/generated/functions.json", "excel/missing.js", ["build", "dist"], /excel\/missing.js/],
-  ["malformed XML", "manifest.xml", "</Resources>", "</Other>", ["check-manifest"], /not well formed/],
+  [
+    "changed @param",
+    "src/functions.ts",
+    "@param longitudinal_pitch Dimensionless",
+    "@param longitudinal_pitch Changed",
+    ["functions-json", "--check"],
+    /TUBE_BANK_MAX_VELOCITY_RATIO/,
+  ],
+  [
+    "missing description",
+    "src/functions.ts",
+    "Lyon liquid-metal tube Nusselt number.",
+    "",
+    ["functions-json"],
+    /LYON_NUSSELT: missing description/,
+  ],
+  [
+    "empty @param",
+    "src/functions.ts",
+    "@param re Dimensionless Reynolds number on the diameter, finite and > 0; re*pr >= 0.2.",
+    "@param re",
+    ["functions-json"],
+    /CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text/,
+  ],
+  [
+    "wrong namespace",
+    "manifest.xml",
+    'DefaultValue="HTCONV"',
+    'DefaultValue="OTHER"',
+    ["check-manifest"],
+    /namespace/,
+  ],
+  [
+    "missing resource",
+    "manifest.xml",
+    "excel/generated/functions.json",
+    "excel/missing.js",
+    ["check-manifest"],
+    /excel\/missing.js/,
+  ],
+  [
+    "missing build resource",
+    "manifest.xml",
+    "excel/generated/functions.json",
+    "excel/missing.js",
+    ["build", "dist"],
+    /excel\/missing.js/,
+  ],
+  [
+    "malformed XML",
+    "manifest.xml",
+    "</Resources>",
+    "</Other>",
+    ["check-manifest"],
+    /not well formed/,
+  ],
 ] as const;
 for (const [name, file, before, after, args, pattern] of cases) {
   await test(name, async (): Promise<void> => {
