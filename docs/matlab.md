@@ -156,6 +156,13 @@ kind + 256 times the one-based C argument position when a field matches an
 argument, or the kind alone otherwise; the kinds and text follow the C API.
 Input errors name their field; `no_value` need not name an argument.
 
+On Octave 11.1, native error messages currently acquire a gateway-name prefix.
+The existing helper can then report `ricemath_htconv_mex` as `err.field` and
+omit the argument-position component of `err.status` (for example, 1 instead
+of 257 for invalid `re`). The error kind remains available. The existing
+`test_errors.m` tests expose this compatibility issue; do not rely on the
+field or argument-position decoding on that release until it is corrected.
+
 ## Bits
 
 The gateway calls the C exports without reimplementing the correlations.
