@@ -80,3 +80,13 @@ fn colebrook_zero_root_error() {
         );
     }
 }
+
+/// Given extrapolated but solvable inputs, all Newton steps must converge to a value.
+#[test]
+fn colebrook_extrapolated_roots_remain_available() {
+    for (re, roughness) in [(10.0_f64, 0.0), (10.0, 1.0), (50.2, 3.6)] {
+        let value = colebrook_friction_factor(re, roughness).unwrap();
+        assert_eq!(value.out_of_range, Some("re"));
+        assert!(value.value.is_finite() && value.value > 0.0);
+    }
+}
