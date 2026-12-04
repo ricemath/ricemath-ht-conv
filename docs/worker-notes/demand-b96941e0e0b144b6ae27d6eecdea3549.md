@@ -9,3 +9,4 @@ Focused docs tests pass: exact output/source, 54 IDs, required sections, and per
 Focused tests pass and both new TypeScript files pass strict type checking. README change is the single requested bullet; launcher snapshots may already include it in HEAD.
 Example also passes strict typed ESLint using the existing rule set. Verified base README diff adds exactly one Excel add-in bullet; total new TypeScript is 144 lines.
 Gate reached Go lint, then staticcheck could not write its default cache outside the sandbox. Rerun with XDG_CACHE_HOME under ignored target/cache.
+Cache relocation resolved Go lint (0 issues). Gate now runs race tests; only the four task files and this required note differ from checkout base.
