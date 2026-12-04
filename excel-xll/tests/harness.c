@@ -79,15 +79,15 @@ static void invalid(const XLOPER12 *result) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input #NUM!");
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
-#define TEST_E1(name) do { Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(0.5, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(0.5), &expected); invalid(call(-1)); } while (0)
+#define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(a), &expected); invalid(call(-1)); } while (0)
 #define TEST_E2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(10000, 0.7, &expected, NULL) == 0, "C success " #name); \
     numeric(call(10000, 0.7), &expected); invalid(call(-1, 0.7)); } while (0)
-#define TEST_E3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, 2, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10000, 0.7, 2), &expected); invalid(call(-1, 0.7, 2)); } while (0)
+#define TEST_E3(name) do { double c = strstr(#name, "conductivity_ratio") != NULL ? 2 : 0.02; Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(10000, 0.7, c, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(10000, 0.7, c), &expected); invalid(call(-1, 0.7, c)); } while (0)
 #define TEST_E4(name) do { Call4 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(1000, 0.7, 0.1, 1, &expected, NULL) == 0, "C success " #name); \
     numeric(call(1000, 0.7, 0.1, 1), &expected); invalid(call(-1, 0.7, 0.1, 1)); } while (0)
