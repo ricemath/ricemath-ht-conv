@@ -8,3 +8,4 @@ Focused regression suite: 8 passed, 0.00 seconds. Full mutation scan remains run
 Found an observable zero-root boundary: at enormous Reynolds number and roughness 3.7, the Colebrook >= mutant returns a different NoValue reason. Added exact error checks for both precisions.
 Drafted the 10 genuine equivalence explanations; unlike earlier notes, no Newton start-value or derivative mutation is assumed equivalent. Targeted mutation run tests 51 candidates at the supplied locations.
 Targeted run exposed a gap in the inherited sphere range test: its broad lower-bound inputs do not kill the annulus multiplication mutation. Tightening the observable boundary next.
+Added a mathematically simple sphere geometry (diameter ratio 32) that moves the effective-Rayleigh flag under the reported mutation. Full and targeted mutation scans continue; gate compilation is still active.
