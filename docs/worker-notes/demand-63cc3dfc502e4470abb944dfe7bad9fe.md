@@ -10,3 +10,4 @@ Actual cylinder fixture has 140 data rows (41 Fand, 52 Perkins-Leppert, 47 Sanit
 All 9 focused Excel Node tests pass, replaying 2262 bound f64 rows and reporting 2126 unbound native R rows. TypeScript and ESLint pass. Full gate has passed Rust compile/lint and reached workspace tests.
 Full gate found inherited wasm metadata test still expecting 31 entries after extension to 41. Updated metadata boundaries and added direct C-versus-dispatch f64/f32 bit checks for all ten appended functions.
 All 43 wasm unit tests pass, including new f64/f32 bit comparisons. Restarted full gate after metadata fix; Excel prettier check also passes.
+Full gate passed workspace tests and is running no_std tests. No further source changes planned unless validation finds a defect.
