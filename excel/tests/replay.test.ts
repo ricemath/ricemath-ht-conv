@@ -30,7 +30,7 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
   const requests: string[] = [];
   let unbound = 0;
   for (const folder of ["fixtures", "data"]) {
-    const base = new URL(`../../../tests/${folder}/`, import.meta.url);
+    const base = new URL(`../../tests/${folder}/`, import.meta.url);
     for (const file of (await readdir(base)).filter((name: string): boolean =>
       name.endsWith(".tsv"),
     )) {
@@ -48,10 +48,14 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
   }
   if (requests.length) rows.push(...supplement(requests));
   let replayed = 0;
+  let unboundResults = 0;
   for (const [, , name, id, args, status, output] of rows) {
     assert.ok(name && id && args && status && output);
     const fn = bound[name];
-    if (!fn) continue;
+    if (!fn) {
+      unboundResults++;
+      continue;
+    }
     const inputs = args === "-" ? [] : args.split(",").map(number);
     if (status === "0") assert.equal(bits(fn(...inputs)), output.split(",")[0], id);
     else {
@@ -72,6 +76,6 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
     );
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound fixture rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unboundResults)} unbound R rows; ${String(unbound)} unbound fixture rows`,
   );
 });
