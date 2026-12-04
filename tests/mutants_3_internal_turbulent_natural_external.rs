@@ -66,6 +66,14 @@ fn sphere_effective_rayleigh_lower_boundary() {
     let above = concentric_spheres_conductivity_ratio(16_000.0_f64, 0.7, 2.0).unwrap();
     assert_eq!(below.out_of_range, Some("ra"));
     assert_eq!(above.out_of_range, None);
+    // At Do/Di = 32, r^(-1.4) = 1/128 exactly in real arithmetic.
+    // With Ra = 10^7 the effective Rayleigh number lies between 100 and 200.
+    // Replacing the final product of the geometric denominator by a sum
+    // puts it below 100, changing the public range flag.
+    let wide = concentric_spheres_conductivity_ratio(1e7_f64, 0.7, 32.0).unwrap();
+    assert_eq!(wide.out_of_range, None);
+    let wide = concentric_spheres_conductivity_ratio(1e7_f32, 0.7, 32.0).unwrap();
+    assert_eq!(wide.out_of_range, None);
 }
 
 /// Given a zero Colebrook root, iteration must reject it as nonconvergent.
