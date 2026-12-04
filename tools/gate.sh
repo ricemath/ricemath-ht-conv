@@ -244,4 +244,37 @@ else
   RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style *($|--[[:space:]]*$)|pragma Justify *\([^"]*("[^"]*")? *\)' --include='*.m' matlab/src matlab/tests; then
+  echo "a lint exception needs a reason"; exit 1
+fi
+if grep -rnE 'mh:ignore_style' --include='*.m' matlab/src matlab/tests | grep -v -- ' -- [^ ]'; then
+  echo "mh:ignore_style needs ' -- <reason>'"; exit 1
+fi
+if have mh_style; then (cd matlab && mh_style .); fi
+if have mh_lint; then (cd matlab && mh_lint .); fi
+if have mh_metric; then (cd matlab && mh_metric --ci .); fi
+
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then :
+elif have gcc; then
+  MI="-Icapi/include -Imatlab/src -Imatlab/generated"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror $MI -isystem "$(mkoctfile -p OCTINCLUDEDIR)" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MI -isystem "$(mkoctfile -p OCTINCLUDEDIR)"; fi
+  # cppcheck does not read the Octave headers: it cannot parse their C++ code.
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MI matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_htconv_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_HT_CONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'
