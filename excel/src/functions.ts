@@ -322,3 +322,268 @@ export function seban_shimazaki_nusselt(pe: number): number {
 export function skupinski_nusselt(pe: number): number {
   return call(() => engine().f64.skupinskiNusselt(pe).value);
 }
+
+/** Lyon liquid-metal tube Nusselt number.
+ * @customfunction LYON_NUSSELT
+ * @param pe Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.
+ * @returns Dimensionless Nusselt number. */
+export function lyon_nusselt(pe: number): number {
+  return call(() => engine().f64.lyonNusselt(pe).value);
+}
+
+/** Hausen mean Nusselt number for laminar thermal entry flow.
+ * @customfunction HAUSEN_NUSSELT
+ * @param re Dimensionless diameter Reynolds number; finite > 0; <= 2300.
+ * @param pr Dimensionless Prandtl number; finite > 0.
+ * @param d_over_l Dimensionless inner diameter/length; finite >= 0.
+ * @returns Dimensionless Nusselt number. */
+export function hausen_nusselt(re: number, pr: number, d_over_l: number): number {
+  return call(() => engine().f64.hausenNusselt(re, pr, d_over_l).value);
+}
+
+/** Sieder-Tate mean laminar tube Nusselt number with wall viscosity correction.
+ * @customfunction SIEDER_TATE_LAMINAR_NUSSELT
+ * @param re Dimensionless diameter Reynolds number; finite > 0; <= 2300.
+ * @param pr Dimensionless Prandtl number; finite > 0; 0.48 to 16700.
+ * @param d_over_l Dimensionless D/L; finite >= 0; cbrt(Gz)*viscosity_ratio^0.14 >= 2.
+ * @param viscosity_ratio Dimensionless bulk/wall viscosity; finite > 0; 0.0044 to 9.75.
+ * @returns Dimensionless Nusselt number. */
+export function sieder_tate_laminar_nusselt(
+  re: number,
+  pr: number,
+  d_over_l: number,
+  viscosity_ratio: number,
+): number {
+  return call(() => engine().f64.siederTateLaminarNusselt(re, pr, d_over_l, viscosity_ratio).value);
+}
+
+/** VDI mean laminar tube Nusselt number at constant wall temperature.
+ * @customfunction VDI_LAMINAR_MEAN_NUSSELT_T
+ * @param re Dimensionless diameter Reynolds number; finite > 0; <= 2300.
+ * @param pr Dimensionless Prandtl number; finite > 0; 0.1 to 1000.
+ * @param d_over_l Dimensionless inner diameter/length; finite >= 0.
+ * @returns Dimensionless Nusselt number. */
+export function vdi_laminar_mean_nusselt_t(re: number, pr: number, d_over_l: number): number {
+  return call(() => engine().f64.vdiLaminarMeanNusseltT(re, pr, d_over_l).value);
+}
+
+/** Shah mean thermal entry Nusselt number at constant wall temperature.
+ * @customfunction SHAH_ENTRY_MEAN_NUSSELT_T
+ * @param re Dimensionless diameter Reynolds number; finite > 0; <= 2300.
+ * @param pr Dimensionless Prandtl number; finite > 0.
+ * @param d_over_l Dimensionless inner diameter/length; finite >= 0.
+ * @returns Dimensionless Nusselt number. */
+export function shah_entry_mean_nusselt_t(re: number, pr: number, d_over_l: number): number {
+  return call(() => engine().f64.shahEntryMeanNusseltT(re, pr, d_over_l).value);
+}
+
+/** Shah-London rectangular Nusselt number at constant wall temperature.
+ * @customfunction SHAH_LONDON_RECTANGULAR_NUSSELT_T
+ * @param aspect Dimensionless short/long side ratio; finite 0 to 1.
+ * @returns Dimensionless Nusselt number. */
+export function shah_london_rectangular_nusselt_t(aspect: number): number {
+  return call(() => engine().f64.shahLondonRectangularNusseltT(aspect).value);
+}
+
+/** Shah-London rectangular Nusselt number at constant axial heat flux.
+ * @customfunction SHAH_LONDON_RECTANGULAR_NUSSELT_H1
+ * @param aspect Dimensionless short/long side ratio; finite 0 to 1.
+ * @returns Dimensionless Nusselt number. */
+export function shah_london_rectangular_nusselt_h1(aspect: number): number {
+  return call(() => engine().f64.shahLondonRectangularNusseltH1(aspect).value);
+}
+
+/** Rectangular hydraulic diameter.
+ * @customfunction RECTANGULAR_HYDRAULIC_DIAMETER
+ * @param width Length in the same unit as height; finite > 0.
+ * @param height Length in the same unit as width; finite > 0.
+ * @returns Hydraulic diameter in the input length unit. */
+export function rectangular_hydraulic_diameter(width: number, height: number): number {
+  return call(() => engine().f64.rectangularHydraulicDiameter(width, height).value);
+}
+
+/** Dittus-Boelter mean turbulent tube Nusselt number.
+ * @customfunction DITTUS_BOELTER_NUSSELT
+ * @param re Dimensionless diameter Reynolds number; finite > 0; >= 1e4; L/D >= 10.
+ * @param pr Dimensionless bulk Prandtl number; finite > 0; 0.6 to 160.
+ * @param heat_flow Dimensionless enum: 0 TO_FLUID, 1 FROM_FLUID; whole and finite.
+ * @returns Dimensionless Nusselt number. */
+export function dittus_boelter_nusselt(re: number, pr: number, heat_flow: number): number {
+  return call(() => engine().f64.dittusBoelterNusselt(re, pr, heat_flow).value);
+}
+
+/** Gnielinski mean turbulent tube Nusselt number.
+ * @customfunction GNIELINSKI_NUSSELT
+ * @param re Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.
+ * @param pr Dimensionless Prandtl number; finite > 0; 0.5 to 2000.
+ * @param fd Dimensionless Darcy friction factor; finite > 0.
+ * @returns Dimensionless Nusselt number. */
+export function gnielinski_nusselt(re: number, pr: number, fd: number): number {
+  return call(() => engine().f64.gnielinskiNusselt(re, pr, fd).value);
+}
+
+/** Petukhov friction factor.
+ * @customfunction PETUKHOV_FRICTION_FACTOR
+ * @param re Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.
+ * @returns Dimensionless Darcy friction factor. */
+export function petukhov_friction_factor(re: number): number {
+  return call(() => engine().f64.petukhovFrictionFactor(re).value);
+}
+
+/** Haaland friction factor.
+ * @customfunction HAALAND_FRICTION_FACTOR
+ * @param re Dimensionless Reynolds number; finite > 0; 4000 to 1e8.
+ * @param rel_roughness Dimensionless roughness/diameter; finite >= 0; 0 to 0.05.
+ * @returns Dimensionless Darcy friction factor. */
+export function haaland_friction_factor(re: number, rel_roughness: number): number {
+  return call(() => engine().f64.haalandFrictionFactor(re, rel_roughness).value);
+}
+
+/** Swamee-Jain Darcy friction factor for a rough circular tube.
+ * @customfunction SWAMEE_JAIN_FRICTION_FACTOR
+ * @param re Dimensionless Reynolds number; finite > 0; 5000 to 1e8.
+ * @param rel_roughness Dimensionless roughness/diameter; finite >= 0; 1e-6 to 0.05.
+ * @returns Dimensionless Darcy friction factor. */
+export function swamee_jain_friction_factor(re: number, rel_roughness: number): number {
+  return call(() => engine().f64.swameeJainFrictionFactor(re, rel_roughness).value);
+}
+
+/** Colebrook friction factor.
+ * @customfunction COLEBROOK_FRICTION_FACTOR
+ * @param re Dimensionless Reynolds number; finite > 0; 4000 to 1e8.
+ * @param rel_roughness Dimensionless roughness/diameter; finite >= 0; 0 to 0.05.
+ * @returns Dimensionless Darcy friction factor. */
+export function colebrook_friction_factor(re: number, rel_roughness: number): number {
+  return call(() => engine().f64.colebrookFrictionFactor(re, rel_roughness).value);
+}
+
+/** Churchill-Chu mean vertical plate Nusselt number.
+ * @customfunction CHURCHILL_CHU_VERTICAL_PLATE_NUSSELT
+ * @param ra Dimensionless Rayleigh number; finite >= 0; <= 1e12.
+ * @param pr Dimensionless film Prandtl number; finite > 0.
+ * @returns Dimensionless Nusselt number. */
+export function churchill_chu_vertical_plate_nusselt(ra: number, pr: number): number {
+  return call(() => engine().f64.churchillChuVerticalPlateNusselt(ra, pr).value);
+}
+
+/** Churchill-Chu mean laminar vertical plate Nusselt number.
+ * @customfunction CHURCHILL_CHU_VERTICAL_PLATE_LAMINAR_NUSSELT
+ * @param ra Dimensionless Rayleigh number; finite >= 0; <= 1e9.
+ * @param pr Dimensionless film Prandtl number; finite > 0.
+ * @returns Dimensionless Nusselt number. */
+export function churchill_chu_vertical_plate_laminar_nusselt(ra: number, pr: number): number {
+  return call(() => engine().f64.churchillChuVerticalPlateLaminarNusselt(ra, pr).value);
+}
+
+/** Churchill-Chu mean horizontal cylinder Nusselt number.
+ * @customfunction CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT
+ * @param ra Dimensionless Rayleigh number; finite >= 0; <= 1e12.
+ * @param pr Dimensionless film Prandtl number; finite > 0.
+ * @returns Dimensionless Nusselt number. */
+export function churchill_chu_horizontal_cylinder_nusselt(ra: number, pr: number): number {
+  return call(() => engine().f64.churchillChuHorizontalCylinderNusselt(ra, pr).value);
+}
+
+/** Churchill mean sphere Nusselt number for natural convection.
+ * @customfunction CHURCHILL_SPHERE_NATURAL_NUSSELT
+ * @param ra Dimensionless Rayleigh number; finite >= 0; <= 1e11.
+ * @param pr Dimensionless film Prandtl number; finite > 0. Range >= 0.7.
+ * @returns Dimensionless Nusselt number. */
+export function churchill_sphere_natural_nusselt(ra: number, pr: number): number {
+  return call(() => engine().f64.churchillSphereNaturalNusselt(ra, pr).value);
+}
+
+/** Mixed convection Nusselt number for assisting or opposing buoyancy.
+ * @customfunction MIXED_CONVECTION_NUSSELT
+ * @param nu_forced Dimensionless forced Nusselt number; finite >= 0.
+ * @param nu_natural Dimensionless natural Nusselt number; finite >= 0; same length scale.
+ * @param exponent Dimensionless mixing exponent; finite > 0; 3 to 4.
+ * @param assisting Dimensionless flag: 0 opposing, 1 assisting; whole and finite.
+ * @returns Dimensionless Nusselt number. */
+export function mixed_convection_nusselt(
+  nu_forced: number,
+  nu_natural: number,
+  exponent: number,
+  assisting: number,
+): number {
+  return call(
+    () => engine().f64.mixedConvectionNusselt(nu_forced, nu_natural, exponent, assisting).value,
+  );
+}
+
+/** Richardson number.
+ * @customfunction RICHARDSON_NUMBER
+ * @param gr Dimensionless Grashof number; finite >= 0; Ri = Gr/Re^2: 0.1 to 10.
+ * @param re Dimensionless Reynolds number; finite > 0; same length scale as Gr.
+ * @returns Dimensionless Richardson number. */
+export function richardson_number(gr: number, re: number): number {
+  return call(() => engine().f64.richardsonNumber(gr, re).value);
+}
+
+/** Popiel-Churchill mean isothermal vertical cylinder Nusselt number.
+ * @customfunction POPIEL_CHURCHILL_VERTICAL_CYLINDER_NUSSELT
+ * @param ra Dimensionless height Rayleigh number; finite > 0; <= 1e12.
+ * @param pr Dimensionless film Prandtl number; finite > 0; 0.01 to 100.
+ * @param l_over_d Dimensionless height/diameter ratio; finite > 0.
+ * @returns Dimensionless Nusselt number. */
+export function popiel_churchill_vertical_cylinder_nusselt(
+  ra: number,
+  pr: number,
+  l_over_d: number,
+): number {
+  return call(() => engine().f64.popielChurchillVerticalCylinderNusselt(ra, pr, l_over_d).value);
+}
+
+/** Kuehn-Goldstein mean isothermal horizontal cylinder Nusselt number.
+ * @customfunction KUEHN_GOLDSTEIN_HORIZONTAL_CYLINDER_NUSSELT
+ * @param ra Dimensionless diameter Rayleigh number; finite > 0.
+ * @param pr Dimensionless film Prandtl number; finite > 0.
+ * @returns Dimensionless Nusselt number. */
+export function kuehn_goldstein_horizontal_cylinder_nusselt(ra: number, pr: number): number {
+  return call(() => engine().f64.kuehnGoldsteinHorizontalCylinderNusselt(ra, pr).value);
+}
+
+/** Zukauskas mean tube bank Nusselt number for at least 20 rows.
+ * @customfunction ZUKAUSKAS_TUBE_BANK_NUSSELT
+ * @param layout Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.
+ * @param re Dimensionless diameter Reynolds number at maximum velocity; finite > 0; 10 to 2e6.
+ * @param pr Dimensionless bulk Prandtl number; finite > 0; 0.7 to 500.
+ * @param pr_wall Dimensionless wall Prandtl number; finite > 0.
+ * @param st_over_sl Dimensionless transverse/longitudinal pitch; finite > 0; aligned >= 0.7.
+ * @returns Dimensionless Nusselt number. */
+export function zukauskas_tube_bank_nusselt(
+  layout: number,
+  re: number,
+  pr: number,
+  pr_wall: number,
+  st_over_sl: number,
+): number {
+  return call(
+    () => engine().f64.zukauskasTubeBankNusselt(layout, re, pr, pr_wall, st_over_sl).value,
+  );
+}
+
+/** Zukauskas row correction.
+ * @customfunction ZUKAUSKAS_ROW_CORRECTION
+ * @param layout Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.
+ * @param rows Dimensionless row count; finite integer 1 to 4294967295; factor 1 at >= 20.
+ * @returns Dimensionless row correction multiplier. */
+export function zukauskas_row_correction(layout: number, rows: number): number {
+  return call(() => engine().f64.zukauskasRowCorrection(layout, rows).value);
+}
+
+/** Tube bank max velocity ratio.
+ * @customfunction TUBE_BANK_MAX_VELOCITY_RATIO
+ * @param layout Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.
+ * @param st_over_d Dimensionless transverse pitch/diameter; finite > 1.
+ * @param longitudinal_pitch Dimensionless longitudinal pitch/diameter; finite > 0; staggered diagonal/D > 1.
+ * @returns Dimensionless maximum/approach velocity ratio. */
+export function tube_bank_max_velocity_ratio(
+  layout: number,
+  st_over_d: number,
+  longitudinal_pitch: number,
+): number {
+  return call(
+    () => engine().f64.tubeBankMaxVelocityRatio(layout, st_over_d, longitudinal_pitch).value,
+  );
+}

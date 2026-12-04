@@ -58,6 +58,19 @@ export interface Functions {
     unheatedStartTurbulentFactor(xi_over_x: number): Estimate;
     sebanShimazakiNusselt(pe: number): Estimate;
     skupinskiNusselt(pe: number): Estimate;
+    lyonNusselt(pe: number): Estimate;
+    vdiLaminarMeanNusseltT(re: number, pr: number, d_over_l: number): Estimate;
+    shahEntryMeanNusseltT(re: number, pr: number, d_over_l: number): Estimate;
+    shahLondonRectangularNusseltT(aspect: number): Estimate;
+    shahLondonRectangularNusseltH1(aspect: number): Estimate;
+    rectangularHydraulicDiameter(width: number, height: number): Estimate;
+    haalandFrictionFactor(re: number, rel_roughness: number): Estimate;
+    swameeJainFrictionFactor(re: number, rel_roughness: number): Estimate;
+    colebrookFrictionFactor(re: number, rel_roughness: number): Estimate;
+    mixedConvectionNusselt(nu_forced: number, nu_natural: number, exponent: number, assisting: number): Estimate;
+    richardsonNumber(gr: number, re: number): Estimate;
+    popielChurchillVerticalCylinderNusselt(ra: number, pr: number, l_over_d: number): Estimate;
+    kuehnGoldsteinHorizontalCylinderNusselt(ra: number, pr: number): Estimate;
 }
 export interface Htconv {
     version: string;

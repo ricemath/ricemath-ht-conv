@@ -6,13 +6,86 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results, supplement } from "./lib/fixtures.ts";
 
-assert.equal(Object.keys(functions).length, 29, "all 29 custom functions must exist");
 const source = process.env.RICEMATH_HT_CONV_RESULTS;
 assert.ok(source, "RICEMATH_HT_CONV_RESULTS must name native fixture results");
 const wasm = process.env.RICEMATH_HT_CONV_WASM;
 assert.ok(wasm, "RICEMATH_HT_CONV_WASM must name the wasm module");
-setEngine(await load(await readFile(wasm)));
+const wrapper = await load(await readFile(wasm));
+setEngine(wrapper);
+const members = Object.keys(wrapper.f64).filter((name: string): boolean => name !== "call");
+const functionSource = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const customIds = [...functionSource.matchAll(/@customfunction (\w+)/g)].map(
+  (match): string => match[1] ?? "",
+);
+function checkCoverage(exports: object): void {
+  for (const member of members) {
+    const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+    assert.ok(
+      Object.hasOwn(exports, name) && typeof Reflect.get(exports, name) === "function",
+      `missing custom function for ${member}`,
+    );
+    assert.equal(
+      customIds.filter((id: string): boolean => id === name.toUpperCase()).length,
+      1,
+      `expected one custom function ID for ${member}`,
+    );
+  }
+  assert.equal(Object.keys(exports).length, members.length);
+  assert.equal(customIds.length, members.length);
+}
+checkCoverage(functions);
+
+await test("Given a missing custom function, when coverage runs, then it names the wrapper member", (): void => {
+  for (const member of members) {
+    const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+    const incomplete = Object.fromEntries(
+      Object.entries(functions).filter(([key]): boolean => key !== name),
+    );
+    assert.throws(
+      (): void => {
+        checkCoverage(incomplete);
+      },
+      {
+        message: `missing custom function for ${member}`,
+      },
+    );
+  }
+});
+await test("Given a noncallable export, when coverage runs, then it names the wrapper member", (): void => {
+  const member = members[0];
+  assert.ok(member);
+  const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+  assert.throws(
+    (): void => {
+      checkCoverage({ ...functions, [name]: undefined });
+    },
+    { message: `missing custom function for ${member}` },
+  );
+});
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
+
+async function replayFixtures(file: URL): Promise<string[][]> {
+  const rows = await fixtures(file);
+  const lines = (await readFile(file, "utf8")).split("\n");
+  const header = lines.find((line: string): boolean => line.startsWith("function\t"))?.split("\t");
+  for (const row of rows) {
+    const [name, id] = row;
+    assert.ok(name && id);
+    const fields = lines[Number(id.split(":")[1]) - 1]?.split("\t");
+    assert.ok(fields);
+    if (header?.includes("d_over_l"))
+      row.splice(
+        2,
+        3,
+        ...["re", "pr", "d_over_l"].map(
+          (key: string): string => fields[header.indexOf(key)] ?? "-",
+        ),
+      );
+    if (name === "mixed_convection_nusselt")
+      row.push(fields[header?.indexOf("variant") ?? -1] === "assisting" ? "1" : "0");
+  }
+  return rows;
+}
 
 await test("Given fixture files, when parsed, then rows stay inside the checkout and retain arguments", async (): Promise<void> => {
   const base = new URL("../../tests/data/", import.meta.url);
@@ -34,7 +107,7 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
     for (const file of (await readdir(base)).filter((name: string): boolean =>
       name.endsWith(".tsv"),
     )) {
-      for (const [name, id, ...args] of await fixtures(new URL(file, base))) {
+      for (const [name, id, ...args] of await replayFixtures(new URL(file, base))) {
         assert.ok(name && id);
         if (file.includes("f32")) continue;
         const fn = bound[name];
@@ -48,14 +121,10 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
   }
   if (requests.length) rows.push(...supplement(requests));
   let replayed = 0;
-  let unboundResults = 0;
   for (const [, , name, id, args, status, output] of rows) {
     assert.ok(name && id && args && status && output);
     const fn = bound[name];
-    if (!fn) {
-      unboundResults++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
     const inputs = args === "-" ? [] : args.split(",").map(number);
     if (status === "0") assert.equal(bits(fn(...inputs)), output.split(",")[0], id);
     else {
@@ -76,6 +145,6 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
     );
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unboundResults)} unbound R rows; ${String(unbound)} unbound fixture rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound fixture rows`,
   );
 });
