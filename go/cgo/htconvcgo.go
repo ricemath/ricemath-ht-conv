@@ -73,25 +73,25 @@ func statusError(code int32, field, reason, names string) error {
 }
 
 // DittusBoelterNusselt calls the Rust dittus_boelter_nusselt correlation in float64.
-func DittusBoelterNusselt(re float64, pr float64, heatFlow htconv.HeatFlow) (htconv.Estimate[float64], error) {
+func DittusBoelterNusselt(re, pr float64, heatFlow htconv.HeatFlow) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_dittus_boelter_nusselt(C.double(re), C.double(pr), enumCode(int(heatFlow)), &state.out, &state.detail), "re pr heat_flow")
 }
 
 // DittusBoelterNusseltF32 calls the Rust dittus_boelter_nusselt correlation in float32.
-func DittusBoelterNusseltF32(re float32, pr float32, heatFlow htconv.HeatFlow) (htconv.Estimate[float32], error) {
+func DittusBoelterNusseltF32(re, pr float32, heatFlow htconv.HeatFlow) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_dittus_boelter_nusselt_f32(C.float(re), C.float(pr), enumCode(int(heatFlow)), &state.out, &state.detail), "re pr heat_flow")
 }
 
 // GnielinskiNusselt calls the Rust gnielinski_nusselt correlation in float64.
-func GnielinskiNusselt(re float64, pr float64, fd float64) (htconv.Estimate[float64], error) {
+func GnielinskiNusselt(re, pr, fd float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_gnielinski_nusselt(C.double(re), C.double(pr), C.double(fd), &state.out, &state.detail), "re pr fd")
 }
 
 // GnielinskiNusseltF32 calls the Rust gnielinski_nusselt correlation in float32.
-func GnielinskiNusseltF32(re float32, pr float32, fd float32) (htconv.Estimate[float32], error) {
+func GnielinskiNusseltF32(re, pr, fd float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_gnielinski_nusselt_f32(C.float(re), C.float(pr), C.float(fd), &state.out, &state.detail), "re pr fd")
 }
@@ -109,205 +109,205 @@ func PetukhovFrictionFactorF32(re float32) (htconv.Estimate[float32], error) {
 }
 
 // SiederTateTurbulentNusselt calls the Rust sieder_tate_turbulent_nusselt correlation in float64.
-func SiederTateTurbulentNusselt(re float64, pr float64, viscosityRatio float64) (htconv.Estimate[float64], error) {
+func SiederTateTurbulentNusselt(re, pr, viscosityRatio float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_sieder_tate_turbulent_nusselt(C.double(re), C.double(pr), C.double(viscosityRatio), &state.out, &state.detail), "re pr viscosity_ratio")
 }
 
 // SiederTateTurbulentNusseltF32 calls the Rust sieder_tate_turbulent_nusselt correlation in float32.
-func SiederTateTurbulentNusseltF32(re float32, pr float32, viscosityRatio float32) (htconv.Estimate[float32], error) {
+func SiederTateTurbulentNusseltF32(re, pr, viscosityRatio float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_sieder_tate_turbulent_nusselt_f32(C.float(re), C.float(pr), C.float(viscosityRatio), &state.out, &state.detail), "re pr viscosity_ratio")
 }
 
 // ColburnNusselt calls the Rust colburn_nusselt correlation in float64.
-func ColburnNusselt(re float64, pr float64) (htconv.Estimate[float64], error) {
+func ColburnNusselt(re, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_colburn_nusselt(C.double(re), C.double(pr), &state.out, &state.detail), "re pr")
 }
 
 // ColburnNusseltF32 calls the Rust colburn_nusselt correlation in float32.
-func ColburnNusseltF32(re float32, pr float32) (htconv.Estimate[float32], error) {
+func ColburnNusseltF32(re, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_colburn_nusselt_f32(C.float(re), C.float(pr), &state.out, &state.detail), "re pr")
 }
 
 // PetukhovNusselt calls the Rust petukhov_nusselt correlation in float64.
-func PetukhovNusselt(re float64, pr float64, fd float64) (htconv.Estimate[float64], error) {
+func PetukhovNusselt(re, pr, fd float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_petukhov_nusselt(C.double(re), C.double(pr), C.double(fd), &state.out, &state.detail), "re pr fd")
 }
 
 // PetukhovNusseltF32 calls the Rust petukhov_nusselt correlation in float32.
-func PetukhovNusseltF32(re float32, pr float32, fd float32) (htconv.Estimate[float32], error) {
+func PetukhovNusseltF32(re, pr, fd float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_petukhov_nusselt_f32(C.float(re), C.float(pr), C.float(fd), &state.out, &state.detail), "re pr fd")
 }
 
 // HausenNusselt calls the Rust hausen_nusselt correlation in float64.
-func HausenNusselt(re float64, pr float64, dOverL float64) (htconv.Estimate[float64], error) {
+func HausenNusselt(re, pr, dOverL float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_hausen_nusselt(C.double(re), C.double(pr), C.double(dOverL), &state.out, &state.detail), "re pr d_over_l")
 }
 
 // HausenNusseltF32 calls the Rust hausen_nusselt correlation in float32.
-func HausenNusseltF32(re float32, pr float32, dOverL float32) (htconv.Estimate[float32], error) {
+func HausenNusseltF32(re, pr, dOverL float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_hausen_nusselt_f32(C.float(re), C.float(pr), C.float(dOverL), &state.out, &state.detail), "re pr d_over_l")
 }
 
 // SiederTateLaminarNusselt calls the Rust sieder_tate_laminar_nusselt correlation in float64.
-func SiederTateLaminarNusselt(re float64, pr float64, dOverL float64, viscosityRatio float64) (htconv.Estimate[float64], error) {
+func SiederTateLaminarNusselt(re, pr, dOverL, viscosityRatio float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_sieder_tate_laminar_nusselt(C.double(re), C.double(pr), C.double(dOverL), C.double(viscosityRatio), &state.out, &state.detail), "re pr d_over_l viscosity_ratio")
 }
 
 // SiederTateLaminarNusseltF32 calls the Rust sieder_tate_laminar_nusselt correlation in float32.
-func SiederTateLaminarNusseltF32(re float32, pr float32, dOverL float32, viscosityRatio float32) (htconv.Estimate[float32], error) {
+func SiederTateLaminarNusseltF32(re, pr, dOverL, viscosityRatio float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_sieder_tate_laminar_nusselt_f32(C.float(re), C.float(pr), C.float(dOverL), C.float(viscosityRatio), &state.out, &state.detail), "re pr d_over_l viscosity_ratio")
 }
 
 // FlatPlateLaminarLocalNusselt calls the Rust flat_plate_laminar_local_nusselt correlation in float64.
-func FlatPlateLaminarLocalNusselt(re float64, pr float64) (htconv.Estimate[float64], error) {
+func FlatPlateLaminarLocalNusselt(re, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_flat_plate_laminar_local_nusselt(C.double(re), C.double(pr), &state.out, &state.detail), "re pr")
 }
 
 // FlatPlateLaminarLocalNusseltF32 calls the Rust flat_plate_laminar_local_nusselt correlation in float32.
-func FlatPlateLaminarLocalNusseltF32(re float32, pr float32) (htconv.Estimate[float32], error) {
+func FlatPlateLaminarLocalNusseltF32(re, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_flat_plate_laminar_local_nusselt_f32(C.float(re), C.float(pr), &state.out, &state.detail), "re pr")
 }
 
 // FlatPlateLaminarAverageNusselt calls the Rust flat_plate_laminar_average_nusselt correlation in float64.
-func FlatPlateLaminarAverageNusselt(re float64, pr float64) (htconv.Estimate[float64], error) {
+func FlatPlateLaminarAverageNusselt(re, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_flat_plate_laminar_average_nusselt(C.double(re), C.double(pr), &state.out, &state.detail), "re pr")
 }
 
 // FlatPlateLaminarAverageNusseltF32 calls the Rust flat_plate_laminar_average_nusselt correlation in float32.
-func FlatPlateLaminarAverageNusseltF32(re float32, pr float32) (htconv.Estimate[float32], error) {
+func FlatPlateLaminarAverageNusseltF32(re, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_flat_plate_laminar_average_nusselt_f32(C.float(re), C.float(pr), &state.out, &state.detail), "re pr")
 }
 
 // FlatPlateTurbulentLocalNusselt calls the Rust flat_plate_turbulent_local_nusselt correlation in float64.
-func FlatPlateTurbulentLocalNusselt(re float64, pr float64) (htconv.Estimate[float64], error) {
+func FlatPlateTurbulentLocalNusselt(re, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_flat_plate_turbulent_local_nusselt(C.double(re), C.double(pr), &state.out, &state.detail), "re pr")
 }
 
 // FlatPlateTurbulentLocalNusseltF32 calls the Rust flat_plate_turbulent_local_nusselt correlation in float32.
-func FlatPlateTurbulentLocalNusseltF32(re float32, pr float32) (htconv.Estimate[float32], error) {
+func FlatPlateTurbulentLocalNusseltF32(re, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_flat_plate_turbulent_local_nusselt_f32(C.float(re), C.float(pr), &state.out, &state.detail), "re pr")
 }
 
 // FlatPlateMixedAverageNusselt calls the Rust flat_plate_mixed_average_nusselt correlation in float64.
-func FlatPlateMixedAverageNusselt(re float64, pr float64, reC float64) (htconv.Estimate[float64], error) {
+func FlatPlateMixedAverageNusselt(re, pr, reC float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_flat_plate_mixed_average_nusselt(C.double(re), C.double(pr), C.double(reC), &state.out, &state.detail), "re pr re_c")
 }
 
 // FlatPlateMixedAverageNusseltF32 calls the Rust flat_plate_mixed_average_nusselt correlation in float32.
-func FlatPlateMixedAverageNusseltF32(re float32, pr float32, reC float32) (htconv.Estimate[float32], error) {
+func FlatPlateMixedAverageNusseltF32(re, pr, reC float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_flat_plate_mixed_average_nusselt_f32(C.float(re), C.float(pr), C.float(reC), &state.out, &state.detail), "re pr re_c")
 }
 
 // ChurchillOzoeFlatPlateLocalNusselt calls the Rust churchill_ozoe_flat_plate_local_nusselt correlation in float64.
-func ChurchillOzoeFlatPlateLocalNusselt(re float64, pr float64) (htconv.Estimate[float64], error) {
+func ChurchillOzoeFlatPlateLocalNusselt(re, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_churchill_ozoe_flat_plate_local_nusselt(C.double(re), C.double(pr), &state.out, &state.detail), "re pr")
 }
 
 // ChurchillOzoeFlatPlateLocalNusseltF32 calls the Rust churchill_ozoe_flat_plate_local_nusselt correlation in float32.
-func ChurchillOzoeFlatPlateLocalNusseltF32(re float32, pr float32) (htconv.Estimate[float32], error) {
+func ChurchillOzoeFlatPlateLocalNusseltF32(re, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32(C.float(re), C.float(pr), &state.out, &state.detail), "re pr")
 }
 
 // ChurchillBernsteinCylinderNusselt calls the Rust churchill_bernstein_cylinder_nusselt correlation in float64.
-func ChurchillBernsteinCylinderNusselt(re float64, pr float64) (htconv.Estimate[float64], error) {
+func ChurchillBernsteinCylinderNusselt(re, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_churchill_bernstein_cylinder_nusselt(C.double(re), C.double(pr), &state.out, &state.detail), "re pr")
 }
 
 // ChurchillBernsteinCylinderNusseltF32 calls the Rust churchill_bernstein_cylinder_nusselt correlation in float32.
-func ChurchillBernsteinCylinderNusseltF32(re float32, pr float32) (htconv.Estimate[float32], error) {
+func ChurchillBernsteinCylinderNusseltF32(re, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_churchill_bernstein_cylinder_nusselt_f32(C.float(re), C.float(pr), &state.out, &state.detail), "re pr")
 }
 
 // ZukauskasCylinderNusselt calls the Rust zukauskas_cylinder_nusselt correlation in float64.
-func ZukauskasCylinderNusselt(re float64, pr float64, prWall float64) (htconv.Estimate[float64], error) {
+func ZukauskasCylinderNusselt(re, pr, prWall float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_zukauskas_cylinder_nusselt(C.double(re), C.double(pr), C.double(prWall), &state.out, &state.detail), "re pr pr_wall")
 }
 
 // ZukauskasCylinderNusseltF32 calls the Rust zukauskas_cylinder_nusselt correlation in float32.
-func ZukauskasCylinderNusseltF32(re float32, pr float32, prWall float32) (htconv.Estimate[float32], error) {
+func ZukauskasCylinderNusseltF32(re, pr, prWall float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_zukauskas_cylinder_nusselt_f32(C.float(re), C.float(pr), C.float(prWall), &state.out, &state.detail), "re pr pr_wall")
 }
 
 // WhitakerSphereNusselt calls the Rust whitaker_sphere_nusselt correlation in float64.
-func WhitakerSphereNusselt(re float64, pr float64, viscosityRatio float64) (htconv.Estimate[float64], error) {
+func WhitakerSphereNusselt(re, pr, viscosityRatio float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_whitaker_sphere_nusselt(C.double(re), C.double(pr), C.double(viscosityRatio), &state.out, &state.detail), "re pr viscosity_ratio")
 }
 
 // WhitakerSphereNusseltF32 calls the Rust whitaker_sphere_nusselt correlation in float32.
-func WhitakerSphereNusseltF32(re float32, pr float32, viscosityRatio float32) (htconv.Estimate[float32], error) {
+func WhitakerSphereNusseltF32(re, pr, viscosityRatio float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_whitaker_sphere_nusselt_f32(C.float(re), C.float(pr), C.float(viscosityRatio), &state.out, &state.detail), "re pr viscosity_ratio")
 }
 
 // ChurchillChuVerticalPlateNusselt calls the Rust churchill_chu_vertical_plate_nusselt correlation in float64.
-func ChurchillChuVerticalPlateNusselt(ra float64, pr float64) (htconv.Estimate[float64], error) {
+func ChurchillChuVerticalPlateNusselt(ra, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_churchill_chu_vertical_plate_nusselt(C.double(ra), C.double(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillChuVerticalPlateNusseltF32 calls the Rust churchill_chu_vertical_plate_nusselt correlation in float32.
-func ChurchillChuVerticalPlateNusseltF32(ra float32, pr float32) (htconv.Estimate[float32], error) {
+func ChurchillChuVerticalPlateNusseltF32(ra, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_churchill_chu_vertical_plate_nusselt_f32(C.float(ra), C.float(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillChuVerticalPlateLaminarNusselt calls the Rust churchill_chu_vertical_plate_laminar_nusselt correlation in float64.
-func ChurchillChuVerticalPlateLaminarNusselt(ra float64, pr float64) (htconv.Estimate[float64], error) {
+func ChurchillChuVerticalPlateLaminarNusselt(ra, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(C.double(ra), C.double(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillChuVerticalPlateLaminarNusseltF32 calls the Rust churchill_chu_vertical_plate_laminar_nusselt correlation in float32.
-func ChurchillChuVerticalPlateLaminarNusseltF32(ra float32, pr float32) (htconv.Estimate[float32], error) {
+func ChurchillChuVerticalPlateLaminarNusseltF32(ra, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32(C.float(ra), C.float(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillChuHorizontalCylinderNusselt calls the Rust churchill_chu_horizontal_cylinder_nusselt correlation in float64.
-func ChurchillChuHorizontalCylinderNusselt(ra float64, pr float64) (htconv.Estimate[float64], error) {
+func ChurchillChuHorizontalCylinderNusselt(ra, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_churchill_chu_horizontal_cylinder_nusselt(C.double(ra), C.double(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillChuHorizontalCylinderNusseltF32 calls the Rust churchill_chu_horizontal_cylinder_nusselt correlation in float32.
-func ChurchillChuHorizontalCylinderNusseltF32(ra float32, pr float32) (htconv.Estimate[float32], error) {
+func ChurchillChuHorizontalCylinderNusseltF32(ra, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32(C.float(ra), C.float(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillSphereNaturalNusselt calls the Rust churchill_sphere_natural_nusselt correlation in float64.
-func ChurchillSphereNaturalNusselt(ra float64, pr float64) (htconv.Estimate[float64], error) {
+func ChurchillSphereNaturalNusselt(ra, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_churchill_sphere_natural_nusselt(C.double(ra), C.double(pr), &state.out, &state.detail), "ra pr")
 }
 
 // ChurchillSphereNaturalNusseltF32 calls the Rust churchill_sphere_natural_nusselt correlation in float32.
-func ChurchillSphereNaturalNusseltF32(ra float32, pr float32) (htconv.Estimate[float32], error) {
+func ChurchillSphereNaturalNusseltF32(ra, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_churchill_sphere_natural_nusselt_f32(C.float(ra), C.float(pr), &state.out, &state.detail), "ra pr")
 }
@@ -349,73 +349,73 @@ func HollandsHorizontalEnclosureNusseltF32(ra float32) (htconv.Estimate[float32]
 }
 
 // GlobeDropkinHorizontalEnclosureNusselt calls the Rust globe_dropkin_horizontal_enclosure_nusselt correlation in float64.
-func GlobeDropkinHorizontalEnclosureNusselt(ra float64, pr float64) (htconv.Estimate[float64], error) {
+func GlobeDropkinHorizontalEnclosureNusselt(ra, pr float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(C.double(ra), C.double(pr), &state.out, &state.detail), "ra pr")
 }
 
 // GlobeDropkinHorizontalEnclosureNusseltF32 calls the Rust globe_dropkin_horizontal_enclosure_nusselt correlation in float32.
-func GlobeDropkinHorizontalEnclosureNusseltF32(ra float32, pr float32) (htconv.Estimate[float32], error) {
+func GlobeDropkinHorizontalEnclosureNusseltF32(ra, pr float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32(C.float(ra), C.float(pr), &state.out, &state.detail), "ra pr")
 }
 
 // CattonVerticalEnclosureNusselt calls the Rust catton_vertical_enclosure_nusselt correlation in float64.
-func CattonVerticalEnclosureNusselt(ra float64, pr float64, hOverL float64) (htconv.Estimate[float64], error) {
+func CattonVerticalEnclosureNusselt(ra, pr, hOverL float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_catton_vertical_enclosure_nusselt(C.double(ra), C.double(pr), C.double(hOverL), &state.out, &state.detail), "ra pr h_over_l")
 }
 
 // CattonVerticalEnclosureNusseltF32 calls the Rust catton_vertical_enclosure_nusselt correlation in float32.
-func CattonVerticalEnclosureNusseltF32(ra float32, pr float32, hOverL float32) (htconv.Estimate[float32], error) {
+func CattonVerticalEnclosureNusseltF32(ra, pr, hOverL float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_catton_vertical_enclosure_nusselt_f32(C.float(ra), C.float(pr), C.float(hOverL), &state.out, &state.detail), "ra pr h_over_l")
 }
 
 // MacgregorEmeryVerticalEnclosureNusselt calls the Rust macgregor_emery_vertical_enclosure_nusselt correlation in float64.
-func MacgregorEmeryVerticalEnclosureNusselt(ra float64, pr float64, hOverL float64) (htconv.Estimate[float64], error) {
+func MacgregorEmeryVerticalEnclosureNusselt(ra, pr, hOverL float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_macgregor_emery_vertical_enclosure_nusselt(C.double(ra), C.double(pr), C.double(hOverL), &state.out, &state.detail), "ra pr h_over_l")
 }
 
 // MacgregorEmeryVerticalEnclosureNusseltF32 calls the Rust macgregor_emery_vertical_enclosure_nusselt correlation in float32.
-func MacgregorEmeryVerticalEnclosureNusseltF32(ra float32, pr float32, hOverL float32) (htconv.Estimate[float32], error) {
+func MacgregorEmeryVerticalEnclosureNusseltF32(ra, pr, hOverL float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32(C.float(ra), C.float(pr), C.float(hOverL), &state.out, &state.detail), "ra pr h_over_l")
 }
 
 // ConcentricCylindersConductivityRatio calls the Rust concentric_cylinders_conductivity_ratio correlation in float64.
-func ConcentricCylindersConductivityRatio(ra float64, pr float64, diameterRatio float64) (htconv.Estimate[float64], error) {
+func ConcentricCylindersConductivityRatio(ra, pr, diameterRatio float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_concentric_cylinders_conductivity_ratio(C.double(ra), C.double(pr), C.double(diameterRatio), &state.out, &state.detail), "ra pr diameter_ratio")
 }
 
 // ConcentricCylindersConductivityRatioF32 calls the Rust concentric_cylinders_conductivity_ratio correlation in float32.
-func ConcentricCylindersConductivityRatioF32(ra float32, pr float32, diameterRatio float32) (htconv.Estimate[float32], error) {
+func ConcentricCylindersConductivityRatioF32(ra, pr, diameterRatio float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_concentric_cylinders_conductivity_ratio_f32(C.float(ra), C.float(pr), C.float(diameterRatio), &state.out, &state.detail), "ra pr diameter_ratio")
 }
 
 // ConcentricSpheresConductivityRatio calls the Rust concentric_spheres_conductivity_ratio correlation in float64.
-func ConcentricSpheresConductivityRatio(ra float64, pr float64, diameterRatio float64) (htconv.Estimate[float64], error) {
+func ConcentricSpheresConductivityRatio(ra, pr, diameterRatio float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_concentric_spheres_conductivity_ratio(C.double(ra), C.double(pr), C.double(diameterRatio), &state.out, &state.detail), "ra pr diameter_ratio")
 }
 
 // ConcentricSpheresConductivityRatioF32 calls the Rust concentric_spheres_conductivity_ratio correlation in float32.
-func ConcentricSpheresConductivityRatioF32(ra float32, pr float32, diameterRatio float32) (htconv.Estimate[float32], error) {
+func ConcentricSpheresConductivityRatioF32(ra, pr, diameterRatio float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_concentric_spheres_conductivity_ratio_f32(C.float(ra), C.float(pr), C.float(diameterRatio), &state.out, &state.detail), "ra pr diameter_ratio")
 }
 
 // ZukauskasTubeBankNusselt calls the Rust zukauskas_tube_bank_nusselt correlation in float64.
-func ZukauskasTubeBankNusselt(layout htconv.TubeLayout, re float64, pr float64, prWall float64, stOverSl float64) (htconv.Estimate[float64], error) {
+func ZukauskasTubeBankNusselt(layout htconv.TubeLayout, re, pr, prWall, stOverSl float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_zukauskas_tube_bank_nusselt(enumCode(int(layout)), C.double(re), C.double(pr), C.double(prWall), C.double(stOverSl), &state.out, &state.detail), "layout re pr pr_wall st_over_sl")
 }
 
 // ZukauskasTubeBankNusseltF32 calls the Rust zukauskas_tube_bank_nusselt correlation in float32.
-func ZukauskasTubeBankNusseltF32(layout htconv.TubeLayout, re float32, pr float32, prWall float32, stOverSl float32) (htconv.Estimate[float32], error) {
+func ZukauskasTubeBankNusseltF32(layout htconv.TubeLayout, re, pr, prWall, stOverSl float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_zukauskas_tube_bank_nusselt_f32(enumCode(int(layout)), C.float(re), C.float(pr), C.float(prWall), C.float(stOverSl), &state.out, &state.detail), "layout re pr pr_wall st_over_sl")
 }
@@ -433,13 +433,13 @@ func ZukauskasRowCorrectionF32(layout htconv.TubeLayout, rows uint32) (htconv.Es
 }
 
 // TubeBankMaxVelocityRatio calls the Rust tube_bank_max_velocity_ratio correlation in float64.
-func TubeBankMaxVelocityRatio(layout htconv.TubeLayout, stOverD float64, slOverD float64) (htconv.Estimate[float64], error) {
+func TubeBankMaxVelocityRatio(layout htconv.TubeLayout, stOverD, slOverD float64) (htconv.Estimate[float64], error) {
 	var state call64
 	return state.finish(C.rm_htconv_tube_bank_max_velocity_ratio(enumCode(int(layout)), C.double(stOverD), C.double(slOverD), &state.out, &state.detail), "layout st_over_d sl_over_d")
 }
 
 // TubeBankMaxVelocityRatioF32 calls the Rust tube_bank_max_velocity_ratio correlation in float32.
-func TubeBankMaxVelocityRatioF32(layout htconv.TubeLayout, stOverD float32, slOverD float32) (htconv.Estimate[float32], error) {
+func TubeBankMaxVelocityRatioF32(layout htconv.TubeLayout, stOverD, slOverD float32) (htconv.Estimate[float32], error) {
 	var state call32
 	return state.finish(C.rm_htconv_tube_bank_max_velocity_ratio_f32(enumCode(int(layout)), C.float(stOverD), C.float(slOverD), &state.out, &state.detail), "layout st_over_d sl_over_d")
 }
