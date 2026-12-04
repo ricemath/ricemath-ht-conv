@@ -2,16 +2,13 @@
 
 ## Status
 
-The `ricemath.htconv` functions bind the C library through one MEX gateway.
-The binding and the local Octave package are not published. No File Exchange
-upload is made. The package contains the prebuilt gateway for the Octave version,
-platform, and architecture used to build it; rebuild it for another host.
+The unpublished `ricemath.htconv` binding uses one MEX gateway. Rebuild the local Octave package for each Octave
+version, platform and architecture. Nothing is uploaded to File Exchange.
 
 ## Build with Octave
 
-Use Octave 8 or newer, its development headers and `mkoctfile`, Python 3 for the
-generated function list, and the Rust toolchain. From the repository root, the
-Linux build commands used by the gate are:
+Use Octave 8 or newer, its development headers and `mkoctfile`, Python 3 for the generated function list, and the Rust
+toolchain. From the repository root, the Linux build commands used by the gate are:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-ht-conv-capi
@@ -30,20 +27,16 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-htconv');
 ```
 
-In a fresh Octave session, `pkg load ricemath-htconv` supplies the installed paths;
-`addpath` is only needed for direct use from the checkout. Use
-`pkg uninstall ricemath-htconv` to remove the package.
-`build_pkg(out_dir, mex_file)` stages only under an output directory outside the
-checkout, removes its staging directory on exit, and returns
-`ricemath-htconv-0.1.0.tar.gz` there. The archive contains the helper, generated
-namespace, compiled MEX, DESCRIPTION, generated INDEX, and both licence files.
-It does not compile or download dependencies. DESCRIPTION declares
-`octave (>= 8.0.0)` and the same version as Cargo.toml.
+In fresh Octave sessions, use `pkg load ricemath-htconv`; `addpath` supports direct checkout use. Remove the package
+with `pkg uninstall ricemath-htconv`. `build_pkg(out_dir, mex_file)` returns `ricemath-htconv-0.1.0.tar.gz` outside the
+checkout and cleans its staging directory. The archive contains the helper, namespace, MEX, DESCRIPTION, generated INDEX
+and both licences; it compiles and downloads nothing. DESCRIPTION requires Octave 8 or newer and matches Cargo.toml’s
+version.
 
 ## Build with MATLAB
 
-Build the C library with the cargo command above. On Linux, run this command
-in MATLAB from the repository root (adapt system libraries for other platforms):
+Build the C library with the cargo command above. On Linux, run this command in MATLAB from the repository root (adapt
+system libraries for other platforms):
 
 ```octave
 mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -53,31 +46,24 @@ mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-The gate does not run MATLAB: no MATLAB licence is available. MATLAB `checkcode`
-is an owner step (D54). The Octave package builder and `%!test` runner are Octave
-utilities; MATLAB users use the direct paths above.
+The gate does not run MATLAB: no MATLAB licence is available. MATLAB `checkcode` is an owner step (D54). The Octave
+package builder and `%!test` runner are Octave utilities; MATLAB users use the direct paths above.
 
 ## API
 
-All names below are in `ricemath.htconv`. The C export column gives the binary64
-name; append `_f32` for its binary32 twin. Any `single` input selects that twin,
-rounds floating inputs to binary32, and gives `single` `value` fields. Otherwise
-`value` is `double`. Integer and logical inputs are also accepted; enum and count
-inputs must be exact integers. Scalars expand to the common array shape; all
-non-scalar arrays must have identical shapes. Outputs are a scalar struct with
-arrays `value` and `out_of_range` in that common shape.
+All names below are in `ricemath.htconv`. The C export column gives the binary64 name; append `_f32` for its binary32
+twin. Any `single` input selects that twin, rounds floating inputs to binary32, and gives `single` `value` fields.
+Otherwise `value` is `double`. Integer and logical inputs are also accepted; enum and count inputs must be exact
+integers. Scalars expand to the common array shape; all non-scalar arrays must have identical shapes. Outputs are a
+scalar struct with arrays `value` and `out_of_range` in that common shape.
 
-Every estimate has `value` (the quantity listed below) and `out_of_range`
-(a `double` array of C range codes, with 0 meaning in range). Nonzero flags
-report extrapolation rather than an error. Codes are 1 re, 2 pr, 3 ra, 4 re_c,
-5 viscosity_ratio, 6 h_over_l, 7 st_over_sl, 8 pe, 9 gz, and 255 other.
-See [the C API](c-api.md) and `spec/` for input domains, validity ranges and methods.
-All groups and ratios are dimensionless; geometric lengths must use consistent
-units. The hydraulic diameter has those same length units.
-`heat_flow`: 0 to fluid, 1 from fluid; `layout`: 0 aligned, 1 staggered;
-`assisting`: 0 opposing, 1 assisting; `rows`: uint32 count.
-`fd` is the Darcy friction factor; viscosity ratios are bulk / wall;
-`pr_wall` is wall Prandtl number; diameter ratios are outer / inner.
+Every estimate has `value` (the quantity listed below) and `out_of_range` (a `double` array of C range codes, with 0
+meaning in range). Nonzero flags report extrapolation rather than an error. Codes are 1 re, 2 pr, 3 ra, 4 re_c, 5
+viscosity_ratio, 6 h_over_l, 7 st_over_sl, 8 pe, 9 gz, and 255 other. See [the C API](c-api.md) and `spec/` for input
+domains, validity ranges and methods. All groups and ratios are dimensionless; geometric lengths must use consistent
+units. The hydraulic diameter has those same length units. `heat_flow`: 0 to fluid, 1 from fluid; `layout`: 0 aligned, 1
+staggered; `assisting`: 0 opposing, 1 assisting; `rows`: uint32 count. `fd` is the Darcy friction factor; viscosity
+ratios are bulk / wall; `pr_wall` is wall Prandtl number; diameter ratios are outer / inner.
 
 | C export (double) | MATLAB call | Arguments in order | Result fields |
 |---|---|---|---|
@@ -136,49 +122,38 @@ units. The hydraulic diameter has those same length units.
 | `rm_htconv_zukauskas_row_correction` | `ricemath.htconv.zukauskas_row_correction(layout, rows)` | `layout, rows` | `value`: multiplier; `out_of_range`: range code |
 | `rm_htconv_zukauskas_tube_bank_nusselt` | `ricemath.htconv.zukauskas_tube_bank_nusselt(layout, re, pr, pr_wall, st_over_sl)` | `layout, re, pr, pr_wall, st_over_sl` | `value`: Nusselt number; `out_of_range`: range code |
 
-`ricemath.htconv.version()` returns the core version text, using
-`rm_htconv_version`. `ricemath_htconv_mex('functions')` returns the bound value
-function names; `python3 -I tools/matlab/gen_mex.py --list` lists the same names.
-C status helpers `rm_htconv_error_kind` and `rm_htconv_error_kind_name` are used
-by the gateway; there are no separate MATLAB wrappers for these helpers.
+`ricemath.htconv.version()` returns the core version text, using `rm_htconv_version`. `ricemath_htconv_mex('functions')`
+returns the bound value function names; `python3 -I tools/matlab/gen_mex.py --list` lists the same names. C status
+helpers `rm_htconv_error_kind` and `rm_htconv_error_kind_name` are used by the gateway; there are no separate MATLAB
+wrappers for these helpers.
 
-One output, `r = ricemath.htconv.colburn_nusselt(re, pr)`, throws on error.
-The shared helper also accepts one output, or use
-`[r, err] = ricemath_htconv_call('colburn_nusselt', re, pr)` for two outputs.
-On success `err` is `[]`. On an error `r` is `[]`, and `err` has `status`,
-`kind_name`, `message`, `field` and `reason`. An array call stops at its first
-error and returns no partial result. Non-binding exceptions are rethrown.
+One output, `r = ricemath.htconv.colburn_nusselt(re, pr)`, throws on error. The shared helper also accepts one output,
+or use `[r, err] = ricemath_htconv_call('colburn_nusselt', re, pr)` for two outputs. On success `err` is `[]`. On an
+error `r` is `[]`, and `err` has `status`, `kind_name`, `message`, `field` and `reason`. An array call stops at its
+first error and returns no partial result. Non-binding exceptions are rethrown.
 
-Thrown identifiers are `ricemath:htconv:<kind_name>`: `invalid_input`, `no_value`,
-`out_of_range`, `null_pointer`, `panic`, `unknown_error` (or `unknown` for an
-unrecognized C kind). Wrapper validation uses `invalid_input` too. `status` is
-kind + 256 times the one-based C argument position when a field matches an
-argument, or the kind alone otherwise; the kinds and text follow the C API.
-Input errors name their field; `no_value` need not name an argument.
+Thrown identifiers are `ricemath:htconv:<kind_name>`: `invalid_input`, `no_value`, `out_of_range`, `null_pointer`,
+`panic`, `unknown_error` (or `unknown` for an unrecognized C kind). Wrapper validation uses `invalid_input` too.
+`status` is kind + 256 times the one-based C argument position when a field matches an argument, or the kind alone
+otherwise; the kinds and text follow the C API. Input errors name their field; `no_value` need not name an argument.
 
-On Octave 11.1, native error messages currently acquire a gateway-name prefix.
-The existing helper can then report `ricemath_htconv_mex` as `err.field` and
-omit the argument-position component of `err.status` (for example, 1 instead
-of 257 for invalid `re`). The error kind remains available. The existing
-`test_errors.m` tests expose this compatibility issue; do not rely on the
-field or argument-position decoding on that release until it is corrected.
+On Octave 11.1, native error messages currently acquire a gateway-name prefix. The existing helper can then report
+`ricemath_htconv_mex` as `err.field` and omit the argument-position component of `err.status` (for example, 1 instead of
+257 for invalid `re`). The error kind remains available. The existing `test_errors.m` tests expose this compatibility
+issue; do not rely on the field or argument-position decoding on that release until it is corrected.
 
 ## Bits
 
-The gateway calls the C exports without reimplementing the correlations.
-Double results preserve Rust binary64 bits; single inputs call the binary32
-exports and preserve their bits in the returned `single`. The numeric range
-codes are exact integers. All core transcendental math goes through `libm`.
+The gateway calls the C exports without reimplementing the correlations. Double results preserve Rust binary64 bits;
+single inputs call the binary32 exports and preserve their bits in the returned `single`. The numeric range codes are
+exact integers. All core transcendental math goes through `libm`.
 
 ## Lint and tests
 
-`tools/gate.sh` checks the generated files with
-`python3 -I tools/matlab/gen_mex.py --check`; runs `mh_style .`, `mh_lint .`,
-and `mh_metric --ci .` from `matlab/` when installed; and lints the gateway C
-with GCC warnings as errors (plus clang-tidy and cppcheck when available).
-Do not hand edit generated files. MATLAB lint exceptions require a specific
-reason: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`.
+`tools/gate.sh` checks the generated files with `python3 -I tools/matlab/gen_mex.py --check`; runs `mh_style .`,
+`mh_lint .`, and `mh_metric --ci .` from `matlab/` when installed; and lints the gateway C with GCC warnings as errors
+(plus clang-tidy and cppcheck when available). Do not hand edit generated files. MATLAB lint exceptions require a
+specific reason: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 The gate builds the MEX and a Rust-produced fixture result stream, then runs:
 
@@ -186,13 +161,10 @@ The gate builds the MEX and a Rust-produced fixture result stream, then runs:
 RICEMATH_HT_CONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`matlab/tests/run_tests.m` runs all `test_*.m` files. The replay compares value
-bits, range codes, error statuses and detail fields for both precisions.
-`test_docs.m` compares the script and output below, reporting the first changed
-output line, and checks function coverage. `test_pkg.m` builds and installs
-in a temporary package prefix and registry in an isolated Octave process,
-loads and calls the installed binding, uninstalls, and removes temporary files
-with `onCleanup`. Each new test completes within one minute.
+`matlab/tests/run_tests.m` runs every `test_*.m`. Replay checks bits, range codes, error statuses and details in both
+precisions. `test_docs.m` checks function coverage, script equality and output, naming changed lines. `test_pkg.m`
+builds, installs, loads, calls and uninstalls in an isolated Octave process with a temporary prefix and registry;
+`onCleanup` removes temporary files. Each new test runs within one minute.
 
 ## Example
 
