@@ -8,3 +8,5 @@ Gate exposed inherited fixture_results macro resolving scalar as a crate module.
 Focused Node replay passes 2262 f64 rows with exact bits/errors in under one second; parser regression found 140 cylinder rows against task estimate of 139. Checking actual fixture records before correcting the assertion.
 Actual cylinder fixture has 140 data rows (41 Fand, 52 Perkins-Leppert, 47 Sanitjai-Goldstein). Updated count assertion; no fixture changed. Corrected Excel help terminology and plate-average length descriptions.
 All 9 focused Excel Node tests pass, replaying 2262 bound f64 rows and reporting 2126 unbound native R rows. TypeScript and ESLint pass. Full gate has passed Rust compile/lint and reached workspace tests.
+Full gate found inherited wasm metadata test still expecting 31 entries after extension to 41. Updated metadata boundaries and added direct C-versus-dispatch f64/f32 bit checks for all ten appended functions.
+All 43 wasm unit tests pass, including new f64/f32 bit comparisons. Restarted full gate after metadata fix; Excel prettier check also passes.
