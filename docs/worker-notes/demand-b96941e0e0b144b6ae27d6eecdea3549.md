@@ -16,3 +16,6 @@ Python (159), Perl (981) and MATLAB/Octave checks passed. Gate has reached the E
 All four new tests and 26 of 27 Excel tests passed. Existing dispatch skip-path test inherits an unset J for XLL steps; retry with J exported, preserving all protected files.
 Exporting J reached XLL checks, but the pre-existing dispatch skip-path test still failed during the XLL harness. Checking its direct output without changing protected code.
 - 2026-12-04T15:25:01Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-b96941e0e0b144b6ae27d6eecdea3549.md, excel/examples/example.ts, excel/tests/docs.test.ts.
+The pre-existing dispatch skip-path test also runs XLL steps. Wine cannot create its server directory under read-only /run/user/1001; XDG_RUNTIME_DIR and TMPDIR overrides did not change that path.
+All task implementation is written; new tests pass. Running the add-in build separately because the existing gate failure prevents that later step.
+Finished: add-in build passed; all four documentation tests pass in 0.30 s; strict types, typed lint, Prettier and diff checks pass. README adds exactly one bullet. Gate could not reach GATE GREEN because the existing dispatch skip-path test reaches Wine, whose server directory is outside sandbox writes. No protected code changed; launcher owns commits.
