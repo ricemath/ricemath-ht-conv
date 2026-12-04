@@ -7,3 +7,4 @@ Confirmed unset-results replay fails explicitly. Added fixture parser regression
 Gate exposed inherited fixture_results macro resolving scalar as a crate module. Fixed its direct-core dispatch within the authorized wasm exception; building native and wasm results for focused Node tests.
 Focused Node replay passes 2262 f64 rows with exact bits/errors in under one second; parser regression found 140 cylinder rows against task estimate of 139. Checking actual fixture records before correcting the assertion.
 Actual cylinder fixture has 140 data rows (41 Fand, 52 Perkins-Leppert, 47 Sanitjai-Goldstein). Updated count assertion; no fixture changed. Corrected Excel help terminology and plate-average length descriptions.
+All 9 focused Excel Node tests pass, replaying 2262 bound f64 rows and reporting 2126 unbound native R rows. TypeScript and ESLint pass. Full gate has passed Rust compile/lint and reached workspace tests.
