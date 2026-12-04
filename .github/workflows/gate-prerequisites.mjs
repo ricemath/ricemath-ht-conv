@@ -192,7 +192,7 @@ test("skipped lines name only a missing repository file", () => {
   assert.doesNotMatch(gate, /\bhave(_go|_xll)?\b/);
 });
 
-test("XLL harness resolves its library and fixtures beside the executable", () => {
+test("XLL harness resolves its library beside the executable and reads repository documents", () => {
   const start = gate.indexOf('step "XLL: UDF harness under wine"');
   assert.notEqual(start, -1);
   const block = gate.slice(start, gate.indexOf("\nprintf ", start));
@@ -202,6 +202,8 @@ test("XLL harness resolves its library and fixtures beside the executable", () =
     mkdirSync(bin);
     mkdirSync(output, { recursive: true });
     mkdirSync(join(root, "tests/fixtures"), { recursive: true });
+    mkdirSync(join(root, "docs"));
+    writeFileSync(join(root, "docs/excel-xll.md"), "document check\n");
     for (const name of ["harness.exe", "ricemath_htconv.xll"]) {
       writeFileSync(join(output, name), "");
     }
@@ -209,7 +211,12 @@ test("XLL harness resolves its library and fixtures beside the executable", () =
     writeFileSync(join(bin, "wine"), `#!${process.execPath}
 const fs = require('node:fs');
 const args = process.argv.slice(2);
-for (const path of args) fs.accessSync(path);
+const path = require('node:path');
+fs.accessSync(args[0]);
+fs.accessSync(path.join(path.dirname(args[0]), args[1]));
+fs.accessSync(args[2]);
+fs.accessSync(args[3]);
+fs.accessSync('docs/excel-xll.md');
 process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.env.WINEPREFIX }));
 `);
     for (const name of ["cargo", "wine"]) chmodSync(join(bin, name), 0o755);
@@ -221,10 +228,10 @@ process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.
     });
     assert.equal(result.status, 0, result.stderr);
     const invocation = JSON.parse(result.stdout);
-    assert.equal(invocation.cwd, output);
+    assert.equal(invocation.cwd, root);
     assert.equal(invocation.args[1], basename(invocation.args[1]));
     assert.equal(resolve(invocation.cwd, invocation.args[0]), join(output, "harness.exe"));
-    assert.equal(resolve(invocation.cwd, invocation.args[1]), join(output, "ricemath_htconv.xll"));
+    assert.equal(resolve(dirname(resolve(invocation.cwd, invocation.args[0])), invocation.args[1]), join(output, "ricemath_htconv.xll"));
     assert.equal(resolve(invocation.cwd, invocation.args[2]), join(output, "fixture_results.tsv"));
     assert.equal(resolve(invocation.cwd, invocation.args[3]), join(root, "tests/fixtures"));
     assert.equal(invocation.prefix, join(output, "wine"));
