@@ -8,3 +8,4 @@ Focused regression validation passes: nine tests, zero failures, under 0.01 seco
 The retained tests pass in no_std mode as well. No production-code change is needed based on the Rust test results so far.
 The gate passes Rust/no_std tests, rustdoc, the microcontroller build and 607 C smoke checks. The review failure has not reproduced so far.
 Wasm validation passes all 8,052 fixture rows with equal native bits. The gate has reached Go validation.
+The gate stops at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME in /tmp, without changing repository configuration.
