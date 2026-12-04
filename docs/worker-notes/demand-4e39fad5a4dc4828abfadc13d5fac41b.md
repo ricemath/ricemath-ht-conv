@@ -18,3 +18,5 @@ The explicit MinGW -isystem path precedes Clang standard headers. Testing -idira
 XLL clang-tidy passes with -idirafter. Updated only the gate include search order, preserving every lint rule and leaving C sources unchanged. Running the full gate again.
 Final full-gate rerun is in progress with writable caches and corrected XLL standard-header precedence.
 Final rerun passed Rust, C, WebAssembly, Go, Python, and Perl again; awaiting the final MATLAB, Excel, and XLL results.
+Full gate now passes XLL builds and both linters. Wine cannot create its server directory under read-only /run/user; retrying with XDG_RUNTIME_DIR under target/.
+Setting XDG_RUNTIME_DIR alone did not redirect Wine server storage; checking the available Wine executables and supported temporary-directory environment.
