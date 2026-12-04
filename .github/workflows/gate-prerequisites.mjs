@@ -413,3 +413,81 @@ test("CI runs setup, prerequisite tests and the gate on push and pull request", 
   }
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
 });
+
+test("CI setup prepares gate tools, targets and locked manifests without running the gate", () => {
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    for (const name of ["sudo", "rustup", "python3", "npm", "go", "cargo"]) {
+      writeFileSync(
+        join(bin, name),
+        `#!${process.execPath}
+process.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.slice(2)]) + '\\n');
+`,
+      );
+      chmodSync(join(bin, name), 0o755);
+    }
+    const result = spawnSync("/bin/bash", [join(repo, ".github/workflows/gate-setup.sh")], {
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: bin },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const commands = result.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.deepEqual(commands, [
+      ["sudo", "apt-get", "update"],
+      [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "build-essential",
+        "clang-tidy",
+        "cppcheck",
+        "gcc-mingw-w64-x86-64",
+        "libffi-platypus-perl",
+        "liboctave-dev",
+        "libperl-critic-perl",
+        "libtest2-suite-perl",
+        "octave",
+        "perltidy",
+        "wine",
+        "wine64",
+      ],
+      ["rustup", "target", "add", ...targets],
+      ["sudo", "npm", "install", "--global", "typescript@5.9.3"],
+      [
+        "python3",
+        "-m",
+        "pip",
+        "install",
+        "--user",
+        "--break-system-packages",
+        "ruff==0.17.6",
+        "pytest==9.2.0",
+        "miss_hit==0.9.44",
+      ],
+      [
+        "npm",
+        "install",
+        "--prefix",
+        process.env.RICEMATH_JS_TOOLS ?? join(process.env.HOME, ".local/share/ricemath-js-tools"),
+        "typescript@5.9.3",
+        "eslint@9",
+        "typescript-eslint@8",
+        "prettier@3",
+        "@types/node@22",
+      ],
+      ["go", "install", "mvdan.cc/gofumpt@v0.8.0"],
+      ["go", "install", "golang.org/x/tools/cmd/goimports@v0.31.0"],
+      ["go", "install", "honnef.co/go/tools/cmd/staticcheck@v0.8.2"],
+      ["go", "install", "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"],
+      ["cargo", "fetch", "--locked"],
+      ["cargo", "fetch", "--locked", "--manifest-path", "capi/Cargo.toml"],
+    ]);
+  });
+});
