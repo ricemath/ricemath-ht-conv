@@ -11,3 +11,4 @@ Example also passes strict typed ESLint using the existing rule set. Verified ba
 Gate reached Go lint, then staticcheck could not write its default cache outside the sandbox. Rerun with XDG_CACHE_HOME under ignored target/cache.
 Cache relocation resolved Go lint (0 issues). Gate now runs race tests; only the four task files and this required note differ from checkout base.
 Verified README bytes against checkout base using /usr/bin/git: removing the new bullet restores it exactly. Go race tests and benchmark checks pass; cross-build checks continue.
+Go cross-build checks passed. Gate is checking the remaining language bindings before Excel; no implementation changes since the focused tests.
