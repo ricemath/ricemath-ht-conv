@@ -1,7 +1,4 @@
-"""Generate the MEX gateway table and the MATLAB wrappers from the C header.
-
-Usage: python3 -I tools/matlab/gen_mex.py [--check | --list]
-"""
+"""Generate the MEX table and MATLAB wrappers: gen_mex.py [--check | --list]."""
 
 import difflib
 import re
@@ -24,14 +21,10 @@ def parse(text: str) -> list[tuple[str, str, str, list[tuple[str, str]]]]:
         full, name, args = match.groups()
         if name.endswith("_f32") or "rm_htconv_estimate *out" not in args:
             continue
-        doc = ""
         before = text[: match.start()].rstrip().rsplit("\n", 1)[-1]
-        if before.startswith("/* ") and before.endswith(" */"):
-            doc = before[3:-3]
-        params = []
-        for item in args.split(",")[:-2]:
-            ctype, arg = item.strip().rsplit(" ", 1)
-            params.append((arg, KINDS[ctype]))
+        doc = before[3:-3] if before.startswith("/* ") and before.endswith(" */") else ""
+        items = [i.strip().rsplit(" ", 1) for i in args.split(",")[:-2]]
+        params = [(arg, KINDS[ctype]) for ctype, arg in items]
         found.append((name, full, doc, params))
     return found
 
@@ -42,10 +35,8 @@ def table(funcs: list) -> str:
              "#ifndef RICEMATH_HTCONV_MEX_TABLE_H", "#define RICEMATH_HTCONV_MEX_TABLE_H",
              '#include "ricemath_htconv.h"']
     for name, full, _doc, params in funcs:
-        for suffix, est, cast in (
-            ("", "rm_htconv_estimate", ""),
-            ("_f32", "rm_htconv_estimate_f32", "(float)"),
-        ):
+        for suffix, est, cast in (("", "rm_htconv_estimate", ""),
+                                  ("_f32", "rm_htconv_estimate_f32", "(float)")):
             call = ", ".join((cast + f"a[{i}]") if k == "d" else
                              (f"(int32_t)a[{i}]" if k == "i" else f"(uint32_t)a[{i}]")
                              for i, (_n, k) in enumerate(params))
@@ -68,8 +59,7 @@ def table(funcs: list) -> str:
         names = ",".join(n for n, _k in params)
         fns = f"call_{name}, call_{name}_f32"
         lines.append(f'    {{"{name}", {len(params)}, "{kinds}", "{names}", {fns}}},')
-    lines += ["};", f"#define RM_MEX_COUNT {len(funcs)}", "#endif", ""]
-    return "\n".join(lines)
+    return "\n".join(lines + ["};", f"#define RM_MEX_COUNT {len(funcs)}", "#endif", ""])
 
 
 def wrapper(name: str, doc: str, params: list) -> str:
@@ -93,8 +83,7 @@ def wrapper(name: str, doc: str, params: list) -> str:
 
 def version_wrapper() -> str:
     """Return the text of the version wrapper."""
-    return "\n".join(["function v = version()",
-                      "%VERSION Version of the core crate, a character vector.",
+    return "\n".join(["function v = version()", "%VERSION Version of the core crate.",
                       "%   V = VERSION() returns the version text of the C library.",
                       "%   Errors: none.", "%", f"%   {COPYRIGHT}",
                       "    v = ricemath_htconv_mex('version');", "end", ""])
@@ -123,14 +112,12 @@ def main(argv: list[str]) -> int:
             have = path.read_text() if path.exists() else ""
             if have != text:
                 bad = 1
-                old = have.splitlines(keepends=True)
-                new = text.splitlines(keepends=True)
-                sys.stdout.writelines(difflib.unified_diff(old, new, str(path), "generated"))
-        stale = set(WRAP.glob("*.m")) - set(files) if WRAP.exists() else set()
-        for path in sorted(stale):
-            print(f"stale file: {path}")
-            bad = 1
-        return bad
+                diff = difflib.unified_diff(have.splitlines(True), text.splitlines(True),
+                                            str(path), "generated")
+                sys.stdout.writelines(diff)
+        stale = sorted(set(WRAP.glob("*.m")) - set(files)) if WRAP.exists() else []
+        print("".join(f"stale file: {p}\n" for p in stale), end="")
+        return int(bool(bad or stale))
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
