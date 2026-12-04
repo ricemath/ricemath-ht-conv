@@ -48,7 +48,7 @@ int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **ar
         check(equal(args[2], strcmp(rows[i].shape, "E2") == 0 ? "QBB$" : "QBBB$"), "type text");
         check(equal(args[3], rows[i].name), "Excel name");
         check(equal(args[6], "ricemath htconv"), "category");
-        check(args[9] != NULL && args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0, "help");
+        check(args[9] != NULL && args[9]->xltype == xltypeStr && args[9]->val.str != NULL && args[9]->val.str[0] > 0, "help");
         result->xltype = xltypeNum; result->val.num = (double)(i + 1); return xlretSuccess;
     }
     check(0, "unknown registration"); return 1;
@@ -87,7 +87,7 @@ int main(int argc, char **argv) {
     check(freed == 1, "module name released");
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
 #define UDF(name, id, shape, help) address = GetProcAddress(library, "xll_" #name); \
-    check(address != NULL, "export " #name); if (address != NULL) { rm_htconv_estimate expected; TEST_##shape(name); }
+    check(address != NULL, "export " #name); if (address != NULL) { rm_htconv_estimate expected = {0}; TEST_##shape(name); }
 #include "udf_list.h"
 #undef UDF
     address = GetProcAddress(library, "xlAddInManagerInfo12"); Info info;
