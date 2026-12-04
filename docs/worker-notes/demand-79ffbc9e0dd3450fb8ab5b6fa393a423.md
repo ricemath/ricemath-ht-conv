@@ -16,3 +16,4 @@ Gate passed Rust standard/no_std tests, rustdoc, microcontroller builds, and the
 Focused rerun passes: 50 new value comparisons, module errors, and all 5,216 replay rows; replay takes under one second with Cargo available. Gate continues through Go checks.
 Gate stopped at Go staticcheck because its default cache is outside writable paths. Rerunning the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE under target/cache.
 Gate rerun uses writable caches and has passed Clippy and Rust checks again. Verified the strict coverage guard by removing lyon_nusselt in an in-memory replay mutation: failure must name lyonNusselt.
+The cache-adjusted gate has reached Go static analysis after passing C and wasm replay again. No production behavior has changed since the passing focused run.
