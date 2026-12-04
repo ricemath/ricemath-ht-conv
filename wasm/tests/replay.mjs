@@ -55,8 +55,9 @@ try {
     assert.equal(count, end, 'END count');
     assert.equal(count, 8052, 'fixture count');
     assert.deepEqual(counts, { f64: 4026, f32: 4026 }, 'precision counts');
-    assert.equal(m.functionNames.length, 31, 'function count');
-    for (const name of m.functionNames) assert.ok(seen.has(name), `no rows for ${name}`);
+    assert.equal(m.functionNames.length, 41, 'function count');
+    // This stream contains the original 31 functions; Excel replay covers appended bindings.
+    for (const name of m.functionNames.slice(0, 31)) assert.ok(seen.has(name), `no rows for ${name}`);
     let checks = 0;
     const cases = [
         ['dittusBoelterNusselt', 'dittus_boelter_nusselt', [1e5, 0.7, 0]],
