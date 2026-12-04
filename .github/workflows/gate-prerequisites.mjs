@@ -191,3 +191,11 @@ test("skipped lines name only a missing repository file", () => {
   );
   assert.doesNotMatch(gate, /\bhave(_go|_xll)?\b/);
 });
+
+test("XLL harness loads the library from its working directory", () => {
+  const start = gate.indexOf('step "XLL: UDF harness under wine"');
+  assert.notEqual(start, -1);
+  const block = gate.slice(start);
+  assert.match(block, /cd target\/xll/);
+  assert.match(block, /wine (?:\.\/)?harness\.exe (?:\.\/)?ricemath_htconv\.xll/);
+});
