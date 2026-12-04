@@ -26,8 +26,6 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ricemath'));
     copyfile(mex_file, fullfile(inst, ['ricemath_htconv_mex.' mexext()]));
-    % The installed package only needs the helper and compiled gateway from src.
-    delete(fullfile(inst, 'mex_core.c'));
     copyfile(fullfile(here, 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-MIT'), package);
