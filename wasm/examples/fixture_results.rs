@@ -4,8 +4,6 @@ use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
 use ricemath_ht_conv_wasm::{FUNCTION_NAMES, call_f32, call_f64};
 use std::io::{self, Write};
 
-use ricemath_ht_conv::flat_plate as scalar;
-
 type CoreResult<T> = (Result<Estimate<T>, Error>, &'static [&'static str]);
 macro_rules! table {
     ($(($module:ident, $function:ident, [$($arg:ident: $kind:ident),+])),+ $(,)?) => {
@@ -14,14 +12,14 @@ macro_rules! table {
                 $(stringify!($function) => {
                     let [$($arg),+] = args else { return (Err(Error::NoValue { reason: "argument count" }), &[]); };
                     $(let $arg = table!(@arg T, $kind, *$arg);)+
-                    (table!(@result $module, ricemath_ht_conv::$module::$function($($arg),+)), &[$(stringify!($arg),)+ "out"])
+                    (table!(@call $module, $function, $($arg),+), &[$(stringify!($arg),)+ "out"])
                 },)+
                 _ => (Err(Error::NoValue { reason: "unknown function" }), &[]),
             }
         }
     };
-    (@result scalar, $value:expr) => { $value.map(|value| Estimate { value, out_of_range: None }) };
-    (@result $module:ident, $value:expr) => { $value };
+    (@call scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::flat_plate::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
+    (@call $module:ident, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::$module::$function($($arg),+) };
     (@arg $t:ident, float, $v:expr) => { $t::from_f64($v) };
     (@arg $t:ident, flow, $v:expr) => { if $v.to_bits() == 0 { HeatFlow::ToFluid } else { HeatFlow::FromFluid } };
     (@arg $t:ident, layout, $v:expr) => { if $v.to_bits() == 0 { TubeLayout::Aligned } else { TubeLayout::Staggered } };
