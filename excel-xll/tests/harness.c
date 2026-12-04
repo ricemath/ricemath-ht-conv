@@ -75,8 +75,74 @@ static void invalid(const XLOPER12 *result) {
 #define TEST_E3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(10000, 0.7, 2, &expected, NULL) == 0, "C success"); \
     numeric(call(10000, 0.7, 2), &expected); invalid(call(-1, 0.7, 2)); invalid(call(10000, 0.7, 0)); } while (0)
+#include "replay.c"
+static void coverage(void) {
+    static const char *const required[] = {
+        "xll_dittus_boelter_nusselt",
+        "xll_gnielinski_nusselt",
+        "xll_petukhov_friction_factor",
+        "xll_sieder_tate_turbulent_nusselt",
+        "xll_colburn_nusselt",
+        "xll_petukhov_nusselt",
+        "xll_hausen_nusselt",
+        "xll_sieder_tate_laminar_nusselt",
+        "xll_flat_plate_laminar_local_nusselt",
+        "xll_flat_plate_laminar_average_nusselt",
+        "xll_flat_plate_turbulent_local_nusselt",
+        "xll_flat_plate_mixed_average_nusselt",
+        "xll_churchill_ozoe_flat_plate_local_nusselt",
+        "xll_churchill_bernstein_cylinder_nusselt",
+        "xll_zukauskas_cylinder_nusselt",
+        "xll_whitaker_sphere_nusselt",
+        "xll_churchill_chu_vertical_plate_nusselt",
+        "xll_churchill_chu_vertical_plate_laminar_nusselt",
+        "xll_churchill_chu_horizontal_cylinder_nusselt",
+        "xll_churchill_sphere_natural_nusselt",
+        "xll_horizontal_plate_upper_hot_nusselt",
+        "xll_horizontal_plate_lower_hot_nusselt",
+        "xll_hollands_horizontal_enclosure_nusselt",
+        "xll_globe_dropkin_horizontal_enclosure_nusselt",
+        "xll_catton_vertical_enclosure_nusselt",
+        "xll_macgregor_emery_vertical_enclosure_nusselt",
+        "xll_concentric_cylinders_conductivity_ratio",
+        "xll_concentric_spheres_conductivity_ratio",
+        "xll_zukauskas_tube_bank_nusselt",
+        "xll_zukauskas_row_correction",
+        "xll_tube_bank_max_velocity_ratio",
+        "xll_fand_cylinder_nusselt",
+        "xll_perkins_leppert_cylinder_nusselt",
+        "xll_sanitjai_goldstein_cylinder_nusselt",
+        "xll_flat_plate_laminar_heat_flux_local_nusselt",
+        "xll_flat_plate_turbulent_heat_flux_local_nusselt",
+        "xll_churchill_ozoe_heat_flux_local_nusselt",
+        "xll_unheated_start_laminar_factor",
+        "xll_unheated_start_turbulent_factor",
+        "xll_seban_shimazaki_nusselt",
+        "xll_skupinski_nusselt",
+        "xll_lyon_nusselt",
+        "xll_vdi_laminar_mean_nusselt_t",
+        "xll_shah_entry_mean_nusselt_t",
+        "xll_shah_london_rectangular_nusselt_t",
+        "xll_shah_london_rectangular_nusselt_h1",
+        "xll_rectangular_hydraulic_diameter",
+        "xll_haaland_friction_factor",
+        "xll_swamee_jain_friction_factor",
+        "xll_colebrook_friction_factor",
+        "xll_mixed_convection_nusselt",
+        "xll_richardson_number",
+        "xll_popiel_churchill_vertical_cylinder_nusselt",
+        "xll_kuehn_goldstein_horizontal_cylinder_nusselt",
+    };
+    for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
+        unsigned found = 0;
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { found += (unsigned)(strcmp(required[i], rows[j].procedure) == 0); }
+        if (found != 1) { (void)fprintf(stderr, "missing UDF row: rm_htconv_%s\n", required[i] + 4); }
+        check(found == 1, "C export coverage");
+    }
+}
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
+    coverage();
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE library = LoadLibraryW(path);
@@ -90,6 +156,7 @@ int main(int argc, char **argv) {
     check(address != NULL, "export " #name); if (address != NULL) { rm_htconv_estimate expected = {0}; TEST_##shape(name); }
 #include "udf_list.h"
 #undef UDF
+    replay(library, argv[2]);
     address = GetProcAddress(library, "xlAddInManagerInfo12"); Info info;
     if (address == NULL) { return 2; }
     memcpy((void *)&info, (const void *)&address, sizeof info); XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
