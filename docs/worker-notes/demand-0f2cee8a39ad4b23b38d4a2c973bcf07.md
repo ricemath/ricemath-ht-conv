@@ -48,3 +48,4 @@ Rust 1.85-compatible boundary tests pass in 0.01 s and focused clippy passes. Fu
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
+Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
