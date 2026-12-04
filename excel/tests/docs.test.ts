@@ -54,10 +54,9 @@ await test("changed output lines fail with the document line number", async (): 
     const changed = [...lines];
     changed[index] = `${changed[index] ?? ""} changed`;
     const mutated = document.replace(block.text, `${changed.join("\n")}\n`);
-    assert.throws(
-      (): void => compareOutput(mutated, block.text),
-      { message: new RegExp(`docs/excel\\.md:${String(block.line + index)}\\b`) },
-    );
+    assert.throws((): void => compareOutput(mutated, block.text), {
+      message: new RegExp(`docs/excel\\.md:${String(block.line + index)}\\b`),
+    });
   }
   assert.throws((): void => compareOutput(document, ""), /docs\/excel\.md:/);
   assert.throws((): void => compareOutput(document, `${block.text}extra\n`), /docs\/excel\.md:/);
@@ -69,9 +68,9 @@ await test("guide names every generated function and its arguments", async (): P
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string; parameters: { name: string }[] }[] };
   for (const fn of metadata.functions) {
-    const row = document.split("\n").find((line: string): boolean =>
-      line.startsWith(`| \`HTCONV.${fn.id}\``),
-    );
+    const row = document
+      .split("\n")
+      .find((line: string): boolean => line.startsWith(`| \`HTCONV.${fn.id}\``));
     assert.ok(row, `docs/excel.md: missing table row for ${fn.id}`);
     assert.ok(row.includes(`\`${fn.id.toLowerCase()}\``), `missing Rust function ${fn.id}`);
     for (const parameter of fn.parameters) {
@@ -83,7 +82,13 @@ await test("guide names every generated function and its arguments", async (): P
 await test("guide contains user sections and marks owner sideload checks", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const title of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
   ]) {
     assert.ok(document.includes(`## ${title}\n`), `missing section ${title}`);
   }
