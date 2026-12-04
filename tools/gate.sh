@@ -319,7 +319,8 @@ XLL_LIB="target/$XLL_TARGET/release/libricemath_ht_conv_capi.a"
 step "XLL: clang-tidy and cppcheck"
 XLL_INCLUDE=$("$XLL_CC" -print-sysroot)/include
 if [ ! -f "$XLL_INCLUDE/windows.h" ]; then XLL_INCLUDE=/usr/x86_64-w64-mingw32/include; fi
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+# Search target headers after Clang standard headers so standard types retain their providers.
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -idirafter "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/xll/fixture_results.tsv
