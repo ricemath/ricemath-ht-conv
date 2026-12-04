@@ -48,6 +48,16 @@ export interface Functions {
     zukauskasTubeBankNusselt(layout: number, re: number, pr: number, prWall: number, stOverSl: number): Estimate;
     zukauskasRowCorrection(layout: number, rows: number): Estimate;
     tubeBankMaxVelocityRatio(layout: number, stOverD: number, slOverD: number): Estimate;
+    fandCylinderNusselt(re: number, pr: number): Estimate;
+    perkinsLeppertCylinderNusselt(re: number, pr: number, viscosity_ratio: number): Estimate;
+    sanitjaiGoldsteinCylinderNusselt(re: number, pr: number): Estimate;
+    flatPlateLaminarHeatFluxLocalNusselt(re: number, pr: number): Estimate;
+    flatPlateTurbulentHeatFluxLocalNusselt(re: number, pr: number): Estimate;
+    churchillOzoeHeatFluxLocalNusselt(re: number, pr: number): Estimate;
+    unheatedStartLaminarFactor(xi_over_x: number): Estimate;
+    unheatedStartTurbulentFactor(xi_over_x: number): Estimate;
+    sebanShimazakiNusselt(pe: number): Estimate;
+    skupinskiNusselt(pe: number): Estimate;
 }
 export interface Htconv {
     version: string;
