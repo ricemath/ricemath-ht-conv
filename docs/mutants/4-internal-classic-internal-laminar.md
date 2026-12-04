@@ -16,8 +16,13 @@ the correlation or introducing reference values.
 Validation used cargo-mutants 27.1.0 with two workers to respect the project CPU
 limit. The initial full sweep tested 246 mutants: 2 missed, 188 caught and 56
 unviable, with no timeouts. A focused rerun of the two listed mutations with
-only the new test file caught Shah and missed the equivalent Petukhov mutation;
-both new tests pass on the original implementation in 0.00 seconds.
+only the new test file caught Shah and missed the equivalent Petukhov mutation.
+The final full sweep tested 246 mutants: 1 missed (the table entry above), 189
+caught and 56 unviable, with no timeouts. Both new tests pass on the original
+implementation; focused runs reported 0.00–0.01 seconds. A further focused
+mutation run confirmed Shah is caught after constructing the same adjacent
+inputs from their bits for compatibility with Rust 1.85. Formatting and focused
+clippy checks also pass.
 
 The project gate passes Rust tests in both feature modes, but is blocked by
 `excel/tests/dispatch.test.ts`, scenario “Excel gate skips unavailable tools and
