@@ -230,3 +230,30 @@ process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.
     assert.equal(invocation.prefix, join(output, "wine"));
   });
 });
+
+test("XLL and harness link the GCC runtime statically", () => {
+  const start = gate.indexOf("XLL_CC=x86_64-w64-mingw32-gcc");
+  const end = gate.indexOf('step "XLL: clang-tidy and cppcheck"', start);
+  assert.ok(start >= 0 && end > start);
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "cargo"), "#!/bin/bash\nexit 0\n");
+    writeFileSync(join(bin, "x86_64-w64-mingw32-gcc"), `#!${process.execPath}
+process.stdout.write(JSON.stringify(process.argv.slice(2)) + '\\n');
+`);
+    for (const name of ["cargo", "x86_64-w64-mingw32-gcc"]) chmodSync(join(bin, name), 0o755);
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const commands = result.stdout.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(commands.length, 2);
+    for (const args of commands) assert.ok(args.includes("-static-libgcc"), JSON.stringify(args));
+    assert.ok(commands[0].includes("excel-xll/src/xll.c"));
+    assert.ok(commands[1].includes("excel-xll/tests/harness.c"));
+  });
+});
