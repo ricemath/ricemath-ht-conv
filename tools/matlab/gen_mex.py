@@ -59,7 +59,7 @@ def table(funcs: list) -> str:
         names = ",".join(n for n, _k in params)
         fns = f"call_{name}, call_{name}_f32"
         lines.append(f'    {{"{name}", {len(params)}, "{kinds}", "{names}", {fns}}},')
-    return "\n".join(lines + ["};", f"#define RM_MEX_COUNT {len(funcs)}", "#endif", ""])
+    return "\n".join([*lines, "};", f"#define RM_MEX_COUNT {len(funcs)}", "#endif", ""])
 
 
 def wrapper(name: str, doc: str, params: list) -> str:
@@ -112,8 +112,8 @@ def main(argv: list[str]) -> int:
             have = path.read_text() if path.exists() else ""
             if have != text:
                 bad = 1
-                diff = difflib.unified_diff(have.splitlines(True), text.splitlines(True),
-                                            str(path), "generated")
+                old, new = (t.splitlines(keepends=True) for t in (have, text))
+                diff = difflib.unified_diff(old, new, str(path), "generated")
                 sys.stdout.writelines(diff)
         stale = sorted(set(WRAP.glob("*.m")) - set(files)) if WRAP.exists() else []
         print("".join(f"stale file: {p}\n" for p in stale), end="")
