@@ -14,3 +14,4 @@ Kept original wasm test lines intact while retaining the new 13 comparisons and 
 Excel strict type checking and ESLint now pass. Restored pre-existing native comparison lines after an initial restoration script found a different test layout; only the added export comparisons and count changes remain intended.
 Gate passed Rust standard/no_std tests, rustdoc, microcontroller builds, and the C smoke checks. Excel type/lint checks pass; final replay rerun is in progress alongside the remaining gate steps.
 Focused rerun passes: 50 new value comparisons, module errors, and all 5,216 replay rows; replay takes under one second with Cargo available. Gate continues through Go checks.
+Gate stopped at Go staticcheck because its default cache is outside writable paths. Rerunning the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE under target/cache.
