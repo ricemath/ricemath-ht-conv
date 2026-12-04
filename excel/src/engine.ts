@@ -2,7 +2,7 @@ import { HtconvError, KIND } from "../../wasm/js/htconv.js";
 import type { Htconv } from "../../wasm/js/htconv.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
-type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
+type ErrorFactory = (code: ExcelErrorCode, message: string) => unknown;
 let activeEngine: Htconv | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
 
