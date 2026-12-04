@@ -13,3 +13,4 @@ Replay passes all 5,216 f64 rows with equal bits/errors and zero unbound fixture
 Kept original wasm test lines intact while retaining the new 13 comparisons and updated count checks. The main gate passed workspace tests and is building the no_std host checks.
 Excel strict type checking and ESLint now pass. Restored pre-existing native comparison lines after an initial restoration script found a different test layout; only the added export comparisons and count changes remain intended.
 Gate passed Rust standard/no_std tests, rustdoc, microcontroller builds, and the C smoke checks. Excel type/lint checks pass; final replay rerun is in progress alongside the remaining gate steps.
+Focused rerun passes: 50 new value comparisons, module errors, and all 5,216 replay rows; replay takes under one second with Cargo available. Gate continues through Go checks.
