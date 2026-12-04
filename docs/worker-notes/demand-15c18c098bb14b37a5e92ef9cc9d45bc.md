@@ -5,3 +5,5 @@ Will verify focused Node tests and the declared gate, recording results and repl
 Inspected the merged implementation: all 25 functions and wrapper additions exist. Gate started; checking replay coverage and local wasm availability.
 
 Added missing-binding mutation checks, unique custom-function ID coverage, and domain/integer boundary tests. Focused Node tests cannot initialize because the wasm target is absent; native fixture producer passed.
+
+First gate stopped at staticcheck: its default cache is read-only. Retrying with build caches inside target; no source or gate changes needed.
