@@ -8,3 +8,4 @@ Full gate has passed prerequisite, pinning, formatting, Clippy, and initial lint
 The full gate passed Rust workspace tests and is completing host no_std tests; focused TypeScript and ESLint validation is running.
 TypeScript and ESLint checks pass. Full gate passed host no_std, C smoke (607 checks), thumb build, and WebAssembly replay (8052 rows).
 Focused Excel dispatch tests pass: 7/7, including required-tool errors and package-file integrity. The full gate is running Go lint checks.
+Full gate stopped at staticcheck because its default cache is outside writable roots. I will rerun with XDG_CACHE_HOME under target/; no gate checks will be bypassed.
