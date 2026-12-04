@@ -17,7 +17,7 @@ const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
 await test("Given fixture files, when parsed, then rows stay inside the checkout and retain arguments", async (): Promise<void> => {
   const base = new URL("../../tests/data/", import.meta.url);
   const cylinder = await fixtures(new URL("cylinder_more.tsv", base));
-  assert.equal(cylinder.length, 139);
+  assert.equal(cylinder.length, 140);
   assert.ok(cylinder.every((row: string[]): boolean => row[2] !== "-" && row[3] !== "-"));
   const metal = await fixtures(new URL("liquid_metal.tsv", base));
   assert.ok(metal.length > 0);
