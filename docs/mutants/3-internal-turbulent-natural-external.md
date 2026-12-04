@@ -25,3 +25,18 @@ in-range inputs converge: extrapolated inputs and finite iteration limits also m
 
 The zero-root error tests distinguish `Colebrook iteration did not converge` from
 `Range::value` rejection; the error kind alone would miss this boundary.
+
+| Observable mutations | Regression test |
+|---|---|
+| `annulus.rs:168:45`, `*` to `+` | `sphere_effective_rayleigh_lower_boundary` checks the range flag for diameter ratio 32 in both precisions. |
+| `flat_plate.rs:495:22`, `&&` to `||` | The private `unheated_factor_rejects_zero` and `unheated_factor_rejects_infinity` tests reject each invalid factor independently. |
+| `flat_plate.rs:495:27`, `>` to `>=` | The private `unheated_factor_rejects_zero` test rejects finite zero. |
+| `internal_turbulent.rs:290:9`, `*` to `/`; `290:28` and `292:13`, `/` to `*` | `colebrook_extrapolated_roots_remain_available` checks convergence outside the validity range. |
+| `internal_turbulent.rs:297:13` and `297:61`, `/` to `*`; `297:23`, `+` to `-`; `297:68`, `*` to `+` or `/` | `colebrook_exact_smooth_roots` and `colebrook_extrapolated_roots_remain_available` check exact mathematical roots and successful extrapolations. |
+| `internal_turbulent.rs:299:63`, `>` to `>=` | `colebrook_zero_root_error` and `colebrook_zero_initial_root_error_f32` compare the complete error at an exactly zero initial root. |
+| `natural_external.rs:385:25`, `>` to `<` or `==` | `cylinder_power_sum_handles_extreme_ratios` checks that scaling avoids overflow for extreme finite Rayleigh inputs. |
+
+The exact smooth Colebrook cases use roots 2, 4 and 8, for which the logarithm
+arguments are respectively 1/10, 1/100 and 1/10000 and the Darcy factors are
+1/4, 1/16 and 1/64; their Reynolds numbers are 50.2, 1004 and 200800.
+No generated fixture has been changed or copied by hand.
