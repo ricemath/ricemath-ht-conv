@@ -40,3 +40,21 @@ The exact smooth Colebrook cases use roots 2, 4 and 8, for which the logarithm
 arguments are respectively 1/10, 1/100 and 1/10000 and the Darcy factors are
 1/4, 1/16 and 1/64; their Reynolds numbers are 50.2, 1004 and 200800.
 No generated fixture has been changed or copied by hand.
+
+Validation of the retained implementation with cargo-mutants 27.1.0 selected exactly
+the supplied 24 mutations, with all crate tests enabled: 14 were caught and the 10
+entries above were missed; there were no timeouts or unviable mutations. The broad
+652-mutation command was also started and stopped after 101 cases to stay within
+the session budget: 80 caught, 20 unviable, one missed, and no timeouts. Its missed
+mutation was the documented Hollands comparison at `src/enclosure.rs:94:20`.
+
+The nine integration regressions pass in both default and no_std configurations.
+The project gate does not pass: the test named `Excel gate skips unavailable tools
+and does not change package files` in `excel/tests/dispatch.test.ts` extracts the
+gate from the Excel section through the XLL section. This omits the initial `J`
+definition, so the extracted shell fails with `J: unbound variable` when XLL tools
+are present. The proposed correction is to end the extracted Excel section before
+`XLL_CC=x86_64-w64-mingw32-gcc`; that test file is outside this row's stated file set.
+The gate was run with `XDG_CACHE_HOME=/tmp/htconv-mutants-3-cache` because the default
+staticcheck cache is read-only. With that environment, checks before the Excel
+dispatch test pass, including 159 Python tests, 981 Perl tests and the MATLAB replay.
