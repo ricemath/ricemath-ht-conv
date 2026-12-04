@@ -89,6 +89,6 @@ int main(int argc, char **argv) {
     if (address == NULL) { return 2; }
     memcpy(&close_addin, &address, sizeof close_addin); check(close_addin() == 1, "xlAutoClose");
     check(FreeLibrary(library) != 0, "FreeLibrary");
-    (void)printf("XLL: %zu registrations and UDFs checked; %u failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u registrations and UDFs checked; %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
