@@ -19,14 +19,10 @@ exposed. Check the core validity ranges: extrapolations remain numbers.
 
 All arguments and results have unit 1 (dimensionless), except `width`, `height`
 and the result of `RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit.
-`rows` is an integer count. Enum arguments are numeric cells:
-
-- `heat_flow`: 0 = to fluid (heating), 1 = from fluid (cooling).
-- `layout`: 0 = aligned, 1 = staggered.
-- `assisting`: 0 = opposing, 1 = assisting.
-
-Enums must be exactly 0 or 1; fractional values, NaN and infinities are invalid.
-`rows` must be an integer from 1 through 4294967295.
+`rows` is an integer count from 1 through 4294967295. Numeric enum cells use:
+`heat_flow`: 0 = to fluid (heating), 1 = from fluid (cooling); `layout`: 0 = aligned,
+1 = staggered; `assisting`: 0 = opposing, 1 = assisting. Enums must be exactly
+0 or 1; fractional values, NaN and infinities are invalid.
 
 `re`, `pr`, `ra`, `gr` and `pe` are Reynolds, Prandtl, Rayleigh, Grashof and
 Peclet numbers. `pr_wall` is Prandtl at the wall; `fd` is the Darcy friction
@@ -150,10 +146,9 @@ the public reference names already recorded in its comments: `data-types-used-by
 No Microsoft SDK file is in the tree or fetched. These declarations are our own
 repository text under MIT OR Apache-2.0, not a redistributed SDK header.
 
-Compile-time size checks pin `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes and its
-`xltype` field offset to 24 bytes. The header rejects targets other than 64-bit
-x86 Windows. The harness supplies Excel callbacks to check registration, type
-texts, names, help and module-name release; the checks do not require Excel.
+Compile-time checks pin `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes and `xltype`
+to offset 24; only 64-bit x86 Windows is accepted. Harness callbacks check
+registration, type texts, names, help and module-name release without Excel.
 
 ## Lint and tests
 
