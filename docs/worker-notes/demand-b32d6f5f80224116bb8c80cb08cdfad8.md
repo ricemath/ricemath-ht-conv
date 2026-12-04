@@ -2,3 +2,4 @@ I will reproduce the retained gate failure and inspect the existing mutation tes
 I will keep production code and protected paths unchanged.
 I will fix an in-scope test failure if possible, then run the focused tests and project gate.
 The existing implementation contains the regression tests and equivalent-mutant report. The gate is running to reproduce the review failure.
+CodeGraph reports an empty index, so source inspection uses direct reads. Cargo-mutants 27.1.0 is available and has started the 652-mutant sweep.
