@@ -20,3 +20,4 @@ The cache-adjusted gate has reached Go static analysis after passing C and wasm 
 Confirmed the in-memory missing-binding mutation fails with the expected member name. Awaiting the remaining gate output; all focused Excel checks remain green.
 - 2026-12-04T12:46:13Z launcher: no commit for 60 s; 776 s elapsed. Files changed so far: docs/worker-notes/demand-79ffbc9e0dd3450fb8ab5b6fa393a423.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, wasm/examples/fixture_results.rs, wasm/js/htconv.d.ts, wasm/js/htconv.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
 Writable-cache gate passes Go static analysis (zero issues) and race tests; cross-build checks are running. All added function and replay tests pass.
+Gate remains in the Go cross-build stage with no reported failure. Source and tests are complete; waiting for the declared gate to finish.
