@@ -81,7 +81,7 @@ static void invalid(const XLOPER12 *result) {
 }
 /* The gate links one translation unit; load the replay implementation here. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#include "docs.c"
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
