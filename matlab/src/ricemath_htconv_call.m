@@ -58,6 +58,9 @@ function err = status_struct(name, caught)
     if ~isempty(separator)
         parts = {message(1:separator(1) - 1), message(separator(1) + 2:end)};
     end
+    if isempty(parts{1})
+        parts{1} = '';
+    end
     position = find(strcmp(argument_names(name), parts{1}));
     status = kind;
     if ~isempty(position)
