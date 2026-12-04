@@ -12,3 +12,4 @@ Full gate found inherited wasm metadata test still expecting 31 entries after ex
 All 43 wasm unit tests pass, including new f64/f32 bit comparisons. Restarted full gate after metadata fix; Excel prettier check also passes.
 Full gate passed workspace tests and is running no_std tests. No further source changes planned unless validation finds a defect.
 Gate continues through no_std and cross-language validation. Focused Excel tests, TypeScript, ESLint, prettier, and wasm bit tests remain green.
+Legacy wasm replay also assumed exactly 31 functions. Aligned its metadata count with 41 while retaining coverage for all 31 original stream functions; appended functions are covered by Excel fixture replay and new f64/f32 Rust bit tests. This is the test adjustment required by the authorized wasm extension.
