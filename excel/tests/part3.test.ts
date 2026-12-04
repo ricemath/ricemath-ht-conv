@@ -101,3 +101,19 @@ await test("Given domain limits, when called, then integer bounds and no-value e
   assert.throws((): number => functions.shah_london_rectangular_nusselt_t(1.01), /#NUM!/);
   assert.throws((): number => functions.rectangular_hydraulic_diameter(0, 1), /#NUM!/);
 });
+
+await test("Given extrapolated inputs, when called, then Excel returns the wrapper value", (): void => {
+  for (const [name, args] of [
+    ["lyon_nusselt", [1]],
+    ["hausen_nusselt", [3000, 7, 0.1]],
+    ["gnielinski_nusselt", [2000, 7, 0.02]],
+    ["churchill_sphere_natural_nusselt", [1e12, 0.5]],
+    ["zukauskas_tube_bank_nusselt", [0, 5, 0.5, 0.8, 0.6]],
+  ] satisfies [string, number[]][]) {
+    const fn = bound[name];
+    assert.ok(fn, `missing ${name}`);
+    const expected = wrapper.f64.call(name, args);
+    assert.notEqual(expected.outOfRange, null, name);
+    assert.equal(bits(fn(...args)), bits(expected.value), name);
+  }
+});
