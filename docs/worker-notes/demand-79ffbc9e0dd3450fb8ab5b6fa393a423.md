@@ -23,3 +23,5 @@ Writable-cache gate passes Go static analysis (zero issues) and race tests; cros
 Gate remains in the Go cross-build stage with no reported failure. Source and tests are complete; waiting for the declared gate to finish.
 Go cross-builds passed. Gate also passed 159 Python binding tests and reached Perl checks. Review note: existing native test literals retain separator-only formatting; existing wasm dispatch behavior is unchanged.
 Gate passed Go cross-builds, Python tests, 981 Perl tests, and MATLAB replay (8,052 rows, zero differences). It has reached the Excel type/lint/format/test steps.
+Excel gate is green: strict tsc, ESLint, Prettier, and all 11 Node tests pass in 29.2 seconds; replay covers 5,216 f64 rows with zero unbound fixtures. Gate is finishing the existing XLL checks.
+COMPLETE: cache-adjusted tools/gate.sh exited 0 with final line GATE GREEN. Added 25 Excel functions and 13 authorized wasm bindings; Excel replays 5,216 f64 lines, wasm replays 8,052 f64/f32 lines. Launcher handles commits; no git writes performed.
