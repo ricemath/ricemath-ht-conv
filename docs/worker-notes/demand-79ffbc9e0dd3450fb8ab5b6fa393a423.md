@@ -18,3 +18,4 @@ Gate stopped at Go staticcheck because its default cache is outside writable pat
 Gate rerun uses writable caches and has passed Clippy and Rust checks again. Verified the strict coverage guard by removing lyon_nusselt in an in-memory replay mutation: failure must name lyonNusselt.
 The cache-adjusted gate has reached Go static analysis after passing C and wasm replay again. No production behavior has changed since the passing focused run.
 Confirmed the in-memory missing-binding mutation fails with the expected member name. Awaiting the remaining gate output; all focused Excel checks remain green.
+- 2026-12-04T12:46:13Z launcher: no commit for 60 s; 776 s elapsed. Files changed so far: docs/worker-notes/demand-79ffbc9e0dd3450fb8ab5b6fa393a423.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, wasm/examples/fixture_results.rs, wasm/js/htconv.d.ts, wasm/js/htconv.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
