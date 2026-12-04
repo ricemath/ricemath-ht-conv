@@ -12,11 +12,37 @@ const wasm = process.env.RICEMATH_HT_CONV_WASM;
 assert.ok(wasm, "RICEMATH_HT_CONV_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
-for (const member of Object.keys(wrapper.f64).filter((name: string): boolean => name !== "call")) {
-  const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
-  assert.ok(Object.hasOwn(functions, name), `missing custom function for ${member}`);
+const members = Object.keys(wrapper.f64).filter((name: string): boolean => name !== "call");
+const functionSource = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const customIds = [...functionSource.matchAll(/@customfunction (\w+)/g)].map(
+  (match): string => match[1] ?? "",
+);
+function checkCoverage(exports: object): void {
+  for (const member of members) {
+    const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+    assert.ok(Object.hasOwn(exports, name), `missing custom function for ${member}`);
+    assert.equal(
+      customIds.filter((id: string): boolean => id === name.toUpperCase()).length,
+      1,
+      `expected one custom function ID for ${member}`,
+    );
+  }
+  assert.equal(Object.keys(exports).length, members.length);
+  assert.equal(customIds.length, members.length);
 }
-assert.equal(Object.keys(functions).length, Object.keys(wrapper.f64).length - 1);
+checkCoverage(functions);
+
+await test("Given a missing custom function, when coverage runs, then it names the wrapper member", (): void => {
+  for (const member of members) {
+    const name = member.replace(/[A-Z]/g, (c: string): string => `_${c.toLowerCase()}`);
+    const incomplete = Object.fromEntries(
+      Object.entries(functions).filter(([key]): boolean => key !== name),
+    );
+    assert.throws((): void => checkCoverage(incomplete), {
+      message: `missing custom function for ${member}`,
+    });
+  }
+});
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
 
 async function replayFixtures(file: URL): Promise<string[][]> {

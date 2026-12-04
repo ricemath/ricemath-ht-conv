@@ -90,3 +90,14 @@ await test("Given invalid inputs in each module, when called, then Excel reports
     assert.throws((): number => functions.zukauskas_row_correction(value, 1), /#VALUE!|#NUM!/);
   }
 });
+
+await test("Given domain limits, when called, then integer bounds and no-value errors are preserved", (): void => {
+  assert.equal(
+    bits(functions.zukauskas_row_correction(1, 4294967295)),
+    bits(wrapper.f64.zukauskasRowCorrection(1, 4294967295).value),
+  );
+  assert.throws((): number => functions.sieder_tate_laminar_nusselt(1000, 7, 0, 1), /#NUM!/);
+  assert.throws((): number => functions.mixed_convection_nusselt(5, 10, 3, 0), /#NUM!/);
+  assert.throws((): number => functions.shah_london_rectangular_nusselt_t(1.01), /#NUM!/);
+  assert.throws((): number => functions.rectangular_hydraulic_diameter(0, 1), /#NUM!/);
+});
