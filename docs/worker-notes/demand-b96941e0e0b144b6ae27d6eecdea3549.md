@@ -7,3 +7,5 @@ Documentation tests fail as required with ENOENT for docs/excel.md. Added the se
 Generated the full 54-function guide and README bullet. Runtime showed invalid enum 9 maps to NUM, so use a wrapper argument-type failure for VALUE and correct the guide.
 Focused docs tests pass: exact output/source, 54 IDs, required sections, and per-line mutation diagnostics. Fractional enum 0.5 demonstrates VALUE via real wasm validation.
 Focused tests pass and both new TypeScript files pass strict type checking. README change is the single requested bullet; launcher snapshots may already include it in HEAD.
+Example also passes strict typed ESLint using the existing rule set. Verified base README diff adds exactly one Excel add-in bullet; total new TypeScript is 144 lines.
+Gate reached Go lint, then staticcheck could not write its default cache outside the sandbox. Rerun with XDG_CACHE_HOME under ignored target/cache.
