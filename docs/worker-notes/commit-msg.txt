@@ -1,7 +1,0 @@
-HTCONV-MATLAB-2: two-output error form and Octave fixture replay
-
-Add [r, err] form to ricemath_htconv_call, test_errors.m and test_replay.m.
-Octave and the gate were not run on this machine, so the replayed line
-count and the Octave seconds are not known.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
