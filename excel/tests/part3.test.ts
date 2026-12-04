@@ -58,7 +58,9 @@ await test("Given two inputs per new function, when called, then Excel and wasm 
 
 await test("Given invalid inputs in each module, when called, then Excel reports NUM or VALUE", (): void => {
   for (const [name, args] of cases.filter(([name]): boolean =>
-    ["lyon_nusselt", "hausen_nusselt", "petukhov_friction_factor", "richardson_number"].includes(name),
+    ["lyon_nusselt", "hausen_nusselt", "petukhov_friction_factor", "richardson_number"].includes(
+      name,
+    ),
   )) {
     const fn = bound[name];
     assert.ok(fn, `missing ${name}`);
@@ -68,8 +70,14 @@ await test("Given invalid inputs in each module, when called, then Excel reports
   for (const rows of [-1, 1.5, Infinity, NaN, 4294967296])
     assert.throws((): number => functions.zukauskas_row_correction(0, rows), /#VALUE!/);
   for (const value of [-1, 0.5, 2, Infinity, NaN]) {
-    assert.throws((): number => functions.dittus_boelter_nusselt(100000, 7, value), /#VALUE!|#NUM!/);
-    assert.throws((): number => functions.mixed_convection_nusselt(10, 5, 3, value), /#VALUE!|#NUM!/);
+    assert.throws(
+      (): number => functions.dittus_boelter_nusselt(100000, 7, value),
+      /#VALUE!|#NUM!/,
+    );
+    assert.throws(
+      (): number => functions.mixed_convection_nusselt(10, 5, 3, value),
+      /#VALUE!|#NUM!/,
+    );
     assert.throws((): number => functions.zukauskas_row_correction(value, 1), /#VALUE!|#NUM!/);
   }
 });
