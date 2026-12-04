@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { HtconvError, KIND, load } from "../../wasm/js/htconv.js";
@@ -45,6 +46,10 @@ await test("invalid inputs map to NUM and name the input", (): void => {
     );
   }
   assert.throws(
+    (): number => functions.concentric_cylinders_conductivity_ratio(0, 0.7, 2),
+    /#NUM!/,
+  );
+  assert.throws(
     (): number => functions.concentric_spheres_conductivity_ratio(1e5, 0.7, 1),
     /#NUM!.*diameter_ratio/,
   );
@@ -77,4 +82,71 @@ await test("error kinds use the configured Excel factory; other errors pass thro
     call((): number => 42),
     42,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS'));
+
+await test("Excel gate skips unavailable tools and does not change package files", async (): Promise<void> => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const before = await Promise.all(
+    files.map((file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `
+set -euo pipefail
+step() { :; }
+command() {
+  case "$*" in
+    "-v node"|"-v tsc"|"-v eslint"|"-v prettier") return 1 ;;
+    *) builtin command "$@" ;;
+  esac
+}
+have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+${excelGate}`,
+    ],
+    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/unavailable-js-tools" } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: ${tool}`));
+  }
+  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  const after = await Promise.all(
+    files.map((file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  assert.deepEqual(after, before);
+});
+
+await test("gate rejects lint exceptions without a named rule and reason", (): void => {
+  const validator = gate.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
+  assert.ok(validator);
+  for (const comment of [
+    "// eslint-disable",
+    "// eslint-disable-next-line -- reason",
+    "// eslint-disable-next-line no-console",
+    "// eslint-disable-next-line no-console -- ",
+  ]) {
+    const script = validator.replace(
+      "bad = False",
+      `pathlib.Path.read_text = lambda self: ${JSON.stringify(comment)}\nbad = False`,
+    );
+    const result = spawnSync("python3", ["-I", "-"], { input: script, encoding: "utf8" });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stdout, /excel\/.*:1: lint exception requires a named rule and -- reason/);
+  }
 });
