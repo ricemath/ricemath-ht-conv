@@ -15,3 +15,4 @@ With the temporary cache, staticcheck and golangci-lint report zero issues. The 
 The broad sweep was stopped after 101 cases: 80 caught, 20 unviable, one documented equivalent missed, zero timeouts. A second run now selects exactly the supplied 24 mutations and keeps all crate tests enabled.
 The supplied-mutation run is building its baseline. Go race tests pass; the gate is checking cross-platform builds.
 The 24-mutation run has a passing unmutated baseline. Go cross builds pass; the gate continues through binding tests.
+Python passes 159 tests and Perl passes 981 tests. The supplied-mutation run reports only documented equivalents so far; MATLAB and Excel checks remain in the gate.
