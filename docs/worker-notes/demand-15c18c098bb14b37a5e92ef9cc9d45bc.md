@@ -7,3 +7,5 @@ Inspected the merged implementation: all 25 functions and wrapper additions exis
 Added missing-binding mutation checks, unique custom-function ID coverage, and domain/integer boundary tests. Focused Node tests cannot initialize because the wasm target is absent; native fixture producer passed.
 
 First gate stopped at staticcheck: its default cache is read-only. Retrying with build caches inside target; no source or gate changes needed.
+
+Native fixture proof passed 5216 f64 rows across all 54 functions, zero unbound rows. TypeScript passed; corrected the void callback lint in the new mutation test.
