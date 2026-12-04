@@ -78,10 +78,10 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 | Cause | Cell code | Hover message |
 |---|---|---|
 | `HtconvError` kind `INVALID_INPUT` or `NO_VALUE` | `#NUM!` | Original wrapper message, including the input and reason when present |
-| Any other `HtconvError`, including a bad enum or argument count (`BAD_CALL`) | `#VALUE!` | Original wrapper message |
+| Any other `HtconvError`, including a noninteger enum or bad argument count (`BAD_CALL`) | `#VALUE!` | Original wrapper message |
 | A valid result outside the correlation range | Numeric value | No range warning; the range flag is discarded |
 
-The wrapper message has the form `kindName (status N): input reason` when input and reason are available. The shared runtime creates a `CustomFunctions.Error` with that message; Excel shows the code in the cell and the explanation on hover. The Node example prints both on one line. An invalid Reynolds number gives `#NUM!`; an enum value of 9 gives `#VALUE!`. The engine also supports a `#N/A` error factory code, but the current correlation dispatcher does not emit it. Errors that are not `HtconvError` pass through; module initialization failures and WebAssembly traps do not use this mapping.
+The wrapper message has the form `kindName (status N): input reason` when input and reason are available. The shared runtime creates a `CustomFunctions.Error` with that message; Excel shows the code in the cell and the explanation on hover. The Node example prints both on one line. An invalid Reynolds number gives `#NUM!`; a noninteger enum value of 0.5 gives `#VALUE!` (an unsupported whole enum value such as 9 gives `#NUM!`). The engine also supports a `#N/A` error factory code, but the current correlation dispatcher does not emit it. Errors that are not `HtconvError` pass through; module initialization failures and WebAssembly traps do not use this mapping.
 
 ## How it works
 
@@ -159,7 +159,7 @@ Formula | Cell value / hover message
 =HTCONV.HORIZONTAL_PLATE_UPPER_HOT_NUSSELT(1000000) | 17.0762993649
 =HTCONV.ZUKAUSKAS_ROW_CORRECTION(0,5) | 0.920000000000
 =HTCONV.CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT(-1,0.7) | #NUM!: invalid_input (status 257): re must be finite and greater than 0
-=HTCONV.DITTUS_BOELTER_NUSSELT(100000,0.7,9) | #NUM!: invalid_input (status 769): heat_flow must be 0 (to fluid) or 1 (from fluid)
+=HTCONV.DITTUS_BOELTER_NUSSELT(100000,0.7,0.5) | #VALUE!: bad_call (status 100): integer argument must be whole and in range
 ```
 
 The complete source is checked against this block:
@@ -183,7 +183,7 @@ const formulas: readonly [string, readonly number[]][] = [
   ["HORIZONTAL_PLATE_UPPER_HOT_NUSSELT", [1000000]],
   ["ZUKAUSKAS_ROW_CORRECTION", [0, 5]],
   ["CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT", [-1, 0.7]],
-  ["DITTUS_BOELTER_NUSSELT", [100000, 0.7, 9]],
+  ["DITTUS_BOELTER_NUSSELT", [100000, 0.7, 0.5]],
 ];
 
 console.log("Formula | Cell value / hover message");

@@ -16,7 +16,7 @@ const formulas: readonly [string, readonly number[]][] = [
   ["HORIZONTAL_PLATE_UPPER_HOT_NUSSELT", [1000000]],
   ["ZUKAUSKAS_ROW_CORRECTION", [0, 5]],
   ["CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT", [-1, 0.7]],
-  ["DITTUS_BOELTER_NUSSELT", [100000, 0.7, 9]],
+  ["DITTUS_BOELTER_NUSSELT", [100000, 0.7, 0.5]],
 ];
 
 console.log("Formula | Cell value / hover message");
