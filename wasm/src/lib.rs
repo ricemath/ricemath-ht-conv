@@ -283,8 +283,8 @@ mod tests {
         assert_eq!(range_name(1), Some(c"re"));
         // SAFETY: the C API returns a static NUL-terminated version string.
         assert_eq!(unsafe { CStr::from_ptr(capi::rm_htconv_version()) }.to_str().unwrap(), ricemath_ht_conv::VERSION);
-        assert_eq!(rm_htconv_wasm_function_count(), 31);
-        assert_eq!(rm_htconv_wasm_function_name(31), 0);
+        assert_eq!(rm_htconv_wasm_function_count(), 41);
+        assert_eq!(rm_htconv_wasm_function_name(41), 0);
         assert_eq!(rm_htconv_wasm_range_name(10), 0);
     }
 }
