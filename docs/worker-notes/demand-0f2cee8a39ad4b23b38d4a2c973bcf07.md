@@ -37,3 +37,4 @@ Gate still fails in pre-existing Excel gate-skip test after exporting J: extract
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Gate remains blocked by existing Excel test that extracts through XLL section; protected paths are unchanged. Recorded failure and successful focused verification in mutation report; full final sweep continues.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
+Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
