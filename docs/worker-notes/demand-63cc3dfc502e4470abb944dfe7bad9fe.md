@@ -11,3 +11,4 @@ All 9 focused Excel Node tests pass, replaying 2262 bound f64 rows and reporting
 Full gate found inherited wasm metadata test still expecting 31 entries after extension to 41. Updated metadata boundaries and added direct C-versus-dispatch f64/f32 bit checks for all ten appended functions.
 All 43 wasm unit tests pass, including new f64/f32 bit comparisons. Restarted full gate after metadata fix; Excel prettier check also passes.
 Full gate passed workspace tests and is running no_std tests. No further source changes planned unless validation finds a defect.
+Gate continues through no_std and cross-language validation. Focused Excel tests, TypeScript, ESLint, prettier, and wasm bit tests remain green.
