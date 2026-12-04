@@ -1,7 +1,7 @@
 function test_part1()
-%TEST_PART1 Octave tests of the gateway and the generated wrappers; run by run_tests.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the gateway and the generated wrappers; run by run_tests.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
     disp('run through test_part1 with run_tests');
 end
 

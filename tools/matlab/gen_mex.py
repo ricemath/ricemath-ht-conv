@@ -49,12 +49,13 @@ def table(funcs: list) -> str:
             call = ", ".join((cast + f"a[{i}]") if k == "d" else
                              (f"(int32_t)a[{i}]" if k == "i" else f"(uint32_t)a[{i}]")
                              for i, (_n, k) in enumerate(params))
+            conv = "(double)" if cast else ""
             head = f"static int32_t call_{name}{suffix}"
             lines += [head + "(const double *a, double *value, int32_t *oor,",
                       "    rm_htconv_error_detail *detail)", "{",
                       f"    {est} e = {{0, 0}};",
                       f"    const int32_t code = {full}{suffix}({call}, &e, detail);",
-                      "    if (code == 0) {", f"        *value = {'(double)' if cast else ''}e.value;",
+                      "    if (code == 0) {", f"        *value = {conv}e.value;",
                       "        *oor = e.out_of_range;", "    }", "    return code;", "}"]
     lines += ["typedef int32_t (*rm_mex_fn)(const double *, double *, int32_t *,",
               "    rm_htconv_error_detail *);",
