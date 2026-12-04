@@ -44,3 +44,5 @@ Replaced next_up/next_down in tests with identical adjacent bit patterns to reta
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
+Rust 1.85-compatible boundary tests pass in 0.01 s and focused clippy passes. Full final sweep continues; no production or protected files changed.
+Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
