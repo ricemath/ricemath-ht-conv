@@ -78,7 +78,7 @@ static void numeric(const XLOPER12 *result, const rm_htconv_estimate *expected) 
 static void invalid(const XLOPER12 *result) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input #NUM!");
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 #define TEST_E1(name) do { Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(0.5, &expected, NULL) == 0, "C success " #name); \
     numeric(call(0.5), &expected); invalid(call(-1)); } while (0)
@@ -170,6 +170,16 @@ static void coverage(void) {
         check(found == 1, "C export coverage");
     }
 }
+#define UDF(name, id, shape, help) static void test_##name(HMODULE library) { \
+    FARPROC address = GetProcAddress(library, "xll_" #name); check(address != NULL, "export " #name); \
+    if (address == NULL) { return; } rm_htconv_estimate expected = {0}; TEST_##shape(name); }
+#include "udf_list.h"
+#undef UDF
+#define UDF(name, id, shape, help) test_##name,
+static void (*const tests[])(HMODULE) = {
+#include "udf_list.h"
+};
+#undef UDF
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     coverage();
@@ -182,10 +192,7 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin); check(open_addin() == 1, "xlAutoOpen");
     check(freed == 1, "module name released");
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
-#define UDF(name, id, shape, help) address = GetProcAddress(library, "xll_" #name); \
-    check(address != NULL, "export " #name); if (address != NULL) { rm_htconv_estimate expected = {0}; TEST_##shape(name); }
-#include "udf_list.h"
-#undef UDF
+    for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) { tests[i](library); }
     replay(library, argv[2]);
     address = GetProcAddress(library, "xlAddInManagerInfo12"); Info info;
     if (address == NULL) { return 2; }
