@@ -12,3 +12,17 @@ adjacent Graetz numbers for `f64`, and neighbors straddling the jump for `f32`,
 including the range flags (the rounded f32 reciprocal skips equality).
 The tests use the ordering across the documented discontinuity, without copying
 the correlation or introducing reference values.
+
+Validation used cargo-mutants 27.1.0 with two workers to respect the project CPU
+limit. The initial full sweep tested 246 mutants: 2 missed, 188 caught and 56
+unviable, with no timeouts. A focused rerun of the two listed mutations with
+only the new test file caught Shah and missed the equivalent Petukhov mutation;
+both new tests pass on the original implementation in 0.00 seconds.
+
+The project gate passes Rust tests in both feature modes, but is blocked by
+`excel/tests/dispatch.test.ts`, scenario “Excel gate skips unavailable tools and
+does not change package files”: its extracted gate fragment includes the XLL
+steps and lacks the parent script's `J` initialization; exporting `J="-j 2"`
+gets past that error but the extracted XLL checks still exit unsuccessfully.
+The cache restriction encountered earlier is avoided by setting
+`XDG_CACHE_HOME` to a writable temporary directory.
