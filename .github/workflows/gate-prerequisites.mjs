@@ -1,0 +1,269 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const repo = fileURLToPath(new URL("../..", import.meta.url));
+const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const tools =
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+    " ",
+  );
+const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+const officeTools = ["eslint", "prettier"];
+const officePackages = ["@types/node", "typescript-eslint"];
+
+function sandbox(run) {
+  const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
+  try {
+    run(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function runGate(options = {}) {
+  const { missingTool, missingTarget, rustupFails, missingModule, missingPytest, missingComponent, missingJs } =
+    options;
+  let result;
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    mkdirSync(join(root, "work", "tools"), { recursive: true });
+    copyFileSync(new URL("../../tools/gate.sh", import.meta.url), join(root, "work", "tools", "gate.sh"));
+    symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    for (const name of officePackages) {
+      if (name === missingJs) continue;
+      mkdirSync(join(bin, ".local/share/ricemath-js-tools/node_modules", name), { recursive: true });
+    }
+    for (const tool of [...tools, ...officeTools]) {
+      if (tool === missingTool || tool === missingJs) continue;
+      let body = "exit 0";
+      if (tool === "cargo") {
+        const blocked = missingComponent ?? "";
+        body = `if [[ "$2" == --version ]]; then
+  [[ "$1" != '${blocked}' ]]; exit $?
+fi
+echo 'unexpected cargo invocation' >&2
+exit 73`;
+      }
+      if (tool === "rustup") {
+        const present = targets.filter((name) => name !== missingTarget);
+        body = rustupFails ? "exit 9" : `printf '%s\\n' ${present.map((name) => `'${name}'`).join(" ")}`;
+      }
+      if (tool === "perl") body = `[[ "$1" != '-M${missingModule ?? ""}' ]]`;
+      if (tool === "python3" && missingPytest) body = `[[ "$1" != -c || "$2" != 'import pytest' ]]`;
+      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(bin, tool), 0o755);
+    }
+    result = spawnSync("/bin/bash", ["tools/gate.sh"], {
+      cwd: join(root, "work"),
+      encoding: "utf8",
+      timeout: 5000,
+      env: { HOME: bin, PATH: bin },
+    });
+  });
+  return result;
+}
+
+function failsEarly(options, message) {
+  const result = runGate(options);
+  assert.equal(result.error, undefined, String(result.error));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok((result.stderr || "").includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(`${result.stdout}${result.stderr}`, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool}`, () => {
+    failsEarly({ missingTool: tool }, `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`missing target ${target}`, () => {
+    failsEarly(
+      { missingTarget: target },
+      `required Rust target ${target} is not installed (rustup target add ${target})`,
+    );
+  });
+}
+test("rustup failure", () => failsEarly({ rustupFails: true }, "cannot list installed Rust targets"));
+for (const name of ["FFI::Platypus", "Test2::V0"]) {
+  test(`missing Perl module ${name}`, () => {
+    failsEarly({ missingModule: name }, `required Perl module ${name} is missing`);
+  });
+}
+test("missing Python module pytest", () => {
+  failsEarly({ missingPytest: true }, "required Python module pytest is missing");
+});
+for (const [command, component] of [
+  ["fmt", "rustfmt"],
+  ["clippy", "clippy"],
+]) {
+  test(`missing ${component}`, () => {
+    failsEarly({ missingComponent: command }, `required Rust component ${component} is not installed`);
+  });
+}
+for (const name of [...officePackages, ...officeTools]) {
+  test(`missing Office.js prerequisite ${name}`, () => {
+    const message =
+      officeTools.includes(name)
+        ? `required tool ${name} is not installed`
+        : `required Office.js package ${name} is missing`;
+    failsEarly({ missingJs: name }, message);
+  });
+}
+test("complete prerequisites reach cargo", () => {
+  const result = runGate();
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+});
+
+function pinBlock() {
+  const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
+  assert.notEqual(start, -1);
+  const end = gate.indexOf("\nstep ", start + 1);
+  return gate.slice(start, end === -1 ? undefined : end);
+}
+
+function checkPins(lines) {
+  let result;
+  sandbox((root) => {
+    if (lines !== null) {
+      mkdirSync(join(root, ".github/workflows"), { recursive: true });
+      writeFileSync(join(root, ".github/workflows/test.yml"), lines);
+    }
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${pinBlock()}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH}` },
+    });
+  });
+  return result;
+}
+
+const hash = "a".repeat(40);
+for (const [name, lines, status] of [
+  ["unpinned action", "      - uses: actions/checkout@v4\n", 1],
+  ["pinned action", `      - uses: actions/checkout@${hash} # v4.2.2\n`, 0],
+  ["pinned action subpath", `        uses: owner/repo/path@${hash} # v1\n`, 0],
+  ["short hash", `      - uses: actions/checkout@${"a".repeat(7)} # v4.2.2\n`, 1],
+  ["missing tag comment", `      - uses: actions/checkout@${hash}\n`, 1],
+  ["no workflows", null, 0],
+]) {
+  test(name, () => {
+    const result = checkPins(lines);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+  });
+}
+
+test("repository workflow folder passes the pin check", () => {
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${pinBlock()}`], {
+    cwd: repo,
+    encoding: "utf8",
+    timeout: 5000,
+    env: { ...process.env, PATH: `${dirname(process.execPath)}:${process.env.PATH}` },
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("tool loop matches the prerequisite list", () => {
+  const match = gate.match(/for tool in([\s\S]*?);\s*do\s*\n\s*require_tool/);
+  assert.ok(match);
+  const listed = match[1].replace(/\\/g, " ").split(/\s+/).filter(Boolean);
+  assert.deepEqual(listed, tools);
+});
+
+test("skipped lines name only a missing repository file", () => {
+  const skipped = gate.split("\n").filter((line) => line.includes("SKIPPED"));
+  assert.deepEqual(
+    skipped.map((line) => line.trim()),
+    [
+      'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+      'echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"',
+      'echo "SKIPPED: excel/manifest.xml is not present; manifest check"',
+      'echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"',
+    ],
+  );
+  assert.doesNotMatch(gate, /\bhave(_go|_xll)?\b/);
+});
+
+test("XLL harness resolves its library beside the executable and reads repository documents", () => {
+  const start = gate.indexOf('step "XLL: UDF harness under wine"');
+  assert.notEqual(start, -1);
+  const block = gate.slice(start, gate.indexOf("\nprintf ", start));
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    const output = join(root, "target/xll");
+    mkdirSync(bin);
+    mkdirSync(output, { recursive: true });
+    mkdirSync(join(root, "tests/fixtures"), { recursive: true });
+    mkdirSync(join(root, "docs"));
+    writeFileSync(join(root, "docs/excel-xll.md"), "document check\n");
+    for (const name of ["harness.exe", "ricemath_htconv.xll"]) {
+      writeFileSync(join(output, name), "");
+    }
+    writeFileSync(join(bin, "cargo"), "#!/bin/bash\nprintf 'fixture replay\\n'\n");
+    writeFileSync(join(bin, "wine"), `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const path = require('node:path');
+fs.accessSync(args[0]);
+fs.accessSync(path.join(path.dirname(args[0]), args[1]));
+fs.accessSync(args[2]);
+fs.accessSync(args[3]);
+fs.accessSync('docs/excel-xll.md');
+process.stdout.write(JSON.stringify({ cwd: process.cwd(), args, prefix: process.env.WINEPREFIX }));
+`);
+    for (const name of ["cargo", "wine"]) chmodSync(join(bin, name), 0o755);
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${block}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const invocation = JSON.parse(result.stdout);
+    assert.equal(invocation.cwd, root);
+    assert.equal(invocation.args[1], basename(invocation.args[1]));
+    assert.equal(resolve(invocation.cwd, invocation.args[0]), join(output, "harness.exe"));
+    assert.equal(
+      resolve(dirname(resolve(invocation.cwd, invocation.args[0])), invocation.args[1]),
+      join(output, "ricemath_htconv.xll"),
+    );
+    assert.equal(resolve(invocation.cwd, invocation.args[2]), join(output, "fixture_results.tsv"));
+    assert.equal(resolve(invocation.cwd, invocation.args[3]), join(root, "tests/fixtures"));
+    assert.equal(invocation.prefix, join(output, "wine"));
+  });
+});
+
+test("XLL and harness link the GCC runtime statically", () => {
+  const start = gate.indexOf("XLL_CC=x86_64-w64-mingw32-gcc");
+  const end = gate.indexOf('step "XLL: clang-tidy and cppcheck"', start);
+  assert.ok(start >= 0 && end > start);
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "cargo"), "#!/bin/bash\nexit 0\n");
+    writeFileSync(join(bin, "x86_64-w64-mingw32-gcc"), `#!${process.execPath}
+process.stdout.write(JSON.stringify(process.argv.slice(2)) + '\\n');
+`);
+    for (const name of ["cargo", "x86_64-w64-mingw32-gcc"]) chmodSync(join(bin, name), 0o755);
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const commands = result.stdout.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(commands.length, 2);
+    for (const args of commands) assert.ok(args.includes("-static-libgcc"), JSON.stringify(args));
+    assert.ok(commands[0].includes("excel-xll/src/xll.c"));
+    assert.ok(commands[1].includes("excel-xll/tests/harness.c"));
+  });
+});
