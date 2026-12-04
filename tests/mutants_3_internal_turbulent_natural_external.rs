@@ -71,7 +71,7 @@ fn sphere_effective_rayleigh_lower_boundary() {
 /// Given a zero Colebrook root, iteration must reject it as nonconvergent.
 #[test]
 fn colebrook_zero_root_error() {
-    for re in [100.0_f64, 1e4, 1e8] {
+    for re in [100.0_f64, 1e4, 1e8, 1e20, f64::MAX] {
         assert_eq!(
             colebrook_friction_factor(re, 3.7),
             Err(Error::NoValue {
@@ -79,6 +79,17 @@ fn colebrook_zero_root_error() {
             })
         );
     }
+}
+
+/// Given an exactly zero initial root, f32 must report failed convergence.
+#[test]
+fn colebrook_zero_initial_root_error_f32() {
+    assert_eq!(
+        colebrook_friction_factor(f32::MAX, 3.7),
+        Err(Error::NoValue {
+            reason: "Colebrook iteration did not converge",
+        })
+    );
 }
 
 /// Given extrapolated but solvable inputs, all Newton steps must converge to a value.
