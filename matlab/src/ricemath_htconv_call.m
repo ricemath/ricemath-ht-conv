@@ -85,7 +85,7 @@ function names = argument_names(name)
     names = {};
     file = which(['ricemath.htconv.' name]);
     if isempty(file)
-        return;
+        return
     end
     line = strtok(fileread(file), char(10));
     tok = regexp(line, '\(([^)]*)\)', 'tokens', 'once');
