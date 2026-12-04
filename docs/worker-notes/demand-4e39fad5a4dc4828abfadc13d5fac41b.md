@@ -13,3 +13,4 @@ The cache override resolved staticcheck. Full gate now passes Go lint with 0 iss
 Go race tests and benchmarks pass. Full gate is running the required cross-platform Go builds.
 Python tests pass (159), Perl tests pass (981), and MATLAB replay passes (8052 rows, zero differences). Full gate reached Excel checks.
 Full gate passed all 27 Excel tests and Windows cross builds, then failed XLL include-cleaner: size_t has no directly included provider in both C files. I will inspect the permitted include-only correction.
+XLL lint fails because Windows headers define size_t before the existing stddef.h include. Testing a gate-only preinclude of the standard header, without changing or disabling lint checks.
