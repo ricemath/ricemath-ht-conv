@@ -6,3 +6,4 @@ Petukhov zero-denominator branch is equivalent after Range::value; added Shah ex
 Added boundary tests using reciprocal checks and jump ordering, with no copied formula or fixture constants; focused compilation is running.
 Focused test found f32 reciprocal skips equality; corrected that test to check straddling neighbors. f64 reaches equality and will kill the comparison mutant.
 Corrected tests are running; targeted mutation run will prove Shah is caught and Petukhov remains equivalent, while full initial sweep continues.
+Focused tests pass in 0.00 s; rustfmt, clippy, fixture/spec checks and lint standard pass. Corrected the targeted mutation filter to match tool naming.
