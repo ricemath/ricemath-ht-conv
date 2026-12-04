@@ -38,9 +38,14 @@ await test("Given a missing custom function, when coverage runs, then it names t
     const incomplete = Object.fromEntries(
       Object.entries(functions).filter(([key]): boolean => key !== name),
     );
-    assert.throws((): void => checkCoverage(incomplete), {
-      message: `missing custom function for ${member}`,
-    });
+    assert.throws(
+      (): void => {
+        checkCoverage(incomplete);
+      },
+      {
+        message: `missing custom function for ${member}`,
+      },
+    );
   }
 });
 const bound: Partial<Record<string, (...args: number[]) => number>> = functions;
