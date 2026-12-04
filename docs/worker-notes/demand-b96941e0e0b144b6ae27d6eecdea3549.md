@@ -2,3 +2,4 @@ Implement the Excel user guide, checked example, and README binding link.
 Start with documentation tests that fail before the guide exists.
 Use the existing wasm wrapper and Excel function metadata; change only authorized files plus this required record.
 Run focused Node checks and the declared project gate; leave commits to the launcher.
+Confirmed 54 registered functions and an empty CodeGraph index; use repository sources for the guide.
