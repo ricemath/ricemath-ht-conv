@@ -161,8 +161,8 @@ The gate uses MinGW GCC with `-std=c11 -O2`, the include paths `-Icapi/include` 
 When installed, clang-tidy runs with `excel-xll/.clang-tidy`, targeting `x86_64-w64-mingw32` and the
 MinGW system headers. cppcheck runs with `--platform=win64
 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`.
-Exceptions require a specific check and reason: `// NOLINT(<check>): <reason>` or `//
-cppcheck-suppress <id> ; <reason>`. The repository's exception baseline may only shrink.
+Exceptions require a specific check and reason: `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`. The repository's exception baseline may only shrink.
 
 The gate generates native C results from the existing fixtures and runs:
 
