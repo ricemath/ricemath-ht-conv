@@ -304,10 +304,14 @@ bad = False
 for path in sorted(pathlib.Path("excel").rglob("*")):
     if path.suffix not in (".ts", ".js", ".mjs"):
         continue
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if "eslint-disable" in line and not re.fullmatch(
-            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", line
+    text = path.read_text()
+    tokens = r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|(//[^\n]*|/\*[\s\S]*?\*/)'''
+    for match in re.finditer(tokens, text):
+        comment = match.group(1)
+        if comment and "eslint-disable" in comment and not re.fullmatch(
+            r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", comment
         ):
+            number = text.count("\n", 0, match.start()) + 1
             print(f"{path}:{number}: lint exception requires a named rule and -- reason")
             bad = True
 sys.exit(int(bad))
