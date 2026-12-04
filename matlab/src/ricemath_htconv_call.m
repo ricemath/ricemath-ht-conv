@@ -7,8 +7,8 @@ function [r, err] = ricemath_htconv_call(name, varargin)
     %
     %   [R, ERR] = RICEMATH_HTCONV_CALL(NAME, ...) never throws for a C status.
     %   On a status, R is [] and ERR is a struct with the fields status, kind_name,
-    %   message, field and reason; the numeric detail fields that the C library
-    %   sets are added. On success ERR is [].
+    %   message, field and reason (the detail fields that this version sets).
+    %   On success ERR is [].
     %
     %   Copyright (c) 2026 Kevin J. Rice
     err = [];
