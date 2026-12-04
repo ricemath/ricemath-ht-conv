@@ -523,6 +523,13 @@ mod tests {
         check_text(&d.reason, reason);
     }
     #[test]
+    fn copy_text_cuts_at_a_char_boundary_and_keeps_the_nul() {
+        let mut buf = [7 as c_char; 3];
+        copy_text("a\u{e9}", &mut buf);
+        assert_eq!(buf[0].to_ne_bytes()[0], b'a');
+        assert_eq!(buf[1], 7);
+    }
+    #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmHtconvErrorDetail>(), 208);
         assert_eq!([offset_of!(RmHtconvErrorDetail, code), offset_of!(RmHtconvErrorDetail, set),
