@@ -3,3 +3,5 @@ I will update only prerequisite handling and authorized assertions that retain o
 I will preserve file guards and run focused regressions followed by tools/gate.sh.
 Prerequisite regressions pass: 51 tests. Required Windows target is installed in this checkout environment.
 The retained Excel dispatch test still expects skipped tools; I will update its isolated gate assertions.
+Updated the Excel missing-tool checks to require exit 1 with the exact error and no SKIPPED or GATE GREEN; package integrity and lint checks remain.
+Full gate has passed prerequisite, pinning, formatting, Clippy, and initial lint checks; Rust workspace tests are running.
