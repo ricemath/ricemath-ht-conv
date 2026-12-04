@@ -25,7 +25,16 @@ fn assisting_flag_rejects_other_codes() {
 
 #[test]
 fn error_kind_is_code_and_255() {
-    for (code, kind) in [(0, 0), (1, 1), (6, 6), (256 + 3, 3), (0x1234_5604, 4), (-1, 255), (255, 255), (256, 0)] {
+    for (code, kind) in [
+        (0, 0),
+        (1, 1),
+        (6, 6),
+        (256 + 3, 3),
+        (0x1234_5604, 4),
+        (-1, 255),
+        (255, 255),
+        (256, 0),
+    ] {
         assert_eq!(rm_htconv_error_kind(code), kind, "code {code}");
     }
 }
