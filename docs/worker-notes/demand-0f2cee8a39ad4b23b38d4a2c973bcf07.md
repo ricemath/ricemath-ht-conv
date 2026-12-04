@@ -34,3 +34,4 @@ Initial full sweep finished: 246 tested, 2 missed, 188 caught, 56 unviable, no t
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
 Gate still fails in pre-existing Excel gate-skip test after exporting J: extracted fragment also executes XLL checks. Investigating read-only to distinguish an environment workaround from protected-code defect.
+Monitoring full mutation validation and gate retry; targeted tests prove one kill and one equivalent; no production edits.
