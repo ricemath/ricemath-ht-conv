@@ -1,0 +1,13 @@
+function r = churchill_chu_horizontal_cylinder_nusselt(ra, pr)
+%CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT The mean Nusselt number of natural convection on an isothermal horizontal cylinder
+%   R = CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT(RA, PR) calls the C library through the MEX gateway.
+%
+%   Inputs: real numeric arrays, broadcast; scalars expand. Dimensionless unless
+%   the C header says otherwise; heat_flow, layout, assisting, rows: integer codes.
+%   A single input calls the single precision export and gives single results.
+%   Outputs: struct R with fields value and out_of_range, in the shape of the input.
+%   Errors: ricemath:htconv:<kind name> with the error detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+    r = ricemath_htconv_call('churchill_chu_horizontal_cylinder_nusselt', ra, pr);
+end

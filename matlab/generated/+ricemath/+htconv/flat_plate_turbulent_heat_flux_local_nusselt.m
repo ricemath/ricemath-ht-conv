@@ -1,0 +1,13 @@
+function r = flat_plate_turbulent_heat_flux_local_nusselt(re, pr)
+%FLAT_PLATE_TURBULENT_HEAT_FLUX_LOCAL_NUSSELT flat plate turbulent heat flux local nusselt; Re from 5e5 to 1e8; Pr from 0.6 to 60.
+%   R = FLAT_PLATE_TURBULENT_HEAT_FLUX_LOCAL_NUSSELT(RE, PR) calls the C library through the MEX gateway.
+%
+%   Inputs: real numeric arrays, broadcast; scalars expand. Dimensionless unless
+%   the C header says otherwise; heat_flow, layout, assisting, rows: integer codes.
+%   A single input calls the single precision export and gives single results.
+%   Outputs: struct R with fields value and out_of_range, in the shape of the input.
+%   Errors: ricemath:htconv:<kind name> with the error detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+    r = ricemath_htconv_call('flat_plate_turbulent_heat_flux_local_nusselt', re, pr);
+end
