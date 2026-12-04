@@ -15,3 +15,4 @@ Gate continues through no_std and cross-language validation. Focused Excel tests
 Legacy wasm replay also assumed exactly 31 functions. Aligned its metadata count with 41 while retaining coverage for all 31 original stream functions; appended functions are covered by Excel fixture replay and new f64/f32 Rust bit tests. This is the test adjustment required by the authorized wasm extension.
 Legacy wasm replay passes all 8052 original f64/f32 rows and 18 wrapper checks after metadata alignment. Final full gate rerun is in progress; diff whitespace check is clean.
 Final gate passed Rust/C/wasm checks, then Go staticcheck failed writing its read-only home cache. Rerunning the unchanged gate with XDG and golangci caches under target; no project configuration change.
+Gate rerun uses writable caches through environment variables only. Waiting for remaining Go and language-wrapper checks; source work is complete.
