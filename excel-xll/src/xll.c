@@ -16,36 +16,111 @@ static XLOPER12 *finish(int32_t status, const rm_htconv_estimate *estimate) {
     else { output.val.err = kind == RM_HTCONV_INVALID_INPUT || kind == RM_HTCONV_NO_VALUE ? xlerrNum : xlerrValue; }
     return &output;
 }
-typedef int32_t (*Estimate2)(double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
-typedef int32_t (*Estimate3)(double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
-static XLOPER12 *estimate2(Estimate2 function, double a, double b) {
+static int enum_value(double value) { return value == 0 || value == 1; }
+static int row_value(double value) {
+    return value >= 1 && value <= UINT32_MAX && (double)(uint32_t)value == value;
+}
+typedef int32_t (*EstimateE1)(double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE1(EstimateE1 function, double a) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateE2)(double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE2(EstimateE2 function, double a, double b) {
     rm_htconv_estimate estimate = {0};
     int32_t status = function(a, b, &estimate, NULL);
     return finish(status, &estimate);
 }
-static XLOPER12 *estimate3(Estimate3 function, double a, double b, double c) {
+typedef int32_t (*EstimateE3)(double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE3(EstimateE3 function, double a, double b, double c) {
     rm_htconv_estimate estimate = {0};
     int32_t status = function(a, b, c, &estimate, NULL);
     return finish(status, &estimate);
 }
-#define E2(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b); \
-    XLOPER12 *WINAPI xll_##name(double a, double b) { return estimate2(rm_htconv_##name, a, b); }
-#define E3(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b, double c); \
-    XLOPER12 *WINAPI xll_##name(double a, double b, double c) { return estimate3(rm_htconv_##name, a, b, c); }
+typedef int32_t (*EstimateE4)(double, double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE4(EstimateE4 function, double a, double b, double c, double d) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, d, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateD3)(double, double, int32_t, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateD3(EstimateD3 function, double a, double b, int32_t c) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateM4)(double, double, double, int32_t, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateM4(EstimateM4 function, double a, double b, double c, int32_t d) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, d, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateL5)(int32_t, double, double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateL5(EstimateL5 function, int32_t a, double b, double c, double d, double e) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, d, e, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateL3)(int32_t, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateL3(EstimateL3 function, int32_t a, double b, double c) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateLR2)(int32_t, uint32_t, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, &estimate, NULL);
+    return finish(status, &estimate);
+}
+#define DEFINE(name, params, expression) __declspec(dllexport) XLOPER12 *WINAPI xll_##name params; \
+    XLOPER12 *WINAPI xll_##name params { return (expression); }
+#define E1(name) DEFINE(name, (double a), estimateE1(rm_htconv_##name, a))
+#define E2(name) DEFINE(name, (double a, double b), estimateE2(rm_htconv_##name, a, b))
+#define E3(name) DEFINE(name, (double a, double b, double c), estimateE3(rm_htconv_##name, a, b, c))
+#define E4(name) DEFINE(name, (double a, double b, double c, double d), estimateE4(rm_htconv_##name, a, b, c, d))
+#define D3(name) DEFINE(name, (double a, double b, double c), enum_value(c) ? estimateD3(rm_htconv_##name, a, b, (int32_t)c) : finish(RM_HTCONV_INVALID_INPUT, NULL))
+#define M4(name) DEFINE(name, (double a, double b, double c, double d), enum_value(d) ? estimateM4(rm_htconv_##name, a, b, c, (int32_t)d) : finish(RM_HTCONV_INVALID_INPUT, NULL))
+#define L5(name) DEFINE(name, (double a, double b, double c, double d, double e), enum_value(a) ? estimateL5(rm_htconv_##name, (int32_t)a, b, c, d, e) : finish(RM_HTCONV_INVALID_INPUT, NULL))
+#define L3(name) DEFINE(name, (double a, double b, double c), enum_value(a) ? estimateL3(rm_htconv_##name, (int32_t)a, b, c) : finish(RM_HTCONV_INVALID_INPUT, NULL))
+#define LR2(name) DEFINE(name, (double a, double b), enum_value(a) && row_value(b) ? estimateLR2(rm_htconv_##name, (int32_t)a, (uint32_t)b) : finish(RM_HTCONV_INVALID_INPUT, NULL))
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
+#undef DEFINE
+#undef E1
 #undef E2
 #undef E3
+#undef E4
+#undef D3
+#undef M4
+#undef L5
+#undef L3
+#undef LR2
+#define E1 "QB$"
 #define E2 "QBB$"
 #define E3 "QBBB$"
+#define E4 "QBBBB$"
+#define D3 "QBBB$"
+#define M4 "QBBBB$"
+#define L5 "QBBBBB$"
+#define L3 "QBBB$"
+#define LR2 "QBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, shape, "HTCONV." #id, help},
 static const struct { const char *procedure, *types, *name, *help; } rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+#undef E1
 #undef E2
 #undef E3
+#undef E4
+#undef D3
+#undef M4
+#undef L5
+#undef L3
+#undef LR2
 static void text(XLOPER12 *value, XCHAR buffer[256], const char *source) {
     size_t length = strlen(source);
     if (length > 255) { length = 255; }

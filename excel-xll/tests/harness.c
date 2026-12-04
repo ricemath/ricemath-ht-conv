@@ -24,7 +24,16 @@ static int equal(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
-#define UDF(name, id, shape, help) {"xll_" #name, "HTCONV." #id, #shape, 0},
+#define TYPE_E1 "QB$"
+#define TYPE_E2 "QBB$"
+#define TYPE_E3 "QBBB$"
+#define TYPE_E4 "QBBBB$"
+#define TYPE_D3 "QBBB$"
+#define TYPE_M4 "QBBBB$"
+#define TYPE_L5 "QBBBBB$"
+#define TYPE_L3 "QBBB$"
+#define TYPE_LR2 "QBB$"
+#define UDF(name, id, shape, help) {"xll_" #name, "HTCONV." #id, TYPE_##shape, 0},
 static struct { const char *procedure, *name, *shape; unsigned seen; } rows[] = {
 #include "udf_list.h"
 };
@@ -45,7 +54,7 @@ int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **ar
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (!equal(args[1], rows[i].procedure)) { continue; }
         ++rows[i].seen;
-        check(equal(args[2], strcmp(rows[i].shape, "E2") == 0 ? "QBB$" : "QBBB$"), "type text");
+        check(equal(args[2], rows[i].shape), "type text");
         check(equal(args[3], rows[i].name), "Excel name");
         check(equal(args[6], "ricemath htconv"), "category");
         check(args[9] != NULL && args[9]->xltype == xltypeStr && args[9]->val.str != NULL && args[9]->val.str[0] > 0, "help");
@@ -69,13 +78,34 @@ static void numeric(const XLOPER12 *result, const rm_htconv_estimate *expected) 
 static void invalid(const XLOPER12 *result) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input #NUM!");
 }
-#define TEST_E2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, &expected, NULL) == 0, "C success"); \
-    numeric(call(10000, 0.7), &expected); invalid(call(-1, 0.7)); invalid(call(10000, 0)); } while (0)
-#define TEST_E3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, 2, &expected, NULL) == 0, "C success"); \
-    numeric(call(10000, 0.7, 2), &expected); invalid(call(-1, 0.7, 2)); invalid(call(10000, 0.7, 0)); } while (0)
 #include "replay.c"
+#define TEST_E1(name) do { Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(0.5, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(0.5), &expected); invalid(call(-1)); } while (0)
+#define TEST_E2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(10000, 0.7, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(10000, 0.7), &expected); invalid(call(-1, 0.7)); } while (0)
+#define TEST_E3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(10000, 0.7, 2, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(10000, 0.7, 2), &expected); invalid(call(-1, 0.7, 2)); } while (0)
+#define TEST_E4(name) do { Call4 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(1000, 0.7, 0.1, 1, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(1000, 0.7, 0.1, 1), &expected); invalid(call(-1, 0.7, 0.1, 1)); } while (0)
+#define TEST_D3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(10000, 0.7, 0, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(10000, 0.7, 0), &expected); invalid(call(-1, 0.7, 0)); invalid(call(10000, 0.7, 0.5)); invalid(call(10000, 0.7, 2)); } while (0)
+#define TEST_M4(name) do { Call4 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(10, 5, 3, 1, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(10, 5, 3, 1), &expected); invalid(call(-1, 5, 3, 1)); invalid(call(10, 5, 3, 0.5)); invalid(call(10, 5, 3, 2)); } while (0)
+#define TEST_L5(name) do { Call5 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(0, 10000, 0.7, 0.7, 1, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(0, 10000, 0.7, 0.7, 1), &expected); invalid(call(-1, 10000, 0.7, 0.7, 1)); invalid(call(0.5, 10000, 0.7, 0.7, 1)); invalid(call(2, 10000, 0.7, 0.7, 1)); } while (0)
+#define TEST_L3(name) do { Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(0, 2, 2, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(0, 2, 2), &expected); invalid(call(-1, 2, 2)); invalid(call(0.5, 2, 2)); invalid(call(2, 2, 2)); } while (0)
+#define TEST_LR2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(0, 5, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(0, 5), &expected); invalid(call(-1, 5)); invalid(call(0.5, 5)); invalid(call(2, 5)); invalid(call(0, -1)); invalid(call(0, 0)); invalid(call(0, 0.5)); invalid(call(0, 4294967296.0)); } while (0)
 static void coverage(void) {
     static const char *const required[] = {
         "xll_dittus_boelter_nusselt",
