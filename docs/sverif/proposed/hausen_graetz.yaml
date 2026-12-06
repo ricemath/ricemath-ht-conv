@@ -1,0 +1,30 @@
+# Draft only; all paths below are planned implementation destinations.
+name: hausen_graetz
+module: internal_laminar
+status: proposed
+row: unassigned
+functions: [hausen_graetz_nusselt]
+signatures: |
+  pub fn hausen_graetz_nusselt<T: Float>(gz: T, re: T) -> Result<Estimate<T>, Error>
+summary: "Mean Hausen Nu from a supplied Graetz number; Re is retained solely for the laminar validity check. Gz=(D/L) Re Pr."
+fixture: "../data/hausen_graetz.tsv hausen_graetz_nusselt"
+formula: "Check gz then re; evaluate 3.66 + 0.0668 Gz/(1+0.04 Gz^(2/3)) using the stable power/order of the existing Hausen method. Do not reconstruct Pr or D/L in the core."
+range_note: "Finite gz >= 0 and re > 0; invalid names gz then re. Re > 2300 flags re; no additional Gz range is asserted by the repository spec. Nonpositive/nonfinite result gives NoValue; gz=0 gives the fully developed limit."
+citations:
+  - source: "spec/internal_laminar.yaml (repository specification; MIT OR Apache-2.0)"
+    locator: "formula, range_note, citations and validation"
+    read: direct
+  - source: "Hausen (1943), already cited in spec/internal_laminar.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent 70-digit Gz equation, S cross-check and float mirror; generate zero/small/large Gz, Re=2300 and neighbors, invalid pairs and f32-rounded cases; measure each tolerance."
+    test: tests/hausen_graetz.rs
+  - route: X
+    what: "Proposed ht 1.2.0 laminar_entry_thermal_Hausen with Re=re, Pr=1, D=1, L=re/gz. Use only positive representable adapters; Gz=0 has no finite-length adapter and remains O/P only."
+    test: tests/hausen_graetz.rs
+  - route: P
+    what: "Given fixed Gz, when Re varies within the laminar range, then value is invariant; test original Hausen equivalence, zero-Gz limit, increasing Gz and first-invalid order."
+    test: tests/hausen_graetz.rs
+types: [f32, f64]
