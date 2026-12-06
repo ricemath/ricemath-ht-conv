@@ -83,9 +83,12 @@ and O/X/P plans. Validate structure with a transient Node script (no stored stat
 Given the checkout, when the configured local-cache gate runs, then require exit 0
 and final line GATE GREEN. The prescribed in-checkout temporary directory made
 MATLAB test_pkg reject its package output; retry with a run-local temporary
-directory outside the checkout, keeping the cache local. Wine also needs a
-writable run-local runtime directory for its test harness socket. These are
-environment overrides, not gate or source changes. Required worker notes are the sole administrative scope
+directory outside the checkout, keeping the cache local. That retry passed
+MATLAB; the final XLL Wine harness then failed because its runtime socket
+directory is read-only. A further retry with a writable XDG_RUNTIME_DIR still
+used that inaccessible directory. No run reached GATE GREEN. All preceding
+stages passed; the Wine harness remains environment-blocked. Focused Node
+structure/scope checks passed. No gate or source changes were made. Required worker notes are the sole administrative scope
 exception outside docs/sverif/; all expansion deliverables stay inside this folder.
 
 ## Ranked start order and decisions
