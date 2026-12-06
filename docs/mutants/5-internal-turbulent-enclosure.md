@@ -22,3 +22,24 @@ precisions. These tests pin observable contracts; they cannot distinguish equiva
 mutations. The existing `tests/mutants_2_tube_bank_internal_classic.rs` checks every
 row-table node in f64; the fixture replays cover both precisions. No fixture values
 were added or altered, and no production defect was found in these eleven cases.
+
+Validation with cargo-mutants 27.1.0 selected exactly the eleven mutations above,
+with the full crate test suite enabled. Across the completed runs, all eleven
+were MISSED and none timed out. The initial eleven-case run reported eight
+MISSED and three unviable Gnielinski builds; direct compiler output identified
+`No space left on device` in the temporary filesystem. Subsequent smaller builds
+confirmed all three Gnielinski mutations as MISSED, using checkout-backed scratch
+space for the two comparisons. These build failures are not counted as kills.
+
+The broad command found 516 mutations and was stopped after reporting the first
+Hollands comparison as MISSED: at the measured build/test speed the complete
+sweep exceeds the session budget. The supplied eleven mutations were then selected
+by function and operator; the broad sweep was not completed. All runs used at most
+two jobs to respect the repository CPU limit.
+
+The four new tests pass in default and no_std modes in 0.00 seconds. The first
+project gate run passed all Rust tests, docs, the microcontroller build, C smoke
+tests and wasm replay, then stopped when Go static analysis exhausted temporary
+storage. A gate retry uses scratch space and caches under ignored `target/`, with
+incremental compilation and debug information disabled; no repository build or
+lint configuration was changed.
