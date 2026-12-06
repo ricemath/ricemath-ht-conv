@@ -9,3 +9,4 @@ Focused Node checks passed: 13 complete table rows, five matching spec schemas, 
 Confirmed base-relative diff contains only six expansion files plus the explicitly required worker note; no code or fixture changes. Gate continues.
 Final structure and base-relative scope checks passed after review; workspace tests passed and the gate is now checking no_std and bindings.
 - 2026-12-06T21:14:34Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/sverif/expansion.md, docs/sverif/proposed/dittus_boelter_inverse.yaml, docs/sverif/proposed/gnielinski_smooth.yaml, docs/sverif/proposed/hausen_graetz.yaml, docs/sverif/proposed/seban_shimazaki_re_pr.yaml, docs/sverif/proposed/vertical_plate_grashof.yaml, docs/worker-notes/demand-ca8c450df56746faac985a1a7d06d6ad.md.
+Gate passed no_std, microcontroller, C smoke and wasm parity (8052 rows); Go and remaining language checks are in progress. No failures so far.
