@@ -52,5 +52,5 @@ directory. The earlier retry was stopped after that environment mismatch.
 
 That retry passed MATLAB packaging/replay, all 27 Excel tests and XLL build/lint,
 then Wine could not create its server directory under the read-only runtime path.
-The next retry sets `XDG_RUNTIME_DIR` to a private directory under `target/` as
-well. These retries change only process environment and generated build output.
+The next retry sets `XDG_RUNTIME_DIR` to a private, short external scratch
+path so Wine can create its Unix sockets within the path-length limit. These retries change only process environment and generated build output.
