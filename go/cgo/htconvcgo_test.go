@@ -105,12 +105,15 @@ func inputs(t testing.TB, table *fixture.Table, row []string, f any) []reflect.V
 	return a
 }
 
-func call(f any, a []reflect.Value) (float64, string, error) {
+func call(f any, a []reflect.Value) (value float64, outOfRange string, err error) {
 	out := reflect.ValueOf(f).Call(a)
 	est := out[0]
-	var err error
 	if !out[1].IsNil() {
-		err = out[1].Interface().(error)
+		var ok bool
+		err, ok = out[1].Interface().(error)
+		if !ok {
+			panic("reflected result does not implement error")
+		}
 	}
 	return est.FieldByName("Value").Float(), est.FieldByName("OutOfRange").String(), err
 }
@@ -150,7 +153,7 @@ func TestFixtureAgreement(t *testing.T) {
 					}
 					rows++
 					total++
-					checkRow(t, table, row, c, width, &equal, &values)
+					checkRow(t, table, row, &c, width, &equal, &values)
 				}
 				if rows == 0 {
 					t.Fatal("no fixture rows")
@@ -161,7 +164,7 @@ func TestFixtureAgreement(t *testing.T) {
 	}
 }
 
-func checkRow(t *testing.T, table *fixture.Table, row []string, c agreementCase, width string, equal, values *int) {
+func checkRow(t *testing.T, table *fixture.Table, row []string, c *agreementCase, width string, equal, values *int) {
 	t.Helper()
 	cf, gf, eps := c.c64, c.go64, 0x1p-52
 	if width != "" {
@@ -224,7 +227,7 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmarkArgs(b *testing.B, name string) (htconv.TubeLayout, []float64) {
+func benchmarkArgs(b *testing.B, name string) (layout htconv.TubeLayout, args []float64) {
 	b.Helper()
 	table, err := fixture.Read("../../tests/fixtures/values.tsv")
 	if err != nil {
@@ -234,7 +237,7 @@ func benchmarkArgs(b *testing.B, name string) (htconv.TubeLayout, []float64) {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue
 		}
-		layout := htconv.TubeLayoutAligned
+		layout = htconv.TubeLayoutAligned
 		if row[table.Col("variant")] == "staggered" {
 			layout = htconv.TubeLayoutStaggered
 		}
