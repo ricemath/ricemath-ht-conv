@@ -54,3 +54,10 @@ That retry passed MATLAB packaging/replay, all 27 Excel tests and XLL build/lint
 then Wine could not create its server directory under the read-only runtime path.
 The next retry sets `XDG_RUNTIME_DIR` to a private, short external scratch
 path so Wine can create its Unix sockets within the path-length limit. These retries change only process environment and generated build output.
+
+Final gate result: blocked by the environment, not green. Every preceding step
+passed, including MATLAB packaging/replay, Excel tests and XLL build/lint. The
+Wine harness still exits with `wineserver: mkdir /run/user/1000/wine/server-...:
+Read-only file system` despite the private runtime-directory override. No
+protected runtime path or gate implementation was changed. The XLL UDF harness
+and later gate steps therefore remain unverified in this environment.
