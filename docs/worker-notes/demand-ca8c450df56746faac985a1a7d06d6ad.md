@@ -15,3 +15,4 @@ Gate cross builds are still running without a reported failure; retaining the fi
 Prescribed gate failed in MATLAB test_pkg: its output must be outside the checkout, incompatible with the requested in-checkout TMPDIR. Retrying with a run-specific /tmp folder; no protected file changes.
 Recorded the temporary-directory conflict in expansion.md; rerun passed cached core, C, wasm, Go and Python checks and is reaching MATLAB again.
 MATLAB package test passed with external run-local TMPDIR; Excel Node tests passed, including fixture replay. Waiting for the last gate stages.
+Second gate reached XLL harness but Wine could not create its server socket in the read-only runtime directory. Retrying with a writable isolated runtime directory and external temporary directory.
