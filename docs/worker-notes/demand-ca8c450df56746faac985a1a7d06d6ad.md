@@ -16,3 +16,4 @@ Prescribed gate failed in MATLAB test_pkg: its output must be outside the checko
 Recorded the temporary-directory conflict in expansion.md; rerun passed cached core, C, wasm, Go and Python checks and is reaching MATLAB again.
 MATLAB package test passed with external run-local TMPDIR; Excel Node tests passed, including fixture replay. Waiting for the last gate stages.
 Second gate reached XLL harness but Wine could not create its server socket in the read-only runtime directory. Retrying with a writable isolated runtime directory and external temporary directory.
+Third gate run uses isolated writable temporary/runtime directories; cached checks have passed through Python and Perl. Documentation records both environment constraints.
