@@ -43,3 +43,9 @@ tests and wasm replay, then stopped when Go static analysis exhausted temporary
 storage. A gate retry uses scratch space and caches under ignored `target/`, with
 incremental compilation and debug information disabled; no repository build or
 lint configuration was changed.
+
+The checkout-backed retry also passed Go static analysis, race tests and cross
+builds, 159 Python tests and 981 Perl tests. MATLAB's packaging tests require a
+temporary output outside the source tree, so the final gate retry retains large
+caches in `target/` but places temporary files in the task-owned external scratch
+directory. The earlier retry was stopped after that environment mismatch.
