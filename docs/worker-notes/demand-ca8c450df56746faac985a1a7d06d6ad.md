@@ -4,3 +4,4 @@ Check scope, candidate coverage and draft structure, then run the configured gat
 The required worker note is the sole administrative file outside docs/sverif/.
 Repository exclusions and existing extension specs read; upstream documentation unavailable without prohibited network access.
 - 2026-12-06T21:10:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ca8c450df56746faac985a1a7d06d6ad.md.
+Wrote 13 candidate scopes and five proposed specs; drafts use repository equations and disclose unavailable upstream checks.

@@ -1,0 +1,30 @@
+# Draft only; all paths below are planned implementation destinations.
+name: dittus_boelter_inverse
+module: internal_turbulent
+status: proposed
+row: unassigned
+functions: [dittus_boelter_reynolds]
+signatures: |
+  pub fn dittus_boelter_reynolds<T: Float>(nu: T, pr: T, heat_flow: HeatFlow) -> Result<Estimate<T>, Error>
+summary: "Inverse Dittus-Boelter: return required Reynolds number as the Estimate value, not a Nusselt number."
+fixture: "../data/dittus_boelter_inverse.tsv dittus_boelter_reynolds"
+formula: "Check nu then pr; choose n=0.4 for ToFluid or 0.3 for FromFluid; Re=(Nu/(0.023 Pr^n))^(1/0.8). Proposed stable evaluation through ln/exp when direct intermediates overflow; lock operation order and mirror before coding."
+range_note: "Finite nu > 0 and pr > 0; invalid names nu then pr. NoValue if inferred Re is not positive finite. Proposed validity precedence re then pr: inferred Re >= 1e4, 0.6 <= pr <= 160. re is a derived-output flag; checked returns that name. This is algebraic sizing within the forward correlation, not a transition solver."
+citations:
+  - source: "spec/internal_turbulent.yaml (repository specification; MIT OR Apache-2.0)"
+    locator: "formula, range_note, citations and validation"
+    read: direct
+  - source: "Dittus and Boelter (1930), textbook form already cited in spec/internal_turbulent.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent 70-digit analytic inverse, S as independent root solve of the forward equation; generate both HeatFlow variants, inferred Re boundary neighbors, Pr bounds, invalid-pair order, extreme inputs and f32-rounded cases; use inverse conditioning for scale."
+    test: tests/dittus_boelter_inverse.rs
+  - route: X
+    what: "Proposed ht 1.2.0 turbulent_Dittus_Boelter(revised=True), heating mapped to HeatFlow, evaluated at independently inferred Re and compared to target Nu. This is forward consistency, not an independent upstream inverse."
+    test: tests/dittus_boelter_inverse.rs
+  - route: P
+    what: "Given increasing target Nu at fixed Pr/HeatFlow, when inverted, then Re increases; test forward/inverse round trips to propagated tolerance, both variants, Pr=1 agreement and derived re flag."
+    test: tests/dittus_boelter_inverse.rs
+types: [f32, f64]

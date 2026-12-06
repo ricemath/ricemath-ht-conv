@@ -1,0 +1,30 @@
+# Draft only; all paths below are planned implementation destinations.
+name: vertical_plate_grashof
+module: natural_external
+status: proposed
+row: unassigned
+functions: [churchill_chu_vertical_plate_grashof_nusselt]
+signatures: |
+  pub fn churchill_chu_vertical_plate_grashof_nusselt<T: Float>(gr: T, pr: T) -> Result<Estimate<T>, Error>
+summary: "Churchill-Chu full vertical-plate mean Nu from Gr and Pr; groups use plate height and the same property convention as the existing function."
+fixture: "../data/vertical_plate_grashof.tsv churchill_chu_vertical_plate_grashof_nusselt"
+formula: "Check gr then pr; form Ra = Gr Pr; evaluate (0.825 + 0.387 Ra^(1/6)/(1+(0.492/Pr)^(9/16))^(8/27))^2 in the operation order of the existing full plate form."
+range_note: "Finite gr >= 0, pr > 0; invalid names gr then pr. Proposed NoValue if positive product underflows to zero, overflows, or result is not positive finite; exact gr=0 is valid. Flag ra if derived Ra > 1e12. Retain derived name ra in checked error and document it."
+citations:
+  - source: "spec/natural_external.yaml (repository specification; MIT OR Apache-2.0)"
+    locator: "formula, range_note, citations and validation"
+    read: direct
+  - source: "Churchill and Chu (1975), vertical plate, already cited in spec/natural_external.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent 70-digit product and plate equation, S cross-check; generated f32/f64 grids include Gr=0, derived Ra bounds and neighboring inputs, overflowing/underflowing products and invalid-pair order."
+    test: tests/vertical_plate_grashof.rs
+  - route: X
+    what: "Proposed ht 1.2.0 Nu_vertical_plate_Churchill(Gr, Pr), as named by the existing spec; verify pinned docs and identical convention before generating X."
+    test: tests/vertical_plate_grashof.rs
+  - route: P
+    what: "Given equal Ra and Pr, when the Gr wrapper and original form are used, then their values agree to propagated bounds; test Gr=0 limit and derived-ra flags."
+    test: tests/vertical_plate_grashof.rs
+types: [f32, f64]
