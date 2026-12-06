@@ -29,7 +29,7 @@ func ZukauskasTubeBankNusselt[T Float](layout TubeLayout, re, pr, prWall, stOver
 }
 
 // The shared single-cylinder interval is selected before the layout tables.
-func tubeBankCoefficients[T Float](layout TubeLayout, re, stOverSl T) (T, float64) {
+func tubeBankCoefficients[T Float](layout TubeLayout, re, stOverSl T) (coefficient T, exponent float64) {
 	if re >= T(100) && re < T(1000) {
 		return T(0.51), 0.50
 	}
@@ -47,7 +47,7 @@ func tubeBankCoefficients[T Float](layout TubeLayout, re, stOverSl T) (T, float6
 }
 
 // Keep the staggered pitch power in the intermediate Reynolds interval only.
-func staggeredTubeBankCoefficients[T Float](re, stOverSl T) (T, float64) {
+func staggeredTubeBankCoefficients[T Float](re, stOverSl T) (coefficient T, exponent float64) {
 	switch {
 	case re < T(100):
 		return T(0.90), 0.40

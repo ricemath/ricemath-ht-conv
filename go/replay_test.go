@@ -139,8 +139,9 @@ func replayError(want string, err error) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-func replayValue[T Float](get func(string) string, est Estimate[T], r *replayReport, xRelative float64, at string, failures *replayChecks) (float64, float64) {
-	o, y := num(get("o")), float64(est.Value)
+func replayValue[T Float](get func(string) string, est Estimate[T], r *replayReport, xRelative float64, at string, failures *replayChecks) (y, bound float64) {
+	o := num(get("o"))
+	y = float64(est.Value)
 	flag := get("range")
 	if flag == "in" {
 		flag = ""
@@ -149,7 +150,7 @@ func replayValue[T Float](get func(string) string, est Estimate[T], r *replayRep
 	}
 	failures.check(est.OutOfRange == flag, "%s: range: got %q, expected %q", at, est.OutOfRange, flag)
 	unit := float64(epsilon[T]()) * num(get("scale"))
-	bound := num(get("k")) * unit
+	bound = num(get("k")) * unit
 	if unit > 0 {
 		r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
 	}
