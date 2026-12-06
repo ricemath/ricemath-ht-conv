@@ -12,3 +12,4 @@ Final structure and base-relative scope checks passed after review; workspace te
 Gate passed no_std, microcontroller, C smoke and wasm parity (8052 rows); Go and remaining language checks are in progress. No failures so far.
 Go lint, race tests and benchmarks passed; gate is running cross builds before the remaining binding checks.
 Gate cross builds are still running without a reported failure; retaining the finished docs and waiting for the required final gate result.
+Prescribed gate failed in MATLAB test_pkg: its output must be outside the checkout, incompatible with the requested in-checkout TMPDIR. Retrying with a run-specific /tmp folder; no protected file changes.
