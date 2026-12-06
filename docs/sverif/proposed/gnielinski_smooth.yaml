@@ -9,7 +9,7 @@ signatures: |
 summary: "Smooth-tube Gnielinski with the Petukhov Darcy factor computed internally."
 fixture: "../data/gnielinski_smooth.tsv gnielinski_smooth_nusselt"
 formula: "Check re then pr; compute a = 0.790 ln(re) - 1.64; reject a <= 0 as NoValue; fd = 1/(a*a); evaluate the existing Gnielinski equation in its documented stable order. No upstream algorithm is copied."
-range_note: "Finite re > 0 and pr > 0; invalid names re then pr. Nonpositive denominator or nonpositive/nonfinite result gives NoValue. Proposed range precedence re then pr: 3000 <= re <= 5e6, 0.5 <= pr <= 2000; verify intersection with the Petukhov spec before implementation. No independent fd input or fd flag."
+range_note: "Finite re > 0 and pr > 0; invalid names re then pr. Nonpositive denominator or nonpositive/nonfinite result gives NoValue. Proposed range precedence re then pr: 3000 <= re <= 5e6, 0.5 <= pr <= 2000; the intersection matches both ranges in the repository spec; original-source verification remains pending. No independent fd input or fd flag."
 citations:
   - source: "spec/internal_turbulent.yaml (repository specification; MIT OR Apache-2.0)"
     locator: "formula, range_note, citations and validation"
