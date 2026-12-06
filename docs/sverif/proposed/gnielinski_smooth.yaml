@@ -1,0 +1,30 @@
+# Draft only; all paths below are planned implementation destinations.
+name: gnielinski_smooth
+module: internal_turbulent
+status: proposed
+row: unassigned
+functions: [gnielinski_smooth_nusselt]
+signatures: |
+  pub fn gnielinski_smooth_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+summary: "Smooth-tube Gnielinski with the Petukhov Darcy factor computed internally."
+fixture: "../data/gnielinski_smooth.tsv gnielinski_smooth_nusselt"
+formula: "Check re then pr; compute a = 0.790 ln(re) - 1.64; reject a <= 0 as NoValue; fd = 1/(a*a); evaluate the existing Gnielinski equation in its documented stable order. No upstream algorithm is copied."
+range_note: "Finite re > 0 and pr > 0; invalid names re then pr. Nonpositive denominator or nonpositive/nonfinite result gives NoValue. Proposed range precedence re then pr: 3000 <= re <= 5e6, 0.5 <= pr <= 2000; the intersection matches both ranges in the repository spec; original-source verification remains pending. No independent fd input or fd flag."
+citations:
+  - source: "spec/internal_turbulent.yaml (repository specification; MIT OR Apache-2.0)"
+    locator: "formula, range_note, citations and validation"
+    read: direct
+  - source: "Gnielinski (1976) and Petukhov (1970), already cited in spec/internal_turbulent.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent 70-digit mpmath evaluation of both equations, S cross-check and float mirror; generated rounded-input fixtures, boundary neighbors, invalid pairs, near-pole and denominator cases. Measure k rather than assume wrapper tolerance."
+    test: tests/gnielinski_smooth.rs
+  - route: X
+    what: "Proposed ht 1.2.0 turbulent_Gnielinski call with fd independently formed by the oracle; function name inherited from the existing spec, pinned docs still to verify. No call to this crate."
+    test: tests/gnielinski_smooth.rs
+  - route: P
+    what: "Given positive inputs, when composed manually, then value/flag/error match the stated wrapper contract; test Pr=1 identity, Re monotonicity in range and both type limits."
+    test: tests/gnielinski_smooth.rs
+types: [f32, f64]
