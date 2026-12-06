@@ -1,0 +1,205 @@
+//! SVERIF-2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
+//! `tools/sverif/fresh_points.py`) replayed through the public functions in f64 and f32,
+//! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
+//! fixture rows of the function), plus error-path checks over the same inputs.
+
+mod common;
+
+use ricemath_ht_conv::*;
+
+type Out<T> = Result<Estimate<T>, Error>;
+
+fn layout(v: &str) -> TubeLayout {
+    match v {
+        "aligned" => TubeLayout::Aligned,
+        "staggered" => TubeLayout::Staggered,
+        other => panic!("not a tube layout: {other}"),
+    }
+}
+
+fn flow(v: &str) -> HeatFlow {
+    match v {
+        "to_fluid" => HeatFlow::ToFluid,
+        "from_fluid" => HeatFlow::FromFluid,
+        other => panic!("not a heat flow: {other}"),
+    }
+}
+
+/// Calls the function `name`; `None` when the name is not known to this table.
+fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
+    Some(match name {
+        "dittus_boelter_nusselt" => dittus_boelter_nusselt(a[0], a[1], flow(v)),
+        "gnielinski_nusselt" => gnielinski_nusselt(a[0], a[1], a[2]),
+        "petukhov_friction_factor" => petukhov_friction_factor(a[0]),
+        "hausen_nusselt" => hausen_nusselt(a[0], a[1], a[2]),
+        "sieder_tate_laminar_nusselt" => sieder_tate_laminar_nusselt(a[0], a[1], a[2], a[3]),
+        "sieder_tate_turbulent_nusselt" => sieder_tate_turbulent_nusselt(a[0], a[1], a[2]),
+        "colburn_nusselt" => colburn_nusselt(a[0], a[1]),
+        "petukhov_nusselt" => petukhov_nusselt(a[0], a[1], a[2]),
+        "flat_plate_laminar_local_nusselt" => flat_plate_laminar_local_nusselt(a[0], a[1]),
+        "flat_plate_laminar_average_nusselt" => flat_plate_laminar_average_nusselt(a[0], a[1]),
+        "flat_plate_turbulent_local_nusselt" => flat_plate_turbulent_local_nusselt(a[0], a[1]),
+        "flat_plate_mixed_average_nusselt" => flat_plate_mixed_average_nusselt(a[0], a[1], a[2]),
+        "churchill_ozoe_flat_plate_local_nusselt" => {
+            churchill_ozoe_flat_plate_local_nusselt(a[0], a[1])
+        }
+        "churchill_bernstein_cylinder_nusselt" => churchill_bernstein_cylinder_nusselt(a[0], a[1]),
+        "zukauskas_cylinder_nusselt" => zukauskas_cylinder_nusselt(a[0], a[1], a[2]),
+        "whitaker_sphere_nusselt" => whitaker_sphere_nusselt(a[0], a[1], a[2]),
+        "zukauskas_tube_bank_nusselt" => zukauskas_tube_bank_nusselt(layout(v), a[0], a[1], a[2], a[3]),
+        "tube_bank_max_velocity_ratio" => tube_bank_max_velocity_ratio(layout(v), a[0], a[1]),
+        "churchill_chu_vertical_plate_nusselt" => churchill_chu_vertical_plate_nusselt(a[0], a[1]),
+        "churchill_chu_vertical_plate_laminar_nusselt" => {
+            churchill_chu_vertical_plate_laminar_nusselt(a[0], a[1])
+        }
+        "churchill_chu_horizontal_cylinder_nusselt" => {
+            churchill_chu_horizontal_cylinder_nusselt(a[0], a[1])
+        }
+        "churchill_sphere_natural_nusselt" => churchill_sphere_natural_nusselt(a[0], a[1]),
+        "horizontal_plate_upper_hot_nusselt" => horizontal_plate_upper_hot_nusselt(a[0]),
+        "horizontal_plate_lower_hot_nusselt" => horizontal_plate_lower_hot_nusselt(a[0]),
+        "hollands_horizontal_enclosure_nusselt" => hollands_horizontal_enclosure_nusselt(a[0]),
+        "globe_dropkin_horizontal_enclosure_nusselt" => {
+            globe_dropkin_horizontal_enclosure_nusselt(a[0], a[1])
+        }
+        "catton_vertical_enclosure_nusselt" => catton_vertical_enclosure_nusselt(a[0], a[1], a[2]),
+        "macgregor_emery_vertical_enclosure_nusselt" => {
+            macgregor_emery_vertical_enclosure_nusselt(a[0], a[1], a[2])
+        }
+        "concentric_cylinders_conductivity_ratio" => {
+            concentric_cylinders_conductivity_ratio(a[0], a[1], a[2])
+        }
+        "concentric_spheres_conductivity_ratio" => {
+            concentric_spheres_conductivity_ratio(a[0], a[1], a[2])
+        }
+        _ => return None,
+    })
+}
+
+/// One fresh row: function, variant, inputs, oracle value, scale, upstream value.
+struct Point {
+    name: String,
+    variant: String,
+    args: Vec<f64>,
+    o: f64,
+    scale: f64,
+    x: Option<f64>,
+}
+
+fn points() -> Vec<Point> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    let mut lines = text.lines();
+    assert!(lines.next().is_some_and(|l| l.starts_with("# generator: tools/sverif/fresh_points.py")));
+    lines.next();
+    lines
+        .map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            Point {
+                name: f[0].to_string(),
+                variant: f[1].to_string(),
+                args: f[2..7].iter().filter_map(|s| common::opt(s)).collect(),
+                o: common::num(f[7]),
+                scale: common::num(f[8]),
+                x: common::opt(f[9]),
+            }
+        })
+        .collect()
+}
+
+/// The largest `k` of the fixture rows of `name` in the file of `T`.
+fn max_k<T: Float>(name: &str) -> f64 {
+    let t = common::Table::read::<T>();
+    let (fc, kc) = (t.col("function"), t.col("k"));
+    t.rows
+        .iter()
+        .filter(|r| r[fc] == name)
+        .filter_map(|r| common::opt(&r[kc]))
+        .fold(0.0, f64::max)
+}
+
+fn fresh<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    let mut failures = Vec::new();
+    for p in points() {
+        let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+        assert!(a.iter().zip(&p.args).all(|(t, v)| t.to_f64() == *v), "{}: input not exact", p.name);
+        let got = call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
+        let bound = max_k::<T>(&p.name) * eps * p.scale;
+        match got {
+            Ok(est) => {
+                let y = est.value.to_f64();
+                if (y - p.o).abs() > bound || y.is_nan() {
+                    failures.push(format!("{} {:?}: got {y:e}, oracle {:e}, bound {bound:e}", p.name, p.args, p.o));
+                }
+                if let Some(x) = p.x
+                    && (y - x).abs() > bound + (x - p.o).abs()
+                {
+                    failures.push(format!("{} {:?}: route X {x:e}, got {y:e}", p.name, p.args));
+                }
+            }
+            Err(e) => failures.push(format!("{} {:?}: error {e:?}", p.name, p.args)),
+        }
+    }
+    assert!(failures.is_empty(), "{} failed points:\n{}", failures.len(), failures.join("\n"));
+}
+
+#[test]
+fn fresh_points_f64() {
+    fresh::<f64>();
+}
+
+#[test]
+fn fresh_points_f32() {
+    fresh::<f32>();
+}
+
+#[test]
+fn fresh_points_cover_every_function() {
+    let pts = points();
+    assert!(pts.len() >= 100);
+    let mut names: Vec<&str> = pts.iter().map(|p| p.name.as_str()).collect();
+    names.dedup();
+    for n in &names {
+        let count = pts.iter().filter(|p| p.name == *n).count();
+        assert!(count >= 3, "{n}: only {count} fresh points");
+    }
+}
+
+fn bad_input<T: Float>(bad: f64) {
+    for p in points() {
+        for i in 0..p.args.len() {
+            if p.name == "tube_bank_max_velocity_ratio" && bad == -1.0 && i == 1 {
+                continue;
+            }
+            let mut a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+            a[i] = T::from_f64(bad);
+            let got = call::<T>(&p.name, &p.variant, &a).unwrap();
+            assert!(
+                matches!(got, Err(Error::InvalidInput { .. })),
+                "{} arg {i} = {bad}: {got:?}",
+                p.name
+            );
+        }
+    }
+}
+
+#[test]
+fn nan_and_infinity_are_invalid_input() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        bad_input::<f64>(bad);
+        bad_input::<f32>(bad);
+    }
+}
+
+#[test]
+fn negative_input_is_invalid_input() {
+    bad_input::<f64>(-1.0);
+    bad_input::<f32>(-1.0);
+}
+
+#[test]
+fn replay_helper_still_accepts_the_fixture_rows() {
+    let r = common::replay::<f64, _>("petukhov_friction_factor", |_, a| petukhov_friction_factor(a[0]));
+    assert!(r.rows > 0);
+}
