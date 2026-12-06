@@ -7,3 +7,4 @@ Repository exclusions and existing extension specs read; upstream documentation 
 Wrote 13 candidate scopes and five proposed specs; drafts use repository equations and disclose unavailable upstream checks.
 Focused Node checks passed: 13 complete table rows, five matching spec schemas, O/X/P plans and ranking links; 251 deliverable lines. Gate is running.
 Confirmed base-relative diff contains only six expansion files plus the explicitly required worker note; no code or fixture changes. Gate continues.
+Final structure and base-relative scope checks passed after review; workspace tests passed and the gate is now checking no_std and bindings.
