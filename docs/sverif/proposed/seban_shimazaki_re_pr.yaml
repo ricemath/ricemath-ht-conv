@@ -1,0 +1,30 @@
+# Draft only; all paths below are planned implementation destinations.
+name: seban_shimazaki_re_pr
+module: internal_classic
+status: proposed
+row: unassigned
+functions: [seban_shimazaki_re_pr_nusselt]
+signatures: |
+  pub fn seban_shimazaki_re_pr_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+summary: "Constant-wall-temperature liquid-metal tube Nu from Re and Pr instead of Pe."
+fixture: "../data/seban_shimazaki_re_pr.tsv seban_shimazaki_re_pr_nusselt"
+formula: "Check re then pr; form Pe=Re Pr; evaluate 5.0 + 0.025 Pe^0.8 in the existing Seban-Shimazaki order. This adds no material-property model."
+range_note: "Finite re > 0 and pr > 0; invalid names re then pr. Proposed NoValue for product overflow or positive-product underflow to zero and for nonpositive/nonfinite result. Flag pe unless 100 <= Pe <= 1e4; no independent Re/Pr validity claim."
+citations:
+  - source: "spec/liquid_metal.yaml (repository specification; MIT OR Apache-2.0)"
+    locator: "formula, range_note, citations and validation"
+    read: direct
+  - source: "Seban and Shimazaki (1951), already cited in spec/liquid_metal.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent 70-digit product and correlation, S cross-check and measured float mirror; generate equal-Pe factorizations, both Pe bounds and neighbors, invalid pairs, product underflow/overflow and rounded f32 cases."
+    test: tests/seban_shimazaki_re_pr.rs
+  - route: X
+    what: "Unavailable: current liquid_metal spec reports no matching ht function. Preserve this disclosure; O and P supply evidence without calling the code under test."
+    test: tests/seban_shimazaki_re_pr.rs
+  - route: P
+    what: "Given equal positive Pe, when Re and Pr change reciprocally, then Nu is invariant within propagated bounds; test original Pe-form equivalence, monotonicity with either input, pe flags and product failures."
+    test: tests/seban_shimazaki_re_pr.rs
+types: [f32, f64]
