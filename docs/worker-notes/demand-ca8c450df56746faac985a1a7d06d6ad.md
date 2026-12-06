@@ -14,3 +14,4 @@ Go lint, race tests and benchmarks passed; gate is running cross builds before t
 Gate cross builds are still running without a reported failure; retaining the finished docs and waiting for the required final gate result.
 Prescribed gate failed in MATLAB test_pkg: its output must be outside the checkout, incompatible with the requested in-checkout TMPDIR. Retrying with a run-specific /tmp folder; no protected file changes.
 Recorded the temporary-directory conflict in expansion.md; rerun passed cached core, C, wasm, Go and Python checks and is reaching MATLAB again.
+MATLAB package test passed with external run-local TMPDIR; Excel Node tests passed, including fixture replay. Waiting for the last gate stages.
