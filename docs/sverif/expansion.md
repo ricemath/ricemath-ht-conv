@@ -81,7 +81,9 @@ Given these docs, when reviewed, then the table has 13 candidates with all requi
 columns and the five drafts have the same keys as existing specs, status proposed,
 and O/X/P plans. Validate structure with a transient Node script (no stored state).
 Given the checkout, when the configured local-cache gate runs, then require exit 0
-and final line GATE GREEN. Required worker notes are the sole administrative scope
+and final line GATE GREEN. The prescribed in-checkout temporary directory made
+MATLAB test_pkg reject its package output; retry with a run-local temporary
+directory outside the checkout, keeping the cache local. Required worker notes are the sole administrative scope
 exception outside docs/sverif/; all expansion deliverables stay inside this folder.
 
 ## Ranked start order and decisions
