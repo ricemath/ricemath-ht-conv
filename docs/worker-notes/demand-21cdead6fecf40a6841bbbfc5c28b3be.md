@@ -5,3 +5,4 @@ turn7: writing probes in tests/sverif.rs (edge, first-error, neighbours, pole, c
 turn13: fixed 3 probe assumptions (pole rounding, f32 underflow NoValue, limit tolerance)
 turn16: probes pass + clippy; next report.md per-statement table
 turn20: writing report table
+turn22: report + followup written; waiting for gate
