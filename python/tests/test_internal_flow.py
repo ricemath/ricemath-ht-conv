@@ -3,8 +3,8 @@
 
 from struct import pack
 
-import pytest
 import pyrmhtconv as ht
+import pytest
 
 PAIRS = (
     (ht.dittus_boelter_nusselt, ht.dittus_boelter_nusselt_f32),

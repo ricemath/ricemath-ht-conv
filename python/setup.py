@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Copyright (c) 2026 Kevin J. Rice. Build the C library with cargo and put it in a platform wheel."""
+"""Copyright (c) 2026 Kevin J. Rice. Build the C library and put it in a platform wheel."""
 
 import os
 import shutil

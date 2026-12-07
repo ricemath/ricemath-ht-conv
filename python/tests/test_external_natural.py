@@ -5,8 +5,8 @@ from pathlib import Path
 from struct import pack
 from unittest.mock import patch
 
-import pytest
 import pyrmhtconv as ht
+import pytest
 from test_internal_flow import require
 
 NO_VALUE_STATUS = 2

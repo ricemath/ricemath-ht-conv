@@ -74,7 +74,8 @@ def load() -> ct.CDLL:
             failure = error
     if library is None:
         message = (
-            f"Cannot load RICEMATH_HT_CONV_LIB={explicit or '(unset)'}; tried {', '.join(candidates)}; "
+            f"Cannot load RICEMATH_HT_CONV_LIB={explicit or '(unset)'}; "
+            f"tried {', '.join(candidates)}; "
             f"installed wheel: {installed}; repository default: {default}"
         )
         raise LibraryNotFoundError(message) from failure

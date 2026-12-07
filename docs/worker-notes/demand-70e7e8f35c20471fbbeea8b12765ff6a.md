@@ -4,3 +4,4 @@ Extend _native.load() with _lib/ lookup; add pyproject.toml, setup.py (cargo bui
 Add gate step "Python: wheel build, install and replay" and .github/workflows/wheels.yml (no publish).
 Why: owner decision 2026-12-07, installed package must find the C library.
 - renamed package, loader 3-step lookup, pyproject/setup.py/README; next: build wheel locally, gate step, workflow, docs
+- ruff clean; building wheel locally

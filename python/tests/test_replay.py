@@ -180,7 +180,7 @@ def test_every_function_covered() -> None:
 
 
 def test_shared_items_and_error_identity() -> None:
-    """Given present Python items, when used, then errors and enums keep their meanings (D5.10, D5.11)."""
+    """Given present Python items, when used, then errors and enums keep meanings (D5.10, D5.11)."""
     require(isinstance(ht.__version__, str) and ht.__version__ != "", "version")
     require(int(ht.HeatFlow.TO_FLUID) == 0 and int(ht.HeatFlow.FROM_FLUID) == 1, "heat flow codes")
     require(int(ht.TubeLayout.ALIGNED) == 0 and int(ht.TubeLayout.STAGGERED) == 1, "layout codes")
@@ -194,7 +194,11 @@ def test_shared_items_and_error_identity() -> None:
         require(error.kind == 1 and error.kind_name == "invalid_input", "kind decoding")
         require(error.position == 0, "position")
     else:
-        raise AssertionError("no InvalidInputError")
+        message = "no InvalidInputError"
+        raise AssertionError(message)
     flagged = ht.colburn_nusselt(1.0e3, 0.7)
     require(flagged.out_of_range != 0, "range flag preserved")
-    require(all(hasattr(ht, name) and hasattr(ht, name + "_f32") for name in FUNCTIONS), "present names")
+    require(
+        all(hasattr(ht, name) and hasattr(ht, name + "_f32") for name in FUNCTIONS),
+        "present names",
+    )
