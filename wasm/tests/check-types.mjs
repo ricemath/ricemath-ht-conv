@@ -23,7 +23,7 @@ try {
     }
     assert.deepEqual(sorted(members('Htconv')), sorted(Object.keys(m)), 'Htconv members');
     const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
-    assert.equal(pkg.private, true, 'package private');
+    assert.equal(pkg.private, undefined, 'package not private');
     assert.equal(pkg.name, '@ricemath/ht-conv', 'package name');
     assert.equal(pkg.type, 'module', 'package type');
     assert.equal(pkg.dependencies, undefined, 'package dependencies');

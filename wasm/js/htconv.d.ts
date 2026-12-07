@@ -79,4 +79,5 @@ export interface Htconv {
     f64: Functions;
     f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Htconv>;
+/** With no argument, load the htconv.wasm file packaged next to htconv.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Htconv>;
