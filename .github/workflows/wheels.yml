@@ -1,0 +1,62 @@
+# Build the pyrmhtconv platform wheels (py3-none-<platform>) with cibuildwheel and keep them
+# as workflow artifacts. This workflow publishes nothing and uses no secret: the owner uploads
+# the wheels to PyPI by hand.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64 }
+          - { name: macos-x86_64, os: macos-13, archs: x86_64 }
+          - { name: macos-arm64, os: macos-14, archs: arm64 }
+          - { name: windows-amd64, os: windows-2022, archs: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Native fixture results for the replay test
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          mkdir -p target/python
+          cargo run --release --locked -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
+      - uses: pypa/cibuildwheel@7940a4c0e76eb2030e473a5f864f291f63ee879b # v2.21.3
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # One build per platform: the wheel is py3-none-<platform> and serves every Python 3.
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014
+          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --default-toolchain 1.100.1
+          CIBW_BEFORE_ALL_MACOS: rustup show active-toolchain
+          CIBW_BEFORE_ALL_WINDOWS: rustup show active-toolchain
+          # The container gets a copy of the checkout; build Rust outside the copied target/.
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR=/tmp/cargo-target
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test runs against the installed wheel, with RICEMATH_HT_CONV_LIB unset.
+          CIBW_TEST_COMMAND: >-
+            RICEMATH_HT_CONV_RESULTS={project}/target/python/fixture_results.tsv
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+          CIBW_TEST_COMMAND_WINDOWS: >-
+            set "RICEMATH_HT_CONV_RESULTS={project}\target\python\fixture_results.tsv" &&
+            python -m pytest -q -p no:cacheprovider {project}\python\tests\test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
