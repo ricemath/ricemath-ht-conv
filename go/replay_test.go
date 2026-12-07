@@ -225,3 +225,31 @@ func TestReplayRejectsPerturbedValueAndMissingRows(t *testing.T) {
 		t.Fatal(capture.message)
 	}
 }
+
+// D5.9 and D5.11: given shared items and errors, when consumed, then meanings and errors.Is hold.
+func TestSharedItemsAndErrorIdentity(t *testing.T) {
+	if Version != "0.1.0" || HeatFlowToFluid != 0 || HeatFlowFromFluid != 1 || TubeLayoutAligned != 0 || TubeLayoutStaggered != 1 {
+		t.Fatal("shared constants changed")
+	}
+	if HeatFlow(7).String() != "HeatFlow(7)" || TubeLayout(7).String() != "TubeLayout(7)" || HeatFlowToFluid.String() == "" || TubeLayoutStaggered.String() == "" {
+		t.Fatal("string methods")
+	}
+	in := Estimate[float64]{Value: 3}
+	if v, err := in.Checked(); v != 3 || err != nil || !in.InRange() {
+		t.Fatal("in range")
+	}
+	out := Estimate[float32]{Value: 3, OutOfRange: "re"}
+	v, err := out.Checked()
+	var oor *OutOfRangeError
+	if v != 0 || !errors.Is(err, ErrOutOfRange) || !errors.As(err, &oor) || oor.Name != "re" || out.InRange() {
+		t.Fatalf("checked: %v %v", v, err)
+	}
+	_, err = ColburnNusselt[float64](-1, 0.7)
+	var inv *InvalidInputError
+	if !errors.Is(err, ErrInvalidInput) || errors.Is(err, ErrNoValue) || !errors.As(err, &inv) || inv.Name != "re" || inv.Reason == "" {
+		t.Fatalf("invalid: %v", err)
+	}
+	if e := (&NoValueError{Reason: "r"}); !errors.Is(e, ErrNoValue) || errors.Is(e, ErrInvalidInput) || !strings.Contains(e.Error(), "r") {
+		t.Fatal("no value")
+	}
+}

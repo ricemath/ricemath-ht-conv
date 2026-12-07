@@ -88,6 +88,17 @@ try {
     };
     throws(() => m.f64.colburnNusselt(-1, 0.7), 257, 're');
     throws(() => m.f64.dittusBoelterNusselt(1e5, 0.7, 2), 769, 'heat_flow');
+    // D5.2, D5.8, D5.11: support items, error fields and malformed calls.
+    const support = await import('../js/htconv.js');
+    assert.deepEqual(Object.entries(support.KIND), Object.entries({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, OUT_OF_RANGE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 }));
+    assert.deepEqual(Object.entries(support.HEAT_FLOW), [['TO_FLUID', 0], ['FROM_FLUID', 1]]);
+    assert.deepEqual(Object.entries(support.TUBE_LAYOUT), [['ALIGNED', 0], ['STAGGERED', 1]]);
+    for (const type of ['f64', 'f32']) {
+        assert.throws(() => m[type].colburnNusselt(-1, 0.7), error => error.kind === 1 && error.kindName === 'invalid_input' && error.position === 0 && error.input === 're' && error.reason.length > 0);
+        assert.throws(() => m[type].call('no_such_function', []), error => error.kind === 100 && error.status === 100 && error.position === -1);
+        assert.throws(() => m[type].call('colburn_nusselt', [1]), error => error.kind === 100);
+        checks += 3;
+    }
     const cargo = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
     assert.equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
     console.log(`wasm replay: ${count} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
