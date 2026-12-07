@@ -765,17 +765,24 @@ fn shah_pieces<T: Float>() {
             x = step(x, false);
         }
         let mut last: Option<T> = None;
+        let mut jumps = 0;
         for _ in 0..17 {
             let v = shah_entry_mean_nusselt_t(T::from_f64(1000.0), T::ONE, x)
                 .unwrap()
                 .value;
             assert!(v.is_finite() && v > T::ZERO);
             if let Some(l) = last {
-                assert!(rel(v, l) < 1e-2, "D/L = {}", x.to_f64());
+                let r = rel(v, l);
+                if r > 1e-3 {
+                    // Rising D/L lowers x; at both boundaries the smaller-x piece has the lower constant.
+                    assert!(v < l && r < 0.1, "D/L = {}: jump {r}", x.to_f64());
+                    jumps += 1;
+                }
             }
             last = Some(v);
             x = step(x, true);
         }
+        assert_eq!(jumps, 1, "D/L near {dl}");
     }
 }
 
