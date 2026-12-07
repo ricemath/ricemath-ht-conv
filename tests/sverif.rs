@@ -173,8 +173,7 @@ fn points() -> Vec<Point> {
 }
 
 /// The largest `k` of the fixture rows of `name` in the file of `T`.
-fn max_k<T: Float>(name: &str) -> f64 {
-    let t = common::Table::read::<T>();
+fn max_k(t: &common::Table, name: &str) -> f64 {
     let (fc, kc) = (t.col("function"), t.col("k"));
     t.rows
         .iter()
@@ -186,6 +185,7 @@ fn max_k<T: Float>(name: &str) -> f64 {
 fn fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut failures = Vec::new();
+    let table = common::Table::read::<T>();
     for p in points() {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
@@ -198,7 +198,7 @@ fn fresh<T: Float>() {
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
         // Functions with their own generators have no row in the main fixture: k = 64.
-        let k = match max_k::<T>(&p.name) {
+        let k = match max_k(&table, &p.name) {
             k if k > 0.0 => k,
             _ => 64.0,
         };
