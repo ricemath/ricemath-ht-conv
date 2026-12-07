@@ -56,6 +56,10 @@ in sensitivity scaling, and checks the optional import specification and loader.
 Ruff passes without new exceptions. Regeneration with mpmath 1.4.1 into temporary
 output reproduces all 165 retained data rows exactly. The six focused Rust tests
 pass; the ignored-test run has zero tests and exits 0.
+The required gate was rerun after this correction: all stages through XLL build
+and static analysis passed, including 159 Python, 981 Perl and 27 Excel tests.
+The final Wine harness again exited 1 because its runtime directory is read-only,
+with the same diagnostic recorded below. D7.7 remains SKIPPED; no gate pass is claimed.
 
 The formatting failure was reproduced with `cargo fmt --all -- --check` and corrected
 in tests/sverif.rs. Exact representability checks now compare bits, satisfying Clippy
