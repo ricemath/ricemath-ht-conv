@@ -6,6 +6,10 @@
 mod common;
 
 use ricemath_ht_conv::*;
+use ricemath_ht_conv::{
+    cylinder_sphere::*, flat_plate::*, internal_classic::*, internal_laminar::*,
+    internal_turbulent::*, natural_external::*,
+};
 
 type Out<T> = Result<Estimate<T>, Error>;
 
@@ -74,8 +78,60 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
         "concentric_spheres_conductivity_ratio" => {
             concentric_spheres_conductivity_ratio(a[0], a[1], a[2])
         }
+        _ => return call_more(name, v, a),
+    })
+}
+
+/// The functions whose generators are `tools/oracle/gen_*.py` (second dispatch table).
+fn call_more<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
+    Some(match name {
+        "colebrook_friction_factor" => colebrook_friction_factor(a[0], a[1]),
+        "haaland_friction_factor" => haaland_friction_factor(a[0], a[1]),
+        "swamee_jain_friction_factor" => swamee_jain_friction_factor(a[0], a[1]),
+        "mixed_convection_nusselt" => mixed_convection_nusselt(a[0], a[1], a[2], v == "assisting"),
+        "richardson_number" => richardson_number(a[0], a[1]),
+        "rectangular_hydraulic_diameter" => rectangular_hydraulic_diameter(a[0], a[1]).map(plain),
+        "shah_london_rectangular_nusselt_t" => shah_london_rectangular_nusselt_t(a[0]),
+        "shah_london_rectangular_nusselt_h1" => shah_london_rectangular_nusselt_h1(a[0]),
+        "seban_shimazaki_nusselt" => seban_shimazaki_nusselt(a[0]),
+        "skupinski_nusselt" => skupinski_nusselt(a[0]),
+        "lyon_nusselt" => lyon_nusselt(a[0]),
+        "vdi_laminar_mean_nusselt_t" => vdi_laminar_mean_nusselt_t(a[0], a[1], a[2]),
+        "shah_entry_mean_nusselt_t" => shah_entry_mean_nusselt_t(a[0], a[1], a[2]),
+        "fand_cylinder_nusselt" => fand_cylinder_nusselt(a[0], a[1]),
+        "perkins_leppert_cylinder_nusselt" => perkins_leppert_cylinder_nusselt(a[0], a[1], a[2]),
+        "sanitjai_goldstein_cylinder_nusselt" => sanitjai_goldstein_cylinder_nusselt(a[0], a[1]),
+        "flat_plate_laminar_heat_flux_local_nusselt" => {
+            flat_plate_laminar_heat_flux_local_nusselt(a[0], a[1])
+        }
+        "flat_plate_turbulent_heat_flux_local_nusselt" => {
+            flat_plate_turbulent_heat_flux_local_nusselt(a[0], a[1])
+        }
+        "churchill_ozoe_heat_flux_local_nusselt" => {
+            churchill_ozoe_heat_flux_local_nusselt(a[0], a[1])
+        }
+        "unheated_start_laminar_factor" => unheated_start_laminar_factor(a[0]).map(plain),
+        "unheated_start_turbulent_factor" => unheated_start_turbulent_factor(a[0]).map(plain),
+        "popiel_churchill_vertical_cylinder_nusselt" => {
+            popiel_churchill_vertical_cylinder_nusselt(a[0], a[1], a[2])
+        }
+        "kuehn_goldstein_horizontal_cylinder_nusselt" => {
+            kuehn_goldstein_horizontal_cylinder_nusselt(a[0], a[1])
+        }
+        "zukauskas_row_correction" => {
+            let rows = (0..=20_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
+            zukauskas_row_correction(layout(v), rows.unwrap_or(0))
+        }
         _ => return None,
     })
+}
+
+/// Wraps a plain value of a helper function as an in-range estimate.
+fn plain<T>(value: T) -> Estimate<T> {
+    Estimate {
+        value,
+        out_of_range: None,
+    }
 }
 
 /// One fresh row: function, variant, inputs, oracle value, scale, upstream value.
@@ -117,8 +173,7 @@ fn points() -> Vec<Point> {
 }
 
 /// The largest `k` of the fixture rows of `name` in the file of `T`.
-fn max_k<T: Float>(name: &str) -> f64 {
-    let t = common::Table::read::<T>();
+fn max_k(t: &common::Table, name: &str) -> f64 {
     let (fc, kc) = (t.col("function"), t.col("k"));
     t.rows
         .iter()
@@ -130,6 +185,7 @@ fn max_k<T: Float>(name: &str) -> f64 {
 fn fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut failures = Vec::new();
+    let table = common::Table::read::<T>();
     for p in points() {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
@@ -141,7 +197,12 @@ fn fresh<T: Float>() {
         );
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
-        let bound = max_k::<T>(&p.name) * eps * p.scale;
+        // Functions with their own generators have no row in the main fixture: k = 64.
+        let k = match max_k(&table, &p.name) {
+            k if k > 0.0 => k,
+            _ => 64.0,
+        };
+        let bound = k * eps * p.scale;
         match got {
             Ok(est) => {
                 let y = est.value.to_f64();
@@ -192,6 +253,10 @@ fn fresh_points_have_at_least_three_inputs() {
 
 fn bad_input<T: Float>(bad: f64) {
     for p in points() {
+        // `rows` is an integer argument: a float probe does not apply to it.
+        if p.name == "zukauskas_row_correction" {
+            continue;
+        }
         for i in 0..p.args.len() {
             if p.name == "tube_bank_max_velocity_ratio"
                 && bad.to_bits() == (-1.0_f64).to_bits()
@@ -235,7 +300,6 @@ fn replay_helper_still_accepts_the_fixture_rows() {
 
 /// F1: independent fresh-point coverage must include every spec-backed function.
 #[test]
-#[ignore = "F1: fresh oracle coverage is missing for 24 spec functions"]
 fn fresh_points_cover_spec_inventory() {
     let covered: std::collections::BTreeSet<String> =
         points().into_iter().map(|p| p.name).collect();
