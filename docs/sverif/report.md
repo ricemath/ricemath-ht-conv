@@ -41,7 +41,15 @@ tests/fixtures/, tests/common/ or tools/oracle/ was changed.
 
 ## Findings
 
-- F1 (grade B): every statement marked SKIPPED above, for the reasons in "Tools that were missing".
+- FIX-1 run 2026-12-06: `cargo test --offline --locked -j 2 --test sverif` (cargo at ~/.cargo/bin, not on
+  PATH) passed 6, failed 0, ignored 0. No compile or tolerance error, so tests/sverif.rs is unchanged.
+  `ht` is still not installed (`which ht` fails), so `--upstream-src` was not run and route X stays SKIPPED.
+  D5 replay: the gate stages for C, wasm, Go and Python passed in the earlier gate run; no per-statement
+  D5 audit exists, and capi/tests/sverif.c is outside the files this row may change. D5 stays SKIPPED
+  for that reason (not for a missing cargo). The Wine stage still blocks GATE GREEN here.
+- F1 (grade B, still open): every statement marked SKIPPED above. The remaining reasons are: no `ht`,
+  no per-statement audit of D1 to D7, no D5 replay audit, and the read-only Wine runtime directory.
+  None of them is a missing cargo.
   Fresh-point runs found no wrong result; the unverified statements remain outside that evidence.
 
 No finding of grade C, D or F, so there is no `#[ignore]` test; the `--ignored` run reports 0 tests, exit 0.
