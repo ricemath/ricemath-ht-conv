@@ -1,6 +1,6 @@
 Mutants not caught before this row: 3; killed by this row: 0; listed as equivalent: 3.
 
-Production code is unchanged and this row adds no test: each mutant below changes a branch only at
+Production code is unchanged and this row adds no test. `cargo mutants` 27.1.0 on the two files: 124 mutants, 74 caught, 47 unviable, 3 missed (the 3 below), 0 timeouts. each mutant below changes a branch only at
 one input where both branches give the same value, so no test can tell it from the real code.
 
 | Location | Mutation | Why no test can tell it from the real code |
