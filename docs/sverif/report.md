@@ -181,7 +181,121 @@ The lowest grade of the open findings is B (F1 remainder). Follow-up rows are in
 
 SVERIF: B 2026-12-06 02cc2e9c4d435aad4188b2b12d3432d8f460044d
 
-## Recheck 4: D5, D6 and D7 statements one by one (row SVERIF-FIX-R3-2)
+## Recheck 4 (fix row R3-1): statement-by-statement audit of D1 to D4
+
+No code, spec, fixture or oracle file was changed; only `tests/sverif.rs` and this report.
+`ht` is still absent, so no route X value exists for a fresh point: every `x` cell of
+`tests/sverif/generated/fresh_points.tsv` is `-` and none is counted as agreement.
+
+Command: `cargo test --offline --test sverif` (debug build): **15 passed, 0 failed, 0 ignored,
+0.14 to 0.17 s for the whole file**, so each probe takes well under five seconds. Every probe is a
+generic function run for `f64` and then `f32` in the same test. New probes (all in `tests/sverif.rs`):
+
+- `edge_zero_subnormal_extreme_give_finite_or_error`: every argument of every fresh point of the 53
+  float-argument functions replaced by +0, -0, the smallest subnormal of the type, `MIN_POSITIVE` and
+  `MAX`; the outcome is an error or a finite, nonnegative value (no NaN, no infinity, no negative).
+- `first_invalid_argument_is_reported_first`: for every pair i < j of arguments, NaN in both gives
+  the same `InvalidInput` name as NaN in i alone.
+- `range_endpoints_and_neighbours`: Richardson [0.1, 10], liquid-metal Pe [100, 1e4] (all three
+  forms) and mixed-convection exponent [3, 4]: in range at the bound and at the inner neighbour,
+  flagged at the outer neighbour; flagged liquid-metal values are finite and positive.
+- `discontinuities_pole_and_branch_switch`: 17 consecutive representable inputs around the Petukhov
+  friction pole exp(1.64/0.790) switch once from `NoValue` to finite positive values; the upper-hot
+  plate at Ra = 1e7 equals its lower neighbour within 8 eps (quarter-power side) and jumps above it;
+  Gnielinski at Re = 1000 is `NoValue`.
+- `colebrook_non_convergence_is_no_value`: Re = smallest subnormal gives `NoValue` ("Colebrook
+  iteration did not converge"), never a non-finite value; Re = 1e5 at zero roughness converges in range.
+- `opposing_mixed_convection_no_value`: opposing with natural >= forced (10, 10.5, 20 against 10) is
+  `NoValue` at exponents 3, 3.5, 4; opposing with natural < forced is in (0, forced); assisting is
+  symmetric within 16 eps and tends to the forced value as natural Nu tends to zero.
+- `identities_rows_and_hydraulic_diameter`: mixed flat plate at Re = Re_c equals the laminar mean
+  within 8 eps (Re 1e4, 5e5, 1e6); row correction: 0 rows is `InvalidInput`, values do not fall over
+  1..=25 rows, and are exactly 1 at 20 rows and at `u32::MAX`, both layouts; hydraulic diameter is
+  symmetric, scales by 4 within 4 eps, and an underflowing product gives `NoValue` (f32 at 1e-30)
+  or, when the input rounds to zero in the type, `InvalidInput`.
+
+Probe corrections found while writing (test assumptions, not crate faults): the pole value rounded
+in the type is not itself the crate's switch point (only the single switch is asserted); the
+f32 diameter at 1e-30 underflows to `NoValue`, which is the positive finite result rule.
+
+### D1 to D4 table
+
+"yes" = checked by the named test or command in this run. SKIPPED = not proven; the reason is given.
+
+| Id | Result | Evidence / reason |
+|---|---|---|
+| D1.1 | yes | `fresh_points_f64`/`_f32` call both annulus functions as `fn<T: Float>(..) -> Result<Estimate<T>, Error>` through `annulus` re-exports; argument order is fixed by agreement with the independent oracle (spec `module: annulus`). |
+| D1.2 | yes | Same tests via `cylinder_sphere::*` (spec `module: cylinder_sphere`); all three forms agree with route O in both types. |
+| D1.3 | yes | Same tests, root re-exports; route O agreement in both types. |
+| D1.4 | yes | Same tests (`enclosure` re-exports), four functions. |
+| D1.5 | yes | Same tests via `flat_plate::*`, five functions. |
+| D1.6 | yes | Same tests via `flat_plate::*`; the two unheated-start factors return `Result<T, Error>` (wrapped by `plain`), the others `Result<Estimate<T>, Error>`. |
+| D1.7 | yes | Same tests, both horizontal-plate functions. |
+| D1.8 | yes | Same tests via `internal_classic::*`. |
+| D1.9 | yes | Same tests via `internal_laminar::*`. |
+| D1.10 | yes | Same tests via `internal_turbulent::*`; HeatFlow is the third argument. |
+| D1.11 | yes | Same tests via `internal_laminar::*` (spec module). |
+| D1.12 | yes | Same tests via `internal_classic::*` (spec `module: internal_classic`). |
+| D1.13 | yes | Same tests via `natural_external::*` (spec `module: natural_external`); `assisting: bool` is the fourth argument. |
+| D1.14 | yes | Same tests via `natural_external::*`. |
+| D1.15 | yes | Same tests, four functions. |
+| D1.16 | yes | Same tests; `rectangular_hydraulic_diameter` returns `Result<T, Error>`. |
+| D1.17 | yes | Same tests via `internal_turbulent::*` (spec `module: internal_turbulent`). |
+| D1.18 | yes | Same tests via `internal_laminar::*`. |
+| D1.19 | yes | Same tests; `zukauskas_row_correction::<T>(TubeLayout, u32)` also in `identities_rows_and_hydraulic_diameter`. |
+| D1.20 | yes | `tests/sverif.rs` compiles with `use ricemath_ht_conv::*` and uses `Float`, `Error`, `Estimate`, `HeatFlow`, `TubeLayout`; `src/lib.rs` re-exports the original-scope functions and defines `pub const VERSION` (unit test `version_is_set`). |
+| D1.21 | yes | `src/float.rs`: all listed constants and methods present; trait is sealed (`private::Sealed`), so a third-party implementation does not compile. Both types run every probe. |
+| D1.22 | yes | `src/estimate.rs`: pub `value`, `out_of_range`, `in_range`, `checked`; `src/error.rs`: `#[non_exhaustive]`, `Display`, `core::error::Error`; `src/kinds.rs`: both enums `#[non_exhaustive]`. Used in all probes. |
+| D1.25 | yes (documentation discrepancy recorded) | PLAN.md lines 35-37 and 62-66 list fins, boiling, condensation, non-circular ducts, rough tubes, liquid metals, mixed convection, jets, properties, units, calculator pages, printed tables and the platform matrix as later; the reason (own property inputs and validation) is kept. Rectangular duct, rough friction, liquid metal and mixed convection are present extensions (specs `status: implemented`); PLAN.md still calls them later: discrepancy, see follow-up. |
+| D2.1 to D2.19 | yes for the fresh points; SKIPPED for "every formula branch" | `fresh_points_f64`/`_f32`: 295 independent mpmath rows over all 54 functions agree with route O in both types. Branch completeness per function is not enumerated (five inputs per extension function); extra branch evidence: `discontinuities_pole_and_branch_switch` (upper-hot plate both pieces), `opposing_mixed_convection_no_value` (both mixed branches). Reason for SKIPPED part: no per-branch input inventory written. |
+| D2.20 | yes | `tools/sverif/fresh_points.py` excludes the tuples of `values.tsv`/`values_f32.tsv` and evaluates O in mpmath without the crate (Recheck 1 regeneration: identical rows). |
+| D2.22 | SKIPPED | Needs the cited sources (coefficient tables) or upstream documentation, which are not on this machine; no tolerance invented. k = 64 for functions without fixture rows is recorded in Recheck 2 as this row's own choice. |
+| D3.1 | yes | `edge_zero_subnormal_extreme_give_finite_or_error` plus `nan_and_infinity_are_invalid_input`, `negative_input_is_invalid_input` (row correction's integer argument excluded; covered by `identities_...`). |
+| D3.2 | yes | `first_invalid_argument_is_reported_first` (all pairs, all functions, both types). |
+| D3.3 | partial | `range_endpoints_and_neighbours` covers the Richardson, liquid-metal and mixed-exponent endpoints; `branch_and_limit_probes_d3` covers the laminar heat-flux Re = 5e5 bound (exclusive) and the isothermal one (inclusive). Open: the other range_note endpoints have no neighbour probe in tests/sverif.rs (R3-1 remainder in followups.md). |
+| D3.5 | partial | Gnielinski Re = 1000 `NoValue` (`discontinuities_...`); the Pr-near-1 cancellation bound is not probed. |
+| D3.6 | yes | `discontinuities_pole_and_branch_switch`: single switch NoValue to finite positive over 17 neighbours. |
+| D3.7 | yes | `branch_and_limit_probes_d3` (`petukhov_pr_one`): 17 Pr neighbours around 1 (Re = 1e4, f = 0.03), each step changes Nu by less than 64 eps, both types; Pr = 1e-6, f = 8 (denominator below 0) gives `NoValue`. No fresh O row at Pr = 1, so the O-bound part rests on the stability check only. |
+| D3.8 | yes | `branch_and_limit_probes_d3` (`entry_zero`): at D/L = 0 Hausen and VDI agree within 4 eps, Shah differs from them by less than 2e-3 and is not equal, Sieder-Tate gives `NoValue`; the smallest positive D/L is within 1e-4 of the D/L = 0 value; both types. |
+| D3.9 | yes | `branch_and_limit_probes_d3` (`shah_pieces`): Re = 1000, Pr = 1, D/L = 0.2 and 1/30 (x = 0.005, 0.03) with 8 neighbours each side: exactly one piece jump per boundary, downward as D/L rises, size under 10 % (measured 5.4 % at x = 0.005 in f64); both types. |
+| D3.10 | partial | Re = Re_c equals the laminar mean (`identities_rows_and_hydraulic_diameter`); flags and far-below NoValue not probed. |
+| D3.11 | yes | `branch_and_limit_probes_d3` (`heat_flux_and_unheated`): heat-flux laminar at Re = 5e5 is flagged and one step below is in range; isothermal laminar at 5e5 is in range; both unheated factors give exactly 1 at r = 0, a finite value >= 1 at the smallest positive r and one step below 1, and `InvalidInput` at 1, one step above 1 and 2. Agreement with O just below 1 is not checked: no fresh O row there. |
+| D3.12 | SKIPPED | The expected table row at Re = 40 and each boundary comes from the Zukauskas tables, which spec/cylinder_sphere.yaml cites with locator "missing" (values written from memory, PLAN.md). Without that source the expected row at equality cannot be fixed independently. |
+| D3.13 | SKIPPED | Same reason as D3.12: the tube-bank C, m table and bank factors come from a source with locator "missing" in spec/tube_bank.yaml; no independent table is on this machine. |
+| D3.14 | partial | 0 rows invalid, 1..=25 nondecreasing, 20 and `u32::MAX` give 1, both layouts; the knot values are not compared with the table. |
+| D3.15 | yes | `branch_and_limit_probes_d3` (`velocity_ratio`): st/D = 1 is `InvalidInput` and one step above 1 is accepted for both layouts; staggered S_D < 1 (st 1.2, sl 0.5) is `InvalidInput`; aligned ratio equals st/(st - 1) within 4 eps; the staggered ratio is never below the aligned ratio over five geometries on both sides of 2(S_D - 1) = S_T - 1; both types. |
+| D3.16 | yes | `branch_and_limit_probes_d3` (`natural_ra_zero`): the four natural_external functions return a finite positive value at Ra = 0 (Pr = 0.7) and the smallest positive Ra is within 1e-5 of it; both types. |
+| D3.17 | partial | Ra = 1e7 quarter-power side and upper jump (`discontinuities_...`); Ra = 0 is not asserted to be NoValue (the probe accepts both). |
+| D3.18 | partial | `branch_and_limit_probes_d3` (`enclosure_annulus`): Hollands is constant (within 4 eps) at 1708 and one step below, and rises at 1800; Globe-Dropkin, Catton and MacGregor-Emery give `NoValue` at Ra = 0. Open: Ra = 5830 and the Catton H/L = 2 neighbours. |
+| D3.19 | partial | `branch_and_limit_probes_d3` (`enclosure_annulus`): both annulus forms give `InvalidInput` at ratio 0.5 and 1, accept one step above 1 (value or `NoValue`), and give `NoValue` at Ra = 0. Open: effective Ra_c/Ra_s range endpoints. |
+| D3.20 | partial | Colebrook non-convergence gives `NoValue`; zero roughness converges in range (`colebrook_non_convergence_is_no_value`); Swamee-Jain range endpoints not probed. |
+| D3.21 | partial | Underflow gives `NoValue`, symmetry and scaling hold (`identities_...`); aspect 0/1 endpoints not probed. |
+| D3.22 | partial | Pe endpoints and neighbours (`range_endpoints_and_neighbours`); Pe = 0 constant not probed. |
+| D3.23 | yes | `opposing_mixed_convection_no_value` (exponents 3, 3.5, 4; base zero and negative) and Richardson flags at [0.1, 10] (`range_endpoints_and_neighbours`). |
+| D3.24 | partial | `branch_and_limit_probes_d3` (`cylinder_more_extrapolation`): Sanitjai-Goldstein at Re = 1e5 is finite positive in both types. Open: Re/Pr endpoint flags of the added cylinder forms. |
+| D3.25 | partial | Zero/nonfinite inputs covered by `edge_...` and `nan_and_infinity_...`; Popiel bounds and Kuehn-Goldstein Ra = 1e12 in f32 not probed. |
+| D3.26 | partial | `edge_...` runs MAX and subnormal inputs in f32 with no non-finite value; the f32-versus-f64 precision rule at these points is not compared. |
+| D4.1 to D4.21, D4.23 | yes (tests pass); tolerance reconciliation SKIPPED | Each property runs in the file that dod.md names. `cargo test --offline --tests` on this head: internal_turbulent 8, internal_classic 7, internal_laminar 8, laminar_entry_mean 4, shah_entry_mean 3, flat_plate 9, heat_flux_plate 1, cylinder_sphere 5, cylinder_more 2, tube_bank 8, natural_external 6, horizontal_plate 6, enclosure 6, annulus 6, liquid_metal 5, rectangular_duct 3, rough_friction 2, mixed_convection 3, natural_cylinders 3 tests; all passed, 0 failed. SKIPPED part: tolerances tied to O bounds need the error bounds of the cited sources (locator "missing" in the specs). |
+| D4.7 | partial | Mixed mean at Re = Re_c equals laminar mean within 8 eps; mean = 2 x local not probed. |
+| D4.13 | partial | Row correction rises to 1 at 20 rows (`identities_...`). |
+| D4.20 | yes | Symmetry and scaling of the hydraulic diameter (`identities_...`). |
+| D4.22 | partial | Symmetry and natural-to-zero limit (`opposing_mixed_convection_no_value`); scaling and Ri scaling not probed. |
+| D4.24 | yes for the new probes | Each new tolerance is a small eps multiple tied to the operation count (8 or 16 eps) or an exact comparison; no monotonic claim crosses a branch. |
+
+D1.23, D1.24, D2.21, D2.23 and D3.4: unchanged from the table above (D1.24 and D2.21 SKIPPED:
+`ht` and upstream documentation absent).
+
+F1 remainder (grade B) stays open for the SKIPPED and partial D3/D4 rows above; see follow-ups. Round 2 of this row added `branch_and_limit_probes_d3` (D3.7, D3.8, D3.9, D3.11, D3.15, D3.16, D3.18, D3.19, D3.24); `cargo test --offline --test sverif`: 16 passed, 0 failed, 0.18 s.
+
+Gate for this row: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`
+exited 0; the last stage was `XLL: UDF harness under wine` (54 registrations, 0 failures) and the last
+line was `GATE GREEN`. This closes the earlier Wine environment failure for this run only; D7.7 is left
+to fix row R3-2 (Recheck 5 below).
+
+## Recheck 5: D5, D6 and D7 statements one by one (row SVERIF-FIX-R3-2)
+
+This section was written on dev-001 in parallel with Recheck 4 (both rows started from the same
+base) and was numbered Recheck 4 there; it is numbered 5 here only to keep the headings unique.
 
 Base: dev-001 at 2a562d6. Only tests/sverif.rs, this report and docs/sverif/followups.md change.
 Commands: `cargo test --offline -j 2 --test sverif`: 9 passed, 0 failed, 0 ignored (0.37 s); the new
