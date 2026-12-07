@@ -136,12 +136,6 @@ fn status_error(
     Ok(PyErr::from_value(class.call1((status, detail))?))
 }
 
-/// The exception for a core error at an argument position.
-fn core_error(module: &Bound<'_, PyModule>, e: &Error, position: Option<usize>) -> PyErr {
-    let (field, reason) = texts_of(e);
-    status_error(module, status_of(e, position), field, reason).unwrap_or_else(|err| err)
-}
-
 /// Raises the exception of a C status; a status of 0 raises nothing.
 #[pyfunction(name = "_raise_status")]
 #[pyo3(pass_module)]
@@ -176,7 +170,8 @@ fn raise_core_error(
         "out_of_range" => Error::OutOfRange { name: "pe" },
         _ => return Err(PyValueError::new_err(format!("unknown error kind {kind}"))),
     };
-    Err(core_error(module, &e, position))
+    let ((field, reason), status) = (texts_of(&e), status_of(&e, position));
+    Err(status_error(module, status, field, reason)?)
 }
 
 /// The module `pyrmhtconv._native_pyo3`.
