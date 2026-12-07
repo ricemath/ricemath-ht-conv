@@ -691,3 +691,231 @@ fn identities_rows_and_hydraulic_diameter() {
     identities::<f64>();
     identities::<f32>();
 }
+
+fn rel<T: Float>(a: T, b: T) -> f64 {
+    ((a - b) / b).abs().to_f64()
+}
+
+fn no_value<T: Float>(r: Out<T>) -> bool {
+    matches!(r, Err(Error::NoValue { .. }))
+}
+
+fn invalid<T: Float>(r: Out<T>) -> bool {
+    matches!(r, Err(Error::InvalidInput { .. }))
+}
+
+/// D3.7: Petukhov Nu is stable across Pr = 1 (no cancellation jump between neighbours) and
+/// gives `NoValue` where its denominator is not positive.
+fn petukhov_pr_one<T: Float>() {
+    let t = T::from_f64;
+    let mut pr = T::ONE;
+    for _ in 0..8 {
+        pr = step(pr, false);
+    }
+    let mut last: Option<T> = None;
+    for _ in 0..17 {
+        let v = petukhov_nusselt(t(1e4), pr, t(0.03)).unwrap().value;
+        assert!(v.is_finite() && v > T::ZERO);
+        if let Some(l) = last {
+            assert!(
+                rel(v, l) < 64.0 * T::EPSILON.to_f64(),
+                "Pr = {}",
+                pr.to_f64()
+            );
+        }
+        last = Some(v);
+        pr = step(pr, true);
+    }
+    assert!(no_value(petukhov_nusselt(t(1e4), t(1e-6), t(8.0))));
+}
+
+/// D3.8: at D/L = 0 Hausen, VDI and Shah have the fully developed value (Hausen and VDI the
+/// same value, Shah within 2e-3 of it but not equal) and Sieder-Tate gives `NoValue`; the
+/// smallest positive D/L is close to the D/L = 0 value.
+fn entry_zero<T: Float>() {
+    let (re, pr) = (T::from_f64(1000.0), T::from_f64(0.7));
+    let h = hausen_nusselt(re, pr, T::ZERO).unwrap().value;
+    let v = vdi_laminar_mean_nusselt_t(re, pr, T::ZERO).unwrap().value;
+    let s = shah_entry_mean_nusselt_t(re, pr, T::ZERO).unwrap().value;
+    assert!(rel(v, h) < 4.0 * T::EPSILON.to_f64());
+    assert!(rel(s, h) < 2e-3 && s != h);
+    assert!(no_value(sieder_tate_laminar_nusselt(
+        re,
+        pr,
+        T::ZERO,
+        T::ONE
+    )));
+    for f in [
+        hausen_nusselt::<T>,
+        vdi_laminar_mean_nusselt_t::<T>,
+        shah_entry_mean_nusselt_t::<T>,
+    ] {
+        let z = f(re, pr, T::ZERO).unwrap().value;
+        let small = f(re, pr, T::MIN_POSITIVE).unwrap().value;
+        assert!(rel(small, z) < 1e-4);
+    }
+}
+
+/// D3.9: Shah at x = 1/Gz = 0.005 and 0.03 (Re = 1000, Pr = 1, D/L = 0.2 and 1/30) and eight
+/// neighbours each side: finite positive, and each step changes the value by less than 1e-2.
+fn shah_pieces<T: Float>() {
+    for dl in [0.2, 1.0 / 30.0] {
+        let mut x = T::from_f64(dl);
+        for _ in 0..8 {
+            x = step(x, false);
+        }
+        let mut last: Option<T> = None;
+        for _ in 0..17 {
+            let v = shah_entry_mean_nusselt_t(T::from_f64(1000.0), T::ONE, x)
+                .unwrap()
+                .value;
+            assert!(v.is_finite() && v > T::ZERO);
+            if let Some(l) = last {
+                assert!(rel(v, l) < 1e-2, "D/L = {}", x.to_f64());
+            }
+            last = Some(v);
+            x = step(x, true);
+        }
+    }
+}
+
+/// D3.11: laminar heat-flux bound Re = 5e5 is exclusive, the isothermal one inclusive; the
+/// unheated-start factor is 1 at r = 0, finite below 1, and `InvalidInput` at r >= 1.
+fn heat_flux_and_unheated<T: Float>() {
+    let (re, pr) = (T::from_f64(5e5), T::from_f64(0.7));
+    assert!(!flat_plate_laminar_heat_flux_local_nusselt(re, pr)
+        .unwrap()
+        .in_range());
+    assert!(
+        flat_plate_laminar_heat_flux_local_nusselt(step(re, false), pr)
+            .unwrap()
+            .in_range()
+    );
+    assert!(flat_plate_laminar_local_nusselt(re, pr).unwrap().in_range());
+    for f in [
+        unheated_start_laminar_factor::<T>,
+        unheated_start_turbulent_factor::<T>,
+    ] {
+        assert_eq!(f(T::ZERO).unwrap().to_f64().to_bits(), 1.0_f64.to_bits());
+        for r in [T::MIN_POSITIVE, step(T::ONE, false)] {
+            let v = f(r).unwrap();
+            assert!(v.is_finite() && v >= T::ONE, "r = {}", r.to_f64());
+        }
+        for r in [T::ONE, step(T::ONE, true), T::from_f64(2.0)] {
+            assert!(matches!(f(r), Err(Error::InvalidInput { .. })));
+        }
+    }
+}
+
+/// D3.15: velocity ratio rejects st/D = 1 and staggered `S_D` < 1; the aligned ratio is
+/// st/(st - 1); the staggered ratio is never smaller than the aligned one.
+fn velocity_ratio<T: Float>() {
+    let t = T::from_f64;
+    for l in [TubeLayout::Aligned, TubeLayout::Staggered] {
+        assert!(invalid(tube_bank_max_velocity_ratio(l, T::ONE, t(2.0))));
+        assert!(tube_bank_max_velocity_ratio(l, step(T::ONE, true), t(2.0)).is_ok());
+    }
+    assert!(invalid(tube_bank_max_velocity_ratio(
+        TubeLayout::Staggered,
+        t(1.2),
+        t(0.5)
+    )));
+    for (st, sl) in [(1.25, 0.6), (1.5, 1.0), (2.0, 2.0), (3.0, 0.9), (1.2, 0.81)] {
+        let a = tube_bank_max_velocity_ratio(TubeLayout::Aligned, t(st), t(sl))
+            .unwrap()
+            .value;
+        let s = tube_bank_max_velocity_ratio(TubeLayout::Staggered, t(st), t(sl))
+            .unwrap()
+            .value;
+        assert!(rel(a, t(st) / (t(st) - T::ONE)) < 4.0 * T::EPSILON.to_f64());
+        assert!(s >= a * (T::ONE - t(4.0) * T::EPSILON), "{st}, {sl}");
+    }
+}
+
+/// D3.16: the four `natural_external` functions accept Ra = 0 with a finite positive limit, and
+/// the smallest positive Ra is close to it.
+fn natural_ra_zero<T: Float>() {
+    let pr = T::from_f64(0.7);
+    for f in [
+        churchill_chu_vertical_plate_nusselt::<T>,
+        churchill_chu_vertical_plate_laminar_nusselt::<T>,
+        churchill_chu_horizontal_cylinder_nusselt::<T>,
+        churchill_sphere_natural_nusselt::<T>,
+    ] {
+        let z = f(T::ZERO, pr).unwrap().value;
+        assert!(z.is_finite() && z > T::ZERO);
+        let s = f(T::MIN_POSITIVE, pr).unwrap().value;
+        assert!(rel(s, z) < 1e-5);
+    }
+}
+
+/// D3.18, D3.19: Hollands is constant up to Ra = 1708 and rises above; the other enclosure
+/// forms give `NoValue` at Ra = 0. Concentric annuli: ratio <= 1 is `InvalidInput`, just above 1
+/// is accepted (value or `NoValue`), Ra = 0 is `NoValue`.
+fn enclosure_annulus<T: Float>() {
+    let t = T::from_f64;
+    let base = hollands_horizontal_enclosure_nusselt(T::ZERO)
+        .unwrap()
+        .value;
+    let ra = t(1708.0);
+    for x in [step(ra, false), ra] {
+        let v = hollands_horizontal_enclosure_nusselt(x).unwrap().value;
+        assert!(rel(v, base) < 4.0 * T::EPSILON.to_f64());
+    }
+    assert!(hollands_horizontal_enclosure_nusselt(t(1800.0)).unwrap().value > base);
+    let pr = t(0.7);
+    assert!(no_value(globe_dropkin_horizontal_enclosure_nusselt(
+        T::ZERO,
+        pr
+    )));
+    assert!(no_value(catton_vertical_enclosure_nusselt(
+        T::ZERO,
+        pr,
+        t(2.0)
+    )));
+    assert!(no_value(macgregor_emery_vertical_enclosure_nusselt(
+        T::ZERO,
+        pr,
+        t(20.0)
+    )));
+    for f in [
+        concentric_cylinders_conductivity_ratio::<T>,
+        concentric_spheres_conductivity_ratio::<T>,
+    ] {
+        for d in [t(0.5), T::ONE] {
+            assert!(invalid(f(t(1e3), pr, d)));
+        }
+        assert!(no_value(f(T::ZERO, pr, t(2.0))));
+        match f(t(1e3), pr, step(T::ONE, true)) {
+            Ok(e) => assert!(e.value.is_finite()),
+            Err(Error::NoValue { .. }) => {}
+            Err(e) => panic!("ratio just above 1: {e:?}"),
+        }
+    }
+}
+
+/// D3.24: Sanitjai-Goldstein extrapolation at Re = 1e5 stays finite positive.
+fn cylinder_more_extrapolation<T: Float>() {
+    let v = sanitjai_goldstein_cylinder_nusselt(T::from_f64(1e5), T::from_f64(0.7)).unwrap();
+    assert!(v.value.is_finite() && v.value > T::ZERO);
+}
+
+#[test]
+fn branch_and_limit_probes_d3() {
+    petukhov_pr_one::<f64>();
+    petukhov_pr_one::<f32>();
+    entry_zero::<f64>();
+    entry_zero::<f32>();
+    shah_pieces::<f64>();
+    shah_pieces::<f32>();
+    heat_flux_and_unheated::<f64>();
+    heat_flux_and_unheated::<f32>();
+    velocity_ratio::<f64>();
+    velocity_ratio::<f32>();
+    natural_ra_zero::<f64>();
+    natural_ra_zero::<f32>();
+    enclosure_annulus::<f64>();
+    enclosure_annulus::<f32>();
+    cylinder_more_extrapolation::<f64>();
+    cylinder_more_extrapolation::<f32>();
+}
