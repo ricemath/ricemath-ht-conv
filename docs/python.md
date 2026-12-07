@@ -3,12 +3,28 @@
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
-fixture replay, thread tests, this document and a checked example. The package is
-not published. There is no wheel.
+fixture replay, thread tests, this document and a checked example. The PyPI
+package is `pyrmhtconv`: a platform wheel (`py3-none-<platform>`) that holds the
+C library. `tools/gate.sh` builds the wheel, installs it in a fresh virtual
+environment and replays the fixtures through it; `.github/workflows/wheels.yml`
+builds the Linux, macOS and Windows wheels and publishes nothing.
+
+## Install
+
+```sh
+pip install pyrmhtconv
+```
+
+```python
+import pyrmhtconv
+```
+
+The wheel carries the C library in `pyrmhtconv/_lib/`, so an installed package
+needs no Rust toolchain and no environment variable.
 
 ## Why ctypes
 
-`python/ricemath_ht_conv` is pure Python over the [C library](c-api.md). It uses
+`python/pyrmhtconv` is pure Python over the [C library](c-api.md). It uses
 only the Python standard library at runtime. Users need a built shared C library,
 but no compiler to run the Python package. Building that library from this
 checkout requires the Rust toolchain. pytest and ruff are development tools,
@@ -23,7 +39,9 @@ cargo build --release -p ricemath-ht-conv-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package finds the shared library in this checkout's `target/release/`:
+The package loads the first shared library that it finds: `RICEMATH_HT_CONV_LIB`,
+then `_lib/` next to `_native.py` (an installed wheel), then this checkout's
+`target/release/`:
 `libricemath_ht_conv_capi.so` on Linux, `libricemath_ht_conv_capi.dylib` on macOS,
 or `ricemath_ht_conv_capi.dll` on Windows. To use a library at another location,
 set `RICEMATH_HT_CONV_LIB` to its path before importing:
@@ -34,11 +52,18 @@ PYTHONPATH=python RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so pyth
 
 `PYTHONPATH` locates the Python package; `RICEMATH_HT_CONV_LIB` selects the native
 library. Set both when neither is at its default location. A failed load raises
-`LibraryNotFoundError` with the selected path and the repository default.
+`LibraryNotFoundError` that names all three locations.
+
+To build the wheel from this checkout (it runs `cargo build --release` for the C
+library; `CARGO_BUILD_TARGET` selects `target/<triple>/release/`):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## API
 
-Import the package as `import ricemath_ht_conv as ht`. The unsuffixed functions
+Import the package as `import pyrmhtconv as ht`. The unsuffixed functions
 use C binary64. Their `_f32` twins round inputs to C binary32, compute in that
 precision, and return a Python float containing the exact binary32 result.
 All inputs and outputs are dimensionless. Argument names, validity ranges and

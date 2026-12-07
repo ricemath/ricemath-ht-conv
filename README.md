@@ -144,9 +144,10 @@ The JavaScript wrapper is private and not published; see [docs/wasm.md](docs/was
 
 ## Python
 
-The package `ricemath_ht_conv` in `python/` binds the C library with ctypes (standard library only).
+The package `pyrmhtconv` in `python/` binds the C library with ctypes (standard library only).
+The PyPI package is `pyrmhtconv` (`pip install pyrmhtconv`), a platform wheel that holds the C library.
 It exposes all 31 functions of the C library in f64 and f32, replayed bit for bit against the fixtures.
-It is not published; see [docs/python.md](docs/python.md).
+See [docs/python.md](docs/python.md).
 
 ## Licence
 
