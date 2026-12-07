@@ -2,15 +2,19 @@
 //!
 //! This module holds the exception classes of the pyo3 layer. They have the names, bases,
 //! fields and status numbers of `python/pyrmhtconv/_errors.py`, and each status selects the
-//! class that the ctypes layer raises for the same C status. The public math functions come in
-//! a later change.
+//! class that the ctypes layer raises for the same C status.
+//!
+//! It also holds every public correlation of the ctypes package, in the f64 form and the `_f32`
+//! form, with the same names and parameter names. The arguments convert as ctypes converts them
+//! (a real through `float`, a layout or heat flow code through a 32-bit integer), and an error
+//! has the status, field and reason of the C interface. No function takes a slice.
 
 use core::ffi::CStr;
 
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyModule};
-use ricemath_ht_conv::Error;
+use pyo3::types::{PyBytes, PyInt, PyModule};
+use ricemath_ht_conv::{Error, Estimate, HeatFlow, TubeLayout};
 
 /// The Python name of this module.
 const MODULE_NAME: &str = "pyrmhtconv._native_pyo3";
@@ -61,19 +65,59 @@ def _class_of(status):
     return _ERRORS.get(status & 255, HtconvError)
 
 
-for _cls in (_Detail, HtconvError, InvalidInputError, NoValueError, OutOfRangeError):
+from ctypes import ArgumentError as _ArgumentError
+from dataclasses import dataclass
+from enum import IntEnum
+
+
+@dataclass(frozen=True)
+class Estimate:
+    """Correlation value and first input outside its validity range."""
+
+    value: float
+    out_of_range: str | None
+
+
+class LibraryNotFoundError(OSError):
+    """The explicit or repository library cannot be loaded."""
+
+
+HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1}, module="pyrmhtconv._native_pyo3")
+TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1}, module="pyrmhtconv._native_pyo3")
+
+_RANGE_NAMES = frozenset("re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz".split())
+
+
+def _estimate(value, name):
+    """The estimate of a value and the core range name, as the ctypes layer reports it."""
+    return Estimate(value, None if name is None else name if name in _RANGE_NAMES else "other")
+
+
+def _argument_error(position, error):
+    """The error that ctypes raises for an argument that it cannot convert."""
+    return _ArgumentError(f"argument {position}: {type(error).__name__}: {error}")
+
+
+for _cls in (_Detail, HtconvError, InvalidInputError, NoValueError, OutOfRangeError, Estimate,
+             LibraryNotFoundError):
     _cls.__module__ = "pyrmhtconv._native_pyo3"
 "#;
 
 /// The names that this module takes from the exception code.
-const EXPORTS: [&str; 7] = [
+const EXPORTS: [&str; 13] = [
     "HtconvError",
     "InvalidInputError",
     "NoValueError",
     "OutOfRangeError",
+    "Estimate",
+    "HeatFlow",
+    "TubeLayout",
+    "LibraryNotFoundError",
     "_ERRORS",
     "_Detail",
     "_class_of",
+    "_estimate",
+    "_argument_error",
 ];
 
 /// The C status kinds (`RM_HTCONV_*` of the C interface).
@@ -174,6 +218,533 @@ fn raise_core_error(
     Err(status_error(module, status, field, reason)?)
 }
 
+/// The 1-based position of an argument name, as the ctypes error messages count it.
+fn position_of(name: &str, names: &[&str]) -> usize {
+    names.iter().position(|n| *n == name).map_or(0, |k| k + 1)
+}
+
+/// The `ctypes.ArgumentError` for an argument that does not convert.
+fn argument_error(module: &Bound<'_, PyModule>, position: usize, error: &PyErr) -> PyResult<PyErr> {
+    let py = module.py();
+    let made = module
+        .getattr("_argument_error")?
+        .call1((position, error.value(py)))?;
+    Ok(PyErr::from_value(made))
+}
+
+/// A real argument, converted as ctypes converts it for a `double` or `float` parameter.
+trait Real: Sized {
+    /// The argument at `position`, or `ctypes.ArgumentError`.
+    fn of(
+        module: &Bound<'_, PyModule>,
+        position: usize,
+        value: &Bound<'_, PyAny>,
+    ) -> PyResult<Self>;
+}
+
+impl Real for f64 {
+    fn of(
+        module: &Bound<'_, PyModule>,
+        position: usize,
+        value: &Bound<'_, PyAny>,
+    ) -> PyResult<Self> {
+        match value.extract::<f64>() {
+            Ok(x) => Ok(x),
+            Err(e) => Err(argument_error(module, position, &e)?),
+        }
+    }
+}
+
+impl Real for f32 {
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "ctypes rounds a Python float to the nearest C float in the same way"
+    )]
+    fn of(
+        module: &Bound<'_, PyModule>,
+        position: usize,
+        value: &Bound<'_, PyAny>,
+    ) -> PyResult<Self> {
+        Ok(f64::of(module, position, value)? as f32)
+    }
+}
+
+/// An `int32_t` argument as ctypes converts it: an `int` (a bool or `IntEnum` too), cut to its
+/// low 32 bits; another type is `ctypes.ArgumentError`.
+fn code(module: &Bound<'_, PyModule>, position: usize, value: &Bound<'_, PyAny>) -> PyResult<i32> {
+    if !value.is_instance_of::<PyInt>() {
+        let e = PyTypeError::new_err("wrong type");
+        return Err(argument_error(module, position, &e)?);
+    }
+    let low: u32 = value.bitand(0xFFFF_FFFF_u32)?.extract()?;
+    Ok(i32::from_ne_bytes(low.to_ne_bytes()))
+}
+
+/// The `rows` argument, checked as the ctypes layer checks it.
+fn rows(module: &Bound<'_, PyModule>, value: &Bound<'_, PyAny>) -> PyResult<u32> {
+    if !value.is_instance_of::<PyInt>() {
+        return Err(PyTypeError::new_err("rows must be an int"));
+    }
+    match value.extract::<u32>() {
+        Ok(n) => Ok(n),
+        Err(_) => Err(status_error(
+            module,
+            INVALID_INPUT + 2 * 256,
+            "rows",
+            "must fit in uint32",
+        )?),
+    }
+}
+
+/// The heat flow of a C code, as `heat_flow` of the C interface.
+fn heat_flow_of(code: i32) -> Result<HeatFlow, Error> {
+    match code {
+        0 => Ok(HeatFlow::ToFluid),
+        1 => Ok(HeatFlow::FromFluid),
+        _ => Err(Error::InvalidInput {
+            name: "heat_flow",
+            reason: "must be 0 (to fluid) or 1 (from fluid)",
+        }),
+    }
+}
+
+/// The tube layout of a C code, as `tube_layout` of the C interface.
+fn tube_layout_of(code: i32) -> Result<TubeLayout, Error> {
+    match code {
+        0 => Ok(TubeLayout::Aligned),
+        1 => Ok(TubeLayout::Staggered),
+        _ => Err(Error::InvalidInput {
+            name: "layout",
+            reason: "must be 0 (aligned) or 1 (staggered)",
+        }),
+    }
+}
+
+/// The `Estimate` of a core result, or the exception of its C status.
+fn finish<'py, T: Into<f64>>(
+    module: &Bound<'py, PyModule>,
+    names: &[&str],
+    result: Result<Estimate<T>, Error>,
+) -> PyResult<Bound<'py, PyAny>> {
+    match result {
+        Ok(e) => module
+            .getattr("_estimate")?
+            .call1((e.value.into(), e.out_of_range)),
+        Err(e) => {
+            let (field, reason) = texts_of(&e);
+            let position = names.iter().position(|n| *n == field);
+            Err(status_error(
+                module,
+                status_of(&e, position),
+                field,
+                reason,
+            )?)
+        }
+    }
+}
+
+/// The f64 and f32 functions of a correlation with real arguments only.
+macro_rules! reals {
+    ($n64:ident, $n32:ident, $core:path, $($a:ident),+) => {
+        reals!(@one $n64, f64, $core, $($a),+);
+        reals!(@one $n32, f32, $core, $($a),+);
+    };
+    (@one $name:ident, $t:ty, $core:path, $($a:ident),+) => {
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            $($a: &Bound<'py, PyAny>),+
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = [$(stringify!($a)),+];
+            $(let $a = <$t as Real>::of(m, position_of(stringify!($a), &names), $a)?;)+
+            let result = m.py().detach(|| $core($($a),+));
+            finish(m, &names, result)
+        }
+    };
+}
+
+/// The f64 and f32 functions of a correlation with a heat flow code.
+macro_rules! flow {
+    ($n64:ident, $n32:ident, $core:path) => {
+        flow!(@one $n64, f64, $core);
+        flow!(@one $n32, f32, $core);
+    };
+    (@one $name:ident, $t:ty, $core:path) => {
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            re: &Bound<'py, PyAny>,
+            pr: &Bound<'py, PyAny>,
+            heat_flow: &Bound<'py, PyAny>,
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = ["re", "pr", "heat_flow"];
+            let (re, pr) = (<$t as Real>::of(m, 1, re)?, <$t as Real>::of(m, 2, pr)?);
+            let flow = code(m, 3, heat_flow)?;
+            let result = m.py().detach(|| $core(re, pr, heat_flow_of(flow)?));
+            finish(m, &names, result)
+        }
+    };
+}
+
+/// The f64 and f32 functions of a tube bank correlation with a layout code and reals.
+macro_rules! layout {
+    ($(#[$attr:meta])* $n64:ident, $n32:ident, $core:ident, $($a:ident),+) => {
+        layout!(@one [$(#[$attr])*] $n64, f64, $core, $($a),+);
+        layout!(@one [$(#[$attr])*] $n32, f32, $core, $($a),+);
+    };
+    (@one [$(#[$attr:meta])*] $name:ident, $t:ty, $core:ident, $($a:ident),+) => {
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        $(#[$attr])*
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            layout: &Bound<'py, PyAny>,
+            $($a: &Bound<'py, PyAny>),+
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = ["layout", $(stringify!($a)),+];
+            let layout = code(m, 1, layout)?;
+            $(let $a = <$t as Real>::of(m, position_of(stringify!($a), &names), $a)?;)+
+            let result = m.py().detach(|| {
+                ricemath_ht_conv::tube_bank::$core::<$t>(tube_layout_of(layout)?, $($a),+)
+            });
+            finish(m, &names, result)
+        }
+    };
+}
+
+/// The f64 and f32 functions of the row correction (a layout code and a row count).
+macro_rules! row_correction {
+    ($($name:ident: $t:ty),+) => {$(
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            layout: &Bound<'py, PyAny>,
+            rows: &Bound<'py, PyAny>,
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = ["layout", "rows"];
+            let rows = self::rows(m, rows)?;
+            let layout = code(m, 1, layout)?;
+            let result = m.py().detach(|| {
+                ricemath_ht_conv::tube_bank::zukauskas_row_correction::<$t>(tube_layout_of(layout)?, rows)
+            });
+            finish(m, &names, result)
+        }
+    )+};
+}
+
+// Internal flow (module internal_turbulent, internal_classic, internal_laminar).
+flow!(
+    dittus_boelter_nusselt,
+    dittus_boelter_nusselt_f32,
+    ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt
+);
+reals!(
+    gnielinski_nusselt,
+    gnielinski_nusselt_f32,
+    ricemath_ht_conv::internal_turbulent::gnielinski_nusselt,
+    re,
+    pr,
+    fd
+);
+reals!(
+    petukhov_friction_factor,
+    petukhov_friction_factor_f32,
+    ricemath_ht_conv::internal_turbulent::petukhov_friction_factor,
+    re
+);
+reals!(
+    sieder_tate_turbulent_nusselt,
+    sieder_tate_turbulent_nusselt_f32,
+    ricemath_ht_conv::internal_classic::sieder_tate_turbulent_nusselt,
+    re,
+    pr,
+    viscosity_ratio
+);
+reals!(
+    colburn_nusselt,
+    colburn_nusselt_f32,
+    ricemath_ht_conv::internal_classic::colburn_nusselt,
+    re,
+    pr
+);
+reals!(
+    petukhov_nusselt,
+    petukhov_nusselt_f32,
+    ricemath_ht_conv::internal_classic::petukhov_nusselt,
+    re,
+    pr,
+    fd
+);
+reals!(
+    hausen_nusselt,
+    hausen_nusselt_f32,
+    ricemath_ht_conv::internal_laminar::hausen_nusselt,
+    re,
+    pr,
+    d_over_l
+);
+reals!(
+    sieder_tate_laminar_nusselt,
+    sieder_tate_laminar_nusselt_f32,
+    ricemath_ht_conv::internal_laminar::sieder_tate_laminar_nusselt,
+    re,
+    pr,
+    d_over_l,
+    viscosity_ratio
+);
+// External forced flow (module flat_plate, cylinder_sphere).
+reals!(
+    flat_plate_laminar_local_nusselt,
+    flat_plate_laminar_local_nusselt_f32,
+    ricemath_ht_conv::flat_plate::flat_plate_laminar_local_nusselt,
+    re,
+    pr
+);
+reals!(
+    flat_plate_laminar_average_nusselt,
+    flat_plate_laminar_average_nusselt_f32,
+    ricemath_ht_conv::flat_plate::flat_plate_laminar_average_nusselt,
+    re,
+    pr
+);
+reals!(
+    flat_plate_turbulent_local_nusselt,
+    flat_plate_turbulent_local_nusselt_f32,
+    ricemath_ht_conv::flat_plate::flat_plate_turbulent_local_nusselt,
+    re,
+    pr
+);
+reals!(
+    flat_plate_mixed_average_nusselt,
+    flat_plate_mixed_average_nusselt_f32,
+    ricemath_ht_conv::flat_plate::flat_plate_mixed_average_nusselt,
+    re,
+    pr,
+    re_c
+);
+reals!(
+    churchill_ozoe_flat_plate_local_nusselt,
+    churchill_ozoe_flat_plate_local_nusselt_f32,
+    ricemath_ht_conv::flat_plate::churchill_ozoe_flat_plate_local_nusselt,
+    re,
+    pr
+);
+reals!(
+    churchill_bernstein_cylinder_nusselt,
+    churchill_bernstein_cylinder_nusselt_f32,
+    ricemath_ht_conv::cylinder_sphere::churchill_bernstein_cylinder_nusselt,
+    re,
+    pr
+);
+reals!(
+    zukauskas_cylinder_nusselt,
+    zukauskas_cylinder_nusselt_f32,
+    ricemath_ht_conv::cylinder_sphere::zukauskas_cylinder_nusselt,
+    re,
+    pr,
+    pr_wall
+);
+reals!(
+    whitaker_sphere_nusselt,
+    whitaker_sphere_nusselt_f32,
+    ricemath_ht_conv::cylinder_sphere::whitaker_sphere_nusselt,
+    re,
+    pr,
+    viscosity_ratio
+);
+// Natural convection (module natural_external, horizontal_plate, enclosure, annulus).
+reals!(
+    churchill_chu_vertical_plate_nusselt,
+    churchill_chu_vertical_plate_nusselt_f32,
+    ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_nusselt,
+    ra,
+    pr
+);
+reals!(
+    churchill_chu_vertical_plate_laminar_nusselt,
+    churchill_chu_vertical_plate_laminar_nusselt_f32,
+    ricemath_ht_conv::natural_external::churchill_chu_vertical_plate_laminar_nusselt,
+    ra,
+    pr
+);
+reals!(
+    churchill_chu_horizontal_cylinder_nusselt,
+    churchill_chu_horizontal_cylinder_nusselt_f32,
+    ricemath_ht_conv::natural_external::churchill_chu_horizontal_cylinder_nusselt,
+    ra,
+    pr
+);
+reals!(
+    churchill_sphere_natural_nusselt,
+    churchill_sphere_natural_nusselt_f32,
+    ricemath_ht_conv::natural_external::churchill_sphere_natural_nusselt,
+    ra,
+    pr
+);
+reals!(
+    horizontal_plate_upper_hot_nusselt,
+    horizontal_plate_upper_hot_nusselt_f32,
+    ricemath_ht_conv::horizontal_plate::horizontal_plate_upper_hot_nusselt,
+    ra
+);
+reals!(
+    horizontal_plate_lower_hot_nusselt,
+    horizontal_plate_lower_hot_nusselt_f32,
+    ricemath_ht_conv::horizontal_plate::horizontal_plate_lower_hot_nusselt,
+    ra
+);
+reals!(
+    hollands_horizontal_enclosure_nusselt,
+    hollands_horizontal_enclosure_nusselt_f32,
+    ricemath_ht_conv::enclosure::hollands_horizontal_enclosure_nusselt,
+    ra
+);
+reals!(
+    globe_dropkin_horizontal_enclosure_nusselt,
+    globe_dropkin_horizontal_enclosure_nusselt_f32,
+    ricemath_ht_conv::enclosure::globe_dropkin_horizontal_enclosure_nusselt,
+    ra,
+    pr
+);
+reals!(
+    catton_vertical_enclosure_nusselt,
+    catton_vertical_enclosure_nusselt_f32,
+    ricemath_ht_conv::enclosure::catton_vertical_enclosure_nusselt,
+    ra,
+    pr,
+    h_over_l
+);
+reals!(
+    macgregor_emery_vertical_enclosure_nusselt,
+    macgregor_emery_vertical_enclosure_nusselt_f32,
+    ricemath_ht_conv::enclosure::macgregor_emery_vertical_enclosure_nusselt,
+    ra,
+    pr,
+    h_over_l
+);
+reals!(
+    concentric_cylinders_conductivity_ratio,
+    concentric_cylinders_conductivity_ratio_f32,
+    ricemath_ht_conv::annulus::concentric_cylinders_conductivity_ratio,
+    ra,
+    pr,
+    diameter_ratio
+);
+reals!(
+    concentric_spheres_conductivity_ratio,
+    concentric_spheres_conductivity_ratio_f32,
+    ricemath_ht_conv::annulus::concentric_spheres_conductivity_ratio,
+    ra,
+    pr,
+    diameter_ratio
+);
+// Tube banks (module tube_bank).
+layout!(
+    zukauskas_tube_bank_nusselt,
+    zukauskas_tube_bank_nusselt_f32,
+    zukauskas_tube_bank_nusselt,
+    re,
+    pr,
+    pr_wall,
+    st_over_sl
+);
+row_correction!(zukauskas_row_correction: f64, zukauskas_row_correction_f32: f32);
+layout!(
+    #[expect(
+        clippy::similar_names,
+        reason = "st_over_d and sl_over_d are the public parameter names"
+    )]
+    tube_bank_max_velocity_ratio,
+    tube_bank_max_velocity_ratio_f32,
+    tube_bank_max_velocity_ratio,
+    st_over_d,
+    sl_over_d
+);
+
+/// Adds the functions to the module.
+macro_rules! add_functions {
+    ($m:expr, $($f:ident),+ $(,)?) => {
+        $($m.add_function(wrap_pyfunction!($f, $m)?)?;)+
+    };
+}
+
+/// Adds every public correlation, f64 then f32, in the order of the C interface.
+fn add_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_functions!(
+        m,
+        dittus_boelter_nusselt,
+        dittus_boelter_nusselt_f32,
+        gnielinski_nusselt,
+        gnielinski_nusselt_f32,
+        petukhov_friction_factor,
+        petukhov_friction_factor_f32,
+        sieder_tate_turbulent_nusselt,
+        sieder_tate_turbulent_nusselt_f32,
+        colburn_nusselt,
+        colburn_nusselt_f32,
+        petukhov_nusselt,
+        petukhov_nusselt_f32,
+        hausen_nusselt,
+        hausen_nusselt_f32,
+        sieder_tate_laminar_nusselt,
+        sieder_tate_laminar_nusselt_f32,
+        flat_plate_laminar_local_nusselt,
+        flat_plate_laminar_local_nusselt_f32,
+        flat_plate_laminar_average_nusselt,
+        flat_plate_laminar_average_nusselt_f32,
+        flat_plate_turbulent_local_nusselt,
+        flat_plate_turbulent_local_nusselt_f32,
+        flat_plate_mixed_average_nusselt,
+        flat_plate_mixed_average_nusselt_f32,
+        churchill_ozoe_flat_plate_local_nusselt,
+        churchill_ozoe_flat_plate_local_nusselt_f32,
+        churchill_bernstein_cylinder_nusselt,
+        churchill_bernstein_cylinder_nusselt_f32,
+        zukauskas_cylinder_nusselt,
+        zukauskas_cylinder_nusselt_f32,
+        whitaker_sphere_nusselt,
+        whitaker_sphere_nusselt_f32,
+        churchill_chu_vertical_plate_nusselt,
+        churchill_chu_vertical_plate_nusselt_f32,
+        churchill_chu_vertical_plate_laminar_nusselt,
+        churchill_chu_vertical_plate_laminar_nusselt_f32,
+        churchill_chu_horizontal_cylinder_nusselt,
+        churchill_chu_horizontal_cylinder_nusselt_f32,
+        churchill_sphere_natural_nusselt,
+        churchill_sphere_natural_nusselt_f32,
+        horizontal_plate_upper_hot_nusselt,
+        horizontal_plate_upper_hot_nusselt_f32,
+        horizontal_plate_lower_hot_nusselt,
+        horizontal_plate_lower_hot_nusselt_f32,
+        hollands_horizontal_enclosure_nusselt,
+        hollands_horizontal_enclosure_nusselt_f32,
+        globe_dropkin_horizontal_enclosure_nusselt,
+        globe_dropkin_horizontal_enclosure_nusselt_f32,
+        catton_vertical_enclosure_nusselt,
+        catton_vertical_enclosure_nusselt_f32,
+        macgregor_emery_vertical_enclosure_nusselt,
+        macgregor_emery_vertical_enclosure_nusselt_f32,
+        concentric_cylinders_conductivity_ratio,
+        concentric_cylinders_conductivity_ratio_f32,
+        concentric_spheres_conductivity_ratio,
+        concentric_spheres_conductivity_ratio_f32,
+        zukauskas_tube_bank_nusselt,
+        zukauskas_tube_bank_nusselt_f32,
+        zukauskas_row_correction,
+        zukauskas_row_correction_f32,
+        tube_bank_max_velocity_ratio,
+        tube_bank_max_velocity_ratio_f32,
+    );
+    Ok(())
+}
+
 /// The module `pyrmhtconv._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -187,6 +758,8 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.add(name, errors.getattr(name)?)?;
     }
     m.add("__name__", MODULE_NAME)?;
+    m.add("__version__", ricemath_ht_conv::VERSION)?;
+    add_correlations(m)?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     Ok(())

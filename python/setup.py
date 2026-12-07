@@ -2,7 +2,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -37,10 +36,18 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Run cargo in the repository root and copy the shared library into the build copy."""
         super().run()
-        subprocess.run(
-            ["cargo", "build", "--release", "--locked", "-p", "ricemath-ht-conv-capi"],
-            cwd=ROOT,
-            check=True,
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [
+                "cargo",
+                "build",
+                "--release",
+                "--locked",
+                "--manifest-path",
+                manifest,
+                "-p",
+                "ricemath-ht-conv-capi",
+            ]
         )
         destination = Path(self.build_lib) / "pyrmhtconv" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
