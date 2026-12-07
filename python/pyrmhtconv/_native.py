@@ -65,6 +65,7 @@ def load() -> ct.CDLL:
     else:
         candidates = [str(path) for path in (installed, default) if path.exists()] or [str(default)]
     library = None
+    failure = None
     for selected in candidates:
         try:
             library = ct.CDLL(selected)

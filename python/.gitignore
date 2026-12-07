@@ -1,0 +1,5 @@
+# Licence copies that setup.py makes from the repository root for the wheel.
+/LICENSE-MIT
+/LICENSE-APACHE
+/build/
+/*.egg-info/

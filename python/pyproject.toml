@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmhtconv"
+version = "0.1.0"
+description = "Convective heat-transfer correlations (Nusselt numbers) over the ricemath-ht-conv C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+authors = [{ name = "Kevin J. Rice" }]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-ht-conv-rust"
+Documentation = "https://github.com/ricemath/ricemath-ht-conv-rust/blob/main/docs/python.md"
+
+[tool.setuptools]
+packages = ["pyrmhtconv"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmhtconv = ["_lib/*", "py.typed", "*.pyi"]
