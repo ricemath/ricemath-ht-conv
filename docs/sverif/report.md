@@ -286,3 +286,8 @@ D1.23, D1.24, D2.21, D2.23 and D3.4: unchanged from the table above (D1.24 and D
 `ht` and upstream documentation absent).
 
 F1 remainder (grade B) stays open for the SKIPPED and partial D3/D4 rows above; see follow-ups.
+
+Gate for this row: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`
+exited 0; the last stage was `XLL: UDF harness under wine` (54 registrations, 0 failures) and the last
+line was `GATE GREEN`. This closes the earlier Wine environment failure for this run only; D7.7 is left
+to fix row R3-2.
