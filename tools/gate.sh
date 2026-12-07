@@ -132,6 +132,12 @@ FOLDERS = ("src/", "tests/", "examples/")
 EXTRA = (
     "docs/guide/", "docs/validation-report.json",
     "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py",
+    "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md",
+    "spec/annulus.yaml", "spec/cylinder_sphere.yaml", "spec/enclosure.yaml",
+    "spec/flat_plate.yaml", "spec/horizontal_plate.yaml", "spec/internal_classic.yaml",
+    "spec/internal_laminar.yaml", "spec/internal_turbulent.yaml", "spec/natural_external.yaml",
+    "spec/tube_bank.yaml",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000

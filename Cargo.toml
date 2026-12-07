@@ -17,6 +17,14 @@ include = [
     "/docs/guide/**",
     # Read by tests/validation_report.rs.
     "/docs/validation-report.json",
+    # Link targets of README.md and docs/guide, read by tests/doc_examples.rs
+    # (readme_and_guide_links_resolve).
+    "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    "/spec/annulus.yaml", "/spec/cylinder_sphere.yaml", "/spec/enclosure.yaml",
+    "/spec/flat_plate.yaml", "/spec/horizontal_plate.yaml", "/spec/internal_classic.yaml",
+    "/spec/internal_laminar.yaml", "/spec/internal_turbulent.yaml", "/spec/natural_external.yaml",
+    "/spec/tube_bank.yaml",
     # Run by tests/check_fn_docs.rs and tests/check_lints.rs.
     "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
 ]
