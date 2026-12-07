@@ -86,6 +86,13 @@ def upstream_value(formulas: types.ModuleType, version: str, name: str,
         return "-"
 
 
+def draw_point(g: types.ModuleType, grid: list, j: int) -> list[float]:
+    """Move the grid inputs off the fixture points and round to f32."""
+    return [to_f32(g.base(axis[(j * 3 + i * 2) % len(axis)])
+                   * FACTORS[(j + i) % len(FACTORS)])
+            for i, axis in enumerate(grid)]
+
+
 def main() -> None:
     """Write the file."""
     up = sys.argv[sys.argv.index("--upstream-src") + 1] if "--upstream-src" in sys.argv else None
@@ -101,10 +108,7 @@ def main() -> None:
             for j in range(40):
                 if made == 5:
                     break
-                point = []
-                for i, axis in enumerate(fn.grid):
-                    base = g.base(axis[(j * 3 + i * 2) % len(axis)])
-                    point.append(to_f32(base * FACTORS[(j + i) % len(FACTORS)]))
+                point = draw_point(g, fn.grid, j)
                 if any(not g.rule_ok(g.RULES[a], v) for a, v in zip(fn.args, point, strict=True)):
                     continue
                 if (fn.name, variant, tuple(point)) in seen:
