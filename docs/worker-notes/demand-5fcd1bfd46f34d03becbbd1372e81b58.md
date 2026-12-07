@@ -5,3 +5,4 @@ Plan: read report/followups/AGENTS, find spec D5-D7 statements and existing test
 - t6: findings: no pyo3, no ignores, PLAN.md:62-65 stale later-scope (D6.6 no), precision docs sparse (D6.3). Next: add D7.4 scan test, write report section
 - t10: D7.4 test passes (9/9, 0.37s). Writing report section now; gate run 1 in background
 - t13: report Recheck 4 table written; waiting on gate
+- t17: followups R4-1 (precision docs), R4-2 (PLAN scope) added; gate run 1 still in cargo test stages
