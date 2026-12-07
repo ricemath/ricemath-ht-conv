@@ -33,19 +33,20 @@ package needs no Rust toolchain and no environment variable.
 
 Both routes give the same bits and the same exception classes; only the cost of
 a call differs. One `colburn_nusselt(1.0e4, 0.7)` call, median of `timeit` runs
-on a Linux x86_64 box with CPython 3, release builds:
+on a Linux x86_64 box with CPython 3.14, release builds, each timed call
+wrapped in a Python lambda:
 
 | Route | Time per call |
 |---|---|
-| pyo3 module (`_native_pyo3`) | PYO3_NS ns |
-| ctypes layer over the C library | CTYPES_NS ns |
+| pyo3 module (`_native_pyo3`) | about 930 ns |
+| ctypes layer over the C library | about 6480 ns |
 
 The correlation itself takes a few tens of nanoseconds; the rest is argument
-conversion. ctypes converts each argument and builds the result in Python code,
-so its call costs about RATIO times the pyo3 call. Numbers vary with the
+conversion and building the `Estimate`. ctypes converts each argument and builds the result in Python code,
+so its call costs about 7 times the pyo3 call. Numbers vary with the
 machine; the ratio is the point.
 
-## The ctypes layer
+## Why ctypes
 
 Besides the compiled module, `python/pyrmhtconv` has a pure-Python layer over the
 [C library](c-api.md), with the same public names and error classes. It uses
