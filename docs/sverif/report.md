@@ -14,10 +14,11 @@ tests/fixtures/, tests/common/ or tools/oracle/ was changed.
 
 ## Tools that were missing
 
-- cargo: the sandbox of this run refused every cargo call (not on PATH; a call with the full toolchain
-  path needed an approval that nobody gives). SKIPPED: `cargo test --offline --test sverif`
-  (the new tests are written but were never compiled or run), `cargo test -- --ignored`,
-  `tools/gate.sh`, `cargo public-api`, `cargo llvm-cov`.
+- The earlier run could not invoke cargo. Retained-review verification now ran
+  `cargo test --offline --locked -j 2 --test sverif`: 6 passed, 0 failed, 0 ignored (3.78 s).
+  `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 tests, exit 0.
+  Cargo is available; statements below still marked SKIPPED need the broader audit, rather
+  than a missing-cargo workaround. These test runs do not establish every D2/D3 statement.
 - `ht` (route X, upstream): not installed; one install try (pip in target/sverif-venv) needed an
   approval and was not made. SKIPPED: every upstream comparison. The tsv column `x` is `-`.
 - The oracle modules of 8 other generators (gen_cylinder_more.py, gen_heat_flux_plate.py, ...) are not
@@ -29,21 +30,32 @@ tests/fixtures/, tests/common/ or tools/oracle/ was changed.
 | Ids | Result | Evidence |
 |---|---|---|
 | D1.23 | yes (stub part only) | grep of src/ for todo!, unimplemented!, panic!: 0 hits. `status: planned` in spec/ not checked. |
-| D2.1 to D2.23 | SKIPPED | fresh points exist (tsv), the test tests/sverif.rs was not run (no cargo). |
-| D1.1 to D1.22, D1.24, D1.25 | SKIPPED | inventory checks need cargo and the upstream list; not done. |
-| D3.1 to D3.26 | SKIPPED | edge, regime and error checks need a test run; not done. |
-| D4.1 to D4.24 | SKIPPED | property and f32 checks need a test run; not done. |
+| D2.1 to D2.23 | SKIPPED | fresh points exist (tsv), six tests in tests/sverif.rs pass; full per-statement coverage has not been audited. |
+| D1.1 to D1.22, D1.24, D1.25 | SKIPPED | check_specs reports 19 specs and 54 implemented functions; remaining inventory audit not done. |
+| D3.1 to D3.26 | SKIPPED | fresh-point error tests pass; full edge/regime coverage audit not done. |
+| D4.1 to D4.24 | SKIPPED | fresh_points_f32 passes; full property audit not done. |
 | D5.1 to D5.13 | SKIPPED | binding replay tests not read or run in this run. |
-| D6.1 to D6.6 | SKIPPED | check_fn_docs.py and the doc read were not done. |
-| D7.1 to D7.7 | SKIPPED | gate and test-suite checks need cargo; D7.7: `tools/gate.sh` not run. |
+| D6.1 to D6.6 | SKIPPED | check_fn_docs.py passes (56 public functions); manual doc audit not done. |
+| D7.1 to D7.7 | SKIPPED | see retained-review verification below; remaining suite/provenance audit not done. |
 
 ## Findings
 
 - F1 (grade B): every statement marked SKIPPED above, for the reasons in "Tools that were missing".
   No wrong result was seen, but none was looked for with a run, so this is not a pass.
 
-No finding of grade C, D or F, so there is no `#[ignore]` test and no `--ignored` output.
+No finding of grade C, D or F, so there is no `#[ignore]` test; the `--ignored` run reports 0 tests, exit 0.
 The crate grade is the lowest grade of the findings: B. It is provisional until F1 is closed by
 SVERIF-FIX-1.
+
+## Retained-review verification
+
+The formatting failure was reproduced with `cargo fmt --all -- --check` and corrected
+in tests/sverif.rs. Exact representability checks now compare bits, satisfying Clippy
+without changing their meaning. The generator's lint failures were resolved without
+exceptions; rerunning it with mpmath 1.4.1 into a temporary output reproduced all 165
+retained data rows exactly (excluding the version header). No reference values changed.
+The MATLAB package test stages outside the checkout even when TMPDIR points inside it;
+this preserves the package builder's source-tree guard.
+
 
 SVERIF: B 2026-12-06 bdd23ff
