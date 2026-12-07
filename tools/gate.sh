@@ -138,6 +138,7 @@ EXTRA = (
     "spec/flat_plate.yaml", "spec/horizontal_plate.yaml", "spec/internal_classic.yaml",
     "spec/internal_laminar.yaml", "spec/internal_turbulent.yaml", "spec/natural_external.yaml",
     "spec/tube_bank.yaml",
+    "python/tests/",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
