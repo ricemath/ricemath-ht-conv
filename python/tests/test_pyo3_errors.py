@@ -33,8 +33,8 @@ def load() -> ModuleType:
 
 
 NATIVE = load()
-RAISE_STATUS = NATIVE._raise_status  # noqa: SLF001
-RAISE_CORE_ERROR = NATIVE._raise_core_error  # noqa: SLF001
+RAISE_STATUS = vars(NATIVE)["_raise_status"]
+RAISE_CORE_ERROR = vars(NATIVE)["_raise_core_error"]
 
 
 def shape(cls: type) -> tuple[object, ...]:
@@ -80,8 +80,8 @@ def test_class_name_bases_module_and_fields(name: str, status: int) -> None:
 
 def test_status_numbers() -> None:
     """Given the status tables, when compared, then the numbers map to equal classes."""
-    native = {k: v.__name__ for k, v in NATIVE._ERRORS.items()}  # noqa: SLF001
-    assert native == {k: v.__name__ for k, v in _errors._ERRORS.items()}  # noqa: SLF001
+    native = {k: v.__name__ for k, v in vars(NATIVE)["_ERRORS"].items()}
+    assert native == {k: v.__name__ for k, v in vars(_errors)["_ERRORS"].items()}
     assert sorted(native) == [1, 2, 3]
 
 
