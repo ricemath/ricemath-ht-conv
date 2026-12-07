@@ -65,7 +65,7 @@ not close the full statement. SKIPPED means the specified evidence remains incom
 | D7.4 | SKIPPED (partial checks pass) | Scan of core/C/wasm/Go/Python test sources found no existing ignore controls; the two added ignores name F1/F2 and each fails when explicitly run. Other binding controls remain unaudited. |
 | D7.5 | yes | Core manifest has only libm and no dev-dependency; sealed Float dispatches math through libm; core forbids unsafe and contains no allocation calls. Gate builds/tests both modes and embedded no_std. |
 | D7.6 | yes for this row | Only verification tests/docs changed; new tests run under 0.01 s. No board, database, Petri or service operations. Consuming Rust tests run in the gate. |
-| D7.7 | pending | Final gate result recorded below after completion. |
+| D7.7 | SKIPPED | Final gate exits 1 at the XLL Wine harness: wineserver cannot create its runtime directory on the read-only filesystem. All preceding stages pass; GATE GREEN is not reached. |
 
 ## Findings
 
@@ -102,8 +102,26 @@ specified methods and resolve the documented precision conflict explicitly.
 ## Final gate and grade
 
 The first gate attempt overlapped the deliberate failing-test phase and stopped on
-those two tests. A second run uses the final ignores and the required local temporary
-and cache directories; its result will replace this paragraph when complete.
+those two tests. The final run used:
+
+```sh
+mkdir -p target/sverif-tmp target/sverif-cache
+TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh
+```
+
+Exit status: **1**. Last stage: `XLL: UDF harness under wine`.
+Diagnostic (runtime path redacted):
+`wineserver: mkdir <runtime-directory>: Read-only file system`.
+The previous environment failure is reproduced, not closed. D7.7 remains SKIPPED
+under F1; no GATE GREEN is claimed. The unchanged harness must run where Wine can
+create its runtime directory. No service or protected configuration was changed.
+
+All preceding stages passed: prerequisite/spec/fixture/doc/lint checks, workspace
+and no_std tests, documentation and embedded builds, C smoke (607 checks), C examples,
+wasm replay (8,052 fixture rows with equal bits and 18 wrapper checks), Go race tests,
+benchmarks and cross builds, Python, Perl, MATLAB, Excel and XLL build/static analysis.
+MATLAB replay reports 8,052 lines with zero differences; test_pkg and test_replay each
+report 2 of 2 passed. These suite results do not promote unaudited D1-D7 statements.
 
 The lowest open finding is C (F2); F1 remains B. No crate/binding is promoted to A
 without the missing evidence. Separate binding grades remain unverified under F1.
