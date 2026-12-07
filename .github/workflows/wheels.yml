@@ -1,6 +1,7 @@
-# Build the pyrmhtconv platform wheels (py3-none-<platform>) with cibuildwheel and keep them
-# as workflow artifacts. This workflow publishes nothing and uses no secret: the owner uploads
-# the wheels to PyPI by hand.
+# Build the pyrmhtconv platform wheels (cp311-abi3-<platform>) with maturin and keep them as
+# workflow artifacts. Each wheel holds the abi3 pyo3 module pyrmhtconv._native_pyo3 and the
+# ctypes layer with its C library. This workflow publishes nothing and uses no secret: the
+# owner uploads the wheels to PyPI by hand.
 name: wheels
 on:
   push:
@@ -16,46 +17,45 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64 }
-          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64 }
-          - { name: macos-x86_64, os: macos-13, archs: x86_64 }
-          - { name: macos-arm64, os: macos-14, archs: arm64 }
-          - { name: windows-amd64, os: windows-2022, archs: AMD64 }
+          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, lib: libricemath_ht_conv_capi.so }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, lib: libricemath_ht_conv_capi.so }
+          - { name: macos-x86_64, os: macos-13, target: x86_64-apple-darwin, lib: libricemath_ht_conv_capi.dylib }
+          - { name: macos-arm64, os: macos-14, target: aarch64-apple-darwin, lib: libricemath_ht_conv_capi.dylib }
+          - { name: windows-amd64, os: windows-2022, target: x86_64-pc-windows-msvc, lib: ricemath_ht_conv_capi.dll }
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Native fixture results for the replay test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: C library for the ctypes layer and native fixture results for the replay test
         shell: bash
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           rustup default 1.100.1
-          mkdir -p target/python
+          cargo build --release --locked -p ricemath-ht-conv-capi
+          mkdir -p python/pyrmhtconv/_lib target/python
+          cp "target/release/${{ matrix.lib }}" python/pyrmhtconv/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
           cargo run --release --locked -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
-      - uses: pypa/cibuildwheel@7940a4c0e76eb2030e473a5f864f291f63ee879b # v2.21.3
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          # One build per platform: the wheel is py3-none-<platform> and serves every Python 3.
-          CIBW_BUILD: "cp312-*"
-          CIBW_ARCHS: ${{ matrix.archs }}
-          CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014
-          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
-            sh -s -- -y --profile minimal --default-toolchain 1.100.1
-          CIBW_BEFORE_ALL_MACOS: rustup show active-toolchain
-          CIBW_BEFORE_ALL_WINDOWS: rustup show active-toolchain
-          # The container gets a copy of the checkout; build Rust outside the copied target/.
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR=/tmp/cargo-target
-          CIBW_TEST_REQUIRES: pytest
-          # The replay test runs against the installed wheel, with RICEMATH_HT_CONV_LIB unset.
-          CIBW_TEST_COMMAND: >-
-            RICEMATH_HT_CONV_RESULTS={project}/target/python/fixture_results.tsv
-            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-          CIBW_TEST_COMMAND_WINDOWS: >-
-            set "RICEMATH_HT_CONV_RESULTS={project}\target\python\fixture_results.tsv" &&
-            python -m pytest -q -p no:cacheprovider {project}\python\tests\test_replay.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          working-directory: python
+          target: ${{ matrix.target }}
+          # The C library is built on the host above; the manylinux container would hide it.
+          manylinux: "off"
+          args: --release --locked --out ../wheelhouse
+      - name: Replay the fixtures through the installed wheel (pyo3 module in use)
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then py=wheel-venv/Scripts/python.exe; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest wheelhouse/*.whl
+          mkdir -p wheel-run
+          cd wheel-run
+          RICEMATH_HT_CONV_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            RICEMATH_HT_CONV_REQUIRE_PYO3=1 \
+            "../$py" -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
