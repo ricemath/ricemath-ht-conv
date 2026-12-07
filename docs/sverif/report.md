@@ -153,3 +153,30 @@ SVERIF: C 2026-12-06 5e33309966bd73121df189b5b33bd00bda4aff60
   Colebrook non-convergence path and the opposing-mixed NoValue path are not). D7.7: the gate was
   not run to the end here (Wine and other tools are not available in this run), so no GATE GREEN
   is claimed. A continuation row must add the edge/property probes and the statement audit.
+
+## Recheck 3: open findings after fix rows R2-1, R2-2 and R2-3
+
+Base commit 02cc2e9c4d435aad4188b2b12d3432d8f460044d. No code, spec, fixture or oracle file was changed.
+
+- `cargo test --offline --test sverif`: 8 passed, 0 failed, 0 ignored (0.08 s). No `#[ignore]` is left
+  in tests/sverif.rs, so no ignored test names an open finding.
+- `python3 -I -c 'import mpmath'` works here (mpmath 1.3.0). `importlib.util.find_spec('ht')` returns
+  None, so no upstream (`ht`) value can be produced. Statements that need one stay SKIPPED.
+
+### Finding status
+
+- **F2 (D2.23, Dittus-Boelter single rounding): closed.** Evidence: `dittus_boelter_f32_rounds_once`
+  is enabled and passes in the run above. The fix row R2-3 is merged.
+- **Part of F1, fresh points for all 54 spec functions: closed.** Evidence:
+  `fresh_points_cover_spec_inventory` is enabled and passes (Recheck 2, run again above).
+- **F1 remainder (grade B), still open, no test reproduces it:** the statement table above keeps its
+  SKIPPED rows. Of these, D1.24, D2.21, D7.1/D7.2 (upstream part) cannot be checked because `ht` and the
+  upstream documentation are absent. D1.1 to D1.22, D1.25, D2.1 to D2.20, D2.22, D3.x, D4.x, D5.x, D6.x
+  and D7.4 need the per-statement audit that no row has written. D5.x: the R2-2 audit is not recorded
+  in this report and is not counted here. D7.7: this recheck did not run the full gate (the Wine
+  step failed in an earlier run); no GATE GREEN is claimed from this document.
+- D2.23 changes from the earlier table: yes (unchanged). D6.3 remains partial for the other functions.
+
+The lowest grade of the open findings is B (F1 remainder). Follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-06 02cc2e9c4d435aad4188b2b12d3432d8f460044d
