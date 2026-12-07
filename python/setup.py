@@ -37,9 +37,11 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Run cargo in the repository root and copy the shared library into the build copy."""
         super().run()
-        cargo = os.environ.get("CARGO", "cargo")
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-ht-conv-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run(
+            ["cargo", "build", "--release", "--locked", "-p", "ricemath-ht-conv-capi"],
+            cwd=ROOT,
+            check=True,
+        )
         destination = Path(self.build_lib) / "pyrmhtconv" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release_dir() / LIBRARY, destination / LIBRARY)
