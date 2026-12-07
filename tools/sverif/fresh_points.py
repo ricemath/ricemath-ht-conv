@@ -25,13 +25,8 @@ SKIP = {"zukauskas_row_correction"}
 # Functions with their own generators (tools/oracle/gen_*.py): the oracle below is written here
 # from the spec formulas in 70-digit mpmath arithmetic, independent of the crate and of `ht`.
 # (name, variant, inputs): the inputs are moved off the fixture grids and rounded to f32.
-_FRIC = [
-    (4.7e3, 3.3e-4),
-    (2.3e4, 1.7e-3),
-    (7.7e5, 2.1e-5),
-    (3.1e6, 0.013),
-    (4.4e7, 4.1e-6),
-]
+# fmt: off
+_FRIC = [(4.7e3, 3.3e-4), (2.3e4, 1.7e-3), (7.7e5, 2.1e-5), (3.1e6, 0.013), (4.4e7, 4.1e-6)]
 _LIQ = [(130.0,), (730.0,), (2300.0,), (5100.0,), (9300.0,)]
 _X = [(0.07,), (0.31,), (0.53,), (0.77,), (0.93,)]
 _U = [(0.013,), (0.21,), (0.47,), (0.73,), (0.97,)]
@@ -40,19 +35,9 @@ EXTRA_INPUTS = {
     "colebrook_friction_factor": _FRIC,
     "haaland_friction_factor": _FRIC,
     "swamee_jain_friction_factor": [(5.7e3, 3.3e-4), *_FRIC[1:]],
-    "richardson_number": [
-        (0.37, 1.3),
-        (12.5, 3.7),
-        (870.0, 23.0),
-        (4.1e4, 71.0),
-        (3.3e6, 190.0),
-    ],
+    "richardson_number": [(0.37, 1.3), (12.5, 3.7), (870.0, 23.0), (4.1e4, 71.0), (3.3e6, 190.0)],
     "rectangular_hydraulic_diameter": [
-        (0.013, 0.0071),
-        (1.7, 0.43),
-        (23.0, 5.9),
-        (0.37, 0.37),
-        (410.0, 3.3),
+        (0.013, 0.0071), (1.7, 0.43), (23.0, 5.9), (0.37, 0.37), (410.0, 3.3),
     ],
     "shah_london_rectangular_nusselt_t": _X,
     "shah_london_rectangular_nusselt_h1": _X,
@@ -60,78 +45,39 @@ EXTRA_INPUTS = {
     "skupinski_nusselt": _LIQ,
     "lyon_nusselt": _LIQ,
     "vdi_laminar_mean_nusselt_t": [
-        (310.0, 0.71, 0.043),
-        (1100.0, 6.3, 0.17),
-        (2100.0, 47.0, 0.011),
-        (530.0, 0.27, 0.31),
-        (1700.0, 310.0, 0.093),
+        (310.0, 0.71, 0.043), (1100.0, 6.3, 0.17), (2100.0, 47.0, 0.011),
+        (530.0, 0.27, 0.31), (1700.0, 310.0, 0.093),
     ],
     "shah_entry_mean_nusselt_t": [
-        (310.0, 0.71, 0.0007),
-        (1100.0, 6.3, 0.0031),
-        (2100.0, 47.0, 0.0013),
-        (530.0, 0.27, 0.19),
-        (1700.0, 3.1, 0.00017),
+        (310.0, 0.71, 0.0007), (1100.0, 6.3, 0.0031), (2100.0, 47.0, 0.0013),
+        (530.0, 0.27, 0.19), (1700.0, 3.1, 0.00017),
     ],
-    "fand_cylinder_nusselt": [
-        (0.37, 0.71),
-        (13.0, 7.3),
-        (730.0, 0.93),
-        (4.1e3, 41.0),
-        (7.7e4, 3.1),
-    ],
+    "fand_cylinder_nusselt": [(0.37, 0.71), (13.0, 7.3), (730.0, 0.93), (4.1e3, 41.0), (7.7e4, 3.1)],
     "perkins_leppert_cylinder_nusselt": [
-        (2.7e3, 1.3, 0.71),
-        (9.1e3, 3.7, 1.3),
-        (3.3e4, 6.1, 0.93),
-        (7.7e4, 2.2, 1.9),
-        (1.1e5, 5.3, 0.43),
+        (2.7e3, 1.3, 0.71), (9.1e3, 3.7, 1.3), (3.3e4, 6.1, 0.93),
+        (7.7e4, 2.2, 1.9), (1.1e5, 5.3, 0.43),
     ],
     "sanitjai_goldstein_cylinder_nusselt": [
-        (2.7e3, 0.73),
-        (9.1e3, 7.3),
-        (3.3e4, 23.0),
-        (6.7e4, 97.0),
-        (8.8e4, 3.1),
+        (2.7e3, 0.73), (9.1e3, 7.3), (3.3e4, 23.0), (6.7e4, 97.0), (8.8e4, 3.1),
     ],
     "flat_plate_laminar_heat_flux_local_nusselt": _FP,
     "flat_plate_turbulent_heat_flux_local_nusselt": [
-        (5.7e5, 0.71),
-        (2.3e6, 7.3),
-        (1.7e7, 0.93),
-        (4.1e7, 41.0),
-        (7.7e7, 3.1),
+        (5.7e5, 0.71), (2.3e6, 7.3), (1.7e7, 0.93), (4.1e7, 41.0), (7.7e7, 3.1),
     ],
-    "churchill_ozoe_heat_flux_local_nusselt": [
-        (1300.0, 0.071),
-        *_FP[1:4],
-        (7.7e3, 0.0301),
-    ],
+    "churchill_ozoe_heat_flux_local_nusselt": [(1300.0, 0.071), *_FP[1:4], (7.7e3, 0.0301)],
     "unheated_start_laminar_factor": _U,
     "unheated_start_turbulent_factor": _U,
     "popiel_churchill_vertical_cylinder_nusselt": [
-        (1.3e3, 0.71, 0.37),
-        (7.7e5, 7.3, 1.7),
-        (2.1e8, 0.093, 4.1),
-        (3.3e10, 41.0, 0.19),
-        (4.4e11, 0.71, 9.1),
+        (1.3e3, 0.71, 0.37), (7.7e5, 7.3, 1.7), (2.1e8, 0.093, 4.1),
+        (3.3e10, 41.0, 0.19), (4.4e11, 0.71, 9.1),
     ],
     "kuehn_goldstein_horizontal_cylinder_nusselt": [
-        (1.3e-3, 0.71),
-        (7.7e1, 7.3),
-        (2.1e4, 0.093),
-        (3.3e7, 41.0),
-        (4.4e11, 0.71),
+        (1.3e-3, 0.71), (7.7e1, 7.3), (2.1e4, 0.093), (3.3e7, 41.0), (4.4e11, 0.71),
     ],
 }
-EXTRA_MIXED = [
-    (3.7, 1.3, 3.3),
-    (11.0, 4.1, 3.7),
-    (23.0, 17.0, 4.0),
-    (0.71, 0.13, 3.1),
-    (130.0, 61.0, 3.9),
-]
+EXTRA_MIXED = [(3.7, 1.3, 3.3), (11.0, 4.1, 3.7), (23.0, 17.0, 4.0), (0.71, 0.13, 3.1), (130.0, 61.0, 3.9)]
 EXTRA_ROWS = [3.0, 6.0, 8.0, 12.0, 17.0]
+# fmt: on
 _D = None  # mpmath.mpf, set by extra_oracle
 
 
