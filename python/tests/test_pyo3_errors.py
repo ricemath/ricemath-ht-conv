@@ -1,0 +1,133 @@
+"""Copyright (c) 2026 Kevin J. Rice. The pyo3 exception classes equal those of the ctypes layer.
+
+RICEMATH_HT_CONV_PYO3 names the built module; the default is the release build of python/pyo3.
+"""
+
+import importlib.machinery
+import importlib.util
+import os
+import pathlib
+
+import pytest
+
+from pyrmhtconv import _errors
+from pyrmhtconv._native import ErrorDetail
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DEFAULT = ROOT / "pyo3" / "target" / "release" / "lib_native_pyo3.so"
+CLASSES = ("HtconvError", "InvalidInputError", "NoValueError", "OutOfRangeError")
+FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
+INT_MIN, INT_MAX = -(2**31), 2**31 - 1
+
+
+def load():
+    """Load the built extension module under its package name."""
+    path = os.environ.get("RICEMATH_HT_CONV_PYO3", str(DEFAULT))
+    name = "pyrmhtconv._native_pyo3"
+    loader = importlib.machinery.ExtensionFileLoader(name, path)
+    spec = importlib.util.spec_from_file_location(name, path, loader=loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+NATIVE = load()
+
+
+def detail(field, reason):
+    """A C error detail with a field and a reason."""
+    d = ErrorDetail()
+    d.field, d.reason = field, reason
+    return d
+
+
+def shape(cls):
+    """The name and base classes of a class; own classes by name, built-in ones by identity."""
+    bases = tuple(b.__name__ if b.__module__.startswith("pyrmhtconv") else b for b in cls.__bases__)
+    return cls.__name__, cls.__qualname__, bases
+
+
+def state(error):
+    """The class shape, fields and message of an exception."""
+    return shape(type(error)), {f: getattr(error, f) for f in FIELDS}, str(error)
+
+
+def ctypes_error(status, field, reason):
+    """The exception that the ctypes layer raises for a status, or None."""
+    try:
+        _errors.check(status, detail(field, reason))
+    except _errors.HtconvError as error:
+        return error
+    return None
+
+
+def pyo3_error(status, field, reason):
+    """The exception that the pyo3 module raises for a status, or None."""
+    try:
+        NATIVE._raise_status(status, field.decode(), reason.decode())
+    except NATIVE.HtconvError as error:
+        return error
+    return None
+
+
+@pytest.mark.parametrize("name", CLASSES)
+def test_class_name_bases_and_module(name):
+    native, ctypes = getattr(NATIVE, name), getattr(_errors, name)
+    assert shape(native) == shape(ctypes)
+    assert native.__module__ == "pyrmhtconv._native_pyo3"
+    assert [shape(c) for c in native.__mro__] == [shape(c) for c in ctypes.__mro__]
+
+
+@pytest.mark.parametrize("name", CLASSES)
+@pytest.mark.parametrize("status", [1, 2 + 256, 3 + 3 * 256, 6, 255, INT_MAX, INT_MIN])
+def test_class_fields(name, status):
+    native = getattr(NATIVE, name)(status, detail(b"re", b"must be finite"))
+    ctypes = getattr(_errors, name)(status, detail(b"re", b"must be finite"))
+    assert state(native) == state(ctypes)
+
+
+def test_status_numbers():
+    native = {k: v.__name__ for k, v in NATIVE._ERRORS.items()}
+    assert native == {k: v.__name__ for k, v in _errors._ERRORS.items()}
+    assert sorted(native) == [1, 2, 3]
+
+
+KINDS = [*range(1, 8), 255]
+POSITIONS = [0, 1, 9, 0x7FFFFF]
+STATUSES = [k + (p << 8) for k in KINDS for p in POSITIONS if k + (p << 8) <= INT_MAX]
+
+
+@pytest.mark.parametrize("status", [*STATUSES, 256, -1, INT_MIN, INT_MAX])
+def test_status_raises_the_ctypes_class(status):
+    native = pyo3_error(status, b"pr", b"x" * 200)
+    ctypes = ctypes_error(status, b"pr", b"x" * 127)
+    assert native is not None
+    assert state(native) == state(ctypes)
+
+
+def test_lowest_and_highest_status_kinds():
+    assert type(pyo3_error(1, b"", b"")).__name__ == "InvalidInputError"
+    assert type(pyo3_error(6, b"", b"")).__name__ == "HtconvError"
+    assert pyo3_error(6, b"", b"").kind_name == "unknown_error"
+    assert pyo3_error(0, b"re", b"") is None
+    assert ctypes_error(0, b"re", b"") is None
+
+
+@pytest.mark.parametrize(
+    ("kind", "number", "named"),
+    [("invalid_input", 1, True), ("no_value", 2, False), ("out_of_range", 3, True)],
+)
+@pytest.mark.parametrize("position", [None, 0, 4])
+def test_core_error_maps_to_the_ctypes_class(kind, number, named, position):
+    with pytest.raises(NATIVE.HtconvError) as caught:
+        NATIVE._raise_core_error(kind, position)
+    native = caught.value
+    shift = (position + 1) << 8 if named and position is not None else 0
+    assert native.status == number + shift
+    ctypes = ctypes_error(native.status, native.name.encode(), native.reason.encode())
+    assert state(native) == state(ctypes)
+
+
+def test_unknown_core_error_kind():
+    with pytest.raises(ValueError, match="unknown error kind"):
+        NATIVE._raise_core_error("panic")
