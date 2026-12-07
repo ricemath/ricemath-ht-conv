@@ -114,6 +114,67 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(1)
 RELEASE_FILES
 
+step "crates.io package: file list and size"
+python3 -I - <<'CRATE_PACKAGE'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the include list in Cargo.toml (a path ending in / is a folder).
+EXTRA = (
+    "docs/guide/", "docs/validation-report.json",
+    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    print(f"crates.io package: cargo package --list failed:\n{run.stderr}", file=sys.stderr)
+    sys.exit(1)
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+bad = [path for path in paths if not allowed(path)]
+if bad:
+    print(f"crates.io package: path not allowed: {', '.join(bad)}", file=sys.stderr)
+    sys.exit(1)
+missing = [path for path in REQUIRED if path not in paths]
+if missing:
+    print(f"crates.io package: required path missing: {', '.join(missing)}", file=sys.stderr)
+    sys.exit(1)
+handle, name = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(name, "w:gz") as archive:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                archive.add(path)
+    size = pathlib.Path(name).stat().st_size
+finally:
+    pathlib.Path(name).unlink()
+if size > LIMIT:
+    print(f"crates.io package: archive is {size} bytes, limit {LIMIT}", file=sys.stderr)
+    sys.exit(1)
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
