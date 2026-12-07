@@ -46,7 +46,9 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
         "churchill_bernstein_cylinder_nusselt" => churchill_bernstein_cylinder_nusselt(a[0], a[1]),
         "zukauskas_cylinder_nusselt" => zukauskas_cylinder_nusselt(a[0], a[1], a[2]),
         "whitaker_sphere_nusselt" => whitaker_sphere_nusselt(a[0], a[1], a[2]),
-        "zukauskas_tube_bank_nusselt" => zukauskas_tube_bank_nusselt(layout(v), a[0], a[1], a[2], a[3]),
+        "zukauskas_tube_bank_nusselt" => {
+            zukauskas_tube_bank_nusselt(layout(v), a[0], a[1], a[2], a[3])
+        }
         "tube_bank_max_velocity_ratio" => tube_bank_max_velocity_ratio(layout(v), a[0], a[1]),
         "churchill_chu_vertical_plate_nusselt" => churchill_chu_vertical_plate_nusselt(a[0], a[1]),
         "churchill_chu_vertical_plate_laminar_nusselt" => {
@@ -87,10 +89,17 @@ struct Point {
 }
 
 fn points() -> Vec<Point> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let mut lines = text.lines();
-    assert!(lines.next().is_some_and(|l| l.starts_with("# generator: tools/sverif/fresh_points.py")));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|l| l.starts_with("# generator: tools/sverif/fresh_points.py"))
+    );
     lines.next();
     lines
         .map(|l| {
@@ -123,14 +132,22 @@ fn fresh<T: Float>() {
     let mut failures = Vec::new();
     for p in points() {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
-        assert!(a.iter().zip(&p.args).all(|(t, v)| t.to_f64() == *v), "{}: input not exact", p.name);
-        let got = call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
+        assert!(
+            a.iter().zip(&p.args).all(|(t, v)| t.to_f64() == *v),
+            "{}: input not exact",
+            p.name
+        );
+        let got =
+            call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
         let bound = max_k::<T>(&p.name) * eps * p.scale;
         match got {
             Ok(est) => {
                 let y = est.value.to_f64();
                 if (y - p.o).abs() > bound || y.is_nan() {
-                    failures.push(format!("{} {:?}: got {y:e}, oracle {:e}, bound {bound:e}", p.name, p.args, p.o));
+                    failures.push(format!(
+                        "{} {:?}: got {y:e}, oracle {:e}, bound {bound:e}",
+                        p.name, p.args, p.o
+                    ));
                 }
                 if let Some(x) = p.x
                     && (y - x).abs() > bound + (x - p.o).abs()
@@ -141,7 +158,12 @@ fn fresh<T: Float>() {
             Err(e) => failures.push(format!("{} {:?}: error {e:?}", p.name, p.args)),
         }
     }
-    assert!(failures.is_empty(), "{} failed points:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} failed points:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }
 
 #[test]
@@ -200,6 +222,8 @@ fn negative_input_is_invalid_input() {
 
 #[test]
 fn replay_helper_still_accepts_the_fixture_rows() {
-    let r = common::replay::<f64, _>("petukhov_friction_factor", |_, a| petukhov_friction_factor(a[0]));
+    let r = common::replay::<f64, _>("petukhov_friction_factor", |_, a| {
+        petukhov_friction_factor(a[0])
+    });
     assert!(r.rows > 0);
 }
