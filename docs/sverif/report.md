@@ -341,3 +341,51 @@ Follow-up row SVERIF-FIX-R4-1-PRECISION-DOCS.
 
 PLAN.md:62-65 calls present extensions and the Python package later work. Follow-up row
 SVERIF-FIX-R4-2-SCOPE-DOCS.
+
+## Recheck 6: open findings after fix rows R3-1 and R3-2
+
+Base: dev-001 at a0369184fe6f9545a3d00cbc370262bf0402cc13 (both fix rows merged). This row changes
+only this report, docs/sverif/followups.md and the worker notes; no line of src/ or of the other
+folders of Limits changes, and no new test is added.
+
+Commands and results in this run:
+
+- `cargo test --offline --test sverif`: 17 passed, 0 failed, 0 ignored (0.16 s). tests/sverif.rs
+  holds no `#[ignore]` (checked by `no_ignore_or_skip_controls_in_test_sources`, which passes), so no
+  test was turned on by this row and no ignored test names a finding.
+- `python3 -I -c 'import mpmath'`: exits 0 (mpmath is present; the fresh points of Recheck 2 replay).
+- `python3 -I -c 'import ht'`: `ModuleNotFoundError: No module named 'ht'`. The upstream package and
+  the cited original sources are still absent and no network is used. Statements SKIPPED for that
+  reason (D1.24, D2.21, D2.22, D3.12, D3.13, the X part of D7.1/D7.2 and the locator part of D6.4)
+  stay SKIPPED with the same reason; mpmath alone cannot supply an upstream value or a table row.
+- `grep -c 'Precision:' src/*.rs`: one hit only (src/internal_turbulent.rs). F3 is not fixed.
+- PLAN.md (its "Later, not in 0.1" paragraph) still calls non-circular ducts and the hydraulic
+  diameter, rough tubes, liquid metals, mixed convection and the Python package later work. F4 is not
+  fixed.
+
+### Statement table changes
+
+None. Every row of the tables of Recheck 4 (D1 to D4) and Recheck 5 (D5 to D7) keeps its result:
+the fix rows R3-1 and R3-2 wrote those tables, and this run reproduces their test evidence (17 tests
+of tests/sverif.rs pass). The partial and SKIPPED rows listed there stay partial or SKIPPED.
+
+### Finding status
+
+- **F1 remainder — grade B, still open.** Partial or SKIPPED: D1.1 to D1.22 (inventory),
+  D1.25, D2.1 to D2.19 (branch inventory), D2.20, D2.22, D3.3, D3.5, D3.10, D3.12 to D3.14,
+  D3.17 to D3.22, D3.24 to D3.26, D4.1 to D4.23 (tolerance reconciliation), D4.7, D4.13, D4.22,
+  D5.3, D5.4, D5.12 (fresh points through bindings), D6.1, D6.2, D7.1, D7.2. No test reproduces it;
+  it is a gap in evidence, not a wrong value. Follow-ups R4-1, R4-4 and R4-5.
+- **F2 — closed** (unchanged; `dittus_boelter_f32_rounds_once` passes).
+- **F3 — grade C, still open** (D6.3): 53 of 54 public functions have no `Precision:` paragraph.
+  Follow-up R4-2.
+- **F4 — grade C, still open** (D6.6): stale later-scope text in PLAN.md. Follow-up R4-3.
+
+### Final gate and grade
+
+Gate: `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp"
+XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`: GATE_RESULT_PLACEHOLDER
+
+The grade is the lowest grade of the open findings (F3 and F4, grade C).
+
+SVERIF: C 2026-12-07 a0369184fe6f9545a3d00cbc370262bf0402cc13
