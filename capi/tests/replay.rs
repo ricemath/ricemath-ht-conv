@@ -495,6 +495,83 @@ functions! {
         );
     }
 
+    /// D5.1, D5.6, D5.7 (inventory, constants, kind decoding, version).
+    #[test]
+    fn present_c_surface_inventory_and_abi() {
+        let header = include_str!("../include/ricemath_htconv.h");
+        let dod = include_str!("../../docs/sverif/dod.md");
+        let row = dod.lines().find(|l| l.starts_with("| D5.1 |")).unwrap();
+        let row = row.split("exist with header").next().unwrap();
+        let names: Vec<&str> = row
+            .split('`')
+            .skip(1)
+            .step_by(2)
+            .filter(|n| !n.starts_with("rm_htconv_") && !n.starts_with('_'))
+            .collect();
+        assert_eq!(names.len(), 54);
+        for n in &names {
+            for suffix in ["", "_f32"] {
+                let decl = format!(" rm_htconv_{n}{suffix}(");
+                assert_eq!(header.matches(&decl).count(), 1, "{decl}");
+            }
+        }
+        // Every declared correlation function is in the list: no undeclared extras.
+        let declared = header
+            .lines()
+            .filter(|l| l.starts_with("int32_t rm_htconv_") && !l.contains("rm_htconv_error_kind("))
+            .count();
+        assert_eq!(declared, 2 * names.len());
+        for (name, value) in [
+            ("OK", RM_HTCONV_OK),
+            ("INVALID_INPUT", RM_HTCONV_INVALID_INPUT),
+            ("NO_VALUE", RM_HTCONV_NO_VALUE),
+            ("OUT_OF_RANGE", RM_HTCONV_OUT_OF_RANGE),
+            ("NULL_POINTER", RM_HTCONV_NULL_POINTER),
+            ("PANIC", RM_HTCONV_PANIC),
+            ("UNKNOWN_ERROR", RM_HTCONV_UNKNOWN_ERROR),
+        ] {
+            let line = format!("#define RM_HTCONV_{name} {value} ");
+            assert!(header.contains(&line), "{line}");
+            let code = value + 256 * 3;
+            assert_eq!(rm_htconv_error_kind(code), value);
+            // SAFETY: the function returns a static NUL-terminated string.
+            let text = unsafe { core::ffi::CStr::from_ptr(rm_htconv_error_kind_name(code)) };
+            assert_eq!(text.to_str().unwrap(), name.to_lowercase());
+        }
+        // SAFETY: the function returns a static NUL-terminated string.
+        let unknown = unsafe { core::ffi::CStr::from_ptr(rm_htconv_error_kind_name(77)) };
+        assert_eq!(unknown.to_str().unwrap(), "unknown");
+        // SAFETY: the function returns a static NUL-terminated string.
+        let v = unsafe { core::ffi::CStr::from_ptr(rm_htconv_version()) };
+        assert_eq!(v.to_str().unwrap(), ricemath_ht_conv::VERSION);
+    }
+
+    /// D5.7: null pointers and bad enum codes give the declared kinds and write nothing.
+    #[test]
+    fn c_error_identity_null_and_bad_enum() {
+        let mut out = RmHtconvEstimate::<f64> {
+            value: 7.0,
+            out_of_range: 9,
+        };
+        let mut d = detail(true);
+        // SAFETY: pointers refer to distinct writable local structs.
+        let code =
+            unsafe { rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 9, &raw mut out, &raw mut d) };
+        assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_INVALID_INPUT);
+        assert!(code >> 8 >= 1);
+        assert_eq!((out.value, out.out_of_range), (7.0, 9));
+        // SAFETY: null pointers are the case under test and the function checks them.
+        let code = unsafe {
+            rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 0, ptr::null_mut(), ptr::null_mut())
+        };
+        assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_NULL_POINTER);
+        // SAFETY: out is a writable local struct; the null detail pointer is allowed.
+        let code =
+            unsafe { rm_htconv_colburn_nusselt(f64::NAN, 5.0, &raw mut out, ptr::null_mut()) };
+        assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_INVALID_INPUT);
+        assert_eq!(code >> 8, 1);
+    }
+
     #[test]
     fn replay_f64() {
         replay_file(
