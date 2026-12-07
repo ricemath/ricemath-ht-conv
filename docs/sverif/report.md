@@ -181,7 +181,6 @@ The lowest grade of the open findings is B (F1 remainder). Follow-up rows are in
 
 SVERIF: B 2026-12-06 02cc2e9c4d435aad4188b2b12d3432d8f460044d
 
-<<<<<<< HEAD
 ## Recheck 4 (fix row R3-1): statement-by-statement audit of D1 to D4
 
 No code, spec, fixture or oracle file was changed; only `tests/sverif.rs` and this report.
@@ -291,9 +290,12 @@ F1 remainder (grade B) stays open for the SKIPPED and partial D3/D4 rows above; 
 Gate for this row: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`
 exited 0; the last stage was `XLL: UDF harness under wine` (54 registrations, 0 failures) and the last
 line was `GATE GREEN`. This closes the earlier Wine environment failure for this run only; D7.7 is left
-to fix row R3-2.
-=======
-## Recheck 4: D5, D6 and D7 statements one by one (row SVERIF-FIX-R3-2)
+to fix row R3-2 (Recheck 5 below).
+
+## Recheck 5: D5, D6 and D7 statements one by one (row SVERIF-FIX-R3-2)
+
+This section was written on dev-001 in parallel with Recheck 4 (both rows started from the same
+base) and was numbered Recheck 4 there; it is numbered 5 here only to keep the headings unique.
 
 Base: dev-001 at 2a562d6. Only tests/sverif.rs, this report and docs/sverif/followups.md change.
 Commands: `cargo test --offline -j 2 --test sverif`: 9 passed, 0 failed, 0 ignored (0.37 s); the new
@@ -339,4 +341,3 @@ Follow-up row SVERIF-FIX-R4-1-PRECISION-DOCS.
 
 PLAN.md:62-65 calls present extensions and the Python package later work. Follow-up row
 SVERIF-FIX-R4-2-SCOPE-DOCS.
->>>>>>> origin/dev-001
