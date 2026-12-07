@@ -2,15 +2,19 @@
 //!
 //! This module holds the exception classes of the pyo3 layer. They have the names, bases,
 //! fields and status numbers of `python/pyrmhtconv/_errors.py`, and each status selects the
-//! class that the ctypes layer raises for the same C status. The public math functions come in
-//! a later change.
+//! class that the ctypes layer raises for the same C status.
+//!
+//! It also holds every public correlation of the ctypes package, in the f64 form and the `_f32`
+//! form, with the same names and parameter names. The arguments convert as ctypes converts them
+//! (a real through `float`, a layout or heat flow code through a 32-bit integer), and an error
+//! has the status, field and reason of the C interface. No function takes a slice.
 
 use core::ffi::CStr;
 
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyModule};
-use ricemath_ht_conv::Error;
+use pyo3::types::{PyBytes, PyInt, PyModule};
+use ricemath_ht_conv::{Error, Estimate, HeatFlow, TubeLayout};
 
 /// The Python name of this module.
 const MODULE_NAME: &str = "pyrmhtconv._native_pyo3";
@@ -61,19 +65,59 @@ def _class_of(status):
     return _ERRORS.get(status & 255, HtconvError)
 
 
-for _cls in (_Detail, HtconvError, InvalidInputError, NoValueError, OutOfRangeError):
+from ctypes import ArgumentError as _ArgumentError
+from dataclasses import dataclass
+from enum import IntEnum
+
+
+@dataclass(frozen=True)
+class Estimate:
+    """Correlation value and first input outside its validity range."""
+
+    value: float
+    out_of_range: str | None
+
+
+class LibraryNotFoundError(OSError):
+    """The explicit or repository library cannot be loaded."""
+
+
+HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1}, module="pyrmhtconv._native_pyo3")
+TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1}, module="pyrmhtconv._native_pyo3")
+
+_RANGE_NAMES = frozenset("re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz".split())
+
+
+def _estimate(value, name):
+    """The estimate of a value and the core range name, as the ctypes layer reports it."""
+    return Estimate(value, None if name is None else name if name in _RANGE_NAMES else "other")
+
+
+def _argument_error(position, error):
+    """The error that ctypes raises for an argument that it cannot convert."""
+    return _ArgumentError(f"argument {position}: {type(error).__name__}: {error}")
+
+
+for _cls in (_Detail, HtconvError, InvalidInputError, NoValueError, OutOfRangeError, Estimate,
+             LibraryNotFoundError):
     _cls.__module__ = "pyrmhtconv._native_pyo3"
 "#;
 
 /// The names that this module takes from the exception code.
-const EXPORTS: [&str; 7] = [
+const EXPORTS: [&str; 13] = [
     "HtconvError",
     "InvalidInputError",
     "NoValueError",
     "OutOfRangeError",
+    "Estimate",
+    "HeatFlow",
+    "TubeLayout",
+    "LibraryNotFoundError",
     "_ERRORS",
     "_Detail",
     "_class_of",
+    "_estimate",
+    "_argument_error",
 ];
 
 /// The C status kinds (`RM_HTCONV_*` of the C interface).
