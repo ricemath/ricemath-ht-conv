@@ -187,8 +187,8 @@ fn raise_core_error(
 }
 
 /// The module `pyrmhtconv._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyModule::from_code(
         m.py(),
         ERRORS_PY,
