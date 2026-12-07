@@ -384,7 +384,8 @@ of tests/sverif.rs pass). The partial and SKIPPED rows listed there stay partial
 ### Final gate and grade
 
 Gate: `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp"
-XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`: GATE_RESULT_PLACEHOLDER
+XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`: exit 0; the last stage was
+`XLL: UDF harness under wine` (54 registrations, 0 failures) and the last line was `GATE GREEN`.
 
 The grade is the lowest grade of the open findings (F3 and F4, grade C).
 
