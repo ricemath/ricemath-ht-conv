@@ -6,3 +6,4 @@ Why: owner decision 2026-12-07, installed package must find the C library.
 - renamed package, loader 3-step lookup, pyproject/setup.py/README; next: build wheel locally, gate step, workflow, docs
 - ruff clean; building wheel locally
 - gate wheel step passes standalone (3 passed); next workflow + docs
+- workflow and docs written; next: full gate run
