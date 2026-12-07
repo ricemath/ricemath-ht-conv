@@ -11,7 +11,7 @@ signatures: |
 summary: "the Nusselt number of fully developed turbulent flow in a smooth circular tube (Dittus-Boelter, Gnielinski) and the Petukhov friction factor"
 fixture: values.tsv dittus_boelter_nusselt
 formula: "Dittus-Boelter: 0.023 Re^0.8 Pr^n, n = 0.4 heating the fluid, 0.3 cooling it; Gnielinski: (f/8)(Re - 1000) Pr / (1 + 12.7 (f/8)^(1/2) (Pr^(2/3) - 1)); Petukhov: f = (0.790 ln Re - 1.64)^-2"
-range_note: "re, pr, fd finite and > 0 (else InvalidInput); NoValue: Gnielinski at Re <= 1000 or a denominator <= 0, Petukhov at 0.790 ln Re - 1.64 <= 0; ranges: Dittus-Boelter re >= 1e4, 0.6 <= pr <= 160; Gnielinski 3000 <= re <= 5e6, 0.5 <= pr <= 2000; Petukhov 3000 <= re <= 5e6"
+range_note: "precision: Dittus-Boelter is evaluated in f64 in the prescribed operation order and rounded once to the caller type (D2.23); re, pr, fd finite and > 0 (else InvalidInput); NoValue: Gnielinski at Re <= 1000 or a denominator <= 0, Petukhov at 0.790 ln Re - 1.64 <= 0; ranges: Dittus-Boelter re >= 1e4, 0.6 <= pr <= 160; Gnielinski 3000 <= re <= 5e6, 0.5 <= pr <= 2000; Petukhov 3000 <= re <= 5e6"
 citations:
   - source: "Dittus, F. W. and Boelter, L. M. K. (1930), heat transfer in automobile radiators of the tubular type (paper; the form with 0.023 as the textbooks give it)"
     locator: "missing"
