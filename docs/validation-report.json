@@ -30,7 +30,7 @@
 {"function":"macgregor_emery_vertical_enclosure_nusselt","type":"f64","rows":131,"error_rows":31,"flagged_rows":82,"x_rows":0,"mono_steps":80,"worst":1.175},
 {"function":"concentric_cylinders_conductivity_ratio","type":"f64","rows":151,"error_rows":39,"flagged_rows":60,"x_rows":0,"mono_steps":84,"worst":1.791},
 {"function":"concentric_spheres_conductivity_ratio","type":"f64","rows":151,"error_rows":39,"flagged_rows":88,"x_rows":0,"mono_steps":84,"worst":1.694},
-{"function":"dittus_boelter_nusselt","type":"f32","rows":208,"error_rows":8,"flagged_rows":116,"x_rows":200,"mono_steps":180,"worst":3.887},
+{"function":"dittus_boelter_nusselt","type":"f32","rows":208,"error_rows":8,"flagged_rows":116,"x_rows":200,"mono_steps":180,"worst":0.493},
 {"function":"gnielinski_nusselt","type":"f32","rows":588,"error_rows":158,"flagged_rows":280,"x_rows":430,"mono_steps":387,"worst":0.927},
 {"function":"petukhov_friction_factor","type":"f32","rows":22,"error_rows":8,"flagged_rows":9,"x_rows":0,"mono_steps":0,"worst":1.683},
 {"function":"hausen_nusselt","type":"f32","rows":155,"error_rows":11,"flagged_rows":48,"x_rows":120,"mono_steps":100,"worst":1.162},
