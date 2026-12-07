@@ -392,12 +392,13 @@ macro_rules! flow {
 
 /// The f64 and f32 functions of a tube bank correlation with a layout code and reals.
 macro_rules! layout {
-    ($n64:ident, $n32:ident, $core:ident, $($a:ident),+) => {
-        layout!(@one $n64, f64, $core, $($a),+);
-        layout!(@one $n32, f32, $core, $($a),+);
+    ($(#[$attr:meta])* $n64:ident, $n32:ident, $core:ident, $($a:ident),+) => {
+        layout!(@one [$(#[$attr])*] $n64, f64, $core, $($a),+);
+        layout!(@one [$(#[$attr])*] $n32, f32, $core, $($a),+);
     };
-    (@one $name:ident, $t:ty, $core:ident, $($a:ident),+) => {
+    (@one [$(#[$attr:meta])*] $name:ident, $t:ty, $core:ident, $($a:ident),+) => {
         #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        $(#[$attr])*
         #[pyfunction]
         #[pyo3(pass_module)]
         fn $name<'py>(
@@ -656,6 +657,10 @@ layout!(
 );
 row_correction!(zukauskas_row_correction: f64, zukauskas_row_correction_f32: f32);
 layout!(
+    #[expect(
+        clippy::similar_names,
+        reason = "st_over_d and sl_over_d are the public parameter names"
+    )]
     tube_bank_max_velocity_ratio,
     tube_bank_max_velocity_ratio_f32,
     tube_bank_max_velocity_ratio,
