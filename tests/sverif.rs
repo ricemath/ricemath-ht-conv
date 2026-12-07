@@ -790,9 +790,11 @@ fn shah_pieces<T: Float>() {
 /// unheated-start factor is 1 at r = 0, finite below 1, and `InvalidInput` at r >= 1.
 fn heat_flux_and_unheated<T: Float>() {
     let (re, pr) = (T::from_f64(5e5), T::from_f64(0.7));
-    assert!(!flat_plate_laminar_heat_flux_local_nusselt(re, pr)
-        .unwrap()
-        .in_range());
+    assert!(
+        !flat_plate_laminar_heat_flux_local_nusselt(re, pr)
+            .unwrap()
+            .in_range()
+    );
     assert!(
         flat_plate_laminar_heat_flux_local_nusselt(step(re, false), pr)
             .unwrap()
@@ -869,7 +871,12 @@ fn enclosure_annulus<T: Float>() {
         let v = hollands_horizontal_enclosure_nusselt(x).unwrap().value;
         assert!(rel(v, base) < 4.0 * T::EPSILON.to_f64());
     }
-    assert!(hollands_horizontal_enclosure_nusselt(t(1800.0)).unwrap().value > base);
+    assert!(
+        hollands_horizontal_enclosure_nusselt(t(1800.0))
+            .unwrap()
+            .value
+            > base
+    );
     let pr = t(0.7);
     assert!(no_value(globe_dropkin_horizontal_enclosure_nusselt(
         T::ZERO,
