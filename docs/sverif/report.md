@@ -46,7 +46,7 @@ not close the full statement. SKIPPED means the specified evidence remains incom
 | D1.23 | yes | Gate check_specs: all specs implemented; core stub-token scan has no hits. Public calls execute in the focused and workspace suites. |
 | D1.24 | SKIPPED | Upstream documentation still unavailable locally; no network permitted. No upstream-completeness claim. |
 | D1.25 | SKIPPED | PLAN distinguishes original release scope and extensions, but the complete exclusion-to-present-surface inventory remains unaudited. |
-| D2.1 to D2.19 | SKIPPED (partial checks pass) | The regenerated 165 rows replay in both types, covering 30 functions; 24 spec functions lack fresh rows. Branch-complete coverage is not established by five moved grid inputs. F1 probe lists missing functions. |
+| D2.1 to D2.19 | SKIPPED (partial checks pass) | Fresh rows now cover all 54 spec functions (see Recheck 2); they replay in both types. Branch-complete coverage is still not established by five moved inputs per function. |
 | D2.20 | SKIPPED (partial checks pass) | Generator excludes existing values.tsv/values_f32.tsv tuples and uses independent O; extension data/branch inventory remains incomplete. |
 | D2.21 | SKIPPED | ht absent in both the original and isolated oracle environments; no fresh upstream value exists. Existing fixture X values are separate evidence. |
 | D2.22 | SKIPPED | The full spec-bound/table/source reconciliation is still missing; imported extension generators do not supply that audit. |
@@ -127,3 +127,29 @@ The lowest open finding is C (F2); F1 remains B. No crate/binding is promoted to
 without the missing evidence. Separate binding grades remain unverified under F1.
 
 SVERIF: C 2026-12-06 5e33309966bd73121df189b5b33bd00bda4aff60
+
+## Recheck 2: core evidence for F1 (fresh points for the 24 omitted functions)
+
+- `tools/sverif/fresh_points.py` now writes 295 rows (was 165). The 24 functions that had no
+  fresh row (the rough-friction, mixed-convection, heat-flux-plate, liquid-metal, rectangular-duct,
+  entry-mean, extra-cylinder and natural-cylinder families, plus `zukauskas_row_correction`) have
+  5 rows each (mixed convection: 5 assisting, 5 opposing). The oracle is mpmath at 70 digits,
+  written from the `formula:` text of each spec file, with no call to the crate and none to `ht`.
+  Row correction reuses `row_correction` of `tools/oracle/formulas.py`. Inputs are chosen in the
+  generator and rounded to f32, so one set is exact in both types. mpmath came from the isolated
+  environment (`PYTHONPATH`); numpy is not needed by the new code.
+- `tests/sverif.rs::fresh_points_cover_spec_inventory` has no `#[ignore]` and passes. The two
+  replay tests pass in f64 and f32; the whole file runs in 0.17 s (debug build).
+- Tolerance for the 24 functions: these have no row in `tests/fixtures/values*.tsv`, so the test
+  uses k = 64 (`64 * eps * scale`). This is a choice of this row, not a value taken from a generator
+  header. The `x` column stays `-` for all rows: `ht` is not available, so no upstream agreement is
+  claimed for any of them.
+- NaN/inf/negative probes run over the new functions too. `zukauskas_row_correction` takes an
+  integer `rows`, so the float probes skip it.
+- NOT done in this row (still open under F1): the per-statement audit of D1-D4 and D7.1-D7.4
+  (zero/subnormal/extreme inputs, first-error order, range neighbours, discontinuities,
+  properties, acceptance bounds) is not written. Five inputs per function do not exercise every
+  formula branch (for example both pieces of the Shah entry-mean formula are hit, but the
+  Colebrook non-convergence path and the opposing-mixed NoValue path are not). D7.7: the gate was
+  not run to the end here (Wine and other tools are not available in this run), so no GATE GREEN
+  is claimed. A continuation row must add the edge/property probes and the statement audit.
