@@ -16,7 +16,8 @@ except ImportError:
 def _ctypes_layer() -> ModuleType:
     """Give a namespace of the ctypes layer with the same public names as the pyo3 module."""
     _errors, _functions, _native = (
-        importlib.import_module(f"{__name__}.{name}") for name in ("_errors", "_functions", "_native")
+        importlib.import_module(f"{__name__}.{name}")
+        for name in ("_errors", "_functions", "_native")
     )
     layer = ModuleType("pyrmhtconv._ctypes_layer")
     for module in (_errors, _functions, _native):
@@ -29,22 +30,41 @@ _impl = _impl or _ctypes_layer()
 _CLASSES = ("HtconvError", "InvalidInputError", "NoValueError", "OutOfRangeError")
 _CLASSES += ("Estimate", "HeatFlow", "TubeLayout", "LibraryNotFoundError")
 FUNCTIONS = (
-    "dittus_boelter_nusselt gnielinski_nusselt petukhov_friction_factor "
-    "sieder_tate_turbulent_nusselt colburn_nusselt petukhov_nusselt hausen_nusselt "
-    "sieder_tate_laminar_nusselt flat_plate_laminar_local_nusselt "
-    "flat_plate_laminar_average_nusselt flat_plate_turbulent_local_nusselt "
-    "flat_plate_mixed_average_nusselt churchill_ozoe_flat_plate_local_nusselt "
-    "churchill_bernstein_cylinder_nusselt zukauskas_cylinder_nusselt whitaker_sphere_nusselt "
-    "churchill_chu_vertical_plate_nusselt churchill_chu_vertical_plate_laminar_nusselt "
-    "churchill_chu_horizontal_cylinder_nusselt churchill_sphere_natural_nusselt "
-    "horizontal_plate_upper_hot_nusselt horizontal_plate_lower_hot_nusselt "
-    "hollands_horizontal_enclosure_nusselt globe_dropkin_horizontal_enclosure_nusselt "
-    "catton_vertical_enclosure_nusselt macgregor_emery_vertical_enclosure_nusselt "
-    "concentric_cylinders_conductivity_ratio concentric_spheres_conductivity_ratio "
-    "zukauskas_tube_bank_nusselt zukauskas_row_correction tube_bank_max_velocity_ratio"
-).split()
+    "dittus_boelter_nusselt",
+    "gnielinski_nusselt",
+    "petukhov_friction_factor",
+    "sieder_tate_turbulent_nusselt",
+    "colburn_nusselt",
+    "petukhov_nusselt",
+    "hausen_nusselt",
+    "sieder_tate_laminar_nusselt",
+    "flat_plate_laminar_local_nusselt",
+    "flat_plate_laminar_average_nusselt",
+    "flat_plate_turbulent_local_nusselt",
+    "flat_plate_mixed_average_nusselt",
+    "churchill_ozoe_flat_plate_local_nusselt",
+    "churchill_bernstein_cylinder_nusselt",
+    "zukauskas_cylinder_nusselt",
+    "whitaker_sphere_nusselt",
+    "churchill_chu_vertical_plate_nusselt",
+    "churchill_chu_vertical_plate_laminar_nusselt",
+    "churchill_chu_horizontal_cylinder_nusselt",
+    "churchill_sphere_natural_nusselt",
+    "horizontal_plate_upper_hot_nusselt",
+    "horizontal_plate_lower_hot_nusselt",
+    "hollands_horizontal_enclosure_nusselt",
+    "globe_dropkin_horizontal_enclosure_nusselt",
+    "catton_vertical_enclosure_nusselt",
+    "macgregor_emery_vertical_enclosure_nusselt",
+    "concentric_cylinders_conductivity_ratio",
+    "concentric_spheres_conductivity_ratio",
+    "zukauskas_tube_bank_nusselt",
+    "zukauskas_row_correction",
+    "tube_bank_max_velocity_ratio",
+)
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
-__all__ = sorted(_CLASSES) + [name + suffix for name in FUNCTIONS for suffix in ("", "_f32")]
+_EXPORTS = sorted(_CLASSES) + [name + s for name in FUNCTIONS for s in ("", "_f32")]
+__all__ = _EXPORTS
 for _name in __all__:
     globals()[_name] = getattr(_impl, _name)

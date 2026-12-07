@@ -37,8 +37,9 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Run cargo in the repository root and copy the shared library into the build copy."""
         super().run()
+        cargo = shutil.which("cargo") or "cargo"
         subprocess.run(
-            ["cargo", "build", "--release", "--locked", "-p", "ricemath-ht-conv-capi"],
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-ht-conv-capi"],
             cwd=ROOT,
             check=True,
         )
