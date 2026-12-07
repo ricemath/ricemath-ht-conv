@@ -322,3 +322,34 @@ func TestInvalidEnums(t *testing.T) {
 		}
 	}
 }
+
+// D5.4 and D5.9: given a C failure and a flagged estimate, when mapped, then Go errors match their sentinels.
+func TestCgoErrorSentinels(t *testing.T) {
+	_, err := ColburnNusselt(-1, 0.7)
+	if !errors.Is(err, htconv.ErrInvalidInput) || errors.Is(err, htconv.ErrNoValue) {
+		t.Fatalf("invalid: %v", err)
+	}
+	var inv *htconv.InvalidInputError
+	if !errors.As(err, &inv) || inv.Name != "re" || inv.Reason == "" {
+		t.Fatalf("identity: %v", err)
+	}
+	est, err := ColburnNusselt(1e3, 0.7)
+	if err != nil || est.OutOfRange != "re" {
+		t.Fatalf("flag: %v %v", est, err)
+	}
+	if _, err := est.Checked(); !errors.Is(err, htconv.ErrOutOfRange) {
+		t.Fatal(err)
+	}
+	if err := statusError(1, "", "", ""); !errors.Is(err, htconv.ErrInvalidInput) {
+		t.Fatal(err)
+	}
+	if err := statusError(2, "", "r", ""); !errors.Is(err, htconv.ErrNoValue) {
+		t.Fatal(err)
+	}
+	for _, code := range []int32{4, 5, 6} {
+		err := statusError(code, "", "", "")
+		if err == nil || errors.Is(err, htconv.ErrInvalidInput) || errors.Is(err, htconv.ErrNoValue) || errors.Is(err, htconv.ErrOutOfRange) {
+			t.Fatalf("%d: C-only kind must be a distinct error: %v", code, err)
+		}
+	}
+}
