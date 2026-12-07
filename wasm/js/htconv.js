@@ -139,11 +139,28 @@ function makeFunctions(exports, names, single) {
     return Object.assign({ call }, named);
 }
 
-/** Instantiate caller-supplied bytes or a compiled module, without imports.
- * @param {BufferSource | WebAssembly.Module} source
+/** Read the htconv.wasm file packaged next to this file: node:fs in Node, fetch in a browser.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+    const url = new URL("htconv.wasm", import.meta.url);
+    if (typeof process !== "undefined" && process.versions?.node) {
+        const { readFile } = await import("node:fs/promises");
+        const { fileURLToPath } = await import("node:url");
+        return readFile(fileURLToPath(url));
+    }
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+    return response.arrayBuffer();
+}
+
+/** Instantiate caller-supplied bytes or a compiled module, without imports. With no argument,
+ * load the htconv.wasm file packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: ModuleExports, functionNames: readonly string[], f64: ReturnType<typeof makeFunctions>, f32: ReturnType<typeof makeFunctions>}>}
  */
 export async function load(source) {
+    source ??= await packagedBytes();
     const instance = source instanceof WebAssembly.Module
         ? await WebAssembly.instantiate(source, {})
         : (await WebAssembly.instantiate(source, {})).instance;

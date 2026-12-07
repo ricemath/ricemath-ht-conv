@@ -7,3 +7,9 @@ __pycache__/
 .DS_Store
 *.swp
 .codegraph/
+# Files that wasm/build-npm.sh copies into the npm package folder; never commit them.
+/wasm/js/htconv.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+/wasm/js/*.tgz
