@@ -78,16 +78,19 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
         "concentric_spheres_conductivity_ratio" => {
             concentric_spheres_conductivity_ratio(a[0], a[1], a[2])
         }
+        _ => return call_more(name, v, a),
+    })
+}
+
+/// The functions whose generators are `tools/oracle/gen_*.py` (second dispatch table).
+fn call_more<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
+    Some(match name {
         "colebrook_friction_factor" => colebrook_friction_factor(a[0], a[1]),
         "haaland_friction_factor" => haaland_friction_factor(a[0], a[1]),
         "swamee_jain_friction_factor" => swamee_jain_friction_factor(a[0], a[1]),
-        "mixed_convection_nusselt" => {
-            mixed_convection_nusselt(a[0], a[1], a[2], v == "assisting")
-        }
+        "mixed_convection_nusselt" => mixed_convection_nusselt(a[0], a[1], a[2], v == "assisting"),
         "richardson_number" => richardson_number(a[0], a[1]),
-        "rectangular_hydraulic_diameter" => {
-            rectangular_hydraulic_diameter(a[0], a[1]).map(plain)
-        }
+        "rectangular_hydraulic_diameter" => rectangular_hydraulic_diameter(a[0], a[1]).map(plain),
         "shah_london_rectangular_nusselt_t" => shah_london_rectangular_nusselt_t(a[0]),
         "shah_london_rectangular_nusselt_h1" => shah_london_rectangular_nusselt_h1(a[0]),
         "seban_shimazaki_nusselt" => seban_shimazaki_nusselt(a[0]),
@@ -115,7 +118,10 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
         "kuehn_goldstein_horizontal_cylinder_nusselt" => {
             kuehn_goldstein_horizontal_cylinder_nusselt(a[0], a[1])
         }
-        "zukauskas_row_correction" => zukauskas_row_correction(layout(v), a[0].to_f64() as u32),
+        "zukauskas_row_correction" => {
+            let rows = (0..=20_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
+            zukauskas_row_correction(layout(v), rows.unwrap_or(0))
+        }
         _ => return None,
     })
 }
