@@ -321,7 +321,7 @@ mkdir -p target/wheels target/wheel-run python/pyrmhtconv/_lib
 # The wheel holds the pyo3 module and the ctypes layer with its C library in pyrmhtconv/_lib/.
 cp target/release/libricemath_ht_conv_capi.so python/pyrmhtconv/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
-maturin build --quiet --release --offline --locked -i python3 -m python/pyproject.toml --out target/wheels
+(cd python && maturin build --quiet --release --offline --locked -i python3 --out ../target/wheels)
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 case "$(basename "${wheels[0]}")" in

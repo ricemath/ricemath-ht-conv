@@ -87,7 +87,7 @@ cargo build --release --locked -p ricemath-ht-conv-capi
 mkdir -p python/pyrmhtconv/_lib
 cp target/release/libricemath_ht_conv_capi.so python/pyrmhtconv/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
-maturin build --release --locked -m python/pyproject.toml --out target/wheels
+(cd python && maturin build --release --locked --out ../target/wheels)
 ```
 
 ## API
