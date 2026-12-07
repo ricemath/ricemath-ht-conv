@@ -1,92 +1,111 @@
-# SVERIF-2 report: check of the code against docs/sverif/dod.md
+# SVERIF recheck 1: code against docs/sverif/dod.md
 
-Base commit bdd23ff. Date 2026-12-06. No line of src/, capi/, wasm/, go/, python/, spec/,
-tests/fixtures/, tests/common/ or tools/oracle/ was changed.
+Base commit 5e33309966bd73121df189b5b33bd00bda4aff60. Date 2026-12-06.
+The previous report's sole open finding was F1 (B). This recheck retains F1,
+closes its missing-cargo explanation, and adds the reproduced precision finding F2.
+No implementation, specification, original fixture or oracle source was changed.
 
-## What was done
+## Commands and independent evidence
 
-- tools/sverif/fresh_points.py made tests/sverif/generated/fresh_points.tsv: 165 rows for 33 functions,
-  3 to 5 inputs each, none equal to a fixture input, exact in f32 and f64; oracle value by route O
-  (mpmath 1.3.0, 17 digits). The upstream column is `-` (see tools missing).
-- tests/sverif.rs replays the tsv in f64 and f32 with the route tolerance of tests/common/ and
-  checks that NaN, infinity and negative inputs give `InvalidInput`.
-- Stub grep `grep -rnE 'todo!|unimplemented!|panic!' src/`: no hit.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`:
+  6 passed, 0 failed, 2 ignored (6.40 s). The two new tests each take less than
+  0.01 s. The existing count test is renamed `fresh_points_have_at_least_three_inputs`:
+  it checks points per represented function, rather than claiming complete API coverage.
+- The same command with `-- --ignored`: exit 101; exactly two failures, named
+  `fresh_points_cover_spec_inventory` (F1) and `dittus_boelter_f32_rounds_once` (F2).
+  Both were first run without ignores and failed. No known failure is counted as a pass.
+- `nice -n 10 cargo test --offline --locked -j 2 --test replay_guard`:
+  15 passed, 0 failed, 0 ignored (2.61 s), including wrong values, errors and flags.
+- `python3 -I -c 'import mpmath'`: ModuleNotFoundError. Retried in the
+  supplied isolated oracle environment: mpmath 1.4.1, numpy 2.5.5; `ht` absent
+  (`importlib.util.find_spec('ht')` returns None). No network/install attempt.
+- Loaded tools/sverif/fresh_points.py, redirected its OUT to temporary output,
+  and called main using the isolated oracle environment. Output: `165 rows`.
+  Every data row equals the retained TSV; only the dependency-version header differs.
+  The loaded oracle has `mp.mp.dps == 70`; 17 significant digits are serialized.
+  Correction to the earlier report: these are **30 distinct functions, 33 variants**,
+  not 33 functions. All 165 route X cells are `-`.
+- Retried imports of all nine extension generators. gen_liquid_metal.py,
+  gen_mixed_convection.py and gen_rough_friction.py import successfully;
+  gen_cylinder_more.py, gen_heat_flux_plate.py, gen_laminar_entry_mean.py,
+  gen_natural_cylinders.py, gen_rectangular_duct.py and gen_shah_entry_mean.py
+  fail with `ModuleNotFoundError: No module named 'ht'`. Import success alone
+  establishes neither fresh-point coverage nor an upstream comparison.
+- Reviewed the present C/wasm/Go/Python replay entry points and the shared Float,
+  Estimate, manifest and oracle definitions. Existing replay evidence is distinguished
+  below from the stronger, still incomplete per-statement SVERIF audit.
 
-## Tools that were missing
+## Statements rechecked
 
-- The earlier run could not invoke cargo. Retained-review verification now ran
-  `cargo test --offline --locked -j 2 --test sverif`: 6 passed, 0 failed, 0 ignored (3.78 s).
-  `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 tests, exit 0.
-  Cargo is available; statements below still marked SKIPPED need the broader audit, rather
-  than a missing-cargo workaround. These test runs do not establish every D2/D3 statement.
-- `ht` (route X, upstream): not installed; one install try (pip in target/sverif-venv) needed an
-  approval and was not made. SKIPPED: every upstream comparison. The tsv column `x` is `-`.
-- The oracle modules of 8 other generators (gen_cylinder_more.py, gen_heat_flux_plate.py, ...) are not
-  used: fresh points exist only for the 33 functions of gen_fixtures.py. SKIPPED for the rest.
-- Go, C, wasm, Python replay checks (D5): not run, SKIPPED.
+Grouped rows retain all statement ids from the prior report. A partial result does
+not close the full statement. SKIPPED means the specified evidence remains incomplete.
 
-## Statements
-
-| Ids | Result | Evidence |
+| Ids | Result | Evidence / remaining work |
 |---|---|---|
-| D1.23 | yes (stub part only) | grep of src/ for todo!, unimplemented!, panic!: 0 hits. `status: planned` in spec/ not checked. |
-| D2.1 to D2.23 | SKIPPED | fresh points exist (tsv), six tests in tests/sverif.rs pass; full per-statement coverage has not been audited. |
-| D1.1 to D1.22, D1.24, D1.25 | SKIPPED | check_specs reports 19 specs and 54 implemented functions; remaining inventory audit not done. |
-| D3.1 to D3.26 | SKIPPED | fresh-point error tests pass; full edge/regime coverage audit not done. |
-| D4.1 to D4.24 | SKIPPED | fresh_points_f32 passes; full property audit not done. |
-| D5.1 to D5.13 | SKIPPED | binding replay tests not read or run in this run. |
-| D6.1 to D6.6 | SKIPPED | check_fn_docs.py passes (56 public functions); manual doc audit not done. |
-| D7.1 to D7.6 | SKIPPED | see retained-review verification below; remaining suite/provenance audit not done. |
-| D7.7 | SKIPPED | gate exits 1 at the final Wine harness: runtime directory is read-only; see below. |
+| D1.1 to D1.22 | SKIPPED (partial checks pass) | Gate spec/compile checks and shared API review; exact signature/argument-order inventory across all 54 spec functions is not fully mapped to these statements. |
+| D1.23 | yes | Gate check_specs: all specs implemented; core stub-token scan has no hits. Public calls execute in the focused and workspace suites. |
+| D1.24 | SKIPPED | Upstream documentation still unavailable locally; no network permitted. No upstream-completeness claim. |
+| D1.25 | SKIPPED | PLAN distinguishes original release scope and extensions, but the complete exclusion-to-present-surface inventory remains unaudited. |
+| D2.1 to D2.19 | SKIPPED (partial checks pass) | The regenerated 165 rows replay in both types, covering 30 functions; 24 spec functions lack fresh rows. Branch-complete coverage is not established by five moved grid inputs. F1 probe lists missing functions. |
+| D2.20 | SKIPPED (partial checks pass) | Generator excludes existing values.tsv/values_f32.tsv tuples and uses independent O; extension data/branch inventory remains incomplete. |
+| D2.21 | SKIPPED | ht absent in both the original and isolated oracle environments; no fresh upstream value exists. Existing fixture X values are separate evidence. |
+| D2.22 | SKIPPED | The full spec-bound/table/source reconciliation is still missing; imported extension generators do not supply that audit. |
+| D2.23 | no | F2: coefficient arithmetic in Dittus-Boelter uses T and rounds intermediate values; independent f64-then-round probe differs by one f32 ULP. |
+| D3.1 to D3.3, D3.5 to D3.26 | SKIPPED (partial checks pass) | Focused NaN/infinity/negative tests pass on represented inputs; complete zero/subnormal/extreme, first-error, endpoint-neighbor and regime evidence is not mapped across all functions. |
+| D3.4 | yes | src/estimate.rs implements in_range/checked directly from the flag; unit tests and doctests exercise preservation and OutOfRange identity in the gate. |
+| D4.1 to D4.24 | SKIPPED (partial checks pass) | Existing property tests run in the gate. Their grids and tolerances have not all been reconciled with each stronger statement, including near-limit and discontinuity requirements. |
+| D5.1 to D5.13 | SKIPPED (partial checks pass) | Present replay entry points were reviewed; gate runs binding suites and examples. This is not a complete ABI/error/inventory and identical-input parity audit for every D5 statement. No missing-cargo claim remains. |
+| D6.1, D6.2 | SKIPPED (partial checks pass) | check_fn_docs and compiling examples check structure/use; full argument/property/citation/example coverage for every public item still needs manual audit. |
+| D6.3 | no (partial counterexample) | Dittus-Boelter docs do not state the required f32 arithmetic policy; F2 identifies the corresponding precision-contract conflict. Other functions remain unaudited. |
+| D6.4 | SKIPPED (partial checks pass) | Reviewed provenance and citation declarations; unread sources remain read:none. No missing locator was invented; a complete citation audit remains outstanding. |
+| D6.5 | yes | Estimate and function docs distinguish invalid input, flagged extrapolation, checked OutOfRange and NoValue; doc_examples and doctests execute the documented paths. |
+| D6.6 | SKIPPED | PLAN still describes some now-present bindings/extensions as later work; complete present-scope and upstream-difference reconciliation remains part of F1. |
+| D7.1, D7.2 | SKIPPED (partial checks pass) | Independent regeneration and manifest checks pass. Full generator/header/tolerance inspection across extensions remains outstanding; no absent X value is counted as upstream agreement. |
+| D7.3 | yes | replay_guard: all 15 tests pass, including deliberate value/error/range mutations. |
+| D7.4 | SKIPPED (partial checks pass) | Scan of core/C/wasm/Go/Python test sources found no existing ignore controls; the two added ignores name F1/F2 and each fails when explicitly run. Other binding controls remain unaudited. |
+| D7.5 | yes | Core manifest has only libm and no dev-dependency; sealed Float dispatches math through libm; core forbids unsafe and contains no allocation calls. Gate builds/tests both modes and embedded no_std. |
+| D7.6 | yes for this row | Only verification tests/docs changed; new tests run under 0.01 s. No board, database, Petri or service operations. Consuming Rust tests run in the gate. |
+| D7.7 | pending | Final gate result recorded below after completion. |
 
 ## Findings
 
-- FIX-1 run 2026-12-06: `cargo test --offline --locked -j 2 --test sverif` (cargo at ~/.cargo/bin, not on
-  PATH) passed 6, failed 0, ignored 0. No compile or tolerance error, so tests/sverif.rs is unchanged.
-  `ht` is still not installed (`which ht` fails), so `--upstream-src` was not run and route X stays SKIPPED.
-  D5 replay: the gate stages for C, wasm, Go and Python passed in the earlier gate run; no per-statement
-  D5 audit exists, and capi/tests/sverif.c is outside the files this row may change. D5 stays SKIPPED
-  for that reason (not for a missing cargo). The Wine stage still blocks GATE GREEN here.
-- F1 (grade B, still open): every statement marked SKIPPED above. The remaining reasons are: no `ht`,
-  no per-statement audit of D1 to D7, no D5 replay audit, and the read-only Wine runtime directory.
-  None of them is a missing cargo.
-  Fresh-point runs found no wrong result; the unverified statements remain outside that evidence.
+### F1 — grade B, still open: incomplete verification
 
-No finding of grade C, D or F, so there is no `#[ignore]` test; the `--ignored` run reports 0 tests, exit 0.
-The crate grade is the lowest grade of the findings: B. It is provisional until F1 is closed by
-SVERIF-FIX-1.
+The cargo availability subproblem is **closed**: six active focused tests and
+15 replay-guard tests pass. Independent regeneration is **closed** for the retained
+165 rows, at 70 decimal digits. The earlier Wine failure is rechecked by the gate below.
 
-## Retained-review verification
+F1 as a whole remains open: fresh points omit 24 of 54 spec functions, `ht` is
+unavailable, original sources are absent, and the per-statement audits identified
+above are incomplete. Ignored reproduction: `fresh_points_cover_spec_inventory`.
+It compares represented names with all spec function lists and fails listing exactly
+24 missing names, including zukauskas_row_correction and the extension families.
+A passing existing suite cannot substitute for these missing acceptance checks.
 
-The generator now annotates the oracle with `SupportsAbs[object]`, matching its use
-in sensitivity scaling, and checks the optional import specification and loader.
-`pyright tools/sverif/fresh_points.py` reports 0 errors and 0 warnings;
-Ruff passes without new exceptions. Regeneration with mpmath 1.4.1 into temporary
-output reproduces all 165 retained data rows exactly. The six focused Rust tests
-pass; the ignored-test run has zero tests and exits 0.
-The required gate was rerun after this correction: all stages through XLL build
-and static analysis passed, including 159 Python, 981 Perl and 27 Excel tests.
-The final Wine harness again exited 1 because its runtime directory is read-only,
-with the same diagnostic recorded below. D7.7 remains SKIPPED; no gate pass is claimed.
+### F2 — grade C, open: f32 precision contract conflict
 
-The formatting failure was reproduced with `cargo fmt --all -- --check` and corrected
-in tests/sverif.rs. Exact representability checks now compare bits, satisfying Clippy
-without changing their meaning. The generator's lint failures were resolved without
-exceptions; rerunning it with mpmath 1.4.1 into a temporary output reproduced all 165
-retained data rows exactly (excluding the version header). No reference values changed.
-The MATLAB package test stages outside the checkout even when TMPDIR points inside it;
-this preserves the package builder's source-tree guard.
+D2.23 explicitly requires coefficient-based f32 evaluation in f64 followed by one
+rounding; it asks that conflict with the earlier caller-type mirror be a finding.
+In src/internal_turbulent.rs, dittus_boelter_nusselt converts coefficients/exponents
+to T and calls T::powf. Float's f32 implementation uses libm::powf.
+At the generated exact inputs Re=10123, Pr=7.259699821472168, ToFluid, the result bits
+are 1117958599; independently evaluating the documented expression with libm::pow
+in f64 and rounding once gives 1117958598. No reference value was typed into a test.
 
+Ignored reproduction: `dittus_boelter_f32_rounds_once`, using the retained generated
+inputs and an independent expression, not another call to the function as its oracle.
+This is a precision-policy failure, not evidence that the current route O tolerance
+is exceeded. D6.3's per-function precision statement is also absent for this function.
+No implementation or tolerance was changed. Any repair must preserve the repository's
+specified methods and resolve the documented precision conflict explicitly.
 
-The required gate ran with local TMPDIR and XDG_CACHE_HOME. Formatting, Clippy, lint,
-workspace tests, no_std checks, documentation, C, wasm, Go, Python, Perl, MATLAB
-(including test_pkg: 2 of 2), Excel and XLL build/static analysis all passed.
-The final XLL harness could not start: exit 1, `wineserver: mkdir <runtime-directory>:
-Read-only file system` (runtime path redacted). A writable XDG_RUNTIME_DIR override
-was ineffective. The focused Wine retry reproduced this failure. This is an environment
-limitation, not evidence of a numerical or binding defect. GATE GREEN was not reached;
-D7.7 remains SKIPPED and included in F1. Rerun the unchanged gate where Wine can create
-its runtime directory.
+## Final gate and grade
 
+The first gate attempt overlapped the deliberate failing-test phase and stopped on
+those two tests. A second run uses the final ignores and the required local temporary
+and cache directories; its result will replace this paragraph when complete.
 
-SVERIF: B 2026-12-06 bdd23ff
+The lowest open finding is C (F2); F1 remains B. No crate/binding is promoted to A
+without the missing evidence. Separate binding grades remain unverified under F1.
+
+SVERIF: C 2026-12-06 5e33309966bd73121df189b5b33bd00bda4aff60
