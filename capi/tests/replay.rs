@@ -518,7 +518,7 @@ functions! {
         // Every declared correlation function is in the list: no undeclared extras.
         let declared = header
             .lines()
-            .filter(|l| l.starts_with("int32_t rm_htconv_"))
+            .filter(|l| l.starts_with("int32_t rm_htconv_") && !l.contains("rm_htconv_error_kind("))
             .count();
         assert_eq!(declared, 2 * names.len());
         for (name, value) in [
