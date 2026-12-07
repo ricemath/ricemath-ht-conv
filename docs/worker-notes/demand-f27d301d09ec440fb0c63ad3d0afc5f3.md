@@ -2,3 +2,4 @@
 Plan: fix the gate failure from the review: remove the noqa comment in python/pyrmhtconv/__init__.py
 and fix the lint baseline count difference for python/pyo3/src/lib.rs (2 suppressions), then run tools/gate.sh.
 - removed noqa (importlib lazy import), added baseline line for python/pyo3/src/lib.rs 2; running gate next
+- fixed ruff in __init__.py (__all__, FUNCTIONS literal) and setup.py (self.spawn); running gate

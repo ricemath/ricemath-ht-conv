@@ -65,6 +65,6 @@ FUNCTIONS = (
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
 _EXPORTS = sorted(_CLASSES) + [name + s for name in FUNCTIONS for s in ("", "_f32")]
-__all__ = _EXPORTS
+__all__ = list(_EXPORTS)
 for _name in __all__:
     globals()[_name] = getattr(_impl, _name)
