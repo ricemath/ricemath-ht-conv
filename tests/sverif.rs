@@ -133,7 +133,9 @@ fn fresh<T: Float>() {
     for p in points() {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
-            a.iter().zip(&p.args).all(|(t, v)| t.to_f64() == *v),
+            a.iter()
+                .zip(&p.args)
+                .all(|(t, v)| t.to_f64().to_bits() == v.to_bits()),
             "{}: input not exact",
             p.name
         );
@@ -191,7 +193,10 @@ fn fresh_points_cover_every_function() {
 fn bad_input<T: Float>(bad: f64) {
     for p in points() {
         for i in 0..p.args.len() {
-            if p.name == "tube_bank_max_velocity_ratio" && bad == -1.0 && i == 1 {
+            if p.name == "tube_bank_max_velocity_ratio"
+                && bad.to_bits() == (-1.0_f64).to_bits()
+                && i == 1
+            {
                 continue;
             }
             let mut a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();

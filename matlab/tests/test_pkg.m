@@ -33,7 +33,8 @@ end
 %! tic();
 %! here = fileparts(which('test_pkg'));
 %! mex_file = which('ricemath_htconv_mex');
-%! work = tempname();
+%! % Package staging must stay outside the checkout even with a local TMPDIR.
+%! work = tempname(fullfile(filesep(), 'tmp'));
 %! mkdir(work);
 %! cleanup = onCleanup(@() rmdir(work, 's'));
 %! quote = @(s) ['''' strrep(s, '''', '''''') ''''];
