@@ -4,6 +4,7 @@ The pyo3 module `pyrmhtconv._native_pyo3` gives the public names when it is impo
 else the ctypes layer over the C library gives them.
 """
 
+import importlib
 from types import ModuleType
 
 try:
@@ -14,8 +15,9 @@ except ImportError:
 
 def _ctypes_layer() -> ModuleType:
     """Give a namespace of the ctypes layer with the same public names as the pyo3 module."""
-    from . import _errors, _functions, _native  # noqa: PLC0415
-
+    _errors, _functions, _native = (
+        importlib.import_module(f"{__name__}.{name}") for name in ("_errors", "_functions", "_native")
+    )
     layer = ModuleType("pyrmhtconv._ctypes_layer")
     for module in (_errors, _functions, _native):
         vars(layer).update(vars(module))
