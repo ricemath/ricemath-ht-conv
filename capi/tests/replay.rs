@@ -546,13 +546,18 @@ functions! {
     /// D5.7: null pointers and bad enum codes give the declared kinds and write nothing.
     #[test]
     fn c_error_identity_null_and_bad_enum() {
-        let mut out = RmHtconvEstimate::<f64> { value: 7.0, out_of_range: 9 };
+        let mut out = RmHtconvEstimate::<f64> {
+            value: 7.0,
+            out_of_range: 9,
+        };
         let mut d = detail(true);
         let code = unsafe { rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 9, &mut out, &mut d) };
         assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_INVALID_INPUT);
         assert!(code >> 8 >= 1);
         assert_eq!((out.value, out.out_of_range), (7.0, 9));
-        let code = unsafe { rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 0, ptr::null_mut(), ptr::null_mut()) };
+        let code = unsafe {
+            rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 0, ptr::null_mut(), ptr::null_mut())
+        };
         assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_NULL_POINTER);
         let code = unsafe { rm_htconv_colburn_nusselt(f64::NAN, 5.0, &mut out, ptr::null_mut()) };
         assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_INVALID_INPUT);
