@@ -534,11 +534,14 @@ functions! {
             assert!(header.contains(&line), "{line}");
             let code = value + 256 * 3;
             assert_eq!(rm_htconv_error_kind(code), value);
+            // SAFETY: the function returns a static NUL-terminated string.
             let text = unsafe { core::ffi::CStr::from_ptr(rm_htconv_error_kind_name(code)) };
             assert_eq!(text.to_str().unwrap(), name.to_lowercase());
         }
+        // SAFETY: the function returns a static NUL-terminated string.
         let unknown = unsafe { core::ffi::CStr::from_ptr(rm_htconv_error_kind_name(77)) };
         assert_eq!(unknown.to_str().unwrap(), "unknown");
+        // SAFETY: the function returns a static NUL-terminated string.
         let v = unsafe { core::ffi::CStr::from_ptr(rm_htconv_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_ht_conv::VERSION);
     }
@@ -551,15 +554,20 @@ functions! {
             out_of_range: 9,
         };
         let mut d = detail(true);
-        let code = unsafe { rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 9, &mut out, &mut d) };
+        // SAFETY: pointers refer to distinct writable local structs.
+        let code =
+            unsafe { rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 9, &raw mut out, &raw mut d) };
         assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_INVALID_INPUT);
         assert!(code >> 8 >= 1);
         assert_eq!((out.value, out.out_of_range), (7.0, 9));
+        // SAFETY: null pointers are the case under test and the function checks them.
         let code = unsafe {
             rm_htconv_dittus_boelter_nusselt(1.0e4, 5.0, 0, ptr::null_mut(), ptr::null_mut())
         };
         assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_NULL_POINTER);
-        let code = unsafe { rm_htconv_colburn_nusselt(f64::NAN, 5.0, &mut out, ptr::null_mut()) };
+        // SAFETY: out is a writable local struct; the null detail pointer is allowed.
+        let code =
+            unsafe { rm_htconv_colburn_nusselt(f64::NAN, 5.0, &raw mut out, ptr::null_mut()) };
         assert_eq!(rm_htconv_error_kind(code), RM_HTCONV_INVALID_INPUT);
         assert_eq!(code >> 8, 1);
     }
