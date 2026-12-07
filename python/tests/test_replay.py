@@ -202,3 +202,15 @@ def test_shared_items_and_error_identity() -> None:
         all(hasattr(ht, name) and hasattr(ht, name + "_f32") for name in FUNCTIONS),
         "present names",
     )
+
+
+def test_pyo3_module_in_use_when_required() -> None:
+    """Given RICEMATH_HT_CONV_REQUIRE_PYO3, when imported, then the pyo3 module serves the calls."""
+    if not os.environ.get("RICEMATH_HT_CONV_REQUIRE_PYO3"):
+        return
+    native = vars(ht)["_impl"]
+    require(native.__name__ == "pyrmhtconv._native_pyo3", f"module in use is {native.__name__}")
+    require(
+        all(getattr(ht, name) is getattr(native, name) for name in vars(ht)["__all__"]),
+        "public names come from the pyo3 module",
+    )

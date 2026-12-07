@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmhtconv"
@@ -9,7 +9,7 @@ description = "Convective heat-transfer correlations (Nusselt numbers) over the 
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Kevin J. Rice" }]
 dependencies = []
 classifiers = [
@@ -29,9 +29,16 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-ht-conv-rust"
 Documentation = "https://github.com/ricemath/ricemath-ht-conv-rust/blob/main/docs/python.md"
 
-[tool.setuptools]
-packages = ["pyrmhtconv"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmhtconv = ["_lib/*", "py.typed", "*.pyi"]
+# The wheel holds the abi3 pyo3 module pyrmhtconv._native_pyo3 and the ctypes layer. The C
+# library of the ctypes layer goes into pyrmhtconv/_lib/ before the build (tools/gate.sh and
+# .github/workflows/wheels.yml copy it there).
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmhtconv._native_pyo3"
+python-source = "."
+python-packages = ["pyrmhtconv"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+include = [{ path = "pyrmhtconv/_lib/*", format = "wheel" }]
+exclude = ["pyrmhtconv/__pycache__/**"]

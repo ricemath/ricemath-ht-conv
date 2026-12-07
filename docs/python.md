@@ -4,10 +4,13 @@
 
 Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
 fixture replay, thread tests, this document and a checked example. The PyPI
-package is `pyrmhtconv`: a platform wheel (`py3-none-<platform>`) that holds the
-C library. `tools/gate.sh` builds the wheel, installs it in a fresh virtual
-environment and replays the fixtures through it; `.github/workflows/wheels.yml`
-builds the Linux, macOS and Windows wheels and publishes nothing.
+package is `pyrmhtconv`: a maturin platform wheel (`cp311-abi3-<platform>`, for
+every CPython from 3.11) that holds the compiled pyo3 module
+`pyrmhtconv._native_pyo3` and the ctypes layer with its C library.
+`tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
+checks that `pyrmhtconv._native_pyo3` is the module in use and replays the
+fixtures through it; `.github/workflows/wheels.yml` builds the Linux, macOS and
+Windows wheels with maturin-action and publishes nothing.
 
 ## Install
 
@@ -19,12 +22,34 @@ pip install pyrmhtconv
 import pyrmhtconv
 ```
 
-The wheel carries the C library in `pyrmhtconv/_lib/`, so an installed package
-needs no Rust toolchain and no environment variable.
+The wheel uses the compiled module: `import pyrmhtconv` takes every public name
+from the pyo3 module `pyrmhtconv._native_pyo3`, which calls the Rust crate
+directly. The wheel also carries the ctypes layer and the C library in
+`pyrmhtconv/_lib/`; the package falls back to them only when the compiled module
+cannot be imported (for example a source checkout on `PYTHONPATH`). An installed
+package needs no Rust toolchain and no environment variable.
+
+### Call overhead: ctypes vs pyo3
+
+Both routes give the same bits and the same exception classes; only the cost of
+a call differs. One `colburn_nusselt(1.0e4, 0.7)` call, median of `timeit` runs
+on a Linux x86_64 box with CPython 3.14, release builds, each timed call
+wrapped in a Python lambda:
+
+| Route | Time per call |
+|---|---|
+| pyo3 module (`_native_pyo3`) | about 930 ns |
+| ctypes layer over the C library | about 6480 ns |
+
+The correlation itself takes a few tens of nanoseconds; the rest is argument
+conversion and building the `Estimate`. ctypes converts each argument and builds the result in Python code,
+so its call costs about 7 times the pyo3 call. Numbers vary with the
+machine; the ratio is the point.
 
 ## Why ctypes
 
-`python/pyrmhtconv` is pure Python over the [C library](c-api.md). It uses
+Besides the compiled module, `python/pyrmhtconv` has a pure-Python layer over the
+[C library](c-api.md), with the same public names and error classes. It uses
 only the Python standard library at runtime. Users need a built shared C library,
 but no compiler to run the Python package. Building that library from this
 checkout requires the Rust toolchain. pytest and ruff are development tools,
@@ -54,11 +79,15 @@ PYTHONPATH=python RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so pyth
 library. Set both when neither is at its default location. A failed load raises
 `LibraryNotFoundError` that names all three locations.
 
-To build the wheel from this checkout (it runs `cargo build --release` for the C
-library; `CARGO_BUILD_TARGET` selects `target/<triple>/release/`):
+To build the wheel from this checkout with maturin, first put the C library of
+the ctypes layer and the licence files in place (as `tools/gate.sh` does):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --release --locked -p ricemath-ht-conv-capi
+mkdir -p python/pyrmhtconv/_lib
+cp target/release/libricemath_ht_conv_capi.so python/pyrmhtconv/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --release --locked --out ../target/wheels)
 ```
 
 ## API

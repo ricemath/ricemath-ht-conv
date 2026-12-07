@@ -314,33 +314,50 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
-rm -rf target/wheels target/wheel-venv target/wheel-run
-mkdir -p target/wheels target/wheel-run
-python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+step "Python: wheel build (maturin, pyo3 abi3), install and replay"
+require_tool maturin
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmhtconv/_lib
+mkdir -p target/wheels target/wheel-run python/pyrmhtconv/_lib
+# The wheel holds the pyo3 module and the ctypes layer with its C library in pyrmhtconv/_lib/.
+cp target/release/libricemath_ht_conv_capi.so python/pyrmhtconv/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --quiet --release --offline --locked -i python3 --out ../target/wheels)
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 case "$(basename "${wheels[0]}")" in
-  *-any.whl) fail "wheel: ${wheels[0]} is -any, not a platform wheel" ;;
-  pyrmhtconv-0.1.0-py3-none-*.whl) ;;
-  *) fail "wheel: unexpected name ${wheels[0]}" ;;
+  pyrmhtconv-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
 esac
 wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
+grep -q '^pyrmhtconv/_native_pyo3\.abi3\.so ' <<<"$wheel_listing" \
+  || fail "wheel: ${wheels[0]} has no abi3 pyo3 module pyrmhtconv/_native_pyo3.abi3.so"
 grep -q '^pyrmhtconv/_lib/[^ ]*ricemath_ht_conv_capi' <<<"$wheel_listing" \
   || fail "wheel: ${wheels[0]} has no C library in pyrmhtconv/_lib/"
+for part in __init__.py _native.py _functions.py _errors.py __init__.pyi py.typed; do
+  grep -q "^pyrmhtconv/$part " <<<"$wheel_listing" || fail "wheel: ${wheels[0]} has no pyrmhtconv/$part"
+done
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 wheel_root="$PWD"
 (
   cd target/wheel-run
-  env -u RICEMATH_HT_CONV_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    "$wheel_root/target/wheel-venv/bin/python" -I -c 'import pyrmhtconv, sys; sys.exit("/wheel-venv/" not in pyrmhtconv.__file__)' \
-    || fail "wheel: pyrmhtconv is not imported from the wheel"
-  env -u RICEMATH_HT_CONV_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    "$wheel_root/target/wheel-venv/bin/python" -I -c '
+import sys
+import pyrmhtconv
+native = pyrmhtconv._impl
+sys.exit(
+    "/wheel-venv/" not in pyrmhtconv.__file__
+    or native.__name__ != "pyrmhtconv._native_pyo3"
+    or "/wheel-venv/" not in native.__file__
+    or pyrmhtconv.colburn_nusselt is not native.colburn_nusselt
+)' || fail "wheel: pyrmhtconv._native_pyo3 of the wheel is not the module in use"
+  env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_HT_CONV_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
+    RICEMATH_HT_CONV_REQUIRE_PYO3=1 \
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
 )
+rm -rf python/pyrmhtconv/_lib
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
