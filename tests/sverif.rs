@@ -665,6 +665,8 @@ fn identities<T: Float>() {
                 let s = rectangular_hydraulic_diameter(t(4.0 * w), t(4.0 * h)).unwrap();
                 assert!(a > T::ZERO && ((s - t(4.0) * a) / s).abs() < t(4.0) * T::EPSILON);
             }
+            // The value rounds to zero in the type: zero width is invalid input.
+            Err(Error::InvalidInput { .. }) if t(w) == T::ZERO => {}
             Err(e) => panic!("hydraulic diameter {w}, {h}: {e:?}"),
         }
     }
