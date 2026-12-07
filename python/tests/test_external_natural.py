@@ -6,7 +6,7 @@ from struct import pack
 from unittest.mock import patch
 
 import pytest
-import ricemath_ht_conv as ht
+import pyrmhtconv as ht
 from test_internal_flow import require
 
 NO_VALUE_STATUS = 2
@@ -144,7 +144,7 @@ def test_native_errors(suffix: str) -> None:
 def test_rows_before_c(suffix: str, rows: int) -> None:
     """Given rows outside uint32, Python rejects them before calling C."""
     name = "zukauskas_row_correction" + suffix
-    with patch("ricemath_ht_conv._functions.LIB.rm_htconv_" + name) as native:
+    with patch("pyrmhtconv._functions.LIB.rm_htconv_" + name) as native:
         with pytest.raises(ht.InvalidInputError) as caught:
             getattr(ht, name)(ht.TubeLayout.ALIGNED, rows)
         native.assert_not_called()

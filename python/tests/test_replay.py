@@ -6,7 +6,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import ricemath_ht_conv as ht
+import pyrmhtconv as ht
 
 EXPECTED_FUNCTIONS = 31
 EXPECTED_ROWS_PER_PRECISION = 4026

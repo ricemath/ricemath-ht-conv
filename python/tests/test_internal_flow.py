@@ -4,7 +4,7 @@
 from struct import pack
 
 import pytest
-import ricemath_ht_conv as ht
+import pyrmhtconv as ht
 
 PAIRS = (
     (ht.dittus_boelter_nusselt, ht.dittus_boelter_nusselt_f32),

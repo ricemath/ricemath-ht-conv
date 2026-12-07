@@ -1,0 +1,5 @@
+# HTCONV-PYTHON-WHEEL-PYRMHTCONV worker notes
+Plan: rename python/ricemath_ht_conv -> python/pyrmhtconv, update imports in python/, docs/python.md, README.md, tools/gate.sh.
+Extend _native.load() with _lib/ lookup; add pyproject.toml, setup.py (cargo build + copy lib, platform wheel), py.typed.
+Add gate step "Python: wheel build, install and replay" and .github/workflows/wheels.yml (no publish).
+Why: owner decision 2026-12-07, installed package must find the C library.
