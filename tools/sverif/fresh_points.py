@@ -44,7 +44,8 @@ def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
         "gen_fixtures", ROOT / "tools/oracle/gen_fixtures.py",
     )
     if spec is None or spec.loader is None:
-        raise ImportError("cannot load tools/oracle/gen_fixtures.py")
+        message = "cannot load tools/oracle/gen_fixtures.py"
+        raise ImportError(message)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["gen_fixtures"] = mod
     spec.loader.exec_module(mod)
