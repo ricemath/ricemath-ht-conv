@@ -827,7 +827,7 @@ fn velocity_ratio<T: Float>() {
         t(1.2),
         t(0.5)
     )));
-    for (st, sl) in [(1.25, 0.6), (1.5, 1.0), (2.0, 2.0), (3.0, 0.9), (1.2, 0.81)] {
+    for (st, sl) in [(1.25, 0.9), (1.5, 1.0), (2.0, 2.0), (3.0, 0.9), (1.2, 0.81)] {
         let a = tube_bank_max_velocity_ratio(TubeLayout::Aligned, t(st), t(sl))
             .unwrap()
             .value;
