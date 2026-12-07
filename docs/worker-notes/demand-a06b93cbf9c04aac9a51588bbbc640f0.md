@@ -1,0 +1,4 @@
+# demand-a06b93cbf9c04aac9a51588bbbc640f0
+Plan: run tools/gate.sh, fix the reviewed failures (wheel has no C library in pyrmhtconv/_lib/;
+golangci-lint "parallel run" error is environmental, from a concurrent gate run).
+Then commit with gate green.
