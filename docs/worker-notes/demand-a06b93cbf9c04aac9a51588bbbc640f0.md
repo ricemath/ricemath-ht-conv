@@ -16,3 +16,4 @@ Then commit with gate green.
 - gate run 1: GATE GREEN (wheel has C lib). Added --allow-serial-runners to golangci-lint; rerunning gate
 - 2026-12-07T20:41:03Z launcher: no commit for 60 s; 726 s elapsed. Files changed so far: docs/worker-notes/demand-a06b93cbf9c04aac9a51588bbbc640f0.md, tools/gate.sh.
 - 2026-12-07T20:42:03Z launcher: no commit for 60 s; 786 s elapsed. Files changed so far: docs/worker-notes/demand-a06b93cbf9c04aac9a51588bbbc640f0.md, tools/gate.sh.
+- gate run 2 with the flag: exit 0, last line GATE GREEN. Done.
