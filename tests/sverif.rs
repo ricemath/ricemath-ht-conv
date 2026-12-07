@@ -357,7 +357,7 @@ fn dittus_boelter_f32_rounds_once() {
 fn step<T: Float>(x: T, up: bool) -> T {
     let d: i64 = if up { 1 } else { -1 };
     if T::MANTISSA_DIGITS == 24 {
-        let b = i64::from((x.to_f64() as f32).to_bits()) + d;
+        let b = i64::from(<f32 as Float>::from_f64(x.to_f64()).to_bits()) + d;
         T::from_f64(f64::from(f32::from_bits(u32::try_from(b).unwrap())))
     } else {
         let b = i64::try_from(x.to_f64().to_bits()).unwrap() + d;
@@ -365,7 +365,7 @@ fn step<T: Float>(x: T, up: bool) -> T {
     }
 }
 
-/// D3.1: zero, signed zero, subnormal, MIN_POSITIVE and MAX in each argument either give an
+/// D3.1: zero, signed zero, subnormal, `MIN_POSITIVE` and `MAX` in each argument either give an
 /// error or a finite, nonnegative value; a value is never NaN or infinite.
 fn edge_values<T: Float>() {
     let specials = [
@@ -449,6 +449,7 @@ fn flag<T: Float>(r: Out<T>) -> bool {
 /// D3.3: inclusive range endpoints: in range at the bound, flagged at the outer neighbour,
 /// in range at the inner neighbour; flagged values stay finite and positive.
 fn range_neighbours<T: Float>() {
+    type Lm<T> = fn(T) -> Out<T>;
     let one = T::ONE;
     // Richardson Ri = gr / 1 with bounds [0.1, 10].
     for (b, outer_up) in [(0.1, false), (10.0, true)] {
@@ -464,7 +465,6 @@ fn range_neighbours<T: Float>() {
         );
     }
     // Liquid metal Pe in [100, 1e4].
-    type Lm<T> = fn(T) -> Out<T>;
     let lm: [Lm<T>; 3] = [seban_shimazaki_nusselt, skupinski_nusselt, lyon_nusselt];
     for f in lm {
         for (b, outer_up) in [(100.0, false), (1e4, true)] {
@@ -501,7 +501,7 @@ fn range_endpoints_and_neighbours() {
     range_neighbours::<f32>();
 }
 
-/// D3.6, D3.17: discontinuities. The Petukhov friction pole switches once from NoValue to a
+/// D3.6, D3.17: discontinuities. The Petukhov friction pole switches once from `NoValue` to a
 /// finite positive value; the upper-hot plate at Ra = 1e7 takes the quarter-power branch.
 fn discontinuities<T: Float>() {
     let pole = (T::from_f64(1.64) / T::from_f64(0.790)).exp();
@@ -560,7 +560,7 @@ fn discontinuities_pole_and_branch_switch() {
     discontinuities::<f32>();
 }
 
-/// D3.20: Colebrook gives NoValue (not a non-finite value) where Newton does not converge,
+/// D3.20: Colebrook gives `NoValue` (not a non-finite value) where Newton does not converge,
 /// and converges to a positive value at zero roughness in the common range.
 fn colebrook<T: Float>() {
     let tiny = T::MIN_POSITIVE * T::EPSILON;
@@ -585,7 +585,7 @@ fn colebrook_non_convergence_is_no_value() {
     colebrook::<f32>();
 }
 
-/// D3.23, D4.22: opposing mixed convection with natural >= forced is NoValue; assisting is
+/// D3.23, D4.22: opposing mixed convection with natural >= forced is `NoValue`; assisting is
 /// symmetric and tends to the forced value as the natural value tends to zero.
 fn mixed<T: Float>() {
     let t = T::from_f64;
@@ -623,8 +623,8 @@ fn opposing_mixed_convection_no_value() {
     mixed::<f32>();
 }
 
-/// D3.10, D4.7: mixed flat plate at Re = Re_c equals the laminar mean; D3.14, D4.13: row
-/// correction rejects zero rows, does not fall, and is 1 at 20 rows and at u32::MAX.
+/// D3.10, D4.7: mixed flat plate at Re = `Re_c` equals the laminar mean; D3.14, D4.13: row
+/// correction rejects zero rows, does not fall, and is 1 at 20 rows and at `u32::MAX`.
 /// D4.20: hydraulic diameter is symmetric and scales with its arguments.
 fn identities<T: Float>() {
     let t = T::from_f64;
@@ -651,8 +651,22 @@ fn identities<T: Float>() {
             assert!(v >= last && v <= T::ONE, "{l:?} rows {rows}");
             last = v;
         }
-        assert!(zukauskas_row_correction::<T>(l, 20).unwrap().value == T::ONE);
-        assert!(zukauskas_row_correction::<T>(l, u32::MAX).unwrap().value == T::ONE);
+        assert_eq!(
+            zukauskas_row_correction::<T>(l, 20)
+                .unwrap()
+                .value
+                .to_f64()
+                .to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            zukauskas_row_correction::<T>(l, u32::MAX)
+                .unwrap()
+                .value
+                .to_f64()
+                .to_bits(),
+            1.0_f64.to_bits()
+        );
     }
     for (w, h) in [(1.0, 2.0), (3.0, 0.5), (1e-30, 1e-30), (1e-200, 1e-200)] {
         let a = rectangular_hydraulic_diameter(t(w), t(h));
