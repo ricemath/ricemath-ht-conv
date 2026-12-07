@@ -325,7 +325,8 @@ case "$(basename "${wheels[0]}")" in
   pyrmhtconv-0.1.0-py3-none-*.whl) ;;
   *) fail "wheel: unexpected name ${wheels[0]}" ;;
 esac
-python3 -m zipfile -l "${wheels[0]}" | grep -q '^pyrmhtconv/_lib/[^ ]*ricemath_ht_conv_capi' \
+wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
+grep -q '^pyrmhtconv/_lib/[^ ]*ricemath_ht_conv_capi' <<<"$wheel_listing" \
   || fail "wheel: ${wheels[0]} has no C library in pyrmhtconv/_lib/"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
