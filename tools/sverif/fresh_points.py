@@ -14,6 +14,7 @@ import pathlib
 import struct
 import sys
 import types
+from typing import SupportsAbs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -42,6 +43,8 @@ def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
     spec = importlib.util.spec_from_file_location(
         "gen_fixtures", ROOT / "tools/oracle/gen_fixtures.py",
     )
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load tools/oracle/gen_fixtures.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules["gen_fixtures"] = mod
     spec.loader.exec_module(mod)
@@ -62,7 +65,7 @@ def fixture_keys() -> set[tuple]:
 
 
 def point_scale(fn: types.SimpleNamespace, variant: str, am: list,
-                oracle: object, mp: types.ModuleType) -> object:
+                oracle: SupportsAbs[object], mp: types.ModuleType) -> object:
     """Compute the oracle scale, including sensitivities for mixed formulas."""
     if fn.scale != "mixed":
         return oracle
