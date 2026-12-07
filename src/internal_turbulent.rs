@@ -39,6 +39,8 @@ use crate::kinds::HeatFlow;
 /// for `re` and `Nu = h D / k`, and properties at the mean bulk temperature.
 /// Validity: `re >= 1e4`, `0.6 <= pr <= 160`, with tube length at least 10 diameters
 /// (not an input). Input-range extrapolations are flagged.
+/// Precision: the coefficients and both powers are evaluated in `f64` and rounded once to the
+/// caller type (D2.23), so the `f32` result is the correctly rounded `f64` value.
 /// `heat_flow` selects `0.4` for heating the fluid and `0.3` for cooling it;
 /// choose the direction relative to the fluid, not the wall.
 ///
@@ -67,11 +69,16 @@ pub fn dittus_boelter_nusselt<T: Float>(
 ) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
+    // D2.23: the published coefficients are f64; evaluate in f64 (same operation order as the
+    // method above) and round once to `T`.
     let n = match heat_flow {
-        HeatFlow::ToFluid => T::from_f64(0.4),
-        HeatFlow::FromFluid => T::from_f64(0.3),
+        HeatFlow::ToFluid => 0.4_f64,
+        HeatFlow::FromFluid => 0.3_f64,
     };
-    let nu = T::from_f64(0.023) * re.powf(T::from_f64(0.8)) * pr.powf(n);
+    let nu64 = 0.023_f64
+        * <f64 as Float>::powf(re.to_f64(), 0.8_f64)
+        * <f64 as Float>::powf(pr.to_f64(), n);
+    let nu = T::from_f64(nu64);
     Range::new()
         .at_least("re", re, 1e4)
         .within("pr", pr, 0.6, 160.0)

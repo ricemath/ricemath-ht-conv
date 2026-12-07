@@ -26,7 +26,7 @@ def require(condition: object) -> None:
 
 # Captured from one run of the Rust direct-core fixture_results example.
 CASES = [
-    (0, (10000.0, 0.6, 0), "b0e83dbf42b73d40", "17baed41"),
+    (0, (10000.0, 0.6, 0), "b0e83dbf42b73d40", "16baed41"),
     (0, (10000.0, 0.7, 0), "b75553f8169b3f40", "b8d8fc41"),
     (1, (3000.0, 0.5, 0.008), "b630e7a3f6caf23f", "b557963f"),
     (1, (3000.0, 0.5, 0.03), "f95d8769a00f1540", "037da840"),

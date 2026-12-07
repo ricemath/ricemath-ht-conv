@@ -324,7 +324,6 @@ fn fresh_points_cover_spec_inventory() {
 
 /// F2: D2.23 requires coefficient-based f32 evaluation to round once from f64.
 #[test]
-#[ignore = "F2: Dittus-Boelter f32 arithmetic violates D2.23 single rounding"]
 fn dittus_boelter_f32_rounds_once() {
     for p in points()
         .iter()

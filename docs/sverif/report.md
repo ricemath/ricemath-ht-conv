@@ -50,7 +50,7 @@ not close the full statement. SKIPPED means the specified evidence remains incom
 | D2.20 | SKIPPED (partial checks pass) | Generator excludes existing values.tsv/values_f32.tsv tuples and uses independent O; extension data/branch inventory remains incomplete. |
 | D2.21 | SKIPPED | ht absent in both the original and isolated oracle environments; no fresh upstream value exists. Existing fixture X values are separate evidence. |
 | D2.22 | SKIPPED | The full spec-bound/table/source reconciliation is still missing; imported extension generators do not supply that audit. |
-| D2.23 | no | F2: coefficient arithmetic in Dittus-Boelter uses T and rounds intermediate values; independent f64-then-round probe differs by one f32 ULP. |
+| D2.23 | yes | F2 resolved: Dittus-Boelter evaluates coefficients and powers in f64 and rounds once to the caller type; tests/sverif.rs::dittus_boelter_f32_rounds_once is enabled and passes. |
 | D3.1 to D3.3, D3.5 to D3.26 | SKIPPED (partial checks pass) | Focused NaN/infinity/negative tests pass on represented inputs; complete zero/subnormal/extreme, first-error, endpoint-neighbor and regime evidence is not mapped across all functions. |
 | D3.4 | yes | src/estimate.rs implements in_range/checked directly from the flag; unit tests and doctests exercise preservation and OutOfRange identity in the gate. |
 | D4.1 to D4.24 | SKIPPED (partial checks pass) | Existing property tests run in the gate. Their grids and tolerances have not all been reconciled with each stronger statement, including near-limit and discontinuity requirements. |
@@ -82,7 +82,7 @@ It compares represented names with all spec function lists and fails listing exa
 24 missing names, including zukauskas_row_correction and the extension families.
 A passing existing suite cannot substitute for these missing acceptance checks.
 
-### F2 — grade C, open: f32 precision contract conflict
+### F2 — resolved (policy: f64 evaluation, one rounding): f32 precision contract conflict
 
 D2.23 explicitly requires coefficient-based f32 evaluation in f64 followed by one
 rounding; it asks that conflict with the earlier caller-type mirror be a finding.
