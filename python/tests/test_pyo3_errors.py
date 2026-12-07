@@ -9,7 +9,6 @@ import os
 import pathlib
 
 import pytest
-
 from pyrmhtconv import _errors
 from pyrmhtconv._native import ErrorDetail
 
