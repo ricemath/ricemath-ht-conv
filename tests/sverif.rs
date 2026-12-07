@@ -179,7 +179,7 @@ fn fresh_points_f32() {
 }
 
 #[test]
-fn fresh_points_cover_every_function() {
+fn fresh_points_have_at_least_three_inputs() {
     let pts = points();
     assert!(pts.len() >= 100);
     let mut names: Vec<&str> = pts.iter().map(|p| p.name.as_str()).collect();
@@ -231,4 +231,37 @@ fn replay_helper_still_accepts_the_fixture_rows() {
         petukhov_friction_factor(a[0])
     });
     assert!(r.rows > 0);
+}
+
+/// F1: independent fresh-point coverage must include every spec-backed function.
+#[test]
+fn fresh_points_cover_spec_inventory() {
+    let covered: std::collections::BTreeSet<String> =
+        points().into_iter().map(|p| p.name).collect();
+    let mut missing = std::collections::BTreeSet::new();
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        for line in text.lines() {
+            if let Some(names) = line.strip_prefix("functions: [") {
+                for name in names.trim_end_matches(']').split(',').map(str::trim) {
+                    if !covered.contains(name) {
+                        missing.insert(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    assert!(missing.is_empty(), "F1: missing fresh oracle coverage: {missing:?}");
+}
+
+/// F2: D2.23 requires coefficient-based f32 evaluation to round once from f64.
+#[test]
+fn dittus_boelter_f32_rounds_once() {
+    for p in points().iter().filter(|p| p.name == "dittus_boelter_nusselt") {
+        let args32: Vec<f32> = p.args.iter().map(|&a| <f32 as Float>::from_f64(a)).collect();
+        let actual = call::<f32>(&p.name, &p.variant, &args32).unwrap().unwrap();
+        let wide = call::<f64>(&p.name, &p.variant, &p.args).unwrap().unwrap();
+        let rounded = <f32 as Float>::from_f64(wide.value);
+        assert_eq!(actual.value.to_bits(), rounded.to_bits(), "F2: {:?}", p.args);
+    }
 }
