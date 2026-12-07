@@ -39,7 +39,7 @@ class BuildWithLibrary(build_py):
         super().run()
         cargo = os.environ.get("CARGO", "cargo")
         command = [cargo, "build", "--release", "--locked", "-p", "ricemath-ht-conv-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - fixed argument list
+        subprocess.run(command, cwd=ROOT, check=True)
         destination = Path(self.build_lib) / "pyrmhtconv" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release_dir() / LIBRARY, destination / LIBRARY)
