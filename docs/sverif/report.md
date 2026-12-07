@@ -195,7 +195,7 @@ upstream (X) agreement is claimed and no citation locator is claimed as read.
 | D5.1 | yes | capi/tests/replay.rs::present_c_surface_inventory_and_abi reads the 54 names from the D5.1 row of dod.md and finds exactly one `rm_htconv_<name>(` and one `_f32(` declaration each in capi/include/ricemath_htconv.h, and no undeclared extra. Typed consumers: capi/tests/replay.rs::replay_f64, replay_f32 and the gate C smoke (607 checks). |
 | D5.2 | yes | wasm/tests/replay.mjs: 54 functionNames, every f64/f32 member maps to a function name, 8,052 fixture rows replay with equal bits, dynamic `call` checked against named calls. VERSION/version check is in the same script. |
 | D5.3 | yes (partial: no fresh-point O comparison) | Pure Go generic functions compile for float32 and float64 in the go/*_test.go replay tests (go/replay_test.go and per-family tests, run with `-race` in the gate); go/docs_test.go::TestDocsGoNamesEveryFunction checks the 54 names. Fresh points are not replayed through Go: no go/sverif_test.go exists. |
-| D5.4 | yes (partial: no fresh-point O comparison) | go/cgo/htconvcgo_test.go::TestFixtureAgreement (both types against the fixture rows), TestStatusErrors, TestInvalidEnums, TestCgoErrorSentinels, TestConcurrentCalls. 62 exported functions = 31 families x 2 types. |
+| D5.4 | yes (partial: no fresh-point O comparison) | go/cgo/htconvcgo_test.go::TestFixtureAgreement (both types against the fixture rows of the 31 families), TestStatusErrors, TestInvalidEnums, TestCgoErrorSentinels, TestConcurrentCalls. |
 | D5.5 | yes | python/tests/test_replay.py::test_every_function_covered (EXPECTED_FUNCTIONS = 31, names match the fixture rows) and ::test_fixture_rows_replay (8,052 rows, equal value/range bits and status/name), integer/enum inputs included through the fixture variants. |
 | D5.6 | yes | capi/tests/replay.rs::present_c_surface_inventory_and_abi: every RM_HTCONV kind constant is `#define`d with its value, rm_htconv_error_kind/rm_htconv_error_kind_name decode it, unknown codes name "unknown", rm_htconv_version equals the Rust VERSION. Struct sizes/offsets are checked by the C smoke compile only; no separate offset test (not counted). |
 | D5.7 | yes (partial: PANIC/UNKNOWN not triggerable) | capi/tests/replay.rs::c_error_identity_null_and_bad_enum: bad enum code gives INVALID_INPUT with position >= 1 and no output write; null out gives NULL_POINTER; NaN gives INVALID_INPUT at position 1 with a null detail allowed. capi/tests/replay.rs::input_checks covers the per-input details. PANIC and UNKNOWN_ERROR cannot be reached through a public call; only their decoding is tested. |
@@ -207,7 +207,7 @@ upstream (X) agreement is claimed and no citation locator is claimed as read.
 | D5.13 | yes (absent surface recorded) | No pyo3 crate or declaration exists in this checkout; it is excluded from findings. Other bindings present: C, wasm, Go pure, Go cgo, Python ctypes (plus Perl/MATLAB/Excel, not in D5). |
 | D6.1 | SKIPPED (partial checks pass) | tests/check_fn_docs.rs::passes_on_the_crate checks that every public function has its rustdoc sections. A manual read of units, characteristic length and property location for every argument of every public item is not done. |
 | D6.2 | SKIPPED (partial checks pass) | Doctests and tests/doc_examples.rs compile the examples; go/docs_test.go::TestDocsGoHoldsTheExample. A per-item citation/example map for every type and constant is not written. |
-| D6.3 | no | Only 2 doc comments in src/*.rs state the f32 arithmetic policy (f64 with one rounding, or caller type); src/internal_turbulent.rs has none, although F2 changed dittus_boelter_nusselt to f64 with one rounding. Finding F3 below. |
+| D6.3 | no | Of the 54 public functions in src/*.rs, only dittus_boelter_nusselt has a `Precision:` statement (src/internal_turbulent.rs:42-43, f64 with one rounding, matching F2). The other 53 do not state whether f32 calls use f64 with one rounding or the caller type. Finding F3 below. |
 | D6.4 | yes (partial: locators not checkable) | Every citation in spec/*.yaml (19 files) has `read: none`; none claims a direct reading. The locators cannot be compared with the original text because the sources are absent; no locator is added or claimed as read here. |
 | D6.5 | yes | Unchanged from the first table: Estimate and function docs, doc_examples and doctests. |
 | D6.6 | no | PLAN.md:62-65 lists as "Later, not in 0.1" non-circular ducts and the hydraulic diameter, rough tubes, liquid metals, mixed convection and the Python package, which are all present (spec/rectangular_duct.yaml, rough_friction.yaml, liquid_metal.yaml, mixed_convection.yaml, python/). Stale scope language: finding F4 below. Upstream differences are listed in PLAN.md (items 1-6 before that line). |
@@ -220,7 +220,7 @@ upstream (X) agreement is claimed and no citation locator is claimed as read.
 
 ### F3 — grade C, open: f32 precision policy not documented (D6.3)
 
-Rustdoc does not state, per function, whether f32 calls use f64 with one rounding or the caller type.
+Rustdoc of 53 of the 54 public functions does not state whether f32 calls use f64 with one rounding or the caller type.
 Follow-up row SVERIF-FIX-R4-1-PRECISION-DOCS.
 
 ### F4 — grade C, open: stale scope text in PLAN.md (D6.6)
