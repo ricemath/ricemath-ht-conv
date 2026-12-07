@@ -36,12 +36,13 @@ tests/fixtures/, tests/common/ or tools/oracle/ was changed.
 | D4.1 to D4.24 | SKIPPED | fresh_points_f32 passes; full property audit not done. |
 | D5.1 to D5.13 | SKIPPED | binding replay tests not read or run in this run. |
 | D6.1 to D6.6 | SKIPPED | check_fn_docs.py passes (56 public functions); manual doc audit not done. |
-| D7.1 to D7.7 | SKIPPED | see retained-review verification below; remaining suite/provenance audit not done. |
+| D7.1 to D7.6 | SKIPPED | see retained-review verification below; remaining suite/provenance audit not done. |
+| D7.7 | SKIPPED | gate exits 1 at the final Wine harness: runtime directory is read-only; see below. |
 
 ## Findings
 
 - F1 (grade B): every statement marked SKIPPED above, for the reasons in "Tools that were missing".
-  No wrong result was seen, but none was looked for with a run, so this is not a pass.
+  Fresh-point runs found no wrong result; the unverified statements remain outside that evidence.
 
 No finding of grade C, D or F, so there is no `#[ignore]` test; the `--ignored` run reports 0 tests, exit 0.
 The crate grade is the lowest grade of the findings: B. It is provisional until F1 is closed by
@@ -56,6 +57,17 @@ exceptions; rerunning it with mpmath 1.4.1 into a temporary output reproduced al
 retained data rows exactly (excluding the version header). No reference values changed.
 The MATLAB package test stages outside the checkout even when TMPDIR points inside it;
 this preserves the package builder's source-tree guard.
+
+
+The required gate ran with local TMPDIR and XDG_CACHE_HOME. Formatting, Clippy, lint,
+workspace tests, no_std checks, documentation, C, wasm, Go, Python, Perl, MATLAB
+(including test_pkg: 2 of 2), Excel and XLL build/static analysis all passed.
+The final XLL harness could not start: exit 1, `wineserver: mkdir <runtime-directory>:
+Read-only file system` (runtime path redacted). A writable XDG_RUNTIME_DIR override
+was ineffective. The focused Wine retry reproduced this failure. This is an environment
+limitation, not evidence of a numerical or binding defect. GATE GREEN was not reached;
+D7.7 remains SKIPPED and included in F1. Rerun the unchanged gate where Wine can create
+its runtime directory.
 
 
 SVERIF: B 2026-12-06 bdd23ff
