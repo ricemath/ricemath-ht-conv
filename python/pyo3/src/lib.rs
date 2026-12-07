@@ -18,15 +18,8 @@ const MODULE_NAME: &str = "pyrmhtconv._native_pyo3";
 /// The exception classes, as in `python/pyrmhtconv/_errors.py`. The kind name table holds the
 /// names of the C function `rm_htconv_error_kind_name`.
 const ERRORS_PY: &CStr = cr#"
-_KIND_NAMES = {
-    0: "ok",
-    1: "invalid_input",
-    2: "no_value",
-    3: "out_of_range",
-    4: "null_pointer",
-    5: "panic",
-    6: "unknown_error",
-}
+_KIND_NAMES = dict(enumerate(("ok", "invalid_input", "no_value", "out_of_range", "null_pointer",
+                               "panic", "unknown_error")))
 
 
 class _Detail:

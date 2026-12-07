@@ -26,6 +26,7 @@ def load():
     name = "pyrmhtconv._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
+    assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module
@@ -36,9 +37,7 @@ NATIVE = load()
 
 def detail(field, reason):
     """A C error detail with a field and a reason."""
-    d = ErrorDetail()
-    d.field, d.reason = field, reason
-    return d
+    return ErrorDetail(field=field, reason=reason)
 
 
 def shape(cls):
@@ -106,9 +105,10 @@ def test_status_raises_the_ctypes_class(status):
 
 
 def test_lowest_and_highest_status_kinds():
+    highest = pyo3_error(6, b"", b"")
     assert type(pyo3_error(1, b"", b"")).__name__ == "InvalidInputError"
-    assert type(pyo3_error(6, b"", b"")).__name__ == "HtconvError"
-    assert pyo3_error(6, b"", b"").kind_name == "unknown_error"
+    assert isinstance(highest, NATIVE.HtconvError)
+    assert (type(highest).__name__, highest.kind_name) == ("HtconvError", "unknown_error")
     assert pyo3_error(0, b"re", b"") is None
     assert ctypes_error(0, b"re", b"") is None
 
