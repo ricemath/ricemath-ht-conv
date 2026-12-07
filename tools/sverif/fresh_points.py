@@ -14,7 +14,7 @@ import pathlib
 import struct
 import sys
 import types
-from typing import SupportsAbs
+from typing import Any, SupportsAbs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -78,7 +78,7 @@ EXTRA_INPUTS = {
 EXTRA_MIXED = [(3.7, 1.3, 3.3), (11.0, 4.1, 3.7), (23.0, 17.0, 4.0), (0.71, 0.13, 3.1), (130.0, 61.0, 3.9)]
 EXTRA_ROWS = [3.0, 6.0, 8.0, 12.0, 17.0]
 # fmt: on
-_D = None  # mpmath.mpf, set by extra_oracle
+_D: Any = None  # mpmath.mpf, set by extra_oracle
 
 
 def _fric(name: str, a: list) -> object:
@@ -178,7 +178,7 @@ def _kuehn(_name: str, a: list) -> object:
     return 2 / _MP.log1p(2 / (hi * (1 + (lo / hi) ** 15) ** (d(1) / 15)))
 
 
-_MP = None  # mpmath module, set by extra_oracle
+_MP: Any = None  # mpmath module, set by extra_oracle
 _ORACLES = {
     "haaland_friction_factor": _fric,
     "colebrook_friction_factor": _fric,
