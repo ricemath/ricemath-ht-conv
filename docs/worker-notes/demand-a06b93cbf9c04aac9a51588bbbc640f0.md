@@ -6,3 +6,4 @@ Then commit with gate green.
 - plan: add --allow-serial-runners to golangci-lint in gate.sh (concurrent worktree gates hit the lock) after the running gate ends
 - 2026-12-07T20:30:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-a06b93cbf9c04aac9a51588bbbc640f0.md.
 - 2026-12-07T20:31:58Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-a06b93cbf9c04aac9a51588bbbc640f0.md.
+- 2026-12-07T20:32:59Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-a06b93cbf9c04aac9a51588bbbc640f0.md.
