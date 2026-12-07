@@ -50,6 +50,13 @@ SVERIF-FIX-1.
 
 ## Retained-review verification
 
+The generator now annotates the oracle with `SupportsAbs[object]`, matching its use
+in sensitivity scaling, and checks the optional import specification and loader.
+`pyright tools/sverif/fresh_points.py` reports 0 errors and 0 warnings;
+Ruff passes without new exceptions. Regeneration with mpmath 1.4.1 into temporary
+output reproduces all 165 retained data rows exactly. The six focused Rust tests
+pass; the ignored-test run has zero tests and exits 0.
+
 The formatting failure was reproduced with `cargo fmt --all -- --check` and corrected
 in tests/sverif.rs. Exact representability checks now compare bits, satisfying Clippy
 without changing their meaning. The generator's lint failures were resolved without
