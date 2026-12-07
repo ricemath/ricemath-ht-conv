@@ -5,6 +5,7 @@ else the ctypes layer over the C library gives them.
 """
 
 import importlib
+from itertools import chain
 from types import ModuleType
 
 try:
@@ -64,6 +65,6 @@ FUNCTIONS = (
 )
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
-__all__ = [*sorted(_CLASSES), *(n + s for n in FUNCTIONS for s in ("", "_f32"))]
+__all__ = list(chain(sorted(_CLASSES), (n + s for n in FUNCTIONS for s in ("", "_f32"))))
 for _name in __all__:
     globals()[_name] = getattr(_impl, _name)
