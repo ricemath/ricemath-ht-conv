@@ -293,7 +293,8 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+# Gates in other worktrees can run at the same time: wait for the golangci-lint lock, do not fail.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -304,6 +305,11 @@ done
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_PYO3="$PWD/python/pyo3/target/release/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
@@ -320,7 +326,8 @@ case "$(basename "${wheels[0]}")" in
   pyrmhtconv-0.1.0-py3-none-*.whl) ;;
   *) fail "wheel: unexpected name ${wheels[0]}" ;;
 esac
-python3 -m zipfile -l "${wheels[0]}" | grep -q '^pyrmhtconv/_lib/[^ ]*ricemath_ht_conv_capi' \
+wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
+grep -q '^pyrmhtconv/_lib/[^ ]*ricemath_ht_conv_capi' <<<"$wheel_listing" \
   || fail "wheel: ${wheels[0]} has no C library in pyrmhtconv/_lib/"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"

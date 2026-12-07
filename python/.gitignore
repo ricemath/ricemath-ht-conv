@@ -3,3 +3,5 @@
 /LICENSE-APACHE
 /build/
 /*.egg-info/
+# Build output of the pyo3 package.
+/pyo3/target/
