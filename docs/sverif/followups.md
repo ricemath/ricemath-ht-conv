@@ -18,6 +18,7 @@ CRITERIA:
 2. Given D6.1 to D6.6 and D7.1 to D7.7, when the report is read, then each has a result and no unread citation is claimed.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN, or D7.7 states the exact environment reason.
 
+<<<<<<< HEAD
 KEY_TAIL: SVERIF-FIX-R4-1-D3-D4-REMAINING-PROBES
 TITLE: Htconv SVERIF fix: probe the D3 and D4 statements left partial by R3-1
 SIZE: m
@@ -27,3 +28,23 @@ CRITERIA:
 1. Given each D3 and D4 statement marked partial or SKIPPED in Recheck 4, when docs/sverif/report.md is read, then it has a result with a named test or a specific reason that needs `ht` or a source.
 2. Given both precisions, when `cargo test --offline --test sverif` runs, then the new probes pass and each takes under five seconds.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+=======
+KEY_TAIL: SVERIF-FIX-R4-1-PRECISION-DOCS
+TITLE: Htconv SVERIF fix: state the f32 precision policy in each function's rustdoc
+SIZE: m
+DEPENDS_ON: none
+TEXT: Close F3 (D6.3). For each of the 53 public functions in src/*.rs that has no `Precision:` paragraph, read its arithmetic and add one paragraph that says whether f32 calls use f64 with one rounding (published coefficients) or the caller type (general algorithm), in the form used by dittus_boelter_nusselt (src/internal_turbulent.rs:42-43). Do not change the arithmetic. Add a test in tests/sverif.rs that fails when a public function has no `Precision:` paragraph. Files it may change: src/*.rs (doc comments only), tests/sverif.rs, docs/sverif/report.md. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given each public function in src/*.rs, when its rustdoc is read, then it has a `Precision:` paragraph that agrees with its arithmetic.
+2. Given the new test in tests/sverif.rs, when `cargo test --offline --test sverif` runs, then it passes in under five seconds.
+3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+
+KEY_TAIL: SVERIF-FIX-R4-2-SCOPE-DOCS
+TITLE: Htconv SVERIF fix: remove stale later-scope text from PLAN.md
+SIZE: s
+DEPENDS_ON: none
+TEXT: Close F4 (D6.6). PLAN.md:62-65 lists as later work the hydraulic diameter, rough tubes, liquid metals, mixed convection and the Python package, which are present. Rewrite that paragraph so it separates the 0.1 release scope, the present extensions and the still-absent items (fins, boiling, impinging jets, property functions, pyo3). Files it may change: PLAN.md, docs/sverif/report.md. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given PLAN.md, when its scope text is compared with spec/*.yaml and the binding folders, then no present function family or binding is called later work.
+2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+>>>>>>> origin/dev-001

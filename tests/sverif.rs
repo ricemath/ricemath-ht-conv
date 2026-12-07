@@ -933,3 +933,47 @@ fn branch_and_limit_probes_d3() {
     cylinder_more_extrapolation::<f64>();
     cylinder_more_extrapolation::<f32>();
 }
+
+/// D7.4: given the Rust, C, Go, Python and Node test sources, when ignore and skip controls are
+/// listed, then none is present, so no unavailable environment is counted as a pass.
+#[test]
+fn no_ignore_or_skip_controls_in_test_sources() {
+    let markers = [
+        concat!("#[", "ignore"),
+        concat!("t.", "Skip("),
+        concat!("pytest.mark.", "skip"),
+        concat!("unittest.", "skip"),
+        concat!("test.", "skip("),
+        concat!("it.", "skip("),
+    ];
+    let roots = ["tests", "src", "capi", "wasm/tests", "go", "python/tests"];
+    let mut stack: Vec<std::path::PathBuf> = roots.iter().map(std::path::PathBuf::from).collect();
+    let mut scanned = 0;
+    let mut hits = Vec::new();
+    while let Some(path) = stack.pop() {
+        if path.is_dir() {
+            if path.ends_with("target") || path.ends_with("node_modules") {
+                continue;
+            }
+            for entry in std::fs::read_dir(&path).unwrap() {
+                stack.push(entry.unwrap().path());
+            }
+            continue;
+        }
+        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if !matches!(ext, "rs" | "c" | "go" | "py" | "mjs" | "js") {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        scanned += 1;
+        for m in markers {
+            if text.contains(m) {
+                hits.push(format!("{}: {m}", path.display()));
+            }
+        }
+    }
+    assert!(scanned > 50, "too few files scanned: {scanned}");
+    assert!(hits.is_empty(), "ignore/skip controls: {hits:?}");
+}
