@@ -234,6 +234,10 @@ func TestSharedItemsAndErrorIdentity(t *testing.T) {
 	if HeatFlow(7).String() != "HeatFlow(7)" || TubeLayout(7).String() != "TubeLayout(7)" || HeatFlowToFluid.String() == "" || TubeLayoutStaggered.String() == "" {
 		t.Fatal("string methods")
 	}
+}
+
+// D5.11: given estimates and failing calls, when checked, then errors.Is and errors.As hold.
+func TestErrorIdentity(t *testing.T) {
 	in := Estimate[float64]{Value: 3}
 	if v, err := in.Checked(); v != 3 || err != nil || !in.InRange() {
 		t.Fatal("in range")
