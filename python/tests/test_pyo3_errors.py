@@ -34,11 +34,6 @@ def load():
 NATIVE = load()
 
 
-def detail(field, reason):
-    """A C error detail with a field and a reason."""
-    return ErrorDetail(field=field, reason=reason)
-
-
 def shape(cls):
     """The name and base classes of a class; own classes by name, built-in ones by identity."""
     bases = tuple(b.__name__ if b.__module__.startswith("pyrmhtconv") else b for b in cls.__bases__)
@@ -53,7 +48,7 @@ def state(error):
 def ctypes_error(status, field, reason):
     """The exception that the ctypes layer raises for a status, or None."""
     try:
-        _errors.check(status, detail(field, reason))
+        _errors.check(status, ErrorDetail(field=field, reason=reason))
     except _errors.HtconvError as error:
         return error
     return None
@@ -79,8 +74,8 @@ def test_class_name_bases_and_module(name):
 @pytest.mark.parametrize("name", CLASSES)
 @pytest.mark.parametrize("status", [1, 2 + 256, 3 + 3 * 256, 6, 255, INT_MAX, INT_MIN])
 def test_class_fields(name, status):
-    native = getattr(NATIVE, name)(status, detail(b"re", b"must be finite"))
-    ctypes = getattr(_errors, name)(status, detail(b"re", b"must be finite"))
+    native = getattr(NATIVE, name)(status, ErrorDetail(field=b"re", reason=b"must be finite"))
+    ctypes = getattr(_errors, name)(status, ErrorDetail(field=b"re", reason=b"must be finite"))
     assert state(native) == state(ctypes)
 
 
@@ -106,7 +101,7 @@ def test_status_raises_the_ctypes_class(status):
 def test_lowest_and_highest_status_kinds():
     highest = pyo3_error(6, b"", b"")
     assert type(pyo3_error(1, b"", b"")).__name__ == "InvalidInputError"
-    assert isinstance(highest, NATIVE.HtconvError)
+    assert highest is not None and isinstance(highest, NATIVE.HtconvError)
     assert (type(highest).__name__, highest.kind_name) == ("HtconvError", "unknown_error")
     assert pyo3_error(0, b"re", b"") is None
     assert ctypes_error(0, b"re", b"") is None
