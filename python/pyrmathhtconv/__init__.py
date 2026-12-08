@@ -1,6 +1,6 @@
 """Copyright (c) 2026 Kevin J. Rice. Convection correlations backed by the ricemath C library.
 
-The pyo3 module `pyrmhtconv._native_pyo3` gives the public names when it is importable;
+The pyo3 module `pyrmathhtconv._native_pyo3` gives the public names when it is importable;
 else the ctypes layer over the C library gives them.
 """
 
@@ -20,7 +20,7 @@ def _ctypes_layer() -> ModuleType:
         importlib.import_module(f"{__name__}.{name}")
         for name in ("_errors", "_functions", "_native")
     )
-    layer = ModuleType("pyrmhtconv._ctypes_layer")
+    layer = ModuleType("pyrmathhtconv._ctypes_layer")
     for module in (_errors, _functions, _native):
         vars(layer).update(vars(module))
     layer.__version__ = _native.LIB.rm_htconv_version().decode()

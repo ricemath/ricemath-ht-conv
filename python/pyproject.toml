@@ -3,7 +3,7 @@ requires = ["maturin>=1.5,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmhtconv"
+name = "pyrmathhtconv"
 version = "0.1.0"
 description = "Convective heat-transfer correlations (Nusselt numbers) over the ricemath-ht-conv C library."
 readme = "README.md"
@@ -29,16 +29,16 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-ht-conv-rust"
 Documentation = "https://github.com/ricemath/ricemath-ht-conv-rust/blob/main/docs/python.md"
 
-# The wheel holds the abi3 pyo3 module pyrmhtconv._native_pyo3 and the ctypes layer. The C
-# library of the ctypes layer goes into pyrmhtconv/_lib/ before the build (tools/gate.sh and
+# The wheel holds the abi3 pyo3 module pyrmathhtconv._native_pyo3 and the ctypes layer. The C
+# library of the ctypes layer goes into pyrmathhtconv/_lib/ before the build (tools/gate.sh and
 # .github/workflows/wheels.yml copy it there).
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmhtconv._native_pyo3"
+module-name = "pyrmathhtconv._native_pyo3"
 python-source = "."
-python-packages = ["pyrmhtconv"]
+python-packages = ["pyrmathhtconv"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
-include = [{ path = "pyrmhtconv/_lib/*", format = "wheel" }]
-exclude = ["pyrmhtconv/__pycache__/**"]
+include = [{ path = "pyrmathhtconv/_lib/*", format = "wheel" }]
+exclude = ["pyrmathhtconv/__pycache__/**"]

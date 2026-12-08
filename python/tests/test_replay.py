@@ -6,7 +6,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import pyrmhtconv as ht
+import pyrmathhtconv as ht
 
 EXPECTED_FUNCTIONS = 31
 EXPECTED_ROWS_PER_PRECISION = 4026
@@ -209,7 +209,7 @@ def test_pyo3_module_in_use_when_required() -> None:
     if not os.environ.get("RICEMATH_HT_CONV_REQUIRE_PYO3"):
         return
     native = vars(ht)["_impl"]
-    require(native.__name__ == "pyrmhtconv._native_pyo3", f"module in use is {native.__name__}")
+    require(native.__name__ == "pyrmathhtconv._native_pyo3", f"module in use is {native.__name__}")
     require(
         all(getattr(ht, name) is getattr(native, name) for name in vars(ht)["__all__"]),
         "public names come from the pyo3 module",

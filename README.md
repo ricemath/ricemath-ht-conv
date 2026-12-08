@@ -146,7 +146,7 @@ It covers 31 functions, with 4026 fixture rows each in `f64` and in `f32`.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmhtconv`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathhtconv`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 

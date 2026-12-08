@@ -10,8 +10,8 @@ import pathlib
 from types import ModuleType
 
 import pytest
-from pyrmhtconv import _errors
-from pyrmhtconv._native import ErrorDetail
+from pyrmathhtconv import _errors
+from pyrmathhtconv._native import ErrorDetail
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "pyo3" / "target" / "release" / "lib_native_pyo3.so"
@@ -23,7 +23,7 @@ INT_MIN, INT_MAX = -(2**31), 2**31 - 1
 def load() -> ModuleType:
     """Load the built extension module under its package name."""
     path = os.environ.get("RICEMATH_HT_CONV_PYO3", str(DEFAULT))
-    name = "pyrmhtconv._native_pyo3"
+    name = "pyrmathhtconv._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
     assert spec is not None
@@ -39,7 +39,7 @@ RAISE_CORE_ERROR = vars(NATIVE)["_raise_core_error"]
 
 def shape(cls: type) -> tuple[object, ...]:
     """Give the name and base classes of a class; own classes by name, others by identity."""
-    bases = tuple(b.__name__ if b.__module__.startswith("pyrmhtconv") else b for b in cls.__bases__)
+    bases = tuple(b.__name__ if b.__module__.startswith("pyrmathhtconv") else b for b in cls.__bases__)
     return cls.__name__, cls.__qualname__, bases
 
 
@@ -72,7 +72,7 @@ def test_class_name_bases_module_and_fields(name: str, status: int) -> None:
     """Given each class, when both layers build it, then shape and fields are equal."""
     native, ctypes = getattr(NATIVE, name), getattr(_errors, name)
     assert shape(native) == shape(ctypes)
-    assert native.__module__ == "pyrmhtconv._native_pyo3"
+    assert native.__module__ == "pyrmathhtconv._native_pyo3"
     assert [shape(c) for c in native.__mro__] == [shape(c) for c in ctypes.__mro__]
     item = ErrorDetail(field=b"re", reason=b"must be finite")
     assert state(native(status, item)) == state(ctypes(status, item))

@@ -4,28 +4,28 @@
 
 Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
 fixture replay, thread tests, this document and a checked example. The PyPI
-package is `pyrmhtconv`: a maturin platform wheel (`cp311-abi3-<platform>`, for
+package is `pyrmathhtconv`: a maturin platform wheel (`cp311-abi3-<platform>`, for
 every CPython from 3.11) that holds the compiled pyo3 module
-`pyrmhtconv._native_pyo3` and the ctypes layer with its C library.
+`pyrmathhtconv._native_pyo3` and the ctypes layer with its C library.
 `tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
-checks that `pyrmhtconv._native_pyo3` is the module in use and replays the
+checks that `pyrmathhtconv._native_pyo3` is the module in use and replays the
 fixtures through it; `.github/workflows/wheels.yml` builds the Linux, macOS and
 Windows wheels with maturin-action and publishes nothing.
 
 ## Install
 
 ```sh
-pip install pyrmhtconv
+pip install pyrmathhtconv
 ```
 
 ```python
-import pyrmhtconv
+import pyrmathhtconv
 ```
 
-The wheel uses the compiled module: `import pyrmhtconv` takes every public name
-from the pyo3 module `pyrmhtconv._native_pyo3`, which calls the Rust crate
+The wheel uses the compiled module: `import pyrmathhtconv` takes every public name
+from the pyo3 module `pyrmathhtconv._native_pyo3`, which calls the Rust crate
 directly. The wheel also carries the ctypes layer and the C library in
-`pyrmhtconv/_lib/`; the package falls back to them only when the compiled module
+`pyrmathhtconv/_lib/`; the package falls back to them only when the compiled module
 cannot be imported (for example a source checkout on `PYTHONPATH`). An installed
 package needs no Rust toolchain and no environment variable.
 
@@ -48,7 +48,7 @@ machine; the ratio is the point.
 
 ## Why ctypes
 
-Besides the compiled module, `python/pyrmhtconv` has a pure-Python layer over the
+Besides the compiled module, `python/pyrmathhtconv` has a pure-Python layer over the
 [C library](c-api.md), with the same public names and error classes. It uses
 only the Python standard library at runtime. Users need a built shared C library,
 but no compiler to run the Python package. Building that library from this
@@ -84,15 +84,15 @@ the ctypes layer and the licence files in place (as `tools/gate.sh` does):
 
 ```sh
 cargo build --release --locked -p ricemath-ht-conv-capi
-mkdir -p python/pyrmhtconv/_lib
-cp target/release/libricemath_ht_conv_capi.so python/pyrmhtconv/_lib/
+mkdir -p python/pyrmathhtconv/_lib
+cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --release --locked --out ../target/wheels)
 ```
 
 ## API
 
-Import the package as `import pyrmhtconv as ht`. The unsuffixed functions
+Import the package as `import pyrmathhtconv as ht`. The unsuffixed functions
 use C binary64. Their `_f32` twins round inputs to C binary32, compute in that
 precision, and return a Python float containing the exact binary32 result.
 All inputs and outputs are dimensionless. Argument names, validity ranges and
