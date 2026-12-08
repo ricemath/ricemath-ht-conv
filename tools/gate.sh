@@ -64,6 +64,51 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 JS_PINS
 
+step "wheels.yml publishes on py-v* tags through the publish job (standard-library check)"
+python3 -I - <<'WHEELS_PUBLISH'
+import pathlib
+import re
+import sys
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+problems = []
+head, _, jobs = text.partition("\njobs:\n")
+if not re.search(r'^\s*tags:\s*\["py-v\*"\]\s*$', head, re.M):
+    problems.append("trigger must be tags [\"py-v*\"]")
+if re.search(r'tags:.*"v\*"', head):
+    problems.append("a v* tag trigger is not allowed")
+if "workflow_dispatch:" not in head:
+    problems.append("workflow_dispatch trigger is missing")
+match = re.search(r"^  publish:\n(.*)", jobs, re.M | re.S)
+if not match:
+    problems.append("job publish is missing")
+else:
+    publish = match.group(1)
+    build = jobs[: match.start()]
+    if not re.search(r"^    needs: wheels$", publish, re.M):
+        problems.append("publish must need the build jobs (needs: wheels)")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in publish:
+        problems.append("publish must run only on refs/tags/py-v")
+    if not re.search(r"^    runs-on: ubuntu-24\.04$", publish, re.M):
+        problems.append("publish must run on ubuntu-24.04")
+    if not re.search(r"^      name: pypi$", publish, re.M) or (
+        "url: https://pypi.org/p/pyrmathhtconv" not in publish
+    ):
+        problems.append("publish environment must be pypi with url https://pypi.org/p/pyrmathhtconv")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        problems.append("publish must upload with pypa/gh-action-pypi-publish and packages-dir: dist")
+    if "python/pyproject.toml" not in publish or "GITHUB_REF_NAME#py-v" not in publish:
+        problems.append("publish must check the version of python/pyproject.toml against the tag")
+    if "id-token" in build:
+        problems.append("id-token: write is allowed only in the publish job")
+    if not re.search(r"^      id-token: write$", publish, re.M):
+        problems.append("publish must have id-token: write")
+if problems:
+    for problem in problems:
+        print(f".github/workflows/wheels.yml: {problem}", file=sys.stderr)
+    sys.exit(1)
+WHEELS_PUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'RELEASE_FILES'
 import json
