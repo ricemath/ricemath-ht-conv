@@ -235,7 +235,7 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
     for (&(left_rows, left_factor), &(right_rows, right_factor)) in
         table.iter().zip(table.iter().skip(1))
     {
-        if left_rows <= rows && rows <= right_rows {
+        if left_rows <= rows && rows < right_rows {
             // Divide before multiplying, preserving the specified operation order.
             let step = T::from_f64(f64::from(rows - left_rows))
                 / T::from_f64(f64::from(right_rows - left_rows));

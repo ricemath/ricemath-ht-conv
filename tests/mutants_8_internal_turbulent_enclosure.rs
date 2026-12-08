@@ -1,7 +1,7 @@
-//! Kills the `&&` to `||` change in the guard of `gnielinski_nusselt`. Below `re = 1000` the
-//! numerator is negative; with small `pr` and large `fd` the denominator is negative too, so
-//! the quotient is positive. The real guard needs both parts positive and gives no value; the
-//! changed guard would give a positive Nusselt number.
+//! Boundary tests for the guard of `gnielinski_nusselt`: the result is `NoValue` whenever the
+//! numerator or the denominator is not positive, including the case where both are negative and
+//! the quotient would be positive. The `&&` to `||` change of that guard is equivalent (see
+//! `docs/mutants/8-internal-turbulent-enclosure.md`); these tests pin the user-visible status.
 
 use ricemath_ht_conv::{Error, gnielinski_nusselt};
 
@@ -28,5 +28,12 @@ fn gnielinski_negative_numerator_and_denominator_gives_no_value_f32() {
 fn gnielinski_negative_numerator_positive_denominator_gives_no_value() {
     // re below 1000 with pr = 1: the numerator is negative and the denominator is 1.
     let result = gnielinski_nusselt(500.0_f64, 1.0, 0.04);
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn gnielinski_positive_numerator_negative_denominator_gives_no_value() {
+    // re above 1000 with the negative denominator of the first test.
+    let result = gnielinski_nusselt(5000.0_f64, 0.01, 1.0);
     assert!(matches!(result, Err(Error::NoValue { .. })));
 }

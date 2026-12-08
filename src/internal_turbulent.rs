@@ -126,7 +126,7 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
     let num = f8 * (re - T::from_f64(1000.0)) * pr;
     let pr23m1 = (T::from_f64(2.0 / 3.0) * pr.ln()).exp_m1();
     let den = T::ONE + T::from_f64(12.7) * f8.sqrt() * pr23m1;
-    let nu = if num > T::ZERO || den > T::ZERO {
+    let nu = if num > T::ZERO && den > T::ZERO {
         num / den
     } else {
         T::NAN
