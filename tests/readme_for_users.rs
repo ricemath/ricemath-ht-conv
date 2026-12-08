@@ -3,9 +3,7 @@
 const README: &str = include_str!("../README.md");
 
 fn heading_position(heading: &str) -> Option<usize> {
-    README
-        .lines()
-        .position(|line| line.trim_end() == heading)
+    README.lines().position(|line| line.trim_end() == heading)
 }
 
 // Given README.md, when its first line is read, then it is the crate name only.
@@ -38,7 +36,9 @@ fn main_headings_are_in_order() {
 // Given README.md, when searched, then it has the cargo add command before the example.
 #[test]
 fn install_has_cargo_add() {
-    let at = README.find("cargo add ricemath-ht-conv").expect("cargo add");
+    let at = README
+        .find("cargo add ricemath-ht-conv")
+        .expect("cargo add");
     let example = README.find("\n## Example\n").expect("## Example");
     assert!(at < example);
     assert!(README.contains("ricemath-ht-conv = \"0.1\""));
