@@ -1,6 +1,0 @@
-HTCONV-TRACKED-FILES-NAME-NO-MACHINE-OR-HOME-PATH: remove home path from oracle generator docs
-
-Replace the virtualenv path in the run line of two oracle generators with
-<oracle-venv>/bin/python. No other line changed.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
