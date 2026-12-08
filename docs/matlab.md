@@ -28,7 +28,7 @@ pkg('load', 'ricemath-htconv');
 ```
 
 Use `pkg load ricemath-htconv` in fresh sessions and `pkg uninstall ricemath-htconv` to uninstall. `build_pkg(out_dir, mex_file)` returns
-`ricemath-htconv-0.1.0.tar.gz` outside the checkout and cleans staging. It bundles the helper, namespace, MEX, DESCRIPTION, generated INDEX
+`ricemath-htconv-0.1.1.tar.gz` outside the checkout and cleans staging. It bundles the helper, namespace, MEX, DESCRIPTION, generated INDEX
 and both licences without compiling. DESCRIPTION requires Octave 8 or newer and matches Cargo.toml’s version.
 
 ## Build with MATLAB

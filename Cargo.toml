@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-conv"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Nusselt number correlations for forced and natural convection in Rust: Dittus-Boelter, Gnielinski, Churchill-Chu, Zukauskas, Whitaker, Hollands. f32 and f64, validity ranges, no_std."

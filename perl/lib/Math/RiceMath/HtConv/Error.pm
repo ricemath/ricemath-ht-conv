@@ -6,7 +6,7 @@ use overload
     '""'     => sub { return $_[0]{message} },
     'bool'   => sub {1},
     fallback => 1;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my @FIELDS
     = qw(message status kind kind_name field reason position expected found index expected_value found_value);
 my @KINDS = qw(InvalidInput NoValue OutOfRange NullPointer Panic UnknownError LibraryNotFound);

@@ -12,6 +12,9 @@ API token and no secret in the repository.
 4. The workflow builds the wheels for each platform, checks that the version of
    `python/pyproject.toml` equals the tag, and publishes the wheels to PyPI.
 
+The Python version follows the crate version: `version` in `python/pyproject.toml` is the same as
+`version` in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the crate, and its
+tag is `py-v0.1.1`. The gate fails when the two versions differ (`tools/check_versions.py`).
 The Rust tag `v*` does not start this workflow.
 
 ## Trusted publisher (set up once, before the first tag)

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathhtconv"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate Nusselt numbers for forced and natural convection with textbook heat transfer correlations."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

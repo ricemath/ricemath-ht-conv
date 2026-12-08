@@ -6,7 +6,7 @@ use Carp                          qw(croak);
 use Exporter                      qw(import);
 use Math::RiceMath::HtConv::Error ();
 use Math::RiceMath::HtConv::FFI   ();
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make the subs from the table
