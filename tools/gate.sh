@@ -303,6 +303,13 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so that this file does not name it.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes"
@@ -316,25 +323,25 @@ cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixtu
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 require_tool maturin
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmhtconv/_lib
-mkdir -p target/wheels target/wheel-run python/pyrmhtconv/_lib
-# The wheel holds the pyo3 module and the ctypes layer with its C library in pyrmhtconv/_lib/.
-cp target/release/libricemath_ht_conv_capi.so python/pyrmhtconv/_lib/
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathhtconv/_lib
+mkdir -p target/wheels target/wheel-run python/pyrmathhtconv/_lib
+# The wheel holds the pyo3 module and the ctypes layer with its C library in pyrmathhtconv/_lib/.
+cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --quiet --release --offline --locked -i python3 --out ../target/wheels)
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 case "$(basename "${wheels[0]}")" in
-  pyrmhtconv-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathhtconv-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
 esac
 wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
-grep -q '^pyrmhtconv/_native_pyo3\.abi3\.so ' <<<"$wheel_listing" \
-  || fail "wheel: ${wheels[0]} has no abi3 pyo3 module pyrmhtconv/_native_pyo3.abi3.so"
-grep -q '^pyrmhtconv/_lib/[^ ]*ricemath_ht_conv_capi' <<<"$wheel_listing" \
-  || fail "wheel: ${wheels[0]} has no C library in pyrmhtconv/_lib/"
+grep -q '^pyrmathhtconv/_native_pyo3\.abi3\.so ' <<<"$wheel_listing" \
+  || fail "wheel: ${wheels[0]} has no abi3 pyo3 module pyrmathhtconv/_native_pyo3.abi3.so"
+grep -q '^pyrmathhtconv/_lib/[^ ]*ricemath_ht_conv_capi' <<<"$wheel_listing" \
+  || fail "wheel: ${wheels[0]} has no C library in pyrmathhtconv/_lib/"
 for part in __init__.py _native.py _functions.py _errors.py __init__.pyi py.typed; do
-  grep -q "^pyrmhtconv/$part " <<<"$wheel_listing" || fail "wheel: ${wheels[0]} has no pyrmhtconv/$part"
+  grep -q "^pyrmathhtconv/$part " <<<"$wheel_listing" || fail "wheel: ${wheels[0]} has no pyrmathhtconv/$part"
 done
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
@@ -344,20 +351,20 @@ wheel_root="$PWD"
   env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     "$wheel_root/target/wheel-venv/bin/python" -I -c '
 import sys
-import pyrmhtconv
-native = pyrmhtconv._impl
+import pyrmathhtconv
+native = pyrmathhtconv._impl
 sys.exit(
-    "/wheel-venv/" not in pyrmhtconv.__file__
-    or native.__name__ != "pyrmhtconv._native_pyo3"
+    "/wheel-venv/" not in pyrmathhtconv.__file__
+    or native.__name__ != "pyrmathhtconv._native_pyo3"
     or "/wheel-venv/" not in native.__file__
-    or pyrmhtconv.colburn_nusselt is not native.colburn_nusselt
-)' || fail "wheel: pyrmhtconv._native_pyo3 of the wheel is not the module in use"
+    or pyrmathhtconv.colburn_nusselt is not native.colburn_nusselt
+)' || fail "wheel: pyrmathhtconv._native_pyo3 of the wheel is not the module in use"
   env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_HT_CONV_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
     RICEMATH_HT_CONV_REQUIRE_PYO3=1 \
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
 )
-rm -rf python/pyrmhtconv/_lib
+rm -rf python/pyrmathhtconv/_lib
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

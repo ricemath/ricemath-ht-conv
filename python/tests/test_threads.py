@@ -6,8 +6,8 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmhtconv as ht
-from pyrmhtconv._native import LIB, NativeEstimate
+import pyrmathhtconv as ht
+from pyrmathhtconv._native import LIB, NativeEstimate
 from test_replay import FUNCTIONS, ReplayRow, read_results, require
 
 

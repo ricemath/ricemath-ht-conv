@@ -1,5 +1,5 @@
-# Build the pyrmhtconv platform wheels (cp311-abi3-<platform>) with maturin and keep them as
-# workflow artifacts. Each wheel holds the abi3 pyo3 module pyrmhtconv._native_pyo3 and the
+# Build the pyrmathhtconv platform wheels (cp311-abi3-<platform>) with maturin and keep them as
+# workflow artifacts. Each wheel holds the abi3 pyo3 module pyrmathhtconv._native_pyo3 and the
 # ctypes layer with its C library. This workflow publishes nothing and uses no secret: the
 # owner uploads the wheels to PyPI by hand.
 name: wheels
@@ -33,8 +33,8 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal
           rustup default 1.100.1
           cargo build --release --locked -p ricemath-ht-conv-capi
-          mkdir -p python/pyrmhtconv/_lib target/python
-          cp "target/release/${{ matrix.lib }}" python/pyrmhtconv/_lib/
+          mkdir -p python/pyrmathhtconv/_lib target/python
+          cp "target/release/${{ matrix.lib }}" python/pyrmathhtconv/_lib/
           cp LICENSE-MIT LICENSE-APACHE python/
           cargo run --release --locked -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0

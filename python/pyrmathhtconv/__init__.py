@@ -1,6 +1,6 @@
 """Copyright (c) 2026 Kevin J. Rice. Convection correlations backed by the ricemath C library.
 
-The pyo3 module `pyrmhtconv._native_pyo3` gives the public names when it is importable;
+The pyo3 module `pyrmathhtconv._native_pyo3` gives the public names when it is importable;
 else the ctypes layer over the C library gives them.
 """
 
@@ -9,7 +9,7 @@ from itertools import chain
 from types import ModuleType
 
 try:
-    from . import _native_pyo3 as _impl
+    _impl = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _impl = None
 
@@ -20,10 +20,10 @@ def _ctypes_layer() -> ModuleType:
         importlib.import_module(f"{__name__}.{name}")
         for name in ("_errors", "_functions", "_native")
     )
-    layer = ModuleType("pyrmhtconv._ctypes_layer")
+    layer = ModuleType("pyrmathhtconv._ctypes_layer")
     for module in (_errors, _functions, _native):
         vars(layer).update(vars(module))
-    layer.__version__ = _native.LIB.rm_htconv_version().decode()
+    vars(layer)["__version__"] = _native.LIB.rm_htconv_version().decode()
     return layer
 
 
@@ -65,6 +65,7 @@ FUNCTIONS = (
 )
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
-__all__ = list(chain(sorted(_CLASSES), (n + s for n in FUNCTIONS for s in ("", "_f32"))))
-for _name in __all__:
+_EXPORTS = list(chain(sorted(_CLASSES), (n + s for n in FUNCTIONS for s in ("", "_f32"))))
+globals()["__all__"] = _EXPORTS
+for _name in _EXPORTS:
     globals()[_name] = getattr(_impl, _name)

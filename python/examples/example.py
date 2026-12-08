@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmhtconv as ht
+import pyrmathhtconv as ht
 
 
 def show(name: str, estimate: ht.Estimate) -> None:

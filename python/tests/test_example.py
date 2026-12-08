@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmhtconv as ht
+import pyrmathhtconv as ht
 from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]

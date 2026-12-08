@@ -3,7 +3,7 @@
 
 from struct import pack
 
-import pyrmhtconv as ht
+import pyrmathhtconv as ht
 import pytest
 
 PAIRS = (

@@ -1,4 +1,4 @@
-# pyrmhtconv
+# pyrmathhtconv
 
 Convective heat-transfer correlations (31 Nusselt-number functions, f64 and f32) for Python.
 The wheel holds the C library of the Rust crate
@@ -6,11 +6,11 @@ The wheel holds the C library of the Rust crate
 It has no runtime dependency.
 
 ```sh
-pip install pyrmhtconv
+pip install pyrmathhtconv
 ```
 
 ```python
-import pyrmhtconv as ht
+import pyrmathhtconv as ht
 
 print(ht.gnielinski_nusselt(1.0e4, 0.7, 0.0309).value)
 ```

@@ -1,13 +1,13 @@
 [package]
-name = "pyrmhtconv-pyo3"
+name = "pyrmathhtconv-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 extension module pyrmhtconv._native_pyo3 over ricemath-ht-conv."
+description = "pyo3 extension module pyrmathhtconv._native_pyo3 over ricemath-ht-conv."
 license = "MIT OR Apache-2.0"
 publish = false
 
-# The module name is pyrmhtconv._native_pyo3: the init symbol is PyInit__native_pyo3.
+# The module name is pyrmathhtconv._native_pyo3: the init symbol is PyInit__native_pyo3.
 [lib]
 name = "_native_pyo3"
 crate-type = ["cdylib"]

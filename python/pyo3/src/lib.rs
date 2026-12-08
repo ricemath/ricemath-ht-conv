@@ -1,7 +1,7 @@
-//! Copyright (c) 2026 Kevin J. Rice. The pyo3 extension module `pyrmhtconv._native_pyo3`.
+//! Copyright (c) 2026 Kevin J. Rice. The pyo3 extension module `pyrmathhtconv._native_pyo3`.
 //!
 //! This module holds the exception classes of the pyo3 layer. They have the names, bases,
-//! fields and status numbers of `python/pyrmhtconv/_errors.py`, and each status selects the
+//! fields and status numbers of `python/pyrmathhtconv/_errors.py`, and each status selects the
 //! class that the ctypes layer raises for the same C status.
 //!
 //! It also holds every public correlation of the ctypes package, in the f64 form and the `_f32`
@@ -17,9 +17,9 @@ use pyo3::types::{PyBytes, PyInt, PyModule};
 use ricemath_ht_conv::{Error, Estimate, HeatFlow, TubeLayout};
 
 /// The Python name of this module.
-const MODULE_NAME: &str = "pyrmhtconv._native_pyo3";
+const MODULE_NAME: &str = "pyrmathhtconv._native_pyo3";
 
-/// The exception classes, as in `python/pyrmhtconv/_errors.py`. The kind name table holds the
+/// The exception classes, as in `python/pyrmathhtconv/_errors.py`. The kind name table holds the
 /// names of the C function `rm_htconv_error_kind_name`.
 const ERRORS_PY: &CStr = cr#"
 _KIND_NAMES = dict(enumerate(("ok", "invalid_input", "no_value", "out_of_range", "null_pointer",
@@ -82,8 +82,8 @@ class LibraryNotFoundError(OSError):
     """The explicit or repository library cannot be loaded."""
 
 
-HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1}, module="pyrmhtconv._native_pyo3")
-TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1}, module="pyrmhtconv._native_pyo3")
+HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1}, module="pyrmathhtconv._native_pyo3")
+TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1}, module="pyrmathhtconv._native_pyo3")
 
 _RANGE_NAMES = frozenset("re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz".split())
 
@@ -100,7 +100,7 @@ def _argument_error(position, error):
 
 for _cls in (_Detail, HtconvError, InvalidInputError, NoValueError, OutOfRangeError, Estimate,
              LibraryNotFoundError):
-    _cls.__module__ = "pyrmhtconv._native_pyo3"
+    _cls.__module__ = "pyrmathhtconv._native_pyo3"
 "#;
 
 /// The names that this module takes from the exception code.
@@ -745,14 +745,14 @@ fn add_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
     Ok(())
 }
 
-/// The module `pyrmhtconv._native_pyo3`.
+/// The module `pyrmathhtconv._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyModule::from_code(
         m.py(),
         ERRORS_PY,
-        c"pyrmhtconv/_native_pyo3_errors.py",
-        c"pyrmhtconv._native_pyo3_errors",
+        c"pyrmathhtconv/_native_pyo3_errors.py",
+        c"pyrmathhtconv._native_pyo3_errors",
     )?;
     for name in EXPORTS {
         m.add(name, errors.getattr(name)?)?;
