@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains Math::RiceMath::HtConv, version 0.1.0. It is not on CPAN.
+`perl/` contains Math::RiceMath::HtConv, version 0.1.1. It is not on CPAN.
 The binding exposes 54 functions in both f64 and f32 through the C library.
 The distribution contains the Perl modules, tests and example; it does not
 bundle the native library or the repository validation fixtures.

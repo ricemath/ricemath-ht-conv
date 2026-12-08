@@ -6,7 +6,7 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::HtConv::Error ();
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my $ENV_NAME = 'RICEMATH_HT_CONV_LIB';
 my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );

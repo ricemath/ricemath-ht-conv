@@ -109,6 +109,10 @@ if problems:
     sys.exit(1)
 WHEELS_PUBLISH
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "no workflow file names a retired macOS runner (standard-library check with self-test)"
 python3 -I - <<'RETIRED_RUNNERS'
 import pathlib
@@ -413,7 +417,7 @@ cp LICENSE-MIT LICENSE-APACHE python/
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 case "$(basename "${wheels[0]}")" in
-  pyrmathhtconv-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathhtconv-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
 esac
 wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"

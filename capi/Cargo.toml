@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-conv-capi"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "C interface of ricemath-ht-conv: stateless functions with status codes, f64 and f32."
