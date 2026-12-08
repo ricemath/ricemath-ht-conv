@@ -1,28 +1,35 @@
-# ricemath-ht-conv: Nusselt number and convection heat-transfer correlations in Rust
+# ricemath-ht-conv
 
-Compute the Nusselt number (and the friction factor or conductivity ratio that go with it) for forced and natural convection from Reynolds, Prandtl and Rayleigh numbers, with Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, Hausen, Churchill-Bernstein, Zukauskas, Whitaker, Churchill-Chu, Hollands, Catton and Raithby-Hollands, for `f32` and `f64`.
+This crate calculates the Nusselt number for forced and natural convection heat transfer.
+It also calculates the friction factor or the effective conductivity ratio that goes with a correlation.
+The inputs are the dimensionless Reynolds, Prandtl and Rayleigh numbers.
+It is for Rust engineers and scientists who design heat exchangers, pipes, enclosures and other thermal equipment.
+The crate uses the textbook correlations: Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, Hausen, Churchill-Bernstein, Zukauskas, Whitaker, Churchill-Chu, Hollands, Catton and Raithby-Hollands.
 
-## What you can compute
+- Every function is generic over `f32` and `f64`.
+- `no_std` when you turn off the default feature `std`.
+- No allocation.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- All transcendental math goes through `libm`. Thus the results are the same bits on every platform.
+- The only dependency is `libm`.
 
-- [Nusselt number for turbulent flow in a tube](docs/guide/nusselt-number-turbulent-tube-flow.md): Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, and the Petukhov friction factor.
-- [Nusselt number for laminar flow in a tube](docs/guide/nusselt-number-laminar-tube-flow.md): Hausen and Sieder-Tate thermal entry.
-- [Nusselt number for a flat plate](docs/guide/nusselt-number-flat-plate.md): laminar, turbulent and mixed flow, Churchill-Ozoe.
-- [Nusselt number for a cylinder or sphere in cross flow](docs/guide/nusselt-number-cylinder-sphere-cross-flow.md): Churchill-Bernstein, Zukauskas, Whitaker.
-- [Nusselt number for a tube bank](docs/guide/nusselt-number-tube-bank.md): Zukauskas, row correction, maximum velocity ratio.
-- [Natural convection on plates, cylinders and spheres](docs/guide/natural-convection-nusselt-number-external.md): Churchill-Chu, Churchill, horizontal plates.
-- [Natural convection in enclosures](docs/guide/natural-convection-enclosure-nusselt-number.md): Hollands, Globe-Dropkin, Catton, MacGregor-Emery.
-- [Natural convection between concentric cylinders and spheres](docs/guide/natural-convection-concentric-cylinders-spheres.md): Raithby-Hollands effective conductivity ratio.
+## Install
 
-## Install and compute a Nusselt number
+```sh
+cargo add ricemath-ht-conv
+```
 
-Add the crate to `Cargo.toml`:
+Or add this line to the `[dependencies]` section of `Cargo.toml`:
 
 ```toml
-[dependencies]
 ricemath-ht-conv = "0.1"
 ```
 
-Compute the Nusselt number of water in a smooth tube (Re = 5e4, Pr = 3) with the Gnielinski correlation:
+For `no_std`, use `ricemath-ht-conv = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates the Nusselt number of water in a smooth tube (Re = 5e4, Pr = 3) with the Gnielinski correlation:
 
 ```rust
 use ricemath_ht_conv::{gnielinski_nusselt, petukhov_friction_factor};
@@ -33,9 +40,23 @@ assert!(nu.in_range());
 assert!((nu.value - 226.25).abs() < 0.01);
 ```
 
+## What you can calculate
+
+- [Nusselt number for turbulent flow in a tube](docs/guide/nusselt-number-turbulent-tube-flow.md): Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, and the Petukhov friction factor.
+- [Nusselt number for laminar flow in a tube](docs/guide/nusselt-number-laminar-tube-flow.md): Hausen and Sieder-Tate thermal entry.
+- [Nusselt number for a flat plate](docs/guide/nusselt-number-flat-plate.md): laminar, turbulent and mixed flow, Churchill-Ozoe.
+- [Nusselt number for a cylinder or sphere in cross flow](docs/guide/nusselt-number-cylinder-sphere-cross-flow.md): Churchill-Bernstein, Zukauskas, Whitaker.
+- [Nusselt number for a tube bank](docs/guide/nusselt-number-tube-bank.md): Zukauskas, row correction, maximum velocity ratio.
+- [Natural convection on plates, cylinders and spheres](docs/guide/natural-convection-nusselt-number-external.md): Churchill-Chu, Churchill, horizontal plates.
+- [Natural convection in enclosures](docs/guide/natural-convection-enclosure-nusselt-number.md): Hollands, Globe-Dropkin, Catton, MacGregor-Emery.
+- [Natural convection between concentric cylinders and spheres](docs/guide/natural-convection-concentric-cylinders-spheres.md): Raithby-Hollands effective conductivity ratio.
+
 ## Function index
 
-All inputs and outputs are dimensionless. The crate is unit-neutral: form each group in one consistent set of units. `Estimate` is the result type: the value and `out_of_range`. Every function is available at the crate root and is generic over `f32` and `f64`.
+All inputs and outputs are dimensionless.
+The crate has no units: make each group with one consistent set of units.
+The result type is `Estimate`. It holds the value and `out_of_range`.
+Every function is at the crate root and is generic over `f32` and `f64`.
 
 | Function | Returns | Main inputs | Note |
 |---|---|---|---|
@@ -78,10 +99,12 @@ The full range of each function is in `spec/*.yaml` and in its rustdoc.
 Every function returns `Result<Estimate<T>, Error>`. `Error` has three cases:
 
 - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its domain (for example `re <= 0`, or a diameter ratio that is not above 1).
-- `Error::NoValue { reason }`: the inputs are valid but the correlation gives no finite positive value there (for example Gnielinski at `Re <= 1000`).
-- `Error::OutOfRange { name }`: only `Estimate::checked` gives it.
+- `Error::NoValue { reason }`: the inputs are valid, but the correlation gives no finite positive value there (for example Gnielinski at `Re <= 1000`).
+- `Error::OutOfRange { name }`: only `Estimate::checked` gives this error.
 
-Outside the validity range a function still returns the value. `out_of_range` names the first input outside the range. Call `checked()` to turn that flag into an error.
+Outside the validity range, a function still returns the value.
+`out_of_range` names the first input that is outside the range.
+Call `checked()` to change that flag into an error.
 
 ```rust
 use ricemath_ht_conv::{dittus_boelter_nusselt, Error, HeatFlow};
@@ -93,7 +116,10 @@ let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "re", .. })));
 ```
 
-Use `f32` or `f64`: pass a value of the type you want, for example `5e4_f32`. The functions are generic over the sealed trait `Float`.
+## Number types
+
+Use `f32` or `f64`: give a value of the type that you want, for example `5e4_f32`.
+The functions are generic over the sealed trait `Float`.
 
 ```rust
 use ricemath_ht_conv::colburn_nusselt;
@@ -103,52 +129,61 @@ let nu64 = colburn_nusselt(5e4_f64, 3.0).unwrap();
 assert!((f64::from(nu32.value) / nu64.value - 1.0).abs() < 1e-4);
 ```
 
-The crate is `no_std` when you turn off the default feature `std` (`default-features = false`). It does not allocate. All transcendental math goes through `libm`, so results are the same bits on every platform.
-
 ## Accuracy and validation
 
-`docs/validation-report.json` has one line per function and float type: 31 functions, 4026 fixture rows each in `f64` and in `f32`.
+`docs/validation-report.json` has one line for each function and float type.
+It covers 31 functions, with 4026 fixture rows each in `f64` and in `f32`.
 
-- Each row is checked against an mpmath oracle at 70 digits. 1547 rows are also compared with the Python package `ht` in float64 (route X). 2305 monotonicity steps check the rise with `Re` or `Ra`.
-- 710 rows per type are error rows (`InvalidInput` or `NoValue`). 1944 rows per type are flagged out of range.
-- `worst` is the largest error in units of the fixture bound. At 1 or less the function is inside the bound: 11 functions in `f64` and 9 in `f32`. The largest value is 6.160 (`f64`, `dittus_boelter_nusselt`) and 3.887 (`f32`). The report does not claim that the bound holds above 1.
+- An mpmath oracle at 70 digits checks each row.
+- 1547 rows also have a comparison with the Python package `ht` in float64 (route X).
+- 2305 monotonicity steps check the rise with `Re` or `Ra`.
+- For each type, 710 rows are error rows (`InvalidInput` or `NoValue`), and 1944 rows have the out-of-range flag.
+- `worst` is the largest error in units of the fixture bound. At 1 or less, the function is inside the bound.
+- 11 functions in `f64` and 9 in `f32` are inside the bound.
+- The largest value is 6.160 (`f64`, `dittus_boelter_nusselt`) and 3.887 (`f32`). The report does not claim that the bound holds above 1.
 
 ## Other languages
 
-The C library is in `capi/`, the WebAssembly module with its JavaScript wrapper in `wasm/`, and the Python package in `python/` (sections below). There is no `go/` folder.
-The Perl binding in `perl/` uses FFI::Platypus; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions in `matlab/`; see [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+### Python
 
-## Citations
+The repository of this crate also contains a binding over the C library for Python (package `pyrmhtconv`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The correlations are written as the heat-transfer textbooks give them. No equation number, page or table is cited, because no source text was read for the seed (`read: none` in every `spec/*.yaml` citation, locator `missing`). The sources named are:
+### C
+
+The repository of this crate also contains a binding over the C library for C (`capi/`, with `unsafe` only at the C boundary). Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/` and `wasm/js/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `htconv`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (Math::RiceMath::HtConv, with FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office.js custom functions over the WebAssembly module). Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL for 64-bit Windows desktop Excel). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (`ricemath.htconv`, one MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
+
+The correlations are written as the heat-transfer textbooks give them.
+No equation number, page or table is cited, because no source text was read.
+Every citation in `spec/*.yaml` has `read: none` and the locator `missing`. The named sources are:
 
 - Incropera, DeWitt, Bergman and Lavine, *Fundamentals of Heat and Mass Transfer* (book; read: none).
 - The original papers named in `spec/*.yaml`, for example Raithby and Hollands (1975) (read: none).
-- The Python package `ht` (MIT) was called for validation values only; its source was not read. See `PROVENANCE.md`.
+- The Python package `ht` (MIT) gave validation values only. Its source was not read. See `PROVENANCE.md`.
 
-## C library
-
-The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result and its validity-range report.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
-
-A pure Go port of every function is in `go/` (package `htconv`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
-## JavaScript and WebAssembly
-
-The WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` expose the 31 functions of the C library in f64 and f32.
-The JavaScript wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
-
-## Python
-
-The package `pyrmhtconv` in `python/` binds the C library with ctypes (standard library only).
-The PyPI package is `pyrmhtconv` (`pip install pyrmhtconv`), a platform wheel that holds the C library.
-It exposes all 31 functions of the C library in f64 and f32, replayed bit for bit against the fixtures.
-See [docs/python.md](docs/python.md).
-
-## Licence
-
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+Licence: MIT OR Apache-2.0. See `NOTICE` for the third-party material that was used to design and check the crate.
