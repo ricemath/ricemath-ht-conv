@@ -24,3 +24,5 @@ results are not distinguishable.
 Check: cargo-mutants 27.1.0 was run with the command of the row, filtered with `--re`
 to these eleven mutations and with `-j 2` (the machine has two CPUs). A run of all
 mutants of the five files does not fit in the time of one row (row 5 found 516).
+
+Result of that run: 11 mutants tested, 11 MISSED, 0 caught, 0 timeouts, 0 unviable.
