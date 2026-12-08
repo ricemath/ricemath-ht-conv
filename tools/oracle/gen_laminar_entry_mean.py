@@ -1,6 +1,6 @@
 """Generate laminar entry mean Nusselt reference rows (VDI form, wall temperature).
 
-Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I \
+Run: nice -n 10 <oracle-venv>/bin/python -I \
 tools/oracle/gen_laminar_entry_mean.py --date YYYY-MM-DD
 """
 
