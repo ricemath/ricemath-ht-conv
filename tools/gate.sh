@@ -113,6 +113,42 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "no workflow file names a retired macOS runner (standard-library check with self-test)"
+python3 -I - <<'RETIRED_RUNNERS'
+import pathlib
+import re
+import sys
+
+# GitHub retired these runners: a job on macos-13 never gets a runner and a job on macos-14
+# stops with "configuration not supported". Use macos-15-intel (x86_64) and macos-15 (arm64).
+retired = re.compile(r"\bmacos-1[34]\b")
+
+
+def faults(name, text):
+    """Return one fault for each line of a workflow text that names a retired runner."""
+    return [
+        f"{name}: line {number}: retired macOS runner (use macos-15-intel or macos-15)"
+        for number, line in enumerate(text.splitlines(), 1)
+        if retired.search(line)
+    ]
+
+
+# Self-test: the check rejects each retired runner and accepts the current ones.
+for old in ("macos-13", "macos-14"):
+    if not faults("test.yml", f"os: {old},\n"):
+        sys.exit(f"retired runner check self-test: {old} is not rejected")
+for new in ("macos-15-intel", "macos-15", "macos-latest"):
+    if faults("test.yml", f"os: {new},\n"):
+        sys.exit(f"retired runner check self-test: {new} is rejected")
+problems = []
+for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+    problems += faults(str(path), path.read_text(encoding="utf-8"))
+if problems:
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    sys.exit(1)
+RETIRED_RUNNERS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'RELEASE_FILES'
 import json

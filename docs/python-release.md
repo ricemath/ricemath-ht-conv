@@ -16,6 +16,7 @@ The Python version follows the crate version: `version` in `python/pyproject.tom
 `version` in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the crate, and its
 tag is `py-v0.1.1`. The gate fails when the two versions differ (`tools/check_versions.py`).
 The Rust tag `v*` does not start this workflow.
+The gate fails when a workflow file names a macOS runner that GitHub retired.
 
 ## Trusted publisher (set up once, before the first tag)
 
