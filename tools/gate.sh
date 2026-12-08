@@ -102,7 +102,7 @@ else:
     if "id-token" in build:
         problems.append("id-token: write is allowed only in the publish job")
     if not re.search(r"^      id-token: write$", publish, re.M):
-        problems.append("publish must have id-token: write")
+        problems.append("publish needs id-token: write")
 if problems:
     for problem in problems:
         print(f".github/workflows/wheels.yml: {problem}", file=sys.stderr)
