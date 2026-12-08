@@ -30,6 +30,9 @@ include = [
     # Run by tests/check_fn_docs.rs and tests/check_lints.rs.
     "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_ht_conv"
 

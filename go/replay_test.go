@@ -228,7 +228,7 @@ func TestReplayRejectsPerturbedValueAndMissingRows(t *testing.T) {
 
 // D5.9 and D5.11: given shared items and errors, when consumed, then meanings and errors.Is hold.
 func TestSharedItemsAndErrorIdentity(t *testing.T) {
-	if Version != "0.1.0" || HeatFlowToFluid != 0 || HeatFlowFromFluid != 1 || TubeLayoutAligned != 0 || TubeLayoutStaggered != 1 {
+	if Version != "0.1.1" || HeatFlowToFluid != 0 || HeatFlowFromFluid != 1 || TubeLayoutAligned != 0 || TubeLayoutStaggered != 1 {
 		t.Fatal("shared constants changed")
 	}
 	if HeatFlow(7).String() != "HeatFlow(7)" || TubeLayout(7).String() != "TubeLayout(7)" || HeatFlowToFluid.String() == "" || TubeLayoutStaggered.String() == "" {
