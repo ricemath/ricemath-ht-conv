@@ -20,7 +20,7 @@ def fenced_block(text: str, fence: str, start: int = 0) -> tuple[str, int]:
     return text[opening : closing + 1], closing + 5
 
 
-def test_readme_example_prints_the_documented_output() -> None:
+def test_readme_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the readme, when its python block runs, then it prints the text block after it."""
     text = README.read_text(encoding="utf-8")
     code, end = fenced_block(text, "```python")
