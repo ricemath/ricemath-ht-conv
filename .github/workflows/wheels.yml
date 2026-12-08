@@ -1,11 +1,11 @@
-# Build the pyrmathhtconv platform wheels (cp311-abi3-<platform>) with maturin and keep them as
-# workflow artifacts. Each wheel holds the abi3 pyo3 module pyrmathhtconv._native_pyo3 and the
-# ctypes layer with its C library. This workflow publishes nothing and uses no secret: the
-# owner uploads the wheels to PyPI by hand.
+# Builds the pyrmathhtconv platform wheels (cp311-abi3-<platform>) with maturin and publishes them
+# on a py-v* tag. Each wheel holds the abi3 pyo3 module pyrmathhtconv._native_pyo3 and the
+# ctypes layer with its C library. The publish job uses PyPI trusted publishing (OIDC): no token
+# and no secret. See docs/python-release.md.
 name: wheels
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
