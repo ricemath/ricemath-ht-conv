@@ -1,17 +1,5 @@
 # Python binding
 
-## Status
-
-Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
-fixture replay, thread tests, this document and a checked example. The PyPI
-package is `pyrmathhtconv`: a maturin platform wheel (`cp311-abi3-<platform>`, for
-every CPython from 3.11) that holds the compiled pyo3 module
-`pyrmathhtconv._native_pyo3` and the ctypes layer with its C library.
-`tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
-checks that `pyrmathhtconv._native_pyo3` is the module in use and replays the
-fixtures through it; `.github/workflows/wheels.yml` builds the Linux, macOS and
-Windows wheels with maturin-action and publishes nothing.
-
 ## Install
 
 ```sh
@@ -21,6 +9,41 @@ pip install pyrmathhtconv
 ```python
 import pyrmathhtconv
 ```
+
+- Python: CPython 3.11 or later (`requires-python = ">=3.11"`). The wheel is
+  `cp311-abi3-<platform>`, so one wheel serves every CPython from 3.11.
+- Platforms: Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows amd64.
+- The wheel has no runtime dependency.
+
+### Build from source
+
+To build the wheel from a checkout with maturin, first put the C library of
+the ctypes layer and the licence files in place (as `tools/gate.sh` does):
+
+```sh
+cargo build --release --locked -p ricemath-ht-conv-capi
+mkdir -p python/pyrmathhtconv/_lib
+cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --release --locked --out ../target/wheels)
+pip install target/wheels/pyrmathhtconv-*.whl
+```
+
+On macOS, copy `libricemath_ht_conv_capi.dylib`. On Windows, copy
+`ricemath_ht_conv_capi.dll`.
+
+## Status
+
+Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
+fixture replay, thread tests, this document and a checked example. The PyPI
+package is `pyrmathhtconv`: a maturin platform wheel that holds the compiled pyo3
+module `pyrmathhtconv._native_pyo3` and the ctypes layer with its C library.
+`tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
+checks that `pyrmathhtconv._native_pyo3` is the module in use and replays the
+fixtures through it. `.github/workflows/wheels.yml` builds the Linux, macOS and
+Windows wheels with maturin-action.
+
+### Compiled module and ctypes layer
 
 The wheel uses the compiled module: `import pyrmathhtconv` takes every public name
 from the pyo3 module `pyrmathhtconv._native_pyo3`, which calls the Rust crate
@@ -79,16 +102,7 @@ PYTHONPATH=python RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so pyth
 library. Set both when neither is at its default location. A failed load raises
 `LibraryNotFoundError` that names all three locations.
 
-To build the wheel from this checkout with maturin, first put the C library of
-the ctypes layer and the licence files in place (as `tools/gate.sh` does):
-
-```sh
-cargo build --release --locked -p ricemath-ht-conv-capi
-mkdir -p python/pyrmathhtconv/_lib
-cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
-cp LICENSE-MIT LICENSE-APACHE python/
-(cd python && maturin build --release --locked --out ../target/wheels)
-```
+To build the wheel, see [Build from source](#build-from-source).
 
 ## API
 

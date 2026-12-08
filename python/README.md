@@ -41,7 +41,10 @@ except ht.InvalidInputError as error:
 Output:
 
 ```text
-TO BE FILLED
+fd = 0.031480
+Nu = 29.8174, out_of_range = None
+Nu = 5.1297, out_of_range = re
+InvalidInputError: status 257, name re
 ```
 
 ## What you can calculate
