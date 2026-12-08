@@ -39,7 +39,9 @@ RAISE_CORE_ERROR = vars(NATIVE)["_raise_core_error"]
 
 def shape(cls: type) -> tuple[object, ...]:
     """Give the name and base classes of a class; own classes by name, others by identity."""
-    bases = tuple(b.__name__ if b.__module__.startswith("pyrmathhtconv") else b for b in cls.__bases__)
+    bases = tuple(
+        b.__name__ if b.__module__.startswith("pyrmathhtconv") else b for b in cls.__bases__
+    )
     return cls.__name__, cls.__qualname__, bases
 
 
