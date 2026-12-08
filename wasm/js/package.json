@@ -1,11 +1,14 @@
 {
   "name": "@ricemath/ht-conv",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-ht-conv WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-ht-conv WebAssembly module (heat transfer convection correlations).",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./htconv.js",
   "types": "./htconv.d.ts",
-  "exports": { ".": { "types": "./htconv.d.ts", "default": "./htconv.js" } }
+  "exports": { ".": { "types": "./htconv.d.ts", "default": "./htconv.js" } },
+  "files": ["htconv.js", "htconv.d.ts", "htconv.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "https://github.com/ricemath/ricemath-ht-conv-rust", "directory": "wasm/js" },
+  "engines": { "node": ">=22" }
 }

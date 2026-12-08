@@ -1,14 +1,78 @@
 # Python binding
 
+## Install
+
+```sh
+pip install pyrmathhtconv
+```
+
+```python
+import pyrmathhtconv
+```
+
+- Python: CPython 3.11 or later (`requires-python = ">=3.11"`). The wheel is
+  `cp311-abi3-<platform>`, so one wheel serves every CPython from 3.11.
+- Platforms: Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows amd64.
+- The wheel has no runtime dependency.
+
+### Build from source
+
+To build the wheel from a checkout with maturin, first put the C library of
+the ctypes layer and the licence files in place (as `tools/gate.sh` does):
+
+```sh
+cargo build --release --locked -p ricemath-ht-conv-capi
+mkdir -p python/pyrmathhtconv/_lib
+cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --release --locked --out ../target/wheels)
+pip install target/wheels/pyrmathhtconv-*.whl
+```
+
+On macOS, copy `libricemath_ht_conv_capi.dylib`. On Windows, copy
+`ricemath_ht_conv_capi.dll`.
+
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, all 31 correlations in both precisions,
-fixture replay, thread tests, this document and a checked example. The package is
-not published. There is no wheel.
+fixture replay, thread tests, this document and a checked example. The PyPI
+package is `pyrmathhtconv`: a maturin platform wheel that holds the compiled pyo3
+module `pyrmathhtconv._native_pyo3` and the ctypes layer with its C library.
+`tools/gate.sh` builds the wheel, installs it in a fresh virtual environment,
+checks that `pyrmathhtconv._native_pyo3` is the module in use and replays the
+fixtures through it. `.github/workflows/wheels.yml` builds the Linux, macOS and
+Windows wheels with maturin-action.
+
+### Compiled module and ctypes layer
+
+The wheel uses the compiled module: `import pyrmathhtconv` takes every public name
+from the pyo3 module `pyrmathhtconv._native_pyo3`, which calls the Rust crate
+directly. The wheel also carries the ctypes layer and the C library in
+`pyrmathhtconv/_lib/`; the package falls back to them only when the compiled module
+cannot be imported (for example a source checkout on `PYTHONPATH`). An installed
+package needs no Rust toolchain and no environment variable.
+
+### Call overhead: ctypes vs pyo3
+
+Both routes give the same bits and the same exception classes; only the cost of
+a call differs. One `colburn_nusselt(1.0e4, 0.7)` call, median of `timeit` runs
+on a Linux x86_64 box with CPython 3.14, release builds, each timed call
+wrapped in a Python lambda:
+
+| Route | Time per call |
+|---|---|
+| pyo3 module (`_native_pyo3`) | about 930 ns |
+| ctypes layer over the C library | about 6480 ns |
+
+The correlation itself takes a few tens of nanoseconds; the rest is argument
+conversion and building the `Estimate`. ctypes converts each argument and builds the result in Python code,
+so its call costs about 7 times the pyo3 call. Numbers vary with the
+machine; the ratio is the point.
 
 ## Why ctypes
 
-`python/ricemath_ht_conv` is pure Python over the [C library](c-api.md). It uses
+Besides the compiled module, `python/pyrmathhtconv` has a pure-Python layer over the
+[C library](c-api.md), with the same public names and error classes. It uses
 only the Python standard library at runtime. Users need a built shared C library,
 but no compiler to run the Python package. Building that library from this
 checkout requires the Rust toolchain. pytest and ruff are development tools,
@@ -23,7 +87,9 @@ cargo build --release -p ricemath-ht-conv-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package finds the shared library in this checkout's `target/release/`:
+The package loads the first shared library that it finds: `RICEMATH_HT_CONV_LIB`,
+then `_lib/` next to `_native.py` (an installed wheel), then this checkout's
+`target/release/`:
 `libricemath_ht_conv_capi.so` on Linux, `libricemath_ht_conv_capi.dylib` on macOS,
 or `ricemath_ht_conv_capi.dll` on Windows. To use a library at another location,
 set `RICEMATH_HT_CONV_LIB` to its path before importing:
@@ -34,11 +100,13 @@ PYTHONPATH=python RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so pyth
 
 `PYTHONPATH` locates the Python package; `RICEMATH_HT_CONV_LIB` selects the native
 library. Set both when neither is at its default location. A failed load raises
-`LibraryNotFoundError` with the selected path and the repository default.
+`LibraryNotFoundError` that names all three locations.
+
+To build the wheel, see [Build from source](#build-from-source).
 
 ## API
 
-Import the package as `import ricemath_ht_conv as ht`. The unsuffixed functions
+Import the package as `import pyrmathhtconv as ht`. The unsuffixed functions
 use C binary64. Their `_f32` twins round inputs to C binary32, compute in that
 precision, and return a Python float containing the exact binary32 result.
 All inputs and outputs are dimensionless. Argument names, validity ranges and

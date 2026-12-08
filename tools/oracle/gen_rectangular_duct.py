@@ -1,6 +1,6 @@
 """Generate rectangular duct reference rows from the stated formulas.
 
-Run: nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I \
+Run: nice -n 10 <oracle-venv>/bin/python -I \
 tools/oracle/gen_rectangular_duct.py --date YYYY-MM-DD
 """
 

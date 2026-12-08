@@ -323,3 +323,25 @@ fn narrowest_gap_ratio<T: Float>(st_over_d: T, diagonal: T) -> T {
         st_over_d / transverse_gap
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::row_factor;
+
+    /// A row count equal to the last table entry (below 20) is past every interval, so the
+    /// result is 1, not the last factor. This kills `rows < right_rows` to `<=`.
+    #[test]
+    fn row_count_at_last_entry_of_short_table_is_one() {
+        let table = [(1, 0.5), (3, 0.75)];
+        assert_eq!(row_factor::<f64>(3, &table).to_bits(), 1.0_f64.to_bits());
+        assert_eq!(row_factor::<f32>(3, &table).to_bits(), 1.0_f32.to_bits());
+    }
+
+    /// Inside the interval the value is the linear interpolation: halfway gives 0.625.
+    #[test]
+    fn row_count_inside_interval_interpolates() {
+        let table = [(1, 0.5), (3, 0.75)];
+        assert_eq!(row_factor::<f64>(1, &table).to_bits(), 0.5_f64.to_bits());
+        assert_eq!(row_factor::<f64>(2, &table).to_bits(), 0.625_f64.to_bits());
+    }
+}

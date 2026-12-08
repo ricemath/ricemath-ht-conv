@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-conv"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Nusselt number correlations for forced and natural convection in Rust: Dittus-Boelter, Gnielinski, Churchill-Chu, Zukauskas, Whitaker, Hollands. f32 and f64, validity ranges, no_std."
@@ -9,19 +9,26 @@ readme = "README.md"
 keywords = ["nusselt", "heat-transfer", "convection", "correlation", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-ht-conv-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Read by tests/doc_examples.rs (include_str! and read_dir of docs/guide).
+    "/docs/guide/**",
+    # Read by tests/validation_report.rs.
+    "/docs/validation-report.json",
+    # Link targets of README.md and docs/guide, read by tests/doc_examples.rs
+    # (readme_and_guide_links_resolve).
+    "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    "/spec/annulus.yaml", "/spec/cylinder_sphere.yaml", "/spec/enclosure.yaml",
+    "/spec/flat_plate.yaml", "/spec/horizontal_plate.yaml", "/spec/internal_classic.yaml",
+    "/spec/internal_laminar.yaml", "/spec/internal_turbulent.yaml", "/spec/natural_external.yaml",
+    "/spec/tube_bank.yaml",
+    # Scanned by tests/sverif.rs (no_ignore_or_skip_controls_in_test_sources needs > 50 files).
+    "/python/tests/*.py",
+    # Run by tests/check_fn_docs.rs and tests/check_lints.rs.
+    "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
 ]
 [lib]
 name = "ricemath_ht_conv"
@@ -41,6 +48,7 @@ workspace = true
 # Lint standard v1 (ricemathplan file 29, section 1.3). Rows do not change these tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

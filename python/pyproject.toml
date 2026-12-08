@@ -1,0 +1,46 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathhtconv"
+version = "0.1.0"
+description = "Calculate Nusselt numbers for forced and natural convection with textbook heat transfer correlations."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+authors = [{ name = "Kevin J. Rice" }]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-ht-conv"
+Documentation = "https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-ht-conv"
+Issues = "https://github.com/ricemath/ricemath-ht-conv/issues"
+
+# The wheel holds the abi3 pyo3 module pyrmathhtconv._native_pyo3 and the ctypes layer. The C
+# library of the ctypes layer goes into pyrmathhtconv/_lib/ before the build (tools/gate.sh and
+# .github/workflows/wheels.yml copy it there).
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmathhtconv._native_pyo3"
+python-source = "."
+python-packages = ["pyrmathhtconv"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+include = [{ path = "pyrmathhtconv/_lib/*", format = "wheel" }]
+exclude = ["pyrmathhtconv/__pycache__/**"]

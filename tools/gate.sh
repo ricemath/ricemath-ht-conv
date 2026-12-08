@@ -64,6 +64,51 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 JS_PINS
 
+step "wheels.yml publishes on py-v* tags through the publish job (standard-library check)"
+python3 -I - <<'WHEELS_PUBLISH'
+import pathlib
+import re
+import sys
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+problems = []
+head, _, jobs = text.partition("\njobs:\n")
+if not re.search(r'^\s*tags:\s*\["py-v\*"\]\s*$', head, re.M):
+    problems.append("trigger must be tags [\"py-v*\"]")
+if re.search(r'tags:.*"v\*"', head):
+    problems.append("a v* tag trigger is not allowed")
+if "workflow_dispatch:" not in head:
+    problems.append("workflow_dispatch trigger is missing")
+match = re.search(r"^  publish:\n(.*)", jobs, re.M | re.S)
+if not match:
+    problems.append("job publish is missing")
+else:
+    publish = match.group(1)
+    build = jobs[: match.start()]
+    if not re.search(r"^    needs: wheels$", publish, re.M):
+        problems.append("publish must need the build jobs (needs: wheels)")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in publish:
+        problems.append("publish must run only on refs/tags/py-v")
+    if not re.search(r"^    runs-on: ubuntu-24\.04$", publish, re.M):
+        problems.append("publish must run on ubuntu-24.04")
+    if not re.search(r"^      name: pypi$", publish, re.M) or (
+        "url: https://pypi.org/p/pyrmathhtconv" not in publish
+    ):
+        problems.append("publish environment must be pypi with url https://pypi.org/p/pyrmathhtconv")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        problems.append("publish must upload with pypa/gh-action-pypi-publish and packages-dir: dist")
+    if "python/pyproject.toml" not in publish or "GITHUB_REF_NAME#py-v" not in publish:
+        problems.append("publish must check the version of python/pyproject.toml against the tag")
+    if "id-token" in build:
+        problems.append("id-token: write is allowed only in the publish job")
+    if not re.search(r"^      id-token: write$", publish, re.M):
+        problems.append("publish needs id-token: write")
+if problems:
+    for problem in problems:
+        print(f".github/workflows/wheels.yml: {problem}", file=sys.stderr)
+    sys.exit(1)
+WHEELS_PUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'RELEASE_FILES'
 import json
@@ -113,6 +158,74 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     print(f"release files: {error}", file=sys.stderr)
     sys.exit(1)
 RELEASE_FILES
+
+step "crates.io package: file list and size"
+python3 -I - <<'CRATE_PACKAGE'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the include list in Cargo.toml (a path ending in / is a folder).
+EXTRA = (
+    "docs/guide/", "docs/validation-report.json",
+    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py",
+    "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md",
+    "spec/annulus.yaml", "spec/cylinder_sphere.yaml", "spec/enclosure.yaml",
+    "spec/flat_plate.yaml", "spec/horizontal_plate.yaml", "spec/internal_classic.yaml",
+    "spec/internal_laminar.yaml", "spec/internal_turbulent.yaml", "spec/natural_external.yaml",
+    "spec/tube_bank.yaml",
+    "python/tests/",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    print(f"crates.io package: cargo package --list failed:\n{run.stderr}", file=sys.stderr)
+    sys.exit(1)
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+bad = [path for path in paths if not allowed(path)]
+if bad:
+    print(f"crates.io package: path not allowed: {', '.join(bad)}", file=sys.stderr)
+    sys.exit(1)
+missing = [path for path in REQUIRED if path not in paths]
+if missing:
+    print(f"crates.io package: required path missing: {', '.join(missing)}", file=sys.stderr)
+    sys.exit(1)
+handle, name = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(name, "w:gz") as archive:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                archive.add(path)
+    size = pathlib.Path(name).stat().st_size
+finally:
+    pathlib.Path(name).unlink()
+if size > LIMIT:
+    print(f"crates.io package: archive is {size} bytes, limit {LIMIT}", file=sys.stderr)
+    sys.exit(1)
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -225,7 +338,8 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+# Gates in other worktrees can run at the same time: wait for the golangci-lint lock, do not fail.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -234,12 +348,68 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so that this file does not name it.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_PYO3="$PWD/python/pyo3/target/release/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build (maturin, pyo3 abi3), install and replay"
+require_tool maturin
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathhtconv/_lib
+mkdir -p target/wheels target/wheel-run python/pyrmathhtconv/_lib
+# The wheel holds the pyo3 module and the ctypes layer with its C library in pyrmathhtconv/_lib/.
+cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --quiet --release --offline --locked -i python3 --out ../target/wheels)
+mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
+[ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
+case "$(basename "${wheels[0]}")" in
+  pyrmathhtconv-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
+esac
+wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
+grep -q '^pyrmathhtconv/_native_pyo3\.abi3\.so ' <<<"$wheel_listing" \
+  || fail "wheel: ${wheels[0]} has no abi3 pyo3 module pyrmathhtconv/_native_pyo3.abi3.so"
+grep -q '^pyrmathhtconv/_lib/[^ ]*ricemath_ht_conv_capi' <<<"$wheel_listing" \
+  || fail "wheel: ${wheels[0]} has no C library in pyrmathhtconv/_lib/"
+for part in __init__.py _native.py _functions.py _errors.py __init__.pyi py.typed; do
+  grep -q "^pyrmathhtconv/$part " <<<"$wheel_listing" || fail "wheel: ${wheels[0]} has no pyrmathhtconv/$part"
+done
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
+wheel_root="$PWD"
+(
+  cd target/wheel-run
+  env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    "$wheel_root/target/wheel-venv/bin/python" -I -c '
+import sys
+import pyrmathhtconv
+native = pyrmathhtconv._impl
+sys.exit(
+    "/wheel-venv/" not in pyrmathhtconv.__file__
+    or native.__name__ != "pyrmathhtconv._native_pyo3"
+    or "/wheel-venv/" not in native.__file__
+    or pyrmathhtconv.colburn_nusselt is not native.colburn_nusselt
+)' || fail "wheel: pyrmathhtconv._native_pyo3 of the wheel is not the module in use"
+  env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_HT_CONV_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
+    RICEMATH_HT_CONV_REQUIRE_PYO3=1 \
+    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
+)
+rm -rf python/pyrmathhtconv/_lib
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

@@ -1,0 +1,9 @@
+# Licence copies that the wheel build makes from the repository root for the wheel.
+/LICENSE-MIT
+/LICENSE-APACHE
+/build/
+/*.egg-info/
+# Build output of the pyo3 package.
+/pyo3/target/
+# The C library that tools/gate.sh and the wheels workflow copy in before a wheel build.
+/pyrmathhtconv/_lib/

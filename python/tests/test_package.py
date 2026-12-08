@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_ht_conv as ht
-from ricemath_ht_conv._native import LIB
+import pyrmathhtconv as ht
+from pyrmathhtconv._native import LIB
 from test_internal_flow import require
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_public_surface(tmp_path: Path) -> None:
     """Given the stub, exported functions have the same parameter names."""
-    tree = ast.parse((ROOT / "python/ricemath_ht_conv/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathhtconv/__init__.pyi").read_text())
     declarations = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     imports = {a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
     require(set(vars(ht)["__all__"]) <= declarations.keys() | imports)
@@ -36,7 +36,7 @@ def test_public_surface(tmp_path: Path) -> None:
     require(ht.__version__ == version)
     missing = tmp_path / "missing.so"
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_ht_conv"],
+        [sys.executable, "-c", "import pyrmathhtconv"],
         env=os.environ | {"RICEMATH_HT_CONV_LIB": str(missing)},
         capture_output=True,
         text=True,

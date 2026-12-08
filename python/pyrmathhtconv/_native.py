@@ -51,18 +51,34 @@ zukauskas_row_correction:i32 u32;tube_bank_max_velocity_ratio:i32 f f;
 
 
 def load() -> ct.CDLL:
-    """Load the explicit library or the repository release artifact."""
+    """Load RICEMATH_HT_CONV_LIB, then the installed `_lib/` copy, then the repository artifact."""
     filename = {
         "darwin": "libricemath_ht_conv_capi.dylib",
         "win32": "ricemath_ht_conv_capi.dll",
     }.get(sys.platform, "libricemath_ht_conv_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
-    selected = os.environ.get("RICEMATH_HT_CONV_LIB", str(default))
-    try:
-        library = ct.CDLL(selected)
-    except OSError as error:
-        message = f"Cannot load RICEMATH_HT_CONV_LIB={selected}; repository default: {default}"
-        raise LibraryNotFoundError(message) from error
+    here = Path(__file__).resolve().parent
+    installed = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
+    explicit = os.environ.get("RICEMATH_HT_CONV_LIB")
+    if explicit:
+        candidates = [explicit]
+    else:
+        candidates = [str(path) for path in (installed, default) if path.exists()] or [str(default)]
+    library = None
+    failure = None
+    for selected in candidates:
+        try:
+            library = ct.CDLL(selected)
+            break
+        except OSError as error:
+            failure = error
+    if library is None:
+        message = (
+            f"Cannot load RICEMATH_HT_CONV_LIB={explicit or '(unset)'}; "
+            f"tried {', '.join(candidates)}; "
+            f"installed wheel: {installed}; repository default: {default}"
+        )
+        raise LibraryNotFoundError(message) from failure
     ptr = ct.POINTER
     for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
         estimate = NativeEstimateF32 if suffix else NativeEstimate

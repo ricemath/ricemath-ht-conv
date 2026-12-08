@@ -392,6 +392,102 @@ test("invalid release JSON fails", () => {
   assert.equal(result.status, 1, result.stdout + result.stderr);
 });
 
+function packageBlock() {
+  const start = gate.indexOf('step "crates.io package: file list and size"');
+  assert.notEqual(start, -1);
+  const end = gate.indexOf("\nstep ", start + 1);
+  return gate.slice(start, end === -1 ? undefined : end);
+}
+
+function checkPackage(list, status = 0) {
+  let result;
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(root, "list.txt"), list);
+    writeFileSync(
+      join(bin, "cargo"),
+      `#!/bin/sh\ncat "${join(root, "list.txt")}"\nexit ${status}\n`,
+    );
+    chmodSync(join(bin, "cargo"), 0o755);
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${packageBlock()}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  });
+  return result;
+}
+
+function repositoryList() {
+  const home = process.env.HOME ?? "";
+  const listed = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], {
+    cwd: repo,
+    encoding: "utf8",
+    timeout: 30000,
+    env: { ...process.env, PATH: `${process.env.PATH}:${home}/.cargo/bin` },
+  });
+  assert.equal(listed.status, 0, listed.stderr);
+  return listed.stdout;
+}
+
+test("crates.io package list of this repository passes", () => {
+  const result = checkPackage(repositoryList());
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+
+test("crates.io package with an extra path fails and names it", () => {
+  const result = checkPackage(`${repositoryList()}tools/gate.sh\n`);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /tools\/gate\.sh/);
+});
+
+test("crates.io package without LICENSE-MIT fails", () => {
+  const list = repositoryList()
+    .split("\n")
+    .filter((line) => line !== "LICENSE-MIT")
+    .join("\n");
+  const result = checkPackage(list);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /LICENSE-MIT/);
+});
+
+test("crates.io package fails when cargo fails", () => {
+  const result = checkPackage("", 1);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+
+test("release workflow publishes on a v tag with trusted publishing only", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/release.yml"), "utf8");
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:/m);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const publish = workflow.indexOf("\n  publish-crate:\n");
+  assert.notEqual(publish, -1);
+  const check = workflow.slice(0, publish);
+  const job = workflow.slice(publish);
+  assert.doesNotMatch(check, /id-token/);
+  assert.equal(job.match(/id-token: write/g)?.length, 1);
+  assert.match(job, /^    needs: check$/m);
+  assert.match(job, /^    environment: crates-io$/m);
+  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(job, /crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6/);
+  assert.match(job, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal(job.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  const uses = workflow.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
+  assert.ok(uses.length >= 5);
+  for (const line of uses) {
+    assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
+  }
+});
+
 test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
   assert.match(workflow, /^name: gate$/m);

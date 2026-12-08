@@ -6,7 +6,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import ricemath_ht_conv as ht
+import pyrmathhtconv as ht
 
 EXPECTED_FUNCTIONS = 31
 EXPECTED_ROWS_PER_PRECISION = 4026
@@ -180,7 +180,7 @@ def test_every_function_covered() -> None:
 
 
 def test_shared_items_and_error_identity() -> None:
-    """Given present Python items, when used, then errors and enums keep their meanings (D5.10, D5.11)."""
+    """Given present Python items, when used, then errors and enums keep meanings (D5.10, D5.11)."""
     require(isinstance(ht.__version__, str) and ht.__version__ != "", "version")
     require(int(ht.HeatFlow.TO_FLUID) == 0 and int(ht.HeatFlow.FROM_FLUID) == 1, "heat flow codes")
     require(int(ht.TubeLayout.ALIGNED) == 0 and int(ht.TubeLayout.STAGGERED) == 1, "layout codes")
@@ -194,7 +194,23 @@ def test_shared_items_and_error_identity() -> None:
         require(error.kind == 1 and error.kind_name == "invalid_input", "kind decoding")
         require(error.position == 0, "position")
     else:
-        raise AssertionError("no InvalidInputError")
+        message = "no InvalidInputError"
+        raise AssertionError(message)
     flagged = ht.colburn_nusselt(1.0e3, 0.7)
     require(flagged.out_of_range != 0, "range flag preserved")
-    require(all(hasattr(ht, name) and hasattr(ht, name + "_f32") for name in FUNCTIONS), "present names")
+    require(
+        all(hasattr(ht, name) and hasattr(ht, name + "_f32") for name in FUNCTIONS),
+        "present names",
+    )
+
+
+def test_pyo3_module_in_use_when_required() -> None:
+    """Given RICEMATH_HT_CONV_REQUIRE_PYO3, when imported, then the pyo3 module serves the calls."""
+    if not os.environ.get("RICEMATH_HT_CONV_REQUIRE_PYO3"):
+        return
+    native = vars(ht)["_impl"]
+    require(native.__name__ == "pyrmathhtconv._native_pyo3", f"module in use is {native.__name__}")
+    require(
+        all(getattr(ht, name) is getattr(native, name) for name in vars(ht)["__all__"]),
+        "public names come from the pyo3 module",
+    )
