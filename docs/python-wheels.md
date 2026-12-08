@@ -12,6 +12,9 @@ The workflow [`wheels.yml`](../.github/workflows/wheels.yml) builds the wheels w
 | macOS | arm64 | `aarch64-apple-darwin` | `cp311-abi3` | `macosx`, `arm64` |
 | Windows | amd64 | `x86_64-pc-windows-msvc` | `cp311-abi3` | `win_amd64` |
 
+The macOS wheels build on the runners `macos-15-intel` (x86_64) and `macos-15` (arm64).
+The gate fails when a workflow file names a macOS runner that GitHub retired.
+
 The workflow builds no musllinux wheel.
 The workflow sets `manylinux: "off"` and states no manylinux level.
 The workflow and `pyproject.toml` set no minimum glibc version and no minimum macOS version.

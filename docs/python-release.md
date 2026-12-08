@@ -13,6 +13,7 @@ API token and no secret in the repository.
    `python/pyproject.toml` equals the tag, and publishes the wheels to PyPI.
 
 The Rust tag `v*` does not start this workflow.
+The gate fails when a workflow file names a macOS runner that GitHub retired.
 
 ## Trusted publisher (set up once, before the first tag)
 
