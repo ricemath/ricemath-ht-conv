@@ -1,4 +1,0 @@
-Scratch record for HTCONV-REFACTORY-6-HTCONV. Direct check of wasm/js/htconv.js:
-tsc --strict --allowJs --checkJs --noEmit --target es2022 --lib es2022,dom --module nodenext wasm/js/htconv.js
-Before: 2 errors "Cannot find name 'process'" at line 147. After: 0 such errors.
-Still open (other lint, outside this task): TS2307 for the dynamic imports of node:fs/promises and node:url.
