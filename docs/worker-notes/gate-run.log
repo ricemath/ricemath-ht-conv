@@ -1786,3 +1786,10 @@ warning: called from
     test_pkg at line 14 column 5
 
 test_pkg: 2 of 2 passed
+replayed 8052 lines (f64 4026, f32 4026), 0 differences, 22.9 s
+23 bound functions without a line in the results file
+test_replay: 2 of 2 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
