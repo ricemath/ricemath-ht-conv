@@ -68,6 +68,10 @@ step "action pin check: old publish pin and short shas"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm workflow publishes only on an npm-v tag from environment npm (standard-library check with self-test)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes on py-v* tags through the publish job (standard-library check)"
 python3 -I - <<'WHEELS_PUBLISH'
 import pathlib
