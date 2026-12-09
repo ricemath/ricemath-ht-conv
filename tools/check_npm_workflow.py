@@ -68,7 +68,9 @@ def _action_problems(name: str, lines: list[str]) -> list[str]:
 def _tag_problems(name: str, lines: list[str]) -> list[str]:
     """Return the problems with the tag trigger and with the tag/version check."""
     problems = []
-    tag_lines = [(n, ln) for n, ln in enumerate(lines, start=1) if re.match(r"^\s*tags:", ln)]
+    tag_lines = [
+        (n, ln) for n, ln in enumerate(lines, start=1) if re.match(r"^\s*tags:", ln)
+    ]
     if not tag_lines:
         problems.append(f"{name}:1: no tag trigger; the tag pattern must be npm-v*")
     for number, line in tag_lines:
@@ -102,7 +104,8 @@ def _publish_problems(name: str, lines: list[str]) -> list[str]:
 def check_text(name: str, text: str) -> list[str]:
     """Return one problem string, with file and line, for each rule the workflow text breaks."""
     lines = text.split("\n")
-    return _action_problems(name, lines) + _tag_problems(name, lines) + _publish_problems(name, lines)
+    checks = (_action_problems, _tag_problems, _publish_problems)
+    return [problem for check in checks for problem in check(name, lines)]
 
 
 GOOD = """name: npm
@@ -154,7 +157,11 @@ def self_test() -> int:
             GOOD.replace("    environment: npm\n", ""),
             "environment: npm",
         ),
-        ("tag pattern not npm-v*", GOOD.replace('tags: ["npm-v*"]', 'tags: ["v*"]'), "npm-v*"),
+        (
+            "tag pattern not npm-v*",
+            GOOD.replace('tags: ["npm-v*"]', 'tags: ["v*"]'),
+            "npm-v*",
+        ),
         ("tag/version check missing", GOOD.replace("npm-v$(", "x$("), "tag/version"),
         (
             "action not pinned by sha",
@@ -169,7 +176,9 @@ def self_test() -> int:
             print(f"self-test FAILED: {label}: unexpected problems {found}")
             failed = True
         elif expect is not None and not any(expect in problem for problem in found):
-            print(f"self-test FAILED: {label}: no problem mentions {expect!r}; got {found}")
+            print(
+                f"self-test FAILED: {label}: no problem mentions {expect!r}; got {found}"
+            )
             failed = True
     if failed:
         return 1
