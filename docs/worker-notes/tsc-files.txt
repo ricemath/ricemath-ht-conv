@@ -1,0 +1,4 @@
+wasm/js/htconv.js(147,16): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+wasm/js/htconv.js(147,43): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+wasm/js/htconv.js(148,43): error TS2307: Cannot find module 'node:fs/promises' or its corresponding type declarations.
+wasm/js/htconv.js(149,48): error TS2307: Cannot find module 'node:url' or its corresponding type declarations.
