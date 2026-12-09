@@ -14,7 +14,9 @@ import tempfile
 
 BAD_PYPI_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)")
-SHA_OK = re.compile(r"^[a-z0-9_.-]+/[a-z0-9_.-]+(?:/[\w./-]+)?@[0-9a-f]{40}$")
+# GitHub owner and repository names may contain upper-case letters (PyO3/maturin-action);
+# only the sha must be 40 lowercase hex characters.
+SHA_OK = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[\w./-]+)?@[0-9a-f]{40}$")
 
 
 def check_text(name, text):
@@ -41,7 +43,8 @@ def check_dir(folder):
 
 
 def self_test():
-    good = "    - uses: actions/checkout@" + "a" * 40 + " # v4\n"
+    good = ("    - uses: actions/checkout@" + "a" * 40 + " # v4\n"
+            "      - uses: PyO3/maturin-action@" + "e" * 40 + " # v1.51.0\n")
     cases = [
         ("bad pin", "      - uses: " + BAD_PYPI_PIN + " # v1.14.3\n", 1),
         ("short sha", "      - uses: actions/checkout@abc123 # v4\n", 1),
