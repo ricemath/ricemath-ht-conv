@@ -1116,3 +1116,515 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.94s
+     Running unittests src/lib.rs (target/debug/build/ricemath-ht-conv/c29ac2b9d92d15cc/out/ricemath_ht_conv-c29ac2b9d92d15cc)
+
+running 14 tests
+test estimate::tests::value_must_be_finite_and_positive ... ok
+test flat_plate::mutation_tests::unheated_factor_rejects_infinity ... ok
+test flat_plate::mutation_tests::unheated_factor_rejects_zero ... ok
+test estimate::tests::checked_and_in_range ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test internal_turbulent::tests::heat_flow_selects_the_exponent ... ok
+test error::tests::checks ... ok
+test internal_turbulent::tests::range_flags ... ok
+test tests::version_is_set ... ok
+test tube_bank::tests::row_count_at_last_entry_of_short_table_is_one ... ok
+test tube_bank::tests::row_count_inside_interval_interpolates ... ok
+test internal_turbulent::tests::no_value_and_errors ... ok
+test float::tests::libm_functions_are_used ... ok
+test estimate::tests::range_keeps_the_first_name ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/annulus.rs (target/debug/build/ricemath-ht-conv/65d0abd7e8b6f4bb/out/annulus-65d0abd7e8b6f4bb)
+
+running 6 tests
+test effective_rayleigh_outside_names_ra ... ok
+test f32_agrees_with_f64 ... ok
+test zero_rayleigh_and_unit_diameter_ratio ... ok
+test scales_as_ra_to_the_quarter ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-ht-conv/ff70511b1cd168fa/out/check_fn_docs-ff70511b1cd168fa)
+
+running 5 tests
+test passes_on_the_crate ... ok
+test fails_when_there_is_no_public_function ... ok
+test passes_on_complete_docs ... ok
+test a_heading_inside_a_code_fence_does_not_count ... ok
+test fails_on_each_missing_section ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/check_lints.rs (target/debug/build/ricemath-ht-conv/3a7ae223ab591195/out/check_lints-3a7ae223ab591195)
+
+running 3 tests
+test brackets_in_attribute_strings_do_not_hide_exceptions ... ok
+test nested_exceptions_are_counted_and_each_needs_a_reason ... ok
+test a_failed_ruff_invocation_cannot_pass_the_baseline_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/cylinder_more.rs (target/debug/build/ricemath-ht-conv/e17428586e9924af/out/cylinder_more-e17428586e9924af)
+
+running 2 tests
+test rising_reynolds_float_agreement_and_finite_extrapolation ... ok
+test generated_float_types_match_mpmath_ht_and_ranges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cylinder_sphere.rs (target/debug/build/ricemath-ht-conv/714a578e44e7b5e1/out/cylinder_sphere-714a578e44e7b5e1)
+
+running 5 tests
+test f32_agrees_with_f64 ... ok
+test wall_prandtl_ratio ... ok
+test small_reynolds_limits ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-ht-conv/d80e41c3bea9aefb/out/doc_examples-d80e41c3bea9aefb)
+
+running 14 tests
+Cylinder Nu = 53.63035500276879, sphere Nu = 61.16300197470592
+test natural_convection_concentric_cylinders_spheres_block_1 ... ok
+test natural_convection_enclosure_nusselt_number_block_1 ... ok
+Local Nu = 93.2189264376131, mean Nu = 186.4378528752262
+test nusselt_number_cylinder_sphere_cross_flow_block_1 ... ok
+Darcy factor = 0.02095764667312635, Nu = 226.25049864249144
+test natural_convection_nusselt_number_external_block_1 ... ok
+test guide_blocks_match_runnable_tests ... ok
+test nusselt_number_flat_plate_block_1 ... ok
+test nusselt_number_turbulent_tube_flow_block_1 ... ok
+test readme_block_1_quick_start ... ok
+test readme_block_3_f32_and_f64 ... ok
+test readme_block_2_errors ... ok
+test readme_and_guide_links_resolve ... ok
+test guide_index_covers_readme_tasks ... ok
+test nusselt_number_tube_bank_block_1 ... ok
+Hausen Nu = 4.120689655172414, Sieder-Tate Nu = 3.72
+test nusselt_number_laminar_tube_flow_block_1 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/enclosure.rs (target/debug/build/ricemath-ht-conv/52954fcb77d1effb/out/enclosure-52954fcb77d1effb)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test zero_rayleigh_has_no_value ... ok
+test rayleigh_scaling_ratios ... ok
+test hollands_conduction_limit ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/flat_plate.rs (target/debug/build/ricemath-ht-conv/ba3ea5ad10c527e4/out/flat_plate-ba3ea5ad10c527e4)
+
+running 9 tests
+test churchill_ozoe_large_prandtl_limit ... ok
+test laminar_mean_is_twice_local ... ok
+test mixed_at_transition_is_laminar_mean ... ok
+test f32_agrees_with_f64 ... ok
+test inputs_are_checked_in_argument_order ... ok
+test turbulent_local_scales_with_re_to_four_fifths ... ok
+test mixed_far_below_transition_has_no_value ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/heat_flux_plate.rs (target/debug/build/ricemath-ht-conv/70c9b8d7fd404a62/out/heat_flux_plate-70c9b8d7fd404a62)
+
+running 1 test
+test generated_rows_both_precisions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/horizontal_plate.rs (target/debug/build/ricemath-ht-conv/454d0ae5b51f8958/out/horizontal_plate-454d0ae5b51f8958)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test upper_hot_exceeds_lower_hot ... ok
+test lower_hot_at_one_hundred_million ... ok
+test zero_and_invalid_inputs ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/internal_classic.rs (target/debug/build/ricemath-ht-conv/6af7ede9de5b7d23/out/internal_classic-6af7ede9de5b7d23)
+
+running 7 tests
+test colburn_over_sieder_tate_is_the_constant_ratio ... ok
+test f32_agrees_with_f64 ... ok
+test petukhov_at_unit_prandtl ... ok
+test petukhov_rejects_a_zero_friction_factor ... ok
+test sieder_tate_viscosity_ratio_power ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/internal_laminar.rs (target/debug/build/ricemath-ht-conv/178a6463890418d0/out/internal_laminar-178a6463890418d0)
+
+running 8 tests
+test arguments_are_checked_before_computing ... ok
+test f32_agrees_with_f64 ... ok
+test hausen_approaches_fully_developed_limit ... ok
+test zero_length_ratio_has_defined_limits ... ok
+test sieder_tate_scales_with_cube_root_of_re ... ok
+test negative_length_ratio_is_invalid ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/internal_turbulent.rs (target/debug/build/ricemath-ht-conv/ce7208069ceebd20/out/internal_turbulent-ce7208069ceebd20)
+
+running 8 tests
+test gnielinski_and_dittus_boelter_agree_roughly ... ok
+test f32_agrees_with_f64 ... ok
+test range_bounds_are_inside ... ok
+test gnielinski_at_unit_prandtl ... ok
+test inputs_are_checked_in_order ... ok
+test heat_flow_ratio_is_pr_to_the_tenth ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/laminar_entry_mean.rs (target/debug/build/ricemath-ht-conv/5588aaa5d893eb88/out/laminar_entry_mean-5588aaa5d893eb88)
+
+running 4 tests
+test f32_rows_match_oracle ... ok
+test f64_rows_match_oracle ... ok
+test long_tube_limit_is_above_fully_developed_and_falls ... ok
+test worked_value_and_flags ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/liquid_metal.rs (target/debug/build/ricemath-ht-conv/b6159b738457d211/out/liquid_metal-b6159b738457d211)
+
+running 5 tests
+test f32_agrees_with_f64 ... ok
+test lyon_is_above_skupinski_in_range ... ok
+test rows_f32 ... ok
+test rows_f64 ... ok
+test zero_gives_the_constants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mixed_convection.rs (target/debug/build/ricemath-ht-conv/ee6601fa418b715b/out/mixed_convection-ee6601fa418b715b)
+
+running 3 tests
+test mixed_convection_limits_and_ranges ... ok
+test mixed_convection_fixture_values ... ok
+test f32_fixture_values ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_internal_turbulent_annulus.rs (target/debug/build/ricemath-ht-conv/f6a071151321be53/out/mutants_1_internal_turbulent_annulus-f6a071151321be53)
+
+running 5 tests
+test float_trait_abs_and_is_nan ... ok
+test hydraulic_diameter_value_and_limits ... ok
+test spheres_range_flag_follows_the_modified_rayleigh_number ... ok
+test colebrook_solves_its_equation ... ok
+test unheated_factor_stays_finite_or_errors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_tube_bank_internal_classic.rs (target/debug/build/ricemath-ht-conv/3add90a73ae37aea/out/mutants_2_tube_bank_internal_classic-3add90a73ae37aea)
+
+running 1 test
+test row_correction_is_exact_at_every_tabulated_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_internal_turbulent_natural_external.rs (target/debug/build/ricemath-ht-conv/c5a157fa531431c5/out/mutants_3_internal_turbulent_natural_external-c5a157fa531431c5)
+
+running 9 tests
+test gnielinski_rejects_two_negative_terms ... ok
+test hollands_conduction_threshold_is_exact ... ok
+test sphere_effective_rayleigh_lower_boundary ... ok
+test unheated_start_at_last_representable_ratio ... ok
+test colebrook_exact_smooth_roots ... ok
+test colebrook_zero_initial_root_error_f32 ... ok
+test cylinder_power_sum_handles_extreme_ratios ... ok
+test colebrook_extrapolated_roots_remain_available ... ok
+test colebrook_zero_root_error ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_internal_classic_internal_laminar.rs (target/debug/build/ricemath-ht-conv/a71028f6376c053f/out/mutants_4_internal_classic_internal_laminar-a71028f6376c053f)
+
+running 2 tests
+test shah_boundary_neighbors_straddle_jump_f32 ... ok
+test shah_boundary_uses_fully_developed_piece_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_internal_turbulent_enclosure.rs (target/debug/build/ricemath-ht-conv/9fb6a946e8d13ef5/out/mutants_5_internal_turbulent_enclosure-9fb6a946e8d13ef5)
+
+running 4 tests
+test gnielinski_sign_boundaries_f32 ... ok
+test gnielinski_sign_boundaries_f64 ... ok
+test staggered_equal_gaps_preserve_value_bits ... ok
+test petukhov_nonpositive_base_has_the_same_error ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_internal_turbulent_enclosure.rs (target/debug/build/ricemath-ht-conv/22c9ac31f2b34906/out/mutants_8_internal_turbulent_enclosure-22c9ac31f2b34906)
+
+running 4 tests
+test gnielinski_negative_numerator_and_denominator_gives_no_value_f64 ... ok
+test gnielinski_negative_numerator_positive_denominator_gives_no_value ... ok
+test gnielinski_positive_numerator_negative_denominator_gives_no_value ... ok
+test gnielinski_negative_numerator_and_denominator_gives_no_value_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/natural_cylinders.rs (target/debug/build/ricemath-ht-conv/9a4f5e16c20add88/out/natural_cylinders-9a4f5e16c20add88)
+
+running 3 tests
+test cylinder_properties_and_precision ... ok
+test large_rayleigh_f32_is_finite_positive ... ok
+test generated_rows_both_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/natural_external.rs (target/debug/build/ricemath-ht-conv/e66962055888f62b/out/natural_external-e66962055888f62b)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test holds_on_the_rayleigh_grid ... ok
+test negative_rayleigh_is_invalid_input ... ok
+test zero_rayleigh_limits ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-ht-conv/428838decb2a7175/out/readme_for_users-428838decb2a7175)
+
+running 7 tests
+test description_comes_after_the_title ... ok
+test every_rust_block_has_a_runnable_copy ... ok
+test each_language_has_a_section ... ok
+test install_has_cargo_add ... ok
+test first_line_is_the_crate_name ... ok
+test main_headings_are_in_order ... ok
+test no_factory_text ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rectangular_duct.rs (target/debug/build/ricemath-ht-conv/67760440b8127ed9/out/rectangular_duct-67760440b8127ed9)
+
+running 3 tests
+test aspect_endpoints_and_errors ... ok
+test correlations_at_square_duct ... ok
+test hydraulic_diameter_is_symmetric_and_equal_for_square ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/release.rs (target/debug/build/ricemath-ht-conv/d57597640d285d86/out/release-d57597640d285d86)
+
+running 2 tests
+test version_is_0_1_1 ... ok
+test readme_table_names_every_public_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-ht-conv/e40ea0df01a3d6bc/out/replay_guard-e40ea0df01a3d6bc)
+
+running 15 tests
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_a_falling_value - should panic ... ok
+test both_files_hold_the_plan ... ok
+test replay_rejects_a_missing_range_flag - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_petukhov_constant_in_gnielinski - should panic ... ok
+test replay_rejects_a_wrong_heat_flow - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test variants_parse ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+
+     Running tests/rough_friction.rs (target/debug/build/ricemath-ht-conv/cd502916ca754bb3/out/rough_friction-cd502916ca754bb3)
+
+running 2 tests
+test smooth_limit_approximations_and_heat_transfer ... ok
+test generated_rows_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shah_entry_mean.rs (target/debug/build/ricemath-ht-conv/ed0ba97a46973f78/out/shah_entry_mean-ed0ba97a46973f78)
+
+running 3 tests
+test zero_length_ratio_and_reynolds_flag ... ok
+test generated_rows_meet_oracle_and_graetz_bounds ... ok
+test rises_inside_each_piece_and_agrees_across_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-ht-conv/7ec7a1ae4b9678d6/out/sverif-7ec7a1ae4b9678d6)
+
+running 17 tests
+test branch_and_limit_probes_d3 ... ok
+test colebrook_non_convergence_is_no_value ... ok
+test discontinuities_pole_and_branch_switch ... ok
+test identities_rows_and_hydraulic_diameter ... ok
+test dittus_boelter_f32_rounds_once ... ok
+test fresh_points_have_at_least_three_inputs ... ok
+test negative_input_is_invalid_input ... ok
+test fresh_points_cover_spec_inventory ... ok
+test first_invalid_argument_is_reported_first ... ok
+test range_endpoints_and_neighbours ... ok
+test opposing_mixed_convection_no_value ... ok
+test edge_zero_subnormal_extreme_give_finite_or_error ... ok
+test nan_and_infinity_are_invalid_input ... ok
+test no_ignore_or_skip_controls_in_test_sources ... ok
+test replay_helper_still_accepts_the_fixture_rows ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/tube_bank.rs (target/debug/build/ricemath-ht-conv/7174db718eb41a03/out/tube_bank-7174db718eb41a03)
+
+running 8 tests
+test aligned_velocity_ratio_at_pitch_two ... ok
+test f32_agrees_with_f64 ... ok
+test nusselt_scales_as_prandtl_to_the_036 ... ok
+test row_correction_ends_and_table_ends ... ok
+test zero_rows_is_invalid ... ok
+test row_correction_does_not_fall ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-ht-conv/a807d1a9f7f5ab61/out/validation_report-a807d1a9f7f5ab61)
+
+running 2 tests
+test worst_is_finite_and_rows_sum ... ok
+test report_matches_file ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
+
+   Doc-tests ricemath_ht_conv
+
+running 57 tests
+test src/cylinder_sphere.rs - cylinder_sphere::perkins_leppert_cylinder_nusselt (line 262) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::fand_cylinder_nusselt (line 235) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::whitaker_sphere_nusselt (line 190) ... ok
+test src/enclosure.rs - enclosure::hollands_horizontal_enclosure_nusselt (line 77) ... ok
+test src/enclosure.rs - enclosure::catton_vertical_enclosure_nusselt (line 169) ... ok
+test src/enclosure.rs - enclosure::globe_dropkin_horizontal_enclosure_nusselt (line 123) ... ok
+test src/annulus.rs - annulus::concentric_spheres_conductivity_ratio (line 136) ... ok
+test src/annulus.rs - annulus::concentric_cylinders_conductivity_ratio (line 74) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::churchill_bernstein_cylinder_nusselt (line 77) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::sanitjai_goldstein_cylinder_nusselt (line 295) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_heat_flux_local_nusselt (line 400) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::zukauskas_cylinder_nusselt (line 128) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_flat_plate_local_nusselt (line 268) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_average_nusselt (line 124) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_mixed_average_nusselt (line 215) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_local_nusselt (line 80) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_heat_flux_local_nusselt (line 357) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_local_nusselt (line 167) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_heat_flux_local_nusselt (line 313) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_laminar_factor (line 443) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_turbulent_factor (line 472) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_lower_hot_nusselt (line 110) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_upper_hot_nusselt (line 64) ... ok
+test src/internal_classic.rs - internal_classic::colburn_nusselt (line 95) ... ok
+test src/internal_classic.rs - internal_classic::lyon_nusselt (line 249) ... ok
+test src/internal_classic.rs - internal_classic::petukhov_nusselt (line 137) ... ok
+test src/internal_classic.rs - internal_classic::sieder_tate_turbulent_nusselt (line 50) ... ok
+test src/internal_classic.rs - internal_classic::seban_shimazaki_nusselt (line 183) ... ok
+test src/internal_classic.rs - internal_classic::skupinski_nusselt (line 216) ... ok
+test src/internal_laminar.rs - internal_laminar::hausen_nusselt (line 73) ... ok
+test src/internal_laminar.rs - internal_laminar::rectangular_hydraulic_diameter (line 345) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_entry_mean_nusselt_t (line 214) ... ok
+test src/estimate.rs - estimate::Estimate<T>::in_range (line 35) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_h1 (line 301) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_t (line 258) ... ok
+test src/internal_turbulent.rs - internal_turbulent::colebrook_friction_factor (line 282) ... ok
+test src/internal_laminar.rs - internal_laminar::sieder_tate_laminar_nusselt (line 116) ... ok
+test src/enclosure.rs - enclosure::macgregor_emery_vertical_enclosure_nusselt (line 226) ... ok
+test src/internal_laminar.rs - internal_laminar::vdi_laminar_mean_nusselt_t (line 166) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt (line 54) ... ok
+test src/internal_turbulent.rs - internal_turbulent::gnielinski_nusselt (line 109) ... ok
+test src/internal_turbulent.rs - internal_turbulent::petukhov_friction_factor (line 160) ... ok
+test src/internal_turbulent.rs - internal_turbulent::swamee_jain_friction_factor (line 239) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_horizontal_cylinder_nusselt (line 136) ... ok
+test src/internal_turbulent.rs - internal_turbulent::haaland_friction_factor (line 199) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_laminar_nusselt (line 94) ... ok
+test src/natural_external.rs - natural_external::kuehn_goldstein_horizontal_cylinder_nusselt (line 365) ... ok
+test src/natural_external.rs - natural_external::churchill_sphere_natural_nusselt (line 179) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt (line 220) ... ok
+test src/natural_external.rs - natural_external::popiel_churchill_vertical_cylinder_nusselt (line 315) ... ok
+test src/natural_external.rs - natural_external::richardson_number (line 279) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_nusselt (line 54) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio (line 271) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt (line 122) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_row_correction (line 201) ... ok
+test src/estimate.rs - estimate::Estimate<T>::checked (line 70) ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.73s; merged doctests compilation took 0.69s
+
+== cargo doc, warnings are errors
+    Checking ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+ Documenting ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+    Checking ricemath-ht-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/capi)
+ Documenting ricemath-ht-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/capi)
+ Documenting ricemath-ht-conv-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.59s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/target/doc/ricemath_ht_conv/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.13s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: C99 smoke test
+607 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+   Compiling ricemath-ht-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.30s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.12s
+types check: 5 exports, 8 declarations, 60 members match
+wasm replay: 8052 fixture rows with equal bits (f64 4026, f32 4026), 24 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
