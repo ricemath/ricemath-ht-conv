@@ -144,7 +144,9 @@ function makeFunctions(exports, names, single) {
  */
 async function packagedBytes() {
     const url = new URL("htconv.wasm", import.meta.url);
-    if (typeof process !== "undefined" && process.versions?.node) {
+    /** The Node `process` global, read through globalThis so no Node type declarations are needed. */
+    const host = /** @type {{ process?: { versions?: { node?: string } } }} */ (/** @type {unknown} */ (globalThis));
+    if (host.process?.versions?.node) {
         const { readFile } = await import("node:fs/promises");
         const { fileURLToPath } = await import("node:url");
         return readFile(fileURLToPath(url));
