@@ -1653,3 +1653,25 @@ ok  	github.com/ricemath/ricemath-ht-conv-rust/go/cgo	0.090s
 ?   	github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+17 files already formatted
+
+== Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
