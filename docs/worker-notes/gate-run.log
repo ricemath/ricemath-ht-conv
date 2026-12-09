@@ -1989,3 +1989,15 @@ ok 27 - Given all fixtures, when Excel replays native R rows, then bits and erro
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/excel-xll/src/xll.c.
 71710 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/excel-xll/tests/harness.c.
+146925 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/target/xll/wine'
+HTCONV.COLBURN_NUSSELT(10000,0.7) = 32.3663591822
+HTCONV.CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT(10000,0.7) = 53.3277886702
+HTCONV.HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT(10000) = 2.3910930132
+HTCONV.COLBURN_NUSSELT(-1,0.7) = #NUM!
+XLL replay: 4026 f64 rows, 0 unregistered, 4026 f32 skipped, 0 differences
+XLL: 54 registrations and UDFs checked; 0 failures
+
+GATE GREEN
