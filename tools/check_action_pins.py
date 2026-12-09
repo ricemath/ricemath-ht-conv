@@ -39,14 +39,6 @@ def check_text(name: str, text: str) -> list[str]:
     return problems
 
 
-def check_dir(folder: str) -> list[str]:
-    """Return the problems of every *.yml file in the folder."""
-    problems = []
-    for path in sorted(pathlib.Path(folder).glob("*.yml")):
-        problems.extend(check_text(str(path), path.read_text(encoding="utf-8")))
-    return problems
-
-
 def self_test() -> int:
     """Check the bad pin, a short sha and a correct file; return 0 when all pass."""
     good = (
@@ -75,7 +67,9 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
     folder = next((arg for arg in argv if not arg.startswith("--")), ".github/workflows")
-    problems = check_dir(folder)
+    problems = []
+    for path in sorted(pathlib.Path(folder).glob("*.yml")):
+        problems.extend(check_text(str(path), path.read_text(encoding="utf-8")))
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0
