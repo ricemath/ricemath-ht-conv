@@ -53,16 +53,21 @@ def parse_jobs(lines: list[str]) -> dict[str, dict]:
     return jobs
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one problem string, with file and line, for each rule the workflow text breaks."""
+def _action_problems(name: str, lines: list[str]) -> list[str]:
+    """Return one problem per `uses:` line whose action is not pinned by a 40-character sha."""
     problems = []
-    lines = text.split("\n")
     for number, line in enumerate(lines, start=1):
         match = USES.match(line)
         if match and not SHA_PIN.search(match.group(1)):
             problems.append(
                 f"{name}:{number}: action {match.group(1)} is not pinned by a 40-character sha"
             )
+    return problems
+
+
+def _tag_problems(name: str, lines: list[str]) -> list[str]:
+    """Return the problems with the tag trigger and with the tag/version check."""
+    problems = []
     tag_lines = [(n, ln) for n, ln in enumerate(lines, start=1) if re.match(r"^\s*tags:", ln)]
     if not tag_lines:
         problems.append(f"{name}:1: no tag trigger; the tag pattern must be npm-v*")
@@ -74,6 +79,12 @@ def check_text(name: str, text: str) -> list[str]:
             f"{name}:1: tag/version check is missing: the tag must equal npm-v + "
             "the version in wasm/js/package.json"
         )
+    return problems
+
+
+def _publish_problems(name: str, lines: list[str]) -> list[str]:
+    """Return the problems with each real publish line: its job needs a tag and environment npm."""
+    problems = []
     for job_name, job in parse_jobs(lines).items():
         for number in job["publish"]:
             if "github.ref_type == 'tag'" not in job["if"]:
@@ -86,6 +97,12 @@ def check_text(name: str, text: str) -> list[str]:
                     f"{name}:{number}: npm publish has no `environment: npm` (job {job_name})"
                 )
     return problems
+
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one problem string, with file and line, for each rule the workflow text breaks."""
+    lines = text.split("\n")
+    return _action_problems(name, lines) + _tag_problems(name, lines) + _publish_problems(name, lines)
 
 
 GOOD = """name: npm
