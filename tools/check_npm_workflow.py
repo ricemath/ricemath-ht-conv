@@ -13,6 +13,7 @@ Standard library only. Offline: reads the file, nothing else.
 Usage: check_npm_workflow.py [--self-test] [WORKFLOW_FILE]
 """
 
+import pathlib
 import re
 import sys
 
@@ -24,51 +25,56 @@ PUBLISH = re.compile(r"\bnpm publish\b")
 TAG_CHECK = re.compile(r"npm-v\$\(.*package\.json")
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one problem string, with file and line, for each rule the workflow text breaks."""
-    problems = []
-    lines = text.split("\n")
+def parse_jobs(lines: list[str]) -> dict[str, dict]:
+    """Return each job with its job-level `if`, `environment` and publish line numbers."""
     jobs: dict[str, dict] = {}
     current = None
     in_jobs = False
-    tag_lines = []
     for number, line in enumerate(lines, start=1):
         if line.startswith("jobs:"):
             in_jobs = True
             continue
-        if in_jobs and line and not line.startswith(" ") and not line.startswith("#"):
+        if in_jobs and line and not line.startswith((" ", "#")):
             in_jobs = False
-        if in_jobs and JOB_HEADER.match(line):
-            current = JOB_HEADER.match(line).group(1)
+        if not in_jobs:
+            continue
+        header = JOB_HEADER.match(line)
+        if header:
+            current = header.group(1)
             jobs[current] = {"if": "", "environment": "", "publish": []}
             continue
-        if current is not None and in_jobs:
-            key = JOB_KEY.match(line)
-            if key:
-                jobs[current][key.group(1)] = key.group(2).strip()
-            if PUBLISH.search(line) and "--dry-run" not in line:
-                jobs[current]["publish"].append(number)
-        if re.match(r"^\s*tags:", line):
-            tag_lines.append((number, line))
+        if current is None:
+            continue
+        key = JOB_KEY.match(line)
+        if key:
+            jobs[current][key.group(1)] = key.group(2).strip()
+        if PUBLISH.search(line) and "--dry-run" not in line:
+            jobs[current]["publish"].append(number)
+    return jobs
+
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one problem string, with file and line, for each rule the workflow text breaks."""
+    problems = []
+    lines = text.split("\n")
+    for number, line in enumerate(lines, start=1):
         match = USES.match(line)
         if match and not SHA_PIN.search(match.group(1)):
             problems.append(
                 f"{name}:{number}: action {match.group(1)} is not pinned by a 40-character sha"
             )
-
+    tag_lines = [(n, ln) for n, ln in enumerate(lines, start=1) if re.match(r"^\s*tags:", ln)]
     if not tag_lines:
         problems.append(f"{name}:1: no tag trigger; the tag pattern must be npm-v*")
     for number, line in tag_lines:
-        if '"npm-v*"' not in line and "'npm-v*'" not in line and "npm-v*" not in line:
+        if "npm-v*" not in line:
             problems.append(f"{name}:{number}: tag pattern is not npm-v*")
-
     if not any(TAG_CHECK.search(line) for line in lines):
         problems.append(
             f"{name}:1: tag/version check is missing: the tag must equal npm-v + "
             "the version in wasm/js/package.json"
         )
-
-    for job_name, job in jobs.items():
+    for job_name, job in parse_jobs(lines).items():
         for number in job["publish"]:
             if "github.ref_type == 'tag'" not in job["if"]:
                 problems.append(
@@ -162,8 +168,7 @@ def main(argv: list[str]) -> int:
         print(__doc__, file=sys.stderr)
         return 2
     path = argv[0]
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = pathlib.Path(path).read_text(encoding="utf-8")
     problems = check_text(path, text)
     for problem in problems:
         print(problem, file=sys.stderr)
