@@ -63,6 +63,8 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 }
 if (bad) process.exit(1);
 JS_PINS
+
+step "action pin check: old publish pin and short shas"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
