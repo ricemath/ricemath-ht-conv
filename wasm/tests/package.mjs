@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 
@@ -58,6 +58,31 @@ test('the build output and the tarball file list follow the "files" list', () =>
     const paths = pack.files.map(f => f.path).sort();
     assert.ok(paths.includes('htconv.wasm'), 'tarball lists htconv.wasm');
     assert.deepEqual(paths, [...pkg.files, 'package.json'].sort());
+});
+
+test('package.json repository, homepage, bugs and version follow the root Cargo.toml', () => {
+    const cargo = readFileSync(join(repo, 'Cargo.toml'), 'utf8');
+    const crate = cargo.match(/^repository\s*=\s*"([^"]+)"/m);
+    assert.ok(crate, 'Cargo.toml: field "repository" is missing');
+    const repository = crate[1];
+    const crateVersion = cargo.match(/^version\s*=\s*"([^"]+)"/m);
+    assert.ok(crateVersion, 'Cargo.toml: field "version" is missing');
+    const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
+    assert.equal(pkg.repository?.url, `git+${repository}.git`, 'package.json field "repository.url" must be "git+" + Cargo.toml repository + ".git"');
+    assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field "repository.directory" must be "wasm/js"');
+    assert.ok(pkg.homepage?.startsWith(repository), 'package.json field "homepage" must start with the Cargo.toml repository');
+    assert.ok(pkg.bugs?.url?.startsWith(repository), 'package.json field "bugs.url" must start with the Cargo.toml repository');
+    assert.equal(pkg.version, crateVersion[1], 'package.json field "version" must equal the Cargo.toml version');
+});
+
+test('no file of the packed tarball names the old repository ricemath-ht-conv-rust', () => {
+    const root = dirname(installed);
+    const old = Buffer.from('ricemath-ht-conv-rust');
+    for (const entry of pack.files) {
+        const file = join(root, entry.path);
+        if (!existsSync(file)) continue;
+        assert.equal(readFileSync(file).includes(old), false, `tarball file "${entry.path}" names ricemath-ht-conv-rust`);
+    }
 });
 
 test('load() with no argument loads the packaged .wasm and matches the recorded result', async () => {
