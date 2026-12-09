@@ -1635,3 +1635,21 @@ wasm replay: 8052 fixture rows with equal bits (f64 4026, f32 4026), 24 wrapper 
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-ht-conv-rust/go	4.368s
+ok  	github.com/ricemath/ricemath-ht-conv-rust/go/cgo	1.870s
+?   	github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-ht-conv-rust/go	0.008s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-ht-conv-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkZukauskasTubeBankNusseltGo-88                 	       1	     12860 ns/op
+BenchmarkZukauskasTubeBankNusseltCgo-88                	       1	     39471 ns/op
+BenchmarkConcentricCylindersConductivityRatioGo-88     	       1	      4752 ns/op
+BenchmarkConcentricCylindersConductivityRatioCgo-88    	       1	     24758 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-ht-conv-rust/go/cgo	0.090s
+?   	github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
