@@ -25,7 +25,7 @@ console.log(db.value.toPrecision(15), db.outOfRange);
 // 199.419237807658 null
 const colburn = htconv.f64.colburnNusselt(1e5, 0.7);
 console.log(colburn.value.toPrecision(6), colburn.outOfRange);
-// COLBURN_EXPECTED
+// 204.218 null
 const single = htconv.f32.dittusBoelterNusselt(1e5, 0.7, HEAT_FLOW.TO_FLUID);
 console.log(single.value.toPrecision(6), single.outOfRange);
 // 199.419 null
