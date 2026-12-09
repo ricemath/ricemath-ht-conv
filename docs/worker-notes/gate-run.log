@@ -1692,3 +1692,22 @@ All checks passed!
    Compiling pyo3 v0.30.1
    Compiling once_cell v1.21.4
    Compiling ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhtconv-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 34.62s
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 0.20s
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 28%]
+........................................................................ [ 57%]
+........................................................................ [ 86%]
+.................................                                        [100%]
+249 passed in 3.64s
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
