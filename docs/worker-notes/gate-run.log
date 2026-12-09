@@ -1793,3 +1793,194 @@ test_replay: 2 of 2 passed
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches JSDoc, lists 54 functions and exactly the registration map
+ok 1 - functions.json matches JSDoc, lists 54 functions and exactly the registration map
+  ---
+  duration_ms: 288.804311
+  type: 'test'
+  ...
+# Subtest: rejects TUBE_BANK_MAX_VELOCITY_RATIO (functions-json --check)
+ok 2 - rejects TUBE_BANK_MAX_VELOCITY_RATIO (functions-json --check)
+  ---
+  duration_ms: 284.379078
+  type: 'test'
+  ...
+# Subtest: rejects LYON_NUSSELT: missing description (functions-json)
+ok 3 - rejects LYON_NUSSELT: missing description (functions-json)
+  ---
+  duration_ms: 130.09437
+  type: 'test'
+  ...
+# Subtest: rejects CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text (functions-json)
+ok 4 - rejects CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text (functions-json)
+  ---
+  duration_ms: 127.4508
+  type: 'test'
+  ...
+# Subtest: rejects namespace (check-manifest)
+ok 5 - rejects namespace (check-manifest)
+  ---
+  duration_ms: 93.468093
+  type: 'test'
+  ...
+# Subtest: rejects excel\\/missing.js (check-manifest)
+ok 6 - rejects excel\\/missing.js (check-manifest)
+  ---
+  duration_ms: 96.645055
+  type: 'test'
+  ...
+# Subtest: rejects excel\\/missing.js (build dist)
+ok 7 - rejects excel\\/missing.js (build dist)
+  ---
+  duration_ms: 135.033672
+  type: 'test'
+  ...
+# Subtest: rejects not well formed (check-manifest)
+ok 8 - rejects not well formed (check-manifest)
+  ---
+  duration_ms: 107.223912
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 9 - engine requires initialization
+  ---
+  duration_ms: 2.557578
+  type: 'test'
+  ...
+# Subtest: custom functions return the exact f64 wrapper value
+ok 10 - custom functions return the exact f64 wrapper value
+  ---
+  duration_ms: 22.172478
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to NUM and name the input
+ok 11 - invalid inputs map to NUM and name the input
+  ---
+  duration_ms: 11.055028
+  type: 'test'
+  ...
+# Subtest: error kinds use the configured Excel factory; other errors pass through
+ok 12 - error kinds use the configured Excel factory; other errors pass through
+  ---
+  duration_ms: 7.403002
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects unavailable tools and does not change package files
+ok 13 - Excel gate rejects unavailable tools and does not change package files
+  ---
+  duration_ms: 1964.740792
+  type: 'test'
+  ...
+# Subtest: gate rejects lint exceptions without a named rule and reason
+ok 14 - gate rejects lint exceptions without a named rule and reason
+  ---
+  duration_ms: 370.554122
+  type: 'test'
+  ...
+# Subtest: gate accepts lint examples as string data and valid exceptions
+ok 15 - gate accepts lint examples as string data and valid exceptions
+  ---
+  duration_ms: 132.365032
+  type: 'test'
+  ...
+# Subtest: documented Excel example matches the wasm results and source
+ok 16 - documented Excel example matches the wasm results and source
+  ---
+  duration_ms: 254.201689
+  type: 'test'
+  ...
+# Subtest: changed output lines fail with the document line number
+ok 17 - changed output lines fail with the document line number
+  ---
+  duration_ms: 41.836518
+  type: 'test'
+  ...
+# Subtest: guide names every generated function and its arguments
+ok 18 - guide names every generated function and its arguments
+  ---
+  duration_ms: 10.442383
+  type: 'test'
+  ...
+# Subtest: guide contains user sections and marks owner sideload checks
+ok 19 - guide contains user sections and marks owner sideload checks
+  ---
+  duration_ms: 4.416839
+  type: 'test'
+  ...
+# Subtest: Given two inputs per new function, when called, then Excel and wasm equal direct Rust bits
+ok 20 - Given two inputs per new function, when called, then Excel and wasm equal direct Rust bits
+  ---
+  duration_ms: 298.525619
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel reports NUM or VALUE
+ok 21 - Given invalid inputs in each module, when called, then Excel reports NUM or VALUE
+  ---
+  duration_ms: 53.179109
+  type: 'test'
+  ...
+# Subtest: Given domain limits, when called, then integer bounds and no-value errors are preserved
+ok 22 - Given domain limits, when called, then integer bounds and no-value errors are preserved
+  ---
+  duration_ms: 1.012286
+  type: 'test'
+  ...
+# Subtest: Given extrapolated inputs, when called, then Excel returns the wrapper value
+ok 23 - Given extrapolated inputs, when called, then Excel returns the wrapper value
+  ---
+  duration_ms: 0.996151
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the wrapper member
+ok 24 - Given a missing custom function, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 48.701778
+  type: 'test'
+  ...
+# Subtest: Given a noncallable export, when coverage runs, then it names the wrapper member
+ok 25 - Given a noncallable export, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 0.985365
+  type: 'test'
+  ...
+# Subtest: Given fixture files, when parsed, then rows stay inside the checkout and retain arguments
+ok 26 - Given fixture files, when parsed, then rows stay inside the checkout and retain arguments
+  ---
+  duration_ms: 16.452996
+  type: 'test'
+  ...
+# Excel replay: 5216 f64 rows with equal bits/errors; 0 unbound fixture rows
+# Subtest: Given all fixtures, when Excel replays native R rows, then bits and errors match
+ok 27 - Given all fixtures, when Excel replays native R rows, then bits and errors match
+  ---
+  duration_ms: 893.065769
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3176.897636
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work)
+   Compiling ricemath-ht-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117187-9b163594211943d181ff32e270421d87/demand-c82adb850aef405189ac2a2730395934-20261208-215916/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.90s
+
+== XLL: cross build with -Werror
