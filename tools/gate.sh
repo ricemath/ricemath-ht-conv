@@ -453,6 +453,9 @@ if [ -f target/capi/example.expected ]; then
   diff -u target/capi/example.expected target/wasm/example.expected
 fi
 
+step "WebAssembly: npm README example, sections and links"
+node --test wasm/tests/readme.mjs
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
