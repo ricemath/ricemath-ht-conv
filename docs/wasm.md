@@ -11,7 +11,17 @@ The module calls the C library for all 31 functions in f64 and f32, without host
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/ht-conv
+```
+
+Use Node 22 or later.
+The npm page is https://www.npmjs.com/package/@ricemath/ht-conv.
+The source is at https://github.com/ricemath/ricemath-ht-conv.
+
+## Build from source
 
 The owner installs the Rust target once; the gate does not install it:
 
@@ -96,7 +106,7 @@ and returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
 `version` is the module's version string; `exports` includes its memory and ABI
 functions. `functionNames` is a frozen array of the 31 snake_case names read
 from the module. The wrapper resolves function numbers through this array.
-The package is private and contains no `.wasm` file; the caller supplies bytes.
+The package holds the `htconv.wasm` file; `load()` with no argument reads it. The caller can also supply bytes.
 `htconv.d.ts` declares the value exports and the types `Estimate`, `Functions`,
 and `Htconv`.
 
@@ -179,7 +189,7 @@ console.log(estimate.value.toPrecision(15), estimate.outOfRange);
   set, not an error.
 - The module binds the 31 functions of the C library.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/ht-conv` in `wasm/js/package.json` is private and not published.
+- `@ricemath/ht-conv` is the npm package of `wasm/js/`.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits
