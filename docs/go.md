@@ -18,16 +18,16 @@
 
 ## Use
 
-Use Go 1.24 or newer. Module: `github.com/ricemath/ricemath-ht-conv-rust/go`; package: `htconv`. No third-party dependencies or `go.sum`.
+Use Go 1.24 or newer. Module: `ricemath.com/ht-conv`; package: `htconv`. No third-party dependencies or `go.sum`.
 The module is not published. Clone the repository and add this to your application's `go.mod`, substituting your clone's absolute path:
 
 ```go
-require github.com/ricemath/ricemath-ht-conv-rust/go v0.0.0
-replace github.com/ricemath/ricemath-ht-conv-rust/go => /path/to/clone/go
+require ricemath.com/ht-conv v0.0.0
+replace ricemath.com/ht-conv => /path/to/clone/go
 ```
 
 ```go
-import htconv "github.com/ricemath/ricemath-ht-conv-rust/go"
+import htconv "ricemath.com/ht-conv"
 ```
 
 Choose `float32` or `float64` explicitly, for example `htconv.HollandsHorizontalEnclosureNusselt[float32](0)`, or infer from typed arguments. Untyped floating constants infer `float64`. `Float` is `~float32 | ~float64`, including named types with those underlying types.
@@ -199,7 +199,7 @@ error: invalid input re: must be finite and greater than 0
 The optional package imports as:
 
 ```go
-import htconvcgo "github.com/ricemath/ricemath-ht-conv-rust/go/cgo"
+import htconvcgo "ricemath.com/ht-conv/cgo"
 ```
 
 Build the Rust static library from the repository root before building a Go application with cgo:

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	htconv "github.com/ricemath/ricemath-ht-conv-rust/go"
+	htconv "ricemath.com/ht-conv"
 )
 
 func ExampleConcentricCylindersConductivityRatio() {

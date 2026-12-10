@@ -30,7 +30,7 @@ func TestChurchillChuVerticalPlateNusseltChurchillChuVerticalPlateLaminarNusselt
 
 // Supplements use different layouts; share success/error/range checks without changing fixture data.
 func replaySupplement[T Float](t *testing.T, stem string, count int) {
-	path, table := replayFixture[T]("../tests/data/" + stem)
+	path, table := replayFixture[T](t, "tests/data/"+stem)
 	for _, r := range table.Rows {
 		var e Estimate[T]
 		var err error

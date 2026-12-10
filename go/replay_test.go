@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
+	"ricemath.com/ht-conv/internal/fixture"
 )
 
 type replayChecks []string
@@ -27,6 +27,8 @@ type replaySink interface {
 	Helper()
 	Errorf(string, ...any)
 	Logf(string, ...any)
+	Fatalf(string, ...any)
+	Skipf(string, ...any)
 }
 
 // num accepts the fixture's nan, inf, -inf and shortest round-trip decimal text.
@@ -74,7 +76,7 @@ func replay3[T Float](t replaySink, name string, f func(T, T, T) (Estimate[T], e
 // Error kinds/names and range flags must match exactly. All failures share one Errorf.
 func replay[T Float](t replaySink, name string, f func(string, []T) (Estimate[T], error)) replayReport {
 	t.Helper()
-	path, table := replayFixture[T]("../tests/fixtures/values")
+	path, table := replayFixture[T](t, "testdata/fixtures/values")
 	report, failures := replayTable(table, name, f, 0)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s %s\n%s", path, name, strings.Join(failures, "\n"))
@@ -83,15 +85,22 @@ func replay[T Float](t replaySink, name string, f func(string, []T) (Estimate[T]
 	return report
 }
 
-func replayFixture[T Float](stem string) (string, *fixture.Table) {
+// replayFixture reads a table. A stem that starts with "testdata/" is read in go/;
+// any other stem is a path from the repository root (a repository-only test).
+func replayFixture[T Float](t repoT, stem string) (string, *fixture.Table) {
+	t.Helper()
 	if is32[T]() {
 		stem += "_f32"
 	}
-	table, err := fixture.Read(stem + ".tsv")
+	path := stem + ".tsv"
+	if !strings.HasPrefix(stem, "testdata/") {
+		path = repoPath(t, path)
+	}
+	table, err := fixture.Read(path)
 	if err != nil {
 		panic(err)
 	}
-	return stem + ".tsv", table
+	return path, table
 }
 
 func replayTable[T Float](table *fixture.Table, name string, f func(string, []T) (Estimate[T], error), xRelative float64) (replayReport, replayChecks) {
@@ -169,7 +178,7 @@ func replayValue[T Float](get func(string) string, est Estimate[T], r *replayRep
 // Normalize supplement rows for shared checks; X is 1e-12 relative in float64, absent in float32.
 func replayCylinderMore[T Float](t *testing.T) {
 	t.Helper()
-	path, raw := replayFixture[T]("../tests/data/cylinder_more")
+	path, raw := replayFixture[T](t, "tests/data/cylinder_more")
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k range x mono")}
 	// The supplement has no column header: Read retained its first row as Columns.
 	for _, r := range append([][]string{raw.Columns}, raw.Rows...) {
@@ -205,6 +214,8 @@ type replayCapture struct{ message string }
 func (*replayCapture) Helper()                          {}
 func (c *replayCapture) Errorf(format string, a ...any) { c.message = fmt.Sprintf(format, a...) }
 func (*replayCapture) Logf(string, ...any)              {}
+func (c *replayCapture) Fatalf(format string, a ...any) { c.message = fmt.Sprintf(format, a...) }
+func (*replayCapture) Skipf(string, ...any)             {}
 
 // Given a perturbed result, when replay checks it, then failures start with "failed rows".
 func TestReplayRejectsPerturbedValueAndMissingRows(t *testing.T) {

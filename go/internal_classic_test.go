@@ -16,7 +16,7 @@ func TestColburnNusseltReplay(t *testing.T) { replayClassic[float64](t); replayC
 
 func replayLiquidMetal[T Float](t *testing.T) {
 	t.Helper()
-	path, raw := replayFixture[T]("../tests/data/liquid_metal")
+	path, raw := replayFixture[T](t, "tests/data/liquid_metal")
 	rows := append([][]string{raw.Columns}, raw.Rows...)
 	for _, r := range rows {
 		e, err := callLiquidMetal(r[0], T(num(r[2])))

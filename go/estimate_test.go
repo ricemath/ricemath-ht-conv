@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
+	"ricemath.com/ht-conv/internal/fixture"
 )
 
 // Given range checks, when multiple bounds fail, then the first name survives.
@@ -76,7 +76,7 @@ func TestEstimateCheckedAndInRange(t *testing.T) {
 // Given shared fixture values, when wrapped, then their value and range flag survive.
 func TestEstimateFixtureReplay(t *testing.T) {
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + name)
+		table, err := fixture.Read("testdata/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}

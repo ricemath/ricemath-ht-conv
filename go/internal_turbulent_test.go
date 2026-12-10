@@ -17,7 +17,7 @@ func replayTurbulent[T Float](t *testing.T) {
 	})
 	g, p := replay3(t, "gnielinski_nusselt", GnielinskiNusselt[T]), replay1(t, "petukhov_friction_factor", PetukhovFrictionFactor[T])
 	require(t, d.rows+g.rows+p.rows == 818 && d.errorRows+g.errorRows+p.errorRows == 174, d, g, p)
-	path, table := replayFixture[T]("../tests/data/rough_friction")
+	path, table := replayFixture[T](t, "tests/data/rough_friction")
 	for _, r := range table.Rows {
 		if i := table.Col("error"); r[i] != "-" && r[i] != "NoValue" {
 			r[i] = "InvalidInput:" + r[i]

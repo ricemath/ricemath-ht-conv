@@ -80,7 +80,7 @@ func TestChurchillOzoeHeatFluxLocalNusseltGeneratedRowsBothPrecisions(t *testing
 
 func heatFluxReplay[T Float](t *testing.T) {
 	t.Helper()
-	path, table := replayFixture[T]("../tests/data/heat_flux_plate")
+	path, table := replayFixture[T](t, "tests/data/heat_flux_plate")
 	calls := heatFluxCalls[T]()
 	for _, row := range table.Rows {
 		get := func(c string) string { return row[table.Col(c)] }
