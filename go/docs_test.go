@@ -147,28 +147,22 @@ func TestChangelogTopVersion(t *testing.T) {
 func TestNoReplaceLine(t *testing.T) {
 	banned := []string{"replace ricemath.com" + "/ht-conv", "github.com/ricemath/" + "ricemath-ht-conv-rust/go"}
 	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
+		if err != nil || (entry.IsDir() && entry.Name() != "testdata") {
 			return err
 		}
 		if entry.IsDir() {
-			if entry.Name() == "testdata" {
-				return filepath.SkipDir
-			}
+			return filepath.SkipDir
+		}
+		if ext := filepath.Ext(path); ext != ".go" && ext != ".md" && ext != ".mod" {
 			return nil
 		}
-		if !strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, ".md") && !strings.HasSuffix(path, ".mod") {
-			return nil
-		}
-		data, err := fs.ReadFile(os.DirFS("."), path)
-		if err != nil {
-			return err
-		}
+		data, err := os.ReadFile(path)
 		for _, text := range banned {
 			if strings.Contains(string(data), text) {
 				t.Errorf("%s names %q", path, text)
 			}
 		}
-		return nil
+		return err
 	})
 	if err != nil {
 		t.Fatal(err)
