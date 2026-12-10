@@ -160,7 +160,7 @@ The repository of this crate also contains a binding over the C library for WebA
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `htconv`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (package `htconv`, standard library only). Status: complete, not yet published. Install with `go get ricemath.com/ht-conv@latest`. Documentation: https://pkg.go.dev/ricemath.com/ht-conv. See also [docs/go.md](docs/go.md).
 
 ### Perl
 
