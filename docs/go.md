@@ -19,12 +19,13 @@
 ## Use
 
 Use Go 1.24 or newer. Module: `ricemath.com/ht-conv`; package: `htconv`. No third-party dependencies or `go.sum`.
-The module is not published. Clone the repository and add this to your application's `go.mod`, substituting your clone's absolute path:
+Install from the module proxy:
 
-```go
-require ricemath.com/ht-conv v0.0.0
-replace ricemath.com/ht-conv => /path/to/clone/go
+```sh
+go get ricemath.com/ht-conv@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 ```go
 import htconv "ricemath.com/ht-conv"
