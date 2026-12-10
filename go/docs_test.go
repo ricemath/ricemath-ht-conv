@@ -152,7 +152,7 @@ func TestNoReplaceLine(t *testing.T) {
 		if ext := filepath.Ext(path); ext != ".go" && ext != ".md" && ext != ".mod" {
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		for _, text := range banned {
 			if strings.Contains(string(data), text) {
 				t.Errorf("%s names %q", path, text)
