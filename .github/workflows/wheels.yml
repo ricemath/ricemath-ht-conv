@@ -27,22 +27,32 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: C library for the ctypes layer and native fixture results for the replay test
+      - name: Toolchain, licenses and native fixture results for the replay test
         shell: bash
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           rustup default 1.100.1
-          cargo build --release --locked -p ricemath-ht-conv-capi
-          mkdir -p python/pyrmathhtconv/_lib target/python
-          cp "target/release/${{ matrix.lib }}" python/pyrmathhtconv/_lib/
+          mkdir -p target/python
           cp LICENSE-MIT LICENSE-APACHE python/
           cargo run --release --locked -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
+      # The C library for the ctypes layer. On Linux it is built inside the manylinux container
+      # (before-script-linux below) so that it links against the same old glibc as the pyo3 module.
+      - name: C library for the ctypes layer (macOS, Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-ht-conv-capi
+          mkdir -p python/pyrmathhtconv/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathhtconv/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           target: ${{ matrix.target }}
-          # The C library is built on the host above; the manylinux container would hide it.
-          manylinux: "off"
+          manylinux: auto
+          before-script-linux: |
+            cargo build --release --locked -p ricemath-ht-conv-capi --manifest-path ../Cargo.toml
+            mkdir -p pyrmathhtconv/_lib
+            cp ../target/release/${{ matrix.lib }} pyrmathhtconv/_lib/
           args: --release --locked --out ../wheelhouse
       - name: Replay the fixtures through the installed wheel (pyo3 module in use)
         shell: bash
@@ -96,6 +106,6 @@ jobs:
               *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
             esac
           done
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist

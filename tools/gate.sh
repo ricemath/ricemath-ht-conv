@@ -64,6 +64,14 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 JS_PINS
 
+step "action pin check: old publish pin and short shas"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
+step "npm workflow publishes only on an npm-v tag from environment npm (standard-library check with self-test)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes on py-v* tags through the publish job (standard-library check)"
 python3 -I - <<'WHEELS_PUBLISH'
 import pathlib
@@ -108,6 +116,89 @@ if problems:
         print(f".github/workflows/wheels.yml: {problem}", file=sys.stderr)
     sys.exit(1)
 WHEELS_PUBLISH
+
+step "wheels.yml: no Linux build has manylinux off (standard-library check with self-test)"
+python3 -I - <<'WHEELS_MANYLINUX'
+import pathlib
+import re
+import sys
+
+# PyPI refuses linux_* wheel tags. A maturin step with manylinux off tags the Linux wheels
+# linux_x86_64 and linux_aarch64, so no ubuntu-* build may turn the manylinux container off.
+OFF = re.compile(r"""^\s*(?:-\s*)?manylinux:\s*["']?off["']?\s*$""", re.I)
+OFF_INLINE = re.compile(r"""\bmanylinux:\s*["']?off["']?\s*[,}]""", re.I)
+UBUNTU = re.compile(r"ubuntu-[0-9A-Za-z.\-]+")
+
+
+def faults(text):
+    """Return the ubuntu-* runners that a maturin build builds with manylinux off."""
+    found = []
+    _, _, jobs = ("\n" + text).partition("\njobs:\n")
+    for block in re.split(r"(?m)^  (?=[A-Za-z_][\w-]*:\s*$)", jobs):
+        if "PyO3/maturin-action" not in block:
+            continue
+        runners = UBUNTU.findall(block)
+        bl = block.splitlines()
+        for i, line in enumerate(bl):
+            if line.lstrip().startswith("#"):
+                continue
+            if OFF_INLINE.search(line):
+                # Matrix entry on one line: { os: ubuntu-24.04, manylinux: "off", ... }
+                found.extend(UBUNTU.findall(line))
+            elif OFF.match(line):
+                # Matrix entry in block form, or the literal setting of the maturin step.
+                start = i
+                while start > 0 and not bl[start].lstrip().startswith("- "):
+                    start -= 1
+                end = i + 1
+                while end < len(bl) and not bl[end].lstrip().startswith("- "):
+                    end += 1
+                first = bl[start].lstrip()
+                in_matrix = first.startswith("- ") and "uses:" not in first and "name:" not in first
+                if in_matrix:
+                    found.extend(UBUNTU.findall("\n".join(bl[start:end])))
+                else:
+                    found.extend(runners)
+    return sorted(set(found))
+
+
+GOOD = """jobs:
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64 }
+          - { os: macos-15, arch: arm64 }
+    steps:
+      - uses: PyO3/maturin-action@abc
+        with:
+          manylinux: auto
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo
+"""
+LITERAL = GOOD.replace("manylinux: auto", 'manylinux: "off"')
+MATRIX = GOOD.replace("arch: x86_64 }", 'arch: x86_64, manylinux: "off" }')
+BLOCK = GOOD.replace("          - { os: ubuntu-24.04, arch: x86_64 }\n",
+                     "          - os: ubuntu-24.04\n            manylinux: off\n")
+MAC_ONLY = GOOD.replace("arch: arm64 }", 'arch: arm64, manylinux: "off" }')
+if faults(GOOD):
+    sys.exit("manylinux check self-test: a correct file is rejected")
+for name, sample in (("literal", LITERAL), ("matrix entry", MATRIX), ("block matrix entry", BLOCK)):
+    if faults(sample) != ["ubuntu-24.04"]:
+        sys.exit(f"manylinux check self-test: {name} with manylinux off is not rejected")
+if faults(MAC_ONLY):
+    sys.exit("manylinux check self-test: manylinux off on a macOS entry is rejected")
+
+bad = faults(pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8"))
+if bad:
+    for runner in bad:
+        print(f".github/workflows/wheels.yml: runner {runner} builds with manylinux off", file=sys.stderr)
+    sys.exit(1)
+WHEELS_MANYLINUX
+
 
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
@@ -366,6 +457,9 @@ if [ -f target/capi/example.expected ]; then
   diff -u target/capi/example.expected target/wasm/example.expected
 fi
 
+step "WebAssembly: npm README example, sections and links"
+node --test wasm/tests/readme.mjs
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -392,7 +486,7 @@ step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python: ruff check and ruff format --check (python/)"

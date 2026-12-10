@@ -154,6 +154,8 @@ The repository of this crate also contains a binding over the C library for C (`
 
 ### WebAssembly and JavaScript
 
+Install for JavaScript with `npm install @ricemath/ht-conv`. See [docs/wasm.md](docs/wasm.md).
+
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/` and `wasm/js/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
