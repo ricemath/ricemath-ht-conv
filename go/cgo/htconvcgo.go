@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package htconvcgo
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	htconv "github.com/ricemath/ricemath-ht-conv-rust/go"
+	htconv "ricemath.com/ht-conv"
 )
 
 type call64 struct {

@@ -20,7 +20,7 @@ func TestHausenNusseltReplay(t *testing.T) { replayLaminar[float64](t); replayLa
 
 func replayEntry[T Float](t *testing.T, stem string) {
 	t.Helper()
-	path, table := replayFixture[T]("../tests/data/" + stem)
+	path, table := replayFixture[T](t, "tests/data/" + stem)
 	for _, r := range table.Rows {
 		get := func(name string) string { return r[table.Col(name)] }
 		re, pr, dl := T(num(get("re"))), T(num(get("pr"))), T(num(get("d_over_l")))

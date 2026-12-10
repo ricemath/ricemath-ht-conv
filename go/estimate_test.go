@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
+	"ricemath.com/ht-conv/internal/fixture"
 )
 
 // Given range checks, when multiple bounds fail, then the first name survives.

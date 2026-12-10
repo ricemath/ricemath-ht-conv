@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package htconvcgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	htconv "github.com/ricemath/ricemath-ht-conv-rust/go"
-	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
+	htconv "ricemath.com/ht-conv"
+	"ricemath.com/ht-conv/internal/fixture"
 )
 
 type agreementCase struct {

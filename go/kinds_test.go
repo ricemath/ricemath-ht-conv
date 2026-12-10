@@ -3,7 +3,7 @@ package htconv
 import (
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
+	"ricemath.com/ht-conv/internal/fixture"
 )
 
 // Given enum values, when formatted, then known variants have fixture spellings.

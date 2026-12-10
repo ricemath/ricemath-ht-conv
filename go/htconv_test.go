@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-ht-conv-rust/go/internal/fixture"
+	"ricemath.com/ht-conv/internal/fixture"
 )
 
 // Given the module, when metadata is read, then it matches the crate and has no dependencies.
@@ -23,7 +23,7 @@ func TestMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-ht-conv-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/ht-conv\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module: %s", mod)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
