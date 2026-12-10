@@ -3,8 +3,6 @@ package htconv
 import (
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"

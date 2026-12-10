@@ -26,9 +26,16 @@ func repoRoot() string {
 	}
 }
 
+// repoT is the part of testing.TB that repoPath needs.
+type repoT interface {
+	Helper()
+	Fatalf(string, ...any)
+	Skipf(string, ...any)
+}
+
 // repoPath returns the path of rel (from the repository root) or skips the test.
 // With RICEMATH_REPO_TESTS=1 a missing path fails the test.
-func repoPath(t testing.TB, rel string) string {
+func repoPath(t repoT, rel string) string {
 	t.Helper()
 	if root := repoRoot(); root != "" {
 		path := filepath.Join(root, filepath.FromSlash(rel))

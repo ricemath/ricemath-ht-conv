@@ -27,6 +27,8 @@ type replaySink interface {
 	Helper()
 	Errorf(string, ...any)
 	Logf(string, ...any)
+	Fatalf(string, ...any)
+	Skipf(string, ...any)
 }
 
 // num accepts the fixture's nan, inf, -inf and shortest round-trip decimal text.
@@ -85,7 +87,7 @@ func replay[T Float](t replaySink, name string, f func(string, []T) (Estimate[T]
 
 // replayFixture reads a table. A stem that starts with "testdata/" is read in go/;
 // any other stem is a path from the repository root (a repository-only test).
-func replayFixture[T Float](t testing.TB, stem string) (string, *fixture.Table) {
+func replayFixture[T Float](t repoT, stem string) (string, *fixture.Table) {
 	t.Helper()
 	if is32[T]() {
 		stem += "_f32"
@@ -212,6 +214,8 @@ type replayCapture struct{ message string }
 func (*replayCapture) Helper()                          {}
 func (c *replayCapture) Errorf(format string, a ...any) { c.message = fmt.Sprintf(format, a...) }
 func (*replayCapture) Logf(string, ...any)              {}
+func (c *replayCapture) Fatalf(format string, a ...any) { c.message = fmt.Sprintf(format, a...) }
+func (*replayCapture) Skipf(string, ...any)             {}
 
 // Given a perturbed result, when replay checks it, then failures start with "failed rows".
 func TestReplayRejectsPerturbedValueAndMissingRows(t *testing.T) {
