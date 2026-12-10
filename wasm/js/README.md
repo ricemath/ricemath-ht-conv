@@ -89,7 +89,7 @@ The numbers `re`, `pr` and `ra` are the Reynolds, Prandtl and Rayleigh numbers.
 Integer arguments, such as `layout` and `rows`, must be whole numbers.
 One module instance is for one thread.
 
-The gate replays 8052 fixture rows (4026 in `f64` and 4026 in `f32`) and requires equal bits with the native Rust results.
+The repository tests run 8052 fixture rows (4026 in `f64` and 4026 in `f32`) and requires equal bits with the native Rust results.
 An mpmath oracle at 70 digits checks the fixture values.
 
 ## Documentation
