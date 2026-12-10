@@ -3,6 +3,11 @@
 // This package requires cgo, a C compiler, and a previously built static library:
 // target/release/libricemath_ht_conv_capi.a. Without cgo it contains documentation only.
 //
+// It is for tests in a clone of this repository. Build the C library first
+// (cargo build --release of the capi crate, as tools/gate.sh does).
+// Then run go test -tags ricemath_capi ./cgo/... in the folder go/.
+// It does not work from the module cache.
+//
 // The 31 C correlations are available in float64 and with an F32 suffix in float32.
 // Functions use htconv.Estimate, htconv.HeatFlow, htconv.TubeLayout and htconv error types.
 // Arguments, units, validity ranges and methods follow the corresponding htconv functions.
