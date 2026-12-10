@@ -2,6 +2,7 @@ package htconv
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"regexp"
 	"strconv"
@@ -191,12 +192,16 @@ func TestZukauskasTubeBankNusseltInputOrder(t *testing.T) {
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := tubeBankPublicPorts()
 	found := make(map[string]bool)
+	src := repoDir(t, "src")
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)[<(]`)
 	for _, module := range []string{
 		"annulus", "cylinder_sphere", "enclosure", "flat_plate", "horizontal_plate",
 		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank",
 	} {
-		source := repoFile(t, "src/"+module+".rs")
+		source, err := fs.ReadFile(src, module+".rs")
+		if err != nil {
+			t.Fatal(err)
+		}
 		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		matches := pattern.FindAllStringSubmatch(production, -1)
 		if len(matches) == 0 {
