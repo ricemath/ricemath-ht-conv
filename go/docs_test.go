@@ -120,11 +120,7 @@ func TestGuideLinks(t *testing.T) {
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
-			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
-				t.Errorf("%s: link %q must be relative in go/ or https", name, target)
-				continue
-			}
-			if _, err := os.Stat(target); err != nil {
+			if _, err := os.Stat(target); err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
 				t.Errorf("%s: link %q: %v", name, target, err)
 			}
 		}
