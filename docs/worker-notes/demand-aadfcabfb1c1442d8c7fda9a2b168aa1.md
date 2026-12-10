@@ -7,3 +7,4 @@ Plan: add top-level env RUSTUP_TOOLCHAIN: 1.100.1 to .github/workflows/npm.yml; 
 04:11 gate run in background (bte5649fg); output buffered, not yet finished. Committed the env edit.
 - 2026-12-10T04:12:50Z launcher: no commit for 61 s; 463 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-aadfcabfb1c1442d8c7fda9a2b168aa1.md.
 - 2026-12-10T04:13:51Z launcher: no commit for 60 s; 523 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-aadfcabfb1c1442d8c7fda9a2b168aa1.md.
+- 2026-12-10T04:14:51Z launcher: no commit for 60 s; 584 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-aadfcabfb1c1442d8c7fda9a2b168aa1.md.
