@@ -83,15 +83,22 @@ func replay[T Float](t replaySink, name string, f func(string, []T) (Estimate[T]
 	return report
 }
 
-func replayFixture[T Float](stem string) (string, *fixture.Table) {
+// replayFixture reads a table. A stem that starts with "testdata/" is read in go/;
+// any other stem is a path from the repository root (a repository-only test).
+func replayFixture[T Float](t testing.TB, stem string) (string, *fixture.Table) {
+	t.Helper()
 	if is32[T]() {
 		stem += "_f32"
 	}
-	table, err := fixture.Read(stem + ".tsv")
+	path := stem + ".tsv"
+	if !strings.HasPrefix(stem, "testdata/") {
+		path = repoPath(t, path)
+	}
+	table, err := fixture.Read(path)
 	if err != nil {
 		panic(err)
 	}
-	return stem + ".tsv", table
+	return path, table
 }
 
 func replayTable[T Float](table *fixture.Table, name string, f func(string, []T) (Estimate[T], error), xRelative float64) (replayReport, replayChecks) {

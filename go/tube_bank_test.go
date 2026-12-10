@@ -198,10 +198,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"annulus", "cylinder_sphere", "enclosure", "flat_plate", "horizontal_plate",
 		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank",
 	} {
-		source, err := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		if err != nil {
-			t.Fatal(err)
-		}
+		source := repoFile(t, "src/"+module+".rs")
 		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		matches := pattern.FindAllStringSubmatch(production, -1)
 		if len(matches) == 0 {

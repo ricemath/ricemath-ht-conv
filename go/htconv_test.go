@@ -15,10 +15,7 @@ import (
 
 // Given the module, when metadata is read, then it matches the crate and has no dependencies.
 func TestMetadata(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	cargo := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("Version differs from Cargo.toml")
 	}
@@ -76,7 +73,7 @@ func TestErrors(t *testing.T) {
 func TestSharedFixtures(t *testing.T) {
 	want := strings.Fields("function variant a1 a2 a3 a4 a5 error o o_dec scale k range x mono")
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + name)
+		table, err := fixture.Read("testdata/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}

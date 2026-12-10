@@ -139,7 +139,7 @@ func errorKind(err error) string {
 // Given every wrapped fixture row, when both implementations run, then errors, flags and bounds agree.
 func TestFixtureAgreement(t *testing.T) {
 	for _, width := range []string{"", "_f32"} {
-		table, err := fixture.Read("../../tests/fixtures/values" + width + ".tsv")
+		table, err := fixture.Read("../testdata/fixtures/values" + width + ".tsv")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -229,7 +229,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func benchmarkArgs(b *testing.B, name string) (layout htconv.TubeLayout, args []float64) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

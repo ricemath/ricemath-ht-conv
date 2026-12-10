@@ -22,7 +22,7 @@ func TestHeatFlowAndTubeLayoutStrings(t *testing.T) {
 // Given fixture variants, when compared to enums, then every direction and layout is represented.
 func TestHeatFlowTubeLayoutFixtureReplay(t *testing.T) {
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + name)
+		table, err := fixture.Read("testdata/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}
