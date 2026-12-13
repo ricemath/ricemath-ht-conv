@@ -160,6 +160,11 @@ def self_test():
     assert check_page(page + f"\n{TECH}\nfixture\n", "p.md", names, plain) == []
     assert check_page(page.replace("## Release notes", "## Other"), "functions.md", names, plain) == []
     assert root_functions("pub use a::{b_c, D};\npub use e::f_g;\npub use error::Error;") == ["b_c", "f_g"]
+    # Given a canonical page, duplicate headers and empty explanations must fail.
+    assert check_functions(fn + "\n### beam_load\n", names)
+    assert check_functions(fn.replace(PLAIN + " Tells a load.", PLAIN), names)
+    # Given a Technical notes section, a later user section cannot hide banned text.
+    assert check_page(page + f"\n{TECH}\ninternal\n## More\nfixture\n", "p.md", names, plain)
     print("check_pages self-test ok")
 
 
