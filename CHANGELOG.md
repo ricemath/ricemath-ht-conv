@@ -4,10 +4,9 @@ This file lists what is new for a user in each release.
 
 ## 0.1.1 (2026-12-08)
 
-- Rust: the crate `ricemath-ht-conv` 0.1.1 is on crates.io (2026-12-08).
+- Rust: install `ricemath-ht-conv` 0.1.1 from crates.io.
 - JavaScript and TypeScript: the package `@ricemath/ht-conv` 0.1.1 is on npm (2026-12-11). It wraps the 31 functions of the library in a WebAssembly module. Each result has the same bits as the Rust build.
-- The version number is 0.1.1 in every package of this repository.
-- Also in this repository, with no package registry: the C library (static and shared library, a C header, every function in `f64` and `f32`), the Perl module, the MATLAB and Octave functions, the Excel functions and the Go package. Build them from a checkout. The pages for each language show how.
+- Also in this repository, with no package registry: the C library (static and shared library, a C header, every function in `f64` and `f32`), the Perl module, the MATLAB and Octave functions, the Excel functions and the Go package. Build these packages from a checkout; see their language pages for the steps. The pages for each language show how.
 - Python: the package `pyrmathhtconv` is in this repository. Install it with `pip install pyrmathhtconv` when it is on PyPI. It uses the C library through `ctypes` and needs no other package.
 
 ## 0.1.0 (2026-12-08)
