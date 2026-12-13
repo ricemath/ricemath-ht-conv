@@ -549,6 +549,582 @@ With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-7/5)`,
 `Ra_s = x * ra / (r^4 * s^5)`.
 The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
+## More tube flow functions
+
+These functions are available through their module paths, such as `internal_turbulent::colebrook_friction_factor`.
+
+### haaland_friction_factor
+
+**In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8.
+- `rel_roughness`: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05.
+
+**Result:** An Estimate with the Darcy friction factor (no unit).
+
+**It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the explicit Haaland formula.
+
+### swamee_jain_friction_factor
+
+**In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 5 000 to 10^8.
+- `rel_roughness`: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0.000001 to 0.05.
+
+**Result:** An Estimate with the Darcy friction factor (no unit).
+
+**It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the explicit Swamee-Jain formula.
+
+### colebrook_friction_factor
+
+**In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8.
+- `rel_roughness`: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05.
+
+**Result:** An Estimate with the Darcy friction factor (no unit).
+
+**It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero.
+
+**Method:** Solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
+
+### vdi_laminar_mean_nusselt_t
+
+**In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300.
+- `pr`: Prandtl number; finite and greater than zero. Validity range: 0.1 to 1 000.
+- `d_over_l`: inner diameter divided by tube length; finite and at least zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.66.
+
+**It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the VDI entry formula for a wall at a fixed temperature.
+
+### shah_entry_mean_nusselt_t
+
+**In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300.
+- `pr`: Prandtl number; finite and greater than zero.
+- `d_over_l`: inner diameter divided by tube length; finite and at least zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.657.
+
+**It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the three Shah entry formulas, selected by the inverse of the Graetz number.
+
+### shah_london_rectangular_nusselt_t
+
+**In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
+
+**Inputs:**
+
+- `aspect`: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
+
+**It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Shah-London polynomial for this wall condition.
+
+### shah_london_rectangular_nusselt_h1
+
+**In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
+
+**Inputs:**
+
+- `aspect`: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
+
+**It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Shah-London polynomial for this wall condition.
+
+### rectangular_hydraulic_diameter
+
+**In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
+
+**Inputs:**
+
+- `width`: duct width; finite and greater than zero.
+- `height`: duct height; finite and greater than zero.
+- Use the same length unit for both inputs, such as metres.
+
+**Result:** The hydraulic diameter in the same unit as the inputs, without an Estimate wrapper.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Divides twice the width times the height by their sum.
+
+## Heat transfer in liquid metals
+
+These functions are in `internal_classic`. Use them for turbulent flow in a smooth circular tube.
+
+### seban_shimazaki_nusselt
+
+**In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**Inputs:**
+
+- `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
+
+**Result:** An Estimate with the Nusselt number (no unit).
+
+**It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Seban-Shimazaki formula, 5 plus 0.025 times Pe to the power 0.8.
+
+### skupinski_nusselt
+
+**In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**Inputs:**
+
+- `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
+
+**Result:** An Estimate with the Nusselt number (no unit).
+
+**It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Skupinski formula, 4.82 plus 0.0185 times Pe to the power 0.827.
+
+### lyon_nusselt
+
+**In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**Inputs:**
+
+- `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
+
+**Result:** An Estimate with the Nusselt number (no unit).
+
+**It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Lyon formula, 7 plus 0.025 times Pe to the power 0.8.
+
+## More flat plate functions
+
+These functions are in `flat_plate`. Heat flux means heat per unit area per unit time.
+
+### flat_plate_laminar_heat_flux_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
+
+**Inputs:**
+
+- `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+- Validity limits: For `re`, less than 500 000; for `pr`, at least 0.6.
+
+**Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Multiplies 0.453 by the square root of Re and the cube root of Pr.
+
+### flat_plate_turbulent_heat_flux_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
+
+**Inputs:**
+
+- `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+- Validity limits: For `re`, 500 000 to 10^8; for `pr`, 0.6 to 60.
+
+**Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
+
+### churchill_ozoe_heat_flux_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
+
+**Inputs:**
+
+- `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+- Validity limits: For `re`, at most 500 000; the product `re * pr` must be at least 100.
+
+**Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Churchill-Ozoe formula for a fixed heat flux.
+
+### unheated_start_laminar_factor
+
+**In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+**Inputs:**
+
+- `xi_over_x`: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit.
+
+**Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
+
+**It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the laminar unheated-start power correction.
+
+### unheated_start_turbulent_factor
+
+**In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+**Inputs:**
+
+- `xi_over_x`: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit.
+
+**Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
+
+**It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the turbulent unheated-start power correction.
+
+## More cylinder functions
+
+The forced flow functions are in `cylinder_sphere`. The natural flow functions are in `natural_external`.
+
+### fand_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
+
+**Inputs:**
+
+- `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 0.1 to 100 000.
+- `pr`: Prandtl number; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Fand cylinder formula.
+
+### perkins_leppert_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
+
+**Inputs:**
+
+- `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 120 000.
+- `pr`: Prandtl number; finite and greater than zero. Validity range: 1 to 7.
+- `viscosity_ratio`: viscosity in the main flow divided by viscosity at the wall; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Perkins-Leppert formula with the free-stream to wall viscosity ratio.
+
+### sanitjai_goldstein_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
+
+**Inputs:**
+
+- `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 90 000.
+- `pr`: Prandtl number; finite and greater than zero. Validity range: 0.7 to 176.
+
+**Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Sanitjai-Goldstein formula with a stable exponential term.
+
+### popiel_churchill_vertical_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
+**Inputs:**
+
+- `ra`: Rayleigh number on the cylinder height; finite and greater than zero. Validity limit: at most 10^12.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero. Validity range: 0.01 to 100.
+- `l_over_d`: cylinder height divided by diameter; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses cylinder height as its length.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Multiplies the Churchill-Chu vertical plate value by the Popiel-Churchill curvature correction.
+
+### kuehn_goldstein_horizontal_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
+**Inputs:**
+
+- `ra`: Rayleigh number on the cylinder diameter; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses diameter as its length and has no range flag.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Kuehn-Goldstein formula with a scaled power sum to avoid overflow.
+
+## Combined natural and forced flow
+
+These functions are in `natural_external`.
+
+### mixed_convection_nusselt
+
+**In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
+
+**Inputs:**
+
+- `nu_forced`: Nusselt number from forced flow; finite and at least zero.
+- `nu_natural`: Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers.
+- `exponent`: combination power; finite and greater than zero. Validity range: 3 to 4.
+- `assisting`: true if natural flow helps forced flow, false if it opposes it; no unit.
+
+**Result:** An Estimate with the Nusselt number (no unit). If `nu_forced` is zero, it returns the natural value for either direction.
+
+**It fails when:** A number is not finite, either Nusselt number is negative, or the exponent is not greater than zero. With positive forced flow and opposing flow, it fails when the natural term is at least the forced term. It also fails if the result is not finite and greater than zero.
+
+**Method:** Combines the Nusselt numbers with a power sum for assisting flow or a power difference for opposing flow.
+
+### richardson_number
+
+**In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
+**Inputs:**
+
+- `gr`: Grashof number; finite and at least zero.
+- `re`: Reynolds number; finite and greater than zero. Use the same length scale and fluid properties for both.
+
+**Result:** An Estimate with the Richardson number (no unit). The validity range for the result is 0.1 to 10.
+
+**It fails when:** An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero.
+
+**Method:** Divides the Grashof number by the square of the Reynolds number.
+
+## Check an Estimate
+
+These methods belong to `Estimate`.
+
+### in_range
+
+**In plain words:** Tells you whether the formula was used within its stated input range. Use it before you rely on an estimate.
+
+**Inputs:**
+
+- `self`: a reference to an Estimate; no unit or numeric restriction.
+
+**Result:** True if there is no range flag; false otherwise.
+
+**It fails when:** It does not return an error.
+
+**Method:** Checks whether `out_of_range` is absent.
+
+### checked
+
+**In plain words:** Gives you the value only when the estimate has no range warning. Use it when your program must stop on a value outside the stated range.
+
+**Inputs:**
+
+- `self`: an Estimate, passed by value; the value keeps its original unit.
+
+**Result:** The stored value when no range flag is set.
+
+**It fails when:** A range flag is set; the error is OutOfRange with the input name.
+
+**Method:** Reads the range flag and returns either the stored value or an error.
+
+## Number operations
+
+These methods belong to the `Float` trait, the shared number interface for `f32` and `f64`.
+They return numbers or true/false values directly, without an Estimate or Error.
+NaN means that a number is undefined. Infinity means that its magnitude has no finite bound.
+The number e is the base of natural logarithms, about 2.71828.
+
+### from_f64
+
+**In plain words:** Converts a number to the number type your calculation uses. Use it to give the same constant to code that supports either number type.
+
+**Inputs:**
+
+- `v`: any f64 number, including infinity and NaN; its unit is kept.
+
+**Result:** The nearest value in the selected type; a value too large for f32 becomes infinity.
+
+**It fails when:** It returns no error; NaN remains NaN.
+
+**Method:** Uses a numeric conversion to f32 or keeps the f64 value.
+
+### to_f64
+
+**In plain words:** Converts a number to the wider number type. Use it to read either supported number type as f64.
+
+**Inputs:**
+
+- `self`: any f32 or f64 number; its unit is kept.
+
+**Result:** The same value as f64, with no rounding loss.
+
+**It fails when:** It returns no error; infinity and NaN are kept.
+
+**Method:** Widens f32 exactly or keeps f64.
+
+### abs
+
+**In plain words:** Gives the size of a number without its sign. Use it to compare how far a difference is from zero.
+
+**Inputs:**
+
+- `self`: any number; its unit is kept.
+
+**Result:** The absolute value.
+
+**It fails when:** It returns no error; NaN gives NaN.
+
+**Method:** Uses the libm absolute value function.
+
+### sqrt
+
+**In plain words:** Finds the number which gives your input when multiplied by itself. Use it when a calculation needs a square root.
+
+**Inputs:**
+
+- `self`: a number at least zero; use no unit or account for the square root of its unit.
+
+**Result:** The square root.
+
+**It fails when:** It returns no error; negative numbers give NaN.
+
+**Method:** Uses the libm square root function.
+
+### cbrt
+
+**In plain words:** Finds the number which gives your input when multiplied by itself three times. Use it when a calculation needs a cube root.
+
+**Inputs:**
+
+- `self`: any number; use no unit or account for the cube root of its unit.
+
+**Result:** The real cube root; negative inputs give negative roots.
+
+**It fails when:** It returns no error; NaN gives NaN.
+
+**Method:** Uses the libm cube root function.
+
+### powf
+
+**In plain words:** Raises a number to a chosen power. Use it when a formula calls for a power that is not a whole number.
+
+**Inputs:**
+
+- `self`: the base, with no unit.
+- `p`: the power, with no unit; a negative base requires a whole-number power for a real result.
+
+**Result:** The base raised to the power.
+
+**It fails when:** It returns no error; undefined real powers give NaN and results too large can become infinity.
+
+**Method:** Uses the libm power function.
+
+### exp
+
+**In plain words:** Finds how much a quantity grows under a natural exponential rule. Use it for formulas that describe growth or decay.
+
+**Inputs:**
+
+- `self`: any number with no unit.
+
+**Result:** e raised to the input.
+
+**It fails when:** It returns no error; large positive inputs can give infinity and large negative inputs can round to zero.
+
+**Method:** Uses the libm exponential function.
+
+### exp_m1
+
+**In plain words:** Finds the change from one in an exponential value. Use it when the input is close to zero and small changes matter.
+
+**Inputs:**
+
+- `self`: any number with no unit.
+
+**Result:** e raised to the input, minus one.
+
+**It fails when:** It returns no error; large positive inputs can give infinity and NaN gives NaN.
+
+**Method:** Uses libm expm1 to retain accuracy near zero.
+
+### ln
+
+**In plain words:** Finds the natural logarithm of a number. This is the power of e that would give that number.
+
+**Inputs:**
+
+- `self`: a positive number with no unit.
+
+**Result:** The natural logarithm.
+
+**It fails when:** It returns no error; zero gives negative infinity, and negative inputs give NaN.
+
+**Method:** Uses the libm natural logarithm function.
+
+### ln_1p
+
+**In plain words:** Finds the natural logarithm after adding one to a number. Use it when the input is close to zero and adding one would lose detail.
+
+**Inputs:**
+
+- `self`: a number greater than minus one, with no unit.
+
+**Result:** The natural logarithm of one plus the input.
+
+**It fails when:** It returns no error; minus one gives negative infinity, and smaller values give NaN.
+
+**Method:** Uses libm log1p to retain accuracy near zero.
+
+### is_nan
+
+**In plain words:** Tells you whether a number is the undefined-number marker. Use it to detect an undefined calculation.
+
+**Inputs:**
+
+- `self`: any number; no unit restriction.
+
+**Result:** True for NaN; false for all other values.
+
+**It fails when:** It does not return an error.
+
+**Method:** Uses the number type test for NaN.
+
+### is_finite
+
+**In plain words:** Tells you whether a number has a finite value. Use it to reject infinity and undefined results.
+
+**Inputs:**
+
+- `self`: any number; no unit restriction.
+
+**Result:** True for a finite number; false for infinity and NaN.
+
+**It fails when:** It does not return an error.
+
+**Method:** Uses the number type test for a finite value.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
