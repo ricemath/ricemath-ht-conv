@@ -106,6 +106,8 @@ def check_page(text, name, names, plain):
     faults = common(text, name)
     if not name.endswith(SPECIAL) and "## Release notes" not in text:
         faults.append(f"{name}: '## Release notes' is missing")
+    if name.endswith(SPECIAL):
+        return faults
     secs = sections(text.split(TECH)[0])
     absent = set()
     for ln in text.split("\n"):

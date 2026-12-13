@@ -136,7 +136,7 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0.
 
-**Method:** Adds a correction for the entry length to the long-tube value 3.66, as in the Hausen formula.
+**Method:** Adds an entry-length term to the long-tube value 3.66, as in the Hausen formula.
 
 ### sieder_tate_laminar_nusselt
 
@@ -150,7 +150,7 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **Result:** An Estimate with the mean Nusselt number over the tube length. The range flag `gz` shows when the flow is too close to fully developed for this formula.
 
-**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0.
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value).
 
 **Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14.
 
@@ -392,7 +392,7 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **It fails when:** `ra` is not finite or is less than 0.
 
-**Method:** Uses one power law of the Rayleigh number for the smooth range and one for the rough range.
+**Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
 
 ### horizontal_plate_lower_hot_nusselt
 
@@ -405,7 +405,7 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **It fails when:** `ra` is not finite or is less than 0.
 
-**Method:** Multiplies a constant and the Rayleigh number to the power one fifth.
+**Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
 
 ## Natural convection in a closed box
 
@@ -434,7 +434,7 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **It fails when:** `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0.
 
-**Method:** Multiplies a constant, the Rayleigh number to the power 0.333 and the Prandtl number to the power 0.074.
+**Method:** Multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074.
 
 ### catton_vertical_enclosure_nusselt
 
@@ -479,9 +479,9 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless, 1 or more).
 
-**It fails when:** `ra` is not finite or is less than 0, or when `pr` or `diameter_ratio` is not finite or is out of its allowed range.
+**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value).
 
-**Method:** Uses the Raithby and Hollands formula for the gap between cylinders.
+**Method:** Finds the effective conductivity from the Rayleigh number on the gap, the Prandtl number and the diameter ratio, for round pipes.
 
 ### concentric_spheres_conductivity_ratio
 
@@ -494,9 +494,9 @@ All functions work with `f32` and `f64` numbers. A function gives the same resul
 
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless, 1 or more).
 
-**It fails when:** `ra` is not finite or is less than 0, or when `pr` or `diameter_ratio` is not finite or is out of its allowed range.
+**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value).
 
-**Method:** Uses the Raithby and Hollands formula for the gap between spheres.
+**Method:** Finds the effective conductivity from the Rayleigh number on the gap, the Prandtl number and the diameter ratio, for balls.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
