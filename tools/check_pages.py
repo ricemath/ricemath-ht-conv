@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and each page with the user-page line.
 
 Standard library only. Run `python3 -I tools/check_pages.py` (all pages) or with `--self-test`.
@@ -9,7 +8,7 @@ from pathlib import Path
 
 LANGS = "**Languages:** " + " | ".join(
     f"[{n}]({'https://github.com/ricemath/ricemath-ht-conv/blob/main/' + p})"
-    for n, p in [
+    for n, p in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"), ("Perl", "docs/perl.md"),
@@ -23,7 +22,7 @@ LANGS = "**Languages:** " + " | ".join(
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
-    ]
+    )
 )
 MARK = "<!-- user-page -->"
 FOOTER = f"""---
@@ -82,7 +81,7 @@ def find(secs, fn):
 def check_functions(text, names):
     faults, secs = [], sections(text)
     for fn in names:
-        h = [x for x in re.findall(r"^### (.*)$", text, re.M) if key(x) == key(fn)]
+        h = [x for x in re.findall(r"^### (.*)$", text, re.MULTILINE) if key(x) == key(fn)]
         if not h:
             faults.append(f"functions.md: no ### header for {fn}")
         elif not find(secs, fn)[1]:
