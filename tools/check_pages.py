@@ -77,7 +77,7 @@ def check_functions(text: str, names: list[str]) -> list[str]:
     faults = common(text, "docs/pages/functions.md")
     for fn in names:
         matches = [s for s in sections(text) if s[0] == key(fn)]
-        if len(matches) != 1:
+        if len(matches) != 1 or text.splitlines().count(f"### {fn}") != 1:
             faults.append(f"functions.md: expected one ### header for {fn}")
         elif not matches[0][1]:
             faults.append(f"functions.md: no In plain words paragraph for {fn}")
@@ -101,7 +101,9 @@ def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) ->
               if line.startswith("Not in this language:")
               for n in re.split(r"[,\s]+", line.split(":", 1)[1]) if n}
     for fn in names:
-        spellings = {key(fn)} | ({"new" + key(fn)} if name in ("go/README.md", "docs/go.md") else set())
+        spellings = {key(fn)}
+        if name in ("go/README.md", "docs/go.md"):
+            spellings.add("new" + key(fn))
         matches = [s for s in secs if s[0] in spellings]
         if not matches and not spellings & absent:
             faults.append(f"{name}: function {fn} missing; add it or 'Not in this language'")
