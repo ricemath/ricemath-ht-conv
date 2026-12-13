@@ -53,7 +53,7 @@ def sections(text: str) -> list[tuple[str, str, str]]:
     result = []
     for match in re.finditer(r"(?m)^### ([^\n]+)\n([\s\S]*?)(?=^#{1,3} |\Z)", text):
         heading, body = match.groups()
-        plain = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.S)
+        plain = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.DOTALL)
         result.append((key(heading), " ".join(plain[1].split()) if plain else "", body))
     return result
 
@@ -116,7 +116,7 @@ def run(root: Path) -> list[str]:
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     names = root_functions(lib)
     public = set(names)
-    for module in re.findall(r"pub mod (\w+);", lib) + ["estimate", "float"]:
+    for module in [*re.findall(r"pub mod (\w+);", lib), "estimate", "float"]:
         source = (root / f"src/{module}.rs").read_text(encoding="utf-8")
         public.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
         if module == "float":
@@ -138,8 +138,8 @@ def run(root: Path) -> list[str]:
 
 def self_test() -> None:
     """Given damaged pages, when checked, then each fault names its page and cause."""
-    labels = "\n\n".join(("**Inputs:** None.", "**Result:** A length.",
-                            "**It fails when:** Never.", "**Method:** Direct."))
+    labels = ("**Inputs:** None.\n\n**Result:** A length.\n\n"
+              "**It fails when:** Never.\n\n**Method:** Direct.")
     section = f"### rafter_length\n{PLAIN} Tells a length.\n\n{labels}\n\n"
     canonical = f"# t\n{LANGS}\n\n{section}{FOOTER}\n"
     names = ["rafter_length"]
