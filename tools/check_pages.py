@@ -101,7 +101,7 @@ def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) ->
               if line.startswith("Not in this language:")
               for n in re.split(r"[,\s]+", line.split(":", 1)[1]) if n}
     for fn in names:
-        spellings = {key(fn)} | ({"new" + key(fn)} if name == "go/README.md" else set())
+        spellings = {key(fn)} | ({"new" + key(fn)} if name in ("go/README.md", "docs/go.md") else set())
         matches = [s for s in secs if s[0] in spellings]
         if not matches and not spellings & absent:
             faults.append(f"{name}: function {fn} missing; add it or 'Not in this language'")

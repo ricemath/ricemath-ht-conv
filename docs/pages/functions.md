@@ -14,27 +14,41 @@ The library returns a value and warns you when an input is outside the range of 
 
 ## Words to know
 
-- **Heat transfer coefficient:** how much heat passes through each square metre of surface for each degree of temperature difference.
-- **Nusselt number (Nu):** the heat transfer coefficient, made dimensionless. It is the coefficient times a length, divided by the conductivity of the fluid.
-- **Dimensionless:** a number with no unit. All inputs and results of this library are dimensionless, unless a function says otherwise.
-- **Reynolds number (Re):** a number that tells how fast and how rough the flow is. It is velocity times length divided by the kinematic viscosity.
-- **Prandtl number (Pr):** a property of the fluid. It compares how fast the fluid spreads momentum with how fast it spreads heat.
-- **Rayleigh number (Ra):** a number that tells how strong the natural flow is, when warm fluid rises by itself.
+- **Heat transfer:** the movement of heat from a warmer place to a cooler place.
+- **Heat transfer coefficient:** heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.
+- **Conductivity:** how readily a material carries heat through itself, measured in watts per metre per kelvin.
+- **Conduction:** heat movement through a material without bulk fluid movement.
+- **Dimensionless:** a number with no unit, such as a ratio of two lengths in the same unit.
+- **Nusselt number (Nu):** the heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.
+- **Viscosity:** a measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.
+- **Kinematic viscosity:** viscosity divided by fluid density.
+- **Density:** mass per unit volume.
+- **Reynolds number (Re):** flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.
+- **Prandtl number (Pr):** a fluid property that compares how fast motion spreads with how fast heat spreads.
+- **Rayleigh number (Ra):** a number that describes the strength of flow caused by temperature differences.
+- **Grashof number (Gr):** the Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.
+- **Buoyancy:** the force that makes lighter fluid rise through heavier fluid.
+- **Richardson number:** the Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.
 - **Péclet number (Pe):** the Reynolds number times the Prandtl number.
-- **Laminar flow:** smooth flow in neat layers.
-- **Turbulent flow:** rough flow with swirls and mixing.
-- **Natural convection:** flow that starts only because warm fluid is lighter than cold fluid.
-- **Forced convection:** flow that a fan or a pump drives.
-- **Viscosity:** how thick the fluid is. Honey has a high viscosity.
-- **Viscosity ratio:** the viscosity of the bulk fluid divided by the viscosity at the wall (or the other way round, as each function says).
-- **Darcy friction factor:** a number for the pressure loss in a pipe. Do not mix it with the Fanning factor, which is four times smaller.
-- **Boundary layer:** the thin layer of fluid next to a surface, where the speed and the temperature change.
+- **Graetz number (Gz):** the Reynolds number times the Prandtl number times the tube diameter divided by tube length.
+- **Laminar flow:** smooth flow in layers.
+- **Turbulent flow:** flow with swirls and mixing.
+- **Fully developed flow:** flow whose pattern across the tube has stopped changing along the tube.
+- **Natural convection:** heat transfer by flow that starts because temperature differences change the fluid density.
+- **Forced convection:** heat transfer by flow driven by a fan, pump, or other outside force.
+- **Bulk fluid:** fluid away from the wall, described by its mean properties.
+- **Viscosity ratio:** viscosity at one location divided by viscosity at another location, in the order each function states.
+- **Darcy friction factor:** a number for pipe pressure loss that is four times the Fanning friction factor.
+- **Boundary layer:** a thin region next to a surface where fluid speed or temperature changes rapidly.
 - **Film temperature:** the mean of the wall temperature and the fluid temperature.
-- **Aspect ratio:** the height of a shape divided by its width or gap.
-- **Validity range:** the range of inputs where the formula is known to be good.
-- **Range flag:** the name of the first input outside the validity range. The function still gives a value, but you should not trust it.
-- **Estimate:** the result type. It holds the value and the range flag. Call `in_range()` to see if all inputs were in range. Call `checked()` to get the value or an error.
-- **Error:** the reason why a function gave no value. It is `InvalidInput` (a bad input), `NoValue` (the formula has no usable answer) or `OutOfRange` (only from `checked()`).
+- **Pitch:** the distance between the centres of adjacent tubes.
+- **Aspect ratio:** one shape dimension divided by another, in the order each function states.
+- **Hydraulic diameter:** four times the flow area divided by the wall perimeter touched by the fluid.
+- **Local value:** a value at one position, rather than a mean over the whole surface.
+- **Validity range:** the input range for which a formula is intended.
+- **Range flag:** the name of the first input outside the validity range, which warns that the estimate needs further review.
+- **Estimate:** a result that holds a value and a range flag.
+- **Error:** an InvalidInput for a bad input, a NoValue for an unusable computed result, or an OutOfRange from `checked()` for a range flag.
 
 The number types `f32` and `f64` store numbers with about 7 and 16 decimal digits of precision.
 All functions work with these two number types.
@@ -88,7 +102,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Darcy friction factor (dimensionless).
 
-**It fails when:** `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero.
+**It fails when:** `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `re`, minus 1.64).
 
@@ -104,7 +118,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0.
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.027, the Reynolds number to the power 0.8, the Prandtl number to the power one third and the viscosity ratio to the power 0.14.
 
@@ -119,7 +133,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power one third.
 
@@ -135,7 +149,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0.
+**It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number.
 
@@ -153,7 +167,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number over the tube length.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Adds an entry-length term to the long-tube value 3.66, as in the Hausen formula.
 
@@ -170,7 +184,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2.
 
-**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value).
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14.
 
@@ -187,7 +201,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the local Nusselt number.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number.
 
@@ -202,7 +216,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number of the plate.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number.
 
@@ -217,7 +231,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the local Nusselt number.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number.
 
@@ -233,7 +247,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number of the plate.
 
-**It fails when:** `re`, `pr` or `re_c` is not finite or is not greater than 0, or when `re` is far below `re_c` so that the formula gives no value.
+**It fails when:** `re`, `pr` or `re_c` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero.
 
 **Method:** Joins the smooth part and the rough part of the plate with one formula for the mean.
 
@@ -248,7 +262,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the local Nusselt number. The range flag `pe` shows when `re` times `pr` is below 100.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
 
@@ -265,7 +279,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number. The range flag `pe` shows when `re` times `pr` is below 0.2.
 
-**It fails when:** `re` or `pr` is not finite or is not greater than 0.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Churchill and Bernstein formula, which fits all flow speeds with one curve.
 
@@ -281,7 +295,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `re`, `pr` or `pr_wall` is not finite or is not greater than 0.
+**It fails when:** `re`, `pr` or `pr_wall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies a constant, a power of the Reynolds number and a power of the Prandtl number, taken from a table for the flow range, and a factor for `pr` over `pr_wall`.
 
@@ -297,7 +311,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0.
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio.
 
@@ -328,7 +342,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 **Inputs:**
 
 - `layout`: `TubeLayout::Aligned` or `TubeLayout::Staggered`.
-- `rows`: the number of tube rows along the flow. A whole number, 1 or more. With 20 or more, the factor is 1.
+- `rows`: the number of tube rows along the flow. A whole number from 1 to 4 294 967 295 (the `u32` limit); no unit. With 20 or more, the factor is 1.
 
 **Result:** An Estimate with the factor (dimensionless, 1 or less). It has no range flag.
 
@@ -348,7 +362,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag.
 
-**It fails when:** `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal.
+**It fails when:** `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
 
@@ -365,7 +379,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0.
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers.
 
@@ -380,7 +394,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0.
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the laminar form of the Churchill and Chu formula.
 
@@ -395,7 +409,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0.
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Churchill and Chu formula for a horizontal cylinder.
 
@@ -410,7 +424,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0.
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
 
@@ -426,7 +440,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0.
+**It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
 
@@ -440,7 +454,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the mean Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0.
+**It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
 
@@ -456,7 +470,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0.
+**It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Hollands formula, a sum of terms in the Rayleigh number.
 
@@ -471,7 +485,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0.
+**It fails when:** `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074.
 
@@ -487,7 +501,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero.
+**It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Catton formula, which joins a low-flow and a high-flow form.
 
@@ -503,7 +517,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the Nusselt number.
 
-**It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero.
+**It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap.
 
@@ -521,7 +535,7 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
-**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value).
+**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Raithby-Hollands cylinder formula with an effective Rayleigh number.
 
@@ -541,7 +555,7 @@ The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
 
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
-**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value).
+**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
 
 **Method:** Uses the Raithby-Hollands sphere formula with an effective Rayleigh number.
 
