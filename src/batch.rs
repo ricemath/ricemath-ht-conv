@@ -57,8 +57,7 @@ impl fmt::Display for BatchError {
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for BatchError {}
+impl core::error::Error for BatchError {}
 
 fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
     match others.iter().find(|&&n| n != expected) {
