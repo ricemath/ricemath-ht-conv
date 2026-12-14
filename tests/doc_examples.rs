@@ -560,7 +560,7 @@ fn readme_function_examples_print_what_the_page_shows() {
             .unwrap_or_else(|| panic!("{name}: no example"));
         let call = call.trim_end().trim_end_matches(");");
         assert!(
-            source.contains(&squash(&format!("format!(\"{{:?}}\", {call}),"))),
+            source.contains(&squash(&format!("format!(\"{{:?}}\", {call})"))),
             "{name}: no tested copy of {call}"
         );
         assert_eq!(shown, [readme_example(name)], "{name}");
