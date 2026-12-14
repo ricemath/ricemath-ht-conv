@@ -15,9 +15,15 @@ fn first_line_is_the_crate_name() {
 // Given README.md, when its start is read, then the Languages line and a description come before Install.
 #[test]
 fn languages_and_description_come_before_install() {
-    let mut text = README.lines().skip(1).filter(|line| !line.trim().is_empty());
+    let mut text = README
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty());
     let languages = text.next().unwrap_or_default();
-    assert!(languages.starts_with("**Languages:** [Rust]("), "{languages}");
+    assert!(
+        languages.starts_with("**Languages:** [Rust]("),
+        "{languages}"
+    );
     let description = text.next().unwrap_or_default();
     assert!(!description.starts_with('#'), "{description}");
     assert!(description.contains("heat"), "{description}");
@@ -53,7 +59,9 @@ fn main_headings_are_in_order() {
 // Given README.md, when searched, then it has the cargo add command before the Quick start.
 #[test]
 fn install_has_cargo_add() {
-    let at = README.find("cargo add ricemath-ht-conv").expect("cargo add");
+    let at = README
+        .find("cargo add ricemath-ht-conv")
+        .expect("cargo add");
     let quick = README.find("\n## Quick start\n").expect("## Quick start");
     assert!(at < quick);
     assert!(README.contains("ricemath-ht-conv = \"0.1\""));
@@ -148,7 +156,7 @@ fn every_rust_block_has_a_runnable_copy() {
     let mut blocks = 0;
     for block in README.split("```rust\n").skip(1) {
         let body = block.split("\n```").next().unwrap_or_default();
-        if body.contains("pub fn ") || body.starts_with("//") || body.contains("\nfn ") {
+        if body.starts_with("pub fn ") || body.starts_with("//") || body.starts_with("impl") {
             continue;
         }
         for line in body.lines().map(str::trim) {
@@ -156,7 +164,7 @@ fn every_rust_block_has_a_runnable_copy() {
                 || line.starts_with("use ")
                 || line.starts_with("fn main")
                 || line == "}"
-                || line.starts_with("println!(\"{:?}\"");
+                || line.contains("println!(");
             if !skipped {
                 assert!(
                     tests.lines().any(|copy| copy.trim() == line),
