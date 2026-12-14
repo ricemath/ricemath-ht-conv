@@ -9,3 +9,5 @@ Confirmed all 111 public C declarations are present on the page and found 56 exe
 The full gate passed formatting, clippy and lint checks. Core Rust tests are passing; waiting for C replay and the remaining binding checks.
 - 2026-12-14T02:28:11Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: README.md, capi/tests/doc_examples.rs, docs/c-api.md, docs/matlab.md, docs/perl.md, docs/worker-notes/demand-ccefabc266c547ac82a43a1e3a1f2dda.md, perl/t/20-docs.t, python/README.md, python/pyproject.toml, python/tests/test_example.py, python/tests/test_readme.py, tests/doc_examples.rs.
 Full Rust and C tests passed, including the edited documentation replay. The gate has reached no_std tests; no additional failure has appeared.
+no_std, C smoke, static/shared C examples and WebAssembly checks passed. Gate continued to Go and the remaining language checks.
+Gate stopped at staticcheck because its default cache is read-only. Rerun with process-only cache paths under target/gate-cache; no project configuration changes.
