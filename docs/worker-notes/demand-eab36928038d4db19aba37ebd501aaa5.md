@@ -30,3 +30,6 @@ Final gate rerun continues through the cached core and binding checks; no new fa
 Rust, C, WebAssembly and Go checks passed in the final environment. Gate is repeating Python and Perl validation before Excel.
 Python and wheel checks passed again. Gate is validating the generated standalone CPAN tarball and full Perl suite with the final environment.
 Final run passed standalone CPAN (43 assertions), full Perl (1127 assertions), and all Perl lint/POD checks. Waiting for MATLAB and Excel/XLL gate completion.
+MATLAB replay passed 8052 rows with zero differences. Gate is now on Excel checks with the TypeScript-capable Node runtime.
+Excel passed all 28 tests and its build. XLL cross-build passed; remaining gate checks are XLL lint and runtime validation.
+XLL build and lint passed. Wine failed to create its server directory under read-only /run/user/1000. Rerunning with writable XDG_RUNTIME_DIR as well as prior environment fixes.
