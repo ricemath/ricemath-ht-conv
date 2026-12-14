@@ -65,9 +65,10 @@ my $meta
 my $data      = $meta->as_struct();
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid(), 'meta-spec 2 validates' ) or diag( $validator->errors() );
-is( $data->{'meta-spec'}{version},  2, 'metadata specification version' );
-is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
-is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'metadata dual license' );
+is( $data->{'meta-spec'}{version}, 2, 'metadata specification version' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata dual license' );
 my $repo = 'https://github.com/ricemath/ricemath-ht-conv';
 is( $data->{resources},
     {   homepage   => "$repo/blob/HEAD/docs/perl.md",

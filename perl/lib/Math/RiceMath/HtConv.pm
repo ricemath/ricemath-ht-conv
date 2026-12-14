@@ -21,10 +21,7 @@ sub library_filenames {
 
 sub _first_file {
     my @files = @_;
-    for my $file (@files) {
-        return $file if defined $file && length $file && -f $file;
-    }
-    return;
+    return ( grep { defined $_ && length $_ && -f $_ } @files )[0];
 }
 
 sub _alien_library {

@@ -582,18 +582,17 @@ env["RICEMATH_HTCONV_LIB"] = str(library)
 env["PERL5LIB"] = os.pathsep.join(
     str(pathlib.Path(path).resolve()) for path in env.get("PERL5LIB", "").split(os.pathsep) if path
 )
-with tempfile.TemporaryDirectory(prefix="htconv-cpan-build-") as build:
-    with tempfile.TemporaryDirectory(prefix="htconv-cpan-test-") as unpack:
-        dist = pathlib.Path(build) / "perl"
-        shutil.copytree(root / "perl", dist)
-        for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
-            subprocess.run(command, cwd=dist, env=env, check=True)
-        archive = dist / "Math-RiceMath-HtConv-v0.1.1.tar.gz"
-        with tarfile.open(archive) as bundle:
-            bundle.extractall(unpack, filter="data")
-        package = pathlib.Path(unpack) / "Math-RiceMath-HtConv-v0.1.1"
-        for command in (["perl", "Makefile.PL"], ["make", "test"]):
-            subprocess.run(command, cwd=package, env=env, check=True)
+with tempfile.TemporaryDirectory(prefix="htconv-cpan-build-") as build, \
+        tempfile.TemporaryDirectory(prefix="htconv-cpan-test-") as unpack:
+    dist = pathlib.Path(build) / "perl"
+    shutil.copytree(root / "perl", dist)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=dist, env=env, check=True)
+    with tarfile.open(dist / "Math-RiceMath-HtConv-v0.1.1.tar.gz") as bundle:
+        bundle.extractall(unpack, filter="data")
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=pathlib.Path(unpack) / "Math-RiceMath-HtConv-v0.1.1",
+                       env=env, check=True)
 PERL_STANDALONE
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
