@@ -123,7 +123,7 @@ Each function returns an `Estimate`. Each function has an `_f32` form (for examp
   |---|---|---|---|---|
   | `re` | `float` | none | Reynolds number of the flow, based on the inner diameter. | Must be finite and greater than 0. Good range: 10 000 or more. |
   | `pr` | `float` | none | Prandtl number of the fluid. | Must be finite and greater than 0. Good range: 0.6 to 160. |
-  | `heat_flow` | `HeatFlow | int` | none | `HeatFlow.TO_FLUID` if the wall heats the fluid, or `HeatFlow.FROM_FLUID` if the fluid gives heat to the wall. | a member of the enum or its integer code |
+  | `heat_flow` | `HeatFlow \| int` | none | `HeatFlow.TO_FLUID` if the wall heats the fluid, or `HeatFlow.FROM_FLUID` if the fluid gives heat to the wall. | a member of the enum or its integer code |
 
 - **Result:** An `Estimate` with the Nusselt number, based on the inner diameter. It has no unit. `Estimate` has two fields: `value` (a `float`, the number that you need) and `out_of_range` (a `str` that names the first input outside the validity range, or `None` when all inputs are in range). It is immutable.
 
@@ -1178,7 +1178,7 @@ Estimate(value=3.029985652551933, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layout` | `TubeLayout | int` | none | `TubeLayout.ALIGNED` (tubes in straight lines) or `TubeLayout.STAGGERED` (tubes in a zigzag). | a member of the enum or its integer code |
+  | `layout` | `TubeLayout \| int` | none | `TubeLayout.ALIGNED` (tubes in straight lines) or `TubeLayout.STAGGERED` (tubes in a zigzag). | a member of the enum or its integer code |
   | `re` | `float` | none | Reynolds number, based on the tube diameter and the largest velocity in the bank. | Must be finite and greater than 0. Good range: 10 to 2 000 000. |
   | `pr` | `float` | none | Prandtl number of the bulk fluid. | Must be finite and greater than 0. Good range: 0.7 to 500. |
   | `pr_wall` | `float` | none | Prandtl number at the wall. | Must be finite and greater than 0. |
@@ -1218,7 +1218,7 @@ Estimate(value=77.32204626445562, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layout` | `TubeLayout | int` | none | `TubeLayout.ALIGNED` or `TubeLayout.STAGGERED`. | a member of the enum or its integer code |
+  | `layout` | `TubeLayout \| int` | none | `TubeLayout.ALIGNED` or `TubeLayout.STAGGERED`. | a member of the enum or its integer code |
   | `rows` | `int` | none | the number of tube rows along the flow. A whole number from 1 to 4 294 967 295 (the `uint32` limit); no unit. With 20 or more, the factor is 1. | whole number, 1 to 4 294 967 295 |
 
 - **Result:** An `Estimate` with the factor (dimensionless, 1 or less). It has no range flag. It has no unit.
@@ -1254,7 +1254,7 @@ Estimate(value=0.92, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layout` | `TubeLayout | int` | none | `TubeLayout.ALIGNED` or `TubeLayout.STAGGERED`. | a member of the enum or its integer code |
+  | `layout` | `TubeLayout \| int` | none | `TubeLayout.ALIGNED` or `TubeLayout.STAGGERED`. | a member of the enum or its integer code |
   | `st_over_d` | `float` | none | the pitch across the flow divided by the tube diameter. | Must be finite and greater than 1. |
   | `sl_over_d` | `float` | none | the pitch along the flow divided by the tube diameter. | Must be finite and greater than 0. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter. |
 
