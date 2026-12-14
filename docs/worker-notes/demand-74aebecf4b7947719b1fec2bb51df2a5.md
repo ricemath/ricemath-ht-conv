@@ -13,3 +13,4 @@ Local caches resolved the Go tool failure: staticcheck and golangci-lint report 
 Go checks passed, but the isolated-module gate step received an invalid tar stream from git archive. Investigating the command wrapper without changing project files.
 The archive is valid when written to a temporary file; checking the same pipeline used by the gate.
 The Git wrapper corrupts binary output through a pipe; system Git produces a valid stream. Rerun the gate with system Git and local caches; no repository source change.
+- 2026-12-14T23:21:53Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb, ada/tests/tests.gpr, docs/worker-notes/demand-74aebecf4b7947719b1fec2bb51df2a5.md, tools/gate.sh.
