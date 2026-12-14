@@ -560,6 +560,42 @@ sys.exit(
 )
 rm -rf python/pyrmathhtconv/_lib
 
+step "Perl: standalone CPAN tarball outside the checkout"
+python3 -I - <<'PERL_STANDALONE'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+names = ("libricemath_ht_conv_capi.so", "libricemath_ht_conv_capi.dylib",
+         "ricemath_ht_conv_capi.dll", "libricemath_ht_conv_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+env = os.environ.copy()
+for key in tuple(env):
+    if key.startswith("RICEMATH_") and key.endswith("_RESULTS"):
+        del env[key]
+env["RICEMATH_HTCONV_LIB"] = str(library)
+# Avoid resolving the checkout through a caller's relative Perl include path.
+env["PERL5LIB"] = os.pathsep.join(
+    str(pathlib.Path(path).resolve()) for path in env.get("PERL5LIB", "").split(os.pathsep) if path
+)
+with tempfile.TemporaryDirectory(prefix="htconv-cpan-build-") as build:
+    with tempfile.TemporaryDirectory(prefix="htconv-cpan-test-") as unpack:
+        dist = pathlib.Path(build) / "perl"
+        shutil.copytree(root / "perl", dist)
+        for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+            subprocess.run(command, cwd=dist, env=env, check=True)
+        archive = dist / "Math-RiceMath-HtConv-v0.1.1.tar.gz"
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(unpack, filter="data")
+        package = pathlib.Path(unpack) / "Math-RiceMath-HtConv-v0.1.1"
+        for command in (["perl", "Makefile.PL"], ["make", "test"]):
+            subprocess.run(command, cwd=package, env=env, check=True)
+PERL_STANDALONE
+
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${perl_files[@]}"; do

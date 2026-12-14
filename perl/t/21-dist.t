@@ -3,6 +3,8 @@ use 5.020;
 use strict;
 use warnings;
 use Carp       qw(croak);
+use CPAN::Meta ();
+use CPAN::Meta::Validator ();
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -41,7 +43,7 @@ find(
 );
 my $cwd = getcwd();
 chdir $temp or croak "Cannot enter $temp: $!";
-for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
+for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'distmeta' ], [ $make, 'dist' ] ) {
     open my $run, '-|', @{$command} or croak "Cannot run @{$command}: $!";
     my $output = do { local $/ = undef; <$run> };
     ok( close($run), "@{$command} succeeds" ) or diag($output);
@@ -51,6 +53,19 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         "@{$command} reports no missing files"
     );
 }
+my $meta = CPAN::Meta->load_file('META.json');
+my $data = $meta->as_struct();
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid(), 'meta-spec 2 validates' ) or diag( $validator->errors() );
+is( $data->{'meta-spec'}{version}, 2, 'metadata specification version' );
+is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
+is( $data->{license}, [qw(mit apache_2_0)], 'metadata dual license' );
+is( $data->{resources}, {
+    homepage => 'https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/perl.md',
+    repository => { type => 'git', url => 'https://github.com/ricemath/ricemath-ht-conv.git',
+        web => 'https://github.com/ricemath/ricemath-ht-conv' },
+    bugtracker => { web => 'https://github.com/ricemath/ricemath-ht-conv/issues' },
+}, 'metadata resources' );
 my @archives = glob 'Math-RiceMath-HtConv-*.tar.gz';
 is( \@archives, ['Math-RiceMath-HtConv-v0.1.1.tar.gz'], 'make dist creates the release tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
