@@ -33,3 +33,4 @@ Final run passed standalone CPAN (43 assertions), full Perl (1127 assertions), a
 MATLAB replay passed 8052 rows with zero differences. Gate is now on Excel checks with the TypeScript-capable Node runtime.
 Excel passed all 28 tests and its build. XLL cross-build passed; remaining gate checks are XLL lint and runtime validation.
 XLL build and lint passed. Wine failed to create its server directory under read-only /run/user/1000. Rerunning with writable XDG_RUNTIME_DIR as well as prior environment fixes.
+Setting XDG_RUNTIME_DIR alone did not relocate the Wine server path; checking runtime selection before accepting the environment limitation.
