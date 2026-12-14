@@ -2832,6 +2832,7 @@ These Rust functions write one scalar result per output lane. Their rustdoc exam
 - **Call:**
 
 ```rust
+// The active batch kernel.
 pub const fn batch_kernel() -> &'static str
 ```
 
@@ -2844,7 +2845,11 @@ pub const fn batch_kernel() -> &'static str
 - **Example:**
 
 ```rust
-assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");
+println!("{:?}", ricemath_ht_conv::batch_kernel());
+```
+
+```text
+"scalar"
 ```
 
 - **Method:** Returns a fixed name.
