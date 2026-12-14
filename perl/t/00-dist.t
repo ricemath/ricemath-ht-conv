@@ -19,6 +19,8 @@ my $manifest_path = File::Spec->catfile( $dist, 'MANIFEST' );
 open my $manifest_fh, '<', $manifest_path or croak "Cannot open $manifest_path: $!";
 my @manifest = <$manifest_fh>;
 chomp @manifest;
+@manifest = map  { ( split /\s+/xms, $_ )[0] } @manifest;
+@manifest = grep { !/\A(?:MY)?META[.](?:yml|json)\z/xms } @manifest;
 close $manifest_fh or croak "Cannot close $manifest_path: $!";
 
 my @files;

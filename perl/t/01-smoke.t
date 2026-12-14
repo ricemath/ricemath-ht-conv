@@ -119,11 +119,13 @@ is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
             }
         ]
     );
-    is( Math::RiceMath::HtConv->can('_alien_library')->(),    $file, 'Alien existing file' );
-    is( Math::RiceMath::HtConv->can('_checklib_library')->(), $file, 'CheckLib existing file' );
+    is( scalar Math::RiceMath::HtConv->can('_alien_library')->(), $file, 'Alien existing file' );
+    is( scalar Math::RiceMath::HtConv->can('_checklib_library')->(),
+        $file, 'CheckLib existing file' );
     unlink $file or croak 'Cannot remove temporary provider library';
-    is( Math::RiceMath::HtConv->can('_alien_library')->(), undef, 'Alien missing files ignored' );
-    is( Math::RiceMath::HtConv->can('_checklib_library')->(),
+    is( scalar Math::RiceMath::HtConv->can('_alien_library')->(),
+        undef, 'Alien missing files ignored' );
+    is( scalar Math::RiceMath::HtConv->can('_checklib_library')->(),
         undef, 'CheckLib missing file ignored' );
 }
 
