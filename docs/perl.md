@@ -34,10 +34,7 @@ perl -Iperl/lib perl/examples/example.pl
 ```
 
 Get a prebuilt C archive from [GitHub Releases](https://github.com/ricemath/ricemath-ht-conv/releases).
-Set `RICEMATH_HTCONV_LIB` to the absolute path of the native library before the first call.
-The path must name an existing file.
-A missing file raises `LibraryNotFound` immediately.
-The earlier name `RICEMATH_HT_CONV_LIB` is also accepted.
+Set `RICEMATH_HTCONV_LIB` to the absolute path of the native library before the first call. The path must name an existing file. A missing file raises `LibraryNotFound` immediately. The earlier name `RICEMATH_HT_CONV_LIB` is also accepted.
 
 Without an override, the loader checks these places in order:
 
@@ -48,9 +45,7 @@ Without an override, the loader checks these places in order:
 5. `/usr/local/lib`, `/usr/lib`, and `/opt/homebrew/lib`.
 6. `target/release/` of the checkout.
 
-The first existing file is used.
-Empty search-path entries are ignored.
-The optional modules are not required dependencies.
+The first existing file is used. Empty search-path entries are ignored. The optional modules are not required dependencies.
 For example:
 
 ```sh

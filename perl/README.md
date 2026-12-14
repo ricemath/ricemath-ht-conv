@@ -1,8 +1,7 @@
 # Math::RiceMath::HtConv
 
 Calculate convection Nusselt numbers, friction factors, and geometry ratios. Requires Perl 5.20 and FFI::Platypus 2.00.
-Get a native C archive from https://github.com/ricemath/ricemath-ht-conv/releases.
-After the owner publishes the module, run `cpanm Math::RiceMath::HtConv`.
+Get a native C archive from https://github.com/ricemath/ricemath-ht-conv/releases. After the owner publishes the module, run `cpanm Math::RiceMath::HtConv`.
 Set `RICEMATH_HTCONV_LIB` to the full path of the native library. Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
 
 ```perl

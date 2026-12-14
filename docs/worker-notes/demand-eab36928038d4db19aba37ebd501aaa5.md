@@ -1,3 +1,5 @@
 Review the merged CPAN loader and standalone distribution changes.
 Reduce the reported 405-line addition below the 400-line budget without losing behavior.
 Run focused Perl validation and the declared project gate, then record results.
+
+Reviewed merged coverage; consolidated repeated path expectations and prose while retaining LD/DYLD/PATH assertions. Focused tests and full gate next.

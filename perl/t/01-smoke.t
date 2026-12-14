@@ -90,14 +90,12 @@ for my $case (
     local $ENV{LD_LIBRARY_PATH}   = ':first::second:';
     local $ENV{DYLD_LIBRARY_PATH} = q{};
     is( [ Math::RiceMath::HtConv::library_search_dirs('linux') ],
-        \@expected,
-        'empty path entries do not search the working directory'
-    );
+        \@expected, 'empty path entries do not search the working directory' );
     local $ENV{PATH} = 'first;second';
     is( [ Math::RiceMath::HtConv::library_search_dirs('MSWin32') ],
-        \@expected,
-        'Windows path scan'
-    );
+        \@expected, 'Windows path scan' );
+    local $ENV{DYLD_LIBRARY_PATH} = 'third';
+    splice @expected, 2, 0, 'third';
     is( [ Math::RiceMath::HtConv::library_search_dirs('darwin') ], \@expected, 'Unix path scan' );
 }
 
