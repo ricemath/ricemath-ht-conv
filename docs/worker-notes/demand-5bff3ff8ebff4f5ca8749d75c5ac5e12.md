@@ -21,3 +21,5 @@ The rerun reached Go staticcheck with its writable cache after passing workspace
 The cache correction worked: Go static analysis reports zero issues. The gate is running the Go race tests and benchmarks next.
 Go race tests and benchmarks passed. The gate is building the supported Go cross targets using the fresh writable cache before it continues to Python and other bindings.
 Go cross compilation is still running without reported errors. Its fresh writable cache makes this gate run slower; no code changes are required.
+Go static analysis, race tests, benchmarks, and cross builds passed. The gate then stopped because git archive did not produce a valid tar stream; checking the runner Git wrapper before making any repository change.
+Confirmed the runner Git shim corrupts binary archive output: its stream fails tar checksums, while /usr/bin/git produces a valid 55-member archive. Rerun the unchanged gate with system Git on PATH and the writable cache; all Git operations in the gate are read-only.
