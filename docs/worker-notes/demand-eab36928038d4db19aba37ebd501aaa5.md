@@ -24,3 +24,4 @@ Python extension tests (75) and package tests (261) passed. Gate is building the
 Gate standalone CPAN smoke passed (43 assertions). Perl syntax, POD, perlcritic, and perltidy checks passed; full Perl replay and docs tests are running.
 Full Perl suite passed: 1127 assertions in 16 seconds. MATLAB checks passed. Gate is checking Excel and XLL before completion.
 All Perl checks passed. Final gate stopped because /usr/bin-first PATH selected a Node build without TypeScript support. Restoring the installed modern Node while retaining system git.
+The /usr/local/bin Node supports TypeScript stripping; /usr/bin Node does not. Rerunning gate with /usr/local/bin and /usr/bin before the wrapper directory, plus the writable cache.
