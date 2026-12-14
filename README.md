@@ -2795,13 +2795,6 @@ true
 
 - **Method:** Uses the number type test for a finite value.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Errors
 
 Every function that calculates a value returns `Result<Estimate<T>, Error>`. `Error` has three cases:
