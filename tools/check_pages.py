@@ -33,6 +33,7 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
+LABELS = ("**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
 SPECIAL = ("functions.md", "under-construction.md")
 
 
@@ -75,15 +76,15 @@ def common(text: str, name: str) -> list[str]:
 def check_functions(text: str, names: list[str]) -> list[str]:
     """Require one complete canonical section for every public callable."""
     faults = common(text, "docs/pages/functions.md")
+    entries = sections(text)
     for fn in names:
-        matches = [s for s in sections(text) if s[0] == key(fn)]
+        matches = [s for s in entries if s[0] == key(fn)]
         if len(matches) != 1 or text.splitlines().count(f"### {fn}") != 1:
-            faults.append(f"functions.md: expected one ### header for {fn}")
+            faults.append(f"docs/pages/functions.md: expected one ### header for {fn}")
         elif not matches[0][1]:
-            faults.append(f"functions.md: no In plain words paragraph for {fn}")
-        elif any(label not in matches[0][2] for label in
-                 ("**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")):
-            faults.append(f"functions.md: incomplete section for {fn}")
+            faults.append(f"docs/pages/functions.md: no In plain words paragraph for {fn}")
+        elif any(label not in matches[0][2] for label in LABELS):
+            faults.append(f"docs/pages/functions.md: incomplete section for {fn}")
     return faults
 
 
@@ -140,8 +141,7 @@ def run(root: Path) -> list[str]:
 
 def self_test() -> None:
     """Given damaged pages, when checked, then each fault names its page and cause."""
-    labels = ("**Inputs:** None.\n\n**Result:** A length.\n\n"
-              "**It fails when:** Never.\n\n**Method:** Direct.")
+    labels = "\n\n".join(f"{label} Example." for label in LABELS)
     section = f"### rafter_length\n{PLAIN} Tells a length.\n\n{labels}\n\n"
     canonical = f"# t\n{LANGS}\n\n{section}{FOOTER}\n"
     names = ["rafter_length"]
