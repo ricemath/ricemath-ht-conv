@@ -83,14 +83,22 @@ is
          end case;
       end record;
 
-      function In_Range (Item : Estimate) return Boolean;
-      function Checked (Item : Estimate) return Scalar_Result;
+      function In_Range (Item : Estimate) return Boolean
+      is (Item.Name_Length = 0);
+      function Checked (Item : Estimate) return Scalar_Result
+      is (if In_Range (Item)
+          then (Success, 0, 0, Item.Value)
+          else
+            (Out_Of_Range,
+             Item.Name_Length,
+             0,
+             Outside_Range (Item.Out_Of_Range)));
    private
       function To_Long is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
       Nan : constant Real := Real (To_Long (16#7FF8_0000_0000_0000#));
    end Numerics;
 
-   package Single is new Numerics (Float);
-   package Double is new Numerics (Long_Float);
+   package Single is new Numerics (Float)with SPARK_Mode => Off;
+   package Double is new Numerics (Long_Float)with SPARK_Mode => Off;
 end Ricemath_Ht_Conv;

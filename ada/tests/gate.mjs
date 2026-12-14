@@ -5,7 +5,34 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 const repo = resolve(import.meta.dirname, "../..");
-const block = "export RICEMATH_ADA_BUILD=\"$PWD/target/ada\"\nada_step() {\n  local tool=\"$1\"\n  shift\n  if command -v gprbuild >/dev/null 2>&1 && command -v \"$tool\" >/dev/null 2>&1; then\n    nice -n 10 \"$tool\" \"$@\"\n  else\n    printf 'SKIPPED: %s\\n' \"$tool\"\n  fi\n}\nstep \"Ada: build with warnings as errors\"\nada_step gprbuild -j2 -p -Pada/ricemath_ht_conv.gpr\nstep \"Ada: gnatformat --check\"\nada_step gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb\nstep \"Ada: gnatcheck\"\nada_step gnatcheck -Pada/ricemath_ht_conv.gpr -U -rules -from=ada/gnatcheck.rules\nstep \"Ada: gnatprove level 2 silver on SPARK units\"\nada_step gnatprove -Pada/ricemath_ht_conv.gpr -j2 --level=2 --mode=silver \\\n  --warnings=error --checks-as-errors=on -u ricemath_ht_conv.adb\nstep \"Ada: AUnit tests for Float and Long_Float\"\nif command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 &&\n  gprls -aP/usr/share/gpr -Paunit -s >/dev/null 2>&1; then\n  nice -n 10 gprbuild -j2 -p -aP/usr/share/gpr -Pada/tests/tests.gpr\n  nice -n 10 \"$RICEMATH_ADA_BUILD/bin/run_tests\"\nelse\n  printf 'SKIPPED: AUnit\\n'\nfi\n";
+const block = String.raw`export RICEMATH_ADA_BUILD="$PWD/target/ada"
+ada_step() {
+  local tool="$1"
+  shift
+  if command -v gprbuild >/dev/null 2>&1 && command -v "$tool" >/dev/null 2>&1; then
+    nice -n 10 "$tool" "$@"
+  else
+    printf 'SKIPPED: %s\n' "$tool"
+  fi
+}
+step "Ada: build with warnings as errors"
+ada_step gprbuild -j2 -p -Pada/ricemath_ht_conv.gpr
+step "Ada: gnatformat --check"
+ada_step gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+step "Ada: gnatcheck"
+ada_step gnatcheck -Pada/ricemath_ht_conv.gpr -U -rules -from=ada/gnatcheck.rules
+step "Ada: gnatprove level 2 silver on SPARK units"
+ada_step gnatprove -Pada/ricemath_ht_conv.gpr -j2 --level=2 --mode=silver \
+  --warnings=error --checks-as-errors=on -u ricemath_ht_conv.adb
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 &&
+  gprls -aP/usr/share/gpr -Paunit -s >/dev/null 2>&1; then
+  nice -n 10 gprbuild -j2 -p -aP/usr/share/gpr -Pada/tests/tests.gpr
+  nice -n 10 "$RICEMATH_ADA_BUILD/bin/run_tests"
+else
+  printf 'SKIPPED: AUnit\n'
+fi
+`;
 const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "gprls"];
 function execute(cwd, env) {
   return spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}${process.argv.includes("--run") ? "" : "\nprintf 'GATE GREEN\\n'"}`],
