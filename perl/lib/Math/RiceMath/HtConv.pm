@@ -20,24 +20,25 @@ sub library_filenames {
 }
 
 sub _first_file {
-    my @files = @_;
-    return ( grep { defined $_ && length $_ && -f $_ } @files )[0];
+    return ( grep { defined $_ && length $_ && -f $_ } @_ )[0];
 }
 
 sub _alien_library {
-    my @files = eval {
-        require Alien::RiceMath;
-        Alien::RiceMath->dynamic_libs();
-    };
-    return _first_file(@files);
+    return _first_file(
+        eval {
+            require Alien::RiceMath;
+            Alien::RiceMath->dynamic_libs();
+        }
+    );
 }
 
 sub _checklib_library {
-    my @files = eval {
-        require FFI::CheckLib;
-        FFI::CheckLib::find_lib( lib => 'ricemath_ht_conv_capi' );
-    };
-    return _first_file(@files);
+    return _first_file(
+        eval {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_ht_conv_capi' );
+        }
+    );
 }
 
 sub library_search_dirs {
