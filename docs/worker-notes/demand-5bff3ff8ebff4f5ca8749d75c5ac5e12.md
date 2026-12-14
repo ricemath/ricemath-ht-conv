@@ -30,3 +30,4 @@ System Git fixed the archive issue: standalone Go module build, vet, tests, and 
 Python lint and pyo3 Clippy passed. The pyo3 release build is still compiling; no new failures have appeared.
 Python passed: pyo3 release build, 75 pyo3 tests, 261 package tests, and four installed-wheel checks. The gate has advanced to Perl before MATLAB, Excel, and XLL.
 All 1094 Perl tests passed. MATLAB generated-file checks and all lint checks passed; Octave tests are progressing through documentation, errors, package install, and fixture coverage.
+- 2026-12-14T18:49:50Z launcher: no commit for 60 s; 1279 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
