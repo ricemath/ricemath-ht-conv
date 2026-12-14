@@ -8,6 +8,7 @@ use ricemath_ht_conv::{
 };
 
 type Lane<T> = Result<Estimate<T>, Error>;
+type Batch2<T> = fn(&[T], &[T], &mut [Lane<T>]) -> Result<(), BatchError>;
 
 /// The numeric arguments of the fixture rows of one function (f64 or f32 file).
 fn rows<T: Float>(function: &str, n_args: usize) -> Vec<Vec<T>> {
@@ -54,12 +55,12 @@ fn blank<T: Float>(n: usize) -> Vec<Lane<T>> {
 /// Inputs of `n` lanes: a pattern of valid values with a NaN, an infinity and an invalid lane.
 fn grid<T: Float>(n: usize, lo: f64, step: f64) -> Vec<T> {
     (0..n)
-        .map(|i| T::from_f64(lo + step * (i % 37) as f64))
+        .map(|i| T::from_f64(lo + step * f64::from(u32::try_from(i % 37).unwrap())))
         .collect()
 }
 
 fn check2<T: Float>(
-    batch: fn(&[T], &[T], &mut [Lane<T>]) -> Result<(), BatchError>,
+    batch: Batch2<T>,
     scalar: fn(T, T) -> Lane<T>,
     a: &[T],
     b: &[T],
@@ -155,9 +156,17 @@ fn wrong_lengths_error_and_write_nothing() {
     assert_eq!(richardson_number_batch(&a, &a[..2], &mut out), Err(err));
     assert_eq!(petukhov_nusselt_batch(&a, &a, &a[..2], &mut out), Err(err));
     assert_eq!(petukhov_nusselt_batch(&a, &a[..2], &a, &mut out), Err(err));
+    assert_eq!(
+        flat_plate_laminar_local_nusselt_batch(&a, &a, &mut out[..2]),
+        Err(err)
+    );
+    assert_eq!(
+        petukhov_nusselt_batch(&a, &a, &a, &mut out[..2]),
+        Err(err)
+    );
     assert_eq!(richardson_number_batch(&a, &a, &mut out[..2]), Err(err));
     assert_eq!(out, before);
-    assert!(!err.to_string().is_empty());
+    assert_ne!(err.to_string(), "");
 }
 
 #[test]
