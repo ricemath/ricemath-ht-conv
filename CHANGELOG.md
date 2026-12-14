@@ -1,19 +1,22 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This file lists what is new for a user in each release.
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_htconv.h`, every function in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/ht-conv`, private, not published) for the 31 functions of the C library; every fixture row replays under Node with the bits of the native build.
-- Python package `python/ricemath_ht_conv` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the Rust core.
+## 0.1.1 (2026-12-08)
 
-## 0.1.0 (not published)
+- Rust: install `ricemath-ht-conv` 0.1.1 from crates.io.
+- JavaScript and TypeScript: the package `@ricemath/ht-conv` 0.1.1 is on npm (2026-12-11). It wraps the 31 functions of the library in a WebAssembly module. Each result has the same bits as the Rust build.
+- Also in this repository, with no package registry: the C library (static and shared library, a C header, every function in `f64` and `f32`), the Perl module, the MATLAB and Octave functions, the Excel functions and the Go package. Build these packages from a checkout; see their language pages for the steps. The pages for each language show how.
+- Python: the package `pyrmathhtconv` is in this repository. Install it with `pip install pyrmathhtconv` when it is on PyPI. It uses the C library through `ctypes` and needs no other package.
 
-Function groups of `PLAN.md`:
+## 0.1.0 (2026-12-08)
 
-- Forced convection in a smooth circular tube, turbulent: `dittus_boelter_nusselt`,
+First release of the Rust crate `ricemath-ht-conv`. It gives 31 functions for the Nusselt number (and related numbers) in these groups:
+
+- Forced convection in a smooth circular tube, turbulent flow: `dittus_boelter_nusselt`,
   `gnielinski_nusselt`, `petukhov_friction_factor`, `sieder_tate_turbulent_nusselt`,
   `colburn_nusselt`, `petukhov_nusselt`.
-- Forced convection in a circular tube, laminar with a thermal entry length: `hausen_nusselt`,
+- Forced convection in a circular tube, laminar flow with a thermal entry length: `hausen_nusselt`,
   `sieder_tate_laminar_nusselt`.
 - Forced convection over a flat plate: `flat_plate_laminar_local_nusselt`,
   `flat_plate_laminar_average_nusselt`, `flat_plate_turbulent_local_nusselt`,
@@ -33,14 +36,9 @@ Function groups of `PLAN.md`:
 - Natural convection between concentric cylinders and spheres:
   `concentric_cylinders_conductivity_ratio`, `concentric_spheres_conductivity_ratio`.
 
-Earlier work of the seed:
+Shared features:
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input check, the result
-  type `Estimate` (the value and its validity-range flag) with `checked`, and the enums `HeatFlow`
-  and `TubeLayout`.
-- `dittus_boelter_nusselt`, `gnielinski_nusselt` and `petukhov_friction_factor`, with unit tests and
-  the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 28 functions; fixtures for all 31 functions with an mpmath
-  oracle, a second mpmath route and values of the Python package `ht`; fixture, spec and lint checks
-  in the gate.
+- Every function works with `f32` and `f64`. The crate needs no allocation and can run without the standard library.
+- Each function gives an `Estimate` (the value and the name of the first input outside the validity range) or an `Error`.
+- The enums `HeatFlow` and `TubeLayout` select the heat direction and the tube layout.
+- Results are the same bits on every platform.
