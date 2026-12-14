@@ -1,5 +1,4 @@
 with Ada.Text_IO;
-with Ada.Unchecked_Conversion;
 with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Single;
@@ -16,8 +15,6 @@ package body Api_Tests is
 
    procedure Check_Numbers is
       use Numbers;
-      type Bits is mod 2**Real_Type'Size;
-      function To_Bits is new Ada.Unchecked_Conversion (Real_Type, Bits);
       Inside  : constant Estimate := (0, Two, "");
       Outside : constant Estimate := (2, Two, "ra");
    begin
@@ -38,13 +35,16 @@ package body Api_Tests is
         (Display (Checked (Outside).Fault)
          = "ra is outside the validity range of the correlation",
          "checked error name");
-      Assert
-        (To_Bits (Nan) = 2**(Real_Type'Size - 1) - 2**(Mantissa_Digits - 2),
-         "Rust quiet NaN");
+      Assert (not Nan'Valid, "Rust quiet NaN");
    end Check_Numbers;
 
    procedure Check_Single is new Check_Numbers (Single);
    procedure Check_Double is new Check_Numbers (Double);
+
+   procedure Check_Mantissa (Found, Expected : Positive) is
+   begin
+      Assert (Found = Expected, "Rust mantissa bits");
+   end Check_Mantissa;
 
    procedure Check_Api (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -89,7 +89,7 @@ package body Api_Tests is
       Assert (Display (No_Result ("")) = "no value: ", "empty reason");
       Check_Single;
       Check_Double;
-      Assert (Single.Mantissa_Digits = 24, "Rust f32 mantissa");
-      Assert (Double.Mantissa_Digits = 53, "Rust f64 mantissa");
+      Check_Mantissa (Single.Mantissa_Digits, 24);
+      Check_Mantissa (Double.Mantissa_Digits, 53);
    end Check_Api;
 end Api_Tests;

@@ -15,7 +15,7 @@ package Ricemath_Ht_Conv.Numerics with SPARK_Mode => Off is
    Max             : constant Real := Real'Last;
    Min_Positive    : constant Real := 2.0**(Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-   --  Deferred to the body so no floating operation constructs the NaN.
+   --  IEEE quiet NaN, narrowed from the Rust f64 representation.
    Nan             : constant Real;
 
    type Estimate (Name_Length : Natural) is record
