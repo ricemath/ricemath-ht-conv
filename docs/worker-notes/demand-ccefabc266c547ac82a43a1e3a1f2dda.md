@@ -13,3 +13,4 @@ no_std, C smoke, static/shared C examples and WebAssembly checks passed. Gate co
 Gate stopped at staticcheck because its default cache is read-only. Rerun with process-only cache paths under target/gate-cache; no project configuration changes.
 Cache-adjusted full gate is running; the documentation and C test fixes remain unchanged.
 Cache-adjusted gate passed Rust and C tests again; waiting for the remaining binding checks.
+Go staticcheck and golangci-lint passed with zero issues using writable process caches; remaining binding tests are running.
