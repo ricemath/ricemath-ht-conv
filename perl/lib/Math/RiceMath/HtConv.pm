@@ -2,12 +2,99 @@ package Math::RiceMath::HtConv;
 use 5.020;
 use strict;
 use warnings;
-use Carp                          qw(croak);
-use Exporter                      qw(import);
+use Carp           qw(croak);
+use Exporter       qw(import);
+use Cwd            qw(abs_path);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::HtConv::Error ();
 use Math::RiceMath::HtConv::FFI   ();
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = ();
+
+sub library_filenames {
+    my ($os) = @_;
+    return qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_ht_conv_capi.dylib')                         if $os eq 'darwin';
+    return ('libricemath_ht_conv_capi.so');
+}
+
+sub _first_file {
+    my @files = @_;
+    return ( grep { defined $_ && length $_ && -f $_ } @files )[0];
+}
+
+sub _alien_library {
+    my @files = eval {
+        require Alien::RiceMath;
+        Alien::RiceMath->dynamic_libs();
+    };
+    return _first_file(@files);
+}
+
+sub _checklib_library {
+    my @files = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_ht_conv_capi' );
+    };
+    return _first_file(@files);
+}
+
+sub library_search_dirs {
+    my ($os)      = @_;
+    my $separator = $os eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @variables = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    return ( ( grep { length $_ } map { split $separator, $ENV{$_} // q{} } @variables ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+}
+
+sub _repo_dir {
+    return abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 4 ) ) // q{};
+}
+
+sub _missing_library {
+    my ($context) = @_;
+    my $names     = join q{, }, library_filenames($^O);
+    Math::RiceMath::HtConv::Error::LibraryNotFound->throw(
+        message => "C library not found: $context; expected $names. "
+            . 'Set RICEMATH_HTCONV_LIB to a native library from '
+            . 'https://github.com/ricemath/ricemath-ht-conv/releases',
+        kind_name => 'LibraryNotFound',
+    );
+    return;    # not reached
+}
+
+sub library_path {
+
+    # Retain the earlier override for callers that already use it.
+    for my $variable (qw(RICEMATH_HTCONV_LIB RICEMATH_HT_CONV_LIB)) {
+        my $path = $ENV{$variable} // q{};
+        next         if !length $path;
+        return $path if -f $path;
+        return _missing_library("$variable=$path");
+    }
+    my $path = _alien_library();
+    return $path if defined $path;
+    my @names = library_filenames($^O);
+    for my $inc (@INC) {
+        next if ref $inc;
+        $path = _first_file(
+            map { File::Spec->catfile( $inc, 'auto', 'share', 'dist', 'Math-RiceMath-HtConv', $_ ) }
+                @names
+        );
+        return $path if defined $path;
+    }
+    $path = _checklib_library();
+    return $path if defined $path;
+    for my $dir ( library_search_dirs($^O) ) {
+        $path = _first_file( map { File::Spec->catfile( $dir, $_ ) } @names );
+        return $path if defined $path;
+    }
+    $path
+        = _first_file( map { File::Spec->catfile( _repo_dir(), 'target', 'release', $_ ) } @names );
+    return $path if defined $path;
+    return _missing_library('no installed native library');
+}
 
 ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make the subs from the table
 {
@@ -43,6 +130,17 @@ Math::RiceMath::HtConv - Convection correlations through the RiceMath C library
 Functions take Rust arguments in the order below and return C<value> and
 C<out_of_range> in a hash reference. Zero means in range; other range codes name
 an input. C<_f32> variants compute in single precision through FFI::Platypus.
+
+=head1 NATIVE LIBRARY
+
+Set C<RICEMATH_HTCONV_LIB> to the native library file to select it explicitly.
+A missing override raises C<LibraryNotFound>. The earlier
+C<RICEMATH_HT_CONV_LIB> override is also accepted.
+Otherwise the loader tries optional C<Alien::RiceMath>, installed share directories,
+optional C<FFI::CheckLib>, system library paths, and the checkout release directory.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Get native archives from L<https://github.com/ricemath/ricemath-ht-conv/releases>.
+The native library loads on the first function call.
 
 =head1 FUNCTIONS
 

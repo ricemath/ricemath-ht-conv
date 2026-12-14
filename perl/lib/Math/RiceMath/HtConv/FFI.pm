@@ -2,12 +2,8 @@ package Math::RiceMath::HtConv::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Cwd            qw(abs_path);
-use File::Basename qw(dirname);
-use File::Spec;
 use Math::RiceMath::HtConv::Error ();
-our $VERSION = '0.1.1';
-my $ENV_NAME = 'RICEMATH_HT_CONV_LIB';
+our $VERSION = 'v0.1.1';
 my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
 
@@ -18,17 +14,8 @@ my %ESTIMATE_PACK = ( 0 => [ 'd l', 16 ], 1 => [ 'f l', 8 ] );
 my ( $ffi, %function );
 
 sub library_path {
-    my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) ) // q{};
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_ht_conv_capi.$ext" );
-    my $env  = $ENV{$ENV_NAME} // q{};
-    my $path = length $env ? $env : $file;
-    return $path if -f $path;
-    Math::RiceMath::HtConv::Error::LibraryNotFound->throw(
-        message   => "C library not found: $ENV_NAME=$env; default path $file",
-        kind_name => 'LibraryNotFound',
-    );
-    return;    # not reached
+    require Math::RiceMath::HtConv;
+    return Math::RiceMath::HtConv::library_path();
 }
 
 sub _throw_code {
@@ -90,7 +77,7 @@ __END__
 
 Math::RiceMath::HtConv::FFI - Internal FFI::Platypus plumbing of Math::RiceMath::HtConv
 
-C<library_path> resolves the environment override or repository release library.
+C<library_path> resolves the native library through the main module loader.
 C<call_estimate> uses caller-owned result and detail buffers laid out as the C
 header structs, and throws on error.
 

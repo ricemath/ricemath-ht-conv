@@ -10,6 +10,9 @@ use Math::RiceMath::HtConv ();
 require Test2::V0;
 Test2::V0->import();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "Cannot open $path: $!";

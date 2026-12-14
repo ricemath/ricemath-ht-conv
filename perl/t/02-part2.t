@@ -12,6 +12,9 @@ use Math::RiceMath::HtConv::FFI ();
 require Test2::V0;
 Test2::V0->import();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 108, 'all function pairs of parts 2 and 3' );
 my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm' );
 open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
