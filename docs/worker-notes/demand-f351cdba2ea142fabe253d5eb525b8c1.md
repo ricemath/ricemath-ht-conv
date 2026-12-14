@@ -1,0 +1,2 @@
+- Page docs/c-api.md already has the full structure; I check check_pages.py and the example test, then fix gaps.
+- added 6 helper names to Not in this language; running gate

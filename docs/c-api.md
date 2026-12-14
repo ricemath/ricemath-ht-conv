@@ -136,7 +136,7 @@ All groups and ratios are dimensionless. A floating input must be finite and gre
 `xi_over_x` must be finite, at least zero and below one. A diameter ratio must be above 1. `st_over_d` must be above 1. Staggered diagonal pitches must not overlap. `rows` must be at least 1.
 A result must be finite and greater than zero. A range is a statement about where the formula applies: an input outside it gives a flag in the result, not an error.
 
-Not in this language: exp, exp_m1, ln, ln_1p, sqrt, cbrt, powf, abs
+Not in this language: exp, exp_m1, ln, ln_1p, sqrt, cbrt, powf, abs, checked, from_f64, in_range, is_finite, is_nan, to_f64
 
 | Function | Arguments before `out` | Validity range |
 |---|---|---|
