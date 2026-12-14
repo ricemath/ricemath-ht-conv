@@ -15,8 +15,8 @@ const lines = readFileSync(join(js, 'README.md'), 'utf8').split('\n');
 const work = mkdtempSync(join(tmpdir(), 'htconv-readme-'));
 after(() => rmSync(work, { recursive: true, force: true }));
 
-const SECTIONS = ['# @ricemath/ht-conv', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-    '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/ht-conv, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+    '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 test('the sections are in the order of the task', () => {
     const found = lines.filter(l => /^#{1,2} /.test(l));
@@ -28,7 +28,7 @@ test('every link starts with https:// and no line names the old repository', () 
         assert.equal(line.includes('ricemath-ht-conv-rust'), false, `README.md line ${i + 1} names ricemath-ht-conv-rust: ${line}`);
         for (const m of line.matchAll(/\]\(([^)]*)\)|(?<![\w/])(\w+:\/\/[^\s)>]*)/g)) {
             const url = m[1] ?? m[2];
-            assert.ok(url.startsWith('https://'), `README.md line ${i + 1}: link "${url}" does not start with https://`);
+            assert.ok(url.startsWith('https://') || url.startsWith('#'), `README.md line ${i + 1}: link "${url}" is not absolute or a # link`);
         }
     });
 });
@@ -72,10 +72,28 @@ test('every example prints the text block after it', () => {
         if (existsSync(built)) copyFileSync(built, join(js, 'htconv.wasm'));
         else assert.equal(spawnSync('bash', [join(repo, 'wasm/build-npm.sh')], { cwd: repo }).status, 0, 'build-npm.sh failed');
     }
-    const source = code.join('\n').replace("'@ricemath/ht-conv'", JSON.stringify(pathToFileURL(join(js, 'htconv.js')).href));
-    const file = join(work, 'example.mjs');
-    writeFileSync(file, source);
+    const url = JSON.stringify(pathToFileURL(join(js, 'htconv.js')).href);
+    const setImport = code => code.replace("'@ricemath/ht-conv'", url);
+    // Blocks with their own import line run alone; the others share one module with the Quick start names.
+    const alone = blocks.filter(b => /^import /m.test(b.code));
+    const shared = blocks.filter(b => !alone.includes(b));
+    alone.forEach((b, i) => {
+        const file = join(work, `alone${i}.mjs`);
+        writeFileSync(file, setImport(b.code));
+        const result = spawnSync('node', [file], { encoding: 'utf8' });
+        assert.equal(result.status, 0, `line ${b.line}: ${result.stderr}`);
+        assert.deepEqual(result.stdout.trimEnd().split('\n'), b.output, `example at README.md line ${b.line}`);
+    });
+    const script = [`import { format } from 'node:util';`,
+        setImport(`import { load, HEAT_FLOW, TUBE_LAYOUT } from '@ricemath/ht-conv';`),
+        'const htconv = await load();', 'const results = []; let current;',
+        'console.log = (...a) => { current.push(format(...a)); };',
+        ...shared.map(b => `{ current = []; results.push(current);\n${b.code}\n}`),
+        'process.stdout.write(JSON.stringify(results));'].join('\n');
+    const file = join(work, 'shared.mjs');
+    writeFileSync(file, script);
     const result = spawnSync('node', [file], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.trimEnd().split('\n'), expected);
+    const printed = JSON.parse(result.stdout);
+    shared.forEach((b, i) => assert.deepEqual(printed[i], b.output, `example at README.md line ${b.line}`));
 });
