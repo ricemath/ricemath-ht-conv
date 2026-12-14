@@ -10,9 +10,8 @@ const TARGETS: [&str; 5] = [
     "x86_64-pc-windows-msvc",
 ];
 
-fn read(path: &str) -> String {
+fn read(path: &str) -> std::io::Result<String> {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
-        .expect("workflow contract input must be readable")
 }
 
 fn pinned_actions(text: &str) -> bool {
@@ -58,7 +57,7 @@ fn guarded_release(text: &str) -> bool {
 #[test]
 fn c_archives_have_pins_targets_checksums_and_tag_only_release() {
     // Given the workflow, when inspected, then builds cover each target and release requires a tag push.
-    let workflow = read(".github/workflows/c-release.yml");
+    let workflow = read(".github/workflows/c-release.yml").expect("read C release workflow");
     assert!(workflow.contains("tags: [\"v*\", \"c-v*\"]"));
     assert!(workflow.contains("  workflow_dispatch:\n"));
     assert!(workflow.contains("permissions:\n  contents: read\n"));
@@ -93,7 +92,7 @@ fn c_archives_have_pins_targets_checksums_and_tag_only_release() {
 #[test]
 fn workflow_check_rejects_manual_publication_and_unpinned_actions() {
     // Given unsafe mutations, when checked, then manual publication and missing pins are rejected.
-    let workflow = read(".github/workflows/c-release.yml");
+    let workflow = read(".github/workflows/c-release.yml").expect("read C release workflow");
     assert!(guarded_release(&workflow));
     for replacement in [
         "always()",
@@ -118,7 +117,7 @@ fn workflow_check_rejects_manual_publication_and_unpinned_actions() {
 #[test]
 fn prebuilt_archive_docs_give_targets_names_and_verification() {
     // Given the C guide, when read, then users can select and verify a prebuilt archive.
-    let docs = read("docs/c-api.md");
+    let docs = read("docs/c-api.md").expect("read C guide");
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-ht-conv/releases",
@@ -134,13 +133,8 @@ fn prebuilt_archive_docs_give_targets_names_and_verification() {
     }
 }
 
-#[test]
-fn archive_scripts_pack_reproducibly_and_reject_invalid_releases() {
-    // Given staged files, when the real workflow scripts run, then archives are stable and invalid releases fail.
-    let check = r#"
-import contextlib
+const PACK_CHECK: &str = r#"
 import hashlib
-import io
 import os
 from pathlib import Path
 import subprocess
@@ -230,8 +224,11 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
     assert not accepts('v' + version)
     os.chdir(root)
 "#;
+#[test]
+fn archive_scripts_pack_reproducibly_and_reject_invalid_releases() {
+    // Given staged files, when the real workflow scripts run, then archives are stable and invalid releases fail.
     let result = std::process::Command::new("python3")
-        .args(["-c", check])
+        .args(["-c", PACK_CHECK])
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."))
         .output()
         .expect("Python runs the offline workflow script checks");
