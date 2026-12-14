@@ -7,3 +7,4 @@ Focused tests passed (63 assertions). An attempted helper shortening failed perl
 Preserved every smoke assertion, including DYLD_LIBRARY_PATH ordering; net source and documentation reduction is 14 lines before worker notes.
 Standalone tarball passed outside the checkout: 43 assertions and clean repository-only skips. Full Perl replay and gate language-binding checks are running.
 Gate stopped at staticcheck because the home cache is read-only. Restarted the unchanged gate with writable cache and runtime environment directories under target/.
+All 1,127 repository Perl assertions passed; further consolidated two declarations and README prose. Retained all assertions and discovery behavior.
