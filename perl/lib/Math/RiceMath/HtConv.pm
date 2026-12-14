@@ -44,10 +44,8 @@ sub library_search_dirs {
     my ($os)      = @_;
     my $separator = $os eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @variables = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    return (
-        ( grep { length $_ } map { split $separator, $ENV{$_} // q{} } @variables ),
-        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
-    );
+    return ( ( grep { length $_ } map { split $separator, $ENV{$_} // q{} } @variables ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
 }
 
 sub _repo_dir {
