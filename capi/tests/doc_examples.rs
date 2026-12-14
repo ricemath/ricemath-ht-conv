@@ -38,7 +38,14 @@ fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_ht_conv_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-ht-conv-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "--release",
+                "-p",
+                "ricemath-ht-conv-capi",
+            ])
             .current_dir(root())
             .status()
             .expect("cargo runs");
@@ -80,6 +87,10 @@ fn c_api_page_examples_print_what_the_page_shows() {
             String::from_utf8_lossy(&build.stderr)
         );
         let run = Command::new(&exe).output().expect("example runs");
-        assert_eq!(String::from_utf8_lossy(&run.stdout), *expected, "example {i}:\n{code}");
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout),
+            *expected,
+            "example {i}:\n{code}"
+        );
     }
 }
