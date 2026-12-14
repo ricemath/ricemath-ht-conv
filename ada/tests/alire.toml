@@ -1,8 +1,0 @@
-name = "ricemath_ht_conv_tests"
-version = "0.1.1"
-description = "AUnit tests for the Ada API"
-licenses = "MIT OR Apache-2.0"
-project-files = ["tests.gpr"]
-
-[depends-on]
-aunit = "*"

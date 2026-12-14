@@ -499,7 +499,6 @@ rm -rf "$tmp"
 
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
-
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 ada_step() {
   local tool="$1"
@@ -527,7 +526,6 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 &&
 else
   printf 'SKIPPED: AUnit\n'
 fi
-
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'
