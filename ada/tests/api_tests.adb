@@ -45,6 +45,7 @@ package body Api_Tests is
    procedure Check_Single is new Check_Numbers (Single);
    procedure Check_Double is new Check_Numbers (Double);
 
+   procedure Check_Text (Fault : Error; Expected : String);
    procedure Check_Text (Fault : Error; Expected : String) is
    begin
       Assert (Display (Fault) = Expected, "Rust Display text");

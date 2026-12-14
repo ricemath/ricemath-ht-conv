@@ -38,18 +38,12 @@ test("without gprbuild every Ada step skips and the gate continues green", () =>
   assert.deepEqual(result.stdout.trim().split("\n"),
     [...tools.slice(0, 4), "AUnit"].map((tool) => `SKIPPED: ${tool}`).concat("GATE GREEN"));
 });
-for (const tool of tools.slice(1)) {
-  test(`missing optional tool ${tool} skips its step`, () => {
-    const result = run(tool);
-    assert.equal(result.status, 0, result.stderr);
-    assert.ok(result.stdout.includes(`SKIPPED: ${tool === "gprls" ? "AUnit" : tool}\n`));
-  });
-}
-for (const tool of tools.slice(0, 4)) {
-  test(`${tool} failure stops the gate`, () => {
-    const result = run(undefined, tool);
-    assert.equal(result.status, 17, result.stderr);
-    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+for (const [tool, fails] of [...tools.slice(1).map((t) => [t, false]), ...tools.slice(0, 4).map((t) => [t, true])]) {
+  test(`${tool} ${fails ? "failure stops" : "absence skips"} the step`, () => {
+    const result = fails ? run(undefined, tool) : run(tool);
+    assert.equal(result.status, fails ? 17 : 0, result.stderr);
+    if (fails) assert.doesNotMatch(result.stdout, /GATE GREEN/);
+    else assert.ok(result.stdout.includes(`SKIPPED: ${tool === "gprls" ? "AUnit" : tool}\n`));
   });
 }
 function snapshot(dir) {
