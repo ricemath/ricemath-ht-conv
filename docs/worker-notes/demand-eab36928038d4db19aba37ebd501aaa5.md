@@ -18,3 +18,4 @@ Go race tests and benchmark smoke checks passed. Gate is building the cross-plat
 Gate rerun stopped at the pre-existing standalone Go archive step (tar input invalid). Investigating archive generation before resuming checks.
 The git wrapper truncates archive output to 12288 bytes. System git produces a valid archive. Rerunning the unchanged gate with /usr/bin first on PATH and the writable XDG cache.
 Final gate rerun is in progress with environment-only fixes for cache writes and binary git archive output.
+No further source changes are needed. The final gate rerun is progressing through the previously passing test suites.
