@@ -159,6 +159,10 @@ These functions are in modules of the crate (for example `ricemath_ht_conv::inte
 - [`kuehn_goldstein_horizontal_cylinder_nusselt`](#kuehn_goldstein_horizontal_cylinder_nusselt)
 - [`mixed_convection_nusselt`](#mixed_convection_nusselt)
 - [`richardson_number`](#richardson_number)
+- [`batch_kernel`](#batch_kernel)
+- [`flat_plate_laminar_local_nusselt_batch`](#flat_plate_laminar_local_nusselt_batch)
+- [`richardson_number_batch`](#richardson_number_batch)
+- [`petukhov_nusselt_batch`](#petukhov_nusselt_batch)
 
 These are methods of `Estimate` and of the trait `Float`:
 
@@ -2816,6 +2820,115 @@ assert_eq!(low.checked(), Err(Error::OutOfRange { name: "re" }));
 let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "re", .. })));
 ```
+
+## Batch API
+
+These Rust functions write one scalar result per output lane. Their rustdoc examples run as documentation tests.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which kernel runs the batch lanes. Today the answer is scalar.
+
+- **Call:**
+
+```rust
+// The active batch kernel.
+pub const fn batch_kernel() -> &'static str
+```
+
+- **Inputs:** None.
+
+- **Result:** Type `&'static str`. The text `scalar`.
+
+- **Errors:** None.
+
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_ht_conv::batch_kernel());
+```
+
+```text
+"scalar"
+```
+
+- **Method:** Returns a fixed name.
+
+### `flat_plate_laminar_local_nusselt_batch`
+
+- **In plain words:** Runs the laminar flat plate local Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+- **Call:**
+
+```rust
+pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(re: &[T], pr: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** One slice for each input of `flat_plate_laminar_local_nusselt`, all of the same length, and an output slice of the same length.
+
+- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `flat_plate_laminar_local_nusselt`.
+
+- **Errors:**
+
+  - Cause: A slice has a different length. Nothing is written then.
+  - What to correct: pass slices of the same length. See [Errors](#errors).
+
+- **Example:**
+
+See the example in the rustdoc of `flat_plate_laminar_local_nusselt_batch`.
+
+- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
+### `richardson_number_batch`
+
+- **In plain words:** Runs the Richardson number for many inputs in one call. Each result is the same as the single call.
+
+- **Call:**
+
+```rust
+pub fn richardson_number_batch<T: Float>(gr: &[T], re: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** One slice for each input of `richardson_number`, all of the same length, and an output slice of the same length.
+
+- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `richardson_number`.
+
+- **Errors:**
+
+  - Cause: A slice has a different length. Nothing is written then.
+  - What to correct: pass slices of the same length. See [Errors](#errors).
+
+- **Example:**
+
+See the example in the rustdoc of `richardson_number_batch`.
+
+- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
+### `petukhov_nusselt_batch`
+
+- **In plain words:** Runs the Petukhov Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+- **Call:**
+
+```rust
+pub fn petukhov_nusselt_batch<T: Float>(re: &[T], pr: &[T], fd: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** One slice for each input of `petukhov_nusselt`, all of the same length, and an output slice of the same length.
+
+- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `petukhov_nusselt`.
+
+- **Errors:**
+
+  - Cause: A slice has a different length. Nothing is written then.
+  - What to correct: pass slices of the same length. See [Errors](#errors).
+
+- **Example:**
+
+See the example in the rustdoc of `petukhov_nusselt_batch`.
+
+- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
 
 ## Number types
 
