@@ -26,11 +26,12 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
+            my $relative = join q{/},
+                File::Spec->splitdir( File::Spec->abs2rel( $File::Find::name, $dist ) );
             return if $relative =~ m{\Ablib/}xms;
             return if $relative =~ /\A(?:Makefile|pm_to_blib)\z/xms;
             return if $relative =~ /\A(?:MY)?META[.](?:yml|json)\z/xms;
-            push @files, File::Spec->abs2rel( $File::Find::name, $dist );
+            push @files, $relative;
         },
     },
     $dist
