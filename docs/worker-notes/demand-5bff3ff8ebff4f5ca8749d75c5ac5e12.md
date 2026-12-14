@@ -20,3 +20,4 @@ The cache-adjusted full gate rerun has passed lint and core/C unit tests again, 
 The rerun reached Go staticcheck with its writable cache after passing workspace tests, no_std, C smoke/examples, and WebAssembly again. Continue through the unchanged full gate.
 The cache correction worked: Go static analysis reports zero issues. The gate is running the Go race tests and benchmarks next.
 Go race tests and benchmarks passed. The gate is building the supported Go cross targets using the fresh writable cache before it continues to Python and other bindings.
+Go cross compilation is still running without reported errors. Its fresh writable cache makes this gate run slower; no code changes are required.
