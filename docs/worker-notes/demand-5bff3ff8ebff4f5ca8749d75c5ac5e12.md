@@ -10,3 +10,4 @@ Go checks passed. The launcher Git shim corrupts binary archives; use system Git
 The final gate rerun passes workflow checks, lints, workspace tests, and doctests; it is continuing through platform bindings.
 - 2026-12-14T19:11:47Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
 - 2026-12-14T19:12:48Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
+The system Git archive step passes. Go, Python tests, and wheel installation pass; the gate is now checking Perl.
