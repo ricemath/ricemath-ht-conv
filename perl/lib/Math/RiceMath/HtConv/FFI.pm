@@ -15,7 +15,7 @@ my ( $ffi, %function );
 
 sub library_path {
     require Math::RiceMath::HtConv;
-    return Math::RiceMath::HtConv::_library_path();
+    return Math::RiceMath::HtConv::library_path();
 }
 
 sub _throw_code {

@@ -12,7 +12,7 @@ use Math::RiceMath::HtConv::FFI   ();
 our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = ();
 
-sub _library_names {
+sub library_filenames {
     my ($os) = @_;
     return qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll) if $os eq 'MSWin32';
     return ('libricemath_ht_conv_capi.dylib')                         if $os eq 'darwin';
@@ -20,7 +20,8 @@ sub _library_names {
 }
 
 sub _first_file {
-    for my $file (@_) {
+    my @files = @_;
+    for my $file (@files) {
         return $file if defined $file && length $file && -f $file;
     }
     return;
@@ -42,7 +43,7 @@ sub _checklib_library {
     return _first_file(@files);
 }
 
-sub _system_dirs {
+sub library_search_dirs {
     my ($os)      = @_;
     my $separator = $os eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @variables = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
@@ -58,7 +59,7 @@ sub _repo_dir {
 
 sub _missing_library {
     my ($context) = @_;
-    my $names     = join q{, }, _library_names($^O);
+    my $names     = join q{, }, library_filenames($^O);
     Math::RiceMath::HtConv::Error::LibraryNotFound->throw(
         message => "C library not found: $context; expected $names. "
             . 'Set RICEMATH_HTCONV_LIB to a native library from '
@@ -68,7 +69,7 @@ sub _missing_library {
     return;    # not reached
 }
 
-sub _library_path {
+sub library_path {
 
     # Retain the earlier override for callers that already use it.
     for my $variable (qw(RICEMATH_HTCONV_LIB RICEMATH_HT_CONV_LIB)) {
@@ -79,7 +80,7 @@ sub _library_path {
     }
     my $path = _alien_library();
     return $path if defined $path;
-    my @names = _library_names($^O);
+    my @names = library_filenames($^O);
     for my $inc (@INC) {
         next if ref $inc;
         $path = _first_file(
@@ -90,7 +91,7 @@ sub _library_path {
     }
     $path = _checklib_library();
     return $path if defined $path;
-    for my $dir ( _system_dirs($^O) ) {
+    for my $dir ( library_search_dirs($^O) ) {
         $path = _first_file( map { File::Spec->catfile( $dir, $_ ) } @names );
         return $path if defined $path;
     }

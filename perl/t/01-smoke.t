@@ -16,15 +16,15 @@ ok( version::is_strict($Math::RiceMath::HtConv::VERSION), 'strict CPAN version' 
 is( $Math::RiceMath::HtConv::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then its native suffix is used.
-is( [ Math::RiceMath::HtConv::_library_names('linux') ],
+is( [ Math::RiceMath::HtConv::library_filenames('linux') ],
     ['libricemath_ht_conv_capi.so'],
     'Linux filename'
 );
-is( [ Math::RiceMath::HtConv::_library_names('darwin') ],
+is( [ Math::RiceMath::HtConv::library_filenames('darwin') ],
     ['libricemath_ht_conv_capi.dylib'],
     'macOS filename'
 );
-is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
+is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
     [qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll)],
     'Windows filenames'
 );
@@ -47,7 +47,7 @@ is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
     local $ENV{RICEMATH_HTCONV_LIB}  = q{};
     local $ENV{RICEMATH_HT_CONV_LIB} = q{};
     my $temp    = tempdir( CLEANUP => 1 );
-    my ($name)  = Math::RiceMath::HtConv::_library_names($^O);
+    my ($name)  = Math::RiceMath::HtConv::library_filenames($^O);
     my $share   = File::Spec->catdir( $temp, 'auto',   'share', 'dist', 'Math-RiceMath-HtConv' );
     my $release = File::Spec->catdir( $temp, 'target', 'release' );
     make_path( $share, $release );
@@ -68,16 +68,16 @@ is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
     my $mock     = mock(
         'Math::RiceMath::HtConv',
         override => [
-            _alien_library    => sub { return $alien },
-            _checklib_library => sub { return $checklib },
-            _system_dirs      => sub { return ($temp) },
-            _repo_dir         => sub { return $temp },
+            _alien_library      => sub { return $alien },
+            _checklib_library   => sub { return $checklib },
+            library_search_dirs => sub { return ($temp) },
+            _repo_dir           => sub { return $temp },
         ]
     );
     local @INC = ( $temp, @INC );
     local $ENV{RICEMATH_HTCONV_LIB} = $paths[4];
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[4], 'override precedes Alien' );
-    $ENV{RICEMATH_HTCONV_LIB} = q{};
+    local $ENV{RICEMATH_HTCONV_LIB} = q{};
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[0], 'Alien precedes share directory' );
     $alien = undef;
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[1], 'share precedes CheckLib' );
@@ -96,13 +96,13 @@ is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
 # Given platform search variables, when expanded, then the proper separator is used.
 {
     local $ENV{PATH} = 'first;second';
-    is( [ Math::RiceMath::HtConv::_system_dirs('MSWin32') ],
+    is( [ Math::RiceMath::HtConv::library_search_dirs('MSWin32') ],
         [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],
         'Windows path scan'
     );
     local $ENV{LD_LIBRARY_PATH}   = 'first:second';
     local $ENV{DYLD_LIBRARY_PATH} = 'third';
-    is( [ Math::RiceMath::HtConv::_system_dirs('darwin') ],
+    is( [ Math::RiceMath::HtConv::library_search_dirs('darwin') ],
         [qw(first second third /usr/local/lib /usr/lib /opt/homebrew/lib)],
         'Unix path scan'
     );
