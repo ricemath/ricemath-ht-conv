@@ -22,3 +22,4 @@ Full gate rerun is in progress with writable caches and a read-only archive work
 Latest full gate passed the C checks again and continues through the other bindings.
 Standalone Go check passed with system Git for archive; the gate is now building and testing the Python binding.
 Python pyo3 tests (75), binding tests (261), and wheel checks (4) passed. Gate reached Perl checks.
+All 1,094 Perl tests passed; MATLAB generation and lint checks passed, and Octave tests are running.
