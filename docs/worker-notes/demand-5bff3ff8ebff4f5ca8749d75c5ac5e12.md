@@ -29,3 +29,4 @@ The current full gate has passed Rust, no_std, C examples, and WebAssembly and r
 System Git fixed the archive issue: standalone Go module build, vet, tests, and tidy check passed. The gate is now compiling and checking the Python pyo3 bindings.
 Python lint and pyo3 Clippy passed. The pyo3 release build is still compiling; no new failures have appeared.
 Python passed: pyo3 release build, 75 pyo3 tests, 261 package tests, and four installed-wheel checks. The gate has advanced to Perl before MATLAB, Excel, and XLL.
+All 1094 Perl tests passed. MATLAB generated-file checks and all lint checks passed; Octave tests are progressing through documentation, errors, package install, and fixture coverage.
