@@ -34,3 +34,4 @@ MATLAB replay passed 8052 rows with zero differences. Gate is now on Excel check
 Excel passed all 28 tests and its build. XLL cross-build passed; remaining gate checks are XLL lint and runtime validation.
 XLL build and lint passed. Wine failed to create its server directory under read-only /run/user/1000. Rerunning with writable XDG_RUNTIME_DIR as well as prior environment fixes.
 Setting XDG_RUNTIME_DIR alone did not relocate the Wine server path; checking runtime selection before accepting the environment limitation.
+Confirmed remaining environment blocker: Wine still uses read-only /run/user/1000/wine despite XDG_RUNTIME_DIR. All task code is written and all 1127 Perl assertions plus standalone tarball checks pass; no gate checks were weakened.
