@@ -320,36 +320,16 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 	if len(snippets) < 50 || len(programs) != 2 {
 		t.Fatalf("found %d snippets and %d programs", len(snippets), len(programs))
 	}
-	var all strings.Builder
-	all.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\thtconv \"ricemath.com/ht-conv\"\n)\n\nvar _ = errors.Is\n\n")
-	for i, snippet := range snippets {
-		fmt.Fprintf(&all, "func ex%d() {\n%s\n}\n\n", i, snippet[0])
-	}
-	all.WriteString("func main() {\n")
-	for i := range snippets {
-		fmt.Fprintf(&all, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
-	}
-	all.WriteString("}\n")
 	dir, err := os.MkdirTemp(".", "doccheck_")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.RemoveAll(dir)
-	run := func(name, source string) string {
-		folder := filepath.Join(dir, name)
-		if err := os.Mkdir(folder, 0o755); err != nil {
-			t.Fatal(err)
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Error(err)
 		}
-		if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		out, err := exec.Command("go", "run", "./"+folder).CombinedOutput()
-		if err != nil {
-			t.Fatalf("%s: %v\n%s", name, err, out)
-		}
-		return strings.TrimSuffix(string(out), "\n")
-	}
-	parts := strings.Split(run("snippets", all.String()), "=== ")[1:]
+	})
+	parts := strings.Split(runProgram(t, dir, "snippets", snippetProgram(snippets)), "=== ")[1:]
 	if len(parts) != len(snippets) {
 		t.Fatalf("got %d outputs for %d snippets", len(parts), len(snippets))
 	}
@@ -360,7 +340,7 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 		}
 	}
 	for i, program := range programs {
-		if got := run(fmt.Sprintf("program%d", i), program[0]); got != program[1] {
+		if got := runProgram(t, dir, fmt.Sprintf("program%d", i), program[0]); got != program[1] {
 			t.Errorf("program %d prints %q, page shows %q", i, got, program[1])
 		}
 	}
@@ -370,4 +350,36 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 func prose(text string) string {
 	text = regexp.MustCompile("(?s)\n```.*?\n```").ReplaceAllString(text, "")
 	return regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+}
+
+// snippetProgram wraps each example snippet in a function of one main program.
+func snippetProgram(snippets [][2]string) string {
+	var all strings.Builder
+	all.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\thtconv \"ricemath.com/ht-conv\"\n)\n\nvar _ = errors.Is\n\n")
+	for i, snippet := range snippets {
+		fmt.Fprintf(&all, "func ex%d() {\n%s\n}\n\n", i, snippet[0])
+	}
+	all.WriteString("func main() {\n")
+	for i := range snippets {
+		fmt.Fprintf(&all, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
+	}
+	all.WriteString("}\n")
+	return all.String()
+}
+
+// runProgram writes source to dir/name/main.go, runs it and returns its output without the last newline.
+func runProgram(t *testing.T, dir, name, source string) string {
+	t.Helper()
+	folder := filepath.Join(dir, name)
+	if err := os.Mkdir(folder, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := exec.Command("go", "run", "./"+folder).CombinedOutput() //nolint:gosec // the folder is made by this test
+	if err != nil {
+		t.Fatalf("%s: %v\n%s", name, err, out)
+	}
+	return strings.TrimSuffix(string(out), "\n")
 }
