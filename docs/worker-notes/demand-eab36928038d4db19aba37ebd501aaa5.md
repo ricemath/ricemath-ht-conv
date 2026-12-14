@@ -11,3 +11,4 @@ All 1,127 repository Perl assertions passed; further consolidated two declaratio
 The full Perl suite passed in 19 seconds; the final smoke edit passed lint and all 21 assertions. Gate rerun is progressing through the C documentation examples.
 Gate rerun reached Go static analysis with the writable cache; Rust, C, and WebAssembly checks remain green.
 Go analysis and race tests passed. Gate then stopped because git archive HEAD go returned a tar stream rejected by tar; checking this managed Git limitation without changing unrelated checks.
+Confirmed the managed git archive has a bad tar checksum. Final changes reduce source/documentation by 21 lines; CPAN checks pass, but the full gate cannot complete through the unrelated archive step.
