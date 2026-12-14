@@ -12,3 +12,4 @@ The full gate passed workflow pins, runner policy, package contents, fixture int
 The exact Unix workflow smoke commands pass against native Linux static and shared libraries. The gate passed all lint stages and is running workspace tests; macOS and Windows execution requires their GitHub runners.
 - 2026-12-14T18:34:35Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
 Workspace core tests and C unit tests passed. The new four-test workflow suite also passed inside the gate in 2.43 seconds; the gate is now checking compiled C documentation examples and the remaining bindings.
+All workspace tests, C documentation examples, C fixture replay, thread checks, wasm tests, and doctests passed. The gate has moved to the host no_std test run.
