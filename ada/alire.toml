@@ -4,4 +4,3 @@ description = "Dimensionless heat transfer correlations in Ada 2022"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_ht_conv.gpr"]
 
-[depends-on]

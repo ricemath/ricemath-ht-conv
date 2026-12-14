@@ -533,7 +533,7 @@ fi
 step "Ada: AUnit tests for Float and Long_Float"
 if ! command -v gprbuild >/dev/null 2>&1; then
   printf 'SKIPPED: AUnit\n'
-elif command -v gprls >/dev/null 2>&1 && gprls -aP/usr/share/gpr -Paunit >/dev/null 2>&1; then
+elif command -v gprls >/dev/null 2>&1 && gprls -aP/usr/share/gpr -Paunit -s >/dev/null 2>&1; then
   nice -n 10 gprbuild -j2 -p -aP/usr/share/gpr -Pada/tests/tests.gpr
   nice -n 10 "$RICEMATH_ADA_BUILD/bin/run_tests"
 else

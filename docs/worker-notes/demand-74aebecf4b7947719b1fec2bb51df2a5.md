@@ -7,3 +7,4 @@ The strict compile found indefinite-record defaults and a generic bit-width issu
 The gate now has all Ada steps after Go, with one skip line per unavailable step; regression tests cover skips, failures, and unchanged Ada sources.
 AUnit now passes for Float and Long_Float, and gnatprove silver level 2 proved all 20 checks in the SPARK error package.
 All 10 Ada gate regression tests pass; the full repository gate is running. I am tightening AUnit discovery so an installed library is never silently skipped.
+The full gate reached a scope conflict: its existing prerequisite test rejects the Ada skip lines required by this task. I requested permission to update that test and continue focused validation.
