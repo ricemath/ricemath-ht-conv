@@ -61,7 +61,6 @@ LD_LIBRARY_PATH=target/release ./prog
 Get versioned archives from [GitHub Releases](https://github.com/ricemath/ricemath-ht-conv/releases).
 The archive name is `ricemath-ht-conv-capi-<version>-<target>.tar.gz`.
 Windows archives use `ricemath-ht-conv-capi-<version>-<target>.zip`.
-Each archive has one folder with the same name, without the archive extension.
 
 | System | Target |
 |---|---|
@@ -78,8 +77,7 @@ It also has the static `.lib` library when the build produces it.
 The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 Linux builds use Ubuntu 24.04 and require a compatible system C library.
 
-Download `SHA256SUMS.txt` and the archives to the same folder.
-To check all five archives, download all five files.
+Download `SHA256SUMS.txt` and all five archives to the same folder.
 Run this command before you extract them:
 
 ```sh
@@ -87,11 +85,7 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 Each file must show `OK`.
-A missing file causes the check to fail.
-Use the header and library from the same archive.
-A manual workflow run builds artifacts for inspection.
 Only a push of a `v<version>` or `c-v<version>` tag attaches files to a release.
-The tag version must match the core and C package versions.
 
 ## Quick start
 

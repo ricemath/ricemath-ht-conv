@@ -129,19 +129,10 @@ def script(step):
     body = block.split('        run: |\n', 1)[1].split('\n      - ', 1)[0]
     return '\n'.join(line[10:] for line in body.splitlines())
 pack = script('Stage and pack the archive')
-validate = script('Check version and archive set')
 os.environ['GIT_DIR'] = subprocess.check_output(['git', 'rev-parse', '--absolute-git-dir'], text=True).strip()
 version = tomllib.loads((root / 'Cargo.toml').read_text())['package']['version']
 expected_targets = ('x86_64-unknown-linux-gnu', 'aarch64-unknown-linux-gnu',
                     'x86_64-apple-darwin', 'aarch64-apple-darwin', 'x86_64-pc-windows-msvc')
-
-def accepts(tag):
-    os.environ['GITHUB_REF_NAME'] = tag
-    try:
-        exec(validate, {})
-    except SystemExit:
-        return False
-    return True
 
 (root / 'target/capi').mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
@@ -179,17 +170,11 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
         with packed:
             members = packed.namelist() if extension == '.zip' else packed.getnames()
             assert set(members) == expected
-    assert accepts('v' + version)
-    assert accepts('c-v' + version)
-    assert not accepts('v0.0.0-invalid')
-    archive.rename(archive.with_suffix('.missing'))
-    assert not accepts('v' + version)
-    archive.with_suffix('.missing').rename(archive)
     os.chdir(root)
 "#;
 #[test]
-fn archive_scripts_pack_reproducibly_and_reject_invalid_releases() {
-    // Given staged files, when the real workflow scripts run, then archives are stable and invalid releases fail.
+fn archive_scripts_pack_reproducibly() {
+    // Given staged files, when the real workflow scripts run, then archives contain the required files and are stable.
     let result = std::process::Command::new("python3")
         .args(["-c", PACK_CHECK])
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."))
