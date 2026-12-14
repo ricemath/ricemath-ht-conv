@@ -18,3 +18,4 @@ Go staticcheck and golangci-lint passed with zero issues using writable process 
 Go race tests and one-run benchmarks passed. Waiting for cross-platform Go builds and later binding checks.
 Gate passed Go lint, race tests and cross builds, then tar rejected the standalone-module archive stream. A separate git archive produced a valid archive; checking for a transient tool failure before retry.
 Confirmed wrapper git archive streams fail but /usr/bin/git archive streams pass. Retrying the unchanged full gate with a process-only function using system Git solely for the read-only archive command.
+Full gate rerun is in progress with writable caches and a read-only archive workaround; no further source edits are needed.
