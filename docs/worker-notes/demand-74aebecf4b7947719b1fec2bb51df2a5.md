@@ -4,3 +4,6 @@ I will add all Ada gate steps and keep their build outputs under target/ada.
 I will run the focused checks and the repository gate, and record tool limits.
 The initial AUnit build failed because the library project did not exist, as expected; the first implementation is now ready to compile.
 The strict compile found indefinite-record defaults and a generic bit-width issue; I removed the defaults and now construct NaN through a fixed IEEE double representation.
+The gate now has all Ada steps after Go, with one skip line per unavailable step; regression tests cover skips, failures, and unchanged Ada sources.
+AUnit now passes for Float and Long_Float, and gnatprove silver level 2 proved all 20 checks in the SPARK error package.
+All 10 Ada gate regression tests pass; the full repository gate is running. I am tightening AUnit discovery so an installed library is never silently skipped.
