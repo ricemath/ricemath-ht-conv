@@ -566,6 +566,7 @@ process.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.sl
         "ruff==0.17.6",
         "pytest==9.2.0",
         "miss_hit==0.9.44",
+        "maturin==1.9.6",
       ],
       [
         "npm",
