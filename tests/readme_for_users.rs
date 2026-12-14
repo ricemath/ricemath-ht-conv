@@ -12,36 +12,52 @@ fn first_line_is_the_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-ht-conv"));
 }
 
-// Given README.md, when the line after the title is read, then it is a description paragraph.
+// Given README.md, when its start is read, then the Languages line and a description come before Install.
 #[test]
-fn description_comes_after_the_title() {
-    let first_text = README.lines().skip(1).find(|line| !line.trim().is_empty());
-    let first_text = first_text.unwrap_or_default();
-    assert!(!first_text.starts_with('#'), "{first_text}");
-    assert!(first_text.contains("Nusselt number"), "{first_text}");
+fn languages_and_description_come_before_install() {
+    let mut text = README.lines().skip(1).filter(|line| !line.trim().is_empty());
+    let languages = text.next().unwrap_or_default();
+    assert!(languages.starts_with("**Languages:** [Rust]("), "{languages}");
+    let description = text.next().unwrap_or_default();
+    assert!(!description.starts_with('#'), "{description}");
+    assert!(description.contains("heat"), "{description}");
+    let install = heading_position("## Install").expect("## Install");
+    assert!(install > 2);
 }
 
-// Given README.md, when its headings are found, then Install, Example and Citations are in order.
+// Given README.md, when its headings are found, then they are in the planned order.
 #[test]
 fn main_headings_are_in_order() {
-    let install = heading_position("## Install").expect("## Install");
-    let example = heading_position("## Example").expect("## Example");
-    let citations = heading_position("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
-    if let Some(other) = heading_position("## Other languages") {
-        assert!(example < other);
+    let headings = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in headings {
+        let at = heading_position(heading).unwrap_or_else(|| panic!("{heading}"));
+        assert!(at > last, "{heading} is out of order");
+        last = at;
     }
+    assert!(heading_position("## Other languages").is_none());
+    let footer = README.find("<!-- user-page -->").expect("page marker");
+    assert!(footer > README.find("\n## Help\n").unwrap());
 }
 
-// Given README.md, when searched, then it has the cargo add command before the example.
+// Given README.md, when searched, then it has the cargo add command before the Quick start.
 #[test]
 fn install_has_cargo_add() {
-    let at = README
-        .find("cargo add ricemath-ht-conv")
-        .expect("cargo add");
-    let example = README.find("\n## Example\n").expect("## Example");
-    assert!(at < example);
+    let at = README.find("cargo add ricemath-ht-conv").expect("cargo add");
+    let quick = README.find("\n## Quick start\n").expect("## Quick start");
+    assert!(at < quick);
     assert!(README.contains("ricemath-ht-conv = \"0.1\""));
+    assert!(README.contains("use ricemath_ht_conv::"));
 }
 
 // Given README.md, when searched, then no text about the work on the repository is in it.
@@ -57,50 +73,72 @@ fn no_factory_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
+        "Status: complete",
     ] {
         assert!(!README.contains(text), "README.md contains {text:?}");
     }
 }
 
-// Given README.md, when Other languages is read, then each language has a header, status and link.
+// Given README.md, when searched, then it has release notes with dates, the footer and no progress table.
 #[test]
-fn each_language_has_a_section() {
-    let other = README
-        .split("\n## Other languages\n")
-        .nth(1)
-        .expect("## Other languages");
-    let other = other.split("\n## ").next().unwrap_or_default();
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
+fn release_notes_and_footer_are_present() {
+    let notes = README.split("\n## Release notes\n").nth(1).expect("notes");
+    let notes = notes.split("\n## ").next().unwrap_or_default();
+    let first = notes.find("### 0.1.1 (2026-12-08)").expect("0.1.1");
+    assert!(first < notes.find("### 0.1.0 (2026-12-08)").expect("0.1.0"));
+    assert!(notes.contains("/CHANGELOG.md"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(!README.contains("| Part |"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+// Given README.md, when the Sources section is read, then it says no text was read and links PROVENANCE.md.
+#[test]
+fn sources_section_links_the_details() {
+    let sources = README.split("\n## Sources\n").nth(1).expect("## Sources");
+    let sources = sources.split("\n## ").next().unwrap_or_default();
+    assert!(sources.contains("no source text was read"));
+    assert!(sources.contains("/PROVENANCE.md"));
+}
+
+// Given README.md, when each function section is read, then it has every part in order.
+#[test]
+fn each_function_section_has_every_part() {
+    let labels = [
+        "- **In plain words:**",
+        "- **Call:**",
+        "- **Inputs:**",
+        "- **Result:**",
+        "- **Errors:**",
+        "- **Example:**",
+        "- **Method:**",
     ];
-    let mut last = 0;
-    for (header, document) in languages {
-        let start = other
-            .find(&format!("{header}\n"))
-            .unwrap_or_else(|| panic!("{header}"));
-        assert!(start >= last, "{header} is out of order");
-        last = start;
-        let body = other[start + header.len()..]
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
+    let functions = README
+        .split("\n## Functions\n")
+        .nth(1)
+        .and_then(|text| text.split("\n## Errors\n").next())
+        .expect("## Functions");
+    let mut count = 0;
+    for section in functions.split("\n### `").skip(1) {
+        let name = section.split('`').next().unwrap_or_default();
+        let mut last = 0;
+        for label in labels {
+            let at = section
+                .find(label)
+                .unwrap_or_else(|| panic!("{name}: {label}"));
+            assert!(at >= last, "{name}: {label} is out of order");
+            last = at;
+        }
         assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
+            section.contains("| Name | Type | Unit | Meaning | Limits |"),
+            "{name}"
         );
-        assert!(
-            body.contains(&format!("[{document}]({document})")),
-            "{header} has no link"
-        );
+        count += 1;
     }
+    assert!(count >= 31, "{count}");
 }
 
 // Given README.md, when each rust block is taken, then tests/doc_examples.rs holds a runnable copy.
@@ -110,15 +148,23 @@ fn every_rust_block_has_a_runnable_copy() {
     let mut blocks = 0;
     for block in README.split("```rust\n").skip(1) {
         let body = block.split("\n```").next().unwrap_or_default();
-        for line in body.lines().filter(|line| !line.starts_with("use ")) {
-            if !line.is_empty() {
+        if body.contains("pub fn ") || body.starts_with("//") || body.contains("\nfn ") {
+            continue;
+        }
+        for line in body.lines().map(str::trim) {
+            let skipped = line.is_empty()
+                || line.starts_with("use ")
+                || line.starts_with("fn main")
+                || line == "}"
+                || line.starts_with("println!(\"{:?}\"");
+            if !skipped {
                 assert!(
-                    tests.contains(&format!("    {line}\n")),
+                    tests.lines().any(|copy| copy.trim() == line),
                     "no runnable copy: {line}"
                 );
             }
         }
         blocks += 1;
     }
-    assert!(blocks >= 1);
+    assert!(blocks >= 31);
 }

@@ -347,3 +347,73 @@ fn natural_convection_concentric_cylinders_spheres_block_1()
     assert!(cylinders > 0.0 && spheres > 0.0);
     Ok(())
 }
+
+/// Take the text of every fenced block of one kind that follows the line `heading`, and stop at the
+/// next heading of the same or a higher level.
+fn blocks_of<'a>(page: &'a str, heading: &str, kind: &str) -> Vec<&'a str> {
+    let level = heading.split(' ').next().unwrap().len();
+    let start = page
+        .find(&format!("\n{heading}\n"))
+        .unwrap_or_else(|| panic!("{heading}"))
+        + 1;
+    let rest = &page[start + heading.len()..];
+    let mut at = 0;
+    let mut stop = rest.len();
+    for line in rest.lines() {
+        let hashes = line.split(' ').next().unwrap_or_default();
+        if !hashes.is_empty() && hashes.chars().all(|c| c == '#') && hashes.len() <= level {
+            stop = at;
+            break;
+        }
+        at += line.len() + 1;
+    }
+    let fence = format!("```{kind}\n");
+    rest[..stop]
+        .split(&fence)
+        .skip(1)
+        .map(|part| part.split("\n```").next().unwrap_or_default())
+        .collect()
+}
+
+fn readme_text() -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(root.join("README.md")).unwrap()
+}
+
+// Given the README, when the Quick start programs run, then they print the text after them.
+#[test]
+fn readme_quick_start_prints_what_the_page_shows() {
+    let readme = readme_text();
+    let shown = blocks_of(&readme, "## Quick start", "text");
+    assert_eq!(shown, [quick_start_result(), quick_start_error()]);
+}
+
+// Given each function section of the README, when its example runs, then it prints the text after it.
+#[test]
+fn readme_function_examples_print_what_the_page_shows() {
+    let readme = readme_text();
+    let squash = |text: &str| text.split_whitespace().collect::<String>();
+    let source = squash(include_str!("doc_examples.rs"));
+    let start = readme.find("\n### `").expect("function sections") + 1;
+    let end = readme.find("\n## Errors\n").expect("## Errors");
+    let page = &readme[start..end];
+    let mut count = 0;
+    for section in page.split("### `").skip(1) {
+        let name = section.split('`').next().unwrap();
+        let heading = format!("### `{name}`");
+        let code = blocks_of(page, &heading, "rust");
+        let shown = blocks_of(page, &heading, "text");
+        let call = code
+            .iter()
+            .find_map(|block| block.split("println!(\"{:?}\", ").nth(1))
+            .unwrap_or_else(|| panic!("{name}: no example"));
+        let call = call.trim_end().trim_end_matches(");");
+        assert!(
+            source.contains(&squash(&format!("format!(\"{{:?}}\", {call}),"))),
+            "{name}: no tested copy of {call}"
+        );
+        assert_eq!(shown, [readme_example(name)], "{name}");
+        count += 1;
+    }
+    assert!(count >= 31, "only {count} function sections");
+}
