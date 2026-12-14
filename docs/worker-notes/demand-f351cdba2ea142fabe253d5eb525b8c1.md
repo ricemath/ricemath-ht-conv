@@ -1,4 +1,0 @@
-- Page docs/c-api.md already has the full structure; I check check_pages.py and the example test, then fix gaps.
-- added 6 helper names to Not in this language; running gate
-- wrote capi/tests/doc_examples.rs; running it
-- doc_examples test passes, check_pages ok; full gate not run here (not permitted). Done.
