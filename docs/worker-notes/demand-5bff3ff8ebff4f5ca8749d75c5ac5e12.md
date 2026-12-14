@@ -26,3 +26,4 @@ Confirmed the runner Git shim corrupts binary archive output: its stream fails t
 - 2026-12-14T18:43:44Z launcher: no commit for 60 s; 913 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
 The system-Git gate run passed lint and core/C tests; the new workflow suite passed again in 1.35 seconds. Waiting for the standalone Go archive check and remaining bindings.
 The current full gate has passed Rust, no_std, C examples, and WebAssembly and reached Go. Source remains unchanged while validation continues.
+System Git fixed the archive issue: standalone Go module build, vet, tests, and tidy check passed. The gate is now compiling and checking the Python pyo3 bindings.
