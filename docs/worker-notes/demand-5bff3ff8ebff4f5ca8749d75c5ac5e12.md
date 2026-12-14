@@ -10,3 +10,4 @@ All four focused tests pass, including tar/zip repeatability, exact archive memb
 Focused Clippy now passes with no exceptions. Started the full gate again after the lint fixes; archive execution tests completed in under two seconds and use no network.
 The full gate passed workflow pins, runner policy, package contents, fixture integrity, specs, docs, formatting, and workspace Clippy. It is continuing through the language checks; the inline workflow Python scripts also parse successfully.
 The exact Unix workflow smoke commands pass against native Linux static and shared libraries. The gate passed all lint stages and is running workspace tests; macOS and Windows execution requires their GitHub runners.
+- 2026-12-14T18:34:35Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
