@@ -43,3 +43,4 @@ Use Cargo native-static-libs output for Unix smoke linking so macOS system libra
 Updated Unix smoke commands pass with Cargo-reported link flags. Preserve the checkout directory around Visual Studio shell setup on Windows. The current gate passed standalone Go with VCS stamping disabled and has reached Python.
 All four workflow tests pass after the final smoke-check adjustments. The current full gate passed Python build, all binding tests, and wheel checks; Perl tests are running.
 Perl and MATLAB passed again, including 8052 replay lines with zero differences. Excel lint is running with the TypeScript-capable Node; XLL is the last stage after Excel.
+Excel tests/build and XLL cross-build/lint all passed. The final Wine harness could not create its server directory under read-only /run/user/1000. Set a private XDG_RUNTIME_DIR under target/gate-runtime and rerun the unchanged gate.
