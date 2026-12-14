@@ -2,6 +2,7 @@
 import re
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 LANGS = "**Languages:** " + " | ".join(
     f"[{n}]({'https://github.com/ricemath/ricemath-ht-conv/blob/main/' + p})"
@@ -174,6 +175,18 @@ def self_test() -> None:
     assert not check_page(page + f"\n{TECH}\nfixture\n", "p.md", names, plain)
     assert not check_page("no marker", "p.md", names, plain)
     assert root_functions("pub use a::{b_c, D};\npub use e::f_g;") == ["b_c", "f_g"]
+    with TemporaryDirectory(dir=Path(__file__).resolve().parent.parent / "target") as folder:
+        root = Path(folder)
+        files = {"src/lib.rs": "pub mod sample;", "src/sample.rs": "pub fn extra() {}",
+                 "src/estimate.rs": "    pub fn checked() {}", "src/float.rs": "",
+                 "docs/pages/functions.md": canonical, "README.md": page}
+        for name, content in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        errors = run(root)
+        for fn in ("extra", "checked"):
+            assert any(f"README.md: function {fn} missing" in error for error in errors), errors
     print("check_pages self-test ok")
 
 
