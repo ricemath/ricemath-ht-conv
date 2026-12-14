@@ -42,3 +42,4 @@ Use Cargo native-static-libs output for Unix smoke linking so macOS system libra
 - 2026-12-14T18:55:58Z launcher: no commit for 60 s; 1647 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
 Updated Unix smoke commands pass with Cargo-reported link flags. Preserve the checkout directory around Visual Studio shell setup on Windows. The current gate passed standalone Go with VCS stamping disabled and has reached Python.
 All four workflow tests pass after the final smoke-check adjustments. The current full gate passed Python build, all binding tests, and wheel checks; Perl tests are running.
+Perl and MATLAB passed again, including 8052 replay lines with zero differences. Excel lint is running with the TypeScript-capable Node; XLL is the last stage after Excel.
