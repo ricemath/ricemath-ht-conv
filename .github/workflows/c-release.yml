@@ -119,7 +119,9 @@ jobs:
         shell: pwsh
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $checkout = Get-Location
           & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64
+          Set-Location $checkout
           cl /nologo /W4 /WX /I "$env:ARCHIVE_ROOT/include" capi/examples/example.c "$env:ARCHIVE_ROOT/lib/ricemath_ht_conv_capi.dll.lib" /Fe:smoke-shared.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH = "$PWD/$env:ARCHIVE_ROOT/lib;$env:PATH"
