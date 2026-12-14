@@ -2,15 +2,15 @@
 
 import ast
 import contextlib
-import json
 import importlib.util
 import io
+import json
 import re
 import runpy
 import sys
+from pathlib import Path
 
 import pytest
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "python" / "README.md"
@@ -76,7 +76,7 @@ def test_pyproject_uses_the_readme_file() -> None:
 
 
 def test_readme_sections_are_in_order_and_links_are_absolute() -> None:
-    """Given the readme, when read, then sections are in order, links are absolute, text is clean."""
+    """Given the page, when read, then sections are ordered, links are absolute, text is clean."""
     text = README.read_text(encoding="utf-8")
     assert text.startswith("# pyrmathhtconv\n")
     positions = [text.index(f"\n## {section}\n") for section in SECTIONS]
@@ -138,7 +138,7 @@ def test_accuracy_matches_validation_report() -> None:
 )
 def test_documented_no_value_causes(name: str, arguments: tuple[float, ...], cause: str) -> None:
     """Given a formula edge, when called, then its documented exception matches the package."""
-    import pyrmathhtconv as ht
+    ht = importlib.import_module("pyrmathhtconv")
 
     part = README.read_text(encoding="utf-8").split(f"\n### `{name}`\n", 1)[1]
     part = part.split("\n### ", 1)[0]

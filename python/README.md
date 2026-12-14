@@ -143,7 +143,7 @@ Words used in the sections:
 
 - **In plain words:** Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube.
 
-- **Call:** `dittus_boelter_nusselt(re: float, pr: float, heat_flow: HeatFlow | int) -> Estimate`. The `dittus_boelter_nusselt_f32` function has the same arguments and calculates in binary32.
+- **Call:** `dittus_boelter_nusselt(re: float, pr: float, heat_flow: HeatFlow | int) -> Estimate`. The `dittus_boelter_nusselt_f32` function has the same arguments. It rounds the inputs to binary32, calculates in binary64, then rounds the result to binary32.
 
 - **Inputs:** every input has no unit.
 
@@ -158,7 +158,7 @@ Words used in the sections:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. `heat_flow` must be 0 or 1. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -196,7 +196,7 @@ Estimate(value=120.82027900257336, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `fd` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `re` is 1 000 or less, or the formula denominator is not greater than 0. Use `re` above 1 000 and a friction factor and Prandtl number that give a positive denominator. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -232,7 +232,7 @@ Estimate(value=29.817617615938616, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than 0. Use a larger Reynolds number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -270,7 +270,7 @@ Estimate(value=0.03147980275674669, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -307,7 +307,7 @@ Estimate(value=194.24688628477992, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -345,7 +345,7 @@ Estimate(value=32.36635918217907, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `fd` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the formula denominator is not greater than 0. Check the friction factor and Prandtl number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -385,7 +385,7 @@ Estimate(value=222.10747210037653, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -424,7 +424,7 @@ Estimate(value=5.824777800475271, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or `d_over_l` is not finite or is less than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `d_over_l` is 0. Use a positive diameter-to-length ratio, or use Hausen for the fully developed limit. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -463,7 +463,7 @@ Estimate(value=10.015477811811785, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -500,7 +500,7 @@ Estimate(value=93.2189264376131, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -537,7 +537,7 @@ Estimate(value=186.4378528752262, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -575,7 +575,7 @@ Estimate(value=1658.2794712348318, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `re_c` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the computed mean is not positive, for example far below the transition Reynolds number. Use the laminar formula below transition. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -612,7 +612,7 @@ Estimate(value=1299.1977386936474, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -651,7 +651,7 @@ Estimate(value=22.550902789486457, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -689,7 +689,7 @@ Estimate(value=78.86156151678045, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `pr_wall` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -727,7 +727,7 @@ Estimate(value=37.76083814342126, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -766,7 +766,7 @@ Estimate(value=60.828270246956194, out_of_range='pr')
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -803,7 +803,7 @@ Estimate(value=122.61505766333607, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -840,7 +840,7 @@ Estimate(value=52.0225852432855, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -877,7 +877,7 @@ Estimate(value=28.20138141612346, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -913,7 +913,7 @@ Estimate(value=27.517789101585233, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -949,7 +949,7 @@ Estimate(value=17.07629936490925, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -987,7 +987,7 @@ Estimate(value=4.801354407105092, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1024,7 +1024,7 @@ Estimate(value=3.994360101957176, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number, or use Hollands for the conduction limit. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1062,7 +1062,7 @@ Estimate(value=3.1192703160889113, out_of_range='ra')
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` or `h_over_l` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1100,7 +1100,7 @@ Estimate(value=2.8964246133126417, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` or `h_over_l` is not finite or is not greater than 0. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1138,7 +1138,7 @@ Estimate(value=3.7272666794288294, out_of_range='pr')
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, `pr` is not finite or is not greater than 0, or `diameter_ratio` is not finite or is 1 or less. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1176,7 +1176,7 @@ Estimate(value=3.4757970183797395, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, `pr` is not finite or is not greater than 0, or `diameter_ratio` is not finite or is 1 or less. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1218,7 +1218,7 @@ Estimate(value=3.029985652551933, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0. `layout` must be 0 or 1. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1254,7 +1254,7 @@ Estimate(value=77.32204626445562, out_of_range=None)
 
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `rows` is outside 1 to 4 294 967 295. `layout` must be 0 or 1. Correct the input that `error.name` names.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
@@ -1292,7 +1292,7 @@ Estimate(value=0.92, out_of_range=None)
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`): `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. `layout` must be 0 or 1. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
-  - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
 
 - **Example:**
 
