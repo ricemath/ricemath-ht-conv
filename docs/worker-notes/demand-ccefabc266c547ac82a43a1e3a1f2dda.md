@@ -11,3 +11,4 @@ The full gate passed formatting, clippy and lint checks. Core Rust tests are pas
 Full Rust and C tests passed, including the edited documentation replay. The gate has reached no_std tests; no additional failure has appeared.
 no_std, C smoke, static/shared C examples and WebAssembly checks passed. Gate continued to Go and the remaining language checks.
 Gate stopped at staticcheck because its default cache is read-only. Rerun with process-only cache paths under target/gate-cache; no project configuration changes.
+Cache-adjusted full gate is running; the documentation and C test fixes remain unchanged.
