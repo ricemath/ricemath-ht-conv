@@ -585,6 +585,62 @@ process.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.sl
       ["go", "install", "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"],
       ["cargo", "fetch", "--locked"],
       ["cargo", "fetch", "--locked", "--manifest-path", "capi/Cargo.toml"],
+      ["cargo", "fetch", "--locked", "--manifest-path", "python/pyo3/Cargo.toml"],
     ]);
   });
+});
+
+// Programs that the runner image ubuntu-24.04 has already.
+const imageTools = new Set("c++ cargo cc g++ gcc go node perl prove python3 rustup".split(" "));
+// Setup text that installs each program that the image lacks.
+const installedBy = {
+  "clang-tidy": "clang-tidy",
+  cppcheck: "cppcheck",
+  gofumpt: "mvdan.cc/gofumpt@v",
+  goimports: "cmd/goimports@v",
+  "golangci-lint": "golangci-lint@v",
+  mh_lint: "miss_hit==",
+  mh_metric: "miss_hit==",
+  mh_style: "miss_hit==",
+  mkoctfile: "octave-dev",
+  octave: "octave",
+  perlcritic: "libperl-critic-perl",
+  perltidy: "perltidy",
+  ruff: "ruff==",
+  staticcheck: "staticcheck@v",
+  tsc: "typescript@",
+  wine: "wine",
+  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  eslint: "eslint@",
+  prettier: "prettier@",
+  maturin: "maturin==",
+};
+
+test("every tool that the gate needs is installed by the setup", () => {
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const used = new Set([...tools, ...officeTools]);
+  for (const match of gate.matchAll(/^\s*require_tool\s+([a-z][\w-]*)\s*$/gm)) used.add(match[1]);
+  for (const tool of used) {
+    if (imageTools.has(tool)) continue;
+    const needle = installedBy[tool];
+    assert.ok(needle, `no setup rule for tool ${tool}`);
+    assert.ok(setup.includes(needle), `setup does not install tool ${tool}`);
+  }
+});
+
+test("setup fetches every Cargo.lock of the repository", () => {
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const listed = spawnSync("git", ["ls-files", "--", "Cargo.lock", "*/Cargo.lock"], {
+    cwd: repo,
+    encoding: "utf8",
+  });
+  assert.equal(listed.status, 0, listed.stderr);
+  for (const lock of listed.stdout.split("\n").filter(Boolean)) {
+    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
+    const expected =
+      manifest === "Cargo.toml"
+        ? "cargo fetch --locked\n"
+        : `cargo fetch --locked --manifest-path ${manifest}`;
+    assert.ok(setup.includes(expected), `setup does not fetch ${lock}`);
+  }
 });
