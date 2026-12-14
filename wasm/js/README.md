@@ -215,10 +215,10 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   |---|---|---|---|---|
   | `re` | `number` | none | Reynolds number of the flow, based on the inner diameter | Must be finite and greater than 0. Good range: 10 000 or more. |
   | `pr` | `number` | none | Prandtl number of the fluid | Must be finite and greater than 0. Good range: 0.6 to 160. |
-  | `heatFlow` | `number` (use `HEAT_FLOW`) | none | `HEAT_FLOW.TO_FLUID` if the wall heats the fluid, or `HEAT_FLOW.FROM_FLUID` if the fluid gives heat to the wall | none stated |
+  | `heatFlow` | `number` (use `HEAT_FLOW`) | none | `HEAT_FLOW.TO_FLUID` if the wall heats the fluid, or `HEAT_FLOW.FROM_FLUID` if the fluid gives heat to the wall | One of the two constants |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number, based on the inner diameter. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0, or when the result is not a finite positive number. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0, or when the result is not a finite positive number. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -248,7 +248,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `fd` | `number` | none | Darcy friction factor of the tube (not the Fanning factor) | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `fd` is not finite or is not greater than 0, when `re` is 1 000 or less, or when the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `fd` is not finite or is not greater than 0, when `re` is 1 000 or less, or when the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -276,7 +276,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `re` | `number` | none | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 3 000 to 5 000 000. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Darcy friction factor (dimensionless). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -306,7 +306,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `viscosityRatio` | `number` | none | viscosity of the bulk fluid divided by the viscosity at the wall | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `viscosityRatio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `viscosityRatio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -335,7 +335,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. Good range: 0.7 to 160. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -365,7 +365,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `fd` | `number` | none | Darcy friction factor (not the Fanning factor) | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -395,7 +395,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `dOverL` | `number` | none | inner diameter divided by tube length (both in the same unit) | Must be finite and 0 or more. With 0 you get the long-tube value 3.66. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number over the tube length. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0, or when `dOverL` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0, or when `dOverL` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -426,7 +426,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `viscosityRatio` | `number` | none | bulk viscosity divided by wall viscosity | Must be finite and greater than 0. Good range: 0.0044 to 9.75. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `viscosityRatio` is not finite or is not greater than 0, or when `dOverL` is not finite or is less than 0, or when `dOverL` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `viscosityRatio` is not finite or is not greater than 0, or when `dOverL` is not finite or is less than 0, or when `dOverL` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -455,7 +455,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 or more. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the local Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -484,7 +484,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 or more. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number of the plate. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -513,7 +513,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 to 60. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the local Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -543,7 +543,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `reC` | `number` | none | Reynolds number where the flow turns rough | Must be finite and greater than 0. Often 500 000. Good range: 100 000 to 3 000 000. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number of the plate. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `reC` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `reC` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -572,7 +572,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: `re` times `pr` must be 100 or more. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the local Nusselt number. The range flag `pe` shows when `re` times `pr` is below 100. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -601,7 +601,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. Good range: `re` times `pr` must be 0.2 or more. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. The range flag `pe` shows when `re` times `pr` is below 0.2. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -631,7 +631,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `prWall` | `number` | none | Prandtl number at the wall temperature | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `prWall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `prWall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -661,7 +661,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `viscosityRatio` | `number` | none | viscosity of the stream divided by viscosity at the wall | Must be finite and greater than 0. Good range: 1 to 3.2. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr` or `viscosityRatio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr` or `viscosityRatio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -690,7 +690,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -719,7 +719,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -748,7 +748,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -777,7 +777,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. Good range: 0.7 or more. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -805,7 +805,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `ra` | `number` | none | Rayleigh number, based on the plate area divided by the plate perimeter | Must be finite and 0 or more. Good range: 10 000 to 10^11. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -833,7 +833,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `ra` | `number` | none | Rayleigh number, based on the plate area divided by the plate perimeter | Must be finite and 0 or more. Good range: 100 000 to 10^10. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -861,7 +861,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `ra` | `number` | none | Rayleigh number, based on the gap between the plates | Must be finite and 0 or more. Good range: 100 000 or less. Below about 1 708 the result is 1 (heat moves only by conduction). |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -890,7 +890,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `pr` | `number` | none | Prandtl number | Must be finite and greater than 0. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -920,7 +920,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `hOverL` | `number` | none | height of the layer divided by the gap | Must be finite and greater than 0. Good range: 1 to 10. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, when `pr` or `hOverL` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, when `pr` or `hOverL` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -950,7 +950,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `hOverL` | `number` | none | height of the layer divided by the gap | Must be finite and greater than 0. Good range: 10 to 40. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, when `pr` or `hOverL` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, when `pr` or `hOverL` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -980,7 +980,7 @@ These are helpers of the Rust language. In JavaScript the result field `outOfRan
   | `diameterRatio` | `number` | none | outer diameter divided by inner diameter | Must be finite and greater than 1. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameterRatio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameterRatio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1014,7 +1014,7 @@ The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
   | `diameterRatio` | `number` | none | outer diameter divided by inner diameter | Must be finite and greater than 1. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameterRatio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameterRatio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1043,14 +1043,14 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layout` | `number` (use `TUBE_LAYOUT`) | none | `TUBE_LAYOUT.ALIGNED` (tubes in straight lines) or `TUBE_LAYOUT.STAGGERED` (tubes in a zigzag) | none stated |
+  | `layout` | `number` (use `TUBE_LAYOUT`) | none | `TUBE_LAYOUT.ALIGNED` (tubes in straight lines) or `TUBE_LAYOUT.STAGGERED` (tubes in a zigzag) | One of the two constants |
   | `re` | `number` | none | Reynolds number, based on the tube diameter and the largest velocity in the bank | Must be finite and greater than 0. Good range: 10 to 2 000 000. |
   | `pr` | `number` | none | Prandtl number of the bulk fluid | Must be finite and greater than 0. Good range: 0.7 to 500. |
   | `prWall` | `number` | none | Prandtl number at the wall | Must be finite and greater than 0. |
   | `stOverSl` | `number` | none | the pitch across the flow divided by the pitch along the flow | Must be finite and greater than 0. For aligned tubes, 0.7 or more. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the mean Nusselt number for a bank of 20 rows or more. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `re`, `pr`, `prWall` or `stOverSl` is not finite or is not greater than 0, or when the result is not a finite positive number. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `re`, `pr`, `prWall` or `stOverSl` is not finite or is not greater than 0, or when the result is not a finite positive number. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1075,11 +1075,11 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layout` | `number` (use `TUBE_LAYOUT`) | none | `TUBE_LAYOUT.ALIGNED` or `TUBE_LAYOUT.STAGGERED` | none stated |
+  | `layout` | `number` (use `TUBE_LAYOUT`) | none | `TUBE_LAYOUT.ALIGNED` or `TUBE_LAYOUT.STAGGERED` | One of the two constants |
   | `rows` | `number` (whole number) | none | the number of tube rows along the flow | A whole number from 1 to 4 294 967 295 (the `u32` limit); no unit. With 20 or more, the factor is 1. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the factor (dimensionless, 1 or less). It has no range flag. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `rows` is 0. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `rows` is 0. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1104,12 +1104,12 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `layout` | `number` (use `TUBE_LAYOUT`) | none | `TUBE_LAYOUT.ALIGNED` or `TUBE_LAYOUT.STAGGERED` | none stated |
+  | `layout` | `number` (use `TUBE_LAYOUT`) | none | `TUBE_LAYOUT.ALIGNED` or `TUBE_LAYOUT.STAGGERED` | One of the two constants |
   | `stOverD` | `number` | none | the pitch across the flow divided by the tube diameter | Must be finite and greater than 1. |
   | `slOverD` | `number` | none | the pitch along the flow divided by the tube diameter | Must be finite and greater than 0. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `stOverD` is not finite or is 1 or less, when `slOverD` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `stOverD` is not finite or is 1 or less, when `slOverD` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1138,7 +1138,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pr` | `number` | none | Prandtl number; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It is the mean around the cylinder. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1168,7 +1168,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `viscosityRatio` | `number` | none | viscosity in the main flow divided by viscosity at the wall; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It is the mean around the cylinder. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1197,7 +1197,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pr` | `number` | none | Prandtl number; finite and greater than zero | Validity range: 0.7 to 176. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It is the mean around the cylinder. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1226,7 +1226,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pr` | `number` | none | Prandtl number at the film temperature; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It describes the spot, not the mean over the plate. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1255,7 +1255,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pr` | `number` | none | Prandtl number at the film temperature; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It describes the spot, not the mean over the plate. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1284,7 +1284,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pr` | `number` | none | Prandtl number at the film temperature; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It describes the spot, not the mean over the plate. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1312,7 +1312,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `xiOverX` | `number` | none | unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1 | Both lengths use the same unit. |
 
 - **Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `xiOverX` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `xiOverX` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1340,7 +1340,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `xiOverX` | `number` | none | unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1 | Both lengths use the same unit. |
 
 - **Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `xiOverX` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `xiOverX` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1368,7 +1368,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pe` | `number` | none | Péclet number on the inner diameter; finite and at least zero | Validity range: 100 to 10 000. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1396,7 +1396,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pe` | `number` | none | Péclet number on the inner diameter; finite and at least zero | Validity range: 100 to 10 000. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1424,7 +1424,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pe` | `number` | none | Péclet number on the inner diameter; finite and at least zero | Validity range: 100 to 10 000. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1454,7 +1454,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `dOverL` | `number` | none | inner diameter divided by tube length; finite and at least zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.66. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite, `re` or `pr` is not greater than zero, or `dOverL` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite, `re` or `pr` is not greater than zero, or `dOverL` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1484,7 +1484,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `dOverL` | `number` | none | inner diameter divided by tube length; finite and at least zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.657. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite, `re` or `pr` is not greater than zero, or `dOverL` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite, `re` or `pr` is not greater than zero, or `dOverL` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1512,7 +1512,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `aspect` | `number` | none | shorter side divided by longer side; finite and from 0 to 1, inclusive | Zero is the limit for two very wide plates. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1540,7 +1540,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `aspect` | `number` | none | shorter side divided by longer side; finite and from 0 to 1, inclusive | Zero is the limit for two very wide plates. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1569,7 +1569,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `height` | `number` | any one length unit, the same for both | duct height; finite and greater than zero | none stated |
 
 - **Result:** The hydraulic diameter in the same unit as the inputs, without an Estimate wrapper. The unit is the length unit of the inputs. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1598,7 +1598,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `relRoughness` | `number` | none | wall roughness height divided by inner diameter; finite and at least zero | Validity range: 0 to 0.05. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Darcy friction factor (no unit). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite, `re` is not greater than zero, or `relRoughness` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite, `re` is not greater than zero, or `relRoughness` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1627,7 +1627,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `relRoughness` | `number` | none | wall roughness height divided by inner diameter; finite and at least zero | Validity range: 0.000001 to 0.05. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Darcy friction factor (no unit). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite, `re` is not greater than zero, or `relRoughness` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite, `re` is not greater than zero, or `relRoughness` is negative. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1656,7 +1656,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `relRoughness` | `number` | none | wall roughness height divided by inner diameter; finite and at least zero | Validity range: 0 to 0.05. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Darcy friction factor (no unit). It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite, `re` is not greater than zero, or `relRoughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite, `re` is not greater than zero, or `relRoughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1687,7 +1687,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `assisting` | `number` | none | true if natural flow helps forced flow, false if it opposes it; no unit | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). If `nuForced` is zero, it returns the natural value for either direction. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. A number is not finite, either Nusselt number is negative, or the exponent is not greater than zero. With positive forced flow and opposing flow, it fails when the natural term is at least the forced term. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: A number is not finite, either Nusselt number is negative, or the exponent is not greater than zero. With positive forced flow and opposing flow, it fails when the natural term is at least the forced term. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1716,7 +1716,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `re` | `number` | none | Reynolds number; finite and greater than zero | Use the same length scale and fluid properties for both. |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Richardson number (no unit). The validity range for the result is 0.1 to 10. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1746,7 +1746,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `lOverD` | `number` | none | cylinder height divided by diameter; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It uses cylinder height as its length. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js
@@ -1775,7 +1775,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
   | `pr` | `number` | none | Prandtl number at the film temperature; finite and greater than zero | none stated |
 
 - **Result:** An object `{ value, outOfRange }`. `value` is a `number` with the Nusselt number (no unit). It uses diameter as its length and has no range flag. It has no unit. `outOfRange` is `null`, or the name of the first input outside the validity range, as a `string`.
-- **Errors:** The call throws `HtconvError`. An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
+- **Errors:** The call throws `HtconvError`. It fails when: An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero. `kindName` is `invalid_input` for a bad input and `no_value` when the result is not usable. To correct it, give the input values that the Inputs table allows.
 - **Example:**
 
   ```js

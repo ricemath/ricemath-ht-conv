@@ -33,14 +33,40 @@ test('every link starts with https:// and no line names the old repository', () 
     });
 });
 
-test('the first Node example prints the output of its comments', () => {
-    const at = lines.indexOf('## Example (Node)');
-    const start = lines.indexOf('```js', at);
-    const end = lines.indexOf('```', start + 1);
-    assert.ok(start > at && end > start, 'no js block in "## Example (Node)"');
-    const code = lines.slice(start + 1, end);
-    const expected = code.filter(l => l.startsWith('// ')).map(l => l.slice(3));
-    assert.ok(expected.length > 0, 'the example has no expected output comments');
+// Each js block that a text block follows is an example: the text block holds its printed output.
+function exampleBlocks() {
+    const found = [];
+    for (let i = 0; i < lines.length; i++) {
+        const open = lines[i].match(/^(\s*)```js$/);
+        if (!open) continue;
+        const end = lines.findIndex((l, k) => k > i && l.trim() === '```');
+        let next = end + 1;
+        while (next < lines.length && (lines[next].trim() === '' || lines[next].trim() === 'Output:')) next++;
+        if (!/^\s*```text$/.test(lines[next] ?? '')) continue;
+        const close = lines.findIndex((l, k) => k > next && l.trim() === '```');
+        const dedent = l => l.slice(open[1].length);
+        found.push({ line: i + 1, code: lines.slice(i + 1, end).map(dedent).join('\n'), output: lines.slice(next + 1, close).map(dedent) });
+    }
+    return found;
+}
+
+test('every function has a section with its own example', () => {
+    const names = [...readFileSync(join(js, 'htconv.d.ts'), 'utf8').matchAll(/^ {4}(\w+)\(.*\): Estimate;/gm)].map(m => m[1]).filter(n => n !== 'call');
+    const blocks = exampleBlocks();
+    for (const name of names) {
+        const at = lines.indexOf(`### \`${name}\``);
+        assert.ok(at > 0, `no section for ${name}`);
+        const section = lines.slice(at, lines.findIndex((l, k) => k > at && /^#{1,3} /.test(l)));
+        for (const label of ['**In plain words:**', '**Call:**', '**Inputs:**', '**Result:**', '**Errors:**', '**Example:**', '**Method:**']) {
+            assert.ok(section.some(l => l.includes(label)), `${name} has no ${label}`);
+        }
+        assert.ok(blocks.some(b => b.code.includes(`.${name}(`)), `${name} has no example`);
+    }
+});
+
+test('every example prints the text block after it', () => {
+    const blocks = exampleBlocks();
+    assert.ok(blocks.length >= 57, `only ${blocks.length} examples`);
     if (!existsSync(join(js, 'htconv.wasm'))) {
         const built = join(repo, 'target/wasm/ricemath_ht_conv_wasm.wasm');
         if (existsSync(built)) copyFileSync(built, join(js, 'htconv.wasm'));
