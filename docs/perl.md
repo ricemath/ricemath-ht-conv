@@ -16,7 +16,20 @@ The Perl module gives 54 functions. Each function has an f64 form and an f32 for
 
 ## Install
 
-The module is in this repository. It is not on CPAN. Install it from a checkout.
+Install the module from CPAN with `cpanm`. The module page is [Math::RiceMath::HtConv on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::HtConv).
+
+The module needs the native C library. Use one of these ways to get it:
+
+1. Download a prebuilt C library archive from [GitHub Releases](https://github.com/ricemath/ricemath-ht-conv/releases). Unpack it. Set `RICEMATH_HTCONV_LIB` to the absolute path of the library file.
+2. Install the library in a system directory, such as `/usr/local/lib`. The loader finds it there.
+
+Then run:
+
+```sh
+cpanm Math::RiceMath::HtConv
+```
+
+To build from source instead, use the steps below in a checkout of the repository.
 
 - Supported Perl: 5.20 or later.
 - Native library names: `libricemath_ht_conv_capi.so` on Linux,

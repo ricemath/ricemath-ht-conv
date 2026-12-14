@@ -61,6 +61,40 @@ if ( -f $cargo_path ) {
 }
 ok( version::is_strict($Math::RiceMath::HtConv::VERSION), 'strict CPAN version' );
 ok( Math::RiceMath::HtConv->can('VERSION'),               'module loads' );
+
+# Given the CPAN workflow, when it is read, then it triggers on tags, checks MetaCPAN, and uploads
+# only from a tag push in environment cpan. This check runs in a repository checkout only.
+my $repo_root    = File::Spec->catdir( $dist, '..' );
+my $workflow     = File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
+my $is_checkout  = -e File::Spec->catfile( $repo_root, '.git' );
+if ($is_checkout) {
+    ok( -f $workflow, 'cpan.yml workflow exists' );
+    open my $wf_fh, '<', $workflow or croak "Cannot open $workflow: $!";
+    my $workflow_text = do { local $/ = undef; <$wf_fh> };
+    close $wf_fh or croak "Cannot close $workflow: $!";
+    my ( $test_job, $publish_job ) = split /^  publish:\n/xms, $workflow_text, 2;
+    $test_job    //= q{};
+    $publish_job //= q{};
+    like( $workflow_text, qr/^\s+tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/xms,
+        'cpan.yml triggers on v* and perl-v* tags' );
+    like( $workflow_text, qr/^  workflow_dispatch:/xms, 'cpan.yml has workflow_dispatch' );
+    like( $workflow_text, qr/^  test:\n/xms,           'cpan.yml has the test job' );
+    like( $workflow_text, qr/cargo build --locked --release -p ricemath-ht-conv-capi/xms,
+        'cpan.yml builds ricemath-ht-conv-capi' );
+    like( $workflow_text, qr/RICEMATH_HTCONV_LIB/xms, 'cpan.yml tests against the C library' );
+    like( $workflow_text, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-HtConv-}xms,
+        'cpan.yml checks MetaCPAN for duplicates' );
+    like( $publish_job, qr/^    environment: cpan$/xms, 'publish job uses environment cpan' );
+    like( $publish_job,
+        qr/^    if: github[.]event_name == 'push' && \(startsWith\(github[.]ref, 'refs\/tags\/v'\) \|\| startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)\)$/xms,
+        'publish job runs only on v* and perl-v* tag pushes' );
+    like( $publish_job, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/xms,
+        'publish job uploads with cpan-upload' );
+    unlike( $test_job, qr/cpan-upload/xms, 'test job never uploads' );
+}
+else {
+    ok( 1, 'skipped: repository checkout required for cpan.yml' );
+}
 done_testing();
 
 1;
