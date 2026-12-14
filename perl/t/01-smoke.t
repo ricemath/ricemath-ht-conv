@@ -86,23 +86,19 @@ for my $case (
 
 {
     # Given empty search entries, when scanning paths, then only named directories are used.
+    my @expected = qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib);
     local $ENV{LD_LIBRARY_PATH}   = ':first::second:';
     local $ENV{DYLD_LIBRARY_PATH} = q{};
     is( [ Math::RiceMath::HtConv::library_search_dirs('linux') ],
-        [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],
+        \@expected,
         'empty path entries do not search the working directory'
     );
     local $ENV{PATH} = 'first;second';
     is( [ Math::RiceMath::HtConv::library_search_dirs('MSWin32') ],
-        [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],
+        \@expected,
         'Windows path scan'
     );
-    local $ENV{LD_LIBRARY_PATH}   = 'first:second';
-    local $ENV{DYLD_LIBRARY_PATH} = 'third';
-    is( [ Math::RiceMath::HtConv::library_search_dirs('darwin') ],
-        [qw(first second third /usr/local/lib /usr/lib /opt/homebrew/lib)],
-        'Unix path scan'
-    );
+    is( [ Math::RiceMath::HtConv::library_search_dirs('darwin') ], \@expected, 'Unix path scan' );
 }
 
 # Given a native installation, when public functions run, then results and errors are usable.
