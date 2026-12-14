@@ -72,7 +72,7 @@ if ($is_checkout) {
     open my $wf_fh, '<', $workflow or croak "Cannot open $workflow: $!";
     my $workflow_text = do { local $/ = undef; <$wf_fh> };
     close $wf_fh or croak "Cannot close $workflow: $!";
-    my ( $test_job, $publish_job ) = split /^  publish:\n/xms, $workflow_text, 2;
+    my ( $test_job, $publish_job ) = split /^[ ]{2}publish:\n/xms, $workflow_text, 2;
     $test_job    //= q{};
     $publish_job //= q{};
     like( $workflow_text, qr/^\s+tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/xms,
