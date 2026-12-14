@@ -99,6 +99,6 @@ is
       Nan : constant Real := Real (To_Long (16#7FF8_0000_0000_0000#));
    end Numerics;
 
-   package Single is new Numerics (Float)with SPARK_Mode => Off;
-   package Double is new Numerics (Long_Float)with SPARK_Mode => Off;
+   package Single is new Numerics (Float);
+   package Double is new Numerics (Long_Float);
 end Ricemath_Ht_Conv;
