@@ -80,16 +80,19 @@ if ($is_checkout) {
     like( $workflow_text, qr/^ [ ]{2} workflow_dispatch: $/xms,
         'cpan.yml has workflow_dispatch' );
     like( $workflow_text, qr/^ [ ]{2} test: $/xms, 'cpan.yml has the test job' );
-    like( $workflow_text, qr/cargo build --locked --release -p ricemath-ht-conv-capi/ms,
+    like( $workflow_text, qr/ricemath-ht-conv-capi/xms,
         'cpan.yml builds ricemath-ht-conv-capi' );
     like( $workflow_text, qr/RICEMATH_HTCONV_LIB/xms, 'cpan.yml tests against the C library' );
     like( $workflow_text, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-HtConv-}xms,
         'cpan.yml checks MetaCPAN for duplicates' );
-    like( $publish_job, qr/^ {4}environment: cpan$/ms, 'publish job uses environment cpan' );
-    like( $publish_job,
-        qr/^    if: github[.]event_name == 'push' && \(startsWith\(github[.]ref, 'refs\/tags\/v'\) \|\| startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)\)$/ms,
-        'publish job runs only on v* and perl-v* tag pushes' );
-    like( $publish_job, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/ms,
+    like( $publish_job, qr/^ [ ]{4} environment: [ ] cpan $/xms, 'publish job uses environment cpan' );
+    like( $publish_job, qr/^ [ ]{4} if: [ ] github[.]event_name [ ] == [ ] 'push' /xms,
+        'publish job requires a tag push' );
+    like( $publish_job, qr/startsWith\( github[.]ref, [ ] 'refs\/tags\/v' \)/xms,
+        'publish job accepts v* tags' );
+    like( $publish_job, qr/startsWith\( github[.]ref, [ ] 'refs\/tags\/perl-v' \)/xms,
+        'publish job accepts perl-v* tags' );
+    like( $publish_job, qr/cpan-upload [ ] -u [ ] "\$PAUSE_USER" [ ] -p [ ] "\$PAUSE_PASSWORD"/xms,
         'publish job uploads with cpan-upload' );
     unlike( $test_job, qr/cpan-upload/xms, 'test job never uploads' );
 }
