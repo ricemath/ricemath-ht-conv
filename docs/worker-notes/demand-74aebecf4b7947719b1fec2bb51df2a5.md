@@ -21,3 +21,4 @@ MATLAB/Octave checks and all 28 Excel tests passed. The full gate is on the fina
 The last XLL harness step stopped because Wine used a read-only runtime directory. Rerun the gate with XDG_RUNTIME_DIR under target, plus local caches and system Git.
 The final environment-adjusted run has passed Go and all 10 Ada checks again. No implementation change was needed for the cache, archive or Wine runtime issues.
 The latest run passed AUnit, SPARK and Python again and is finishing Perl before MATLAB, Excel and XLL.
+The final run passed Perl, MATLAB/Octave and Excel again. XLL lint and the Wine harness remain; the change is still under the 400-line budget.
