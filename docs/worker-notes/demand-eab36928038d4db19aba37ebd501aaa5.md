@@ -20,3 +20,4 @@ The git wrapper truncates archive output to 12288 bytes. System git produces a v
 Final gate rerun is in progress with environment-only fixes for cache writes and binary git archive output.
 No further source changes are needed. The final gate rerun is progressing through the previously passing test suites.
 Standalone Go check passed using system git. Gate is now building and testing the Python binding offline.
+Python extension tests (75) and package tests (261) passed. Gate is building the wheel before standalone CPAN and full Perl checks.
