@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use File::Spec;
-use File::Temp ();
+use File::Temp             ();
 use FindBin                qw($Bin);
 use Math::RiceMath::HtConv ();
 require Test2::V0;
@@ -49,7 +49,7 @@ while ( my ( $program, $printed ) = splice @pairs, 0, 2 ) {
     my ($title) = $program =~ / qw [(] (\w+) /xms;
     my $file = File::Temp->new( SUFFIX => '.pl' );
     print {$file} $program or croak 'Cannot write the example';
-    close $file or croak 'Cannot close the example';
+    close $file            or croak 'Cannot close the example';
     open my $example_run, '-|', $^X, "-I$lib", $file->filename or croak 'Cannot run an example';
     my $got = do { local $/ = undef; <$example_run> };
     ok( close($example_run), "page example $title exits successfully" );
