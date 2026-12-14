@@ -86,3 +86,15 @@ fn dump() {
         println!("@@{}\t{}", n, example(n));
     }
 }
+#[test]
+fn qs() {
+    use ricemath_ht_conv::{gnielinski_nusselt, petukhov_friction_factor, dittus_boelter_nusselt, Error, HeatFlow};
+    let fd = petukhov_friction_factor(5e4_f64).unwrap();
+    let nu = gnielinski_nusselt(5e4_f64, 3.0, fd.value).unwrap();
+    println!("@@__qs1\tNu = {:.2}", nu.value);
+    let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
+    match bad {
+        Err(Error::InvalidInput { name, reason }) => println!("@@__qs2\t{name}: {reason}"),
+        other => println!("@@__qs2\t{other:?}"),
+    }
+}
