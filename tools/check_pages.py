@@ -175,7 +175,7 @@ def self_test() -> None:
     assert not check_page(page + f"\n{TECH}\nfixture\n", "p.md", names, plain)
     assert not check_page("no marker", "p.md", names, plain)
     assert root_functions("pub use a::{b_c, D};\npub use e::f_g;") == ["b_c", "f_g"]
-    with TemporaryDirectory(dir=Path(__file__).resolve().parent.parent / "target") as folder:
+    with TemporaryDirectory(dir=Path(__file__).resolve().parent) as folder:
         root = Path(folder)
         files = {"src/lib.rs": "pub mod sample;", "src/sample.rs": "pub fn extra() {}",
                  "src/estimate.rs": "    pub fn checked() {}", "src/float.rs": "",
