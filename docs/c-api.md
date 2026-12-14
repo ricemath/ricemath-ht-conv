@@ -2233,7 +2233,7 @@ These notes are for maintainers.
 - With `std`, a caught core panic returns `PANIC`. Without `std`, panics follow the linked panic runtime (the bare-metal handler loops). The core functions normally return errors and do not panic.
 - The library keeps no state: no error record, no thread-local error and no allocation. Concurrent calls with separate outputs and details are safe.
 - Codes, range codes, enum codes and struct layouts are stable for the bindings of .NET, Java, Perl and Ada.
-- The gate compiles `capi/tests/smoke.c` and `capi/examples/example.c`. It also runs the Rust tests in `capi/tests/`. The test `capi/tests/page_examples.rs` compiles each example of this page, runs it and compares its output with the block that follows.
+- The gate compiles `capi/tests/smoke.c` and `capi/examples/example.c`. It also runs the Rust tests in `capi/tests/`. The test `capi/tests/doc_examples.rs` compiles each example of this page, runs it and compares its output with the block that follows.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

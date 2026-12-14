@@ -26,15 +26,16 @@ fn pairs(page: &str) -> Vec<(String, String)> {
     }
     let mut out = Vec::new();
     for pair in blocks.windows(2) {
-        let (a, b) = (&pair[0], &pair[1]);
-        if a.0 == "c" && b.0 == "text" && b.2 <= a.3 + 2 {
-            out.push((a.1.clone(), b.1.clone()));
+        if let [a, b] = pair {
+            if a.0 == "c" && b.0 == "text" && b.2 <= a.3 + 2 {
+                out.push((a.1.clone(), b.1.clone()));
+            }
         }
     }
     out
 }
 
-fn library() -> PathBuf {
+fn library() -> std::io::Result<PathBuf> {
     let lib = root().join("target/release/libricemath_ht_conv_capi.a");
     if !lib.exists() {
         let status = Command::new("cargo")
@@ -43,15 +44,16 @@ fn library() -> PathBuf {
                 "--offline",
                 "--locked",
                 "--release",
+                "-j",
+                "2",
                 "-p",
                 "ricemath-ht-conv-capi",
             ])
             .current_dir(root())
-            .status()
-            .expect("cargo runs");
+            .status()?;
         assert!(status.success(), "library build");
     }
-    lib
+    Ok(lib)
 }
 
 #[test]
@@ -59,7 +61,7 @@ fn c_api_page_examples_print_what_the_page_shows() {
     let page = fs::read_to_string(root().join("docs/c-api.md")).expect("page");
     let found = pairs(&page);
     assert!(found.len() >= 50, "found {} example pairs", found.len());
-    let lib = library();
+    let lib = library().expect("library build runs");
     let dir = root().join("target/capi/doc_examples");
     fs::create_dir_all(&dir).expect("dir");
     for (i, (code, expected)) in found.iter().enumerate() {
@@ -87,6 +89,7 @@ fn c_api_page_examples_print_what_the_page_shows() {
             String::from_utf8_lossy(&build.stderr)
         );
         let run = Command::new(&exe).output().expect("example runs");
+        assert!(run.status.success(), "example {i} fails:\n{code}");
         assert_eq!(
             String::from_utf8_lossy(&run.stdout),
             *expected,
