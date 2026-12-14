@@ -13,3 +13,4 @@ Gate passed default and no_std Rust suites, documentation checks, and 607 C smok
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in an authorized temporary directory; no source change is needed.
 Gate rerun uses a writable temporary XDG cache. Focused smoke and standalone tarball tests already pass; waiting for the complete offline gate.
 The gate rerun continues with cached builds and a writable lint cache; no new failure reported.
+Writable cache resolved the environment failure: staticcheck and golangci-lint passed. Gate is continuing through Go and Python binding tests.
