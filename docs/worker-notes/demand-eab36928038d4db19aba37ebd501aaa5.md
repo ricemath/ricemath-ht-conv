@@ -19,3 +19,4 @@ Gate rerun stopped at the pre-existing standalone Go archive step (tar input inv
 The git wrapper truncates archive output to 12288 bytes. System git produces a valid archive. Rerunning the unchanged gate with /usr/bin first on PATH and the writable XDG cache.
 Final gate rerun is in progress with environment-only fixes for cache writes and binary git archive output.
 No further source changes are needed. The final gate rerun is progressing through the previously passing test suites.
+Standalone Go check passed using system git. Gate is now building and testing the Python binding offline.
