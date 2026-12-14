@@ -1,4 +1,5 @@
 with Ada.Unchecked_Conversion;
+with Interfaces;
 
 --  Float constants and comparisons use IEEE arithmetic outside SPARK.
 
@@ -53,9 +54,7 @@ package Ricemath_Ht_Conv.Numerics with SPARK_Mode => Off is
    function In_Range (Item : Estimate) return Boolean;
    function Checked (Item : Estimate) return Scalar_Result;
 private
-   type Bits is mod 2**Real'Size;
-   for Bits'Size use Real'Size;
-   function To_Real is new Ada.Unchecked_Conversion (Bits, Real);
-   Nan : constant Real :=
-     To_Real (2**(Real'Size - 1) - 2**(Real'Machine_Mantissa - 2));
+   function To_Long is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+   Nan : constant Real := Real (To_Long (16#7FF8_0000_0000_0000#));
 end Ricemath_Ht_Conv.Numerics;
