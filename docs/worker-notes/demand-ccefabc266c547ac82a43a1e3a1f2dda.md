@@ -25,3 +25,4 @@ Python pyo3 tests (75), binding tests (261), and wheel checks (4) passed. Gate r
 All 1,094 Perl tests passed; MATLAB generation and lint checks passed, and Octave tests are running.
 Octave replay passed with zero differences and all 27 Excel tests passed. The gate reached the final XLL build and checks.
 Final XLL harness hit a read-only Wine runtime directory under /run/user/1000. Redirect Wine runtime to the workspace and rerun the full gate; all preceding checks passed.
+Final: retained formatting and clippy failures are fixed, all 56 C page examples pass, and the page names the correct test. The full gate passed every stage before the final Wine XLL harness, which cannot start because /run/user/1000/wine is read-only; XDG_RUNTIME_DIR did not redirect it. All requested changes are written; XLL harness execution needs a writable Wine runtime on the factory host.
