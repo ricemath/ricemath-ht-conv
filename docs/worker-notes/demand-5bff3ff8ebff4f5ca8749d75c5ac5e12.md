@@ -27,3 +27,4 @@ Confirmed the runner Git shim corrupts binary archive output: its stream fails t
 The system-Git gate run passed lint and core/C tests; the new workflow suite passed again in 1.35 seconds. Waiting for the standalone Go archive check and remaining bindings.
 The current full gate has passed Rust, no_std, C examples, and WebAssembly and reached Go. Source remains unchanged while validation continues.
 System Git fixed the archive issue: standalone Go module build, vet, tests, and tidy check passed. The gate is now compiling and checking the Python pyo3 bindings.
+Python lint and pyo3 Clippy passed. The pyo3 release build is still compiling; no new failures have appeared.
