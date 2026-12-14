@@ -15,24 +15,20 @@ fn read(path: &str) -> std::io::Result<String> {
 }
 
 fn pinned_actions(text: &str) -> bool {
-    let mut count = 0;
-    for line in text.lines() {
-        let trimmed = line.trim().strip_prefix("- ").unwrap_or(line.trim());
-        if let Some(action) = trimmed.strip_prefix("uses: ") {
-            count += 1;
-            let Some((_, revision)) = action
+    let actions: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
+        .collect();
+    actions.len() >= 3
+        && actions.iter().all(|action| {
+            action
                 .split_whitespace()
                 .next()
                 .and_then(|v| v.split_once('@'))
-            else {
-                return false;
-            };
-            if revision.len() != 40 || !revision.bytes().all(|b| b.is_ascii_hexdigit()) {
-                return false;
-            }
-        }
-    }
-    count >= 3
+                .is_some_and(|(_, pin)| {
+                    pin.len() == 40 && pin.bytes().all(|b| b.is_ascii_hexdigit())
+                })
+        })
 }
 
 fn guarded_release(text: &str) -> bool {
@@ -42,16 +38,17 @@ fn guarded_release(text: &str) -> bool {
     let Some((settings, _)) = release.split_once("    steps:\n") else {
         return false;
     };
-    let conditions: Vec<_> = settings
+    settings
         .lines()
-        .filter_map(|line| line.strip_prefix("    if: "))
-        .collect();
-    conditions == [RELEASE_GUARD]
+        .filter(|line| line.starts_with("    if:"))
+        .eq([format!("    if: {RELEASE_GUARD}")]
+            .iter()
+            .map(String::as_str))
         && settings.contains("    needs: build\n")
         && !build.contains("gh release")
-        && release.contains("gh release view")
-        && release.contains("gh release create")
-        && release.contains("gh release upload")
+        && ["view", "create", "upload"]
+            .iter()
+            .all(|verb| release.contains(&format!("gh release {verb}")))
 }
 
 #[test]
