@@ -93,6 +93,29 @@ is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
     like( "$err", qr/\Q$name\E/xms, 'failure names platform library' );
 }
 
+# Given optional providers, when loaded, then only existing library files are accepted.
+{
+    my $temp = tempdir( CLEANUP => 1 );
+    my $file = File::Spec->catfile( $temp, 'optional-library' );
+    open my $fh, '>', $file or croak "Cannot create $file: $!";
+    close $fh or croak "Cannot close $file: $!";
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    my $alien = mock( 'Alien::RiceMath', add => [ dynamic_libs => sub {
+        return ( File::Spec->catfile($temp, 'absent'), $file );
+    } ] );
+    my $checklib = mock( 'FFI::CheckLib', override => [ find_lib => sub {
+        my %args = @_;
+        is( $args{lib}, 'ricemath_ht_conv_capi', 'CheckLib library name' );
+        return $file;
+    } ] );
+    is( Math::RiceMath::HtConv->can('_alien_library')->(), $file, 'Alien existing file' );
+    is( Math::RiceMath::HtConv->can('_checklib_library')->(), $file, 'CheckLib existing file' );
+    unlink $file or croak 'Cannot remove temporary provider library';
+    is( Math::RiceMath::HtConv->can('_alien_library')->(), undef, 'Alien missing files ignored' );
+    is( Math::RiceMath::HtConv->can('_checklib_library')->(), undef, 'CheckLib missing file ignored' );
+}
+
 # Given platform search variables, when expanded, then the proper separator is used.
 {
     local $ENV{PATH} = 'first;second';
