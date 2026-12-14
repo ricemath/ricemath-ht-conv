@@ -133,9 +133,7 @@ def run(root: Path) -> list[str]:
     for page in pages:
         if page.is_file():
             body = page.read_text(encoding="utf-8")
-            documented = {k for k, _, _ in sections(body)}
-            required = names + [n for n in sorted(public - set(names)) if key(n) in documented]
-            faults += check_page(body, str(page.relative_to(root)), required, plain)
+            faults += check_page(body, str(page.relative_to(root)), sorted(public), plain)
     return faults
 
 
