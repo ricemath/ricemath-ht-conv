@@ -5,22 +5,30 @@ build-backend = "maturin"
 [project]
 name = "pyrmathhtconv"
 version = "0.1.1"
-description = "Calculate Nusselt numbers for forced and natural convection with textbook heat transfer correlations."
+description = "Estimate how well heat moves between a surface and a gas or liquid in pipes, over surfaces and in enclosures."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 authors = [{ name = "Kevin J. Rice" }]
 dependencies = []
+keywords = ["heat transfer", "convection", "nusselt", "engineering", "thermal", "heat exchanger", "reynolds", "prandtl", "correlation", "fluid"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
