@@ -65,18 +65,14 @@ my $meta
 my $data      = $meta->as_struct();
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid(), 'meta-spec 2 validates' ) or diag( $validator->errors() );
-is( $data->{'meta-spec'}{version}, 2, 'metadata specification version' );
-is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
-my %licenses = map { $_ => 1 } @{ $data->{license} };
-is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata dual license' );
+is( $data->{'meta-spec'}{version},  2, 'metadata specification version' );
+is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
+is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'metadata dual license' );
+my $repo = 'https://github.com/ricemath/ricemath-ht-conv';
 is( $data->{resources},
-    {   homepage   => 'https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/perl.md',
-        repository => {
-            type => 'git',
-            url  => 'https://github.com/ricemath/ricemath-ht-conv.git',
-            web  => 'https://github.com/ricemath/ricemath-ht-conv'
-        },
-        bugtracker => { web => 'https://github.com/ricemath/ricemath-ht-conv/issues' },
+    {   homepage   => "$repo/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$repo.git", web => $repo },
+        bugtracker => { web  => "$repo/issues" },
     },
     'metadata resources'
 );

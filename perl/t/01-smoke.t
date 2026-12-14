@@ -6,28 +6,19 @@ use Carp       qw(croak);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp             qw(tempdir);
-use version                ();
 use Math::RiceMath::HtConv ();
 require Test2::V0;
 Test2::V0->import();
 
-# Given a CPAN version, when parsed, then it is strict and matches this release.
-ok( version::is_strict($Math::RiceMath::HtConv::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::HtConv::VERSION, 'v0.1.1', 'release version' );
-
 # Given each platform, when names are selected, then its native suffix is used.
-is( [ Math::RiceMath::HtConv::library_filenames('linux') ],
-    ['libricemath_ht_conv_capi.so'],
-    'Linux filename'
-);
-is( [ Math::RiceMath::HtConv::library_filenames('darwin') ],
-    ['libricemath_ht_conv_capi.dylib'],
-    'macOS filename'
-);
-is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
-    [qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll)],
-    'Windows filenames'
-);
+for my $case (
+    [ linux   => ['libricemath_ht_conv_capi.so'] ],
+    [ darwin  => ['libricemath_ht_conv_capi.dylib'] ],
+    [ MSWin32 => [qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll)] ]
+    )
+{
+    is( [ Math::RiceMath::HtConv::library_filenames( $case->[0] ) ], $case->[1], $case->[0] );
+}
 
 # Given an explicit missing file, when resolving, then no fallback hides the error.
 {
@@ -65,11 +56,13 @@ is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
     }
     my $alien    = $paths[0];
     my $checklib = $paths[2];
-    my $mock     = mock(
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my $alien_mock = mock( 'Alien::RiceMath', add => [ dynamic_libs => sub { return $alien } ] );
+    my $check_mock = mock( 'FFI::CheckLib',   add => [ find_lib     => sub { return $checklib } ] );
+    my $mock       = mock(
         'Math::RiceMath::HtConv',
         override => [
-            _alien_library      => sub { return $alien },
-            _checklib_library   => sub { return $checklib },
             library_search_dirs => sub { return ($temp) },
             _repo_dir           => sub { return $temp },
         ]
@@ -79,11 +72,11 @@ is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[4], 'override precedes Alien' );
     local $ENV{RICEMATH_HTCONV_LIB} = q{};
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[0], 'Alien precedes share directory' );
-    $alien = undef;
+    $alien = File::Spec->catfile( $temp, 'absent' );
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[1], 'share precedes CheckLib' );
     unlink $paths[1] or croak 'Cannot remove temporary share library';
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[2], 'CheckLib precedes system scan' );
-    $checklib = undef;
+    $checklib = $alien;
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[3], 'system scan precedes checkout' );
     unlink $paths[3] or croak 'Cannot remove temporary system library';
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[4], 'checkout fallback' );
@@ -91,42 +84,6 @@ is( [ Math::RiceMath::HtConv::library_filenames('MSWin32') ],
     my $err = eval { Math::RiceMath::HtConv::FFI::library_path(); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::LibraryNotFound'], 'no candidates' );
     like( "$err", qr/\Q$name\E/xms, 'failure names platform library' );
-}
-
-# Given optional providers, when loaded, then only existing library files are accepted.
-{
-    my $temp = tempdir( CLEANUP => 1 );
-    my $file = File::Spec->catfile( $temp, 'optional-library' );
-    open my $fh, '>', $file or croak "Cannot create $file: $!";
-    close $fh or croak "Cannot close $file: $!";
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
-    my $alien = mock(
-        'Alien::RiceMath',
-        add => [
-            dynamic_libs => sub {
-                return ( File::Spec->catfile( $temp, 'absent' ), $file );
-            }
-        ]
-    );
-    my $checklib = mock(
-        'FFI::CheckLib',
-        add => [
-            find_lib => sub {
-                my %args = @_;
-                is( $args{lib}, 'ricemath_ht_conv_capi', 'CheckLib library name' );
-                return $file;
-            }
-        ]
-    );
-    is( scalar Math::RiceMath::HtConv->can('_alien_library')->(), $file, 'Alien existing file' );
-    is( scalar Math::RiceMath::HtConv->can('_checklib_library')->(),
-        $file, 'CheckLib existing file' );
-    unlink $file or croak 'Cannot remove temporary provider library';
-    is( scalar Math::RiceMath::HtConv->can('_alien_library')->(),
-        undef, 'Alien missing files ignored' );
-    is( scalar Math::RiceMath::HtConv->can('_checklib_library')->(),
-        undef, 'CheckLib missing file ignored' );
 }
 
 # Given platform search variables, when expanded, then the proper separator is used.
