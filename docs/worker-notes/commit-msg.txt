@@ -1,0 +1,3 @@
+HTCONV-SIMD-2: AVX2 kernel for the batch richardson_number, run-time check, feature simd
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
