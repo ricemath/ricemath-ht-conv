@@ -499,33 +499,7 @@ rm -rf "$tmp"
 
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
-export RICEMATH_ADA_BUILD="$PWD/target/ada"
-ada_step() {
-  local tool="$1"
-  shift
-  if command -v gprbuild >/dev/null 2>&1 && command -v "$tool" >/dev/null 2>&1; then
-    nice -n 10 "$tool" "$@"
-  else
-    printf 'SKIPPED: %s\n' "$tool"
-  fi
-}
-step "Ada: build with warnings as errors"
-ada_step gprbuild -j2 -p -Pada/ricemath_ht_conv.gpr
-step "Ada: gnatformat --check"
-ada_step gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
-step "Ada: gnatcheck"
-ada_step gnatcheck -Pada/ricemath_ht_conv.gpr -U -rules -from=ada/gnatcheck.rules
-step "Ada: gnatprove level 2 silver on SPARK units"
-ada_step gnatprove -Pada/ricemath_ht_conv.gpr -j2 --level=2 --mode=silver \
-  --warnings=error --checks-as-errors=on -u ricemath_ht_conv.adb
-step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 &&
-  gprls -aP/usr/share/gpr -Paunit -s >/dev/null 2>&1; then
-  nice -n 10 gprbuild -j2 -p -aP/usr/share/gpr -Pada/tests/tests.gpr
-  nice -n 10 "$RICEMATH_ADA_BUILD/bin/run_tests"
-else
-  printf 'SKIPPED: AUnit\n'
-fi
+node ada/tests/gate.mjs --run
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'
