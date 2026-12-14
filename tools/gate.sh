@@ -497,6 +497,49 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+
+step "Ada: build with warnings as errors"
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -j2 -p -Pada/ricemath_ht_conv.gpr
+else
+  printf 'SKIPPED: gprbuild\n'
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+else
+  printf 'SKIPPED: gnatformat\n'
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -Pada/ricemath_ht_conv.gpr -U -rules -from=ada/gnatcheck.rules
+else
+  printf 'SKIPPED: gnatcheck\n'
+fi
+
+step "Ada: gnatprove level 2 silver on SPARK units"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -Pada/ricemath_ht_conv.gpr -j2 --level=2 --mode=silver \
+    --warnings=error --checks-as-errors=on -u ricemath_ht_conv.adb
+else
+  printf 'SKIPPED: gnatprove\n'
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  printf 'SKIPPED: AUnit\n'
+elif command -v gprls >/dev/null 2>&1 && gprls -aP/usr/share/gpr -Paunit >/dev/null 2>&1; then
+  nice -n 10 gprbuild -j2 -p -aP/usr/share/gpr -Pada/tests/tests.gpr
+  nice -n 10 "$RICEMATH_ADA_BUILD/bin/run_tests"
+else
+  printf 'SKIPPED: AUnit\n'
+fi
+
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'

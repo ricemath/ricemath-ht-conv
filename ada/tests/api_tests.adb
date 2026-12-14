@@ -41,6 +41,7 @@ package body Api_Tests is
    procedure Check_Single is new Check_Numbers (Single);
    procedure Check_Double is new Check_Numbers (Double);
 
+   procedure Check_Mantissa (Found, Expected : Positive);
    procedure Check_Mantissa (Found, Expected : Positive) is
    begin
       Assert (Found = Expected, "Rust mantissa bits");
