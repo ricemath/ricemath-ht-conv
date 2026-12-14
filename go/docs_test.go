@@ -121,9 +121,9 @@ func compareReadmeOutput(readme, want string) error {
 func TestGuideLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readLocal(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(prose(readLocal(t, name)), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(target); err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -292,13 +292,29 @@ func goBlocks(text string) []string {
 // Given each go example of go/README.md, when the gate runs it, then its printed output equals the text block after it.
 func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 	readme := readLocal(t, "README.md")
-	pair := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```")
+	type block struct{ lang, body string }
+	var blocks []block
+	rest := readme
+	for {
+		_, after, ok := strings.Cut(rest, "\n```")
+		if !ok {
+			break
+		}
+		lang, after, _ := strings.Cut(after, "\n")
+		body, tail, _ := strings.Cut(after, "\n```")
+		blocks = append(blocks, block{lang, body})
+		rest = tail
+	}
 	var snippets, programs [][2]string
-	for _, m := range pair.FindAllStringSubmatch(readme, -1) {
-		if strings.Contains(m[1], "package main") {
-			programs = append(programs, [2]string{m[1], m[2]})
+	for i := 0; i+1 < len(blocks); i++ {
+		if blocks[i].lang != "go" || blocks[i+1].lang != "text" {
+			continue
+		}
+		pair := [2]string{blocks[i].body, blocks[i+1].body}
+		if strings.Contains(pair[0], "package main") {
+			programs = append(programs, pair)
 		} else {
-			snippets = append(snippets, [2]string{m[1], m[2]})
+			snippets = append(snippets, pair)
 		}
 	}
 	if len(snippets) < 50 || len(programs) != 2 {
@@ -348,4 +364,10 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 			t.Errorf("program %d prints %q, page shows %q", i, got, program[1])
 		}
 	}
+}
+
+// prose removes fenced blocks and inline code from a guide, so that only its links remain.
+func prose(text string) string {
+	text = regexp.MustCompile("(?s)\n```.*?\n```").ReplaceAllString(text, "")
+	return regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
 }
