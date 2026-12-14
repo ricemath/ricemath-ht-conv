@@ -18,3 +18,4 @@ The rerun passed Go lint, race tests and cross builds and reached the isolated-m
 The full gate passed all 10 Ada checks, AUnit and all 20 SPARK proof checks. gnatcheck skipped as required; Python tests also passed.
 Python wheel checks and all Perl checks passed. MATLAB lint passed, and Octave tests are running; the Ada build has left the source tree unchanged.
 MATLAB/Octave checks and all 28 Excel tests passed. The full gate is on the final XLL build and harness checks.
+The last XLL harness step stopped because Wine used a read-only runtime directory. Rerun the gate with XDG_RUNTIME_DIR under target, plus local caches and system Git.
