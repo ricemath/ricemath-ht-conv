@@ -17,3 +17,4 @@ The gate passed host no_std tests, docs, microcontroller builds, the 607-check C
 The gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning with XDG_CACHE_HOME under target/gate-cache; this is an environment-only correction, with no gate or source change.
 - 2026-12-14T18:38:09Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
 The cache-adjusted full gate rerun has passed lint and core/C unit tests again, including all new workflow tests. No source changes are pending; waiting for the remaining gate stages.
+The rerun reached Go staticcheck with its writable cache after passing workspace tests, no_std, C smoke/examples, and WebAssembly again. Continue through the unchanged full gate.
