@@ -16,3 +16,4 @@ The Git wrapper corrupts binary output through a pipe; system Git produces a val
 - 2026-12-14T23:21:53Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb, ada/tests/tests.gpr, docs/worker-notes/demand-74aebecf4b7947719b1fec2bb51df2a5.md, tools/gate.sh.
 The rerun passed Go lint, race tests and cross builds and reached the isolated-module check using system Git.
 The full gate passed all 10 Ada checks, AUnit and all 20 SPARK proof checks. gnatcheck skipped as required; Python tests also passed.
+Python wheel checks and all Perl checks passed. MATLAB lint passed, and Octave tests are running; the Ada build has left the source tree unchanged.
