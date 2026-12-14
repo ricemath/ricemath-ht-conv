@@ -6,3 +6,4 @@ Consolidated the Ada units; all 10 Ada checks and 74 prerequisite checks pass, i
 The full gate has passed prerequisite, fixture, spec, Rust format and Rust lint checks; shortened the AUnit runner while retaining its assertions.
 The task diff is 377 added lines and 10 files with spec/body pairs counted once. Lint checks passed; the full gate is building and running Rust tests.
 - 2026-12-14T23:17:21Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb, ada/tests/tests.gpr, docs/worker-notes/demand-74aebecf4b7947719b1fec2bb51df2a5.md, tools/gate.sh.
+Rust, C API, wasm unit tests, doctests and documentation checks passed. The full gate has reached the no_std cross build.
