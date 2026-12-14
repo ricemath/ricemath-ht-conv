@@ -30,6 +30,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod batch;
 mod error;
 mod estimate;
 mod float;
@@ -46,6 +47,10 @@ pub mod internal_turbulent;
 pub mod natural_external;
 pub mod tube_bank;
 
+pub use batch::{
+    BatchError, batch_kernel, flat_plate_laminar_local_nusselt_batch, petukhov_nusselt_batch,
+    richardson_number_batch,
+};
 pub use error::Error;
 pub use estimate::Estimate;
 pub use float::Float;
