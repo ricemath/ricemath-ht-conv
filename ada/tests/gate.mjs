@@ -23,13 +23,11 @@ function run(missing, failing) {
     if (tool === missing) continue;
     const body = tool === "nice" ? 'shift 2; exec "$@"' : tool === failing ? "exit 17" : "exit 0";
     const file = join(bin, tool);
-    fs.writeFileSync(file, `#!/bin/bash\n${body}\n`);
-    fs.chmodSync(file, 0o755);
+    fs.writeFileSync(file, `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   }
   fs.mkdirSync(join(root, "target/ada/bin"), { recursive: true });
   const runner = join(root, "target/ada/bin/run_tests");
-  fs.writeFileSync(runner, "#!/bin/bash\nexit 0\n");
-  fs.chmodSync(runner, 0o755);
+  fs.writeFileSync(runner, "#!/bin/bash\nexit 0\n", { mode: 0o755 });
   return execute(root, { PATH: bin });
 }
 test("without gprbuild every Ada step skips and the gate continues green", () => {

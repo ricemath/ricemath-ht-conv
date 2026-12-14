@@ -80,15 +80,8 @@ package body Api_Tests is
          "pr is outside the validity range of the correlation");
       Check_Text (Invalid ("", ""), "invalid input : ");
       Check_Text (No_Result (""), "no value: ");
-      Check_Single
-        (1.1920928955078125E-7,
-         3.4028234663852886E38,
-         1.1754943508222875E-38,
-         24);
+      Check_Single (2.0**(-23), (2.0**24 - 1.0) * 2.0**104, 2.0**(-126), 24);
       Check_Double
-        (2.220446049250313E-16,
-         1.7976931348623157E308,
-         2.2250738585072014E-308,
-         53);
+        (2.0**(-52), (2.0 - 2.0**(-52)) * 2.0**1023, 2.0**(-1022), 53);
    end Check_Api;
 end Api_Tests;
