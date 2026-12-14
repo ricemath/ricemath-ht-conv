@@ -23,7 +23,7 @@ my $root   = File::Spec->catdir( $Bin, '..', '..' );
 my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
-my ($code) = $doc =~ / ^ ```perl \n (.*?) ^ ``` \n\n \Q$marker\E /xms;
+my ($code) = $doc =~ / ^ ```perl \n ( (?: (?! ``` ) . )* ) ^ ``` \n\n \Q$marker\E /xms;
 is( $code, read_text($script), 'document Perl block equals example.pl' );
 my ( undef, $output_section ) = split /\Q$marker\E/xms, $doc, 2;
 my ($expected) = ( $output_section // q{} ) =~ / ^ ```text \n (.*?) ^ ``` $ /xmsg;
@@ -40,7 +40,7 @@ for my $line ( 0 .. $#expected ) {
 }
 
 # Given a page example, when its program runs, then its output equals the text block after it.
-my @pairs = $doc =~ / ^ ```perl \n (.*?) ^ ``` \n\n ```text \n (.*?) ^ ``` $ /xmsg;
+my @pairs = $doc =~ / ^ ```perl \n ( (?: (?! ``` ) . )* ) ^ ``` \n\n ```text \n ( (?: (?! ``` ) . )* ) ^ ``` $ /xmsg;
 ok( @pairs >= 2 * 56, 'page has an example pair for each function and the quick start' );
 my $lib = File::Spec->catdir( $root, 'perl', 'lib' );
 while ( my ( $program, $printed ) = splice @pairs, 0, 2 ) {
