@@ -29,3 +29,4 @@ Final environment now selects the TypeScript-capable Node and system git. Gate r
 Final gate rerun continues through the cached core and binding checks; no new failure has been reported.
 Rust, C, WebAssembly and Go checks passed in the final environment. Gate is repeating Python and Perl validation before Excel.
 Python and wheel checks passed again. Gate is validating the generated standalone CPAN tarball and full Perl suite with the final environment.
+Final run passed standalone CPAN (43 assertions), full Perl (1127 assertions), and all Perl lint/POD checks. Waiting for MATLAB and Excel/XLL gate completion.
