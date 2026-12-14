@@ -19,3 +19,4 @@ Go race tests and one-run benchmarks passed. Waiting for cross-platform Go build
 Gate passed Go lint, race tests and cross builds, then tar rejected the standalone-module archive stream. A separate git archive produced a valid archive; checking for a transient tool failure before retry.
 Confirmed wrapper git archive streams fail but /usr/bin/git archive streams pass. Retrying the unchanged full gate with a process-only function using system Git solely for the read-only archive command.
 Full gate rerun is in progress with writable caches and a read-only archive workaround; no further source edits are needed.
+Latest full gate passed the C checks again and continues through the other bindings.
