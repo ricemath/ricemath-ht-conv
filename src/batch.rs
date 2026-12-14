@@ -19,6 +19,20 @@ use core::fmt;
 use crate::{Error, Estimate, Float};
 
 /// The name of the lane kernel in use. It is `"scalar"`.
+///
+/// # Usage
+///
+/// Call it to see which kernel runs the batch lanes.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`BatchError`]: the error of a wrong slice length.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
@@ -55,6 +69,11 @@ fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
 
 /// Batch of [`flat_plate_laminar_local_nusselt`](crate::flat_plate_laminar_local_nusselt).
 ///
+/// # Usage
+///
+/// Pass one slice for each argument and an output slice. All slices have the same length.
+/// Each output lane is the scalar result for that element.
+///
 /// # Errors
 ///
 /// [`BatchError`] when `pr` or `out` has not the length of `re`. Nothing is written then.
@@ -69,6 +88,10 @@ fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
 /// flat_plate_laminar_local_nusselt_batch(&re, &pr, &mut out).unwrap();
 /// assert_eq!(out[0], flat_plate_laminar_local_nusselt(1e4, 0.7));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::flat_plate_laminar_local_nusselt`]: the scalar function.
 pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
     re: &[T],
     pr: &[T],
@@ -80,6 +103,11 @@ pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
 }
 
 /// Batch of [`richardson_number`](crate::natural_external::richardson_number).
+///
+/// # Usage
+///
+/// Pass one slice for each argument and an output slice. All slices have the same length.
+/// Each output lane is the scalar result for that element.
 ///
 /// # Errors
 ///
@@ -95,6 +123,10 @@ pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
 /// richardson_number_batch(&[1e6], &[1e3], &mut out).unwrap();
 /// assert_eq!(out[0], richardson_number(1e6, 1e3));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::natural_external::richardson_number`]: the scalar function.
 pub fn richardson_number_batch<T: Float>(
     gr: &[T],
     re: &[T],
@@ -106,6 +138,11 @@ pub fn richardson_number_batch<T: Float>(
 }
 
 /// Batch of [`petukhov_nusselt`](crate::petukhov_nusselt).
+///
+/// # Usage
+///
+/// Pass one slice for each argument and an output slice. All slices have the same length.
+/// Each output lane is the scalar result for that element.
 ///
 /// # Errors
 ///
@@ -120,6 +157,10 @@ pub fn richardson_number_batch<T: Float>(
 /// petukhov_nusselt_batch(&[1e5], &[1.0], &[0.018], &mut out).unwrap();
 /// assert_eq!(out[0], petukhov_nusselt(1e5, 1.0, 0.018));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::petukhov_nusselt`]: the scalar function.
 pub fn petukhov_nusselt_batch<T: Float>(
     re: &[T],
     pr: &[T],
