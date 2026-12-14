@@ -13,6 +13,10 @@ use FindBin    qw($Bin);
 require Test2::V0;
 Test2::V0->import();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
+
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path();
 plan( skip_all => 'make is not installed; distribution checks need make' ) if !defined $make;
@@ -48,7 +52,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     );
 }
 my @archives = glob 'Math-RiceMath-HtConv-*.tar.gz';
-is( scalar @archives, 1, 'make dist creates one tarball' );
+is( \@archives, ['Math-RiceMath-HtConv-v0.1.1.tar.gz'], 'make dist creates the release tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
 open my $manifest, '<', 'MANIFEST' or croak "Cannot open MANIFEST: $!";
 my $contents = do { local $/ = undef; <$manifest> };

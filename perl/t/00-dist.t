@@ -7,6 +7,7 @@ use warnings;
 use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
+use version ();
 use FindBin                qw($Bin);
 use Math::RiceMath::HtConv ();
 
@@ -25,6 +26,8 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
+            return if $relative =~ m{\A(?:blib/|Makefile\z|pm_to_blib\z|(?:MY)?META[.](?:yml|json)\z)}xms;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
         },
     },
@@ -36,6 +39,7 @@ for my $file (@manifest) {
 }
 
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
+if ( -f $cargo_path ) {
 open my $cargo_fh, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
 my $version;
 while ( my $line = <$cargo_fh> ) {
@@ -46,7 +50,11 @@ while ( my $line = <$cargo_fh> ) {
 }
 close $cargo_fh or croak "Cannot close $cargo_path: $!";
 ok( defined $version, 'Cargo.toml declares a version' );
-is( Math::RiceMath::HtConv->VERSION, $version, 'Perl version matches Cargo.toml' );
+my $perl_version = $Math::RiceMath::HtConv::VERSION;
+$perl_version =~ s/\Av//xms;
+is( $perl_version, $version, 'Perl version matches Cargo.toml' );
+}
+ok( version::is_strict($Math::RiceMath::HtConv::VERSION), 'strict CPAN version' );
 ok( Math::RiceMath::HtConv->can('VERSION'), 'module loads' );
 done_testing();
 
