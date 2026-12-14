@@ -5,3 +5,4 @@ Keep fixture data, binding code, and the task plan unchanged.
 Reproduced rustfmt failure in capi/tests/doc_examples.rs; formatted only that test and started its focused replay.
 Formatting passed; clippy then found unchecked slice indexing and expect in a helper. Replaced these with slice matching and propagated I/O errors; corrected the page test filename and required example exit success.
 Confirmed all 111 public C declarations are present on the page and found 56 executable example/output pairs. The rerun passed the page checker and rustfmt; clippy and the remaining gate checks are running.
+- 2026-12-14T02:26:09Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: README.md, capi/tests/doc_examples.rs, docs/c-api.md, docs/matlab.md, docs/perl.md, docs/worker-notes/demand-ccefabc266c547ac82a43a1e3a1f2dda.md, perl/t/20-docs.t, python/README.md, python/pyproject.toml, python/tests/test_example.py, python/tests/test_readme.py, tests/doc_examples.rs.
