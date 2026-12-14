@@ -16,13 +16,11 @@ procedure Run_Tests is
    package body Api_Tests is
       use AUnit.Assertions;
       use Ricemath_Ht_Conv;
-
       generic
          with package Numbers is new Numerics (<>);
       procedure Check_Numbers
         (Expected_Epsilon, Expected_Max, Expected_Min : Long_Float;
          Expected_Mantissa                            : Positive);
-
       procedure Check_Numbers
         (Expected_Epsilon, Expected_Max, Expected_Min : Long_Float;
          Expected_Mantissa                            : Positive)
@@ -32,35 +30,32 @@ procedure Run_Tests is
          Outside : constant Estimate := (2, Two, "ra");
       begin
          Assert
-           (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
-            "exact Rust constants");
-         Assert (Epsilon = Real_Type (Expected_Epsilon), "Rust epsilon");
-         Assert (Max = Real_Type (Expected_Max), "Rust largest finite value");
+           (Zero = 0.0
+            and One = 1.0
+            and Two = 2.0
+            and Half = 0.5
+            and Epsilon = Real_Type (Expected_Epsilon)
+            and Max = Real_Type (Expected_Max)
+            and Min_Positive = Real_Type (Expected_Min)
+            and Mantissa_Digits = Expected_Mantissa
+            and not Nan'Valid,
+            "Rust constants");
          Assert
-           (Min_Positive = Real_Type (Expected_Min), "Rust smallest normal");
-         Assert (Mantissa_Digits = Expected_Mantissa, "Rust mantissa bits");
-         Assert (In_Range (Inside), "unflagged estimate");
-         Assert (Checked (Inside).Value = Two, "checked value");
-         Assert (not In_Range (Outside), "flagged estimate");
-         Assert
-           (Checked (Outside).Fault.Kind = Out_Of_Range,
-            "checked range error");
-         Assert
-           (Display (Checked (Outside).Fault)
-            = "ra is outside the validity range of the correlation",
-            "checked error name");
-         Assert (not Nan'Valid, "Rust quiet NaN");
+           (In_Range (Inside)
+            and Checked (Inside).Value = Two
+            and not In_Range (Outside)
+            and Checked (Outside).Fault.Kind = Out_Of_Range
+            and Display (Checked (Outside).Fault)
+                = "ra is outside the validity range of the correlation",
+            "estimate value and range error");
       end Check_Numbers;
-
       procedure Check_Single is new Check_Numbers (Single);
       procedure Check_Double is new Check_Numbers (Double);
-
       procedure Check_Text (Fault : Error; Expected : String);
       procedure Check_Text (Fault : Error; Expected : String) is
       begin
          Assert (Display (Fault) = Expected, "Rust Display text");
       end Check_Text;
-
       procedure Check_Api (Test : in out Fixture) is
          pragma Unreferenced (Test);
          File  : Ada.Text_IO.File_Type;
@@ -68,13 +63,9 @@ procedure Run_Tests is
       begin
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
          while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-            begin
-               if Line = "version = """ & Version & """" then
-                  Found := True;
-               end if;
-            end;
+            Found :=
+              (Ada.Text_IO.Get_Line (File) = "version = """ & Version & """")
+              or Found;
          end loop;
          Ada.Text_IO.Close (File);
          Assert (Found, "Version equals Cargo.toml");
