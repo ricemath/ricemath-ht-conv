@@ -7,3 +7,4 @@ The full gate has passed prerequisite, fixture, spec, Rust format and Rust lint 
 The task diff is 377 added lines and 10 files with spec/body pairs counted once. Lint checks passed; the full gate is building and running Rust tests.
 - 2026-12-14T23:17:21Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb, ada/tests/tests.gpr, docs/worker-notes/demand-74aebecf4b7947719b1fec2bb51df2a5.md, tools/gate.sh.
 Rust, C API, wasm unit tests, doctests and documentation checks passed. The full gate has reached the no_std cross build.
+The full gate stopped at staticcheck because its default cache is read-only. Rerun with XDG and Go lint caches under target; no source change is needed.
