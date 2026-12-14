@@ -5,3 +5,4 @@ Run focused Perl validation and the declared project gate, then record results.
 Reviewed merged coverage; consolidated repeated path expectations and prose while retaining LD/DYLD/PATH assertions. Focused tests and full gate next.
 Focused tests passed (63 assertions). An attempted helper shortening failed perlcritic; restored the helpers. The gate is running.
 Preserved every smoke assertion, including DYLD_LIBRARY_PATH ordering; net source and documentation reduction is 14 lines before worker notes.
+Standalone tarball passed outside the checkout: 43 assertions and clean repository-only skips. Full Perl replay and gate language-binding checks are running.
