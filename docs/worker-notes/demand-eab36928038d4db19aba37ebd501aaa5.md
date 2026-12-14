@@ -14,3 +14,6 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 Gate rerun uses a writable temporary XDG cache. Focused smoke and standalone tarball tests already pass; waiting for the complete offline gate.
 The gate rerun continues with cached builds and a writable lint cache; no new failure reported.
 Writable cache resolved the environment failure: staticcheck and golangci-lint passed. Gate is continuing through Go and Python binding tests.
+Go race tests and benchmark smoke checks passed. Gate is building the cross-platform Go targets before the remaining bindings.
+Gate rerun stopped at the pre-existing standalone Go archive step (tar input invalid). Investigating archive generation before resuming checks.
+The git wrapper truncates archive output to 12288 bytes. System git produces a valid archive. Rerunning the unchanged gate with /usr/bin first on PATH and the writable XDG cache.
