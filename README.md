@@ -2277,105 +2277,6 @@ Ok(Estimate { value: 0.04, out_of_range: Some("ri") })
 
 - **Method:** Divides the Grashof number by the square of the Reynolds number.
 
-### `batch_kernel`
-
-- **In plain words:** Tells you which kernel runs the batch lanes. Today the answer is scalar.
-
-- **Call:**
-
-```rust
-pub const fn batch_kernel() -> &'static str
-```
-
-- **Inputs:** None.
-
-- **Result:** Type `&'static str`. The text `scalar`.
-
-- **Errors:** None.
-
-- **Example:**
-
-```rust
-assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");
-```
-
-- **Method:** Returns a fixed name.
-
-### `flat_plate_laminar_local_nusselt_batch`
-
-- **In plain words:** Runs the laminar flat plate local Nusselt number for many inputs in one call. Each result is the same as the single call.
-
-- **Call:**
-
-```rust
-pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(inputs: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
-```
-
-- **Inputs:** One slice for each input of `flat_plate_laminar_local_nusselt`, all of the same length, and an output slice of the same length.
-
-- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `flat_plate_laminar_local_nusselt`.
-
-- **Errors:**
-
-  - Cause: A slice has a different length. Nothing is written then.
-  - What to correct: pass slices of the same length. See [Errors](#errors).
-
-- **Example:**
-
-See the example in the rustdoc of `flat_plate_laminar_local_nusselt_batch`.
-
-- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
-
-### `richardson_number_batch`
-
-- **In plain words:** Runs the Richardson number for many inputs in one call. Each result is the same as the single call.
-
-- **Call:**
-
-```rust
-pub fn richardson_number_batch<T: Float>(inputs: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
-```
-
-- **Inputs:** One slice for each input of `richardson_number`, all of the same length, and an output slice of the same length.
-
-- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `richardson_number`.
-
-- **Errors:**
-
-  - Cause: A slice has a different length. Nothing is written then.
-  - What to correct: pass slices of the same length. See [Errors](#errors).
-
-- **Example:**
-
-See the example in the rustdoc of `richardson_number_batch`.
-
-- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
-
-### `petukhov_nusselt_batch`
-
-- **In plain words:** Runs the Petukhov Nusselt number for many inputs in one call. Each result is the same as the single call.
-
-- **Call:**
-
-```rust
-pub fn petukhov_nusselt_batch<T: Float>(inputs: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
-```
-
-- **Inputs:** One slice for each input of `petukhov_nusselt`, all of the same length, and an output slice of the same length.
-
-- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `petukhov_nusselt`.
-
-- **Errors:**
-
-  - Cause: A slice has a different length. Nothing is written then.
-  - What to correct: pass slices of the same length. See [Errors](#errors).
-
-- **Example:**
-
-See the example in the rustdoc of `petukhov_nusselt_batch`.
-
-- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
-
 ### `in_range`
 
 - **In plain words:** Tells you whether the formula was used within its stated input range. Use it before you rely on an estimate.
@@ -2919,6 +2820,110 @@ assert_eq!(low.checked(), Err(Error::OutOfRange { name: "re" }));
 let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "re", .. })));
 ```
+
+## Batch API
+
+These Rust functions write one scalar result per output lane. Their rustdoc examples run as documentation tests.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which kernel runs the batch lanes. Today the answer is scalar.
+
+- **Call:**
+
+```rust
+pub const fn batch_kernel() -> &'static str
+```
+
+- **Inputs:** None.
+
+- **Result:** Type `&'static str`. The text `scalar`.
+
+- **Errors:** None.
+
+- **Example:**
+
+```rust
+assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");
+```
+
+- **Method:** Returns a fixed name.
+
+### `flat_plate_laminar_local_nusselt_batch`
+
+- **In plain words:** Runs the laminar flat plate local Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+- **Call:**
+
+```rust
+pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(re: &[T], pr: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** One slice for each input of `flat_plate_laminar_local_nusselt`, all of the same length, and an output slice of the same length.
+
+- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `flat_plate_laminar_local_nusselt`.
+
+- **Errors:**
+
+  - Cause: A slice has a different length. Nothing is written then.
+  - What to correct: pass slices of the same length. See [Errors](#errors).
+
+- **Example:**
+
+See the example in the rustdoc of `flat_plate_laminar_local_nusselt_batch`.
+
+- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
+### `richardson_number_batch`
+
+- **In plain words:** Runs the Richardson number for many inputs in one call. Each result is the same as the single call.
+
+- **Call:**
+
+```rust
+pub fn richardson_number_batch<T: Float>(gr: &[T], re: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** One slice for each input of `richardson_number`, all of the same length, and an output slice of the same length.
+
+- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `richardson_number`.
+
+- **Errors:**
+
+  - Cause: A slice has a different length. Nothing is written then.
+  - What to correct: pass slices of the same length. See [Errors](#errors).
+
+- **Example:**
+
+See the example in the rustdoc of `richardson_number_batch`.
+
+- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
+### `petukhov_nusselt_batch`
+
+- **In plain words:** Runs the Petukhov Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+- **Call:**
+
+```rust
+pub fn petukhov_nusselt_batch<T: Float>(re: &[T], pr: &[T], fd: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+```
+
+- **Inputs:** One slice for each input of `petukhov_nusselt`, all of the same length, and an output slice of the same length.
+
+- **Result:** Type `Result<(), BatchError>`. Each lane of `out` holds the result of `petukhov_nusselt`.
+
+- **Errors:**
+
+  - Cause: A slice has a different length. Nothing is written then.
+  - What to correct: pass slices of the same length. See [Errors](#errors).
+
+- **Example:**
+
+See the example in the rustdoc of `petukhov_nusselt_batch`.
+
+- **Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
 
 ## Number types
 
