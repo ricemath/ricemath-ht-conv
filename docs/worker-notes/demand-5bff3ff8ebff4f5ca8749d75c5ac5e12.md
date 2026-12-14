@@ -7,3 +7,4 @@ Clippy is clean after removing redundant raw-string hashes. The gate has reached
 The gate reached Go lint, then hit a read-only staticcheck cache; rerun with XDG_CACHE_HOME in the writable temporary directory.
 The cache-adjusted gate has passed Rust, C, and WebAssembly again and is now running Go analyzers.
 Go checks passed. The launcher Git shim corrupts binary archives; use system Git for the read-only archive step in the next gate run.
+The final gate rerun passes workflow checks, lints, workspace tests, and doctests; it is continuing through platform bindings.
