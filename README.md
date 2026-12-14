@@ -607,7 +607,7 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 ```rust
 use ricemath_ht_conv::flat_plate_turbulent_local_nusselt;
 
-println!("{:?}", flat_plate_turbulent_local_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", flat_plate_turbulent_local_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -646,7 +646,7 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(re: T, pr: T, re_c: T) -> Resu
 ```rust
 use ricemath_ht_conv::flat_plate_mixed_average_nusselt;
 
-println!("{:?}", flat_plate_mixed_average_nusselt(1000000.0_f64, 3.0, 500000.0));
+println!("{:?}", flat_plate_mixed_average_nusselt(1e6_f64, 3.0, 5e5));
 ```
 
 ```text
@@ -964,7 +964,7 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 ```rust
 use ricemath_ht_conv::churchill_chu_vertical_plate_nusselt;
 
-println!("{:?}", churchill_chu_vertical_plate_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", churchill_chu_vertical_plate_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -1002,7 +1002,7 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(ra: T, pr: T) -> R
 ```rust
 use ricemath_ht_conv::churchill_chu_vertical_plate_laminar_nusselt;
 
-println!("{:?}", churchill_chu_vertical_plate_laminar_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", churchill_chu_vertical_plate_laminar_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -1040,7 +1040,7 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Resu
 ```rust
 use ricemath_ht_conv::churchill_chu_horizontal_cylinder_nusselt;
 
-println!("{:?}", churchill_chu_horizontal_cylinder_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", churchill_chu_horizontal_cylinder_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -1078,7 +1078,7 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 ```rust
 use ricemath_ht_conv::churchill_sphere_natural_nusselt;
 
-println!("{:?}", churchill_sphere_natural_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", churchill_sphere_natural_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -1115,7 +1115,7 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 ```rust
 use ricemath_ht_conv::horizontal_plate_upper_hot_nusselt;
 
-println!("{:?}", horizontal_plate_upper_hot_nusselt(1000000.0_f64));
+println!("{:?}", horizontal_plate_upper_hot_nusselt(1e6_f64));
 ```
 
 ```text
@@ -1152,7 +1152,7 @@ pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 ```rust
 use ricemath_ht_conv::horizontal_plate_lower_hot_nusselt;
 
-println!("{:?}", horizontal_plate_lower_hot_nusselt(1000000.0_f64));
+println!("{:?}", horizontal_plate_lower_hot_nusselt(1e6_f64));
 ```
 
 ```text
@@ -1227,7 +1227,7 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(ra: T, pr: T) -> Res
 ```rust
 use ricemath_ht_conv::globe_dropkin_horizontal_enclosure_nusselt;
 
-println!("{:?}", globe_dropkin_horizontal_enclosure_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -1266,7 +1266,7 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) ->
 ```rust
 use ricemath_ht_conv::catton_vertical_enclosure_nusselt;
 
-println!("{:?}", catton_vertical_enclosure_nusselt(1000000.0_f64, 3.0, 5.0));
+println!("{:?}", catton_vertical_enclosure_nusselt(1e6_f64, 3.0, 5.0));
 ```
 
 ```text
@@ -1305,7 +1305,7 @@ pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over
 ```rust
 use ricemath_ht_conv::macgregor_emery_vertical_enclosure_nusselt;
 
-println!("{:?}", macgregor_emery_vertical_enclosure_nusselt(1000000.0_f64, 3.0, 20.0));
+println!("{:?}", macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 3.0, 20.0));
 ```
 
 ```text
@@ -1344,7 +1344,7 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_
 ```rust
 use ricemath_ht_conv::concentric_cylinders_conductivity_ratio;
 
-println!("{:?}", concentric_cylinders_conductivity_ratio(1000000.0_f64, 3.0, 2.0));
+println!("{:?}", concentric_cylinders_conductivity_ratio(1e6_f64, 3.0, 2.0));
 ```
 
 ```text
@@ -1387,7 +1387,7 @@ pub fn concentric_spheres_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ra
 ```rust
 use ricemath_ht_conv::concentric_spheres_conductivity_ratio;
 
-println!("{:?}", concentric_spheres_conductivity_ratio(1000000.0_f64, 3.0, 2.0));
+println!("{:?}", concentric_spheres_conductivity_ratio(1e6_f64, 3.0, 2.0));
 ```
 
 ```text
@@ -1882,7 +1882,7 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> R
 ```rust
 use ricemath_ht_conv::flat_plate::flat_plate_turbulent_heat_flux_local_nusselt;
 
-println!("{:?}", flat_plate_turbulent_heat_flux_local_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", flat_plate_turbulent_heat_flux_local_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -2148,7 +2148,7 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(ra: T, pr: T, l_over
 ```rust
 use ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt;
 
-println!("{:?}", popiel_churchill_vertical_cylinder_nusselt(1000000.0_f64, 3.0, 5.0));
+println!("{:?}", popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 3.0, 5.0));
 ```
 
 ```text
@@ -2186,7 +2186,7 @@ pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Re
 ```rust
 use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt;
 
-println!("{:?}", kuehn_goldstein_horizontal_cylinder_nusselt(1000000.0_f64, 3.0));
+println!("{:?}", kuehn_goldstein_horizontal_cylinder_nusselt(1e6_f64, 3.0));
 ```
 
 ```text
@@ -2264,7 +2264,7 @@ pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error>
 ```rust
 use ricemath_ht_conv::natural_external::richardson_number;
 
-println!("{:?}", richardson_number(100000000.0_f64, 50000.0));
+println!("{:?}", richardson_number(1e8_f64, 50000.0));
 ```
 
 ```text

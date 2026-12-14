@@ -40,7 +40,8 @@ fn readme_block_3_f32_and_f64() {
 
 /// Tested copy of the example of each function section of the README. It returns what the
 /// `println!` line of the example prints.
-pub fn readme_example(name: &str) -> String {
+#[expect(clippy::too_many_lines, reason = "one match arm for each README example")]
+fn readme_example(name: &str) -> String {
     use ricemath_ht_conv::cylinder_sphere::{
         fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt,
         sanitjai_goldstein_cylinder_nusselt,
@@ -106,11 +107,11 @@ pub fn readme_example(name: &str) -> String {
         }
         "flat_plate_turbulent_local_nusselt" => format!(
             "{:?}",
-            flat_plate_turbulent_local_nusselt(1000000.0_f64, 3.0)
+            flat_plate_turbulent_local_nusselt(1e6_f64, 3.0)
         ),
         "flat_plate_mixed_average_nusselt" => format!(
             "{:?}",
-            flat_plate_mixed_average_nusselt(1000000.0_f64, 3.0, 500000.0)
+            flat_plate_mixed_average_nusselt(1e6_f64, 3.0, 5e5)
         ),
         "churchill_ozoe_flat_plate_local_nusselt" => format!(
             "{:?}",
@@ -140,47 +141,47 @@ pub fn readme_example(name: &str) -> String {
         ),
         "churchill_chu_vertical_plate_nusselt" => format!(
             "{:?}",
-            churchill_chu_vertical_plate_nusselt(1000000.0_f64, 3.0)
+            churchill_chu_vertical_plate_nusselt(1e6_f64, 3.0)
         ),
         "churchill_chu_vertical_plate_laminar_nusselt" => format!(
             "{:?}",
-            churchill_chu_vertical_plate_laminar_nusselt(1000000.0_f64, 3.0)
+            churchill_chu_vertical_plate_laminar_nusselt(1e6_f64, 3.0)
         ),
         "churchill_chu_horizontal_cylinder_nusselt" => format!(
             "{:?}",
-            churchill_chu_horizontal_cylinder_nusselt(1000000.0_f64, 3.0)
+            churchill_chu_horizontal_cylinder_nusselt(1e6_f64, 3.0)
         ),
         "churchill_sphere_natural_nusselt" => {
-            format!("{:?}", churchill_sphere_natural_nusselt(1000000.0_f64, 3.0))
+            format!("{:?}", churchill_sphere_natural_nusselt(1e6_f64, 3.0))
         }
         "horizontal_plate_upper_hot_nusselt" => {
-            format!("{:?}", horizontal_plate_upper_hot_nusselt(1000000.0_f64))
+            format!("{:?}", horizontal_plate_upper_hot_nusselt(1e6_f64))
         }
         "horizontal_plate_lower_hot_nusselt" => {
-            format!("{:?}", horizontal_plate_lower_hot_nusselt(1000000.0_f64))
+            format!("{:?}", horizontal_plate_lower_hot_nusselt(1e6_f64))
         }
         "hollands_horizontal_enclosure_nusselt" => {
             format!("{:?}", hollands_horizontal_enclosure_nusselt(10000.0_f64))
         }
         "globe_dropkin_horizontal_enclosure_nusselt" => format!(
             "{:?}",
-            globe_dropkin_horizontal_enclosure_nusselt(1000000.0_f64, 3.0)
+            globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 3.0)
         ),
         "catton_vertical_enclosure_nusselt" => format!(
             "{:?}",
-            catton_vertical_enclosure_nusselt(1000000.0_f64, 3.0, 5.0)
+            catton_vertical_enclosure_nusselt(1e6_f64, 3.0, 5.0)
         ),
         "macgregor_emery_vertical_enclosure_nusselt" => format!(
             "{:?}",
-            macgregor_emery_vertical_enclosure_nusselt(1000000.0_f64, 3.0, 20.0)
+            macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 3.0, 20.0)
         ),
         "concentric_cylinders_conductivity_ratio" => format!(
             "{:?}",
-            concentric_cylinders_conductivity_ratio(1000000.0_f64, 3.0, 2.0)
+            concentric_cylinders_conductivity_ratio(1e6_f64, 3.0, 2.0)
         ),
         "concentric_spheres_conductivity_ratio" => format!(
             "{:?}",
-            concentric_spheres_conductivity_ratio(1000000.0_f64, 3.0, 2.0)
+            concentric_spheres_conductivity_ratio(1e6_f64, 3.0, 2.0)
         ),
         "haaland_friction_factor" => format!("{:?}", haaland_friction_factor(50000.0_f64, 0.001)),
         "swamee_jain_friction_factor" => {
@@ -213,7 +214,7 @@ pub fn readme_example(name: &str) -> String {
         ),
         "flat_plate_turbulent_heat_flux_local_nusselt" => format!(
             "{:?}",
-            flat_plate_turbulent_heat_flux_local_nusselt(1000000.0_f64, 3.0)
+            flat_plate_turbulent_heat_flux_local_nusselt(1e6_f64, 3.0)
         ),
         "churchill_ozoe_heat_flux_local_nusselt" => format!(
             "{:?}",
@@ -234,16 +235,16 @@ pub fn readme_example(name: &str) -> String {
         ),
         "popiel_churchill_vertical_cylinder_nusselt" => format!(
             "{:?}",
-            popiel_churchill_vertical_cylinder_nusselt(1000000.0_f64, 3.0, 5.0)
+            popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 3.0, 5.0)
         ),
         "kuehn_goldstein_horizontal_cylinder_nusselt" => format!(
             "{:?}",
-            kuehn_goldstein_horizontal_cylinder_nusselt(1000000.0_f64, 3.0)
+            kuehn_goldstein_horizontal_cylinder_nusselt(1e6_f64, 3.0)
         ),
         "mixed_convection_nusselt" => {
             format!("{:?}", mixed_convection_nusselt(50.0_f64, 30.0, 3.0, true))
         }
-        "richardson_number" => format!("{:?}", richardson_number(100000000.0_f64, 50000.0)),
+        "richardson_number" => format!("{:?}", richardson_number(1e8_f64, 50000.0)),
         "in_range" => format!("{:?}", colburn_nusselt(5e4_f64, 3.0).unwrap().in_range()),
         "checked" => format!("{:?}", colburn_nusselt(5e4_f64, 3.0).unwrap().checked()),
         "from_f64" => format!("{:?}", <f32 as Float>::from_f64(0.1)),
