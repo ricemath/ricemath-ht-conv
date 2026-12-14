@@ -78,7 +78,7 @@ The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 Linux builds use Ubuntu 24.04 and require a compatible system C library.
 
 Download `SHA256SUMS.txt` and all five archives to the same folder.
-Run this command before you extract them:
+Check all files before you extract them:
 
 ```sh
 sha256sum -c SHA256SUMS.txt

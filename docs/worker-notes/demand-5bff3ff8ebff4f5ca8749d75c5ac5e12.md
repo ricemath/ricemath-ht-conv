@@ -2,3 +2,4 @@ Review the C release workflow change and its regression checks.
 Reduce added lines below the 400-line budget while preserving required behavior.
 Run focused workflow tests and the declared repository gate.
 Focused tests passed; reducing duplicated contract assertions and archive-test setup to meet the line budget.
+The offline focused checks pass. The full gate is running; final trimming keeps the original release workflow behavior.

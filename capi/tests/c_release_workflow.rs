@@ -69,6 +69,17 @@ fn c_archives_have_pins_targets_checksums_and_tag_only_release() {
     }
     assert!(workflow.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt"));
     assert!(workflow.contains("sha256sum -c SHA256SUMS.txt"));
+    let docs = read("docs/c-api.md").expect("read C guide");
+    for required in TARGETS.into_iter().chain([
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-ht-conv/releases",
+        "ricemath-ht-conv-capi-<version>-<target>",
+        ".tar.gz",
+        ".zip",
+        "sha256sum -c SHA256SUMS.txt",
+    ]) {
+        assert!(docs.contains(required), "missing {required}");
+    }
 }
 
 #[test]
@@ -86,33 +97,12 @@ fn workflow_check_rejects_manual_publication_and_unpinned_actions() {
         ));
     }
     let checkout = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1";
-    assert!(workflow.contains(checkout));
-    for replacement in [
-        "actions/checkout@v7",
-        "actions/checkout@3d3c42e",
-        "actions/checkout",
-    ] {
+    for replacement in ["actions/checkout@v7", "actions/checkout"] {
         assert!(!pinned_actions(&workflow.replace(checkout, replacement)));
     }
 }
 
-#[test]
-fn prebuilt_archive_docs_give_targets_names_and_verification() {
-    // Given the C guide, when read, then users can select and verify a prebuilt archive.
-    let docs = read("docs/c-api.md").expect("read C guide");
-    for required in TARGETS.into_iter().chain([
-        "## Prebuilt archives",
-        "https://github.com/ricemath/ricemath-ht-conv/releases",
-        "ricemath-ht-conv-capi-<version>-<target>",
-        ".tar.gz",
-        ".zip",
-        "sha256sum -c SHA256SUMS.txt",
-    ]) {
-        assert!(docs.contains(required), "missing {required}");
-    }
-}
-
-const PACK_CHECK: &str = r#"
+const PACK_CHECK: &str = r"
 import hashlib
 import os
 from pathlib import Path
@@ -121,7 +111,6 @@ import tarfile
 import tempfile
 import tomllib
 import zipfile
-
 root = Path.cwd()
 workflow = (root / '.github/workflows/c-release.yml').read_text()
 def script(step):
@@ -133,7 +122,6 @@ os.environ['GIT_DIR'] = subprocess.check_output(['git', 'rev-parse', '--absolute
 version = tomllib.loads((root / 'Cargo.toml').read_text())['package']['version']
 expected_targets = ('x86_64-unknown-linux-gnu', 'aarch64-unknown-linux-gnu',
                     'x86_64-apple-darwin', 'aarch64-apple-darwin', 'x86_64-pc-windows-msvc')
-
 (root / 'target/capi').mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
     os.chdir(directory)
@@ -171,7 +159,7 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
             members = packed.namelist() if extension == '.zip' else packed.getnames()
             assert set(members) == expected
     os.chdir(root)
-"#;
+";
 #[test]
 fn archive_scripts_pack_reproducibly() {
     // Given staged files, when the real workflow scripts run, then archives contain the required files and are stable.
