@@ -9,3 +9,4 @@ The task diff is 377 added lines and 10 files with spec/body pairs counted once.
 Rust, C API, wasm unit tests, doctests and documentation checks passed. The full gate has reached the no_std cross build.
 The full gate stopped at staticcheck because its default cache is read-only. Rerun with XDG and Go lint caches under target; no source change is needed.
 The cache-local gate rerun has passed Rust tests and documentation again, and is continuing through WebAssembly and Go checks.
+Local caches resolved the Go tool failure: staticcheck and golangci-lint report zero issues; Go race tests passed. Cross builds are running.
