@@ -11,3 +11,4 @@ Perl formatting and lint checks pass. Verified LICENSE includes the complete MIT
 The full Rust default-feature test suite passed. Gate is now testing no_std mode; standalone distribution and focused Perl checks remain green.
 Gate passed default and no_std Rust suites, documentation checks, and 607 C smoke checks. It is continuing through binding builds and tests.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in an authorized temporary directory; no source change is needed.
+Gate rerun uses a writable temporary XDG cache. Focused smoke and standalone tarball tests already pass; waiting for the complete offline gate.
