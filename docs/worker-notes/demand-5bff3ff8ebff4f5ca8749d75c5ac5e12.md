@@ -15,3 +15,4 @@ Workspace core tests and C unit tests passed. The new four-test workflow suite a
 All workspace tests, C documentation examples, C fixture replay, thread checks, wasm tests, and doctests passed. The gate has moved to the host no_std test run.
 The gate passed host no_std tests, docs, microcontroller builds, the 607-check C smoke test, static/shared documented examples, and WebAssembly replay. It has reached Go and then the other language bindings.
 The gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning with XDG_CACHE_HOME under target/gate-cache; this is an environment-only correction, with no gate or source change.
+- 2026-12-14T18:38:09Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
