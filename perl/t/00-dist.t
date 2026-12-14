@@ -77,8 +77,8 @@ if ($is_checkout) {
     $publish_job //= q{};
     like( $workflow_text, qr/^\s+tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/xms,
         'cpan.yml triggers on v* and perl-v* tags' );
-    like( $workflow_text, qr/^  workflow_dispatch:/xms, 'cpan.yml has workflow_dispatch' );
-    like( $workflow_text, qr/^  test:\n/xms,           'cpan.yml has the test job' );
+    like( $workflow_text, qr/^  workflow_dispatch:/ms, 'cpan.yml has workflow_dispatch' );
+    like( $workflow_text, qr/^  test:\n/ms,           'cpan.yml has the test job' );
     like( $workflow_text, qr/cargo build --locked --release -p ricemath-ht-conv-capi/ms,
         'cpan.yml builds ricemath-ht-conv-capi' );
     like( $workflow_text, qr/RICEMATH_HTCONV_LIB/xms, 'cpan.yml tests against the C library' );
