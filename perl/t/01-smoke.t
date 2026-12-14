@@ -85,6 +85,13 @@ for my $case (
 }
 
 {
+    # Given empty search entries, when scanning paths, then only named directories are used.
+    local $ENV{LD_LIBRARY_PATH}   = ':first::second:';
+    local $ENV{DYLD_LIBRARY_PATH} = q{};
+    is( [ Math::RiceMath::HtConv::library_search_dirs('linux') ],
+        [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],
+        'empty path entries do not search the working directory'
+    );
     local $ENV{PATH} = 'first;second';
     is( [ Math::RiceMath::HtConv::library_search_dirs('MSWin32') ],
         [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],

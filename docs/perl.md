@@ -19,7 +19,9 @@ The Perl module gives 54 functions. Each function has an f64 form and an f32 for
 The module is in this repository. It is not on CPAN. Install it from a checkout.
 
 - Supported Perl: 5.20 or later.
-- Supported platforms: Linux (shared library `libricemath_ht_conv_capi.so`) and macOS (`libricemath_ht_conv_capi.dylib`).
+- Native library names: `libricemath_ht_conv_capi.so` on Linux,
+  `libricemath_ht_conv_capi.dylib` on macOS, and
+  `ricemath_ht_conv_capi.dll` or `libricemath_ht_conv_capi.dll` on Windows.
 - Needed Perl modules: FFI::Platypus 2.00 or later. Test2::V0 is needed only to run the tests.
 - Needed tool: a Rust toolchain, only to build the native library once.
 
@@ -31,10 +33,28 @@ cargo build --offline --locked -j 2 --release -p ricemath-ht-conv-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The module looks for the native library in `target/release/` of the checkout. To use a library in another place, set `RICEMATH_HT_CONV_LIB` to its absolute path before the first call. The path must name an existing file:
+Get a prebuilt C archive from [GitHub Releases](https://github.com/ricemath/ricemath-ht-conv/releases).
+Set `RICEMATH_HTCONV_LIB` to the absolute path of the native library before the first call.
+The path must name an existing file.
+A missing file raises `LibraryNotFound` immediately.
+The earlier name `RICEMATH_HT_CONV_LIB` is also accepted.
+
+Without an override, the loader checks these places in order:
+
+1. `Alien::RiceMath`, if installed.
+2. `auto/share/dist/Math-RiceMath-HtConv/` under each Perl include directory.
+3. `FFI::CheckLib`, if installed.
+4. `LD_LIBRARY_PATH` and `DYLD_LIBRARY_PATH`, or `PATH` on Windows.
+5. `/usr/local/lib`, `/usr/lib`, and `/opt/homebrew/lib`.
+6. `target/release/` of the checkout.
+
+The first existing file is used.
+Empty search-path entries are ignored.
+The optional modules are not required dependencies.
+For example:
 
 ```sh
-export RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so
+export RICEMATH_HTCONV_LIB=/path/to/libricemath_ht_conv_capi.so
 ```
 
 To install the Perl files in your own directory, run these commands in `perl/`:
@@ -2366,7 +2386,7 @@ set `RICEMATH_HT_CONV_LIB` to the shared library's absolute path before the
 first call. This override must name an existing file. For example:
 
 ```sh
-export RICEMATH_HT_CONV_LIB=/path/to/libricemath_ht_conv_capi.so
+export RICEMATH_HTCONV_LIB=/path/to/libricemath_ht_conv_capi.so
 perl -Iperl/lib perl/examples/example.pl
 ```
 
