@@ -154,6 +154,10 @@ Every function takes dimensionless numbers (and a few enum or integer values) an
 | [`InRange`](#inrange) | Tells you whether the formula was used within its stated input range. |
 | [`Checked`](#checked) | Gives you the value only when the estimate has no range warning. |
 
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+
+The Rust crate has number operations for its own use. In Go, the package keeps them private. Go has its own `math` package.
+
 Other names in the package:
 
 | Name | Meaning |
@@ -167,6 +171,7 @@ Other names in the package:
 ### `ConcentricCylindersConductivityRatio`
 
 - **In plain words:** Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity.
+
 - **Call:** `func ConcentricCylindersConductivityRatio[T Float](ra, pr, diameterRatio T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ConcentricCylindersConductivityRatio[float32](...)`.
 - **Inputs:**
 
@@ -198,6 +203,7 @@ The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
 ### `ConcentricSpheresConductivityRatio`
 
 - **In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
+
 - **Call:** `func ConcentricSpheresConductivityRatio[T Float](ra, pr, diameterRatio T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ConcentricSpheresConductivityRatio[float32](...)`.
 - **Inputs:**
 
@@ -229,6 +235,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 ### `ChurchillBernsteinCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire, a pipe in the wind or a pin in a stream.
+
 - **Call:** `func ChurchillBernsteinCylinderNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillBernsteinCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -255,6 +262,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ZukauskasCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences.
+
 - **Call:** `func ZukauskasCylinderNusselt[T Float](re, pr, prWall T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ZukauskasCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -282,6 +290,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `WhitakerSphereNusselt`
 
 - **In plain words:** Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream.
+
 - **Call:** `func WhitakerSphereNusselt[T Float](re, pr, viscosityRatio T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.WhitakerSphereNusselt[float32](...)`.
 - **Inputs:**
 
@@ -309,6 +318,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FandCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
+
 - **Call:** `func FandCylinderNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FandCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -335,6 +345,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `PerkinsLeppertCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
+
 - **Call:** `func PerkinsLeppertCylinderNusselt[T Float](re, pr, viscosityRatio T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.PerkinsLeppertCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -362,6 +373,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `SanitjaiGoldsteinCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
+
 - **Call:** `func SanitjaiGoldsteinCylinderNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.SanitjaiGoldsteinCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -388,6 +400,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `HollandsHorizontalEnclosureNusselt`
 
 - **In plain words:** Tells you how well heat crosses a flat air layer between two horizontal plates, when the lower plate is hot. Use it for a double window that lies flat or for a solar collector.
+
 - **Call:** `func HollandsHorizontalEnclosureNusselt[T Float](ra T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.HollandsHorizontalEnclosureNusselt[float32](...)`.
 - **Inputs:**
 
@@ -413,6 +426,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `GlobeDropkinHorizontalEnclosureNusselt`
 
 - **In plain words:** Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers.
+
 - **Call:** `func GlobeDropkinHorizontalEnclosureNusselt[T Float](ra, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.GlobeDropkinHorizontalEnclosureNusselt[float32](...)`.
 - **Inputs:**
 
@@ -439,6 +453,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `CattonVerticalEnclosureNusselt`
 
 - **In plain words:** Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity.
+
 - **Call:** `func CattonVerticalEnclosureNusselt[T Float](ra, pr, hOverL T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.CattonVerticalEnclosureNusselt[float32](...)`.
 - **Inputs:**
 
@@ -466,6 +481,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `MacgregorEmeryVerticalEnclosureNusselt`
 
 - **In plain words:** Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap.
+
 - **Call:** `func MacgregorEmeryVerticalEnclosureNusselt[T Float](ra, pr, hOverL T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.MacgregorEmeryVerticalEnclosureNusselt[float32](...)`.
 - **Inputs:**
 
@@ -493,6 +509,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FlatPlateLaminarLocalNusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the air or liquid flows over it in smooth layers. Use it for a spot, not for the whole plate.
+
 - **Call:** `func FlatPlateLaminarLocalNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FlatPlateLaminarLocalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -519,6 +536,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FlatPlateLaminarAverageNusselt`
 
 - **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
+
 - **Call:** `func FlatPlateLaminarAverageNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FlatPlateLaminarAverageNusselt[float32](...)`.
 - **Inputs:**
 
@@ -545,6 +563,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FlatPlateTurbulentLocalNusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
+
 - **Call:** `func FlatPlateTurbulentLocalNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FlatPlateTurbulentLocalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -571,6 +590,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FlatPlateMixedAverageNusselt`
 
 - **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates.
+
 - **Call:** `func FlatPlateMixedAverageNusselt[T Float](re, pr, reC T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FlatPlateMixedAverageNusselt[float32](...)`.
 - **Inputs:**
 
@@ -598,6 +618,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ChurchillOzoeFlatPlateLocalNusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
+
 - **Call:** `func ChurchillOzoeFlatPlateLocalNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillOzoeFlatPlateLocalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -624,6 +645,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FlatPlateLaminarHeatFluxLocalNusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
+
 - **Call:** `func FlatPlateLaminarHeatFluxLocalNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FlatPlateLaminarHeatFluxLocalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -650,6 +672,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `FlatPlateTurbulentHeatFluxLocalNusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
+
 - **Call:** `func FlatPlateTurbulentHeatFluxLocalNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.FlatPlateTurbulentHeatFluxLocalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -676,6 +699,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ChurchillOzoeHeatFluxLocalNusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
+
 - **Call:** `func ChurchillOzoeHeatFluxLocalNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillOzoeHeatFluxLocalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -702,6 +726,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `UnheatedStartLaminarFactor`
 
 - **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
 - **Call:** `func UnheatedStartLaminarFactor[T Float](xiOverX T) (T, error)`. `T` is `float64` or `float32`; for single precision write `htconv.UnheatedStartLaminarFactor[float32](...)`.
 - **Inputs:**
 
@@ -727,6 +752,7 @@ fmt.Println(value, err)
 ### `UnheatedStartTurbulentFactor`
 
 - **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
 - **Call:** `func UnheatedStartTurbulentFactor[T Float](xiOverX T) (T, error)`. `T` is `float64` or `float32`; for single precision write `htconv.UnheatedStartTurbulentFactor[float32](...)`.
 - **Inputs:**
 
@@ -752,6 +778,7 @@ fmt.Println(value, err)
 ### `HorizontalPlateUpperHotNusselt`
 
 - **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces up or the cold side faces down. Use it for a hot table top or a cold ceiling plate.
+
 - **Call:** `func HorizontalPlateUpperHotNusselt[T Float](ra T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.HorizontalPlateUpperHotNusselt[float32](...)`.
 - **Inputs:**
 
@@ -777,6 +804,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `HorizontalPlateLowerHotNusselt`
 
 - **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
+
 - **Call:** `func HorizontalPlateLowerHotNusselt[T Float](ra T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.HorizontalPlateLowerHotNusselt[float32](...)`.
 - **Inputs:**
 
@@ -802,6 +830,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `SiederTateTurbulentNusselt`
 
 - **In plain words:** Tells you how well heat moves in a tube with rough flow when the fluid is much thicker at the wall than in the middle. Use it for oils and other fluids whose thickness changes a lot with temperature.
+
 - **Call:** `func SiederTateTurbulentNusselt[T Float](re, pr, viscosityRatio T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.SiederTateTurbulentNusselt[float32](...)`.
 - **Inputs:**
 
@@ -829,6 +858,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ColburnNusselt`
 
 - **In plain words:** Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids.
+
 - **Call:** `func ColburnNusselt[T Float](re, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ColburnNusselt[float32](...)`.
 - **Inputs:**
 
@@ -855,6 +885,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `PetukhovNusselt`
 
 - **In plain words:** Tells you how well heat moves in a smooth tube over a very wide range of flows, when you know the friction factor. Use it when the Reynolds number is large or the Prandtl number is far from 1.
+
 - **Call:** `func PetukhovNusselt[T Float](re, pr, fd T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.PetukhovNusselt[float32](...)`.
 - **Inputs:**
 
@@ -882,6 +913,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `SebanShimazakiNusselt`
 
 - **In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
+
 - **Call:** `func SebanShimazakiNusselt[T Float](pe T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.SebanShimazakiNusselt[float32](...)`.
 - **Inputs:**
 
@@ -907,6 +939,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `SkupinskiNusselt`
 
 - **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
 - **Call:** `func SkupinskiNusselt[T Float](pe T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.SkupinskiNusselt[float32](...)`.
 - **Inputs:**
 
@@ -932,6 +965,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `LyonNusselt`
 
 - **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
 - **Call:** `func LyonNusselt[T Float](pe T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.LyonNusselt[float32](...)`.
 - **Inputs:**
 
@@ -957,6 +991,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `HausenNusselt`
 
 - **In plain words:** Tells you how well heat moves in a tube with smooth flow, when the fluid is still warming up along the first part of the tube. Use it for short tubes with slow flow.
+
 - **Call:** `func HausenNusselt[T Float](re, pr, dOverL T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.HausenNusselt[float32](...)`.
 - **Inputs:**
 
@@ -984,6 +1019,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `SiederTateLaminarNusselt`
 
 - **In plain words:** Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes.
+
 - **Call:** `func SiederTateLaminarNusselt[T Float](re, pr, dOverL, viscosityRatio T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.SiederTateLaminarNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1012,6 +1048,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `VdiLaminarMeanNusseltT`
 
 - **In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
+
 - **Call:** `func VdiLaminarMeanNusseltT[T Float](re, pr, dOverL T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.VdiLaminarMeanNusseltT[float32](...)`.
 - **Inputs:**
 
@@ -1039,6 +1076,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ShahEntryMeanNusseltT`
 
 - **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
+
 - **Call:** `func ShahEntryMeanNusseltT[T Float](re, pr, dOverL T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ShahEntryMeanNusseltT[float32](...)`.
 - **Inputs:**
 
@@ -1066,6 +1104,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ShahLondonRectangularNusseltT`
 
 - **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
+
 - **Call:** `func ShahLondonRectangularNusseltT[T Float](aspect T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ShahLondonRectangularNusseltT[float32](...)`.
 - **Inputs:**
 
@@ -1091,6 +1130,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ShahLondonRectangularNusseltH1`
 
 - **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
+
 - **Call:** `func ShahLondonRectangularNusseltH1[T Float](aspect T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ShahLondonRectangularNusseltH1[float32](...)`.
 - **Inputs:**
 
@@ -1116,6 +1156,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `RectangularHydraulicDiameter`
 
 - **In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
+
 - **Call:** `func RectangularHydraulicDiameter[T Float](width, height T) (T, error)`. `T` is `float64` or `float32`; for single precision write `htconv.RectangularHydraulicDiameter[float32](...)`.
 - **Inputs:**
 
@@ -1142,6 +1183,7 @@ fmt.Println(value, err)
 ### `DittusBoelterNusselt`
 
 - **In plain words:** Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube.
+
 - **Call:** `func DittusBoelterNusselt[T Float](re, pr T, heatFlow HeatFlow) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.DittusBoelterNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1169,6 +1211,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `GnielinskiNusselt`
 
 - **In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
+
 - **Call:** `func GnielinskiNusselt[T Float](re, pr, fd T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.GnielinskiNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1196,6 +1239,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `PetukhovFrictionFactor`
 
 - **In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
+
 - **Call:** `func PetukhovFrictionFactor[T Float](re T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.PetukhovFrictionFactor[float32](...)`.
 - **Inputs:**
 
@@ -1221,6 +1265,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `HaalandFrictionFactor`
 
 - **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
 - **Call:** `func HaalandFrictionFactor[T Float](re, relRoughness T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.HaalandFrictionFactor[float32](...)`.
 - **Inputs:**
 
@@ -1247,6 +1292,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `SwameeJainFrictionFactor`
 
 - **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
 - **Call:** `func SwameeJainFrictionFactor[T Float](re, relRoughness T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.SwameeJainFrictionFactor[float32](...)`.
 - **Inputs:**
 
@@ -1273,6 +1319,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ColebrookFrictionFactor`
 
 - **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
 - **Call:** `func ColebrookFrictionFactor[T Float](re, relRoughness T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ColebrookFrictionFactor[float32](...)`.
 - **Inputs:**
 
@@ -1299,6 +1346,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ChurchillChuVerticalPlateNusselt`
 
 - **In plain words:** Tells you how well heat moves between a tall wall and the still air or liquid next to it. Use it for a hot or cold wall, from a smooth to a rough flow.
+
 - **Call:** `func ChurchillChuVerticalPlateNusselt[T Float](ra, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillChuVerticalPlateNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1325,6 +1373,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ChurchillChuVerticalPlateLaminarNusselt`
 
 - **In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
+
 - **Call:** `func ChurchillChuVerticalPlateLaminarNusselt[T Float](ra, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillChuVerticalPlateLaminarNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1351,6 +1400,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ChurchillChuHorizontalCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between a horizontal rod or pipe and the still fluid around it. Use it for a hot pipe in a room.
+
 - **Call:** `func ChurchillChuHorizontalCylinderNusselt[T Float](ra, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillChuHorizontalCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1377,6 +1427,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ChurchillSphereNaturalNusselt`
 
 - **In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
+
 - **Call:** `func ChurchillSphereNaturalNusselt[T Float](ra, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ChurchillSphereNaturalNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1403,6 +1454,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `MixedConvectionNusselt`
 
 - **In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
+
 - **Call:** `func MixedConvectionNusselt[T Float](nuForced, nuNatural, exponent T, assisting bool) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.MixedConvectionNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1431,6 +1483,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `RichardsonNumber`
 
 - **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
 - **Call:** `func RichardsonNumber[T Float](gr, re T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.RichardsonNumber[float32](...)`.
 - **Inputs:**
 
@@ -1457,6 +1510,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `PopielChurchillVerticalCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
 - **Call:** `func PopielChurchillVerticalCylinderNusselt[T Float](ra, pr, lOverD T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.PopielChurchillVerticalCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1484,6 +1538,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `KuehnGoldsteinHorizontalCylinderNusselt`
 
 - **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
 - **Call:** `func KuehnGoldsteinHorizontalCylinderNusselt[T Float](ra, pr T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.KuehnGoldsteinHorizontalCylinderNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1510,6 +1565,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ZukauskasTubeBankNusselt`
 
 - **In plain words:** Tells you how well heat moves in a bank of tubes with a fluid that flows across them. Use it for a heat exchanger with 20 rows or more.
+
 - **Call:** `func ZukauskasTubeBankNusselt[T Float](layout TubeLayout, re, pr, prWall, stOverSl T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ZukauskasTubeBankNusselt[float32](...)`.
 - **Inputs:**
 
@@ -1539,6 +1595,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `ZukauskasRowCorrection`
 
 - **In plain words:** Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of `zukauskas_tube_bank_nusselt` by this factor.
+
 - **Call:** `func ZukauskasRowCorrection[T Float](layout TubeLayout, rows uint32) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.ZukauskasRowCorrection[float32](...)`. `T` cannot be inferred from the arguments here, so write the type: `[float64]` or `[float32]`.
 - **Inputs:**
 
@@ -1565,6 +1622,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `TubeBankMaxVelocityRatio`
 
 - **In plain words:** Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of `zukauskas_tube_bank_nusselt`.
+
 - **Call:** `func TubeBankMaxVelocityRatio[T Float](layout TubeLayout, stOverD, longitudinalPitch T) (Estimate[T], error)`. `T` is `float64` or `float32`; for single precision write `htconv.TubeBankMaxVelocityRatio[float32](...)`.
 - **Inputs:**
 
@@ -1592,6 +1650,7 @@ fmt.Printf("%.10g %q %v\n", estimate.Value, estimate.OutOfRange, err)
 ### `InRange`
 
 - **In plain words:** Tells you whether the formula was used within its stated input range. Use it before you rely on an estimate.
+
 - **Call:** `func (e Estimate[T]) InRange() bool`. It is a method of `Estimate`.
 - **Inputs:** none. The receiver is an `Estimate[T]`.
 - **Result:** a `bool`. It is true when `OutOfRange` is empty.
@@ -1612,6 +1671,7 @@ false
 ### `Checked`
 
 - **In plain words:** Gives you the value only when the estimate has no range warning. Use it when your program must stop on a value outside the stated range.
+
 - **Call:** `func (e Estimate[T]) Checked() (T, error)`. It is a method of `Estimate`.
 - **Inputs:** none. The receiver is an `Estimate[T]`.
 - **Result:** the `Value` (type `T`) and an `error`. The value is the zero value when the error is set.
