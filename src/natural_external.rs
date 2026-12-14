@@ -287,9 +287,13 @@ pub fn mixed_convection_nusselt<T: Float>(
 ///
 /// - [`mixed_convection_nusselt`]: combines forced and natural Nusselt numbers.
 pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
+    richardson_lane(gr, re, gr / (re * re))
+}
+
+/// The checks and the range of `richardson_number`, for a quotient `ri` found by the caller.
+pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<T>, Error> {
     check_input("gr", gr, true)?;
     check_input("re", re, false)?;
-    let ri = gr / (re * re);
     Range::new().within("ri", ri, 0.1, 10.0).value(ri)
 }
 

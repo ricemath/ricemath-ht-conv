@@ -28,9 +28,17 @@
 //! assert!((nu.value - 226.25).abs() < 0.01);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(all(feature = "simd", target_arch = "x86_64")), forbid(unsafe_code))]
+#![cfg_attr(all(feature = "simd", target_arch = "x86_64"), deny(unsafe_code))]
 
 pub mod batch;
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[path = "simd/x86_64.rs"]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics need unsafe; each block has a SAFETY comment"
+)]
+mod simd_x86;
 mod error;
 mod estimate;
 mod float;
