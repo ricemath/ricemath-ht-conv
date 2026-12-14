@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathhtconv"
 version = "0.1.1"
-description = "Estimate heat transfer (Nusselt numbers) for flow in pipes, over surfaces and in enclosures."
+description = "Estimate how well heat moves between a surface and a gas or liquid in pipes, over surfaces and in enclosures."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

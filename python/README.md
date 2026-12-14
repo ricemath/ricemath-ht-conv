@@ -10,7 +10,7 @@ For example, you can estimate how well hot water gives heat to a pipe wall.
 You supply numbers that describe the flow, the fluid, and the shape.
 The library returns a value and warns you when an input is outside the range of its formula.
 
-This package is for Python programmers. You do not need to know Rust. All inputs and results are dimensionless (they have no unit).
+Use this package from Python. All inputs and results are dimensionless: they have no unit.
 The package uses the textbook correlations: Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, Hausen, Churchill-Bernstein, Zukauskas, Whitaker, Churchill-Chu, Hollands, Catton and Raithby-Hollands.
 A correlation is a formula that engineers fitted to measured data.
 
@@ -20,12 +20,13 @@ A correlation is a formula that engineers fitted to measured data.
 pip install pyrmathhtconv
 ```
 
-- Python: CPython 3.11 or later. One `abi3` wheel serves all these versions.
+- Python: CPython 3.11 or later. A wheel is a package that is ready to install. One wheel serves all these versions.
 - Wheels: Linux x86_64 and aarch64, macOS x86_64 and arm64, Windows amd64.
 - The wheel has no runtime dependency. You do not need a Rust toolchain or a compiler.
 - Import the package with this line: `import pyrmathhtconv as ht`
 
-For more data, read the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-notes.md).
+The package is not on PyPI today. Use the install command when it is available.
+For a build from a checkout, read the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-notes.md).
 
 ## Quick start
 
@@ -73,7 +74,34 @@ InvalidInputError: status 257, name re
 
 ## Functions
 
-Each function returns an `Estimate`. Each function has an `_f32` form (for example `colburn_nusselt_f32`) that rounds the inputs to binary32 and calculates in binary32. Click a name to read its section.
+Each function returns an `Estimate`: a number and a range flag.
+A range flag names the first input outside the range for which the formula is intended.
+Each function has an `_f32` form, for example `colburn_nusselt_f32`.
+This form rounds the inputs and the result to binary32, a number type with about 7 decimal digits.
+Click a name to read its section.
+
+Words used in the sections:
+
+- **Heat transfer coefficient:** heat transferred per square metre per degree of temperature difference, in watts per square metre per kelvin.
+- **Conductivity:** how readily a material carries heat, in watts per metre per kelvin.
+- **Nusselt number (Nu):** the heat transfer coefficient times a chosen length, divided by the fluid conductivity.
+- **Viscosity:** a measure of how strongly a fluid resists flow. Honey has high viscosity. Water has low viscosity.
+- **Density:** mass per unit volume.
+- **Reynolds number (Re):** flow speed times a chosen length times density, divided by viscosity. It describes the flow pattern.
+- **Prandtl number (Pr):** a fluid property that compares how fast motion spreads with how fast heat spreads.
+- **Rayleigh number (Ra):** a number that describes the strength of flow caused by temperature differences.
+- **Laminar flow:** smooth flow in layers.
+- **Turbulent flow:** flow with swirls and mixing.
+- **Fully developed flow:** flow whose pattern across a tube has stopped changing along the tube.
+- **Natural convection:** flow that starts because temperature differences change the fluid density.
+- **Bulk fluid:** fluid away from the wall, described by its mean properties.
+- **Darcy friction factor:** a number for pipe pressure loss. It is four times the Fanning friction factor.
+- **Boundary layer:** a thin region next to a surface where fluid speed or temperature changes rapidly.
+- **Film temperature:** the mean of the wall temperature and the fluid temperature.
+- **Pitch:** the distance between the centres of adjacent tubes.
+- **Local value:** a value at one position. An average is the mean over a surface.
+- **Finite number:** a number that is neither infinity nor NaN. NaN marks an undefined number.
+- **Enum:** a type with named choices, such as `HeatFlow.TO_FLUID`.
 
 | Function | Group |
 |---|---|
@@ -128,7 +156,7 @@ Each function returns an `Estimate`. Each function has an `_f32` form (for examp
 - **Result:** An `Estimate` with the Nusselt number, based on the inner diameter. It has no unit. `Estimate` has two fields: `value` (a `float`, the number that you need) and `out_of_range` (a `str` that names the first input outside the validity range, or `None` when all inputs are in range). It is immutable.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `InvalidInputError` (also a `ValueError`): `re` or `pr` is not finite or is not greater than 0. `heat_flow` must be 0 or 1. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
@@ -166,8 +194,8 @@ Estimate(value=120.82027900257336, out_of_range=None)
 - **Result:** An `Estimate` with the Nusselt number. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `fd` is not finite or is not greater than 0, when `re` is 1 000 or less, or when the formula denominator is not greater than zero. Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `fd` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `re` is 1 000 or less, or the formula denominator is not greater than 0. Use `re` above 1 000 and a friction factor and Prandtl number that give a positive denominator. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -202,8 +230,8 @@ Estimate(value=29.817617615938616, out_of_range=None)
 - **Result:** An `Estimate` with the Darcy friction factor (dimensionless). It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `re` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than 0. Use a larger Reynolds number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -315,8 +343,8 @@ Estimate(value=32.36635918217907, out_of_range=None)
 - **Result:** An `Estimate` with the Nusselt number. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `fd` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the formula denominator is not greater than 0. Check the friction factor and Prandtl number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -394,8 +422,8 @@ Estimate(value=5.824777800475271, out_of_range=None)
 - **Result:** An `Estimate` with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value). Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or `d_over_l` is not finite or is less than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `d_over_l` is 0. Use a positive diameter-to-length ratio, or use Hausen for the fully developed limit. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -545,7 +573,8 @@ Estimate(value=1658.2794712348318, out_of_range=None)
 - **Result:** An `Estimate` with the mean Nusselt number of the plate. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `re_c` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero. Correct the input that `error.name` names.
+  - `InvalidInputError` (also a `ValueError`): `re`, `pr` or `re_c` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the computed mean is not positive, for example far below the transition Reynolds number. Use the laminar formula below transition. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -993,8 +1022,8 @@ Estimate(value=3.994360101957176, out_of_range=None)
 - **Result:** An `Estimate` with the Nusselt number. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number, or use Hollands for the conduction limit. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -1031,8 +1060,8 @@ Estimate(value=3.1192703160889113, out_of_range='ra')
 - **Result:** An `Estimate` with the Nusselt number. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` or `h_over_l` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -1069,8 +1098,8 @@ Estimate(value=2.8964246133126417, out_of_range=None)
 - **Result:** An `Estimate` with the Nusselt number. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, or `pr` or `h_over_l` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -1107,8 +1136,8 @@ Estimate(value=3.7272666794288294, out_of_range='pr')
 - **Result:** An `Estimate` with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, `pr` is not finite or is not greater than 0, or `diameter_ratio` is not finite or is 1 or less. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -1145,8 +1174,8 @@ Estimate(value=3.4757970183797395, out_of_range=None)
 - **Result:** An `Estimate` with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). Correct the input that `error.name` names.
-  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `InvalidInputError` (also a `ValueError`): `ra` is not finite or is less than 0, `pr` is not finite or is not greater than 0, or `diameter_ratio` is not finite or is 1 or less. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): `ra` is 0. Use a positive Rayleigh number. This exception also occurs if the result is not finite and greater than 0. Check the input sizes.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -1187,7 +1216,7 @@ Estimate(value=3.029985652551933, out_of_range=None)
 - **Result:** An `Estimate` with the mean Nusselt number for a bank of 20 rows or more. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0. Correct the input that `error.name` names.
+  - `InvalidInputError` (also a `ValueError`): `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0. `layout` must be 0 or 1. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
@@ -1224,7 +1253,7 @@ Estimate(value=77.32204626445562, out_of_range=None)
 - **Result:** An `Estimate` with the factor (dimensionless, 1 or less). It has no range flag. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `rows` is 0. Correct the input that `error.name` names.
+  - `InvalidInputError` (also a `ValueError`): `rows` is outside 1 to 4 294 967 295. `layout` must be 0 or 1. Correct the input that `error.name` names.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
 - **Example:**
@@ -1261,7 +1290,7 @@ Estimate(value=0.92, out_of_range=None)
 - **Result:** An `Estimate` with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag. It has no unit.
 
 - **Errors:**
-  - `InvalidInputError` (also a `ValueError`): `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. Correct the input that `error.name` names.
+  - `InvalidInputError` (also a `ValueError`): `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. `layout` must be 0 or 1. Correct the input that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
   - `TypeError`: an argument has the wrong type. Give a number, or the enum for a layout or a heat flow.
 
@@ -1330,7 +1359,7 @@ position: 0
 is a ValueError: True
 ```
 
-Read the [Python documentation](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python.md) to learn how the package finds its native library.
+Read the [Python documentation](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python.md) for build and setup details.
 
 ## Number types
 
@@ -1339,16 +1368,24 @@ Read the [Python documentation](https://github.com/ricemath/ricemath-ht-conv/blo
 - `HeatFlow` is an integer enum: `TO_FLUID` = 0, `FROM_FLUID` = 1.
 - `TubeLayout` is an integer enum: `ALIGNED` = 0, `STAGGERED` = 1.
 - An enum argument accepts its enum member or its integer code.
-- The functions without a suffix use binary64 (about 16 decimal digits). The `_f32` functions use binary32 (about 7 decimal digits) and give the exact binary32 result as a Python `float`.
-- `rows` must be an integer that fits in uint32. A call with wrong arguments can raise `TypeError`.
+- The functions without a suffix use binary64 (about 16 decimal digits). The `_f32` functions use binary32 (about 7 decimal digits) and give the exact binary32 result as a Python `float`. Dittus-Boelter uses binary64 for its intermediate calculations, then rounds the result to binary32.
+- `rows` must be a whole number from 1 to 4 294 967 295. A call with wrong arguments can raise `TypeError`.
 
 ## Accuracy
 
-A reference program with 70 digits of precision checks 4026 test cases for each function and float type.
-For 1547 of them, the Python package `ht` in float64 gives a second comparison.
-A replay test checks that this package gives the same bits as the Rust core for all 8052 test cases.
+A reference program with 70 digits of precision checks 4026 cases across all 31 functions for each number type.
+These cases include values, invalid inputs, and range flags.
+For 1547 value cases per type, the Python package `ht` gives a second comparison in binary64.
+A replay test checks that this package gives the same bits as the core library for all 8052 cases.
+
+The largest rounding error was 6.160 scaled units for binary64 and 3.751 for binary32.
+One scaled unit is the number type's smallest relative spacing near 1, times a scale for the case.
+That spacing is about 2.22 × 10⁻¹⁶ for binary64 and 1.19 × 10⁻⁷ for binary32.
+The scale is the reference value's magnitude for most formulas.
+For sensitive formulas, it also includes how much the result changes with each input.
+These numbers measure calculation error against the same formulas at high precision.
+They do not measure error against measured heat transfer.
 The [validation report](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json) gives the largest error of each function.
-The [Python documentation](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python.md) gives more data.
 
 ## Release notes
 
