@@ -154,7 +154,9 @@ Every function takes dimensionless numbers (and a few enum or integer values) an
 | [`InRange`](#inrange) | Tells you whether the formula was used within its stated input range. |
 | [`Checked`](#checked) | Gives you the value only when the estimate has no range warning. |
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch
+
+The batch functions are in the Rust library only.
 
 The Rust crate has number operations for its own use. In Go, the package keeps them private. Go has its own `math` package.
 

@@ -145,7 +145,9 @@ error invalid_input field=re position=0 status=257
 
 Every function returns a hash reference with the fields `value` and `out_of_range`. Every function has an f32 form with the suffix `_f32`. The argument order is the order of the Inputs table of each function.
 
-Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch
+
+The batch functions are in the Rust library only.
 
 To check a range in Perl, test that `out_of_range` is 0.
 

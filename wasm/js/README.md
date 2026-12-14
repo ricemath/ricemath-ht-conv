@@ -200,7 +200,9 @@ Index of the functions:
 | [`popielChurchillVerticalCylinderNusselt`](#popielchurchillverticalcylindernusselt) | Tells you how well heat moves between an upright pipe and still fluid around it. |
 | [`kuehnGoldsteinHorizontalCylinderNusselt`](#kuehngoldsteinhorizontalcylindernusselt) | Tells you how well heat moves between a horizontal pipe and still fluid around it. |
 
-Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch
+
+The batch functions are in the Rust library only.
 
 These are helpers of the Rust language. In JavaScript the result field `outOfRange` and the thrown `HtconvError` do the same work.
 
