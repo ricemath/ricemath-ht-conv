@@ -118,7 +118,7 @@ def run(root: Path) -> list[str]:
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     names = root_functions(lib)
     public = set(names)
-    for module in [*re.findall(r"pub mod (\w+);", lib), "estimate", "float"]:
+    for module in (*re.findall(r"pub mod (\w+);", lib), "estimate", "float"):
         source = (root / f"src/{module}.rs").read_text(encoding="utf-8")
         public.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
         if module == "float":
