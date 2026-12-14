@@ -2,10 +2,10 @@ package Math::RiceMath::HtConv;
 use 5.020;
 use strict;
 use warnings;
-use Carp                          qw(croak);
-use Exporter                      qw(import);
-use Cwd                           qw(abs_path);
-use File::Basename                 qw(dirname);
+use Carp           qw(croak);
+use Exporter       qw(import);
+use Cwd            qw(abs_path);
+use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::HtConv::Error ();
 use Math::RiceMath::HtConv::FFI   ();
@@ -15,7 +15,7 @@ our @EXPORT_OK = ();
 sub _library_names {
     my ($os) = @_;
     return qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll) if $os eq 'MSWin32';
-    return ('libricemath_ht_conv_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_ht_conv_capi.dylib')                         if $os eq 'darwin';
     return ('libricemath_ht_conv_capi.so');
 }
 
@@ -43,11 +43,13 @@ sub _checklib_library {
 }
 
 sub _system_dirs {
-    my ($os) = @_;
+    my ($os)      = @_;
     my $separator = $os eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @variables = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    return ( ( map { split $separator, $ENV{$_} // q{} } @variables ),
-        qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    return (
+        ( map { split $separator, $ENV{$_} // q{} } @variables ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
 }
 
 sub _repo_dir {
@@ -56,7 +58,7 @@ sub _repo_dir {
 
 sub _missing_library {
     my ($context) = @_;
-    my $names = join q{, }, _library_names($^O);
+    my $names     = join q{, }, _library_names($^O);
     Math::RiceMath::HtConv::Error::LibraryNotFound->throw(
         message => "C library not found: $context; expected $names. "
             . 'Set RICEMATH_HTCONV_LIB to a native library from '
@@ -67,10 +69,11 @@ sub _missing_library {
 }
 
 sub _library_path {
+
     # Retain the earlier override for callers that already use it.
     for my $variable (qw(RICEMATH_HTCONV_LIB RICEMATH_HT_CONV_LIB)) {
         my $path = $ENV{$variable} // q{};
-        next if !length $path;
+        next         if !length $path;
         return $path if -f $path;
         return _missing_library("$variable=$path");
     }
@@ -79,9 +82,10 @@ sub _library_path {
     my @names = _library_names($^O);
     for my $inc (@INC) {
         next if ref $inc;
-        $path = _first_file( map {
-            File::Spec->catfile( $inc, 'auto', 'share', 'dist', 'Math-RiceMath-HtConv', $_ )
-        } @names );
+        $path = _first_file(
+            map { File::Spec->catfile( $inc, 'auto', 'share', 'dist', 'Math-RiceMath-HtConv', $_ ) }
+                @names
+        );
         return $path if defined $path;
     }
     $path = _checklib_library();
@@ -90,7 +94,8 @@ sub _library_path {
         $path = _first_file( map { File::Spec->catfile( $dir, $_ ) } @names );
         return $path if defined $path;
     }
-    $path = _first_file( map { File::Spec->catfile( _repo_dir(), 'target', 'release', $_ ) } @names );
+    $path
+        = _first_file( map { File::Spec->catfile( _repo_dir(), 'target', 'release', $_ ) } @names );
     return $path if defined $path;
     return _missing_library('no installed native library');
 }

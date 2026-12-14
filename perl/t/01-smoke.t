@@ -2,11 +2,11 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Path qw(make_path);
 use File::Spec;
-use File::Temp qw(tempdir);
-use version ();
+use File::Temp             qw(tempdir);
+use version                ();
 use Math::RiceMath::HtConv ();
 require Test2::V0;
 Test2::V0->import();
@@ -17,11 +17,17 @@ is( $Math::RiceMath::HtConv::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then its native suffix is used.
 is( [ Math::RiceMath::HtConv::_library_names('linux') ],
-    ['libricemath_ht_conv_capi.so'], 'Linux filename' );
+    ['libricemath_ht_conv_capi.so'],
+    'Linux filename'
+);
 is( [ Math::RiceMath::HtConv::_library_names('darwin') ],
-    ['libricemath_ht_conv_capi.dylib'], 'macOS filename' );
+    ['libricemath_ht_conv_capi.dylib'],
+    'macOS filename'
+);
 is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
-    [qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll)], 'Windows filenames' );
+    [qw(ricemath_ht_conv_capi.dll libricemath_ht_conv_capi.dll)],
+    'Windows filenames'
+);
 
 # Given an explicit missing file, when resolving, then no fallback hides the error.
 {
@@ -29,35 +35,46 @@ is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
     my $err = eval { Math::RiceMath::HtConv::FFI::library_path(); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::LibraryNotFound'], 'missing override' );
     like( "$err", qr/RICEMATH_HTCONV_LIB/xms, 'error names override' );
-    like( "$err", qr{https://github[.]com/ricemath/ricemath-ht-conv/releases}xms,
-        'error links native archives' );
+    like(
+        "$err",
+        qr{https://github[.]com/ricemath/ricemath-ht-conv/releases}xms,
+        'error links native archives'
+    );
 }
 
 # Given installed candidates, when searching, then each tier has fixed precedence.
 {
-    local $ENV{RICEMATH_HTCONV_LIB} = q{};
+    local $ENV{RICEMATH_HTCONV_LIB}  = q{};
     local $ENV{RICEMATH_HT_CONV_LIB} = q{};
-    my $temp = tempdir( CLEANUP => 1 );
-    my ($name) = Math::RiceMath::HtConv::_library_names($^O);
-    my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-HtConv' );
+    my $temp    = tempdir( CLEANUP => 1 );
+    my ($name)  = Math::RiceMath::HtConv::_library_names($^O);
+    my $share   = File::Spec->catdir( $temp, 'auto',   'share', 'dist', 'Math-RiceMath-HtConv' );
     my $release = File::Spec->catdir( $temp, 'target', 'release' );
     make_path( $share, $release );
-    my @paths = ( File::Spec->catfile($temp, 'alien'), File::Spec->catfile($share, $name),
-        File::Spec->catfile($temp, 'checklib'), File::Spec->catfile($temp, $name),
-        File::Spec->catfile($release, $name) );
+    my @paths = (
+        File::Spec->catfile( $temp,    'alien' ),
+        File::Spec->catfile( $share,   $name ),
+        File::Spec->catfile( $temp,    'checklib' ),
+        File::Spec->catfile( $temp,    $name ),
+        File::Spec->catfile( $release, $name )
+    );
+
     for my $path (@paths) {
         open my $fh, '>', $path or croak "Cannot create $path: $!";
         close $fh or croak "Cannot close $path: $!";
     }
-    my $alien = $paths[0];
+    my $alien    = $paths[0];
     my $checklib = $paths[2];
-    my $mock = mock 'Math::RiceMath::HtConv' => ( override => [
-        _alien_library => sub { return $alien },
-        _checklib_library => sub { return $checklib },
-        _system_dirs => sub { return ($temp) },
-        _repo_dir => sub { return $temp },
-    ] );
-    local @INC = ($temp, @INC);
+    my $mock     = mock(
+        'Math::RiceMath::HtConv',
+        override => [
+            _alien_library    => sub { return $alien },
+            _checklib_library => sub { return $checklib },
+            _system_dirs      => sub { return ($temp) },
+            _repo_dir         => sub { return $temp },
+        ]
+    );
+    local @INC = ( $temp, @INC );
     local $ENV{RICEMATH_HTCONV_LIB} = $paths[4];
     is( Math::RiceMath::HtConv::FFI::library_path(), $paths[4], 'override precedes Alien' );
     $ENV{RICEMATH_HTCONV_LIB} = q{};
@@ -80,23 +97,27 @@ is( [ Math::RiceMath::HtConv::_library_names('MSWin32') ],
 {
     local $ENV{PATH} = 'first;second';
     is( [ Math::RiceMath::HtConv::_system_dirs('MSWin32') ],
-        [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)], 'Windows path scan' );
-    local $ENV{LD_LIBRARY_PATH} = 'first:second';
+        [qw(first second /usr/local/lib /usr/lib /opt/homebrew/lib)],
+        'Windows path scan'
+    );
+    local $ENV{LD_LIBRARY_PATH}   = 'first:second';
     local $ENV{DYLD_LIBRARY_PATH} = 'third';
     is( [ Math::RiceMath::HtConv::_system_dirs('darwin') ],
-        [qw(first second third /usr/local/lib /usr/lib /opt/homebrew/lib)], 'Unix path scan' );
+        [qw(first second third /usr/local/lib /usr/lib /opt/homebrew/lib)],
+        'Unix path scan'
+    );
 }
 
 # Given a native installation, when public functions run, then results and errors are usable.
 my $native = eval { Math::RiceMath::HtConv::FFI::library_path() };
 SKIP: {
-    skip 'native library not installed; see release archives', 4 if !defined $native;
-    my $result = Math::RiceMath::HtConv::hausen_nusselt(1000, 1, 0.008);
+    skip( 'native library not installed; see release archives', 4 ) if !defined $native;
+    my $result = Math::RiceMath::HtConv::hausen_nusselt( 1000, 1, 0.008 );
     ok( $result->{value} > 0, 'positive laminar Nusselt number' );
     is( $result->{out_of_range}, 0, 'laminar input is in range' );
     ok( Math::RiceMath::HtConv::petukhov_friction_factor(1e4)->{value} > 0,
         'positive friction factor' );
-    my $err = eval { Math::RiceMath::HtConv::hausen_nusselt(-1, 1, 0.008); 1 } ? undef : $@;
+    my $err = eval { Math::RiceMath::HtConv::hausen_nusselt( -1, 1, 0.008 ); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::InvalidInput'], 'FFI input exception' );
 }
 note('No native library found; live FFI checks skipped') if !defined $native;

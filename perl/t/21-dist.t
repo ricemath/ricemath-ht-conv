@@ -2,13 +2,14 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp       qw(croak);
-use CPAN::Meta ();
+use Carp                  qw(croak);
+use Archive::Tar          ();
+use CPAN::Meta            ();
 use CPAN::Meta::Validator ();
-use Cwd        qw(getcwd);
-use File::Copy qw(copy);
-use File::Find qw(find);
-use File::Path qw(make_path);
+use Cwd                   qw(getcwd);
+use File::Copy            qw(copy);
+use File::Find            qw(find);
+use File::Path            qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
@@ -17,7 +18,6 @@ Test2::V0->import();
 
 plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
-
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path();
@@ -43,7 +43,13 @@ find(
 );
 my $cwd = getcwd();
 chdir $temp or croak "Cannot enter $temp: $!";
-for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'distmeta' ], [ $make, 'dist' ] ) {
+for my $command (
+    [ $^X,   'Makefile.PL' ],
+    [ $make, 'distcheck' ],
+    [ $make, 'distmeta' ],
+    [ $make, 'dist' ]
+    )
+{
     open my $run, '-|', @{$command} or croak "Cannot run @{$command}: $!";
     my $output = do { local $/ = undef; <$run> };
     ok( close($run), "@{$command} succeeds" ) or diag($output);
@@ -53,25 +59,33 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         "@{$command} reports no missing files"
     );
 }
-my $meta = CPAN::Meta->load_file('META.json');
-my $data = $meta->as_struct();
+my $tar = Archive::Tar->new('Math-RiceMath-HtConv-v0.1.1.tar.gz');
+my $meta
+    = CPAN::Meta->load_json_string( $tar->get_content('Math-RiceMath-HtConv-v0.1.1/META.json') );
+my $data      = $meta->as_struct();
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid(), 'meta-spec 2 validates' ) or diag( $validator->errors() );
 is( $data->{'meta-spec'}{version}, 2, 'metadata specification version' );
-is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
-is( $data->{license}, [qw(mit apache_2_0)], 'metadata dual license' );
-is( $data->{resources}, {
-    homepage => 'https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/perl.md',
-    repository => { type => 'git', url => 'https://github.com/ricemath/ricemath-ht-conv.git',
-        web => 'https://github.com/ricemath/ricemath-ht-conv' },
-    bugtracker => { web => 'https://github.com/ricemath/ricemath-ht-conv/issues' },
-}, 'metadata resources' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'metadata dual license' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-ht-conv.git',
+            web  => 'https://github.com/ricemath/ricemath-ht-conv'
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-ht-conv/issues' },
+    },
+    'metadata resources'
+);
 my @archives = glob 'Math-RiceMath-HtConv-*.tar.gz';
 is( \@archives, ['Math-RiceMath-HtConv-v0.1.1.tar.gz'], 'make dist creates the release tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
 open my $manifest, '<', 'MANIFEST' or croak "Cannot open MANIFEST: $!";
 my $contents = do { local $/ = undef; <$manifest> };
 close $manifest or croak "Cannot close MANIFEST: $!";
+
 for my $file (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     like( $contents, qr/^\Q$file\E$/xms, "distribution includes $file" );
 }

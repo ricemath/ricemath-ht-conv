@@ -13,7 +13,6 @@ plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
     && !defined $ENV{RICEMATH_HT_CONV_RESULTS};
 
-
 # Given native results, replay every row through the public Perl subs.
 my ( $rows, $end ) = Replay::read_results();
 my ( %seen, %counts, @differences );
