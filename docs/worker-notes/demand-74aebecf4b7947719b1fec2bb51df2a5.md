@@ -8,3 +8,5 @@ The gate now has all Ada steps after Go, with one skip line per unavailable step
 AUnit now passes for Float and Long_Float, and gnatprove silver level 2 proved all 20 checks in the SPARK error package.
 All 10 Ada gate regression tests pass; the full repository gate is running. I am tightening AUnit discovery so an installed library is never silently skipped.
 The full gate reached a scope conflict: its existing prerequisite test rejects the Ada skip lines required by this task. I requested permission to update that test and continue focused validation.
+AUnit checks now compare epsilon, maximum, minimum normal, and mantissa against independent Rust constant values for both types, rather than repeating Ada attributes.
+Final: Ada code, AUnit, formatting, and all 20 SPARK checks pass. The 10 Ada gate tests pass. The full gate is blocked by the out-of-scope exact-list assertion; NEEDS_OWNER.json requests the one-file scope extension.

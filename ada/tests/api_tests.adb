@@ -11,9 +11,14 @@ package body Api_Tests is
 
    generic
       with package Numbers is new Numerics (<>);
-   procedure Check_Numbers;
+   procedure Check_Numbers
+     (Expected_Epsilon, Expected_Max, Expected_Min : Long_Float;
+      Expected_Mantissa                            : Positive);
 
-   procedure Check_Numbers is
+   procedure Check_Numbers
+     (Expected_Epsilon, Expected_Max, Expected_Min : Long_Float;
+      Expected_Mantissa                            : Positive)
+   is
       use Numbers;
       Inside  : constant Estimate := (0, Two, "");
       Outside : constant Estimate := (2, Two, "ra");
@@ -21,11 +26,10 @@ package body Api_Tests is
       Assert
         (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
          "exact Rust constants");
-      Assert (Epsilon = 2.0**(1 - Mantissa_Digits), "Rust epsilon");
-      Assert
-        (Min_Positive = 2.0**(Numbers.Real_Type'Machine_Emin - 1),
-         "Rust smallest normal");
-      Assert (Max = Numbers.Real_Type'Last, "Rust largest finite value");
+      Assert (Epsilon = Real_Type (Expected_Epsilon), "Rust epsilon");
+      Assert (Max = Real_Type (Expected_Max), "Rust largest finite value");
+      Assert (Min_Positive = Real_Type (Expected_Min), "Rust smallest normal");
+      Assert (Mantissa_Digits = Expected_Mantissa, "Rust mantissa bits");
       Assert (In_Range (Inside), "unflagged estimate");
       Assert (Checked (Inside).Value = Two, "checked value");
       Assert (not In_Range (Outside), "flagged estimate");
@@ -40,12 +44,6 @@ package body Api_Tests is
 
    procedure Check_Single is new Check_Numbers (Single);
    procedure Check_Double is new Check_Numbers (Double);
-
-   procedure Check_Mantissa (Found, Expected : Positive);
-   procedure Check_Mantissa (Found, Expected : Positive) is
-   begin
-      Assert (Found = Expected, "Rust mantissa bits");
-   end Check_Mantissa;
 
    procedure Check_Api (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -88,9 +86,15 @@ package body Api_Tests is
         (Display (Invalid ("", "")) = "invalid input : ",
          "empty Rust error fields");
       Assert (Display (No_Result ("")) = "no value: ", "empty reason");
-      Check_Single;
-      Check_Double;
-      Check_Mantissa (Single.Mantissa_Digits, 24);
-      Check_Mantissa (Double.Mantissa_Digits, 53);
+      Check_Single
+        (1.1920928955078125E-7,
+         3.4028234663852886E38,
+         1.1754943508222875E-38,
+         24);
+      Check_Double
+        (2.220446049250313E-16,
+         1.7976931348623157E308,
+         2.2250738585072014E-308,
+         53);
    end Check_Api;
 end Api_Tests;
