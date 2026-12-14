@@ -10,3 +10,6 @@ Rust, C API, wasm unit tests, doctests and documentation checks passed. The full
 The full gate stopped at staticcheck because its default cache is read-only. Rerun with XDG and Go lint caches under target; no source change is needed.
 The cache-local gate rerun has passed Rust tests and documentation again, and is continuing through WebAssembly and Go checks.
 Local caches resolved the Go tool failure: staticcheck and golangci-lint report zero issues; Go race tests passed. Cross builds are running.
+Go checks passed, but the isolated-module gate step received an invalid tar stream from git archive. Investigating the command wrapper without changing project files.
+The archive is valid when written to a temporary file; checking the same pipeline used by the gate.
+The Git wrapper corrupts binary output through a pipe; system Git produces a valid stream. Rerun the gate with system Git and local caches; no repository source change.
