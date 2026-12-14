@@ -19,7 +19,7 @@ use core::fmt;
 use crate::{Error, Estimate, Float};
 
 /// The name of the lane kernel in use. It is `"scalar"`, or `"avx2"` with the feature `simd`
-/// on an x86_64 processor with AVX2.
+/// on an `x86_64` processor with AVX2.
 ///
 /// # Usage
 ///
@@ -170,4 +170,11 @@ pub fn petukhov_nusselt_batch<T: Float>(
     check(re.len(), &[pr.len(), fd.len(), out.len()])?;
     kernel::run3(re, pr, fd, out, crate::petukhov_nusselt);
     Ok(())
+}
+
+/// Forces the scalar kernel (`true`) or lets the run-time check of the processor choose
+/// (`false`). A test hook; the result bits are the same for both kernels.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd_x86::force_scalar(on);
 }

@@ -12,7 +12,7 @@ use crate::Float;
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). A test hook.
-pub fn force_scalar(on: bool) {
+pub(crate) fn force_scalar(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
 
@@ -79,7 +79,7 @@ unsafe fn div_sq_f32(a: *const f32, b: *const f32, o: *mut f32, n: usize) -> usi
 /// The slices have the same length.
 pub(crate) fn div_sq<T: Float>(a: &[T], b: &[T], out: &mut [T]) {
     let n = a.len().min(b.len()).min(out.len());
-    let done = if core::mem::size_of::<T>() == 8 {
+    let done = if size_of::<T>() == 8 {
         // SAFETY: `active()` found AVX2. `Float` is sealed, and 8 bytes means `f64`. The
         // pointers come from slices of at least `n` elements.
         unsafe {
