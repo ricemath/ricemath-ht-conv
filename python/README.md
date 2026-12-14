@@ -1313,7 +1313,9 @@ Estimate(value=2.0, out_of_range=None)
 
 The Rust library has more functions than this package. The package has the 31 functions above.
 
-Not in this language: abs, cbrt, checked, churchill_ozoe_heat_flux_local_nusselt, colebrook_friction_factor, exp, exp_m1, fand_cylinder_nusselt, flat_plate_laminar_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt, from_f64, haaland_friction_factor, in_range, is_finite, is_nan, kuehn_goldstein_horizontal_cylinder_nusselt, ln, ln_1p, lyon_nusselt, mixed_convection_nusselt, perkins_leppert_cylinder_nusselt, popiel_churchill_vertical_cylinder_nusselt, powf, rectangular_hydraulic_diameter, richardson_number, sanitjai_goldstein_cylinder_nusselt, seban_shimazaki_nusselt, shah_entry_mean_nusselt_t, shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t, skupinski_nusselt, sqrt, swamee_jain_friction_factor, to_f64, unheated_start_laminar_factor, unheated_start_turbulent_factor, vdi_laminar_mean_nusselt_t
+Not in this language: abs, cbrt, checked, churchill_ozoe_heat_flux_local_nusselt, colebrook_friction_factor, exp, exp_m1, fand_cylinder_nusselt, flat_plate_laminar_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt, from_f64, haaland_friction_factor, in_range, is_finite, is_nan, kuehn_goldstein_horizontal_cylinder_nusselt, ln, ln_1p, lyon_nusselt, mixed_convection_nusselt, perkins_leppert_cylinder_nusselt, popiel_churchill_vertical_cylinder_nusselt, powf, rectangular_hydraulic_diameter, richardson_number, sanitjai_goldstein_cylinder_nusselt, seban_shimazaki_nusselt, shah_entry_mean_nusselt_t, shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t, skupinski_nusselt, sqrt, swamee_jain_friction_factor, to_f64, unheated_start_laminar_factor, unheated_start_turbulent_factor, vdi_laminar_mean_nusselt_t, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch
+
+The batch functions are in the Rust library only.
 
 ## Errors
 

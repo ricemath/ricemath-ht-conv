@@ -1597,7 +1597,9 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
   ```
 - **Method:** Divides the Grashof number by the square of the Reynolds number.
 
-Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite
+Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch
+
+The batch functions are in the Rust library only.
 
 These names are Rust helpers for numbers and for the checks of a result. MATLAB and Octave have their own functions for them. The `out_of_range` field replaces `in_range` and `checked`.
 

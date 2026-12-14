@@ -931,6 +931,67 @@ These functions are in `natural_external`.
 
 **Method:** Divides the Grashof number by the square of the Reynolds number.
 
+## Batch functions
+
+These functions are in the Rust library only.
+
+### batch_kernel
+
+**In plain words:** Tells you which kernel runs the batch lanes. Today the answer is scalar.
+
+**Inputs:** None.
+
+**Result:** The text `scalar`.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns a fixed name.
+
+### flat_plate_laminar_local_nusselt_batch
+
+**In plain words:** Runs the laminar flat plate local Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+**Inputs:**
+
+- One slice for each input of the single function, all of the same length.
+- `out`: a slice of results, of the same length.
+
+**Result:** One result in `out` for each lane. The same bits or the same error as `flat_plate_laminar_local_nusselt`.
+
+**It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
+
+**Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
+### richardson_number_batch
+
+**In plain words:** Runs the Richardson number for many inputs in one call. Each result is the same as the single call.
+
+**Inputs:**
+
+- One slice for each input of the single function, all of the same length.
+- `out`: a slice of results, of the same length.
+
+**Result:** One result in `out` for each lane. The same bits or the same error as `richardson_number`.
+
+**It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
+
+**Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
+### petukhov_nusselt_batch
+
+**In plain words:** Runs the Petukhov Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+**Inputs:**
+
+- One slice for each input of the single function, all of the same length.
+- `out`: a slice of results, of the same length.
+
+**Result:** One result in `out` for each lane. The same bits or the same error as `petukhov_nusselt`.
+
+**It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
+
+**Method:** Calls the single function for each lane, in chunks of 64 lanes.
+
 ## Check an Estimate
 
 These methods belong to `Estimate`.
