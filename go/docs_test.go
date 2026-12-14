@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -27,10 +28,10 @@ func readLocal(t *testing.T, name string) string {
 // Given go/README.md, when its headings are read, then the sections are present in order.
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readLocal(t, "README.md")
-	if !strings.HasPrefix(readme, "# htconv\n") {
-		t.Fatal("README must start with # htconv")
+	if !strings.HasPrefix(readme, "# htconv, for Go\n") {
+		t.Fatal("README must start with # htconv, for Go")
 	}
-	want := []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	want := []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 	pos := 0
 	for _, heading := range want {
 		i := strings.Index(readme[pos:], "\n"+heading+"\n")
@@ -66,11 +67,16 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	if code == "" {
 		t.Fatal("no marked example")
 	}
-	_, rest, ok := strings.Cut(readme, "```go\n")
-	if !ok {
-		t.Fatal("README has no go block")
+	program := ""
+	for _, block := range goBlocks(readme) {
+		if strings.Contains(block, "package main") {
+			program = block
+			break
+		}
 	}
-	program, _, _ := strings.Cut(rest, "\n```")
+	if program == "" {
+		t.Fatal("README has no go program")
+	}
 	_, body, ok := strings.Cut(program, "func main() {\n")
 	if !ok {
 		t.Fatal("README program has no func main")
@@ -265,6 +271,81 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		name = name[strings.LastIndex(name, ".")+1:]
 		if !strings.Contains(guide, "`"+name+"`") {
 			t.Errorf("missing Go function %s (%s)", name, rust)
+		}
+	}
+}
+
+// goBlocks returns the body of each go block of text.
+func goBlocks(text string) []string {
+	var blocks []string
+	for {
+		_, rest, ok := strings.Cut(text, "```go\n")
+		if !ok {
+			return blocks
+		}
+		block, after, _ := strings.Cut(rest, "\n```")
+		blocks = append(blocks, block)
+		text = after
+	}
+}
+
+// Given each go example of go/README.md, when the gate runs it, then its printed output equals the text block after it.
+func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
+	readme := readLocal(t, "README.md")
+	pair := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```")
+	var snippets, programs [][2]string
+	for _, m := range pair.FindAllStringSubmatch(readme, -1) {
+		if strings.Contains(m[1], "package main") {
+			programs = append(programs, [2]string{m[1], m[2]})
+		} else {
+			snippets = append(snippets, [2]string{m[1], m[2]})
+		}
+	}
+	if len(snippets) < 50 || len(programs) != 2 {
+		t.Fatalf("found %d snippets and %d programs", len(snippets), len(programs))
+	}
+	var all strings.Builder
+	all.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\thtconv \"ricemath.com/ht-conv\"\n)\n\nvar _ = errors.Is\n\n")
+	for i, snippet := range snippets {
+		fmt.Fprintf(&all, "func ex%d() {\n%s\n}\n\n", i, snippet[0])
+	}
+	all.WriteString("func main() {\n")
+	for i := range snippets {
+		fmt.Fprintf(&all, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
+	}
+	all.WriteString("}\n")
+	dir, err := os.MkdirTemp(".", "doccheck_")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	run := func(name, source string) string {
+		folder := filepath.Join(dir, name)
+		if err := os.Mkdir(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command("go", "run", "./"+folder).CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s: %v\n%s", name, err, out)
+		}
+		return strings.TrimSuffix(string(out), "\n")
+	}
+	parts := strings.Split(run("snippets", all.String()), "=== ")[1:]
+	if len(parts) != len(snippets) {
+		t.Fatalf("got %d outputs for %d snippets", len(parts), len(snippets))
+	}
+	for i, part := range parts {
+		_, got, _ := strings.Cut(part, "\n")
+		if got = strings.TrimSuffix(got, "\n"); got != snippets[i][1] {
+			t.Errorf("snippet %d:\n%s\nprints %q, page shows %q", i, snippets[i][0], got, snippets[i][1])
+		}
+	}
+	for i, program := range programs {
+		if got := run(fmt.Sprintf("program%d", i), program[0]); got != program[1] {
+			t.Errorf("program %d prints %q, page shows %q", i, got, program[1])
 		}
 	}
 }
