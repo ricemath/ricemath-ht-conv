@@ -35,3 +35,4 @@ Excel passed all 28 tests and its build. XLL cross-build passed; remaining gate 
 XLL build and lint passed. Wine failed to create its server directory under read-only /run/user/1000. Rerunning with writable XDG_RUNTIME_DIR as well as prior environment fixes.
 Setting XDG_RUNTIME_DIR alone did not relocate the Wine server path; checking runtime selection before accepting the environment limitation.
 Confirmed remaining environment blocker: Wine still uses read-only /run/user/1000/wine despite XDG_RUNTIME_DIR. All task code is written and all 1127 Perl assertions plus standalone tarball checks pass; no gate checks were weakened.
+Finished: retained and verified the CPAN loader/metadata/tarball implementation, added the passing empty-search-path regression and loader fix, and updated the Perl guide. Full gate cannot reach GATE GREEN here because the XLL Wine harness requires a writable /run/user/1000/wine; all Perl checks pass.
