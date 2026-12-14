@@ -14,3 +14,4 @@ The exact Unix workflow smoke commands pass against native Linux static and shar
 Workspace core tests and C unit tests passed. The new four-test workflow suite also passed inside the gate in 2.43 seconds; the gate is now checking compiled C documentation examples and the remaining bindings.
 All workspace tests, C documentation examples, C fixture replay, thread checks, wasm tests, and doctests passed. The gate has moved to the host no_std test run.
 The gate passed host no_std tests, docs, microcontroller builds, the 607-check C smoke test, static/shared documented examples, and WebAssembly replay. It has reached Go and then the other language bindings.
+The gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning with XDG_CACHE_HOME under target/gate-cache; this is an environment-only correction, with no gate or source change.
