@@ -8,3 +8,4 @@ The new empty-path regression now passes; perlcritic is clean. Corrected perltid
 Standalone tarball passed outside the checkout: 43 assertions, including live FFI calls; repository-only tests skipped correctly. Full gate has reached Rust tests.
 Perl formatting and lint checks pass. Verified LICENSE includes the complete MIT and Apache licenses and NOTICE. Full gate is still running without a reported failure.
 - 2026-12-14T20:52:05Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/perl.md, docs/worker-notes/demand-eab36928038d4db19aba37ebd501aaa5.md, perl/lib/Math/RiceMath/HtConv.pm, perl/t/01-smoke.t.
+The full Rust default-feature test suite passed. Gate is now testing no_std mode; standalone distribution and focused Perl checks remain green.
