@@ -77,9 +77,10 @@ def check_functions(text: str, names: list[str]) -> list[str]:
     """Require one complete canonical section for every public callable."""
     faults = common(text, "docs/pages/functions.md")
     entries = sections(text)
+    headers = text.splitlines()
     for fn in names:
         matches = [s for s in entries if s[0] == key(fn)]
-        if len(matches) != 1 or text.splitlines().count(f"### {fn}") != 1:
+        if len(matches) != 1 or headers.count(f"### {fn}") != 1:
             faults.append(f"docs/pages/functions.md: expected one ### header for {fn}")
         elif not matches[0][1]:
             faults.append(f"docs/pages/functions.md: no In plain words paragraph for {fn}")
