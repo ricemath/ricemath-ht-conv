@@ -103,8 +103,11 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          flags=()
-          if [ '${{ runner.os }}' = Linux ]; then flags=(-ldl -lpthread -lm); fi
+          native=$(cargo rustc --offline --locked --release --target '${{ matrix.target }}' \
+            -p ricemath-ht-conv-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | \
+            sed -n 's/.*native-static-libs: //p')
+          test -n "$native"
+          read -r -a flags <<< "$native"
           cc -std=c99 -Wall -Wextra -Werror -I "$ARCHIVE_ROOT/include" capi/examples/example.c \
             "$ARCHIVE_ROOT/lib/libricemath_ht_conv_capi.a" "${flags[@]}" -o smoke-static
           ./smoke-static
