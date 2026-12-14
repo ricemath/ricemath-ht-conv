@@ -13,3 +13,4 @@ The final gate rerun passes workflow checks, lints, workspace tests, and doctest
 The system Git archive step passes. Go, Python tests, and wheel installation pass; the gate is now checking Perl.
 - 2026-12-14T19:14:22Z launcher: no commit for 60 s; 639 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
 - 2026-12-14T19:15:23Z launcher: no commit for 60 s; 700 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
+Finished: reduced release files to 390 lines; all 3 focused tests pass. Full gate passes through XLL build and lint, but Wine cannot create its server directory under read-only /run/user/1000.
