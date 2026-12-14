@@ -59,12 +59,7 @@ fn grid<T: Float>(n: usize, lo: f64, step: f64) -> Vec<T> {
         .collect()
 }
 
-fn check2<T: Float>(
-    batch: Batch2<T>,
-    scalar: fn(T, T) -> Lane<T>,
-    a: &[T],
-    b: &[T],
-) {
+fn check2<T: Float>(batch: Batch2<T>, scalar: fn(T, T) -> Lane<T>, a: &[T], b: &[T]) {
     let mut out = blank::<T>(a.len());
     batch(a, b, &mut out).unwrap();
     for i in 0..a.len() {
@@ -160,10 +155,7 @@ fn wrong_lengths_error_and_write_nothing() {
         flat_plate_laminar_local_nusselt_batch(&a, &a, &mut out[..2]),
         Err(err)
     );
-    assert_eq!(
-        petukhov_nusselt_batch(&a, &a, &a, &mut out[..2]),
-        Err(err)
-    );
+    assert_eq!(petukhov_nusselt_batch(&a, &a, &a, &mut out[..2]), Err(err));
     assert_eq!(richardson_number_batch(&a, &a, &mut out[..2]), Err(err));
     assert_eq!(out, before);
     assert_ne!(err.to_string(), "");
