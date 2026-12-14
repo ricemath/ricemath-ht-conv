@@ -183,6 +183,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `dittus_boelter_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube.
+
 - **Call:** `r = ricemath.htconv.dittus_boelter_nusselt(re, pr, heat_flow)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -209,6 +210,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `gnielinski_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
+
 - **Call:** `r = ricemath.htconv.gnielinski_nusselt(re, pr, fd)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -235,6 +237,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `petukhov_friction_factor`
 
 - **In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
+
 - **Call:** `r = ricemath.htconv.petukhov_friction_factor(re)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -259,6 +262,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `sieder_tate_turbulent_nusselt`
 
 - **In plain words:** Tells you how well heat moves in a tube with rough flow when the fluid is much thicker at the wall than in the middle. Use it for oils and other fluids whose thickness changes a lot with temperature.
+
 - **Call:** `r = ricemath.htconv.sieder_tate_turbulent_nusselt(re, pr, viscosity_ratio)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -285,6 +289,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `colburn_nusselt`
 
 - **In plain words:** Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids.
+
 - **Call:** `r = ricemath.htconv.colburn_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -310,6 +315,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `petukhov_nusselt`
 
 - **In plain words:** Tells you how well heat moves in a smooth tube over a very wide range of flows, when you know the friction factor. Use it when the Reynolds number is large or the Prandtl number is far from 1.
+
 - **Call:** `r = ricemath.htconv.petukhov_nusselt(re, pr, fd)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -336,6 +342,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `hausen_nusselt`
 
 - **In plain words:** Tells you how well heat moves in a tube with smooth flow, when the fluid is still warming up along the first part of the tube. Use it for short tubes with slow flow.
+
 - **Call:** `r = ricemath.htconv.hausen_nusselt(re, pr, d_over_l)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -362,6 +369,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `sieder_tate_laminar_nusselt`
 
 - **In plain words:** Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes.
+
 - **Call:** `r = ricemath.htconv.sieder_tate_laminar_nusselt(re, pr, d_over_l, viscosity_ratio)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -389,6 +397,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `flat_plate_laminar_local_nusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the air or liquid flows over it in smooth layers. Use it for a spot, not for the whole plate.
+
 - **Call:** `r = ricemath.htconv.flat_plate_laminar_local_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -414,6 +423,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `flat_plate_laminar_average_nusselt`
 
 - **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
+
 - **Call:** `r = ricemath.htconv.flat_plate_laminar_average_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -439,6 +449,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `flat_plate_turbulent_local_nusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
+
 - **Call:** `r = ricemath.htconv.flat_plate_turbulent_local_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -464,6 +475,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `flat_plate_mixed_average_nusselt`
 
 - **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates.
+
 - **Call:** `r = ricemath.htconv.flat_plate_mixed_average_nusselt(re, pr, re_c)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -490,6 +502,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_ozoe_flat_plate_local_nusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
+
 - **Call:** `r = ricemath.htconv.churchill_ozoe_flat_plate_local_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -515,6 +528,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_bernstein_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire, a pipe in the wind or a pin in a stream.
+
 - **Call:** `r = ricemath.htconv.churchill_bernstein_cylinder_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -540,6 +554,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `zukauskas_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences.
+
 - **Call:** `r = ricemath.htconv.zukauskas_cylinder_nusselt(re, pr, pr_wall)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -566,6 +581,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `whitaker_sphere_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream.
+
 - **Call:** `r = ricemath.htconv.whitaker_sphere_nusselt(re, pr, viscosity_ratio)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -592,6 +608,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `zukauskas_tube_bank_nusselt`
 
 - **In plain words:** Tells you how well heat moves in a bank of tubes with a fluid that flows across them. Use it for a heat exchanger with 20 rows or more.
+
 - **Call:** `r = ricemath.htconv.zukauskas_tube_bank_nusselt(layout, re, pr, pr_wall, st_over_sl)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -620,6 +637,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `zukauskas_row_correction`
 
 - **In plain words:** Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of `zukauskas_tube_bank_nusselt` by this factor.
+
 - **Call:** `r = ricemath.htconv.zukauskas_row_correction(layout, rows)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -645,6 +663,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `tube_bank_max_velocity_ratio`
 
 - **In plain words:** Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of `zukauskas_tube_bank_nusselt`.
+
 - **Call:** `r = ricemath.htconv.tube_bank_max_velocity_ratio(layout, st_over_d, sl_over_d)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -671,6 +690,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_chu_vertical_plate_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a tall wall and the still air or liquid next to it. Use it for a hot or cold wall, from a smooth to a rough flow.
+
 - **Call:** `r = ricemath.htconv.churchill_chu_vertical_plate_nusselt(ra, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -696,6 +716,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_chu_vertical_plate_laminar_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
+
 - **Call:** `r = ricemath.htconv.churchill_chu_vertical_plate_laminar_nusselt(ra, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -721,6 +742,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_chu_horizontal_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a horizontal rod or pipe and the still fluid around it. Use it for a hot pipe in a room.
+
 - **Call:** `r = ricemath.htconv.churchill_chu_horizontal_cylinder_nusselt(ra, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -746,6 +768,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_sphere_natural_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
+
 - **Call:** `r = ricemath.htconv.churchill_sphere_natural_nusselt(ra, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -771,6 +794,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `horizontal_plate_upper_hot_nusselt`
 
 - **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces up or the cold side faces down. Use it for a hot table top or a cold ceiling plate.
+
 - **Call:** `r = ricemath.htconv.horizontal_plate_upper_hot_nusselt(ra)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -795,6 +819,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `horizontal_plate_lower_hot_nusselt`
 
 - **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
+
 - **Call:** `r = ricemath.htconv.horizontal_plate_lower_hot_nusselt(ra)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -819,6 +844,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `hollands_horizontal_enclosure_nusselt`
 
 - **In plain words:** Tells you how well heat crosses a flat air layer between two horizontal plates, when the lower plate is hot. Use it for a double window that lies flat or for a solar collector.
+
 - **Call:** `r = ricemath.htconv.hollands_horizontal_enclosure_nusselt(ra)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -843,6 +869,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `globe_dropkin_horizontal_enclosure_nusselt`
 
 - **In plain words:** Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers.
+
 - **Call:** `r = ricemath.htconv.globe_dropkin_horizontal_enclosure_nusselt(ra, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -868,6 +895,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `catton_vertical_enclosure_nusselt`
 
 - **In plain words:** Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity.
+
 - **Call:** `r = ricemath.htconv.catton_vertical_enclosure_nusselt(ra, pr, h_over_l)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -894,6 +922,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `macgregor_emery_vertical_enclosure_nusselt`
 
 - **In plain words:** Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap.
+
 - **Call:** `r = ricemath.htconv.macgregor_emery_vertical_enclosure_nusselt(ra, pr, h_over_l)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -920,6 +949,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `concentric_cylinders_conductivity_ratio`
 
 - **In plain words:** Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity.
+
 - **Call:** `r = ricemath.htconv.concentric_cylinders_conductivity_ratio(ra, pr, diameter_ratio)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -946,6 +976,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `concentric_spheres_conductivity_ratio`
 
 - **In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
+
 - **Call:** `r = ricemath.htconv.concentric_spheres_conductivity_ratio(ra, pr, diameter_ratio)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -972,6 +1003,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `haaland_friction_factor`
 
 - **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
 - **Call:** `r = ricemath.htconv.haaland_friction_factor(re, rel_roughness)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -997,6 +1029,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `swamee_jain_friction_factor`
 
 - **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
 - **Call:** `r = ricemath.htconv.swamee_jain_friction_factor(re, rel_roughness)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1022,6 +1055,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `colebrook_friction_factor`
 
 - **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
 - **Call:** `r = ricemath.htconv.colebrook_friction_factor(re, rel_roughness)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1047,6 +1081,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `vdi_laminar_mean_nusselt_t`
 
 - **In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
+
 - **Call:** `r = ricemath.htconv.vdi_laminar_mean_nusselt_t(re, pr, d_over_l)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1073,6 +1108,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `shah_entry_mean_nusselt_t`
 
 - **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
+
 - **Call:** `r = ricemath.htconv.shah_entry_mean_nusselt_t(re, pr, d_over_l)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1099,6 +1135,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `shah_london_rectangular_nusselt_t`
 
 - **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
+
 - **Call:** `r = ricemath.htconv.shah_london_rectangular_nusselt_t(aspect)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1123,6 +1160,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `shah_london_rectangular_nusselt_h1`
 
 - **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
+
 - **Call:** `r = ricemath.htconv.shah_london_rectangular_nusselt_h1(aspect)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1147,6 +1185,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `rectangular_hydraulic_diameter`
 
 - **In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
+
 - **Call:** `r = ricemath.htconv.rectangular_hydraulic_diameter(width, height)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1172,6 +1211,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `seban_shimazaki_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
+
 - **Call:** `r = ricemath.htconv.seban_shimazaki_nusselt(pe)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1196,6 +1236,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `skupinski_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
 - **Call:** `r = ricemath.htconv.skupinski_nusselt(pe)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1220,6 +1261,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `lyon_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
 - **Call:** `r = ricemath.htconv.lyon_nusselt(pe)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1244,6 +1286,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `flat_plate_laminar_heat_flux_local_nusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
+
 - **Call:** `r = ricemath.htconv.flat_plate_laminar_heat_flux_local_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1269,6 +1312,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `flat_plate_turbulent_heat_flux_local_nusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
+
 - **Call:** `r = ricemath.htconv.flat_plate_turbulent_heat_flux_local_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1294,6 +1338,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `churchill_ozoe_heat_flux_local_nusselt`
 
 - **In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
+
 - **Call:** `r = ricemath.htconv.churchill_ozoe_heat_flux_local_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1319,6 +1364,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `unheated_start_laminar_factor`
 
 - **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
 - **Call:** `r = ricemath.htconv.unheated_start_laminar_factor(xi_over_x)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1343,6 +1389,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `unheated_start_turbulent_factor`
 
 - **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
 - **Call:** `r = ricemath.htconv.unheated_start_turbulent_factor(xi_over_x)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1367,6 +1414,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `fand_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
+
 - **Call:** `r = ricemath.htconv.fand_cylinder_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1392,6 +1440,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `perkins_leppert_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
+
 - **Call:** `r = ricemath.htconv.perkins_leppert_cylinder_nusselt(re, pr, viscosity_ratio)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1418,6 +1467,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `sanitjai_goldstein_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
+
 - **Call:** `r = ricemath.htconv.sanitjai_goldstein_cylinder_nusselt(re, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1443,6 +1493,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `popiel_churchill_vertical_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
 - **Call:** `r = ricemath.htconv.popiel_churchill_vertical_cylinder_nusselt(ra, pr, l_over_d)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1469,6 +1520,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `kuehn_goldstein_horizontal_cylinder_nusselt`
 
 - **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
 - **Call:** `r = ricemath.htconv.kuehn_goldstein_horizontal_cylinder_nusselt(ra, pr)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1494,6 +1546,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `mixed_convection_nusselt`
 
 - **In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
+
 - **Call:** `r = ricemath.htconv.mixed_convection_nusselt(nu_forced, nu_natural, exponent, assisting)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
@@ -1521,6 +1574,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 ### `richardson_number`
 
 - **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
 - **Call:** `r = ricemath.htconv.richardson_number(gr, re)`. Use `single` inputs to get a `single` result.
 - **Inputs:**
 
