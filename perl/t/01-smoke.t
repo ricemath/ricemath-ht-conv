@@ -10,7 +10,6 @@ use Math::RiceMath::HtConv ();
 require Test2::V0;
 Test2::V0->import();
 
-# Given each platform, when names are selected, then its native suffix is used.
 for my $case (
     [ linux   => ['libricemath_ht_conv_capi.so'] ],
     [ darwin  => ['libricemath_ht_conv_capi.dylib'] ],
@@ -33,7 +32,6 @@ for my $case (
     );
 }
 
-# Given installed candidates, when searching, then each tier has fixed precedence.
 {
     local $ENV{RICEMATH_HTCONV_LIB}  = q{};
     local $ENV{RICEMATH_HT_CONV_LIB} = q{};
@@ -86,7 +84,6 @@ for my $case (
     like( "$err", qr/\Q$name\E/xms, 'failure names platform library' );
 }
 
-# Given platform search variables, when expanded, then the proper separator is used.
 {
     local $ENV{PATH} = 'first;second';
     is( [ Math::RiceMath::HtConv::library_search_dirs('MSWin32') ],
