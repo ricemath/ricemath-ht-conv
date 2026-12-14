@@ -1,567 +1,1147 @@
-# ricemath-algebras
+# ricemath-ht-conv
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-algebras/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-algebras/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-algebras/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-algebras/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-algebras/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-algebras/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-algebras/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-algebras/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-algebras/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-This library does arithmetic with numbers that have more than one part. A complex number has two parts. A quaternion has four. You use such numbers to describe turns in space, motion in space-time and slopes of curves. A game maker uses quaternions to turn a 3D model without a flip. A physicist uses split-complex numbers to add speeds that are near the speed of light. A programmer uses dual numbers to get the exact slope of a formula. The library gives you the product, the inverse, the exponential and more for all these numbers. For example, you can multiply two turns and get one turn that does both.
+This library helps you estimate how well heat moves between a surface and a fluid.
+A fluid is a gas or a liquid, such as air or water.
+Heat moves by convection when the fluid flows past the surface.
+Engineers use these estimates to choose the size of pipes, heaters, and coolers.
+For example, you can estimate how well hot water gives heat to a pipe wall.
+You supply numbers that describe the flow, the fluid, and the shape.
+The library returns a value and warns you when an input is outside the range of its formula.
 
 ## Words to know
 
-- **Element**: one number of an algebra. It is a list of parts, such as the 4 parts of a quaternion.
-- **Algebra**: a set of elements with a way to add and multiply them.
-- **Signature**: a short list of -1, 0 and 1 that picks the algebra. It has up to 6 values.
-- **Doubling**: one step that makes an algebra twice as big. Six doublings give 64 parts.
-- **Cayley-Dickson construction**: the rule that makes each new algebra from the one before.
-- **Complex number**: a number with 2 parts. The second part squared is -1.
-- **Quaternion**: a number with 4 parts. It describes turns in 3D space. The order of a product matters.
-- **Octonion**: a number with 8 parts. The grouping of a product matters.
-- **Sedenion**: a number with 16 parts.
-- **Split-complex number**: a number with 2 parts. The second part squared is +1.
-- **Split quaternion**: a number with 4 parts. It is the same as a 2 by 2 real matrix.
-- **Dual number**: a number `[value, slope]`. The second part squared is 0. It gives exact slopes.
-- **Conjugate**: the same element with the sign of every part changed except the real part.
-- **Norm**: the squared size of an element.
-- **Commutative**: the order of a product does not matter.
-- **Associative**: the grouping of a product does not matter.
-- **Rapidity**: the size of a boost. It has no unit and is not an ordinary angle.
-- **`InvalidInput`**: the error for a wrong input, such as a wrong length or NaN.
-- **`NoValue`**: the error when no finite answer exists.
+- **Heat transfer:** the movement of heat from a warmer place to a cooler place.
+- **Heat transfer coefficient:** heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.
+- **Conductivity:** how readily a material carries heat through itself, measured in watts per metre per kelvin.
+- **Conduction:** heat movement through a material without bulk fluid movement.
+- **Dimensionless:** a number with no unit, such as a ratio of two lengths in the same unit.
+- **Nusselt number (Nu):** the heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.
+- **Viscosity:** a measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.
+- **Kinematic viscosity:** viscosity divided by fluid density.
+- **Density:** mass per unit volume.
+- **Reynolds number (Re):** flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.
+- **Prandtl number (Pr):** a fluid property that compares how fast motion spreads with how fast heat spreads.
+- **Rayleigh number (Ra):** a number that describes the strength of flow caused by temperature differences.
+- **Grashof number (Gr):** the Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.
+- **Buoyancy:** the force that makes lighter fluid rise through heavier fluid.
+- **Richardson number:** the Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.
+- **Péclet number (Pe):** the Reynolds number times the Prandtl number.
+- **Graetz number (Gz):** the Reynolds number times the Prandtl number times the tube diameter divided by tube length.
+- **Laminar flow:** smooth flow in layers.
+- **Turbulent flow:** flow with swirls and mixing.
+- **Fully developed flow:** flow whose pattern across the tube has stopped changing along the tube.
+- **Natural convection:** heat transfer by flow that starts because temperature differences change the fluid density.
+- **Forced convection:** heat transfer by flow driven by a fan, pump, or other outside force.
+- **Bulk fluid:** fluid away from the wall, described by its mean properties.
+- **Viscosity ratio:** viscosity at one location divided by viscosity at another location, in the order each function states.
+- **Darcy friction factor:** a number for pipe pressure loss that is four times the Fanning friction factor.
+- **Boundary layer:** a thin region next to a surface where fluid speed or temperature changes rapidly.
+- **Film temperature:** the mean of the wall temperature and the fluid temperature.
+- **Pitch:** the distance between the centres of adjacent tubes.
+- **Aspect ratio:** one shape dimension divided by another, in the order each function states.
+- **Hydraulic diameter:** four times the flow area divided by the wall perimeter touched by the fluid.
+- **Local value:** a value at one position, rather than a mean over the whole surface.
+- **Validity range:** the input range for which a formula is intended.
+- **Range flag:** the name of the first input outside the validity range, which warns that the estimate needs further review.
+- **Estimate:** a result that holds a value and a range flag.
+- **Error:** an InvalidInput for a bad input, a NoValue for an unusable computed result, or an OutOfRange from `checked()` for a range flag.
 
-## Products and norms
+The number types `f32` and `f64` store numbers with about 7 and 16 decimal digits of precision.
+All functions work with these two number types.
+Unless stated otherwise, every numeric input and result has no unit.
+A finite number is neither infinity nor NaN (a marker for an undefined number).
+The allowed input limits and the validity limits are different.
+An input outside a validity limit gives a range flag, if the formula can still give a value.
+Every function that returns an Estimate can fail with NoValue if its computed result is not finite and greater than zero. A function gives the same result on every platform.
 
-These functions multiply elements, flip them and measure their size.
+## Forced convection in a tube, turbulent flow
 
-### basis_product
+### dittus_boelter_nusselt
 
-**In plain words:** Tells you what you get when you multiply two basic building blocks of an algebra. You need it when you build your own products from the blocks.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `i`, `j`: the numbers of the two blocks, each from 0 up to `sig.dim() - 1`
-
-**Result:** A sign (+1 or -1, or 0 when the algebra has a zero square) and the number of the block that results.
-
-**It fails when:** `i` or `j` is outside its range (`InvalidInput`).
-
-**Method:** Follows the doubling rule block by block.
-
-### mul
-
-**In plain words:** Multiplies two elements of the same algebra. You need it to combine two rotations, two split numbers or any two elements.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** The product, written into `out`.
-
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
-
-**Method:** Applies the Cayley-Dickson doubling rule level by level.
-
-### conj
-
-**In plain words:** Flips the sign of every part of an element except its real part. You need it to find the partner that gives the squared size of an element.
+**In plain words:** Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The conjugate, written into `out`.
+- `re`: Reynolds number of the flow, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more.
+- `pr`: Prandtl number of the fluid. Must be finite and greater than 0. Good range: 0.6 to 160.
+- `heat_flow`: `HeatFlow::ToFluid` if the wall heats the fluid, or `HeatFlow::FromFluid` if the fluid gives heat to the wall.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); an `i64` part is the smallest `i64` and cannot change sign (`NoValue`).
+**Result:** An Estimate with the Nusselt number, based on the inner diameter.
 
-**Method:** Negates every part except the first.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
-### norm
+**Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling).
 
-**In plain words:** Tells you the squared size of an element. It is the number that you divide by when you invert an element.
+### gnielinski_nusselt
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-
-**Result:** One number, the norm of `a`.
-
-**It fails when:** `a` has the wrong length or holds NaN or infinity (`InvalidInput`); a square or a sum gets too big (`NoValue`).
-
-**Method:** Adds each part squared, weighted by the signature.
-
-## Division and algebra tests
-
-These functions undo products and show how far an algebra is from the rules of school arithmetic.
-
-### inverse
-
-**In plain words:** Tells you the element that undoes `a`, the same as 1 divided by `a`. You need it to solve `a * x = 1`.
+**In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element that is not zero and has a norm that is not zero (`f32` or `f64`), a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The inverse, written into `out`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000.
+- `fd`: Darcy friction factor of the tube (not the Fanning factor). Must be finite and greater than 0.
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `a` is zero, its norm is zero, or a step gives no finite number (`NoValue`).
+**Result:** An Estimate with the Nusselt number.
 
-**Method:** Divides the conjugate by the norm.
+**It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, when `re` is 1 000 or less, or when the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-### div_right
+**Method:** Uses the Gnielinski formula, which is built from the friction factor, the Reynolds number minus 1 000, and the Prandtl number.
 
-**In plain words:** Divides `a` by `b` when `b` stands on the right. You need it to solve `x * b = a`.
+### petukhov_friction_factor
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element (`f32` or `f64`), a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element that can be inverted, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** The quotient, written into `out`.
-
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
-
-**Method:** Multiplies `a` by the inverse of `b`.
-
-### div_left
-
-**In plain words:** Divides `a` by `b` when `b` stands on the left. You need it to solve `b * x = a`.
+**In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element (`f32` or `f64`), a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element that can be inverted, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The quotient, written into `out`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000.
 
-**It fails when:** an input is invalid or `out` is too short (`InvalidInput`); `b` has no inverse or a step gives no finite number (`NoValue`).
+**Result:** An Estimate with the Darcy friction factor (dimensionless).
 
-**Method:** Multiplies the inverse of `b` by `a`.
+**It fails when:** `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-### commutator
+**Method:** Uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `re`, minus 1.64).
 
-**In plain words:** Tells you how much the order of two elements changes their product. The answer is zero when order does not matter.
+### sieder_tate_turbulent_nusselt
+
+**In plain words:** Tells you how well heat moves in a tube with rough flow when the fluid is much thicker at the wall than in the middle. Use it for oils and other fluids whose thickness changes a lot with temperature.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** `a*b - b*a`, written into `out`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more.
+- `pr`: Prandtl number of the bulk fluid. Must be finite and greater than 0. Good range: 0.7 to 16 700.
+- `viscosity_ratio`: viscosity of the bulk fluid divided by the viscosity at the wall. Must be finite and greater than 0.
 
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
+**Result:** An Estimate with the Nusselt number.
 
-**Method:** Computes both products and subtracts.
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-### associator
+**Method:** Multiplies 0.027, the Reynolds number to the power 0.8, the Prandtl number to the power one third and the viscosity ratio to the power 0.14.
 
-**In plain words:** Tells you how much the grouping of three elements changes their product. The answer is zero when grouping does not matter.
+### colburn_nusselt
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `b`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `c`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** `(a*b)*c - a*(b*c)`, written into `out`.
-
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a number gets too big for the type, or a step gives no finite number (`NoValue`).
-
-**Method:** Computes both groupings and subtracts.
-
-### is_commutative
-
-**In plain words:** Tells you if the order of a product never matters in this algebra. The real and complex numbers pass; the quaternions do not.
+**In plain words:** Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.7 to 160.
 
-**It fails when:** it never fails.
+**Result:** An Estimate with the Nusselt number.
 
-**Method:** Checks every pair of basic blocks.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-### is_associative
+**Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power one third.
 
-**In plain words:** Tells you if the grouping of a product never matters in this algebra. The quaternions pass; the octonions do not.
+### petukhov_nusselt
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-
-**Result:** `true` or `false`.
-
-**It fails when:** it never fails.
-
-**Method:** Checks every triple of basic blocks.
-
-### is_alternative
-
-**In plain words:** Tells you if regrouping a product that repeats one element is safe in this algebra. The octonions pass; the sedenions do not.
+**In plain words:** Tells you how well heat moves in a smooth tube over a very wide range of flows, when you know the friction factor. Use it when the Reynolds number is large or the Prandtl number is far from 1.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 to 5 000 000.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000.
+- `fd`: Darcy friction factor (not the Fanning factor). Must be finite and greater than 0.
 
-**It fails when:** it never fails.
+**Result:** An Estimate with the Nusselt number.
 
-**Method:** Checks the alternative law on the basic blocks.
+**It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-### is_flexible
+**Method:** Uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number.
 
-**In plain words:** Tells you if `(a*b)*a` equals `a*(b*a)` in this algebra.
+## Forced convection in a tube, smooth laminar flow
 
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
+### hausen_nusselt
 
-**Result:** `true` or `false`.
-
-**It fails when:** it never fails.
-
-**Method:** Checks the flexible law on the basic blocks.
-
-### is_composition
-
-**In plain words:** Tells you if the size of a product always equals the product of the sizes in this algebra. You need it to know if the algebra keeps sizes under products.
+**In plain words:** Tells you how well heat moves in a tube with smooth flow, when the fluid is still warming up along the first part of the tube. Use it for short tubes with slow flow.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
 
-**Result:** `true` or `false`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+- `d_over_l`: inner diameter divided by tube length (both in the same unit). Must be finite and 0 or more. With 0 you get the long-tube value 3.66.
 
-**It fails when:** it never fails.
+**Result:** An Estimate with the mean Nusselt number over the tube length.
 
-**Method:** Checks the composition law on the basic blocks.
+**It fails when:** `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
-## Exponentials, logarithms and powers
+**Method:** Adds an entry-length term to the long-tube value 3.66, as in the Hausen formula.
 
-These functions take the exponential, logarithm and power of an element of an algebra. Use `f32` or `f64`.
+### sieder_tate_laminar_nusselt
 
-### exp
-
-**In plain words:** Gives `e` raised to an element. You need it to turn a small rotation or boost into a full one.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
-
-**Result:** The exponential, written into `out`.
-
-**It fails when:** an input has the wrong length, or holds NaN or infinity, or `out` is too short (`InvalidInput`); or a step gives no finite number (`NoValue`).
-
-**Method:** Splits the element into its real and other parts and uses the series of each part.
-
-### ln
-
-**In plain words:** Gives the natural logarithm of an element, the opposite of `exp`. You need it to find the rotation or boost that leads to an element.
+**In plain words:** Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element that has a logarithm, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** The logarithm, written into `out`.
+- `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.48 to 16 700.
+- `d_over_l`: inner diameter divided by tube length. Must be finite and 0 or more.
+- `viscosity_ratio`: bulk viscosity divided by wall viscosity. Must be finite and greater than 0. Good range: 0.0044 to 9.75.
 
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); `a` is zero, a negative real number, or outside the set where the logarithm exists, or a step gives no finite number (`NoValue`).
+**Result:** An Estimate with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2.
 
-**Method:** Splits the element into its real and other parts and uses the log of the size and the angle.
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14.
+
+## Forced convection over a flat plate
+
+### flat_plate_laminar_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot of a flat plate, when the air or liquid flows over it in smooth layers. Use it for a spot, not for the whole plate.
+
+**Inputs:**
+
+- `re`: Reynolds number at the spot, based on the distance from the front edge of the plate. Must be finite and greater than 0. Good range: 500 000 or less.
+- `pr`: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 or more.
+
+**Result:** An Estimate with the local Nusselt number.
+
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number.
+
+### flat_plate_laminar_average_nusselt
+
+**In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
+
+**Inputs:**
+
+- `re`: Reynolds number based on the plate length. Must be finite and greater than 0. Good range: 500 000 or less.
+- `pr`: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 or more.
+
+**Result:** An Estimate with the mean Nusselt number of the plate.
+
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number.
+
+### flat_plate_turbulent_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
+
+**Inputs:**
+
+- `re`: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 to 100 000 000.
+- `pr`: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 to 60.
+
+**Result:** An Estimate with the local Nusselt number.
+
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number.
+
+### flat_plate_mixed_average_nusselt
+
+**In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates.
+
+**Inputs:**
+
+- `re`: Reynolds number based on the plate length. Must be finite and greater than 0. Good range: from `re_c` up to 100 000 000.
+- `pr`: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 to 60.
+- `re_c`: Reynolds number where the flow turns rough. Must be finite and greater than 0. Often 500 000. Good range: 100 000 to 3 000 000.
+
+**Result:** An Estimate with the mean Nusselt number of the plate.
+
+**It fails when:** `re`, `pr` or `re_c` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero.
+
+**Method:** Joins the smooth part and the rough part of the plate with one formula for the mean.
+
+### churchill_ozoe_flat_plate_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
+
+**Inputs:**
+
+- `re`: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 or less.
+- `pr`: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: `re` times `pr` must be 100 or more.
+
+**Result:** An Estimate with the local Nusselt number. The range flag `pe` shows when `re` times `pr` is below 100.
+
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
+
+## Forced convection over a cylinder or a sphere
+
+### churchill_bernstein_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire, a pipe in the wind or a pin in a stream.
+
+**Inputs:**
+
+- `re`: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: `re` times `pr` must be 0.2 or more.
+
+**Result:** An Estimate with the mean Nusselt number. The range flag `pe` shows when `re` times `pr` is below 0.2.
+
+**It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Churchill and Bernstein formula, which fits all flow speeds with one curve.
+
+### zukauskas_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences.
+
+**Inputs:**
+
+- `re`: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0. Good range: 1 to 1 000 000.
+- `pr`: Prandtl number of the stream. Must be finite and greater than 0. Good range: 0.7 to 500.
+- `pr_wall`: Prandtl number at the wall temperature. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `re`, `pr` or `pr_wall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies a constant, a power of the Reynolds number and a power of the Prandtl number, taken from a table for the flow range, and a factor for `pr` over `pr_wall`.
+
+### whitaker_sphere_nusselt
+
+**In plain words:** Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream.
+
+**Inputs:**
+
+- `re`: Reynolds number, based on the sphere diameter. Must be finite and greater than 0. Good range: 3.5 to 76 000.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.71 to 380.
+- `viscosity_ratio`: viscosity of the stream divided by viscosity at the wall. Must be finite and greater than 0. Good range: 1 to 3.2.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio.
+
+## Forced convection over a bank of tubes
+
+### zukauskas_tube_bank_nusselt
+
+**In plain words:** Tells you how well heat moves in a bank of tubes with a fluid that flows across them. Use it for a heat exchanger with 20 rows or more.
+
+**Inputs:**
+
+- `layout`: `TubeLayout::Aligned` (tubes in straight lines) or `TubeLayout::Staggered` (tubes in a zigzag).
+- `re`: Reynolds number, based on the tube diameter and the largest velocity in the bank. Must be finite and greater than 0. Good range: 10 to 2 000 000.
+- `pr`: Prandtl number of the bulk fluid. Must be finite and greater than 0. Good range: 0.7 to 500.
+- `pr_wall`: Prandtl number at the wall. Must be finite and greater than 0.
+- `st_over_sl`: the pitch across the flow divided by the pitch along the flow. Must be finite and greater than 0. For aligned tubes, 0.7 or more.
+
+**Result:** An Estimate with the mean Nusselt number for a bank of 20 rows or more.
+
+**It fails when:** `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0, or when the result is not a finite positive number.
+
+**Method:** Multiplies a constant and a power of the Reynolds number, taken from a table for the layout, by a power of the Prandtl number and a factor for `pr` over `pr_wall`.
+
+### zukauskas_row_correction
+
+**In plain words:** Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of `zukauskas_tube_bank_nusselt` by this factor.
+
+**Inputs:**
+
+- `layout`: `TubeLayout::Aligned` or `TubeLayout::Staggered`.
+- `rows`: the number of tube rows along the flow. A whole number from 1 to 4 294 967 295 (the `u32` limit); no unit. With 20 or more, the factor is 1.
+
+**Result:** An Estimate with the factor (dimensionless, 1 or less). It has no range flag.
+
+**It fails when:** `rows` is 0.
+
+**Method:** Reads the factor from a table of row counts and interpolates in a straight line between the table points.
+
+### tube_bank_max_velocity_ratio
+
+**In plain words:** Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of `zukauskas_tube_bank_nusselt`.
+
+**Inputs:**
+
+- `layout`: `TubeLayout::Aligned` or `TubeLayout::Staggered`.
+- `st_over_d`: the pitch across the flow divided by the tube diameter. Must be finite and greater than 1.
+- `sl_over_d`: the pitch along the flow divided by the tube diameter. Must be finite and greater than 0. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter.
+
+**Result:** An Estimate with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag.
+
+**It fails when:** `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
+
+## Natural convection on plates, cylinders and spheres
+
+### churchill_chu_vertical_plate_nusselt
+
+**In plain words:** Tells you how well heat moves between a tall wall and the still air or liquid next to it. Use it for a hot or cold wall, from a smooth to a rough flow.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 000 (10^12) or less.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers.
+
+### churchill_chu_vertical_plate_laminar_nusselt
+
+**In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 (10^9) or less.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the laminar form of the Churchill and Chu formula.
+
+### churchill_chu_horizontal_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a horizontal rod or pipe and the still fluid around it. Use it for a hot pipe in a room.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the cylinder diameter and the film temperature. Must be finite and 0 or more. Good range: 10^12 or less.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Churchill and Chu formula for a horizontal cylinder.
+
+### churchill_sphere_natural_nusselt
+
+**In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the sphere diameter and the film temperature. Must be finite and 0 or more. Good range: 10^11 or less.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.7 or more.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
+
+## Natural convection on a horizontal plate
+
+### horizontal_plate_upper_hot_nusselt
+
+**In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces up or the cold side faces down. Use it for a hot table top or a cold ceiling plate.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 10 000 to 10^11.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
+
+### horizontal_plate_lower_hot_nusselt
+
+**In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 100 000 to 10^10.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
+
+## Natural convection in a closed box
+
+### hollands_horizontal_enclosure_nusselt
+
+**In plain words:** Tells you how well heat crosses a flat air layer between two horizontal plates, when the lower plate is hot. Use it for a double window that lies flat or for a solar collector.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 100 000 or less. Below about 1 708 the result is 1 (heat moves only by conduction).
+
+**Result:** An Estimate with the Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Hollands formula, a sum of terms in the Rayleigh number.
+
+### globe_dropkin_horizontal_enclosure_nusselt
+
+**In plain words:** Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 300 000 to 7 000 000 000.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074.
+
+### catton_vertical_enclosure_nusselt
+
+**In plain words:** Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: `ra` at most 10^10 and `ra * pr / (0.2 + pr)` at least 1 000.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.001 to 100 000.
+- `h_over_l`: height of the layer divided by the gap. Must be finite and greater than 0. Good range: 1 to 10.
+
+**Result:** An Estimate with the Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Catton formula, which joins a low-flow and a high-flow form.
+
+### macgregor_emery_vertical_enclosure_nusselt
+
+**In plain words:** Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 10 000 to 10 000 000.
+- `pr`: Prandtl number. Must be finite and greater than 0. Good range: 1 to 20 000.
+- `h_over_l`: height of the layer divided by the gap. Must be finite and greater than 0. Good range: 10 to 40.
+
+**Result:** An Estimate with the Nusselt number.
+
+**It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap.
+
+## Natural convection between round shells
+
+### concentric_cylinders_conductivity_ratio
+
+**In plain words:** Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the gap width. Must be finite and 0 or more. The range check uses the effective Rayleigh number `Ra_c`, not this input directly; see below.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+- `diameter_ratio`: outer diameter divided by inner diameter. Must be finite and greater than 1.
+
+**Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
+
+**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Raithby-Hollands cylinder formula with an effective Rayleigh number.
+
+With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-3/5)`,
+`Ra_c = ln(r)^4 * ra / (x^3 * s^5)`.
+The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
+
+### concentric_spheres_conductivity_ratio
+
+**In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
+
+**Inputs:**
+
+- `ra`: Rayleigh number, based on the gap width. Must be finite and 0 or more. The range check uses the effective Rayleigh number `Ra_s`, not this input directly; see below.
+- `pr`: Prandtl number. Must be finite and greater than 0.
+- `diameter_ratio`: outer diameter divided by inner diameter. Must be finite and greater than 1.
+
+**Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
+
+**It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
+
+**Method:** Uses the Raithby-Hollands sphere formula with an effective Rayleigh number.
+
+With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-7/5)`,
+`Ra_s = x * ra / (r^4 * s^5)`.
+The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
+
+## More tube flow functions
+
+These functions are available through their module paths, such as `internal_turbulent::colebrook_friction_factor`.
+
+### haaland_friction_factor
+
+**In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8.
+- `rel_roughness`: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05.
+
+**Result:** An Estimate with the Darcy friction factor (no unit).
+
+**It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the explicit Haaland formula.
+
+### swamee_jain_friction_factor
+
+**In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 5 000 to 10^8.
+- `rel_roughness`: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0.000001 to 0.05.
+
+**Result:** An Estimate with the Darcy friction factor (no unit).
+
+**It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the explicit Swamee-Jain formula.
+
+### colebrook_friction_factor
+
+**In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8.
+- `rel_roughness`: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05.
+
+**Result:** An Estimate with the Darcy friction factor (no unit).
+
+**It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero.
+
+**Method:** Solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
+
+### vdi_laminar_mean_nusselt_t
+
+**In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300.
+- `pr`: Prandtl number; finite and greater than zero. Validity range: 0.1 to 1 000.
+- `d_over_l`: inner diameter divided by tube length; finite and at least zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.66.
+
+**It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the VDI entry formula for a wall at a fixed temperature.
+
+### shah_entry_mean_nusselt_t
+
+**In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
+
+**Inputs:**
+
+- `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300.
+- `pr`: Prandtl number; finite and greater than zero.
+- `d_over_l`: inner diameter divided by tube length; finite and at least zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.657.
+
+**It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the three Shah entry formulas, selected by the inverse of the Graetz number.
+
+### shah_london_rectangular_nusselt_t
+
+**In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
+
+**Inputs:**
+
+- `aspect`: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
+
+**It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Shah-London polynomial for this wall condition.
+
+### shah_london_rectangular_nusselt_h1
+
+**In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
+
+**Inputs:**
+
+- `aspect`: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
+
+**It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Shah-London polynomial for this wall condition.
+
+### rectangular_hydraulic_diameter
+
+**In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
+
+**Inputs:**
+
+- `width`: duct width; finite and greater than zero.
+- `height`: duct height; finite and greater than zero.
+- Use the same length unit for both inputs, such as metres.
+
+**Result:** The hydraulic diameter in the same unit as the inputs, without an Estimate wrapper.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Divides twice the width times the height by their sum.
+
+## Heat transfer in liquid metals
+
+These functions are in `internal_classic`. Use them for turbulent flow in a smooth circular tube.
+
+### seban_shimazaki_nusselt
+
+**In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**Inputs:**
+
+- `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
+
+**Result:** An Estimate with the Nusselt number (no unit).
+
+**It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Seban-Shimazaki formula, 5 plus 0.025 times Pe to the power 0.8.
+
+### skupinski_nusselt
+
+**In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**Inputs:**
+
+- `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
+
+**Result:** An Estimate with the Nusselt number (no unit).
+
+**It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Skupinski formula, 4.82 plus 0.0185 times Pe to the power 0.827.
+
+### lyon_nusselt
+
+**In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**Inputs:**
+
+- `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
+
+**Result:** An Estimate with the Nusselt number (no unit).
+
+**It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Lyon formula, 7 plus 0.025 times Pe to the power 0.8.
+
+## More flat plate functions
+
+These functions are in `flat_plate`. Heat flux means heat per unit area per unit time.
+
+### flat_plate_laminar_heat_flux_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
+
+**Inputs:**
+
+- `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+- Validity limits: For `re`, less than 500 000; for `pr`, at least 0.6.
+
+**Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Multiplies 0.453 by the square root of Re and the cube root of Pr.
+
+### flat_plate_turbulent_heat_flux_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
+
+**Inputs:**
+
+- `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+- Validity limits: For `re`, 500 000 to 10^8; for `pr`, 0.6 to 60.
+
+**Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
+
+### churchill_ozoe_heat_flux_local_nusselt
+
+**In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
+
+**Inputs:**
+
+- `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+- Validity limits: For `re`, at most 500 000; the product `re * pr` must be at least 100.
+
+**Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Churchill-Ozoe formula for a fixed heat flux.
+
+### unheated_start_laminar_factor
+
+**In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+**Inputs:**
+
+- `xi_over_x`: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit.
+
+**Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
+
+**It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the laminar unheated-start power correction.
+
+### unheated_start_turbulent_factor
+
+**In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+**Inputs:**
+
+- `xi_over_x`: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit.
+
+**Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
+
+**It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the turbulent unheated-start power correction.
+
+## More cylinder functions
+
+The forced flow functions are in `cylinder_sphere`. The natural flow functions are in `natural_external`.
+
+### fand_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
+
+**Inputs:**
+
+- `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 0.1 to 100 000.
+- `pr`: Prandtl number; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Fand cylinder formula.
+
+### perkins_leppert_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
+
+**Inputs:**
+
+- `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 120 000.
+- `pr`: Prandtl number; finite and greater than zero. Validity range: 1 to 7.
+- `viscosity_ratio`: viscosity in the main flow divided by viscosity at the wall; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Perkins-Leppert formula with the free-stream to wall viscosity ratio.
+
+### sanitjai_goldstein_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
+
+**Inputs:**
+
+- `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 90 000.
+- `pr`: Prandtl number; finite and greater than zero. Validity range: 0.7 to 176.
+
+**Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Sanitjai-Goldstein formula with a stable exponential term.
+
+### popiel_churchill_vertical_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
+**Inputs:**
+
+- `ra`: Rayleigh number on the cylinder height; finite and greater than zero. Validity limit: at most 10^12.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero. Validity range: 0.01 to 100.
+- `l_over_d`: cylinder height divided by diameter; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses cylinder height as its length.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Multiplies the Churchill-Chu vertical plate value by the Popiel-Churchill curvature correction.
+
+### kuehn_goldstein_horizontal_cylinder_nusselt
+
+**In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
+**Inputs:**
+
+- `ra`: Rayleigh number on the cylinder diameter; finite and greater than zero.
+- `pr`: Prandtl number at the film temperature; finite and greater than zero.
+
+**Result:** An Estimate with the Nusselt number (no unit). It uses diameter as its length and has no range flag.
+
+**It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Method:** Uses the Kuehn-Goldstein formula with a scaled power sum to avoid overflow.
+
+## Combined natural and forced flow
+
+These functions are in `natural_external`.
+
+### mixed_convection_nusselt
+
+**In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
+
+**Inputs:**
+
+- `nu_forced`: Nusselt number from forced flow; finite and at least zero.
+- `nu_natural`: Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers.
+- `exponent`: combination power; finite and greater than zero. Validity range: 3 to 4.
+- `assisting`: true if natural flow helps forced flow, false if it opposes it; no unit.
+
+**Result:** An Estimate with the Nusselt number (no unit). If `nu_forced` is zero, it returns the natural value for either direction.
+
+**It fails when:** A number is not finite, either Nusselt number is negative, or the exponent is not greater than zero. With positive forced flow and opposing flow, it fails when the natural term is at least the forced term. It also fails if the result is not finite and greater than zero.
+
+**Method:** Combines the Nusselt numbers with a power sum for assisting flow or a power difference for opposing flow.
+
+### richardson_number
+
+**In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
+**Inputs:**
+
+- `gr`: Grashof number; finite and at least zero.
+- `re`: Reynolds number; finite and greater than zero. Use the same length scale and fluid properties for both.
+
+**Result:** An Estimate with the Richardson number (no unit). The validity range for the result is 0.1 to 10.
+
+**It fails when:** An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero.
+
+**Method:** Divides the Grashof number by the square of the Reynolds number.
+
+## Check an Estimate
+
+These methods belong to `Estimate`.
+
+### in_range
+
+**In plain words:** Tells you whether the formula was used within its stated input range. Use it before you rely on an estimate.
+
+**Inputs:**
+
+- `self`: a reference to an Estimate; no unit or numeric restriction.
+
+**Result:** True if there is no range flag; false otherwise.
+
+**It fails when:** It does not return an error.
+
+**Method:** Checks whether `out_of_range` is absent.
+
+### checked
+
+**In plain words:** Gives you the value only when the estimate has no range warning. Use it when your program must stop on a value outside the stated range.
+
+**Inputs:**
+
+- `self`: an Estimate, passed by value; the value keeps its original unit.
+
+**Result:** The stored value when no range flag is set.
+
+**It fails when:** A range flag is set; the error is OutOfRange with the input name.
+
+**Method:** Reads the range flag and returns either the stored value or an error.
+
+## Number operations
+
+These methods belong to the `Float` trait, the shared number interface for `f32` and `f64`.
+They return numbers or true/false values directly, without an Estimate or Error.
+NaN means that a number is undefined. Infinity means that its magnitude has no finite bound.
+The number e is the base of natural logarithms, about 2.71828.
+
+### from_f64
+
+**In plain words:** Converts a number to the number type your calculation uses. Use it to give the same constant to code that supports either number type.
+
+**Inputs:**
+
+- `v`: any f64 number, including infinity and NaN; its unit is kept.
+
+**Result:** The nearest value in the selected type; a value too large for f32 becomes infinity.
+
+**It fails when:** It returns no error; NaN remains NaN.
+
+**Method:** Uses a numeric conversion to f32 or keeps the f64 value.
+
+### to_f64
+
+**In plain words:** Converts a number to the wider number type. Use it to read either supported number type as f64.
+
+**Inputs:**
+
+- `self`: any f32 or f64 number; its unit is kept.
+
+**Result:** The same value as f64, with no rounding loss.
+
+**It fails when:** It returns no error; infinity and NaN are kept.
+
+**Method:** Widens f32 exactly or keeps f64.
+
+### abs
+
+**In plain words:** Gives the size of a number without its sign. Use it to compare how far a difference is from zero.
+
+**Inputs:**
+
+- `self`: any number; its unit is kept.
+
+**Result:** The absolute value.
+
+**It fails when:** It returns no error; NaN gives NaN.
+
+**Method:** Uses the libm absolute value function.
+
+### sqrt
+
+**In plain words:** Finds the number which gives your input when multiplied by itself. Use it when a calculation needs a square root.
+
+**Inputs:**
+
+- `self`: a number at least zero; use no unit or account for the square root of its unit.
+
+**Result:** The square root.
+
+**It fails when:** It returns no error; negative numbers give NaN.
+
+**Method:** Uses the libm square root function.
+
+### cbrt
+
+**In plain words:** Finds the number which gives your input when multiplied by itself three times. Use it when a calculation needs a cube root.
+
+**Inputs:**
+
+- `self`: any number; use no unit or account for the cube root of its unit.
+
+**Result:** The real cube root; negative inputs give negative roots.
+
+**It fails when:** It returns no error; NaN gives NaN.
+
+**Method:** Uses the libm cube root function.
 
 ### powf
 
-**In plain words:** Raises an element to a real power, such as 0.5 for a square root. You need it for smooth steps between two rotations.
+**In plain words:** Raises a number to a chosen power. Use it when a formula calls for a power that is not a whole number.
 
 **Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element that has a logarithm, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `p`: the power, one finite real number (no unit)
-- `out`: room for the answer, at least `sig.dim()` numbers
 
-**Result:** `a` to the power `p`, written into `out`.
+- `self`: the base, with no unit.
+- `p`: the power, with no unit; a negative base requires a whole-number power for a real result.
 
-**It fails when:** `a` or `p` is invalid, or `out` is too short (`InvalidInput`); `ln` fails for `a`, or a step gives no finite number (`NoValue`).
+**Result:** The base raised to the power.
 
-**Method:** Computes `exp(p * ln(a))`.
+**It fails when:** It returns no error; undefined real powers give NaN and results too large can become infinity.
 
-## Split-complex numbers
+**Method:** Uses the libm power function.
 
-A split-complex number has two parts. The square of its second part is +1. It describes boosts in a flat space-time with one space dimension.
+### exp
 
-### split_polar
-
-**In plain words:** Turns a split-complex number into a radius and a boost size (rapidity). You need it to read how far and how fast something moves.
+**In plain words:** Finds how much a quantity grows under a natural exponential rule. Use it for formulas that describe growth or decay.
 
 **Inputs:**
-- `z`: `[z0, z1]`, two finite numbers with the same unit; `z0` must be greater than `|z1|`
 
-**Result:** `[rho, phi]`: the radius (same unit as `z`) and the rapidity (no unit; not an ordinary angle).
+- `self`: any number with no unit.
 
-**It fails when:** `z` holds NaN or infinity (`InvalidInput`); `z0 <= |z1|`, or a step gives no finite number (`NoValue`).
+**Result:** e raised to the input.
 
-**Method:** `rho` is the square root of `z0^2 - z1^2`, and `phi` is the inverse hyperbolic tangent of `z1 / z0`.
+**It fails when:** It returns no error; large positive inputs can give infinity and large negative inputs can round to zero.
 
-### split_from_polar
+**Method:** Uses the libm exponential function.
 
-**In plain words:** Builds a split-complex number from a radius and a rapidity. It is the reverse of `split_polar`.
+### exp_m1
 
-**Inputs:**
-- `rho`: radius, finite, 0 or more
-- `phi`: rapidity, finite, no unit
-
-**Result:** `[rho*cosh(phi), rho*sinh(phi)]`.
-
-**It fails when:** `rho` is negative, or `rho` or `phi` is NaN or infinity (`InvalidInput`); `phi` is so large that the result overflows (`NoValue`).
-
-**Method:** Multiplies the radius by the hyperbolic cosine and sine of the rapidity.
-
-### to_null_basis
-
-**In plain words:** Rewrites a split-complex number with two independent parts, one for each light-like direction. In these parts a product is a plain product of two numbers.
+**In plain words:** Finds the change from one in an exponential value. Use it when the input is close to zero and small changes matter.
 
 **Inputs:**
-- `z`: `[z0, z1]`, two finite numbers
 
-**Result:** `[z0 + z1, z0 - z1]`.
+- `self`: any number with no unit.
 
-**It fails when:** `z` holds NaN or infinity (`InvalidInput`); a sum gets too big for the type (`NoValue`).
+**Result:** e raised to the input, minus one.
 
-**Method:** Adds and subtracts the two parts.
+**It fails when:** It returns no error; large positive inputs can give infinity and NaN gives NaN.
 
-### from_null_basis
+**Method:** Uses libm expm1 to retain accuracy near zero.
 
-**In plain words:** Turns the two light-like parts back into the usual two parts. It is the reverse of `to_null_basis`.
+### ln
 
-**Inputs:**
-- `p`: `[p0, p1]`, two finite numbers (`f32` or `f64`)
-
-**Result:** `[(p0 + p1)/2, (p0 - p1)/2]`.
-
-**It fails when:** `p` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
-
-**Method:** Adds and subtracts the two parts, then halves them.
-
-## Split quaternions
-
-A split quaternion has four parts. It is the same as a 2 by 2 real matrix.
-
-### split_quaternion_to_matrix
-
-**In plain words:** Writes a split quaternion as a 2 by 2 matrix. You need it to use matrix tools on split quaternions.
+**In plain words:** Finds the natural logarithm of a number. This is the power of e that would give that number.
 
 **Inputs:**
-- `q`: `[q0, q1, q2, q3]`, four finite numbers (no unit)
 
-**Result:** Four numbers, the matrix in row order.
+- `self`: a positive number with no unit.
 
-**It fails when:** `q` holds NaN or infinity (`InvalidInput`); a sum or difference gets too big for the type (`NoValue`).
+**Result:** The natural logarithm.
 
-**Method:** Puts sums and differences of the four parts in the matrix cells.
+**It fails when:** It returns no error; zero gives negative infinity, and negative inputs give NaN.
 
-### split_quaternion_from_matrix
+**Method:** Uses the libm natural logarithm function.
 
-**In plain words:** Reads a 2 by 2 matrix back as a split quaternion. It is the reverse of `split_quaternion_to_matrix`.
+### ln_1p
 
-**Inputs:**
-- `m`: four finite numbers, a matrix in row order (`f32` or `f64`)
-
-**Result:** The four parts of the split quaternion.
-
-**It fails when:** `m` holds NaN or infinity (`InvalidInput`); a step gives no finite number (`NoValue`).
-
-**Method:** Adds and subtracts matrix cells and halves them.
-
-### split_quaternion_kind
-
-**In plain words:** Tells you what kind the vector part of a split quaternion is: 1 for elliptic, 0 for parabolic (also when the vector part is zero) and -1 for hyperbolic.
+**In plain words:** Finds the natural logarithm after adding one to a number. Use it when the input is close to zero and adding one would lose detail.
 
 **Inputs:**
-- `q`: `[q0, q1, q2, q3]`, four finite numbers; `q0` does not change the answer
 
-**Result:** 1, 0 or -1.
+- `self`: a number greater than minus one, with no unit.
 
-**It fails when:** `q` holds NaN or infinity (`InvalidInput`); a square or a subtraction gets too big for the type (`NoValue`).
+**Result:** The natural logarithm of one plus the input.
 
-**Method:** Takes the sign of `q1^2 - q2^2 - q3^2`.
+**It fails when:** It returns no error; minus one gives negative infinity, and smaller values give NaN.
 
-## Dual numbers and derivatives
+**Method:** Uses libm log1p to retain accuracy near zero.
 
-A dual number `[value, slope]` carries a number and its rate of change. When you put it in a function, the answer carries the value and the exact slope of the function. All functions here use `f32` or `f64`.
+### is_nan
 
-### dual_sin
-
-**In plain words:** Gives the sine of a number and its slope. Use it when you need the sine and its derivative in one call.
+**In plain words:** Tells you whether a number is the undefined-number marker. Use it to detect an undefined calculation.
 
 **Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
 
-**Result:** A dual number `[f(value), f'(value) * slope]`.
+- `self`: any number; no unit restriction.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**Result:** True for NaN; false for all other values.
 
-**Method:** Uses the rule that the slope of sine is cosine.
+**It fails when:** It does not return an error.
 
-### dual_cos
+**Method:** Uses the number type test for NaN.
 
-**In plain words:** Gives the cosine of a number and its slope.
+### is_finite
 
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of cosine is minus sine.
-
-### dual_tan
-
-**In plain words:** Gives the tangent of a number and its slope.
+**In plain words:** Tells you whether a number has a finite value. Use it to reject infinity and undefined results.
 
 **Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
 
-**Result:** A dual number `[f(value), f'(value) * slope]`.
+- `self`: any number; no unit restriction.
 
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
+**Result:** True for a finite number; false for infinity and NaN.
 
-**Method:** Uses the rule that the slope of tangent is one plus tangent squared.
+**It fails when:** It does not return an error.
 
-### dual_sinh
-
-**In plain words:** Gives the hyperbolic sine of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of sinh is cosh.
-
-### dual_cosh
-
-**In plain words:** Gives the hyperbolic cosine of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of cosh is sinh.
-
-### dual_tanh
-
-**In plain words:** Gives the hyperbolic tangent of a number and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of tanh is one minus tanh squared.
-
-### dual_atan
-
-**In plain words:** Gives the angle whose tangent is the number, and its slope.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`), or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of arctangent is one over one plus the square.
-
-### dual_sqrt
-
-**In plain words:** Gives the square root of a number and its slope. Use it for a positive value only.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit)
-
-**Result:** A dual number `[f(value), f'(value) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the rule that the slope of the square root is one over twice the root.
-
-### dual_powf
-
-**In plain words:** Raises a positive number to a real power and gives its slope. Use it when the power is not a whole number.
-
-**Inputs:**
-- `x`: a dual number `[value, slope]`, two finite numbers (no unit); the value must be greater than 0
-- `p`: the power, one finite real number
-
-**Result:** A dual number `[value^p, p * value^(p-1) * slope]`.
-
-**It fails when:** an input is NaN or infinity (`InvalidInput`); the value is 0 or less, or a step gives no finite number (`NoValue`).
-
-**Method:** Uses the power rule for the slope.
-
-## Matrices and the seven-dimensional cross product
-
-These functions turn products into matrices and give the cross product of 3D space in seven dimensions.
-
-### left_mul_matrix
-
-**In plain words:** Gives the matrix that multiplies by `a` on the left. You need it to run a product as a matrix by vector product.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for `n * n` numbers, where `n = sig.dim()`
-
-**Result:** The matrix in row order, written into `out`.
-
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`).
-
-**Method:** Fills each column with the product of `a` and one basic block.
-
-### right_mul_matrix
-
-**In plain words:** Gives the matrix that multiplies by `a` on the right.
-
-**Inputs:**
-- `sig`: the algebra, a `Signature` with 0 to 6 doublings (an element then has 1 to 64 numbers)
-- `a`: an element, a list of exactly `sig.dim()` finite numbers (no unit; `i64`, `f32` or `f64`)
-- `out`: room for `n * n` numbers, where `n = sig.dim()`
-
-**Result:** The matrix in row order, written into `out`.
-
-**It fails when:** `a` has the wrong length or holds NaN or infinity, or `out` is too short (`InvalidInput`); a number gets too big for the type (`NoValue`).
-
-**Method:** Fills each column with the product of one basic block and `a`.
-
-### cross7
-
-**In plain words:** Gives a vector at a right angle to two vectors in seven dimensions. You need it for the 7D cross product of the octonions.
-
-**Inputs:**
-- `u`, `v`: each seven finite numbers, in the order `e1` to `e7`
-
-**Result:** Seven numbers, the cross product.
-
-**It fails when:** `u` or `v` holds NaN or infinity (`InvalidInput`); a product or sum gets too big for the type (`NoValue`).
-
-**Method:** Takes the imaginary part of the octonion product of `(0, u)` and `(0, v)`.
+**Method:** Uses the number type test for a finite value.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-algebras/blob/main/LICENSE-APACHE), at your option.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
