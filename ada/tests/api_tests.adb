@@ -45,6 +45,11 @@ package body Api_Tests is
    procedure Check_Single is new Check_Numbers (Single);
    procedure Check_Double is new Check_Numbers (Double);
 
+   procedure Check_Text (Fault : Error; Expected : String) is
+   begin
+      Assert (Display (Fault) = Expected, "Rust Display text");
+   end Check_Text;
+
    procedure Check_Api (Test : in out Fixture) is
       pragma Unreferenced (Test);
       File  : Ada.Text_IO.File_Type;
@@ -62,30 +67,18 @@ package body Api_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Found, "Version equals Cargo.toml");
-      Assert
-        (Display (Invalid ("re", "must be finite and greater than 0"))
-         = "invalid input re: must be finite and greater than 0",
-         "Rust InvalidInput text");
-      Assert
-        (Display (Invalid ("ra", "must be finite and at least 0"))
-         = "invalid input ra: must be finite and at least 0",
-         "Rust zero-allowed text");
-      Assert
-        (Display
-           (No_Result
-              ("the correlation gives no finite value "
-               & "greater than 0 here"))
-         = "no value: the correlation gives no finite value "
-           & "greater than 0 here",
-         "Rust NoValue text");
-      Assert
-        (Display (Outside_Range ("pr"))
-         = "pr is outside the validity range of the correlation",
-         "Rust OutOfRange text");
-      Assert
-        (Display (Invalid ("", "")) = "invalid input : ",
-         "empty Rust error fields");
-      Assert (Display (No_Result ("")) = "no value: ", "empty reason");
+      Check_Text
+        (Invalid ("re", "must be finite and greater than 0"),
+         "invalid input re: must be finite and greater than 0");
+      Check_Text
+        (Invalid ("ra", "must be finite and at least 0"),
+         "invalid input ra: must be finite and at least 0");
+      Check_Text (No_Result ("r"), "no value: r");
+      Check_Text
+        (Outside_Range ("pr"),
+         "pr is outside the validity range of the correlation");
+      Check_Text (Invalid ("", ""), "invalid input : ");
+      Check_Text (No_Result (""), "no value: ");
       Check_Single
         (1.1920928955078125E-7,
          3.4028234663852886E38,

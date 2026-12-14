@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 const repo = resolve(import.meta.dirname, "../..");
 const gate = fs.readFileSync(join(repo, "tools/gate.sh"), "utf8");
-const start = gate.indexOf('step "Ada: build with warnings as errors"');
+const start = gate.indexOf('export RICEMATH_ADA_BUILD=');
 const end = gate.indexOf('step "Python: package name prefix', start);
 assert.ok(start > 0 && end > start);
 const block = gate.slice(start, end);
