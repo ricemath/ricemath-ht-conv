@@ -52,8 +52,7 @@ for my $case (
         open my $fh, '>', $path or croak "Cannot create $path: $!";
         close $fh or croak "Cannot close $path: $!";
     }
-    my $alien    = $paths[0];
-    my $checklib = $paths[2];
+    my ( $alien, $checklib ) = @paths[ 0, 2 ];
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
     my $alien_mock = mock( 'Alien::RiceMath', add => [ dynamic_libs => sub { return $alien } ] );

@@ -13,5 +13,4 @@ my $result = hausen_nusselt(1000, 1, 0.008);
 printf "Nu = %.6f, range = %d\n", $result->{value}, $result->{out_of_range};
 ```
 
-Read the API guide at https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/perl.md.
-The license is MIT OR Apache-2.0. See LICENSE.
+Read the API guide at https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/perl.md. The license is MIT OR Apache-2.0. See LICENSE.
