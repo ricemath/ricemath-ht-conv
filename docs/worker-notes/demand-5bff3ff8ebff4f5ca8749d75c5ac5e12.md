@@ -44,3 +44,4 @@ Updated Unix smoke commands pass with Cargo-reported link flags. Preserve the ch
 All four workflow tests pass after the final smoke-check adjustments. The current full gate passed Python build, all binding tests, and wheel checks; Perl tests are running.
 Perl and MATLAB passed again, including 8052 replay lines with zero differences. Excel lint is running with the TypeScript-capable Node; XLL is the last stage after Excel.
 Excel tests/build and XLL cross-build/lint all passed. The final Wine harness could not create its server directory under read-only /run/user/1000. Set a private XDG_RUNTIME_DIR under target/gate-runtime and rerun the unchanged gate.
+- 2026-12-14T19:00:33Z launcher: no commit for 61 s; 1923 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5bff3ff8ebff4f5ca8749d75c5ac5e12.md.
