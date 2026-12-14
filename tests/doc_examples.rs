@@ -40,7 +40,10 @@ fn readme_block_3_f32_and_f64() {
 
 /// Tested copy of the example of each function section of the README. It returns what the
 /// `println!` line of the example prints.
-#[expect(clippy::too_many_lines, reason = "one match arm for each README example")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match arm for each README example"
+)]
 fn readme_example(name: &str) -> String {
     use ricemath_ht_conv::cylinder_sphere::{
         fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt,
@@ -105,14 +108,12 @@ fn readme_example(name: &str) -> String {
         "flat_plate_laminar_average_nusselt" => {
             format!("{:?}", flat_plate_laminar_average_nusselt(50000.0_f64, 3.0))
         }
-        "flat_plate_turbulent_local_nusselt" => format!(
-            "{:?}",
-            flat_plate_turbulent_local_nusselt(1e6_f64, 3.0)
-        ),
-        "flat_plate_mixed_average_nusselt" => format!(
-            "{:?}",
-            flat_plate_mixed_average_nusselt(1e6_f64, 3.0, 5e5)
-        ),
+        "flat_plate_turbulent_local_nusselt" => {
+            format!("{:?}", flat_plate_turbulent_local_nusselt(1e6_f64, 3.0))
+        }
+        "flat_plate_mixed_average_nusselt" => {
+            format!("{:?}", flat_plate_mixed_average_nusselt(1e6_f64, 3.0, 5e5))
+        }
         "churchill_ozoe_flat_plate_local_nusselt" => format!(
             "{:?}",
             churchill_ozoe_flat_plate_local_nusselt(50000.0_f64, 3.0)
@@ -139,10 +140,9 @@ fn readme_example(name: &str) -> String {
             "{:?}",
             tube_bank_max_velocity_ratio(TubeLayout::Staggered, 1.5_f64, 1.5)
         ),
-        "churchill_chu_vertical_plate_nusselt" => format!(
-            "{:?}",
-            churchill_chu_vertical_plate_nusselt(1e6_f64, 3.0)
-        ),
+        "churchill_chu_vertical_plate_nusselt" => {
+            format!("{:?}", churchill_chu_vertical_plate_nusselt(1e6_f64, 3.0))
+        }
         "churchill_chu_vertical_plate_laminar_nusselt" => format!(
             "{:?}",
             churchill_chu_vertical_plate_laminar_nusselt(1e6_f64, 3.0)
@@ -167,10 +167,9 @@ fn readme_example(name: &str) -> String {
             "{:?}",
             globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 3.0)
         ),
-        "catton_vertical_enclosure_nusselt" => format!(
-            "{:?}",
-            catton_vertical_enclosure_nusselt(1e6_f64, 3.0, 5.0)
-        ),
+        "catton_vertical_enclosure_nusselt" => {
+            format!("{:?}", catton_vertical_enclosure_nusselt(1e6_f64, 3.0, 5.0))
+        }
         "macgregor_emery_vertical_enclosure_nusselt" => format!(
             "{:?}",
             macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 3.0, 20.0)
