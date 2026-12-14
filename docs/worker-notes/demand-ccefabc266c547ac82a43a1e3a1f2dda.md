@@ -15,3 +15,5 @@ Cache-adjusted full gate is running; the documentation and C test fixes remain u
 Cache-adjusted gate passed Rust and C tests again; waiting for the remaining binding checks.
 Go staticcheck and golangci-lint passed with zero issues using writable process caches; remaining binding tests are running.
 - 2026-12-14T02:33:15Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: README.md, capi/tests/doc_examples.rs, docs/c-api.md, docs/matlab.md, docs/perl.md, docs/worker-notes/demand-ccefabc266c547ac82a43a1e3a1f2dda.md, perl/t/20-docs.t, python/README.md, python/pyproject.toml, python/tests/test_example.py, python/tests/test_readme.py, tests/doc_examples.rs.
+Go race tests and one-run benchmarks passed. Waiting for cross-platform Go builds and later binding checks.
+Gate passed Go lint, race tests and cross builds, then tar rejected the standalone-module archive stream. A separate git archive produced a valid archive; checking for a transient tool failure before retry.
