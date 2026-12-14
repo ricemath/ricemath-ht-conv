@@ -26,3 +26,4 @@ Full Perl suite passed: 1127 assertions in 16 seconds. MATLAB checks passed. Gat
 All Perl checks passed. Final gate stopped because /usr/bin-first PATH selected a Node build without TypeScript support. Restoring the installed modern Node while retaining system git.
 The /usr/local/bin Node supports TypeScript stripping; /usr/bin Node does not. Rerunning gate with /usr/local/bin and /usr/bin before the wrapper directory, plus the writable cache.
 Final environment now selects the TypeScript-capable Node and system git. Gate rerun is in progress; source and focused tests are unchanged.
+Final gate rerun continues through the cached core and binding checks; no new failure has been reported.
