@@ -128,7 +128,10 @@ await test("each function example replays to the printed cell value", async (): 
     assert.equal(named, id, `${id}: the example calls another function`);
     const fn = customFunctions[id];
     assert.ok(fn, `docs/excel.md: unknown function ${id}`);
-    const args = list.split(",").filter((text: string): boolean => text !== "").map(Number);
+    const args = list
+      .split(",")
+      .filter((text: string): boolean => text !== "")
+      .map(Number);
     assert.equal(fn(...args).toPrecision(12), printed, `docs/excel.md: example of ${id}`);
     count += 1;
   }
