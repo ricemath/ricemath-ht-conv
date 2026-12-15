@@ -1,4 +1,5 @@
 with AUnit.Assertions;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Ht_Conv;
@@ -11,7 +12,7 @@ with Ricemath_Ht_Conv.Internal_Classic;
 procedure Plate_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
-   Names : constant Fixture_Reader.Field_Vectors.Vector :=
+   Names     : constant Fixture_Reader.Field_Vectors.Vector :=
      ["horizontal_plate_upper_hot_nusselt",
       "horizontal_plate_lower_hot_nusselt",
       "sieder_tate_turbulent_nusselt",
@@ -20,10 +21,11 @@ procedure Plate_Tests is
       "seban_shimazaki_nusselt",
       "skupinski_nusselt",
       "lyon_nusselt"];
+   Reference : array (0 .. 7, 1 .. 3) of Long_Float;
    generic
       with package Numbers is new Numerics (<>);
-   procedure Check (Path : String);
-   procedure Check (Path : String) is
+   procedure Check (Path, Metal : String);
+   procedure Check (Path, Metal : String) is
       use Numbers;
       subtype Real is Real_Type;
       type Args is array (Positive range <>) of Real;
@@ -47,11 +49,116 @@ procedure Plate_Tests is
               when others => Ic.Lyon_Nusselt (A (1)));
       end F;
       procedure Run is new Replay (Numbers, Args, F);
-      T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      T      : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      Data   : Fixture_Reader.Table := Fixture_Reader.Read (Metal);
+      Norm   : Fixture_Reader.Row;
       R      : Fixture_Reader.Report;
       Errors : Fixture_Reader.Row;
-      Ra     : constant Real := Real (1.0E8);
+      procedure Properties;
+      procedure Properties is
+         package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+         function C (V : Long_Float) return Real
+         is (Real (V));
+         function Y (A : Args) return Real
+         is (F ("", A).Value.Value);
+         procedure Near (A, B : Real);
+         procedure Near (A, B : Real) is
+         begin
+            Assert (abs (A / B - One) <= 32.0 * Epsilon, "property ratio");
+         end Near;
+      begin
+         Id := 1;
+         Near (Y ([1.0E8]), 27.0);
+         for E in 5 .. 10 loop
+            Id := 0;
+            declare
+               Upper : constant Real := Y ([10.0**E]);
+            begin
+               Id := 1;
+               Assert (Upper > Y ([10.0**E]), "upper above lower");
+            end;
+         end loop;
+         for I in 0 .. 7 loop
+            Id := I;
+            for J in 1 .. 3 loop
+               declare
+                  Re : constant Real :=
+                    (case J is
+                       when 1      => 1.0E4,
+                       when 2      => 1.0E5,
+                       when others => 2.0E5);
+                  Pr : constant Real :=
+                    (case J is
+                       when 1      => C (Long_Float (Float'(0.7))),
+                       when 2      => 5.0,
+                       when others => 50.0);
+                  V  : constant Long_Float :=
+                    Long_Float
+                      (Y
+                         ((if I < 2
+                           then [10.0**(J * 2 + 3)]
+                           elsif I < 5
+                           then
+                             [Re,
+                              Pr,
+                              (if I = 2
+                               then 1.5
+                               else C (Long_Float (Float'(0.02))))]
+                           else
+                             [(case J is
+                                 when 1      => 100.0,
+                                 when 2      => 1000.0,
+                                 when others => 9999.5)])));
+               begin
+                  if Mantissa_Digits = 53 then
+                     Reference (I, J) := V;
+                  else
+                     Assert
+                       (abs (V / Reference (I, J) - 1.0)
+                        <= (if I < 5
+                            then 32.0 * Long_Float (Epsilon)
+                            else 1.0E-5),
+                        "f32 agrees with f64");
+                  end if;
+               end;
+            end loop;
+         end loop;
+         Id := 2;
+         declare
+            S : constant Real := Y ([1.0E5, 5.0, 1.0]);
+         begin
+            Near (Y ([1.0E5, 5.0, 2.0]) / S, Fn."**" (2.0, C (0.14)));
+            Id := 3;
+            Near (Y ([1.0E5, 5.0]) / S, C (0.023) / C (0.027));
+         end;
+         Id := 4;
+         Near
+           (Y ([1.0E5, 1.0, C (0.02)]), (C (0.02) / 8.0 * 1.0E5) / C (1.07));
+         Assert (F ("", [1.0E5, 7.0, 0.0]).Fault.Name = "fd", "zero fd");
+      end Properties;
    begin
+      --  Liquid-metal files have no header. Normalize their declared 16-eps
+      --  relative bound for the shared replay, without changing fixture data.
+      Data.Rows.Prepend (Data.Columns);
+      for V of Data.Rows loop
+         Norm :=
+           [V (0),
+            V (1),
+            V (2),
+            "-",
+            "-",
+            "-",
+            "-",
+            V (5),
+            V (3),
+            V (3),
+            V (3),
+            "16",
+            V (4),
+            "-",
+            "-"];
+         T.Rows.Append (Norm);
+      end loop;
       for I in 0 .. 7 loop
          Id := I;
          Run (T, Names (I), R, Errors);
@@ -61,25 +168,7 @@ procedure Plate_Tests is
             & (if Errors.Is_Empty then "" else ": " & Errors.First_Element));
          Assert (R.Rows > 0 and R.Error_Rows > 0, "fixture coverage");
       end loop;
-      --  Port: lower hot at 1e8 is 27.
-      Id := 1;
-      Assert
-        (abs (F ("", [Ra]).Value.Value - Real (27.0)) <= Real (1.0E-5),
-         "lower hot at 1e8");
-      --  Port: upper hot exceeds lower hot where both are valid.
-      for E in 5 .. 10 loop
-         declare
-            X : constant Real := Real (10.0)**E;
-         begin
-            Id := 0;
-            declare
-               U : constant Real := F ("", [X]).Value.Value;
-            begin
-               Id := 1;
-               Assert (U > F ("", [X]).Value.Value, "upper above lower");
-            end;
-         end;
-      end loop;
+      Properties;
       --  Port: zero gives No_Value, negative or NaN gives Invalid_Input "ra".
       for I in 0 .. 1 loop
          Id := I;
@@ -91,6 +180,7 @@ procedure Plate_Tests is
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
 begin
-   Double_Check ("tests/fixtures/values.tsv");
-   Single_Check ("tests/fixtures/values_f32.tsv");
+   Double_Check ("tests/fixtures/values.tsv", "tests/data/liquid_metal.tsv");
+   Single_Check
+     ("tests/fixtures/values_f32.tsv", "tests/data/liquid_metal_f32.tsv");
 end Plate_Tests;
