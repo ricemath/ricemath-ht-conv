@@ -25,3 +25,4 @@ Ada regression tests and proofs passed; gnatcheck is absent and the gate reports
 Python PyO3 tests passed (75), ctypes tests passed (261), and the wheel built. The gate is checking wheel installation and replay.
 - 2026-12-15T03:08:26Z launcher: no commit for 60 s; 1133 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, AGENTS.md, README.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb.
 Python wheel installation checks and Perl standalone package tests passed. Perl lint passed; repository Perl tests are running.
+All 1265 Perl tests passed. MATLAB lint and Octave tests passed, including 8052 replay rows with zero differences. Excel checks are running.
