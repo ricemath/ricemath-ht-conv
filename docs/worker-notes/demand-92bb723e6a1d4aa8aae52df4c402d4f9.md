@@ -16,3 +16,4 @@ The full gate stopped at staticcheck because its default cache is read-only. Rer
 Diff whitespace checks pass. The second full gate uses writable build caches and the final source edits are limited to the Ada helper and regression tests.
 The second full gate is still running with writable caches; no source changes have been made since the passing Ada checks.
 Waiting for the full gate rerun; Ada fixtures and regression tests remain green and no further implementation changes are needed.
+Writable cache paths resolved the staticcheck failure; Go lint and race tests pass. The gate continues through the remaining bindings.
