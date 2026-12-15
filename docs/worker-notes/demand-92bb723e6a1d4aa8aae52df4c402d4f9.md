@@ -9,3 +9,4 @@ The scalar regression now passes. I am checking the maximum finite Rayleigh inpu
 Maximum finite Rayleigh failed in Float because cube-root correction cubed its estimate. Replaced it with a division form that avoids overflow; replay will check its rounding.
 Applied overflow-safe cube-root correction and preserved scalar No_Value; the focused build is checking all existing and new tests.
 All four AUnit suites pass after the cube-root fix, including both fixture precisions and the maximum-Rayleigh regression.
+Reused the existing plate engine in the regression instead of adding a second generic engine. The full gate has passed host Rust and AVX2/NEON checks so far.

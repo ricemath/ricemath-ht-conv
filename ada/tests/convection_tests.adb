@@ -6,7 +6,6 @@ with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Cylinder_Sphere;
 with Ricemath_Ht_Conv.Enclosure;
 with Ricemath_Ht_Conv.Flat_Plate;
-with Ricemath_Ht_Conv.Correlation;
 with Ada.Numerics.Generic_Elementary_Functions;
 
 procedure Convection_Tests is
@@ -49,7 +48,6 @@ procedure Convection_Tests is
       is (Real (V));
       package Enc is new Ricemath_Ht_Conv.Enclosure (Numbers);
       package Plate is new Ricemath_Ht_Conv.Flat_Plate (Numbers);
-      package Core is new Ricemath_Ht_Conv.Correlation (Numbers);
       use Enc;
       use Plate;
       function Lift (V : Scalar_Result) return Estimate_Result
@@ -208,7 +206,7 @@ procedure Convection_Tests is
          Assert
            (F (15, [1.0E4, 1.0, 5.0E5]).Kind = No_Value, "below transition");
          Assert
-           (Lift (Core.Factor (0.5, Long_Float'Model_Small, 1.0)).Kind
+           (Lift (Plate.Engine.Factor (0.5, Long_Float'Model_Small, 1.0)).Kind
             = No_Value,
             "factor rejects zero and preserves error kind");
          for Id in 20 .. 21 loop
