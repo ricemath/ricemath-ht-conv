@@ -89,9 +89,6 @@ package body Fixture_Tables is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
 
-   function Optional_Number (Text : String) return Optional_Value
-   is (if Text = "-" then (Present => False) else (True, Number (Text)));
-
    package body Replays is
       use Ricemath_Ht_Conv;
       type Previous is record
@@ -119,13 +116,12 @@ package body Fixture_Tables is
       begin
          for Index in 1 .. 5 loop
             declare
-               Value : constant Optional_Value :=
-                 Optional_Number
-                   (Get (Data, Row, "a" & Character'Val (48 + Index)));
+               Value : constant String :=
+                 Get (Data, Row, "a" & Character'Val (48 + Index));
             begin
-               if Value.Present then
+               if Value /= "-" then
                   Count := Count + 1;
-                  Result (Count) := Numbers.Real_Type (Value.Value);
+                  Result (Count) := Numbers.Real_Type (Number (Value));
                end if;
             end;
          end loop;
@@ -167,7 +163,6 @@ package body Fixture_Tables is
               Long_Float (Numbers.Epsilon) * Number (F ("scale"));
             Bound      : constant Long_Float := Number (F ("k")) * Unit_Value;
             Y          : constant Long_Float := Long_Float (Item.Value.Value);
-            X          : constant Optional_Value := Optional_Number (F ("x"));
             Key        : constant String :=
               F ("variant")
               & ASCII.HT
@@ -191,10 +186,11 @@ package body Fixture_Tables is
                Stats.Worst :=
                  Long_Float'Max (Stats.Worst, abs (Y - Oracle) / Unit_Value);
             end if;
-            if X.Present then
+            if F ("x") /= "-" then
                Stats.X_Rows := Stats.X_Rows + 1;
                Require
-                 (abs (Y - X.Value) <= Bound + abs (X.Value - Oracle),
+                 (abs (Y - Number (F ("x")))
+                  <= Bound + abs (Number (F ("x")) - Oracle),
                   "route X");
             end if;
             if F ("mono") = "up" then

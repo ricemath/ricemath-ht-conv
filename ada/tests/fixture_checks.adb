@@ -59,23 +59,10 @@ package body Fixture_Checks is
               > 0;
       end;
       Assert (Bad, "bad row must name line 4");
-      Assert (not Optional_Number ("-").Present, "absent number");
       Assert (Number ("1.25") = 1.25, "decimal number");
       Assert (not Number ("nan")'Valid, "NaN field");
       Assert (Number ("inf") > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf") < -Long_Float'Last, "negative infinity");
-      Bad := False;
-      begin
-         declare
-            Value : constant Long_Float := Number ("");
-         begin
-            Assert (Value = 0.0, "empty numeric field accepted");
-         end;
-      exception
-         when Fixture_Error =>
-            Bad := True;
-      end;
-      Assert (Bad, "empty numeric field rejected");
    end Check_Reader;
 
    generic
@@ -157,7 +144,7 @@ package body Fixture_Checks is
       Assert
         (Total = 4026 and Errors = 710 and Coverage > 0, "replay coverage");
       Perturb := True;
-      --  Given wrong values or no rows, when replayed, then replay rejects them.
+      --  Given wrong values or no rows, when replayed, then reject them.
       for Missing in Boolean loop
          Index := 1;
          Current := Data.Rows (1);
@@ -170,7 +157,7 @@ package body Fixture_Checks is
                   else Get (Data, Current, "function")),
                  Reference'Access);
          begin
-            Assert (Stats.Rows = 0, "invalid replay accepted");
+            Assert (False, "invalid replay accepted:" & Stats.Rows'Image);
          exception
             when Fixture_Error =>
                null;

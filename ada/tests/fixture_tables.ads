@@ -20,17 +20,6 @@ is
    function Get
      (Data : Table; Row : Fields.Vector; Name : String) return String;
    function Number (Text : String) return Long_Float;
-   type Optional_Value (Present : Boolean := False) is record
-      case Present is
-         when True =>
-            Value : Long_Float;
-
-         when False =>
-            null;
-      end case;
-   end record;
-   function Optional_Number (Text : String) return Optional_Value;
-
    generic
       with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
    package Replays is
