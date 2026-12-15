@@ -32,3 +32,4 @@ XLL build and lint passed. Wine stopped because /run/user/1000 is read-only; rer
 The gate rerun with both temporary directories has passed repository lint and core tests again. Waiting for completion; source files remain stable.
 The current gate rerun passed workspace, SIMD, no_std and documentation checks. It is continuing through the binding checks toward the Wine harness.
 Go lint, race tests, cross builds and standalone tests passed again. Ada regression tests passed; the gate continues without a new failure.
+Ada proofs and both Python suites passed in the current rerun. The gate is rebuilding and checking the Python wheel before Perl and MATLAB.
