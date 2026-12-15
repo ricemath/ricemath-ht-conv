@@ -14,3 +14,4 @@ Full-gate checks continue; the Ada implementation and focused replay are complet
 Full-gate checks continue; the Ada implementation and focused replay are complete. Waiting for the remaining gate steps without changing tested code.
 Full-gate checks continue; the Ada implementation and focused replay are complete. Waiting for the remaining gate steps without changing tested code.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so all caches are writable.
+The full gate rerun continues with writable local caches. No implementation changes since the passing Ada replay and property tests.
