@@ -10,3 +10,4 @@ Focused AUnit tests pass for both precisions, including generated data, input or
 The complete AUnit executable passes in 0.94 seconds. The gate has passed fixture integrity, specs, Rust formatting, clippy, and lint-standard checks; broader language checks continue.
 No further implementation changes are needed after focused tests. The full gate continues through Rust and binding validation; waiting for its final result.
 The first full-gate Rust test build is still compiling with the gate's two-job limit. Focused Ada tests remain green; no fixture, shared Rust, or gate edits were made.
+Full-gate checks continue; the Ada implementation and focused replay are complete. Waiting for the remaining gate steps without changing tested code.
