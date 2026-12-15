@@ -62,7 +62,9 @@ procedure Convection_Tests is
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      procedure Standard (Id, Rows, Errors, Flags, X : Natural);
       procedure Standard (Id, Rows, Errors, Flags, X : Natural) is
+         function Eval (Variant : String; A : Args) return Estimate_Result;
          function Eval (Variant : String; A : Args) return Estimate_Result is
             pragma Unreferenced (Variant);
          begin
@@ -73,7 +75,7 @@ procedure Convection_Tests is
          Failures : Fixture_Reader.Field_Vectors.Vector;
       begin
          Run (T, Names (Id), R, Failures);
-         Assert (Failures.Is_Empty, Names (Id) & " replay");
+         Assert (Failures.Is_Empty, Names.Element (Id) & " replay");
          Assert
            (R.Rows = Rows
             and R.Error_Rows = Errors
@@ -81,9 +83,11 @@ procedure Convection_Tests is
             and R.X_Rows = X,
             "counts");
       end Standard;
+      procedure More;
       procedure More is
          Data  : constant Fixture_Reader.Table := Fixture_Reader.Read (Extra);
          Count : Natural := 0;
+         procedure Row_Check (Row : Fixture_Reader.Row);
          procedure Row_Check (Row : Fixture_Reader.Row) is
             function N (I : Natural) return Long_Float
             is (Fixture_Reader.Number (Row (I)));
@@ -126,6 +130,7 @@ procedure Convection_Tests is
          end loop;
          Assert (Count >= 100, "extra coverage");
       end More;
+      procedure Agreement (Id : Natural; A : Args);
       procedure Agreement (Id : Natural; A : Args) is
          B : Dargs (A'Range);
       begin
@@ -137,6 +142,7 @@ procedure Convection_Tests is
             <= 32.0 * Long_Float (Epsilon) * Ref (Id, B).Value.Value,
             "float agreement");
       end Agreement;
+      procedure Properties;
       procedure Properties is
          type Grid is array (Positive range <>) of Real;
          type Points is array (Positive range <>) of Args (1 .. 3);

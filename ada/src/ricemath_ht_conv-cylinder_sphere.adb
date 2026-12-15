@@ -1,4 +1,5 @@
 with Ricemath_Ht_Conv.Float_Ops;
+with Ricemath_Ht_Conv.Correlation;
 
 package body Ricemath_Ht_Conv.Cylinder_Sphere
   with SPARK_Mode => Off  --  Correlations use float arithmetic.
@@ -7,44 +8,16 @@ is
    package Ops is new Float_Ops (Real);
    use Ops;
    function C (V : Long_Float) return Real renames From_F64;
-   function Validate
-     (Re, Pr, Third : Real; Name : String) return Estimate_Result;
-   function Validate
-     (Re, Pr, Third : Real; Name : String) return Estimate_Result
-   is
-      Reason : constant String := "must be finite and greater than 0";
-      function Bad (Field : String) return Estimate_Result
-      is (Invalid_Input, Field'Length, Reason'Length, Invalid (Field, Reason));
-   begin
-      if not Is_Finite (Re) or else not (Re > Zero) then
-         return Bad ("re");
-      elsif not Is_Finite (Pr) or else not (Pr > Zero) then
-         return Bad ("pr");
-      elsif Name /= ""
-        and then (not Is_Finite (Third) or else not (Third > Zero))
-      then
-         return Bad (Name);
-      end if;
-      return (Success, 0, 0, (0, One, ""));
-   end Validate;
+   package Checks is new Correlation (Numbers);
+   use Checks;
    function Flag (Name : String; V : Real; Lo, Hi : Long_Float) return String;
    function Flag (Name : String; V : Real; Lo, Hi : Long_Float) return String
    is (if V >= C (Lo) and V <= C (Hi) then "" else Name);
-   function Finish (Nu : Real; Name : String) return Estimate_Result;
-   function Finish (Nu : Real; Name : String) return Estimate_Result is
-      Reason : constant String :=
-        "the correlation gives no finite value greater than 0 here";
-   begin
-      if not Is_Finite (Nu) or else not (Nu > Zero) then
-         return (No_Value, 0, Reason'Length, No_Result (Reason));
-      end if;
-      return (Success, Name'Length, 0, (Name'Length, Nu, Name));
-   end Finish;
    function Churchill_Bernstein_Cylinder_Nusselt
      (Re, Pr : Real) return Estimate_Result
    is
       Checked          : constant Estimate_Result :=
-        Validate (Re, Pr, One, "");
+        Validate (Re, Pr, One, "re");
       A, W, Den, F, Nu : Real;
    begin
       if Checked.Kind /= Success then
@@ -61,7 +34,7 @@ is
      (Re, Pr, Pr_Wall : Real) return Estimate_Result
    is
       Checked : constant Estimate_Result :=
-        Validate (Re, Pr, Pr_Wall, "pr_wall");
+        Validate (Re, Pr, Pr_Wall, "re", "pr_wall");
       Coef, M : Long_Float;
       N, Nu   : Real;
    begin
@@ -96,7 +69,7 @@ is
      (Re, Pr, Viscosity_Ratio : Real) return Estimate_Result
    is
       Checked        : constant Estimate_Result :=
-        Validate (Re, Pr, Viscosity_Ratio, "viscosity_ratio");
+        Validate (Re, Pr, Viscosity_Ratio, "re", "viscosity_ratio");
       R13, Inner, Nu : Real;
    begin
       if Checked.Kind /= Success then
@@ -115,7 +88,7 @@ is
             else Flag ("viscosity_ratio", Viscosity_Ratio, 1.0, 3.2)));
    end Whitaker_Sphere_Nusselt;
    function Fand_Cylinder_Nusselt (Re, Pr : Real) return Estimate_Result is
-      Checked : constant Estimate_Result := Validate (Re, Pr, One, "");
+      Checked : constant Estimate_Result := Validate (Re, Pr, One, "re");
       Nu      : Real;
    begin
       if Checked.Kind /= Success then
@@ -130,7 +103,7 @@ is
      (Re, Pr, Viscosity_Ratio : Real) return Estimate_Result
    is
       Checked : constant Estimate_Result :=
-        Validate (Re, Pr, Viscosity_Ratio, "viscosity_ratio");
+        Validate (Re, Pr, Viscosity_Ratio, "re", "viscosity_ratio");
       Nu      : Real;
    begin
       if Checked.Kind /= Success then
@@ -150,7 +123,7 @@ is
    function Sanitjai_Goldstein_Cylinder_Nusselt
      (Re, Pr : Real) return Estimate_Result
    is
-      Checked   : constant Estimate_Result := Validate (Re, Pr, One, "");
+      Checked   : constant Estimate_Result := Validate (Re, Pr, One, "re");
       Blend, Nu : Real;
    begin
       if Checked.Kind /= Success then
