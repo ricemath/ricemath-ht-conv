@@ -178,7 +178,7 @@ fn every_rust_block_has_a_runnable_copy() {
                 statement.push(' ');
                 continue;
             }
-            let whole = std::mem::take(&mut statement);
+            let whole = core::mem::take(&mut statement);
             let skipped = whole.is_empty()
                 || whole.starts_with("use ")
                 || whole.starts_with("fn main")
