@@ -96,25 +96,11 @@ procedure Convection_Tests is
 
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
-      Seen     : Natural := 0;
-      Counts   : constant array (0 .. 16) of Natural :=
-        [151,
-         151,
-         53,
-         194,
-         132,
-         0,
-         0,
-         0,
-         14,
-         35,
-         299,
-         131,
-         44,
-         44,
-         50,
-         162,
-         33];
+      Seen       : Natural := 0;
+      Counts     : constant array (0 .. 4) of Natural :=
+        [151, 151, 53, 194, 132];
+      New_Counts : constant array (8 .. 16) of Natural :=
+        [14, 35, 299, 131, 44, 44, 50, 162, 33];
       procedure Standard (Id : Natural);
       procedure Standard (Id : Natural) is
          function Eval (Variant : String; A : Args) return Estimate_Result;
@@ -173,7 +159,7 @@ procedure Convection_Tests is
              elsif Id < 8
              then R.Rows > 30
              elsif Id < 17
-             then R.Rows = Counts (Id)
+             then R.Rows = New_Counts (Id)
              else R.Rows > 0),
             "counts");
          if Id in 5 .. 7 then
@@ -268,8 +254,8 @@ procedure Convection_Tests is
             end loop;
          end loop;
       end Cross_Precision;
-      Previous : Real;
-      Res      : constant Args :=
+      Previous   : Real;
+      Res        : constant Args :=
         [0.1, 1.0, 10.0, 100.0, 1000.0, 1.0E4, 1.0E5, 1.0E6];
    begin
       for Id in 0 .. 1 loop
