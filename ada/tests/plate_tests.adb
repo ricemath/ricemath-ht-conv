@@ -134,7 +134,7 @@ procedure Plate_Tests is
          Norm.Append ("-", 2);
          T.Rows.Append (Norm);
       end loop;
-      for I in 0 .. 7 loop
+      for I in 0 .. 9 loop
          Id := I;
          Run (T, Names (I), R, Errors);
          Assert
