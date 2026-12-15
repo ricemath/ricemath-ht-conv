@@ -42,17 +42,17 @@ package body Ricemath_Ht_Conv.Tube_Bank is
    procedure Coefficients
      (Layout : Tube_Layout; Re, St_Over_Sl : Real; Coef : out Real;
       Exponent : out Long_Float) is
-      Aligned : constant Boolean := Layout = Aligned;
+      Is_Aligned : constant Boolean := Layout = Aligned;
    begin
       Exponent := 0.40;
       if Re < C (100.0) then
-         Coef := C (if Aligned then 0.80 else 0.90);
+         Coef := C (if Is_Aligned then 0.80 else 0.90);
       elsif Re < C (1000.0) then
          Coef := C (0.51);
          Exponent := 0.50;
       elsif Re < C (2.0E5) then
-         Exponent := (if Aligned then 0.63 else 0.60);
-         if Aligned then
+         Exponent := (if Is_Aligned then 0.63 else 0.60);
+         if Is_Aligned then
             Coef := C (0.27);
          elsif St_Over_Sl < C (2.0) then
             Coef := C (0.35) * Powf (St_Over_Sl, C (0.2));
