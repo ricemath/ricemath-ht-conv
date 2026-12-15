@@ -15,3 +15,5 @@ The gate then stopped at its read-only git archive step because the launcher git
 Final scope check: four new Ada test/helper files, existing AUnit runner registration, and the required notes and owner-question artifact. New helper/test files total 558 lines; no fixtures or gate files changed.
 The gate rerun is still progressing with system Git and a writable cache; no source changes are needed for these environment adjustments.
 The full gate remains active in its later checks. Reader and replay code is complete and AUnit passed in under one second; no libm source has been read.
+The gate has passed the Python checks and reached the Perl distribution and lint checks. No task files changed during the gate run.
+Final: full gate failed as shown in tool output. Focused AUnit and all 10 Ada harness tests passed. Reader/replay are complete; float helpers and bit tests await provenance approval in NEEDS_OWNER.json.
