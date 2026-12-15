@@ -129,7 +129,8 @@ package body Ricemath_Ht_Conv.Float_Ops is
          return V;
       end if;
       R := Powf (Abs_Of (V), 1.0 / 3.0);
-      R := R - (R * R * R - Abs_Of (V)) / (3.0 * R * R);
+      --  Divide before correction so a finite input cannot overflow R cubed.
+      R := R - (R - (Abs_Of (V) / R) / R) / 3.0;
       return (if V < 0.0 then -R else R);
    end Cbrt;
 end Ricemath_Ht_Conv.Float_Ops;
