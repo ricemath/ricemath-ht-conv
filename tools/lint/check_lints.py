@@ -289,7 +289,7 @@ def rule_r1(root: pathlib.Path) -> list[str]:
         '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
         '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
     )
-    if policy not in text or '#![deny(unsafe_code)]' in text:
+    if policy not in text or "#![deny(unsafe_code)]" in text:
         faults.append("src/lib.rs: needs the feature-gated forbid and deny unsafe policy")
     exception = (
         '#[cfg(feature = "simd")]\n'

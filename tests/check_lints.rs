@@ -84,3 +84,33 @@ with tempfile.TemporaryDirectory() as tmp:
 "#,
     );
 }
+
+#[test]
+fn only_the_gated_simd_module_can_expect_unsafe() {
+    // Given the SIMD policy, when R1 checks mutations, then misplaced or missing rules fail.
+    probe(
+        r#"
+source = pathlib.Path(checker['__file__']).resolve().parents[2]
+with tempfile.TemporaryDirectory() as tmp:
+    root = pathlib.Path(tmp)
+    (root / 'src').mkdir()
+    (root / 'Cargo.toml').write_text((source / 'Cargo.toml').read_text())
+    original = (source / 'src/lib.rs').read_text()
+    lib = root / 'src/lib.rs'
+    lib.write_text(original)
+    assert not checker['rule_r1'](root)
+    for old, new in [
+        ('#[cfg(feature = "simd")]', ''),
+        ('#![cfg_attr(feature = "simd", deny(unsafe_code))]', ''),
+        ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', '#![deny(unsafe_code)]'),
+    ]:
+        assert old in original
+        lib.write_text(original.replace(old, new))
+        assert checker['rule_r1'](root), (old, new)
+    lib.write_text(original)
+    (root / 'src/other.rs').write_text(
+        '#[expect(unsafe_code, reason = "wrong place")] fn other() {}')
+    assert checker['rule_r1'](root)
+"#,
+    );
+}
