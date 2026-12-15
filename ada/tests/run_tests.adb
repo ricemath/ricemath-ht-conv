@@ -18,18 +18,12 @@ with Ricemath_Ht_Conv;
 procedure Run_Tests is
    package Api_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
-      procedure Check_Convection (Test : in out Fixture);
       procedure Check_Api (Test : in out Fixture);
       procedure Check_Helpers (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
       procedure Check_Replay (Test : in out Fixture);
    end Api_Tests;
    package body Api_Tests is
-      procedure Check_Convection (Test : in out Fixture) is
-         pragma Unreferenced (Test);
-      begin
-         Convection_Tests;
-      end Check_Convection;
       use AUnit.Assertions;
       use Ricemath_Ht_Conv;
       generic
@@ -223,6 +217,7 @@ procedure Run_Tests is
          end Echo;
          procedure Run_Replay is new Replay (Double, Args, Echo);
       begin
+         Convection_Tests;
          Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert
            (Failures.Is_Empty
@@ -282,9 +277,6 @@ procedure Run_Tests is
         (Caller.Create ("fixture reader", Api_Tests.Check_Reader'Access));
       Result.Add_Test
         (Caller.Create ("fixture replay", Api_Tests.Check_Replay'Access));
-      Result.Add_Test
-        (Caller.Create
-           ("annulus and cylinder sphere", Api_Tests.Check_Convection'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

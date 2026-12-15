@@ -24,32 +24,25 @@ procedure Convection_Tests is
       use Numbers;
       subtype Real is Real_Type;
       type Args is array (Positive range <>) of Real;
-      function F (Id : Natural; A : Args) return Estimate_Result;
-      function F (Id : Natural; A : Args) return Estimate_Result is
-         package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
-         package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
-      begin
-         if Id = 0 then
-            return
+      package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
+      package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
+      function F (Id : Natural; A : Args) return Estimate_Result
+      is (case Id is
+            when 0      =>
               Ann.Concentric_Cylinders_Conductivity_Ratio
-                (A (1), A (2), A (3));
-         elsif Id = 1 then
-            return
-              Ann.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3));
-         elsif Id = 2 then
-            return Cyl.Churchill_Bernstein_Cylinder_Nusselt (A (1), A (2));
-         elsif Id = 3 then
-            return Cyl.Zukauskas_Cylinder_Nusselt (A (1), A (2), A (3));
-         elsif Id = 4 then
-            return Cyl.Whitaker_Sphere_Nusselt (A (1), A (2), A (3));
-         elsif Id = 5 then
-            return Cyl.Fand_Cylinder_Nusselt (A (1), A (2));
-         elsif Id = 6 then
-            return Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3));
-         else
-            return Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2));
-         end if;
-      end F;
+                (A (1), A (2), A (3)),
+            when 1      =>
+              Ann.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3)),
+            when 2      =>
+              Cyl.Churchill_Bernstein_Cylinder_Nusselt (A (1), A (2)),
+            when 3      =>
+              Cyl.Zukauskas_Cylinder_Nusselt (A (1), A (2), A (3)),
+            when 4      => Cyl.Whitaker_Sphere_Nusselt (A (1), A (2), A (3)),
+            when 5      => Cyl.Fand_Cylinder_Nusselt (A (1), A (2)),
+            when 6      =>
+              Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3)),
+            when others =>
+              Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2)));
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
       Seen     : Natural := 0;
