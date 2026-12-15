@@ -1,4 +1,5 @@
 with Ada.Command_Line;
+with Fixture_Checks;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
@@ -89,6 +90,7 @@ procedure Run_Tests is
    end Api_Tests;
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Api_Tests.Fixture);
+   package Fixtures is new AUnit.Test_Caller (Fixture_Checks.Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -96,6 +98,12 @@ procedure Run_Tests is
    begin
       Result.Add_Test
         (Caller.Create ("public API", Api_Tests.Check_Api'Access));
+      Result.Add_Test
+        (Fixtures.Create
+           ("fixture reader", Fixture_Checks.Check_Reader'Access));
+      Result.Add_Test
+        (Fixtures.Create
+           ("fixture replay", Fixture_Checks.Check_Replay'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

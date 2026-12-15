@@ -1,0 +1,120 @@
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Fixture_Tables;
+with Ricemath_Ht_Conv;
+
+package body Fixture_Checks is
+   use AUnit.Assertions;
+   use Fixture_Tables;
+
+   procedure Check_Reader (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      File : Ada.Text_IO.File_Type;
+      Bad  : Boolean := False;
+      procedure Check_File (Path : String);
+      procedure Check_File (Path : String) is
+         Data : constant Table := Read (Path);
+      begin
+         Assert (Natural (Data.Rows.Length) = 4026, "Go reader row count");
+         Assert (Natural (Data.Columns.Length) = 15, "all columns");
+         Assert (Column (Data, "function") = 1, "column lookup");
+         Assert (Column (Data, "mono") = 15, "last column");
+         Assert (Column (Data, "absent") = 0, "absent column");
+      end Check_File;
+   begin
+      --  Given each fixture, when read, then counts match TestSharedFixtures.
+      Check_File ("tests/fixtures/values.tsv");
+      Check_File ("tests/fixtures/values_f32.tsv");
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
+                          "target/ada/reader-test.tsv");
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT);
+      Ada.Text_IO.Put_Line (File, ASCII.HT & "x" & ASCII.HT);
+      Ada.Text_IO.Close (File);
+      declare
+         Data : constant Table := Read ("target/ada/reader-test.tsv");
+      begin
+         Assert (Natural (Data.Rows.Length) = 1, "one row");
+         Assert (Data.Rows (1).Element (1) = "", "leading empty field");
+         Assert (Data.Rows (1).Element (3) = "", "trailing empty field");
+      end;
+      Ada.Text_IO.Open (File, Ada.Text_IO.Append_File,
+                        "target/ada/reader-test.tsv");
+      Ada.Text_IO.Put_Line (File, "bad");
+      Ada.Text_IO.Close (File);
+      --  Given a bad row, when read, then its physical line is in the error.
+      begin
+         declare
+            Data : constant Table := Read ("target/ada/reader-test.tsv");
+         begin
+            Assert (Data.Rows.Is_Empty, "bad row accepted");
+         end;
+      exception
+         when Fault : Fixture_Error =>
+            Bad := Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (Fault), ":4:") > 0;
+      end;
+      Assert (Bad, "bad row must name line 4");
+      Assert (not Optional_Number ("-").Present, "absent number");
+      Assert (Number ("1.25") = 1.25, "decimal number");
+      Assert (not Number ("nan")'Valid, "NaN field");
+      Assert (Number ("inf") > Long_Float'Last, "positive infinity");
+      Assert (Number ("-inf") < -Long_Float'Last, "negative infinity");
+      Bad := False;
+      begin
+         declare
+            Value : constant Long_Float := Number ("");
+         begin
+            Assert (Value = 0.0, "empty numeric field accepted");
+         end;
+      exception
+         when Fixture_Error =>
+            Bad := True;
+      end;
+      Assert (Bad, "empty numeric field rejected");
+   end Check_Reader;
+
+   procedure Check_Replay (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      package Replay is new Replays (Ricemath_Ht_Conv.Double);
+      use Replay;
+      Data : constant Table := Read ("tests/fixtures/values.tsv");
+      function Identity (Variant : String; Args : Arguments)
+                         return Ricemath_Ht_Conv.Double.Estimate_Result;
+      function Identity (Variant : String; Args : Arguments)
+                         return Ricemath_Ht_Conv.Double.Estimate_Result is
+         pragma Unreferenced (Variant);
+      begin
+         return (Ricemath_Ht_Conv.Success, 0, 0, (0, Args (1), ""));
+      end Identity;
+      Bad : Boolean := False;
+   begin
+      --  Given wrong values, when replayed, then route O rejects the result.
+      begin
+         declare
+            Result : constant Report := Run
+              (Data, "churchill_chu_vertical_plate_nusselt", Identity'Access);
+         begin
+            Assert (Result.Rows = 0, "perturbed result accepted");
+         end;
+      exception
+         when Fixture_Error =>
+            Bad := True;
+      end;
+      Assert (Bad, "replay rejects wrong values");
+      Bad := False;
+      begin
+         declare
+            Result : constant Report := Run (Data, "absent", Identity'Access);
+         begin
+            Assert (Result.Rows > 0, "missing function accepted");
+         end;
+      exception
+         when Fixture_Error =>
+            Bad := True;
+      end;
+      Assert (Bad, "replay rejects missing rows");
+   end Check_Replay;
+end Fixture_Checks;
