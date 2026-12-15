@@ -10,139 +10,122 @@ is
    function C (V : Long_Float) return Real renames From_F64;
    package Checks is new Correlation (Numbers);
    use Checks;
-   function Flag (Name : String; V : Real; Lo, Hi : Long_Float) return String;
-   function Flag (Name : String; V : Real; Lo, Hi : Long_Float) return String
-   is (if V >= C (Lo) and V <= C (Hi) then "" else Name);
+   type Model is (Bernstein, Zukauskas, Whitaker, Fand, Perkins, Goldstein);
+   function Formula (Id : Model; Re, Pr, V : Real) return Real;
+   function Formula (Id : Model; Re, Pr, V : Real) return Real is
+      A, W, Den, F, N, R13, Inner, Blend : Real;
+      Coef, M                            : Long_Float;
+   begin
+      case Id is
+         when Bernstein =>
+            A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
+            W := Cbrt (C (0.4) / Pr);
+            Den := Sqrt (Sqrt (One + W * W));
+            F := Powf (One + Powf (Re / C (282000.0), C (0.625)), C (0.8));
+            return C (0.3) + (A / Den) * F;
+
+         when Zukauskas =>
+            Coef :=
+              (if Re < C (40.0)
+               then 0.75
+               elsif Re < C (1000.0)
+               then 0.51
+               elsif Re < C (2.0E5)
+               then 0.26
+               else 0.076);
+            M :=
+              (if Re < C (40.0)
+               then 0.4
+               elsif Re < C (1000.0)
+               then 0.5
+               elsif Re < C (2.0E5)
+               then 0.6
+               else 0.7);
+            N := C ((if Pr <= C (10.0) then 0.37 else 0.36));
+            return
+              ((C (Coef) * Powf (Re, C (M))) * Powf (Pr, N))
+              * Sqrt (Sqrt (Pr / V));
+
+         when Whitaker  =>
+            R13 := Cbrt (Re);
+            Inner := C (0.4) * Sqrt (Re) + C (0.06) * (R13 * R13);
+            return Two + (Inner * Powf (Pr, C (0.4))) * Sqrt (Sqrt (V));
+
+         when Fand      =>
+            return
+              (C (0.35)
+               + C (0.34) * Sqrt (Re)
+               + C (0.15) * Powf (Re, C (0.58)))
+              * Powf (Pr, C (0.3));
+
+         when Perkins   =>
+            return
+              (C (0.31) * Sqrt (Re) + C (0.11) * Powf (Re, C (0.67)))
+              * Powf (Pr, C (0.4))
+              * Sqrt (Sqrt (V));
+
+         when Goldstein =>
+            Blend :=
+              Powf (C (6.5), C (-5.0))
+              * Exp (-Re / C (1000.0))
+              + Powf (C (0.031) * Powf (Re, C (0.8)), C (-5.0));
+            return
+              C (0.446)
+              * Sqrt (Re)
+              * Powf (Pr, C (0.35))
+              + C (0.528) * Powf (Blend, C (-0.2)) * Powf (Pr, C (0.42));
+      end case;
+   end Formula;
+   function Evaluate (Id : Model; Re, Pr, V : Real) return Estimate_Result;
+   function Evaluate (Id : Model; Re, Pr, V : Real) return Estimate_Result is
+      Third   : constant String :=
+        (if Id = Zukauskas
+         then "pr_wall"
+         elsif Id in Whitaker | Perkins
+         then "viscosity_ratio"
+         else "");
+      Checked : constant Estimate_Result := Validate (Re, Pr, V, "re", Third);
+      type Bounds is array (1 .. 4) of Long_Float;
+      Limits  : constant array (Model) of Bounds :=
+        [(0.0, 0.0, 0.0, 0.0),
+         (1.0, 1.0E6, 0.7, 500.0),
+         (3.5, 7.6E4, 0.71, 380.0),
+         (0.1, 1.0E5, 0.0, 0.0),
+         (2.0E3, 1.2E5, 1.0, 7.0),
+         (2.0E3, 9.0E4, 0.7, 176.0)];
+      B       : constant Bounds := Limits (Id);
+   begin
+      if Checked.Kind /= Success then
+         return Checked;
+      end if;
+      return
+        Finish
+          (Formula (Id, Re, Pr, V),
+           (if Id = Bernstein
+            then (if Re * Pr >= C (0.2) then "" else "pe")
+            elsif not (Re >= C (B (1)) and Re <= C (B (2)))
+            then "re"
+            elsif Id /= Fand and then not (Pr >= C (B (3)) and Pr <= C (B (4)))
+            then "pr"
+            elsif Id = Whitaker and then not (V >= One and V <= C (3.2))
+            then "viscosity_ratio"
+            else ""));
+   end Evaluate;
    function Churchill_Bernstein_Cylinder_Nusselt
      (Re, Pr : Real) return Estimate_Result
-   is
-      Checked          : constant Estimate_Result :=
-        Validate (Re, Pr, One, "re");
-      A, W, Den, F, Nu : Real;
-   begin
-      if Checked.Kind /= Success then
-         return Checked;
-      end if;
-      A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
-      W := Cbrt (C (0.4) / Pr);
-      Den := Sqrt (Sqrt (One + W * W));
-      F := Powf (One + Powf (Re / C (282000.0), C (0.625)), C (0.8));
-      Nu := C (0.3) + (A / Den) * F;
-      return Finish (Nu, (if Re * Pr >= C (0.2) then "" else "pe"));
-   end Churchill_Bernstein_Cylinder_Nusselt;
+   is (Evaluate (Bernstein, Re, Pr, One));
    function Zukauskas_Cylinder_Nusselt
      (Re, Pr, Pr_Wall : Real) return Estimate_Result
-   is
-      Checked : constant Estimate_Result :=
-        Validate (Re, Pr, Pr_Wall, "re", "pr_wall");
-      Coef, M : Long_Float;
-      N, Nu   : Real;
-   begin
-      if Checked.Kind /= Success then
-         return Checked;
-      end if;
-      if Re < C (40.0) then
-         Coef := 0.75;
-         M := 0.4;
-      elsif Re < C (1000.0) then
-         Coef := 0.51;
-         M := 0.5;
-      elsif Re < C (2.0E5) then
-         Coef := 0.26;
-         M := 0.6;
-      else
-         Coef := 0.076;
-         M := 0.7;
-      end if;
-      N := C ((if Pr <= C (10.0) then 0.37 else 0.36));
-      Nu :=
-        ((C (Coef) * Powf (Re, C (M))) * Powf (Pr, N))
-        * Sqrt (Sqrt (Pr / Pr_Wall));
-      return
-        Finish
-          (Nu,
-           (if Flag ("re", Re, 1.0, 1.0E6) /= ""
-            then "re"
-            else Flag ("pr", Pr, 0.7, 500.0)));
-   end Zukauskas_Cylinder_Nusselt;
+   is (Evaluate (Zukauskas, Re, Pr, Pr_Wall));
    function Whitaker_Sphere_Nusselt
      (Re, Pr, Viscosity_Ratio : Real) return Estimate_Result
-   is
-      Checked        : constant Estimate_Result :=
-        Validate (Re, Pr, Viscosity_Ratio, "re", "viscosity_ratio");
-      R13, Inner, Nu : Real;
-   begin
-      if Checked.Kind /= Success then
-         return Checked;
-      end if;
-      R13 := Cbrt (Re);
-      Inner := C (0.4) * Sqrt (Re) + C (0.06) * (R13 * R13);
-      Nu := Two + (Inner * Powf (Pr, C (0.4))) * Sqrt (Sqrt (Viscosity_Ratio));
-      return
-        Finish
-          (Nu,
-           (if Flag ("re", Re, 3.5, 7.6E4) /= ""
-            then "re"
-            elsif Flag ("pr", Pr, 0.71, 380.0) /= ""
-            then "pr"
-            else Flag ("viscosity_ratio", Viscosity_Ratio, 1.0, 3.2)));
-   end Whitaker_Sphere_Nusselt;
-   function Fand_Cylinder_Nusselt (Re, Pr : Real) return Estimate_Result is
-      Checked : constant Estimate_Result := Validate (Re, Pr, One, "re");
-      Nu      : Real;
-   begin
-      if Checked.Kind /= Success then
-         return Checked;
-      end if;
-      Nu :=
-        (C (0.35) + C (0.34) * Sqrt (Re) + C (0.15) * Powf (Re, C (0.58)))
-        * Powf (Pr, C (0.3));
-      return Finish (Nu, Flag ("re", Re, 0.1, 1.0E5));
-   end Fand_Cylinder_Nusselt;
+   is (Evaluate (Whitaker, Re, Pr, Viscosity_Ratio));
+   function Fand_Cylinder_Nusselt (Re, Pr : Real) return Estimate_Result
+   is (Evaluate (Fand, Re, Pr, One));
    function Perkins_Leppert_Cylinder_Nusselt
      (Re, Pr, Viscosity_Ratio : Real) return Estimate_Result
-   is
-      Checked : constant Estimate_Result :=
-        Validate (Re, Pr, Viscosity_Ratio, "re", "viscosity_ratio");
-      Nu      : Real;
-   begin
-      if Checked.Kind /= Success then
-         return Checked;
-      end if;
-      Nu :=
-        (C (0.31) * Sqrt (Re) + C (0.11) * Powf (Re, C (0.67)))
-        * Powf (Pr, C (0.4))
-        * Sqrt (Sqrt (Viscosity_Ratio));
-      return
-        Finish
-          (Nu,
-           (if Flag ("re", Re, 2.0E3, 1.2E5) /= ""
-            then "re"
-            else Flag ("pr", Pr, 1.0, 7.0)));
-   end Perkins_Leppert_Cylinder_Nusselt;
+   is (Evaluate (Perkins, Re, Pr, Viscosity_Ratio));
    function Sanitjai_Goldstein_Cylinder_Nusselt
      (Re, Pr : Real) return Estimate_Result
-   is
-      Checked   : constant Estimate_Result := Validate (Re, Pr, One, "re");
-      Blend, Nu : Real;
-   begin
-      if Checked.Kind /= Success then
-         return Checked;
-      end if;
-      Blend :=
-        Powf (C (6.5), C (-5.0))
-        * Exp (-Re / C (1000.0))
-        + Powf (C (0.031) * Powf (Re, C (0.8)), C (-5.0));
-      Nu :=
-        C (0.446)
-        * Sqrt (Re)
-        * Powf (Pr, C (0.35))
-        + C (0.528) * Powf (Blend, C (-0.2)) * Powf (Pr, C (0.42));
-      return
-        Finish
-          (Nu,
-           (if Flag ("re", Re, 2.0E3, 9.0E4) /= ""
-            then "re"
-            else Flag ("pr", Pr, 0.7, 176.0)));
-   end Sanitjai_Goldstein_Cylinder_Nusselt;
+   is (Evaluate (Goldstein, Re, Pr, One));
 end Ricemath_Ht_Conv.Cylinder_Sphere;

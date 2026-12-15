@@ -56,9 +56,29 @@ procedure Convection_Tests is
       subtype Real is Real_Type;
       package Ops is new Ricemath_Ht_Conv.Float_Ops (Real);
       type Args is array (Positive range <>) of Real;
-      function F is new Dispatch (Numbers, Args);
+      function Raw is new Dispatch (Numbers, Args);
       type Dargs is array (Positive range <>) of Long_Float;
       function Ref is new Dispatch (Double, Dargs);
+      function F (Id : Natural; A : Args) return Estimate_Result;
+      function F (Id : Natural; A : Args) return Estimate_Result is
+         Got : constant Estimate_Result := Raw (Id, A);
+         B   : Dargs (A'Range);
+      begin
+         if Got.Kind = Success then
+            for I in A'Range loop
+               B (I) := Long_Float (A (I));
+            end loop;
+            declare
+               R : constant Long_Float := Ref (Id, B).Value.Value;
+            begin
+               Assert
+                 (abs (Long_Float (Got.Value.Value) - R)
+                  <= 32.0 * Long_Float (Epsilon) * R,
+                  "float agreement");
+            end;
+         end if;
+         return Got;
+      end F;
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
@@ -130,31 +150,9 @@ procedure Convection_Tests is
          end loop;
          Assert (Count >= 100, "extra coverage");
       end More;
-      procedure Agreement (Id : Natural; A : Args);
-      procedure Agreement (Id : Natural; A : Args) is
-         B : Dargs (A'Range);
-      begin
-         for I in A'Range loop
-            B (I) := Long_Float (A (I));
-         end loop;
-         Assert
-           (abs (Long_Float (Y (Id, A)) - Ref (Id, B).Value.Value)
-            <= 32.0 * Long_Float (Epsilon) * Ref (Id, B).Value.Value,
-            "float agreement");
-      end Agreement;
       procedure Properties;
       procedure Properties is
          type Grid is array (Positive range <>) of Real;
-         type Points is array (Positive range <>) of Args (1 .. 3);
-         Ann    : constant Points :=
-           [[1.0E4, Real (Long_Float'(0.7)), 2.0],
-            [1.0E6, 7.0, 1.5],
-            [1.0E8, Real (Long_Float'(0.7)), 4.0]];
-         Cyl    : constant Points :=
-           [[3.5, Real (Long_Float'(0.71)), 0.8],
-            [1000.0, 10.0, 12.0],
-            [76000.0, 380.0, 300.0]];
-         Ratios : constant Grid := [1.0, 2.0, Real (Long_Float'(3.2))];
       begin
          for Id in 0 .. 1 loop
             Assert
@@ -172,9 +170,7 @@ procedure Convection_Tests is
                  (F (Id, [Ra, 0.7, 2.0]).Value.Out_Of_Range = "ra",
                   "effective Rayleigh flags");
             end loop;
-            for A of Ann loop
-               Agreement (Id, A);
-            end loop;
+
          end loop;
          Assert
            (abs (Y (2, [1.0E-10, 1.0]) - Real (Long_Float'(0.3))) < 1.0E-4
@@ -187,11 +183,6 @@ procedure Convection_Tests is
                  - 1.0)
             <= 32.0 * Epsilon,
             "wall Prandtl ratio");
-         for I in Cyl'Range loop
-            Agreement (2, Cyl (I));
-            Agreement (3, Cyl (I));
-            Agreement (4, [Cyl (I) (1), Cyl (I) (2), Ratios (I)]);
-         end loop;
          for Id in 5 .. 7 loop
             for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
                declare
@@ -210,7 +201,6 @@ procedure Convection_Tests is
                   loop
                      Assert (Y (Id, [Re, Pr, 1.5]) > Previous, "rising Re");
                      Previous := Y (Id, [Re, Pr, 1.5]);
-                     Agreement (Id, [Re, Pr, 1.5]);
                   end loop;
                end;
             end loop;
