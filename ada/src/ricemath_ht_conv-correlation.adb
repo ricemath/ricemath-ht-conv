@@ -86,13 +86,11 @@ package body Ricemath_Ht_Conv.Correlation is
       Ann      : constant Boolean := Id in Ac | Asph;
       First    : constant String := (if Ann then "ra" else "re");
       Third    : constant String :=
-        (if Ann
-         then "diameter_ratio"
-         elsif Id = Z
-         then "pr_wall"
-         elsif Id in Wh | Pl
-         then "viscosity_ratio"
-         else "");
+        (case Id is
+           when Ac | Asph => "diameter_ratio",
+           when Z         => "pr_wall",
+           when Wh | Pl   => "viscosity_ratio",
+           when others    => "");
       Pos      : constant String := "must be finite and greater than 0";
       Nonneg   : constant String := "must be finite and at least 0";
       Ratio    : constant String := "must be finite and greater than 1";

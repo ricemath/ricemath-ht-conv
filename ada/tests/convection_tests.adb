@@ -77,23 +77,23 @@ procedure Convection_Tests is
                Data.Rows.Prepend (Data.Columns);
                T.Rows.Clear;
                for V of Data.Rows loop
-                  T.Rows.Append
-                    (Fixture_Reader.Row'
-                       [V (0),
-                        "",
-                        V (1),
-                        V (2),
-                        V (3),
-                        V (1),
-                        V (1),
-                        (if V (7) = "-" then "-" else "InvalidInput:" & V (7)),
-                        V (4),
-                        V (4),
-                        V (4),
-                        V (6),
-                        (if V (8) = "-" then "in" else V.Element (8)),
-                        (if Mantissa_Digits = 53 then V.Element (5) else "-"),
-                        "-"]);
+                  declare
+                     Norm : Fixture_Reader.Row :=
+                       [V (0), "", V (1), V (2), V (3), V (1), V (1)];
+                  begin
+                     Norm.Append
+                       ((if V (7) = "-"
+                         then "-"
+                         else "InvalidInput:" & V.Element (7)));
+                     Norm.Append (V.Element (4), 3);
+                     Norm.Append (V.Element (6));
+                     Norm.Append
+                       ((if V (8) = "-" then "in" else V.Element (8)));
+                     Norm.Append
+                       ((if Mantissa_Digits = 53 then V.Element (5) else "-"));
+                     Norm.Append ("-");
+                     T.Rows.Append (Norm);
+                  end;
                end loop;
             end;
          end if;
