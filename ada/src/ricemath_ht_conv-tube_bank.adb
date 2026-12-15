@@ -33,10 +33,7 @@ package body Ricemath_Ht_Conv.Tube_Bank is
       (20, 1.0)];
 
    function Invalid_Text (Name, Reason : String) return Estimate_Result
-   is (Invalid_Input,
-       Name'Length,
-       Reason'Length,
-       Invalid (Name, Reason));
+   is (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
 
    --  C and m by Re and layout, with strict upper bounds.
    procedure Coefficients
@@ -140,9 +137,7 @@ package body Ricemath_Ht_Conv.Tube_Bank is
         Finish
           (Row_Factor
              (Rows,
-              (if Layout = Aligned
-               then Aligned_Rows
-               else Staggered_Rows)),
+              (if Layout = Aligned then Aligned_Rows else Staggered_Rows)),
            "");
    end Zukauskas_Row_Correction;
 

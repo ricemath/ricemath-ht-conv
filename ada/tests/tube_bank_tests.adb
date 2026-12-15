@@ -22,7 +22,7 @@ procedure Tube_Bank_Tests is
       subtype Real is Real_Type;
       type Args is array (Positive range <>) of Real;
       package Tb is new Ricemath_Ht_Conv.Tube_Bank (Numbers);
-      Id : Natural := 0;
+      Id     : Natural := 0;
       function Layout (V : String) return Tube_Layout
       is (if V'Length >= 7 and then V (V'First .. V'First + 6) = "aligned"
           then Aligned
@@ -67,8 +67,7 @@ procedure Tube_Bank_Tests is
       Assert (Tb.Row_Factor (3, Short) = One, "last entry of short table");
       --  Rust: inside the interval the value interpolates.
       Assert
-        (Tb.Row_Factor (1, Short) = Half
-         and Tb.Row_Factor (2, Short) = 0.625,
+        (Tb.Row_Factor (1, Short) = Half and Tb.Row_Factor (2, Short) = 0.625,
          "interpolation inside interval");
       Assert
         (Tb.Zukauskas_Row_Correction (Aligned, 1).Value.Value = 0.70
@@ -88,9 +87,9 @@ procedure Tube_Bank_Tests is
            .Name_Length
          = 0
          and Tb.Zukauskas_Tube_Bank_Nusselt (Aligned, 1.0E4, 0.7, 0.7, 0.0)
-             .Fault
-             .Name
-           = "st_over_sl",
+               .Fault
+               .Name
+             = "st_over_sl",
          "Nusselt doc example and error");
    end Check;
    procedure Single_Check is new Check (Single);
