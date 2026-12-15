@@ -127,12 +127,7 @@ fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn core::error::Error>> {
                 .map(|i| T::from_f64(0.7 + f64::from(i % 19) * 0.1))
                 .collect();
             let c = vec![T::from_f64(0.018); a.len()];
-            let mut out = vec![
-                Err(Error::NoValue {
-                    reason: "unwritten"
-                });
-                a.len()
-            ];
+            let mut out = vec![richardson_number(T::ONE, T::ONE); a.len()];
             run(function, true, &a, &b, &c, &mut out)?;
             let reference = out.clone();
             let mut times = [0.0; 3];
