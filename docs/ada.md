@@ -75,17 +75,18 @@ function Concentric_Cylinders_Conductivity_Ratio
 
 **It fails when:** `Ra` is not finite or is less than 0, when `Pr` is not finite or is not greater than 0, when `Diameter_Ratio` is not finite or is 1 or less, or when `Ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
 
+**Method:** Uses the Raithby-Hollands cylinder formula with an effective Rayleigh number.
 
 With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-3/5)`,
 `Ra_c = ln(r)^4 * ra / (x^3 * s^5)`.
 The validity range is 100 to 10^7 for `Ra_c`; the flag names `Ra`.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Annulus.Concentric_Cylinders_Conductivity_Ratio (Ra => Ra, Pr => Pr, Diameter_Ratio => Diameter_Ratio);
+Item : constant Estimate_Result := Annulus.Concentric_Cylinders_Conductivity_Ratio (Ra => Ra, Pr => Pr, Diameter_Ratio => Diameter_Ratio);
 ```
 
 ### Concentric_Spheres_Conductivity_Ratio
@@ -109,17 +110,18 @@ function Concentric_Spheres_Conductivity_Ratio
 
 **It fails when:** `Ra` is not finite or is less than 0, when `Pr` is not finite or is not greater than 0, when `Diameter_Ratio` is not finite or is 1 or less, or when `Ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
 
+**Method:** Uses the Raithby-Hollands sphere formula with an effective Rayleigh number.
 
 With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-7/5)`,
 `Ra_s = x * ra / (r^4 * s^5)`.
 The validity range is 100 to 10^4 for `Ra_s`; the flag names `Ra`.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Annulus.Concentric_Spheres_Conductivity_Ratio (Ra => Ra, Pr => Pr, Diameter_Ratio => Diameter_Ratio);
+Item : constant Estimate_Result := Annulus.Concentric_Spheres_Conductivity_Ratio (Ra => Ra, Pr => Pr, Diameter_Ratio => Diameter_Ratio);
 ```
 
 ## Cylinders and spheres in cross flow
@@ -146,12 +148,14 @@ function Churchill_Bernstein_Cylinder_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Churchill and Bernstein formula, which fits all flow speeds with one curve.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Cylinder_Sphere.Churchill_Bernstein_Cylinder_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Cylinder_Sphere.Churchill_Bernstein_Cylinder_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Zukauskas_Cylinder_Nusselt
@@ -175,12 +179,14 @@ function Zukauskas_Cylinder_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Pr_Wall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies a constant, a power of the Reynolds number and a power of the Prandtl number, taken from a table for the flow range, and a factor for `Pr` over `Pr_Wall`.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Cylinder_Sphere.Zukauskas_Cylinder_Nusselt (Re => Re, Pr => Pr, Pr_Wall => Pr_Wall);
+Item : constant Estimate_Result := Cylinder_Sphere.Zukauskas_Cylinder_Nusselt (Re => Re, Pr => Pr, Pr_Wall => Pr_Wall);
 ```
 
 ### Whitaker_Sphere_Nusselt
@@ -204,12 +210,14 @@ function Whitaker_Sphere_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Viscosity_Ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Cylinder_Sphere.Whitaker_Sphere_Nusselt (Re => Re, Pr => Pr, Viscosity_Ratio => Viscosity_Ratio);
+Item : constant Estimate_Result := Cylinder_Sphere.Whitaker_Sphere_Nusselt (Re => Re, Pr => Pr, Viscosity_Ratio => Viscosity_Ratio);
 ```
 
 ### Fand_Cylinder_Nusselt
@@ -232,12 +240,14 @@ function Fand_Cylinder_Nusselt
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Fand cylinder formula.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Cylinder_Sphere.Fand_Cylinder_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Cylinder_Sphere.Fand_Cylinder_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Perkins_Leppert_Cylinder_Nusselt
@@ -261,12 +271,14 @@ function Perkins_Leppert_Cylinder_Nusselt
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Perkins-Leppert formula with the free-stream to wall viscosity ratio.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Cylinder_Sphere.Perkins_Leppert_Cylinder_Nusselt (Re => Re, Pr => Pr, Viscosity_Ratio => Viscosity_Ratio);
+Item : constant Estimate_Result := Cylinder_Sphere.Perkins_Leppert_Cylinder_Nusselt (Re => Re, Pr => Pr, Viscosity_Ratio => Viscosity_Ratio);
 ```
 
 ### Sanitjai_Goldstein_Cylinder_Nusselt
@@ -289,12 +301,14 @@ function Sanitjai_Goldstein_Cylinder_Nusselt
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Sanitjai-Goldstein formula with a stable exponential term.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Cylinder_Sphere.Sanitjai_Goldstein_Cylinder_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Cylinder_Sphere.Sanitjai_Goldstein_Cylinder_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ## Enclosures
@@ -320,12 +334,14 @@ function Hollands_Horizontal_Enclosure_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Hollands formula, a sum of terms in the Rayleigh number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Enclosure.Hollands_Horizontal_Enclosure_Nusselt (Ra => Ra);
+Item : constant Estimate_Result := Enclosure.Hollands_Horizontal_Enclosure_Nusselt (Ra => Ra);
 ```
 
 ### Globe_Dropkin_Horizontal_Enclosure_Nusselt
@@ -348,12 +364,14 @@ function Globe_Dropkin_Horizontal_Enclosure_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, or `Pr` is not finite or is not greater than 0, or when `Ra` is 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Enclosure.Globe_Dropkin_Horizontal_Enclosure_Nusselt (Ra => Ra, Pr => Pr);
+Item : constant Estimate_Result := Enclosure.Globe_Dropkin_Horizontal_Enclosure_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
 ### Catton_Vertical_Enclosure_Nusselt
@@ -377,12 +395,14 @@ function Catton_Vertical_Enclosure_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, when `Pr` or `H_Over_L` is not finite or is not greater than 0, or when `Ra` is zero. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Catton formula, which joins a low-flow and a high-flow form.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Enclosure.Catton_Vertical_Enclosure_Nusselt (Ra => Ra, Pr => Pr, H_Over_L => H_Over_L);
+Item : constant Estimate_Result := Enclosure.Catton_Vertical_Enclosure_Nusselt (Ra => Ra, Pr => Pr, H_Over_L => H_Over_L);
 ```
 
 ### Macgregor_Emery_Vertical_Enclosure_Nusselt
@@ -406,12 +426,14 @@ function Macgregor_Emery_Vertical_Enclosure_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, when `Pr` or `H_Over_L` is not finite or is not greater than 0, or when `Ra` is zero. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Enclosure.Macgregor_Emery_Vertical_Enclosure_Nusselt (Ra => Ra, Pr => Pr, H_Over_L => H_Over_L);
+Item : constant Estimate_Result := Enclosure.Macgregor_Emery_Vertical_Enclosure_Nusselt (Ra => Ra, Pr => Pr, H_Over_L => H_Over_L);
 ```
 
 ## Flat plates
@@ -438,12 +460,14 @@ function Flat_Plate_Laminar_Local_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Flat_Plate_Laminar_Local_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Flat_Plate_Laminar_Local_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Flat_Plate_Laminar_Average_Nusselt
@@ -466,12 +490,14 @@ function Flat_Plate_Laminar_Average_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Flat_Plate_Laminar_Average_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Flat_Plate_Laminar_Average_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Flat_Plate_Turbulent_Local_Nusselt
@@ -494,12 +520,14 @@ function Flat_Plate_Turbulent_Local_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Flat_Plate_Turbulent_Local_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Flat_Plate_Turbulent_Local_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Flat_Plate_Mixed_Average_Nusselt
@@ -523,12 +551,14 @@ function Flat_Plate_Mixed_Average_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Re_C` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Joins the smooth part and the rough part of the plate with one formula for the mean.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Flat_Plate_Mixed_Average_Nusselt (Re => Re, Pr => Pr, Re_C => Re_C);
+Item : constant Estimate_Result := Flat_Plate.Flat_Plate_Mixed_Average_Nusselt (Re => Re, Pr => Pr, Re_C => Re_C);
 ```
 
 ### Churchill_Ozoe_Flat_Plate_Local_Nusselt
@@ -551,12 +581,14 @@ function Churchill_Ozoe_Flat_Plate_Local_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Churchill_Ozoe_Flat_Plate_Local_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Churchill_Ozoe_Flat_Plate_Local_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Flat_Plate_Laminar_Heat_Flux_Local_Nusselt
@@ -580,12 +612,14 @@ function Flat_Plate_Laminar_Heat_Flux_Local_Nusselt
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.453 by the square root of Re and the cube root of Pr.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Flat_Plate_Laminar_Heat_Flux_Local_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Flat_Plate_Laminar_Heat_Flux_Local_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt
@@ -609,12 +643,14 @@ function Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Churchill_Ozoe_Heat_Flux_Local_Nusselt
@@ -638,12 +674,14 @@ function Churchill_Ozoe_Heat_Flux_Local_Nusselt
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Churchill-Ozoe formula for a fixed heat flux.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Flat_Plate.Churchill_Ozoe_Heat_Flux_Local_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Flat_Plate.Churchill_Ozoe_Heat_Flux_Local_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Unheated_Start_Laminar_Factor
@@ -665,12 +703,14 @@ function Unheated_Start_Laminar_Factor
 
 **It fails when:** `Xi_Over_X` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Scalar_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the laminar unheated-start power correction.
+
+**Ada result:** `Scalar_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value`. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Scalar_Result := Flat_Plate.Unheated_Start_Laminar_Factor (Xi_Over_X => Xi_Over_X);
+Item : constant Scalar_Result := Flat_Plate.Unheated_Start_Laminar_Factor (Xi_Over_X => Xi_Over_X);
 ```
 
 ### Unheated_Start_Turbulent_Factor
@@ -692,12 +732,14 @@ function Unheated_Start_Turbulent_Factor
 
 **It fails when:** `Xi_Over_X` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Scalar_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the turbulent unheated-start power correction.
+
+**Ada result:** `Scalar_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value`. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Scalar_Result := Flat_Plate.Unheated_Start_Turbulent_Factor (Xi_Over_X => Xi_Over_X);
+Item : constant Scalar_Result := Flat_Plate.Unheated_Start_Turbulent_Factor (Xi_Over_X => Xi_Over_X);
 ```
 
 ## Horizontal plates
@@ -723,12 +765,14 @@ function Horizontal_Plate_Upper_Hot_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Horizontal_Plate.Horizontal_Plate_Upper_Hot_Nusselt (Ra => Ra);
+Item : constant Estimate_Result := Horizontal_Plate.Horizontal_Plate_Upper_Hot_Nusselt (Ra => Ra);
 ```
 
 ### Horizontal_Plate_Lower_Hot_Nusselt
@@ -750,12 +794,14 @@ function Horizontal_Plate_Lower_Hot_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Horizontal_Plate.Horizontal_Plate_Lower_Hot_Nusselt (Ra => Ra);
+Item : constant Estimate_Result := Horizontal_Plate.Horizontal_Plate_Lower_Hot_Nusselt (Ra => Ra);
 ```
 
 ## Internal flow: classic correlations
@@ -783,12 +829,14 @@ function Sieder_Tate_Turbulent_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Viscosity_Ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.027, the Reynolds number to the power 0.8, the Prandtl number to the power one third and the viscosity ratio to the power 0.14.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Classic.Sieder_Tate_Turbulent_Nusselt (Re => Re, Pr => Pr, Viscosity_Ratio => Viscosity_Ratio);
+Item : constant Estimate_Result := Internal_Classic.Sieder_Tate_Turbulent_Nusselt (Re => Re, Pr => Pr, Viscosity_Ratio => Viscosity_Ratio);
 ```
 
 ### Colburn_Nusselt
@@ -811,12 +859,14 @@ function Colburn_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power one third.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Classic.Colburn_Nusselt (Re => Re, Pr => Pr);
+Item : constant Estimate_Result := Internal_Classic.Colburn_Nusselt (Re => Re, Pr => Pr);
 ```
 
 ### Petukhov_Nusselt
@@ -840,12 +890,14 @@ function Petukhov_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Classic.Petukhov_Nusselt (Re => Re, Pr => Pr, Fd => Fd);
+Item : constant Estimate_Result := Internal_Classic.Petukhov_Nusselt (Re => Re, Pr => Pr, Fd => Fd);
 ```
 
 ### Seban_Shimazaki_Nusselt
@@ -867,12 +919,14 @@ function Seban_Shimazaki_Nusselt
 
 **It fails when:** `Pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Seban-Shimazaki formula, 5 plus 0.025 times Pe to the power 0.8.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Classic.Seban_Shimazaki_Nusselt (Pe => Pe);
+Item : constant Estimate_Result := Internal_Classic.Seban_Shimazaki_Nusselt (Pe => Pe);
 ```
 
 ### Skupinski_Nusselt
@@ -894,12 +948,14 @@ function Skupinski_Nusselt
 
 **It fails when:** `Pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Skupinski formula, 4.82 plus 0.0185 times Pe to the power 0.827.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Classic.Skupinski_Nusselt (Pe => Pe);
+Item : constant Estimate_Result := Internal_Classic.Skupinski_Nusselt (Pe => Pe);
 ```
 
 ### Lyon_Nusselt
@@ -921,12 +977,14 @@ function Lyon_Nusselt
 
 **It fails when:** `Pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Lyon formula, 7 plus 0.025 times Pe to the power 0.8.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Classic.Lyon_Nusselt (Pe => Pe);
+Item : constant Estimate_Result := Internal_Classic.Lyon_Nusselt (Pe => Pe);
 ```
 
 ## Internal flow: laminar
@@ -954,12 +1012,14 @@ function Hausen_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0, or when `D_Over_L` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Adds an entry-length term to the long-tube value 3.66, as in the Hausen formula.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Laminar.Hausen_Nusselt (Re => Re, Pr => Pr, D_Over_L => D_Over_L);
+Item : constant Estimate_Result := Internal_Laminar.Hausen_Nusselt (Re => Re, Pr => Pr, D_Over_L => D_Over_L);
 ```
 
 ### Sieder_Tate_Laminar_Nusselt
@@ -984,12 +1044,14 @@ function Sieder_Tate_Laminar_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Viscosity_Ratio` is not finite or is not greater than 0, or when `D_Over_L` is not finite or is less than 0, or when `D_Over_L` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `D_Over_L`, and the viscosity ratio to the power 0.14.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Laminar.Sieder_Tate_Laminar_Nusselt (Re => Re, Pr => Pr, D_Over_L => D_Over_L, Viscosity_Ratio => Viscosity_Ratio);
+Item : constant Estimate_Result := Internal_Laminar.Sieder_Tate_Laminar_Nusselt (Re => Re, Pr => Pr, D_Over_L => D_Over_L, Viscosity_Ratio => Viscosity_Ratio);
 ```
 
 ### Vdi_Laminar_Mean_Nusselt_T
@@ -1013,12 +1075,14 @@ function Vdi_Laminar_Mean_Nusselt_T
 
 **It fails when:** An input is not finite, `Re` or `Pr` is not greater than zero, or `D_Over_L` is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the VDI entry formula for a wall at a fixed temperature.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Laminar.Vdi_Laminar_Mean_Nusselt_T (Re => Re, Pr => Pr, D_Over_L => D_Over_L);
+Item : constant Estimate_Result := Internal_Laminar.Vdi_Laminar_Mean_Nusselt_T (Re => Re, Pr => Pr, D_Over_L => D_Over_L);
 ```
 
 ### Shah_Entry_Mean_Nusselt_T
@@ -1042,12 +1106,14 @@ function Shah_Entry_Mean_Nusselt_T
 
 **It fails when:** An input is not finite, `Re` or `Pr` is not greater than zero, or `D_Over_L` is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the three Shah entry formulas, selected by the inverse of the Graetz number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Laminar.Shah_Entry_Mean_Nusselt_T (Re => Re, Pr => Pr, D_Over_L => D_Over_L);
+Item : constant Estimate_Result := Internal_Laminar.Shah_Entry_Mean_Nusselt_T (Re => Re, Pr => Pr, D_Over_L => D_Over_L);
 ```
 
 ### Shah_London_Rectangular_Nusselt_T
@@ -1069,12 +1135,14 @@ function Shah_London_Rectangular_Nusselt_T
 
 **It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Shah-London polynomial for this wall condition.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Laminar.Shah_London_Rectangular_Nusselt_T (Aspect => Aspect);
+Item : constant Estimate_Result := Internal_Laminar.Shah_London_Rectangular_Nusselt_T (Aspect => Aspect);
 ```
 
 ### Shah_London_Rectangular_Nusselt_H1
@@ -1096,12 +1164,14 @@ function Shah_London_Rectangular_Nusselt_H1
 
 **It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Shah-London polynomial for this wall condition.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Laminar.Shah_London_Rectangular_Nusselt_H1 (Aspect => Aspect);
+Item : constant Estimate_Result := Internal_Laminar.Shah_London_Rectangular_Nusselt_H1 (Aspect => Aspect);
 ```
 
 ### Rectangular_Hydraulic_Diameter
@@ -1125,12 +1195,14 @@ function Rectangular_Hydraulic_Diameter
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Scalar_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Divides twice the width times the height by their sum.
+
+**Ada result:** `Scalar_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value`. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Scalar_Result := Internal_Laminar.Rectangular_Hydraulic_Diameter (Width => Width, Height => Height);
+Item : constant Scalar_Result := Internal_Laminar.Rectangular_Hydraulic_Diameter (Width => Width, Height => Height);
 ```
 
 ## Internal flow: turbulent
@@ -1158,12 +1230,14 @@ function Dittus_Boelter_Nusselt
 
 **It fails when:** `Re` or `Pr` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling).
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Turbulent.Dittus_Boelter_Nusselt (Re => Re, Pr => Pr, Flow => Flow);
+Item : constant Estimate_Result := Internal_Turbulent.Dittus_Boelter_Nusselt (Re => Re, Pr => Pr, Flow => Flow);
 ```
 
 ### Gnielinski_Nusselt
@@ -1187,12 +1261,14 @@ function Gnielinski_Nusselt
 
 **It fails when:** `Re`, `Pr` or `Fd` is not finite or is not greater than 0, when `Re` is 1 000 or less, or when the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Gnielinski formula, which is built from the friction factor, the Reynolds number minus 1 000, and the Prandtl number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Turbulent.Gnielinski_Nusselt (Re => Re, Pr => Pr, Fd => Fd);
+Item : constant Estimate_Result := Internal_Turbulent.Gnielinski_Nusselt (Re => Re, Pr => Pr, Fd => Fd);
 ```
 
 ### Petukhov_Friction_Factor
@@ -1214,12 +1290,14 @@ function Petukhov_Friction_Factor
 
 **It fails when:** `Re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `Re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `Re`, minus 1.64).
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Turbulent.Petukhov_Friction_Factor (Re => Re);
+Item : constant Estimate_Result := Internal_Turbulent.Petukhov_Friction_Factor (Re => Re);
 ```
 
 ### Haaland_Friction_Factor
@@ -1242,12 +1320,14 @@ function Haaland_Friction_Factor
 
 **It fails when:** An input is not finite, `Re` is not greater than zero, or `Rel_Roughness` is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the explicit Haaland formula.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Turbulent.Haaland_Friction_Factor (Re => Re, Rel_Roughness => Rel_Roughness);
+Item : constant Estimate_Result := Internal_Turbulent.Haaland_Friction_Factor (Re => Re, Rel_Roughness => Rel_Roughness);
 ```
 
 ### Swamee_Jain_Friction_Factor
@@ -1270,12 +1350,14 @@ function Swamee_Jain_Friction_Factor
 
 **It fails when:** An input is not finite, `Re` is not greater than zero, or `Rel_Roughness` is negative. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the explicit Swamee-Jain formula.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Turbulent.Swamee_Jain_Friction_Factor (Re => Re, Rel_Roughness => Rel_Roughness);
+Item : constant Estimate_Result := Internal_Turbulent.Swamee_Jain_Friction_Factor (Re => Re, Rel_Roughness => Rel_Roughness);
 ```
 
 ### Colebrook_Friction_Factor
@@ -1298,12 +1380,14 @@ function Colebrook_Friction_Factor
 
 **It fails when:** An input is not finite, `Re` is not greater than zero, or `Rel_Roughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Internal_Turbulent.Colebrook_Friction_Factor (Re => Re, Rel_Roughness => Rel_Roughness);
+Item : constant Estimate_Result := Internal_Turbulent.Colebrook_Friction_Factor (Re => Re, Rel_Roughness => Rel_Roughness);
 ```
 
 ## Natural convection outside bodies
@@ -1330,12 +1414,14 @@ function Churchill_Chu_Vertical_Plate_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, or when `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Natural_External.Churchill_Chu_Vertical_Plate_Nusselt (Ra => Ra, Pr => Pr);
+Item : constant Estimate_Result := Natural_External.Churchill_Chu_Vertical_Plate_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
 ### Churchill_Chu_Vertical_Plate_Laminar_Nusselt
@@ -1358,12 +1444,14 @@ function Churchill_Chu_Vertical_Plate_Laminar_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, or when `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the laminar form of the Churchill and Chu formula.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Natural_External.Churchill_Chu_Vertical_Plate_Laminar_Nusselt (Ra => Ra, Pr => Pr);
+Item : constant Estimate_Result := Natural_External.Churchill_Chu_Vertical_Plate_Laminar_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
 ### Churchill_Chu_Horizontal_Cylinder_Nusselt
@@ -1386,12 +1474,14 @@ function Churchill_Chu_Horizontal_Cylinder_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, or when `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Churchill and Chu formula for a horizontal cylinder.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Natural_External.Churchill_Chu_Horizontal_Cylinder_Nusselt (Ra => Ra, Pr => Pr);
+Item : constant Estimate_Result := Natural_External.Churchill_Chu_Horizontal_Cylinder_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
 ### Churchill_Sphere_Natural_Nusselt
@@ -1414,12 +1504,14 @@ function Churchill_Sphere_Natural_Nusselt
 
 **It fails when:** `Ra` is not finite or is less than 0, or when `Pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Natural_External.Churchill_Sphere_Natural_Nusselt (Ra => Ra, Pr => Pr);
+Item : constant Estimate_Result := Natural_External.Churchill_Sphere_Natural_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
 ## Tube banks
@@ -1449,12 +1541,14 @@ function Zukauskas_Tube_Bank_Nusselt
 
 **It fails when:** `Re`, `Pr`, `Pr_Wall` or `St_Over_Sl` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Multiplies a constant and a power of the Reynolds number, taken from a table for the layout, by a power of the Prandtl number and a factor for `Pr` over `Pr_Wall`.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Tube_Bank.Zukauskas_Tube_Bank_Nusselt (Layout => Layout, Re => Re, Pr => Pr, Pr_Wall => Pr_Wall, St_Over_Sl => St_Over_Sl);
+Item : constant Estimate_Result := Tube_Bank.Zukauskas_Tube_Bank_Nusselt (Layout => Layout, Re => Re, Pr => Pr, Pr_Wall => Pr_Wall, St_Over_Sl => St_Over_Sl);
 ```
 
 ### Zukauskas_Row_Correction
@@ -1477,12 +1571,14 @@ function Zukauskas_Row_Correction
 
 **It fails when:** `Rows` is 0.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Reads the factor from a table of row counts and interpolates in a straight line between the table points.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Tube_Bank.Zukauskas_Row_Correction (Layout => Layout, Rows => Rows);
+Item : constant Estimate_Result := Tube_Bank.Zukauskas_Row_Correction (Layout => Layout, Rows => Rows);
 ```
 
 ### Tube_Bank_Max_Velocity_Ratio
@@ -1506,12 +1602,14 @@ function Tube_Bank_Max_Velocity_Ratio
 
 **It fails when:** `St_Over_D` is not finite or is 1 or less, when `Sl_Over_D` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero.
 
-**Ada result:** `Estimate_Result`; the value is `Value.Value`, and `Value.Kind` tells if the call worked. A fault is in `Value.Fault`.
+**Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
 
 **Example:**
 
 ```ada
-Value : constant Estimate_Result := Tube_Bank.Tube_Bank_Max_Velocity_Ratio (Layout => Layout, St_Over_D => St_Over_D, Sl_Over_D => Sl_Over_D);
+Item : constant Estimate_Result := Tube_Bank.Tube_Bank_Max_Velocity_Ratio (Layout => Layout, St_Over_D => St_Over_D, Sl_Over_D => Sl_Over_D);
 ```
 
 ### In_Range
@@ -1526,6 +1624,8 @@ Value : constant Estimate_Result := Tube_Bank.Tube_Bank_Max_Velocity_Ratio (Layo
 
 **It fails when:** It does not return an error.
 
+**Method:** Checks whether `out_of_range` is absent.
+
 **Ada call:**
 
 ```ada
@@ -1535,7 +1635,7 @@ function In_Range (Item : Estimate) return Boolean;
 **Example:**
 
 ```ada
-Inside : constant Boolean := In_Range (Value.Value);
+Inside : constant Boolean := In_Range (Item.Value);
 ```
 
 ### Checked
@@ -1550,6 +1650,8 @@ Inside : constant Boolean := In_Range (Value.Value);
 
 **It fails when:** A range flag is set; the error is OutOfRange with the input name.
 
+**Method:** Reads the range flag and returns either the stored value or an error.
+
 **Ada call:**
 
 ```ada
@@ -1559,7 +1661,7 @@ function Checked (Item : Estimate) return Scalar_Result;
 **Example:**
 
 ```ada
-Strict : constant Scalar_Result := Checked (Value.Value);
+Strict : constant Scalar_Result := Checked (Item.Value);
 ```
 
 Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt
