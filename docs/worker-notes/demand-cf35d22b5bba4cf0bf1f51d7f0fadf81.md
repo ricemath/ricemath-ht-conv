@@ -5,3 +5,4 @@ Run focused checks and the declared gate; record any blocker with evidence.
 AUnit tests are written first; build fails before the missing reader implementation. libm source is not in PROVENANCE.md, which this Ada row cannot edit.
 Implemented test-only TSV parsing and replay routes O/X/P, errors, and range checks. The first compile caught an unused use clause; correcting it before running AUnit.
 Focused AUnit passed for the initial reader and rejection checks. Added full-file positive replay tests for both precisions, including error, range, X, and monotonic report counts.
+Full-file replay exposed interleaved function rows in the test callback. Selected rows by function before supplying reference results; this corrects the test without changing fixtures. The full gate is running.
