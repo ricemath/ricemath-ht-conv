@@ -132,84 +132,83 @@ package body Fixture_Tables is
          return Result (1 .. Count);
       end Args_Of;
 
-      function Check_Value
-        (Data  : Table;
-         Row   : Fields.Vector;
-         Item  : Numbers.Estimate_Result;
-         Stats : in out Report) return Previous;
-      function Check_Value
-        (Data  : Table;
-         Row   : Fields.Vector;
-         Item  : Numbers.Estimate_Result;
-         Stats : in out Report) return Previous
+      procedure Check_Row
+        (Data    : Table;
+         Row     : Fields.Vector;
+         Item    : Numbers.Estimate_Result;
+         Stats   : in out Report;
+         History : in out History_Maps.Map);
+      procedure Check_Row
+        (Data    : Table;
+         Row     : Fields.Vector;
+         Item    : Numbers.Estimate_Result;
+         Stats   : in out Report;
+         History : in out History_Maps.Map)
       is
-         Oracle     : constant Long_Float := Number (Get (Data, Row, "o"));
-         Unit_Value : constant Long_Float :=
-           Long_Float (Numbers.Epsilon) * Number (Get (Data, Row, "scale"));
-         Bound      : constant Long_Float :=
-           Number (Get (Data, Row, "k")) * Unit_Value;
-         Y          : constant Long_Float := Long_Float (Item.Value.Value);
-         Flag       : constant String := Get (Data, Row, "range");
-         X          : constant Optional_Value :=
-           Optional_Number (Get (Data, Row, "x"));
+         function F (Name : String) return String
+         is (Get (Data, Row, Name));
+         Fault : constant String := F ("error");
       begin
-         Require
-           ((if Flag = "in"
-             then Item.Value.Name_Length = 0
-             else Item.Value.Out_Of_Range = Flag),
-            "range flag");
-         if Flag /= "in" then
-            Stats.Flagged_Rows := Stats.Flagged_Rows + 1;
-         end if;
-         Require (Y'Valid and then abs (Y - Oracle) <= Bound, "route O");
-         if Unit_Value > 0.0 then
-            Stats.Worst :=
-              Long_Float'Max (Stats.Worst, abs (Y - Oracle) / Unit_Value);
-         end if;
-         if X.Present then
-            Stats.X_Rows := Stats.X_Rows + 1;
+         if Fault /= "-" then
+            Stats.Error_Rows := Stats.Error_Rows + 1;
             Require
-              (abs (Y - X.Value) <= Bound + abs (X.Value - Oracle), "route X");
-         end if;
-         return (Y, Bound);
-      end Check_Value;
-
-      procedure Check_Mono
-        (Data    : Table;
-         Row     : Fields.Vector;
-         Item    : Previous;
-         History : in out History_Maps.Map;
-         Stats   : in out Report);
-      procedure Check_Mono
-        (Data    : Table;
-         Row     : Fields.Vector;
-         Item    : Previous;
-         History : in out History_Maps.Map;
-         Stats   : in out Report)
-      is
-         Text : constant String :=
-           Get (Data, Row, "variant")
-           & ASCII.HT
-           & Get (Data, Row, "a2")
-           & ASCII.HT
-           & Get (Data, Row, "a3")
-           & ASCII.HT
-           & Get (Data, Row, "a4")
-           & ASCII.HT
-           & Get (Data, Row, "a5");
-      begin
-         if Get (Data, Row, "mono") /= "up" then
+              ((if Fault = "NoValue"
+                then Item.Kind = No_Value
+                else
+                  Item.Kind = Invalid_Input
+                  and then "InvalidInput:" & Item.Fault.Name = Fault),
+               "error kind or field");
             return;
          end if;
-         if History.Contains (Text) then
-            Stats.Mono_Steps := Stats.Mono_Steps + 1;
+         Require (Item.Kind = Success, "expected value");
+         declare
+            Oracle     : constant Long_Float := Number (F ("o"));
+            Unit_Value : constant Long_Float :=
+              Long_Float (Numbers.Epsilon) * Number (F ("scale"));
+            Bound      : constant Long_Float := Number (F ("k")) * Unit_Value;
+            Y          : constant Long_Float := Long_Float (Item.Value.Value);
+            X          : constant Optional_Value := Optional_Number (F ("x"));
+            Key        : constant String :=
+              F ("variant")
+              & ASCII.HT
+              & F ("a2")
+              & ASCII.HT
+              & F ("a3")
+              & ASCII.HT
+              & F ("a4")
+              & ASCII.HT
+              & F ("a5");
+         begin
             Require
-              (History (Text).Value - Item.Value
-               <= 2.0 * Long_Float'Max (Item.Bound, History (Text).Bound),
-               "route P");
-         end if;
-         History.Include (Text, Item);
-      end Check_Mono;
+              (Item.Value.Out_Of_Range
+               = (if F ("range") = "in" then "" else F ("range")),
+               "range flag");
+            if F ("range") /= "in" then
+               Stats.Flagged_Rows := Stats.Flagged_Rows + 1;
+            end if;
+            Require (Y'Valid and then abs (Y - Oracle) <= Bound, "route O");
+            if Unit_Value > 0.0 then
+               Stats.Worst :=
+                 Long_Float'Max (Stats.Worst, abs (Y - Oracle) / Unit_Value);
+            end if;
+            if X.Present then
+               Stats.X_Rows := Stats.X_Rows + 1;
+               Require
+                 (abs (Y - X.Value) <= Bound + abs (X.Value - Oracle),
+                  "route X");
+            end if;
+            if F ("mono") = "up" then
+               if History.Contains (Key) then
+                  Stats.Mono_Steps := Stats.Mono_Steps + 1;
+                  Require
+                    (History (Key).Value - Y
+                     <= 2.0 * Long_Float'Max (Bound, History (Key).Bound),
+                     "route P");
+               end if;
+               History.Include (Key, (Y, Bound));
+            end if;
+         end;
+      end Check_Row;
 
       function Run
         (Data     : Table;
@@ -225,30 +224,12 @@ package body Fixture_Tables is
          for Row of Data.Rows loop
             if Get (Data, Row, "function") = Name then
                Stats.Rows := Stats.Rows + 1;
-               declare
-                  Item  : constant Numbers.Estimate_Result :=
-                    Evaluate (Get (Data, Row, "variant"), Args_Of (Data, Row));
-                  Fault : constant String := Get (Data, Row, "error");
-               begin
-                  if Fault /= "-" then
-                     Stats.Error_Rows := Stats.Error_Rows + 1;
-                     Require
-                       ((if Fault = "NoValue"
-                         then Item.Kind = No_Value
-                         else
-                           Item.Kind = Invalid_Input
-                           and then "InvalidInput:" & Item.Fault.Name = Fault),
-                        "error kind or field");
-                  else
-                     Require (Item.Kind = Success, "expected value");
-                     Check_Mono
-                       (Data,
-                        Row,
-                        Check_Value (Data, Row, Item, Stats),
-                        History,
-                        Stats);
-                  end if;
-               end;
+               Check_Row
+                 (Data,
+                  Row,
+                  Evaluate (Get (Data, Row, "variant"), Args_Of (Data, Row)),
+                  Stats,
+                  History);
             end if;
          end loop;
          Require (Stats.Rows > 0, "no rows of " & Name);
