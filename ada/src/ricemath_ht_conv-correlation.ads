@@ -3,12 +3,17 @@
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Correlation with
-    SPARK_Mode => Off  --  Input and result checks use float arithmetic.
+    SPARK_Mode => Off  --  Correlations use float arithmetic.
 is
    use Numbers;
-   function Validate
-     (A, B, D      : Real_Type;
-      First, Third : String := "";
-      Annulus      : Boolean := False) return Estimate_Result;
-   function Finish (V : Real_Type; Flag : String) return Estimate_Result;
+   type Model is
+     (Cylinders,
+      Spheres,
+      Bernstein,
+      Zukauskas,
+      Whitaker,
+      Fand,
+      Perkins,
+      Goldstein);
+   function Evaluate (Id : Model; A, B, D : Real_Type) return Estimate_Result;
 end Ricemath_Ht_Conv.Correlation;
