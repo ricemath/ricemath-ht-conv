@@ -114,6 +114,10 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
 
    function Rectangular
      (Aspect : Real; Scale : Long_Float; Coef : Coefficients)
+      return Estimate_Result;
+
+   function Rectangular
+     (Aspect : Real; Scale : Long_Float; Coef : Coefficients)
       return Estimate_Result
    is
       Reason : constant String := "must be at most 1";
