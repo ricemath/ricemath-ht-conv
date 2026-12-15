@@ -10,28 +10,21 @@ Run from the repository root:
 nice -n 10 cargo test --offline --locked --release -j 2 --features simd --bench batch -- --nocapture --test-threads=1
 ```
 
-The program uses the Cargo test harness. It needs no new dependency.
-The command prints the table rows and checks the document format.
+The command runs the Cargo test harness and checks the document format. It needs no new dependency.
 Use `rustc --version` to record the compiler for a new run.
 
-Each value is the median of five samples of at least 10 ms.
-The unit is nanoseconds per element. A lower value is better.
-Each sample repeats a call over the whole input slice.
-The scalar loop calls the scalar function for each element.
+Values are median nanoseconds per element from five samples of at least 10 ms. Lower is better.
+Each sample repeats a call over the whole input slice. The scalar loop calls the scalar function.
 Batch scalar forces the scalar kernel. Batch selected restores processor detection.
-The Kernel column names the arithmetic path of the selected batch function.
-Only Richardson uses AVX2 or NEON. The other two functions keep scalar kernels.
-On a processor without a supported kernel, all three columns use scalar arithmetic.
+The Kernel column names the selected arithmetic path. Only Richardson uses AVX2 or NEON.
+The other functions use scalar kernels. Without a supported kernel, all paths use scalar arithmetic.
 These results measure AVX2. NEON was not measured.
 
-The program allocates and fills the buffers before timing.
-It warms each path once. It uses `black_box` on the slices and output.
-The inputs repeat 37 first-argument values from 10000 in steps of 1000.
-The second argument repeats 19 values from 0.7 in steps of 0.1.
-The Petukhov friction factor is 0.018. All inputs are valid.
-Checks and range flags are part of the measured calls.
-After each path, the program checks result bits, errors, and range flags against the scalar loop.
-These inputs are benchmark data. They are not reference fixtures.
+Buffers are allocated and filled before timing. Each path runs once to warm the buffers.
+The program uses `black_box` on slices and output. Checks and range flags are included in timing.
+Inputs repeat 37 first-argument values from 10000 in steps of 1000, and 19 second-argument values
+from 0.7 in steps of 0.1. The Petukhov friction factor is 0.018. All inputs are valid benchmark data.
+After each path, result bits, errors, and range flags are checked against the scalar loop.
 
 | Function | Type | Elements | Scalar loop ns/element | Batch scalar ns/element | Batch selected ns/element | Kernel |
 |---|---|---|---|---|---|---|
@@ -54,10 +47,8 @@ These inputs are benchmark data. They are not reference fixtures.
 | `richardson_number_batch` | f64 | 1000 | 16.879 | 11.357 | 10.550 | avx2 |
 | `richardson_number_batch` | f64 | 100000 | 10.565 | 11.439 | 18.725 | avx2 |
 
-The gain is smaller than expected and is not consistent.
-For 1000 Richardson elements, the selected batch is faster than the scalar batch.
-For 64 and 100000 Richardson elements, it is slower in this run.
-The scalar paths also show large timing changes between samples and runs.
-Treat these measurements as a noisy snapshot. They do not show a reliable speed gain.
+The gain is smaller than expected and is not consistent. For 1000 Richardson elements, the selected
+batch is faster than the scalar batch. For 64 and 100000 elements, it is slower in this run.
+Scalar timings also vary widely. This noisy snapshot does not show a reliable speed gain.
 Repeat the command with your inputs and processor before you choose a path for speed.
 The feature keeps the same result bits regardless of timing.

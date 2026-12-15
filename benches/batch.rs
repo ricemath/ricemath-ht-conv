@@ -7,11 +7,7 @@ fn benchmark_document_has_complete_table() -> Result<(), Box<dyn core::error::Er
     assert!(doc.contains("| Function | Type | Elements | Scalar loop ns/element | Batch scalar ns/element | Batch selected ns/element | Kernel |"));
     let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| `")).collect();
     assert_eq!(rows.len(), 18);
-    for function in [
-        "flat_plate_laminar_local_nusselt_batch",
-        "petukhov_nusselt_batch",
-        "richardson_number_batch",
-    ] {
+    for function in FUNCTIONS {
         for kind in ["f32", "f64"] {
             for n in [64, 1_000, 100_000] {
                 let prefix = format!("| `{function}` | {kind} | {n} |");
