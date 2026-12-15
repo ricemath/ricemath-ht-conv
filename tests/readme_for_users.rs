@@ -141,12 +141,21 @@ fn each_function_section_has_every_part() {
             last = at;
         }
         assert!(
-            section.contains("| Name | Type | Unit | Meaning | Limits |"),
+            section
+                .lines()
+                .any(|line| line.starts_with("  - `") && line.contains("; unit ")),
             "{name}"
         );
         count += 1;
     }
     assert!(count >= 31, "{count}");
+}
+
+/// The text without spaces and without the commas that rustfmt adds before a closing bracket.
+fn squash(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<String>()
+        .replace(",)", ")")
 }
 
 // Given README.md, when each rust block is taken, then tests/doc_examples.rs holds a runnable copy.
@@ -159,16 +168,29 @@ fn every_rust_block_has_a_runnable_copy() {
         if body.starts_with("pub fn ") || body.starts_with("//") || body.starts_with("impl") {
             continue;
         }
+        // rustfmt can break a statement, so join its lines and compare without spaces.
+        let mut statement = String::new();
         for line in body.lines().map(str::trim) {
-            let skipped = line.is_empty()
-                || line.starts_with("use ")
-                || line.starts_with("fn main")
-                || line == "}"
-                || line.contains("println!(");
+            statement.push_str(line);
+            let open = statement.matches('(').count() > statement.matches(')').count();
+            let unfinished_use = statement.starts_with("use ") && !statement.ends_with(';');
+            if open || unfinished_use || line.ends_with('=') {
+                statement.push(' ');
+                continue;
+            }
+            let whole = core::mem::take(&mut statement);
+            let skipped = whole.is_empty()
+                || whole.starts_with("use ")
+                || whole.starts_with("fn main")
+                || whole == "}"
+                || whole.contains("println!(");
             if !skipped {
+                // rustfmt puts a long match arm in braces; the copy has it without them.
+                let whole = squash(&whole);
+                let part = whole.strip_suffix('{').filter(|arm| arm.ends_with("=>"));
                 assert!(
-                    tests.lines().any(|copy| copy.trim() == line),
-                    "no runnable copy: {line}"
+                    squash(tests).contains(part.unwrap_or(&whole)),
+                    "no runnable copy: {whole}"
                 );
             }
         }

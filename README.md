@@ -84,12 +84,14 @@ Nu = 226.25
 This program shows an error. A negative Reynolds number is not valid:
 
 ```rust
-use ricemath_ht_conv::{dittus_boelter_nusselt, Error, HeatFlow};
+use ricemath_ht_conv::{Error, HeatFlow, dittus_boelter_nusselt};
 
 fn main() {
     let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
     match bad {
-        Err(Error::InvalidInput { name, reason }) => println!("{name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("{name}: {reason}")
+        }
         other => println!("{other:?}"),
     }
 }
@@ -104,7 +106,7 @@ re: must be finite and greater than 0
 All inputs and outputs are dimensionless, unless a section says otherwise.
 The crate has no units: make each group with one consistent set of units.
 Every function is generic over `f32` and `f64`.
-Each name in the first table is a link to its section.
+Each function name in the second list is a link to its section.
 
 By task:
 
@@ -117,39 +119,37 @@ By task:
 - [Natural convection in enclosures](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/natural-convection-enclosure-nusselt-number.md): Hollands, Globe-Dropkin, Catton, MacGregor-Emery.
 - [Natural convection between concentric cylinders and spheres](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/natural-convection-concentric-cylinders-spheres.md): Raithby-Hollands effective conductivity ratio.
 
-| Function | Returns | Main inputs | Note |
-|---|---|---|---|
-| [`dittus_boelter_nusselt`](#dittus_boelter_nusselt) | Nusselt number, turbulent tube flow | `re`, `pr`, `heat_flow` (`HeatFlow`) | `Re >= 1e4`, `0.6 <= Pr <= 160` |
-| [`gnielinski_nusselt`](#gnielinski_nusselt) | Nusselt number, turbulent tube flow | `re`, `pr`, `fd` (Darcy friction factor) | `3000 <= Re <= 5e6`, `0.5 <= Pr <= 2000` |
-| [`petukhov_friction_factor`](#petukhov_friction_factor) | Darcy friction factor, smooth tube | `re` | `3000 <= Re <= 5e6` |
-| [`sieder_tate_turbulent_nusselt`](#sieder_tate_turbulent_nusselt) | Nusselt number, turbulent tube flow | `re`, `pr`, `viscosity_ratio` | `Re >= 1e4`, `0.7 <= Pr <= 16700` |
-| [`colburn_nusselt`](#colburn_nusselt) | Nusselt number, turbulent tube flow | `re`, `pr` | `Re >= 1e4`, `0.7 <= Pr <= 160` |
-| [`petukhov_nusselt`](#petukhov_nusselt) | Nusselt number, turbulent tube flow | `re`, `pr`, `fd` | `1e4 <= Re <= 5e6`, `0.5 <= Pr <= 2000` |
-| [`hausen_nusselt`](#hausen_nusselt) | Nusselt number, laminar tube flow, thermal entry | `re`, `pr`, `d_over_l` (diameter / length) | `Re <= 2300` |
-| [`sieder_tate_laminar_nusselt`](#sieder_tate_laminar_nusselt) | Nusselt number, laminar tube flow | `re`, `pr`, `d_over_l`, `viscosity_ratio` | `Re <= 2300`, `0.48 <= Pr <= 16700` |
-| [`flat_plate_laminar_local_nusselt`](#flat_plate_laminar_local_nusselt) | Local Nusselt number, laminar flat plate | `re`, `pr` | `Re <= 5e5`, `Pr >= 0.6` |
-| [`flat_plate_laminar_average_nusselt`](#flat_plate_laminar_average_nusselt) | Mean Nusselt number, laminar flat plate | `re`, `pr` | `Re <= 5e5`, `Pr >= 0.6` |
-| [`flat_plate_turbulent_local_nusselt`](#flat_plate_turbulent_local_nusselt) | Local Nusselt number, turbulent flat plate | `re`, `pr` | `5e5 <= Re <= 1e8`, `0.6 <= Pr <= 60` |
-| [`flat_plate_mixed_average_nusselt`](#flat_plate_mixed_average_nusselt) | Mean Nusselt number, mixed laminar and turbulent plate | `re`, `pr`, `re_c` (critical Reynolds number) | `1e5 <= Re_c <= 3e6` |
-| [`churchill_ozoe_flat_plate_local_nusselt`](#churchill_ozoe_flat_plate_local_nusselt) | Local Nusselt number, flat plate, all Pr | `re`, `pr` | `Re <= 5e5`, `Pe >= 100` |
-| [`churchill_bernstein_cylinder_nusselt`](#churchill_bernstein_cylinder_nusselt) | Nusselt number, cylinder in cross flow | `re`, `pr` | `Re Pr >= 0.2` |
-| [`zukauskas_cylinder_nusselt`](#zukauskas_cylinder_nusselt) | Nusselt number, cylinder in cross flow | `re`, `pr`, `pr_wall` | `1 <= Re <= 1e6` |
-| [`whitaker_sphere_nusselt`](#whitaker_sphere_nusselt) | Nusselt number, sphere in flow | `re`, `pr`, `viscosity_ratio` | `3.5 <= Re <= 7.6e4` |
-| [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt) | Nusselt number, tube bank | `layout` (`TubeLayout`), `re`, `pr`, `pr_wall`, `st_over_sl` | `10 <= Re <= 2e6` |
-| [`zukauskas_row_correction`](#zukauskas_row_correction) | Correction factor, number of rows (ratio) | `layout`, `rows` (count) | no range |
-| [`tube_bank_max_velocity_ratio`](#tube_bank_max_velocity_ratio) | Largest velocity in the bank over free-stream velocity (ratio) | `layout`, `st_over_d`, `longitudinal_pitch` (ratio to diameter) | no range |
-| [`churchill_chu_vertical_plate_nusselt`](#churchill_chu_vertical_plate_nusselt) | Nusselt number, vertical plate, full range | `ra`, `pr` | `Ra <= 1e12` |
-| [`churchill_chu_vertical_plate_laminar_nusselt`](#churchill_chu_vertical_plate_laminar_nusselt) | Nusselt number, vertical plate, laminar form | `ra`, `pr` | `Ra <= 1e9` |
-| [`churchill_chu_horizontal_cylinder_nusselt`](#churchill_chu_horizontal_cylinder_nusselt) | Nusselt number, horizontal cylinder | `ra`, `pr` | `Ra <= 1e12` |
-| [`churchill_sphere_natural_nusselt`](#churchill_sphere_natural_nusselt) | Nusselt number, sphere in natural convection | `ra`, `pr` | `Ra <= 1e11`, `Pr >= 0.7` |
-| [`horizontal_plate_upper_hot_nusselt`](#horizontal_plate_upper_hot_nusselt) | Nusselt number, hot plate facing up | `ra` | `1e4 <= Ra <= 1e11` |
-| [`horizontal_plate_lower_hot_nusselt`](#horizontal_plate_lower_hot_nusselt) | Nusselt number, hot plate facing down | `ra` | `1e5 <= Ra <= 1e10` |
-| [`hollands_horizontal_enclosure_nusselt`](#hollands_horizontal_enclosure_nusselt) | Nusselt number, horizontal enclosure | `ra` | `Ra <= 1e5` |
-| [`globe_dropkin_horizontal_enclosure_nusselt`](#globe_dropkin_horizontal_enclosure_nusselt) | Nusselt number, horizontal enclosure | `ra`, `pr` | `3e5 <= Ra <= 7e9` |
-| [`catton_vertical_enclosure_nusselt`](#catton_vertical_enclosure_nusselt) | Nusselt number, vertical enclosure | `ra`, `pr`, `h_over_l` (height / gap) | `1 <= H/L <= 10` |
-| [`macgregor_emery_vertical_enclosure_nusselt`](#macgregor_emery_vertical_enclosure_nusselt) | Nusselt number, vertical enclosure | `ra`, `pr`, `h_over_l` | `10 <= H/L <= 40` |
-| [`concentric_cylinders_conductivity_ratio`](#concentric_cylinders_conductivity_ratio) | Effective conductivity ratio `k_eff / k`, concentric cylinders | `ra`, `pr`, `diameter_ratio` (outer / inner) | `1e2 <= Ra_c <= 1e7` |
-| [`concentric_spheres_conductivity_ratio`](#concentric_spheres_conductivity_ratio) | Effective conductivity ratio `k_eff / k`, concentric spheres | `ra`, `pr`, `diameter_ratio` (outer / inner) | `1e2 <= Ra_s <= 1e4` |
+- [`dittus_boelter_nusselt`](#dittus_boelter_nusselt): returns Nusselt number, turbulent tube flow; inputs `re`, `pr`, `heat_flow` (`HeatFlow`). `Re >= 1e4`, `0.6 <= Pr <= 160`.
+- [`gnielinski_nusselt`](#gnielinski_nusselt): returns Nusselt number, turbulent tube flow; inputs `re`, `pr`, `fd` (Darcy friction factor). `3000 <= Re <= 5e6`, `0.5 <= Pr <= 2000`.
+- [`petukhov_friction_factor`](#petukhov_friction_factor): returns Darcy friction factor, smooth tube; inputs `re`. `3000 <= Re <= 5e6`.
+- [`sieder_tate_turbulent_nusselt`](#sieder_tate_turbulent_nusselt): returns Nusselt number, turbulent tube flow; inputs `re`, `pr`, `viscosity_ratio`. `Re >= 1e4`, `0.7 <= Pr <= 16700`.
+- [`colburn_nusselt`](#colburn_nusselt): returns Nusselt number, turbulent tube flow; inputs `re`, `pr`. `Re >= 1e4`, `0.7 <= Pr <= 160`.
+- [`petukhov_nusselt`](#petukhov_nusselt): returns Nusselt number, turbulent tube flow; inputs `re`, `pr`, `fd`. `1e4 <= Re <= 5e6`, `0.5 <= Pr <= 2000`.
+- [`hausen_nusselt`](#hausen_nusselt): returns Nusselt number, laminar tube flow, thermal entry; inputs `re`, `pr`, `d_over_l` (diameter / length). `Re <= 2300`.
+- [`sieder_tate_laminar_nusselt`](#sieder_tate_laminar_nusselt): returns Nusselt number, laminar tube flow; inputs `re`, `pr`, `d_over_l`, `viscosity_ratio`. `Re <= 2300`, `0.48 <= Pr <= 16700`.
+- [`flat_plate_laminar_local_nusselt`](#flat_plate_laminar_local_nusselt): returns Local Nusselt number, laminar flat plate; inputs `re`, `pr`. `Re <= 5e5`, `Pr >= 0.6`.
+- [`flat_plate_laminar_average_nusselt`](#flat_plate_laminar_average_nusselt): returns Mean Nusselt number, laminar flat plate; inputs `re`, `pr`. `Re <= 5e5`, `Pr >= 0.6`.
+- [`flat_plate_turbulent_local_nusselt`](#flat_plate_turbulent_local_nusselt): returns Local Nusselt number, turbulent flat plate; inputs `re`, `pr`. `5e5 <= Re <= 1e8`, `0.6 <= Pr <= 60`.
+- [`flat_plate_mixed_average_nusselt`](#flat_plate_mixed_average_nusselt): returns Mean Nusselt number, mixed laminar and turbulent plate; inputs `re`, `pr`, `re_c` (critical Reynolds number). `1e5 <= Re_c <= 3e6`.
+- [`churchill_ozoe_flat_plate_local_nusselt`](#churchill_ozoe_flat_plate_local_nusselt): returns Local Nusselt number, flat plate, all Pr; inputs `re`, `pr`. `Re <= 5e5`, `Pe >= 100`.
+- [`churchill_bernstein_cylinder_nusselt`](#churchill_bernstein_cylinder_nusselt): returns Nusselt number, cylinder in cross flow; inputs `re`, `pr`. `Re Pr >= 0.2`.
+- [`zukauskas_cylinder_nusselt`](#zukauskas_cylinder_nusselt): returns Nusselt number, cylinder in cross flow; inputs `re`, `pr`, `pr_wall`. `1 <= Re <= 1e6`.
+- [`whitaker_sphere_nusselt`](#whitaker_sphere_nusselt): returns Nusselt number, sphere in flow; inputs `re`, `pr`, `viscosity_ratio`. `3.5 <= Re <= 7.6e4`.
+- [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt): returns Nusselt number, tube bank; inputs `layout` (`TubeLayout`), `re`, `pr`, `pr_wall`, `st_over_sl`. `10 <= Re <= 2e6`.
+- [`zukauskas_row_correction`](#zukauskas_row_correction): returns Correction factor, number of rows (ratio); inputs `layout`, `rows` (count). No range.
+- [`tube_bank_max_velocity_ratio`](#tube_bank_max_velocity_ratio): returns Largest velocity in the bank over free-stream velocity (ratio); inputs `layout`, `st_over_d`, `longitudinal_pitch` (ratio to diameter). No range.
+- [`churchill_chu_vertical_plate_nusselt`](#churchill_chu_vertical_plate_nusselt): returns Nusselt number, vertical plate, full range; inputs `ra`, `pr`. `Ra <= 1e12`.
+- [`churchill_chu_vertical_plate_laminar_nusselt`](#churchill_chu_vertical_plate_laminar_nusselt): returns Nusselt number, vertical plate, laminar form; inputs `ra`, `pr`. `Ra <= 1e9`.
+- [`churchill_chu_horizontal_cylinder_nusselt`](#churchill_chu_horizontal_cylinder_nusselt): returns Nusselt number, horizontal cylinder; inputs `ra`, `pr`. `Ra <= 1e12`.
+- [`churchill_sphere_natural_nusselt`](#churchill_sphere_natural_nusselt): returns Nusselt number, sphere in natural convection; inputs `ra`, `pr`. `Ra <= 1e11`, `Pr >= 0.7`.
+- [`horizontal_plate_upper_hot_nusselt`](#horizontal_plate_upper_hot_nusselt): returns Nusselt number, hot plate facing up; inputs `ra`. `1e4 <= Ra <= 1e11`.
+- [`horizontal_plate_lower_hot_nusselt`](#horizontal_plate_lower_hot_nusselt): returns Nusselt number, hot plate facing down; inputs `ra`. `1e5 <= Ra <= 1e10`.
+- [`hollands_horizontal_enclosure_nusselt`](#hollands_horizontal_enclosure_nusselt): returns Nusselt number, horizontal enclosure; inputs `ra`. `Ra <= 1e5`.
+- [`globe_dropkin_horizontal_enclosure_nusselt`](#globe_dropkin_horizontal_enclosure_nusselt): returns Nusselt number, horizontal enclosure; inputs `ra`, `pr`. `3e5 <= Ra <= 7e9`.
+- [`catton_vertical_enclosure_nusselt`](#catton_vertical_enclosure_nusselt): returns Nusselt number, vertical enclosure; inputs `ra`, `pr`, `h_over_l` (height / gap). `1 <= H/L <= 10`.
+- [`macgregor_emery_vertical_enclosure_nusselt`](#macgregor_emery_vertical_enclosure_nusselt): returns Nusselt number, vertical enclosure; inputs `ra`, `pr`, `h_over_l`. `10 <= H/L <= 40`.
+- [`concentric_cylinders_conductivity_ratio`](#concentric_cylinders_conductivity_ratio): returns Effective conductivity ratio `k_eff / k`, concentric cylinders; inputs `ra`, `pr`, `diameter_ratio` (outer / inner). `1e2 <= Ra_c <= 1e7`.
+- [`concentric_spheres_conductivity_ratio`](#concentric_spheres_conductivity_ratio): returns Effective conductivity ratio `k_eff / k`, concentric spheres; inputs `ra`, `pr`, `diameter_ratio` (outer / inner). `1e2 <= Ra_s <= 1e4`.
 
 These functions are in modules of the crate (for example `ricemath_ht_conv::internal_turbulent`):
 
@@ -207,16 +207,18 @@ The full range of each function is in `spec/*.yaml` and in its rustdoc.
 - **Call:**
 
 ```rust
-pub fn dittus_boelter_nusselt<T: Float>(re: T, pr: T, heat_flow: HeatFlow) -> Result<Estimate<T>, Error>
+pub fn dittus_boelter_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    heat_flow: HeatFlow,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number of the flow, based on the inner diameter | Must be finite and greater than 0. Good range: 10 000 or more |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number of the fluid | Must be finite and greater than 0. Good range: 0.6 to 160 |
-| `heat_flow` | `HeatFlow` | none | `HeatFlow::ToFluid` if the wall heats the fluid, or `HeatFlow::FromFluid` if the fluid gives heat to the wall | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number of the flow, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 10 000 or more.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number of the fluid. Limits: Must be finite and greater than 0. Good range: 0.6 to 160.
+  - `heat_flow`: type `HeatFlow`; unit none. `HeatFlow::ToFluid` if the wall heats the fluid, or `HeatFlow::FromFluid` if the fluid gives heat to the wall. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number, based on the inner diameter.
 
@@ -240,10 +242,13 @@ The enum `HeatFlow` has two cases:
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::dittus_boelter_nusselt;
 use ricemath_ht_conv::HeatFlow;
+use ricemath_ht_conv::dittus_boelter_nusselt;
 
-println!("{:?}", dittus_boelter_nusselt(50000.0_f64, 3.0, HeatFlow::ToFluid));
+println!(
+    "{:?}",
+    dittus_boelter_nusselt(50000.0_f64, 3.0, HeatFlow::ToFluid)
+);
 ```
 
 ```text
@@ -259,16 +264,18 @@ Ok(Estimate { value: 204.9992826660905, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error>
+pub fn gnielinski_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    fd: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 3 000 to 5 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.5 to 2 000 |
-| `fd` | `f32` or `f64` | none (dimensionless) | Darcy friction factor of the tube (not the Fanning factor) | Must be finite and greater than 0 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 3 000 to 5 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.5 to 2 000.
+  - `fd`: type `f32` or `f64`; unit none (dimensionless). Darcy friction factor of the tube (not the Fanning factor). Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -298,14 +305,14 @@ Ok(Estimate { value: 217.99050710654242, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error>
+pub fn petukhov_friction_factor<T: Float>(
+    re: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 3 000 to 5 000 000 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 3 000 to 5 000 000.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Darcy friction factor (dimensionless).
 
@@ -335,16 +342,18 @@ Ok(Estimate { value: 0.02095764667312635, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn sieder_tate_turbulent_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+pub fn sieder_tate_turbulent_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 10 000 or more |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number of the bulk fluid | Must be finite and greater than 0. Good range: 0.7 to 16 700 |
-| `viscosity_ratio` | `f32` or `f64` | none (dimensionless) | viscosity of the bulk fluid divided by the viscosity at the wall | Must be finite and greater than 0 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 10 000 or more.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number of the bulk fluid. Limits: Must be finite and greater than 0. Good range: 0.7 to 16 700.
+  - `viscosity_ratio`: type `f32` or `f64`; unit none (dimensionless). Viscosity of the bulk fluid divided by the viscosity at the wall. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -374,15 +383,16 @@ Ok(Estimate { value: 226.66014475439832, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn colburn_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 10 000 or more |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.7 to 160 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 10 000 or more.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.7 to 160.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -412,16 +422,18 @@ Ok(Estimate { value: 190.52161652433966, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error>
+pub fn petukhov_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    fd: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 10 000 to 5 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.5 to 2 000 |
-| `fd` | `f32` or `f64` | none (dimensionless) | Darcy friction factor (not the Fanning factor) | Must be finite and greater than 0 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 10 000 to 5 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.5 to 2 000.
+  - `fd`: type `f32` or `f64`; unit none (dimensionless). Darcy friction factor (not the Fanning factor). Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -451,16 +463,18 @@ Ok(Estimate { value: 213.57138176319233, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+pub fn hausen_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 2 300 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
-| `d_over_l` | `f32` or `f64` | inner diameter divided by tube length (both in the same unit) | inner diameter divided by tube length (both in the same unit). With 0 you get the long-tube value 3.66 | Must be finite and 0 or more |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 2 300 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
+  - `d_over_l`: type `f32` or `f64`; unit inner diameter divided by tube length (both in the same unit). Inner diameter divided by tube length (both in the same unit). With 0 you get the long-tube value 3.66. Limits: Must be finite and 0 or more.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number over the tube length.
 
@@ -490,17 +504,20 @@ Ok(Estimate { value: 5.105683262587784, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn sieder_tate_laminar_nusselt<T: Float>(re: T, pr: T, d_over_l: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+pub fn sieder_tate_laminar_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the inner diameter | Must be finite and greater than 0. Good range: 2 300 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.48 to 16 700 |
-| `d_over_l` | `f32` or `f64` | none (dimensionless) | inner diameter divided by tube length | Must be finite and 0 or more |
-| `viscosity_ratio` | `f32` or `f64` | none (dimensionless) | bulk viscosity divided by wall viscosity | Must be finite and greater than 0. Good range: 0.0044 to 9.75 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the inner diameter. Limits: Must be finite and greater than 0. Good range: 2 300 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.48 to 16 700.
+  - `d_over_l`: type `f32` or `f64`; unit none (dimensionless). Inner diameter divided by tube length. Limits: Must be finite and 0 or more.
+  - `viscosity_ratio`: type `f32` or `f64`; unit none (dimensionless). Bulk viscosity divided by wall viscosity. Limits: Must be finite and greater than 0. Good range: 0.0044 to 9.75.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2.
 
@@ -514,7 +531,10 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(re: T, pr: T, d_over_l: T, viscosit
 ```rust
 use ricemath_ht_conv::sieder_tate_laminar_nusselt;
 
-println!("{:?}", sieder_tate_laminar_nusselt(1000.0_f64, 3.0, 0.01, 1.1));
+println!(
+    "{:?}",
+    sieder_tate_laminar_nusselt(1000.0_f64, 3.0, 0.01, 1.1)
+);
 ```
 
 ```text
@@ -530,15 +550,16 @@ Ok(Estimate { value: 5.857086955683009, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn flat_plate_laminar_local_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number at the spot, based on the distance from the front edge of the plate | Must be finite and greater than 0. Good range: 500 000 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 or more |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number at the spot, based on the distance from the front edge of the plate. Limits: Must be finite and greater than 0. Good range: 500 000 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature. Limits: Must be finite and greater than 0. Good range: 0.6 or more.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the local Nusselt number.
 
@@ -568,15 +589,16 @@ Ok(Estimate { value: 107.06894024694395, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn flat_plate_laminar_average_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number based on the plate length | Must be finite and greater than 0. Good range: 500 000 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 or more |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number based on the plate length. Limits: Must be finite and greater than 0. Good range: 500 000 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature. Limits: Must be finite and greater than 0. Good range: 0.6 or more.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number of the plate.
 
@@ -606,15 +628,16 @@ Ok(Estimate { value: 214.1378804938879, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn flat_plate_turbulent_local_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number at the spot, based on the distance from the front edge | Must be finite and greater than 0. Good range: 500 000 to 100 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 to 60 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number at the spot, based on the distance from the front edge. Limits: Must be finite and greater than 0. Good range: 500 000 to 100 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature. Limits: Must be finite and greater than 0. Good range: 0.6 to 60.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the local Nusselt number.
 
@@ -644,16 +667,18 @@ Ok(Estimate { value: 2693.5939585182336, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn flat_plate_mixed_average_nusselt<T: Float>(re: T, pr: T, re_c: T) -> Result<Estimate<T>, Error>
+pub fn flat_plate_mixed_average_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    re_c: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number based on the plate length | Must be finite and greater than 0. Good range: from `re_c` up to 100 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: 0.6 to 60 |
-| `re_c` | `f32` or `f64` | none (dimensionless) | Reynolds number where the flow turns rough. Often 500 000 | Must be finite and greater than 0. Good range: 100 000 to 3 000 000 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number based on the plate length. Limits: Must be finite and greater than 0. Good range: from `re_c` up to 100 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature. Limits: Must be finite and greater than 0. Good range: 0.6 to 60.
+  - `re_c`: type `f32` or `f64`; unit none (dimensionless). Reynolds number where the flow turns rough. Often 500 000. Limits: Must be finite and greater than 0. Good range: 100 000 to 3 000 000.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number of the plate.
 
@@ -683,15 +708,16 @@ Ok(Estimate { value: 2110.3265405920156, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number at the spot, based on the distance from the front edge | Must be finite and greater than 0. Good range: 500 000 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature | Must be finite and greater than 0. Good range: `re` times `pr` must be 100 or more |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number at the spot, based on the distance from the front edge. Limits: Must be finite and greater than 0. Good range: 500 000 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature. Limits: Must be finite and greater than 0. Good range: `re` times `pr` must be 100 or more.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the local Nusselt number. The range flag `pe` shows when `re` times `pr` is below 100.
 
@@ -705,7 +731,10 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(re: T, pr: T) -> Result
 ```rust
 use ricemath_ht_conv::churchill_ozoe_flat_plate_local_nusselt;
 
-println!("{:?}", churchill_ozoe_flat_plate_local_nusselt(50000.0_f64, 3.0));
+println!(
+    "{:?}",
+    churchill_ozoe_flat_plate_local_nusselt(50000.0_f64, 3.0)
+);
 ```
 
 ```text
@@ -721,15 +750,16 @@ Ok(Estimate { value: 107.58833754963689, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_bernstein_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the cylinder diameter | Must be finite and greater than 0 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: `re` times `pr` must be 0.2 or more |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the cylinder diameter. Limits: Must be finite and greater than 0.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: `re` times `pr` must be 0.2 or more.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number. The range flag `pe` shows when `re` times `pr` is below 0.2.
 
@@ -743,7 +773,10 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
 ```rust
 use ricemath_ht_conv::churchill_bernstein_cylinder_nusselt;
 
-println!("{:?}", churchill_bernstein_cylinder_nusselt(50000.0_f64, 3.0));
+println!(
+    "{:?}",
+    churchill_bernstein_cylinder_nusselt(50000.0_f64, 3.0)
+);
 ```
 
 ```text
@@ -759,16 +792,18 @@ Ok(Estimate { value: 238.64957393659577, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn zukauskas_cylinder_nusselt<T: Float>(re: T, pr: T, pr_wall: T) -> Result<Estimate<T>, Error>
+pub fn zukauskas_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    pr_wall: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the cylinder diameter | Must be finite and greater than 0. Good range: 1 to 1 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number of the stream | Must be finite and greater than 0. Good range: 0.7 to 500 |
-| `pr_wall` | `f32` or `f64` | none (dimensionless) | Prandtl number at the wall temperature | Must be finite and greater than 0 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the cylinder diameter. Limits: Must be finite and greater than 0. Good range: 1 to 1 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number of the stream. Limits: Must be finite and greater than 0. Good range: 0.7 to 500.
+  - `pr_wall`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the wall temperature. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -798,16 +833,18 @@ Ok(Estimate { value: 247.82979486807682, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn whitaker_sphere_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+pub fn whitaker_sphere_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the sphere diameter | Must be finite and greater than 0. Good range: 3.5 to 76 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.71 to 380 |
-| `viscosity_ratio` | `f32` or `f64` | none (dimensionless) | viscosity of the stream divided by viscosity at the wall | Must be finite and greater than 0. Good range: 1 to 3.2 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the sphere diameter. Limits: Must be finite and greater than 0. Good range: 3.5 to 76 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.71 to 380.
+  - `viscosity_ratio`: type `f32` or `f64`; unit none (dimensionless). Viscosity of the stream divided by viscosity at the wall. Limits: Must be finite and greater than 0. Good range: 1 to 3.2.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -837,18 +874,22 @@ Ok(Estimate { value: 273.5662717581535, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn zukauskas_tube_bank_nusselt<T: Float>(layout: TubeLayout, re: T, pr: T, pr_wall: T, st_over_sl: T) -> Result<Estimate<T>, Error>
+pub fn zukauskas_tube_bank_nusselt<T: Float>(
+    layout: TubeLayout,
+    re: T,
+    pr: T,
+    pr_wall: T,
+    st_over_sl: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `layout` | `TubeLayout` | none | `TubeLayout::Aligned` (tubes in straight lines) or `TubeLayout::Staggered` (tubes in a zigzag) | none stated |
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number, based on the tube diameter and the largest velocity in the bank | Must be finite and greater than 0. Good range: 10 to 2 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number of the bulk fluid | Must be finite and greater than 0. Good range: 0.7 to 500 |
-| `pr_wall` | `f32` or `f64` | none (dimensionless) | Prandtl number at the wall | Must be finite and greater than 0 |
-| `st_over_sl` | `f32` or `f64` | none (dimensionless) | the pitch across the flow divided by the pitch along the flow. For aligned tubes, 0.7 or more | Must be finite and greater than 0 |
+  - `layout`: type `TubeLayout`; unit none. `TubeLayout::Aligned` (tubes in straight lines) or `TubeLayout::Staggered` (tubes in a zigzag). Limits: none stated.
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number, based on the tube diameter and the largest velocity in the bank. Limits: Must be finite and greater than 0. Good range: 10 to 2 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number of the bulk fluid. Limits: Must be finite and greater than 0. Good range: 0.7 to 500.
+  - `pr_wall`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the wall. Limits: Must be finite and greater than 0.
+  - `st_over_sl`: type `f32` or `f64`; unit none (dimensionless). The pitch across the flow divided by the pitch along the flow. For aligned tubes, 0.7 or more. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number for a bank of 20 rows or more.
 
@@ -865,10 +906,19 @@ The enum `TubeLayout` has two cases:
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::zukauskas_tube_bank_nusselt;
 use ricemath_ht_conv::TubeLayout;
+use ricemath_ht_conv::zukauskas_tube_bank_nusselt;
 
-println!("{:?}", zukauskas_tube_bank_nusselt(TubeLayout::Staggered, 50000.0_f64, 3.0, 3.5, 1.5));
+println!(
+    "{:?}",
+    zukauskas_tube_bank_nusselt(
+        TubeLayout::Staggered,
+        50000.0_f64,
+        3.0,
+        3.5,
+        1.5
+    )
+);
 ```
 
 ```text
@@ -884,15 +934,16 @@ Ok(Estimate { value: 357.84524690619804, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn zukauskas_row_correction<T: Float>(layout: TubeLayout, rows: u32) -> Result<Estimate<T>, Error>
+pub fn zukauskas_row_correction<T: Float>(
+    layout: TubeLayout,
+    rows: u32,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `layout` | `TubeLayout` | none | `TubeLayout::Aligned` or `TubeLayout::Staggered` | none stated |
-| `rows` | `u32` | count | the number of tube rows along the flow. A whole number from 1 to 4 294 967 295 (the `u32` limit); no unit. With 20 or more, the factor is 1 | none stated |
+  - `layout`: type `TubeLayout`; unit none. `TubeLayout::Aligned` or `TubeLayout::Staggered`. Limits: none stated.
+  - `rows`: type `u32`; unit count. The number of tube rows along the flow. A whole number from 1 to 4 294 967 295 (the `u32` limit); no unit. With 20 or more, the factor is 1. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the factor (dimensionless, 1 or less). It has no range flag.
 
@@ -904,10 +955,13 @@ pub fn zukauskas_row_correction<T: Float>(layout: TubeLayout, rows: u32) -> Resu
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::zukauskas_row_correction;
 use ricemath_ht_conv::TubeLayout;
+use ricemath_ht_conv::zukauskas_row_correction;
 
-println!("{:?}", zukauskas_row_correction::<f64>(TubeLayout::Staggered, 10));
+println!(
+    "{:?}",
+    zukauskas_row_correction::<f64>(TubeLayout::Staggered, 10)
+);
 ```
 
 ```text
@@ -923,16 +977,18 @@ Ok(Estimate { value: 0.97, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, longitudinal_pitch: T) -> Result<Estimate<T>, Error>
+pub fn tube_bank_max_velocity_ratio<T: Float>(
+    layout: TubeLayout,
+    st_over_d: T,
+    longitudinal_pitch: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `layout` | `TubeLayout` | none | `TubeLayout::Aligned` or `TubeLayout::Staggered` | none stated |
-| `st_over_d` | `f32` or `f64` | none (dimensionless) | the pitch across the flow divided by the tube diameter | Must be finite and greater than 1 |
-| `sl_over_d` | `?` | none (dimensionless) | the pitch along the flow divided by the tube diameter. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter | Must be finite and greater than 0 |
+  - `layout`: type `TubeLayout`; unit none. `TubeLayout::Aligned` or `TubeLayout::Staggered`. Limits: none stated.
+  - `st_over_d`: type `f32` or `f64`; unit none (dimensionless). The pitch across the flow divided by the tube diameter. Limits: Must be finite and greater than 1.
+  - `sl_over_d`: type `?`; unit none (dimensionless). The pitch along the flow divided by the tube diameter. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag.
 
@@ -944,10 +1000,13 @@ pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, 
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::tube_bank_max_velocity_ratio;
 use ricemath_ht_conv::TubeLayout;
+use ricemath_ht_conv::tube_bank_max_velocity_ratio;
 
-println!("{:?}", tube_bank_max_velocity_ratio(TubeLayout::Staggered, 1.5_f64, 1.5));
+println!(
+    "{:?}",
+    tube_bank_max_velocity_ratio(TubeLayout::Staggered, 1.5_f64, 1.5)
+);
 ```
 
 ```text
@@ -963,15 +1022,16 @@ Ok(Estimate { value: 3.0, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_chu_vertical_plate_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the plate height and the film temperature | Must be finite and 0 or more. Good range: 1 000 000 000 000 (10^12) or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the plate height and the film temperature. Limits: Must be finite and 0 or more. Good range: 1 000 000 000 000 (10^12) or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -1001,15 +1061,16 @@ Ok(Estimate { value: 18.9807807104995, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the plate height and the film temperature | Must be finite and 0 or more. Good range: 1 000 000 000 (10^9) or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the plate height and the film temperature. Limits: Must be finite and 0 or more. Good range: 1 000 000 000 (10^9) or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -1023,7 +1084,10 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(ra: T, pr: T) -> R
 ```rust
 use ricemath_ht_conv::churchill_chu_vertical_plate_laminar_nusselt;
 
-println!("{:?}", churchill_chu_vertical_plate_laminar_nusselt(1e6_f64, 3.0));
+println!(
+    "{:?}",
+    churchill_chu_vertical_plate_laminar_nusselt(1e6_f64, 3.0)
+);
 ```
 
 ```text
@@ -1039,15 +1103,16 @@ Ok(Estimate { value: 19.15068135852386, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the cylinder diameter and the film temperature | Must be finite and 0 or more. Good range: 10^12 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the cylinder diameter and the film temperature. Limits: Must be finite and 0 or more. Good range: 10^12 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -1061,7 +1126,10 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Resu
 ```rust
 use ricemath_ht_conv::churchill_chu_horizontal_cylinder_nusselt;
 
-println!("{:?}", churchill_chu_horizontal_cylinder_nusselt(1e6_f64, 3.0));
+println!(
+    "{:?}",
+    churchill_chu_horizontal_cylinder_nusselt(1e6_f64, 3.0)
+);
 ```
 
 ```text
@@ -1077,15 +1145,16 @@ Ok(Estimate { value: 16.902454528398287, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_sphere_natural_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the sphere diameter and the film temperature | Must be finite and 0 or more. Good range: 10^11 or less |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.7 or more |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the sphere diameter and the film temperature. Limits: Must be finite and 0 or more. Good range: 10^11 or less.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.7 or more.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -1115,14 +1184,14 @@ Ok(Estimate { value: 18.288854552824034, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+pub fn horizontal_plate_upper_hot_nusselt<T: Float>(
+    ra: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the plate area divided by the plate perimeter | Must be finite and 0 or more. Good range: 10 000 to 10^11 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the plate area divided by the plate perimeter. Limits: Must be finite and 0 or more. Good range: 10 000 to 10^11.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -1152,14 +1221,14 @@ Ok(Estimate { value: 17.07629936490925, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+pub fn horizontal_plate_lower_hot_nusselt<T: Float>(
+    ra: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the plate area divided by the plate perimeter | Must be finite and 0 or more. Good range: 100 000 to 10^10 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the plate area divided by the plate perimeter. Limits: Must be finite and 0 or more. Good range: 100 000 to 10^10.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the mean Nusselt number.
 
@@ -1189,14 +1258,14 @@ Ok(Estimate { value: 8.538149682454625, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+pub fn hollands_horizontal_enclosure_nusselt<T: Float>(
+    ra: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the gap between the plates. Below about 1 708 the result is 1 (heat moves only by conduction) | Must be finite and 0 or more. Good range: 100 000 or less |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the gap between the plates. Below about 1 708 the result is 1 (heat moves only by conduction). Limits: Must be finite and 0 or more. Good range: 100 000 or less.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -1226,15 +1295,16 @@ Ok(Estimate { value: 2.3910930131950896, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the gap between the plates | Must be finite and 0 or more. Good range: 300 000 to 7 000 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the gap between the plates. Limits: Must be finite and 0 or more. Good range: 300 000 to 7 000 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -1248,7 +1318,10 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(ra: T, pr: T) -> Res
 ```rust
 use ricemath_ht_conv::globe_dropkin_horizontal_enclosure_nusselt;
 
-println!("{:?}", globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 3.0));
+println!(
+    "{:?}",
+    globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 3.0)
+);
 ```
 
 ```text
@@ -1264,16 +1337,18 @@ Ok(Estimate { value: 7.484384032998007, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn catton_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) -> Result<Estimate<T>, Error>
+pub fn catton_vertical_enclosure_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+    h_over_l: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the gap between the plates | Must be finite and 0 or more. Good range: `ra` at most 10^10 and `ra * pr / (0.2 + pr)` at least 1 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 0.001 to 100 000 |
-| `h_over_l` | `f32` or `f64` | none (dimensionless) | height of the layer divided by the gap | Must be finite and greater than 0. Good range: 1 to 10 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the gap between the plates. Limits: Must be finite and 0 or more. Good range: `ra` at most 10^10 and `ra * pr / (0.2 + pr)` at least 1 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 0.001 to 100 000.
+  - `h_over_l`: type `f32` or `f64`; unit none (dimensionless). Height of the layer divided by the gap. Limits: Must be finite and greater than 0. Good range: 1 to 10.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -1303,16 +1378,18 @@ Ok(Estimate { value: 6.915636170928039, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) -> Result<Estimate<T>, Error>
+pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+    h_over_l: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the gap between the plates | Must be finite and 0 or more. Good range: 10 000 to 10 000 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0. Good range: 1 to 20 000 |
-| `h_over_l` | `f32` or `f64` | none (dimensionless) | height of the layer divided by the gap | Must be finite and greater than 0. Good range: 10 to 40 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the gap between the plates. Limits: Must be finite and 0 or more. Good range: 10 000 to 10 000 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0. Good range: 1 to 20 000.
+  - `h_over_l`: type `f32` or `f64`; unit none (dimensionless). Height of the layer divided by the gap. Limits: Must be finite and greater than 0. Good range: 10 to 40.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number.
 
@@ -1326,7 +1403,10 @@ pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over
 ```rust
 use ricemath_ht_conv::macgregor_emery_vertical_enclosure_nusselt;
 
-println!("{:?}", macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 3.0, 20.0));
+println!(
+    "{:?}",
+    macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 3.0, 20.0)
+);
 ```
 
 ```text
@@ -1342,16 +1422,18 @@ Ok(Estimate { value: 5.478551477985653, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn concentric_cylinders_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ratio: T) -> Result<Estimate<T>, Error>
+pub fn concentric_cylinders_conductivity_ratio<T: Float>(
+    ra: T,
+    pr: T,
+    diameter_ratio: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the gap width. The range check uses the effective Rayleigh number `Ra_c`, not this input directly; see below | Must be finite and 0 or more |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
-| `diameter_ratio` | `f32` or `f64` | none (dimensionless) | outer diameter divided by inner diameter | Must be finite and greater than 1 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the gap width. The range check uses the effective Rayleigh number `Ra_c`, not this input directly; see below. Limits: Must be finite and 0 or more.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
+  - `diameter_ratio`: type `f32` or `f64`; unit none (dimensionless). Outer diameter divided by inner diameter. Limits: Must be finite and greater than 1.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
@@ -1365,7 +1447,10 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_
 ```rust
 use ricemath_ht_conv::concentric_cylinders_conductivity_ratio;
 
-println!("{:?}", concentric_cylinders_conductivity_ratio(1e6_f64, 3.0, 2.0));
+println!(
+    "{:?}",
+    concentric_cylinders_conductivity_ratio(1e6_f64, 3.0, 2.0)
+);
 ```
 
 ```text
@@ -1385,16 +1470,18 @@ The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
 - **Call:**
 
 ```rust
-pub fn concentric_spheres_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ratio: T) -> Result<Estimate<T>, Error>
+pub fn concentric_spheres_conductivity_ratio<T: Float>(
+    ra: T,
+    pr: T,
+    diameter_ratio: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number, based on the gap width. The range check uses the effective Rayleigh number `Ra_s`, not this input directly; see below | Must be finite and 0 or more |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number | Must be finite and greater than 0 |
-| `diameter_ratio` | `f32` or `f64` | none (dimensionless) | outer diameter divided by inner diameter | Must be finite and greater than 1 |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number, based on the gap width. The range check uses the effective Rayleigh number `Ra_s`, not this input directly; see below. Limits: Must be finite and 0 or more.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number. Limits: Must be finite and greater than 0.
+  - `diameter_ratio`: type `f32` or `f64`; unit none (dimensionless). Outer diameter divided by inner diameter. Limits: Must be finite and greater than 1.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
@@ -1408,7 +1495,10 @@ pub fn concentric_spheres_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ra
 ```rust
 use ricemath_ht_conv::concentric_spheres_conductivity_ratio;
 
-println!("{:?}", concentric_spheres_conductivity_ratio(1e6_f64, 3.0, 2.0));
+println!(
+    "{:?}",
+    concentric_spheres_conductivity_ratio(1e6_f64, 3.0, 2.0)
+);
 ```
 
 ```text
@@ -1428,15 +1518,16 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 - **Call:**
 
 ```rust
-pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+pub fn haaland_friction_factor<T: Float>(
+    re: T,
+    rel_roughness: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the inner diameter; finite and greater than zero | Validity range: 4 000 to 10^8 |
-| `rel_roughness` | `f32` or `f64` | none (dimensionless) | wall roughness height divided by inner diameter; finite and at least zero | Validity range: 0 to 0.05 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the inner diameter; finite and greater than zero. Limits: Validity range: 4 000 to 10^8.
+  - `rel_roughness`: type `f32` or `f64`; unit none (dimensionless). Wall roughness height divided by inner diameter; finite and at least zero. Limits: Validity range: 0 to 0.05.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Darcy friction factor (no unit).
 
@@ -1466,15 +1557,16 @@ Ok(Estimate { value: 0.023729503577693857, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn swamee_jain_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+pub fn swamee_jain_friction_factor<T: Float>(
+    re: T,
+    rel_roughness: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the inner diameter; finite and greater than zero | Validity range: 5 000 to 10^8 |
-| `rel_roughness` | `f32` or `f64` | none (dimensionless) | wall roughness height divided by inner diameter; finite and at least zero | Validity range: 0.000001 to 0.05 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the inner diameter; finite and greater than zero. Limits: Validity range: 5 000 to 10^8.
+  - `rel_roughness`: type `f32` or `f64`; unit none (dimensionless). Wall roughness height divided by inner diameter; finite and at least zero. Limits: Validity range: 0.000001 to 0.05.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Darcy friction factor (no unit).
 
@@ -1504,15 +1596,16 @@ Ok(Estimate { value: 0.0241809020299194, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+pub fn colebrook_friction_factor<T: Float>(
+    re: T,
+    rel_roughness: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the inner diameter; finite and greater than zero | Validity range: 4 000 to 10^8 |
-| `rel_roughness` | `f32` or `f64` | none (dimensionless) | wall roughness height divided by inner diameter; finite and at least zero | Validity range: 0 to 0.05 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the inner diameter; finite and greater than zero. Limits: Validity range: 4 000 to 10^8.
+  - `rel_roughness`: type `f32` or `f64`; unit none (dimensionless). Wall roughness height divided by inner diameter; finite and at least zero. Limits: Validity range: 0 to 0.05.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Darcy friction factor (no unit).
 
@@ -1542,16 +1635,18 @@ Ok(Estimate { value: 0.024020783975372002, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn vdi_laminar_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+pub fn vdi_laminar_mean_nusselt_t<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the inner diameter; finite and greater than zero | Validity limit: at most 2 300 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number; finite and greater than zero | Validity range: 0.1 to 1 000 |
-| `d_over_l` | `f32` or `f64` | none (dimensionless) | inner diameter divided by tube length; finite and at least zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the inner diameter; finite and greater than zero. Limits: Validity limit: at most 2 300.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number; finite and greater than zero. Limits: Validity range: 0.1 to 1 000.
+  - `d_over_l`: type `f32` or `f64`; unit none (dimensionless). Inner diameter divided by tube length; finite and at least zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.66.
 
@@ -1581,16 +1676,18 @@ Ok(Estimate { value: 5.409314644142314, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn shah_entry_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+pub fn shah_entry_mean_nusselt_t<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the inner diameter; finite and greater than zero | Validity limit: at most 2 300 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number; finite and greater than zero | none stated |
-| `d_over_l` | `f32` or `f64` | none (dimensionless) | inner diameter divided by tube length; finite and at least zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the inner diameter; finite and greater than zero. Limits: Validity limit: at most 2 300.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number; finite and greater than zero. Limits: none stated.
+  - `d_over_l`: type `f32` or `f64`; unit none (dimensionless). Inner diameter divided by tube length; finite and at least zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). At `d_over_l = 0`, the value is 3.657.
 
@@ -1620,14 +1717,14 @@ Ok(Estimate { value: 5.154, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error>
+pub fn shah_london_rectangular_nusselt_t<T: Float>(
+    aspect: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aspect` | `f32` or `f64` | none (dimensionless) | shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates | none stated |
+  - `aspect`: type `f32` or `f64`; unit none (dimensionless). Shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
 
@@ -1639,7 +1736,9 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t;
+use ricemath_ht_conv::internal_laminar::{
+    shah_london_rectangular_nusselt_t,
+};
 
 println!("{:?}", shah_london_rectangular_nusselt_t(0.5_f64));
 ```
@@ -1657,14 +1756,14 @@ Ok(Estimate { value: 3.3887368750000006, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error>
+pub fn shah_london_rectangular_nusselt_h1<T: Float>(
+    aspect: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aspect` | `f32` or `f64` | none (dimensionless) | shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates | none stated |
+  - `aspect`: type `f32` or `f64`; unit none (dimensionless). Shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
 
@@ -1676,7 +1775,9 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1;
+use ricemath_ht_conv::internal_laminar::{
+    shah_london_rectangular_nusselt_h1,
+};
 
 println!("{:?}", shah_london_rectangular_nusselt_h1(0.5_f64));
 ```
@@ -1694,15 +1795,16 @@ Ok(Estimate { value: 4.125812203124999, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error>
+pub fn rectangular_hydraulic_diameter<T: Float>(
+    width: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `width` | `f32` or `f64` | none (dimensionless) | duct width; finite and greater than zero | none stated |
-| `height` | `f32` or `f64` | none (dimensionless) | duct height; finite and greater than zero | none stated |
+  - `width`: type `f32` or `f64`; unit none (dimensionless). Duct width; finite and greater than zero. Limits: none stated.
+  - `height`: type `f32` or `f64`; unit none (dimensionless). Duct height; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<T, Error>`. The hydraulic diameter in the same unit as the inputs, without an Estimate wrapper.
 
@@ -1732,14 +1834,14 @@ Ok(0.013333333333333334)
 - **Call:**
 
 ```rust
-pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+pub fn seban_shimazaki_nusselt<T: Float>(
+    pe: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pe` | `f32` or `f64` | none (dimensionless) | Péclet number on the inner diameter; finite and at least zero | Validity range: 100 to 10 000 |
+  - `pe`: type `f32` or `f64`; unit none (dimensionless). Péclet number on the inner diameter; finite and at least zero. Limits: Validity range: 100 to 10 000.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit).
 
@@ -1774,9 +1876,7 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pe` | `f32` or `f64` | none (dimensionless) | Péclet number on the inner diameter; finite and at least zero | Validity range: 100 to 10 000 |
+  - `pe`: type `f32` or `f64`; unit none (dimensionless). Péclet number on the inner diameter; finite and at least zero. Limits: Validity range: 100 to 10 000.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit).
 
@@ -1811,9 +1911,7 @@ pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pe` | `f32` or `f64` | none (dimensionless) | Péclet number on the inner diameter; finite and at least zero | Validity range: 100 to 10 000 |
+  - `pe`: type `f32` or `f64`; unit none (dimensionless). Péclet number on the inner diameter; finite and at least zero. Limits: Validity range: 100 to 10 000.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit).
 
@@ -1843,15 +1941,16 @@ Ok(Estimate { value: 46.622329811527855, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the distance from the front edge to the spot; finite and greater than zero | none stated |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature; finite and greater than zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the distance from the front edge to the spot; finite and greater than zero. Limits: none stated.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
 
@@ -1863,9 +1962,14 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Res
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::flat_plate::flat_plate_laminar_heat_flux_local_nusselt;
+use ricemath_ht_conv::flat_plate::{
+    flat_plate_laminar_heat_flux_local_nusselt,
+};
 
-println!("{:?}", flat_plate_laminar_heat_flux_local_nusselt(50000.0_f64, 3.0));
+println!(
+    "{:?}",
+    flat_plate_laminar_heat_flux_local_nusselt(50000.0_f64, 3.0)
+);
 ```
 
 ```text
@@ -1881,15 +1985,16 @@ Ok(Estimate { value: 146.0910540116434, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the distance from the front edge to the spot; finite and greater than zero | none stated |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature; finite and greater than zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the distance from the front edge to the spot; finite and greater than zero. Limits: none stated.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
 
@@ -1901,9 +2006,14 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> R
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::flat_plate::flat_plate_turbulent_heat_flux_local_nusselt;
+use ricemath_ht_conv::flat_plate::{
+    flat_plate_turbulent_heat_flux_local_nusselt,
+};
 
-println!("{:?}", flat_plate_turbulent_heat_flux_local_nusselt(1e6_f64, 3.0));
+println!(
+    "{:?}",
+    flat_plate_turbulent_heat_flux_local_nusselt(1e6_f64, 3.0)
+);
 ```
 
 ```text
@@ -1919,15 +2029,16 @@ Ok(Estimate { value: 2802.793713593297, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the distance from the front edge to the spot; finite and greater than zero | none stated |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature; finite and greater than zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the distance from the front edge to the spot; finite and greater than zero. Limits: none stated.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
 
@@ -1939,9 +2050,14 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::flat_plate::churchill_ozoe_heat_flux_local_nusselt;
+use ricemath_ht_conv::flat_plate::{
+    churchill_ozoe_heat_flux_local_nusselt,
+};
 
-println!("{:?}", churchill_ozoe_heat_flux_local_nusselt(50000.0_f64, 3.0));
+println!(
+    "{:?}",
+    churchill_ozoe_heat_flux_local_nusselt(50000.0_f64, 3.0)
+);
 ```
 
 ```text
@@ -1957,14 +2073,14 @@ Ok(Estimate { value: 148.39595247630174, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
+pub fn unheated_start_laminar_factor<T: Float>(
+    xi_over_x: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xi_over_x` | `f32` or `f64` | Both lengths use the same unit | unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit | none stated |
+  - `xi_over_x`: type `f32` or `f64`; unit Both lengths use the same unit. Unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit. Limits: none stated.
 
 - **Result:** Type `Result<T, Error>`. A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
 
@@ -1994,14 +2110,14 @@ Ok(1.351159717164716)
 - **Call:**
 
 ```rust
-pub fn unheated_start_turbulent_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
+pub fn unheated_start_turbulent_factor<T: Float>(
+    xi_over_x: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xi_over_x` | `f32` or `f64` | Both lengths use the same unit | unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit | none stated |
+  - `xi_over_x`: type `f32` or `f64`; unit Both lengths use the same unit. Unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit. Limits: none stated.
 
 - **Result:** Type `Result<T, Error>`. A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
 
@@ -2031,15 +2147,16 @@ Ok(1.0890348542862751)
 - **Call:**
 
 ```rust
-pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn fand_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the cylinder diameter; finite and greater than zero | Validity range: 0.1 to 100 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number; finite and greater than zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the cylinder diameter; finite and greater than zero. Limits: Validity range: 0.1 to 100 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
 
@@ -2069,16 +2186,18 @@ Ok(Estimate { value: 217.01588163988376, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn perkins_leppert_cylinder_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+pub fn perkins_leppert_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the cylinder diameter; finite and greater than zero | Validity range: 2 000 to 120 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number; finite and greater than zero | Validity range: 1 to 7 |
-| `viscosity_ratio` | `f32` or `f64` | none (dimensionless) | viscosity in the main flow divided by viscosity at the wall; finite and greater than zero | none stated |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the cylinder diameter; finite and greater than zero. Limits: Validity range: 2 000 to 120 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number; finite and greater than zero. Limits: Validity range: 1 to 7.
+  - `viscosity_ratio`: type `f32` or `f64`; unit none (dimensionless). Viscosity in the main flow divided by viscosity at the wall; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
 
@@ -2092,7 +2211,10 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(re: T, pr: T, viscosity_ratio:
 ```rust
 use ricemath_ht_conv::cylinder_sphere::perkins_leppert_cylinder_nusselt;
 
-println!("{:?}", perkins_leppert_cylinder_nusselt(50000.0_f64, 3.0, 1.1));
+println!(
+    "{:?}",
+    perkins_leppert_cylinder_nusselt(50000.0_f64, 3.0, 1.1)
+);
 ```
 
 ```text
@@ -2108,15 +2230,16 @@ Ok(Estimate { value: 356.1446280633691, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number on the cylinder diameter; finite and greater than zero | Validity range: 2 000 to 90 000 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number; finite and greater than zero | Validity range: 0.7 to 176 |
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number on the cylinder diameter; finite and greater than zero. Limits: Validity range: 2 000 to 90 000.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number; finite and greater than zero. Limits: Validity range: 0.7 to 176.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
 
@@ -2128,7 +2251,9 @@ pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Est
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt;
+use ricemath_ht_conv::cylinder_sphere::{
+    sanitjai_goldstein_cylinder_nusselt,
+};
 
 println!("{:?}", sanitjai_goldstein_cylinder_nusselt(50000.0_f64, 3.0));
 ```
@@ -2146,16 +2271,18 @@ Ok(Estimate { value: 295.6206090003791, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(ra: T, pr: T, l_over_d: T) -> Result<Estimate<T>, Error>
+pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+    l_over_d: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number on the cylinder height; finite and greater than zero | Validity limit: at most 10^12 |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature; finite and greater than zero | Validity range: 0.01 to 100 |
-| `l_over_d` | `f32` or `f64` | none (dimensionless) | cylinder height divided by diameter; finite and greater than zero | none stated |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number on the cylinder height; finite and greater than zero. Limits: Validity limit: at most 10^12.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature; finite and greater than zero. Limits: Validity range: 0.01 to 100.
+  - `l_over_d`: type `f32` or `f64`; unit none (dimensionless). Cylinder height divided by diameter; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It uses cylinder height as its length.
 
@@ -2167,9 +2294,14 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(ra: T, pr: T, l_over
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt;
+use ricemath_ht_conv::natural_external::{
+    popiel_churchill_vertical_cylinder_nusselt,
+};
 
-println!("{:?}", popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 3.0, 5.0));
+println!(
+    "{:?}",
+    popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 3.0, 5.0)
+);
 ```
 
 ```text
@@ -2185,15 +2317,16 @@ Ok(Estimate { value: 23.035275320025935, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(
+    ra: T,
+    pr: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ra` | `f32` or `f64` | none (dimensionless) | Rayleigh number on the cylinder diameter; finite and greater than zero | none stated |
-| `pr` | `f32` or `f64` | none (dimensionless) | Prandtl number at the film temperature; finite and greater than zero | none stated |
+  - `ra`: type `f32` or `f64`; unit none (dimensionless). Rayleigh number on the cylinder diameter; finite and greater than zero. Limits: none stated.
+  - `pr`: type `f32` or `f64`; unit none (dimensionless). Prandtl number at the film temperature; finite and greater than zero. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). It uses diameter as its length and has no range flag.
 
@@ -2205,9 +2338,14 @@ pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Re
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt;
+use ricemath_ht_conv::natural_external::{
+    kuehn_goldstein_horizontal_cylinder_nusselt,
+};
 
-println!("{:?}", kuehn_goldstein_horizontal_cylinder_nusselt(1e6_f64, 3.0));
+println!(
+    "{:?}",
+    kuehn_goldstein_horizontal_cylinder_nusselt(1e6_f64, 3.0)
+);
 ```
 
 ```text
@@ -2223,17 +2361,20 @@ Ok(Estimate { value: 15.371634432647769, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn mixed_convection_nusselt<T: Float>(nu_forced: T, nu_natural: T, exponent: T, assisting: bool) -> Result<Estimate<T>, Error>
+pub fn mixed_convection_nusselt<T: Float>(
+    nu_forced: T,
+    nu_natural: T,
+    exponent: T,
+    assisting: bool,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `nu_forced` | `f32` or `f64` | none (dimensionless) | Nusselt number from forced flow; finite and at least zero | none stated |
-| `nu_natural` | `f32` or `f64` | none (dimensionless) | Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers | none stated |
-| `exponent` | `f32` or `f64` | none (dimensionless) | combination power; finite and greater than zero | Validity range: 3 to 4 |
-| `assisting` | `bool` | none | true if natural flow helps forced flow, false if it opposes it; no unit | none stated |
+  - `nu_forced`: type `f32` or `f64`; unit none (dimensionless). Nusselt number from forced flow; finite and at least zero. Limits: none stated.
+  - `nu_natural`: type `f32` or `f64`; unit none (dimensionless). Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers. Limits: none stated.
+  - `exponent`: type `f32` or `f64`; unit none (dimensionless). Combination power; finite and greater than zero. Limits: Validity range: 3 to 4.
+  - `assisting`: type `bool`; unit none. True if natural flow helps forced flow, false if it opposes it; no unit. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Nusselt number (no unit). If `nu_forced` is zero, it returns the natural value for either direction.
 
@@ -2263,15 +2404,16 @@ Ok(Estimate { value: 53.3680329744389, out_of_range: None })
 - **Call:**
 
 ```rust
-pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error>
+pub fn richardson_number<T: Float>(
+    gr: T,
+    re: T,
+) -> Result<Estimate<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gr` | `f32` or `f64` | none (dimensionless) | Grashof number; finite and at least zero | none stated |
-| `re` | `f32` or `f64` | none (dimensionless) | Reynolds number; finite and greater than zero. Use the same length scale and fluid properties for both | none stated |
+  - `gr`: type `f32` or `f64`; unit none (dimensionless). Grashof number; finite and at least zero. Limits: none stated.
+  - `re`: type `f32` or `f64`; unit none (dimensionless). Reynolds number; finite and greater than zero. Use the same length scale and fluid properties for both. Limits: none stated.
 
 - **Result:** Type `Result<Estimate<T>, Error>`. An Estimate with the Richardson number (no unit). The validity range for the result is 0.1 to 10.
 
@@ -2308,9 +2450,7 @@ impl<T: Float> Estimate<T> {
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | a reference to an Estimate; no unit or numeric restriction | a reference to an Estimate; no unit or numeric restriction | none stated |
+  - `self`: type the type of the receiver; unit a reference to an Estimate; no unit or numeric restriction. A reference to an Estimate; no unit or numeric restriction. Limits: none stated.
 
 - **Result:** Type `bool`. True if there is no range flag; false otherwise.
 
@@ -2346,9 +2486,7 @@ impl<T: Float> Estimate<T> {
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | an Estimate, passed by value; the value keeps its original unit | an Estimate, passed by value; the value keeps its original unit | none stated |
+  - `self`: type the type of the receiver; unit an Estimate, passed by value; the value keeps its original unit. An Estimate, passed by value; the value keeps its original unit. Limits: none stated.
 
 - **Result:** Type `Result<T, Error>`. The stored value when no range flag is set.
 
@@ -2384,9 +2522,7 @@ fn from_f64(v: f64) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `f64` | any f64 number, including infinity and NaN; its unit is kept | any f64 number, including infinity and NaN; its unit is kept | none stated |
+  - `v`: type `f64`; unit any f64 number, including infinity and NaN; its unit is kept. Any f64 number, including infinity and NaN; its unit is kept. Limits: none stated.
 
 - **Result:** Type `Self`. The nearest value in the selected type; a value too large for f32 becomes infinity.
 
@@ -2421,9 +2557,7 @@ fn to_f64(self) -> f64;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any f32 or f64 number; its unit is kept | any f32 or f64 number; its unit is kept | none stated |
+  - `self`: type the type of the receiver; unit any f32 or f64 number; its unit is kept. Any f32 or f64 number; its unit is kept. Limits: none stated.
 
 - **Result:** Type `f64`. The same value as f64, with no rounding loss.
 
@@ -2458,9 +2592,7 @@ fn abs(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any number; its unit is kept | any number; its unit is kept | none stated |
+  - `self`: type the type of the receiver; unit any number; its unit is kept. Any number; its unit is kept. Limits: none stated.
 
 - **Result:** Type `Self`. The absolute value.
 
@@ -2495,9 +2627,7 @@ fn sqrt(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | a number at least zero; use no unit or account for the square root of its unit | a number at least zero; use no unit or account for the square root of its unit | none stated |
+  - `self`: type the type of the receiver; unit a number at least zero; use no unit or account for the square root of its unit. A number at least zero; use no unit or account for the square root of its unit. Limits: none stated.
 
 - **Result:** Type `Self`. The square root.
 
@@ -2532,9 +2662,7 @@ fn cbrt(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any number; use no unit or account for the cube root of its unit | any number; use no unit or account for the cube root of its unit | none stated |
+  - `self`: type the type of the receiver; unit any number; use no unit or account for the cube root of its unit. Any number; use no unit or account for the cube root of its unit. Limits: none stated.
 
 - **Result:** Type `Self`. The real cube root; negative inputs give negative roots.
 
@@ -2569,10 +2697,8 @@ fn powf(self, p: Self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | the base, with no unit | the base, with no unit | none stated |
-| `p` | `f32` or `f64` | the power, with no unit; a negative base requires a whole-number power for a real result | the power, with no unit; a negative base requires a whole-number power for a real result | none stated |
+  - `self`: type the type of the receiver; unit the base, with no unit. The base, with no unit. Limits: none stated.
+  - `p`: type `f32` or `f64`; unit the power, with no unit; a negative base requires a whole-number power for a real result. The power, with no unit; a negative base requires a whole-number power for a real result. Limits: none stated.
 
 - **Result:** Type `Self`. The base raised to the power.
 
@@ -2607,9 +2733,7 @@ fn exp(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any number with no unit | any number with no unit | none stated |
+  - `self`: type the type of the receiver; unit any number with no unit. Any number with no unit. Limits: none stated.
 
 - **Result:** Type `Self`. e raised to the input.
 
@@ -2644,9 +2768,7 @@ fn exp_m1(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any number with no unit | any number with no unit | none stated |
+  - `self`: type the type of the receiver; unit any number with no unit. Any number with no unit. Limits: none stated.
 
 - **Result:** Type `Self`. e raised to the input, minus one.
 
@@ -2681,9 +2803,7 @@ fn ln(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | a positive number with no unit | a positive number with no unit | none stated |
+  - `self`: type the type of the receiver; unit a positive number with no unit. A positive number with no unit. Limits: none stated.
 
 - **Result:** Type `Self`. The natural logarithm.
 
@@ -2718,9 +2838,7 @@ fn ln_1p(self) -> Self;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | a number greater than minus one, with no unit | a number greater than minus one, with no unit | none stated |
+  - `self`: type the type of the receiver; unit a number greater than minus one, with no unit. A number greater than minus one, with no unit. Limits: none stated.
 
 - **Result:** Type `Self`. The natural logarithm of one plus the input.
 
@@ -2755,9 +2873,7 @@ fn is_nan(self) -> bool;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any number; no unit restriction | any number; no unit restriction | none stated |
+  - `self`: type the type of the receiver; unit any number; no unit restriction. Any number; no unit restriction. Limits: none stated.
 
 - **Result:** Type `bool`. True for NaN; false for all other values.
 
@@ -2792,9 +2908,7 @@ fn is_finite(self) -> bool;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | the type of the receiver | any number; no unit restriction | any number; no unit restriction | none stated |
+  - `self`: type the type of the receiver; unit any number; no unit restriction. Any number; no unit restriction. Limits: none stated.
 
 - **Result:** Type `bool`. True for a finite number; false for infinity and NaN.
 
@@ -2829,9 +2943,10 @@ Outside the validity range, a function still returns the value.
 Call `checked()` to change that flag into an error.
 
 ```rust
-use ricemath_ht_conv::{dittus_boelter_nusselt, Error, HeatFlow};
+use ricemath_ht_conv::{Error, HeatFlow, dittus_boelter_nusselt};
 
-let low = dittus_boelter_nusselt(5e3_f64, 3.0, HeatFlow::ToFluid).unwrap();
+let low =
+    dittus_boelter_nusselt(5e3_f64, 3.0, HeatFlow::ToFluid).unwrap();
 assert_eq!(low.out_of_range, Some("re"));
 assert_eq!(low.checked(), Err(Error::OutOfRange { name: "re" }));
 let bad = dittus_boelter_nusselt(-1.0_f64, 3.0, HeatFlow::ToFluid);
@@ -2878,7 +2993,11 @@ println!("{:?}", ricemath_ht_conv::batch_kernel());
 - **Call:**
 
 ```rust
-pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(re: &[T], pr: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
+    re: &[T],
+    pr: &[T],
+    out: &mut [Result<Estimate<T>, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:** One slice for each input of `flat_plate_laminar_local_nusselt`, all of the same length, and an output slice of the same length.
@@ -2903,7 +3022,11 @@ See the example in the rustdoc of `flat_plate_laminar_local_nusselt_batch`.
 - **Call:**
 
 ```rust
-pub fn richardson_number_batch<T: Float>(gr: &[T], re: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+pub fn richardson_number_batch<T: Float>(
+    gr: &[T],
+    re: &[T],
+    out: &mut [Result<Estimate<T>, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:** One slice for each input of `richardson_number`, all of the same length, and an output slice of the same length.
@@ -2928,7 +3051,12 @@ See the example in the rustdoc of `richardson_number_batch`.
 - **Call:**
 
 ```rust
-pub fn petukhov_nusselt_batch<T: Float>(re: &[T], pr: &[T], fd: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+pub fn petukhov_nusselt_batch<T: Float>(
+    re: &[T],
+    pr: &[T],
+    fd: &[T],
+    out: &mut [Result<Estimate<T>, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:** One slice for each input of `petukhov_nusselt`, all of the same length, and an output slice of the same length.
