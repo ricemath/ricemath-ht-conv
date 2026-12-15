@@ -58,7 +58,7 @@ like( $pod, qr{https://justanyone[.]com}xms, 'copyright includes owner website' 
 for my $name (@Math::RiceMath::HtConv::EXPORT_OK) {
     like(
         $pod,
-        qr/^=head2[ ]\Q$name\E\n\s*[^\s=][^\n]* /xms,
+        qr/^=head2[ ][^\n]*\b\Q$name\E\b[^\n]*\n\s*[^\s=][^\n]* /xms,
         "$name has a nonempty function section"
     );
 }
