@@ -1,0 +1,30 @@
+--  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
+generic
+   with package Numbers is new Numerics (<>);
+package Ricemath_Ht_Conv.Enclosure with
+    SPARK_Mode => Off  --  Correlations use float arithmetic.
+is
+   use Numbers;
+   --  All groups and Nu=h L/k are dimensionless. Ra uses the gap L.
+   --  H_Over_L is cavity height divided by gap.
+   --  Each function checks finite Ra>=0, then Pr>0, then H_Over_L>0
+   --  where present. Invalid_Input names the first invalid input.
+   --  No_Value means nonfinite or nonpositive output. A range flag names
+   --  the first range failure in the order stated for each function.
+   --  1 + 1.44 [1-1708/Ra]+ + [(Ra/5830)^(1/3)-1]+; Ra <= 1e5.
+   function Hollands_Horizontal_Enclosure_Nusselt
+     (Ra : Real_Type) return Estimate_Result;
+   --  0.069 Ra^(1/3) Pr^0.074; Ra in [3e5,7e9].
+   function Globe_Dropkin_Horizontal_Enclosure_Nusselt
+     (Ra, Pr : Real_Type) return Estimate_Result;
+   --  g=Pr/(0.2+Pr) Ra; 0.18 g^0.29 for H/L<2,
+   --  else 0.22 g^0.28/(H/L)^0.25. g>=1e3, Ra<=1e10,
+   --  Pr in [1e-3,1e5], H/L in [1,10].
+   function Catton_Vertical_Enclosure_Nusselt
+     (Ra, Pr, H_Over_L : Real_Type) return Estimate_Result;
+   --  0.42 Ra^0.25 Pr^0.012/(H/L)^0.3; Ra in [1e4,1e7],
+   --  Pr in [1,2e4], H/L in [10,40].
+   function Macgregor_Emery_Vertical_Enclosure_Nusselt
+     (Ra, Pr, H_Over_L : Real_Type) return Estimate_Result;
+end Ricemath_Ht_Conv.Enclosure;
