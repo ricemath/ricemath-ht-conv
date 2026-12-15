@@ -68,7 +68,7 @@ my $explicit = length($ENV{RICEMATH_HTCONV_LIB} // q{})
     || length($ENV{RICEMATH_HT_CONV_LIB} // q{});
 my $missing = ref $error && $error->isa('Math::RiceMath::HtConv::Error::LibraryNotFound');
 SKIP: {
-    skip 'native library is not installed', 2 if !$explicit && $missing;
+    skip( 'native library is not installed', 2 ) if !$explicit && $missing;
     ok( defined $library, 'native library resolves' ) or diag("$error");
     my ($fh, $path) = tempfile( 'htconv-synopsis-XXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$fh} "$program\n";
