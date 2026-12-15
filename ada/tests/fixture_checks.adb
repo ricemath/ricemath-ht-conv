@@ -69,7 +69,7 @@ package body Fixture_Checks is
          Fault : constant String := F ("error");
          Name  : constant String :=
            (if Fault /= "-" and Fault /= "NoValue"
-            then Fault (14 .. Fault'Last)
+            then Fault (Fault'First + 13 .. Fault'Last)
             elsif F ("range") = "in"
             then ""
             else F ("range"));

@@ -57,9 +57,7 @@ package body Fixture_Tables is
    end Read;
    function Get
      (Data : Table; Row : Fields.Vector; Name : String) return String
-   is (if Data.Columns.Find_Index (Name) = 0
-       then raise Fixture_Error with "no column " & Name
-       else Row (Data.Columns.Find_Index (Name)));
+   is (Row (Data.Columns.Find_Index (Name)));
    function Number (Text : String) return Long_Float is
       function From_Bits is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
