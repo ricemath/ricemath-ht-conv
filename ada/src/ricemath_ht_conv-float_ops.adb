@@ -87,6 +87,7 @@ package body Ricemath_Ht_Conv.Float_Ops is
       return Ln (U) * V / (U - 1.0);
    end Ln_1P;
 
+   function Is_Odd_Integer (V : Real) return Boolean;
    function Is_Odd_Integer (V : Real) return Boolean is
       Half : constant Real := Real'Floor (V / 2.0);
    begin
