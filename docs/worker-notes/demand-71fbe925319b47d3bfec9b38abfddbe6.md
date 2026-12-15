@@ -31,3 +31,4 @@ The unchanged full gate continues with writable cache and runtime paths. The imp
 The unchanged full gate continues with writable cache and runtime paths. The implementation and focused tests remain complete; waiting for the final Wine harness result.
 The unchanged full gate continues with writable cache and runtime paths. The implementation and focused tests remain complete; waiting for the final Wine harness result.
 The unchanged full gate continues with writable cache and runtime paths. The implementation and focused tests remain complete; waiting for the final Wine harness result.
+Wine still selects read-only /run/user/1000 despite XDG_RUNTIME_DIR. Test a temporary-directory override directly before another gate run. Split the range helper by module so each stays within the configured complexity limit, then rebuild and replay Ada.
