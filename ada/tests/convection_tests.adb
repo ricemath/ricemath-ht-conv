@@ -53,7 +53,7 @@ procedure Convection_Tests is
       function Lift (V : Scalar_Result) return Estimate_Result
       is (if V.Kind = Success
           then (Success, 0, 0, (0, V.Value, ""))
-          else (V.Kind, V.Name_Length, V.Reason_Length, V.Fault));
+          else (Invalid_Input, V.Name_Length, V.Reason_Length, V.Fault));
       function F (Id : Natural; A : Args) return Estimate_Result
       is (case Id is
             when 0      =>
@@ -136,32 +136,29 @@ procedure Convection_Tests is
                T.Rows.Append (Norm);
             end loop;
          elsif Id >= 17 then
-            declare
-               Data : constant Fixture_Reader.Table :=
-                 Fixture_Reader.Read (Flux);
-            begin
-               T.Rows.Clear;
-               for V of Data.Rows loop
-                  declare
-                     N : Fixture_Reader.Row :=
-                       [V (0), "", V (1), V (2), "-", "-", "-"];
-                  begin
-                     N.Append
-                       ((if V (3) = "-"
-                         then "-"
-                         else "InvalidInput:" & V.Element (3)));
-                     for I in 4 .. 7 loop
-                        N.Append (V.Element (I));
-                     end loop;
-                     N.Append ((if V (8) = "-" then "in" else V.Element (8)));
-                     N.Append (V.Element (9));
-                     N.Append ("-");
-                     T.Rows.Append (N);
-                     N.Replace_Element (8, V.Element (9));
-                     T.Rows.Append (N);
-                  end;
-               end loop;
-            end;
+            Data := Fixture_Reader.Read (Flux);
+            T.Rows.Clear;
+            for V of Data.Rows loop
+               Norm :=
+                 [V (0),
+                  "",
+                  V (1),
+                  V (2),
+                  "-",
+                  "-",
+                  "-",
+                  (if V (3) = "-" then "-" else "InvalidInput:" & V (3)),
+                  V (4),
+                  V (5),
+                  V (6),
+                  V (7),
+                  (if V (8) = "-" then "in" else V (8)),
+                  V (9),
+                  "-"];
+               T.Rows.Append (Norm);
+               Norm.Replace_Element (8, V.Element (9));
+               T.Rows.Append (Norm);
+            end loop;
          end if;
          Run (T, Names (Id), R, Errors);
          Assert (Errors.Is_Empty, Names.Element (Id));
