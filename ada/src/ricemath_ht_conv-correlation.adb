@@ -49,12 +49,12 @@ package body Ricemath_Ht_Conv.Correlation is
    begin
       Effective := Zero;
       case Id is
-         when Cylinders | Spheres =>
+         when Ac | Asph =>
             X := (V - One) * C (0.5);
             A := Q (Pr / (C (0.861) + Pr));
-            S := One + V**C ((if Id = Spheres then -1.4 else -0.6));
+            S := One + V**C ((if Id = Asph then -1.4 else -0.6));
             S2 := S * S;
-            if Id = Spheres then
+            if Id = Asph then
                Nu := ((C (0.74) * A) * Q (X * Re)) / (V * S**C (1.25));
                R2 := V * V;
                Effective := (X / ((R2 * R2) * ((S2 * S2) * S))) * Re;
@@ -67,14 +67,14 @@ package body Ricemath_Ht_Conv.Correlation is
             end if;
             return Nu;
 
-         when Bernstein           =>
+         when Cb        =>
             A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
             W := Cbrt (C (0.4) / Pr);
             Den := Q (One + W * W);
             F := (One + (Re / C (282000.0))**C (0.625))**C (0.8);
             return C (0.3) + (A / Den) * F;
 
-         when Zukauskas           =>
+         when Z         =>
             I :=
               (if Re < C (40.0)
                then 1
@@ -88,23 +88,23 @@ package body Ricemath_Ht_Conv.Correlation is
             N := C ((if Pr <= C (10.0) then 0.37 else 0.36));
             return ((C (Coef) * (Re**C (M))) * (Pr**N)) * Q (Pr / V);
 
-         when Whitaker            =>
+         when Wh        =>
             R13 := Cbrt (Re);
             Inner := C (0.4) * Sqrt (Re) + C (0.06) * (R13 * R13);
             return Two + (Inner * (Pr**C (0.4))) * Q (V);
 
-         when Fand                =>
+         when Fa        =>
             return
               (C (0.35) + C (0.34) * Sqrt (Re) + C (0.15) * (Re**C (0.58)))
               * (Pr**C (0.3));
 
-         when Perkins             =>
+         when Pl        =>
             return
               (C (0.31) * Sqrt (Re) + C (0.11) * (Re**C (0.67)))
               * (Pr**C (0.4))
               * Q (V);
 
-         when Goldstein           =>
+         when Sg        =>
             Blend :=
               (C (6.5)**C (-5.0))
               * Exp (-Re / C (1000.0))
@@ -117,14 +117,14 @@ package body Ricemath_Ht_Conv.Correlation is
       end case;
    end Formula;
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
-      Ann              : constant Boolean := Id in Cylinders | Spheres;
+      Ann              : constant Boolean := Id in Ac | Asph;
       First            : constant String := (if Ann then "ra" else "re");
       Third            : constant String :=
         (if Ann
          then "diameter_ratio"
-         elsif Id = Zukauskas
+         elsif Id = Z
          then "pr_wall"
-         elsif Id in Whitaker | Perkins
+         elsif Id in Wh | Pl
          then "viscosity_ratio"
          else "");
       Checked          : constant Estimate_Result :=
@@ -154,15 +154,15 @@ package body Ricemath_Ht_Conv.Correlation is
       R := (if Ann then Effective else A);
       declare
          Flag : constant String :=
-           (if Id = Bernstein
+           (if Id = Cb
             then (if A * B >= C (0.2) then "" else "pe")
             elsif not (R >= C (L (1)) and R <= C (L (2)))
             then First
             elsif not Ann
-              and Id /= Fand
+              and Id /= Fa
               and then not (B >= C (L (3)) and B <= C (L (4)))
             then "pr"
-            elsif Id = Whitaker and then not (D >= One and D <= C (3.2))
+            elsif Id = Wh and then not (D >= One and D <= C (3.2))
             then "viscosity_ratio"
             else "");
       begin

@@ -20,43 +20,39 @@ procedure Convection_Tests is
       "sanitjai_goldstein_cylinder_nusselt"];
    generic
       with package Numbers is new Numerics (<>);
-      type Args is array (Positive range <>) of Numbers.Real_Type;
-   function Dispatch (Id : Natural; A : Args) return Numbers.Estimate_Result;
-   function Dispatch (Id : Natural; A : Args) return Numbers.Estimate_Result is
-      use Numbers;
-      package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
-      package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
-   begin
-      if Id = 0 then
-         return
-           Ann.Concentric_Cylinders_Conductivity_Ratio (A (1), A (2), A (3));
-      elsif Id = 1 then
-         return
-           Ann.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3));
-      elsif Id = 2 then
-         return Cyl.Churchill_Bernstein_Cylinder_Nusselt (A (1), A (2));
-      elsif Id = 3 then
-         return Cyl.Zukauskas_Cylinder_Nusselt (A (1), A (2), A (3));
-      elsif Id = 4 then
-         return Cyl.Whitaker_Sphere_Nusselt (A (1), A (2), A (3));
-      elsif Id = 5 then
-         return Cyl.Fand_Cylinder_Nusselt (A (1), A (2));
-      elsif Id = 6 then
-         return Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3));
-      else
-         Assert (Id = 7, "function id");
-         return Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2));
-      end if;
-   end Dispatch;
-   generic
-      with package Numbers is new Numerics (<>);
    procedure Check (Path, Extra : String);
    procedure Check (Path, Extra : String) is
       use Numbers;
       subtype Real is Real_Type;
       package Ops is new Ricemath_Ht_Conv.Float_Ops (Real);
       type Args is array (Positive range <>) of Real;
-      function F is new Dispatch (Numbers, Args);
+      function F (Id : Natural; A : Args) return Estimate_Result;
+      function F (Id : Natural; A : Args) return Estimate_Result is
+         package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
+         package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
+      begin
+         if Id = 0 then
+            return
+              Ann.Concentric_Cylinders_Conductivity_Ratio
+                (A (1), A (2), A (3));
+         elsif Id = 1 then
+            return
+              Ann.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3));
+         elsif Id = 2 then
+            return Cyl.Churchill_Bernstein_Cylinder_Nusselt (A (1), A (2));
+         elsif Id = 3 then
+            return Cyl.Zukauskas_Cylinder_Nusselt (A (1), A (2), A (3));
+         elsif Id = 4 then
+            return Cyl.Whitaker_Sphere_Nusselt (A (1), A (2), A (3));
+         elsif Id = 5 then
+            return Cyl.Fand_Cylinder_Nusselt (A (1), A (2));
+         elsif Id = 6 then
+            return Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3));
+         else
+            Assert (Id = 7, "function id");
+            return Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2));
+         end if;
+      end F;
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
       procedure Standard (Id, Count : Natural);

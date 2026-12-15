@@ -6,19 +6,19 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
    use Engine;
    function Churchill_Bernstein_Cylinder_Nusselt
      (Re, Pr : Real) return Estimate_Result
-   is (Evaluate (Bernstein, Re, Pr, One));
+   is (Evaluate (Cb, Re, Pr, One));
    function Zukauskas_Cylinder_Nusselt
      (Re, Pr, Pr_Wall : Real) return Estimate_Result
-   is (Evaluate (Zukauskas, Re, Pr, Pr_Wall));
+   is (Evaluate (Z, Re, Pr, Pr_Wall));
    function Whitaker_Sphere_Nusselt
      (Re, Pr, Viscosity_Ratio : Real) return Estimate_Result
-   is (Evaluate (Whitaker, Re, Pr, Viscosity_Ratio));
+   is (Evaluate (Wh, Re, Pr, Viscosity_Ratio));
    function Fand_Cylinder_Nusselt (Re, Pr : Real) return Estimate_Result
-   is (Evaluate (Fand, Re, Pr, One));
+   is (Evaluate (Fa, Re, Pr, One));
    function Perkins_Leppert_Cylinder_Nusselt
      (Re, Pr, Viscosity_Ratio : Real) return Estimate_Result
-   is (Evaluate (Perkins, Re, Pr, Viscosity_Ratio));
+   is (Evaluate (Pl, Re, Pr, Viscosity_Ratio));
    function Sanitjai_Goldstein_Cylinder_Nusselt
      (Re, Pr : Real) return Estimate_Result
-   is (Evaluate (Goldstein, Re, Pr, One));
+   is (Evaluate (Sg, Re, Pr, One));
 end Ricemath_Ht_Conv.Cylinder_Sphere;
