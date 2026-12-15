@@ -23,3 +23,5 @@ The full gate rerun continues with writable local caches. No implementation chan
 The full gate rerun continues with writable local caches. No implementation changes since the passing Ada replay and property tests.
 The full gate rerun continues with writable local caches. No implementation changes since the passing Ada replay and property tests.
 The full gate rerun continues with writable local caches. No implementation changes since the passing Ada replay and property tests.
+The full gate rerun continues with writable local caches. No implementation changes since the passing Ada replay and property tests.
+The rerun passed Ada (build, format, proof, AUnit), Go, Python, Perl, MATLAB, and Excel. It stopped at Wine because /run/user/1000 is read-only; rerun with XDG_RUNTIME_DIR in a private temporary directory as well as writable caches.
