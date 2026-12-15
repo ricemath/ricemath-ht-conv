@@ -1,6 +1,5 @@
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -41,10 +40,7 @@ package body Fixture_Tables is
                   then
                      raise Fixture_Error
                        with
-                         Path
-                         & ":"
-                         & Ada.Strings.Fixed.Trim
-                             (Natural'Image (Line), Ada.Strings.Both)
+                         Path & ":" & Line'Image (2 .. Line'Image'Last)
                          & ": bad row width";
                   else
                      Result.Rows.Append (Row);
@@ -124,7 +120,6 @@ package body Fixture_Tables is
            Ada.Strings.Hash,
            "=");
 
-      procedure Require (Condition : Boolean; Reason : String);
       procedure Require (Condition : Boolean; Reason : String) is
       begin
          if not Condition then
@@ -132,7 +127,6 @@ package body Fixture_Tables is
          end if;
       end Require;
 
-      function Args_Of (Data : Table; Row : Fields.Vector) return Arguments;
       function Args_Of (Data : Table; Row : Fields.Vector) return Arguments is
          Result : Arguments (1 .. 5);
          Count  : Natural := 0;
@@ -152,11 +146,6 @@ package body Fixture_Tables is
          return Result (1 .. Count);
       end Args_Of;
 
-      function Check_Value
-        (Data  : Table;
-         Row   : Fields.Vector;
-         Item  : Numbers.Estimate_Result;
-         Stats : in out Report) return Previous;
       function Check_Value
         (Data  : Table;
          Row   : Fields.Vector;
@@ -199,35 +188,16 @@ package body Fixture_Tables is
          Row     : Fields.Vector;
          Item    : Previous;
          History : in out History_Maps.Map;
-         Stats   : in out Report);
-      procedure Check_Mono
-        (Data    : Table;
-         Row     : Fields.Vector;
-         Item    : Previous;
-         History : in out History_Maps.Map;
          Stats   : in out Report)
       is
-         Key : Fields.Vector;
+         Text : constant String :=
+           Get (Data, Row, "variant") & ASCII.HT & Get (Data, Row, "a2")
+           & ASCII.HT & Get (Data, Row, "a3") & ASCII.HT
+           & Get (Data, Row, "a4") & ASCII.HT & Get (Data, Row, "a5");
       begin
          if Get (Data, Row, "mono") /= "up" then
             return;
          end if;
-         Key.Append (Get (Data, Row, "variant"));
-         for Index in 2 .. 5 loop
-            Key.Append (Get (Data, Row, "a" & Character'Val (48 + Index)));
-         end loop;
-         declare
-            Text : constant String :=
-              Key (1)
-              & ASCII.HT
-              & Key (2)
-              & ASCII.HT
-              & Key (3)
-              & ASCII.HT
-              & Key (4)
-              & ASCII.HT
-              & Key (5);
-         begin
             if History.Contains (Text) then
                Stats.Mono_Steps := Stats.Mono_Steps + 1;
                Require
@@ -235,8 +205,7 @@ package body Fixture_Tables is
                   <= 2.0 * Long_Float'Max (Item.Bound, History (Text).Bound),
                   "route P");
             end if;
-            History.Include (Text, Item);
-         end;
+         History.Include (Text, Item);
       end Check_Mono;
 
       function Run
@@ -270,11 +239,8 @@ package body Fixture_Tables is
                   else
                      Require (Item.Kind = Success, "expected value");
                      Check_Mono
-                       (Data,
-                        Row,
-                        Check_Value (Data, Row, Item, Stats),
-                        History,
-                        Stats);
+                       (Data, Row, Check_Value (Data, Row, Item, Stats),
+                        History, Stats);
                   end if;
                end;
             end if;
