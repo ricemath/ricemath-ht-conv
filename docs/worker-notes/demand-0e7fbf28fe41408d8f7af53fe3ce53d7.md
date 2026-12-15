@@ -31,3 +31,4 @@ XLL build and lint passed. Wine stopped because /run/user/1000 is read-only; rer
 - 2026-12-15T03:13:03Z launcher: no commit for 60 s; 1411 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, AGENTS.md, README.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb.
 The gate rerun with both temporary directories has passed repository lint and core tests again. Waiting for completion; source files remain stable.
 The current gate rerun passed workspace, SIMD, no_std and documentation checks. It is continuing through the binding checks toward the Wine harness.
+Go lint, race tests, cross builds and standalone tests passed again. Ada regression tests passed; the gate continues without a new failure.
