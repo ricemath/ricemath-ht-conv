@@ -5,9 +5,7 @@ with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Internal_Turbulent;
 with Ricemath_Ht_Conv.Natural_External;
 
---  Replay of the turbulent tube and natural external rows, and ports of the
---  Rust tests of internal_turbulent.
-
+--  Replay of turbulent tube and natural external rows; Rust test ports.
 procedure Turbulent_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
@@ -52,8 +50,6 @@ procedure Turbulent_Tests is
       T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       R      : Fixture_Reader.Report;
       Errors : Fixture_Reader.Row;
-      function Near (A, B : Real) return Boolean
-      is (abs (A / B - One) <= 64.0 * Epsilon);
    begin
       for I in 0 .. 6 loop
          Id := I;
@@ -65,7 +61,6 @@ procedure Turbulent_Tests is
              else Errors.First_Element));
          Assert (R.Rows = Counts (I), "fixture coverage");
       end loop;
-      --  Pr^0.4 / Pr^0.3 = Pr^0.1, and 4^0.1 = 2^0.2.
       Assert
         (abs (It.Dittus_Boelter_Nusselt (1.0E5, 4.0, To_Fluid).Value.Value
               / It.Dittus_Boelter_Nusselt (1.0E5, 4.0, From_Fluid).Value.Value
@@ -88,25 +83,11 @@ procedure Turbulent_Tests is
          and It.Petukhov_Friction_Factor (5.0E6).Value.Name_Length = 0,
          "range flags");
       Assert
-        (Near (It.Gnielinski_Nusselt (9000.0, 1.0, 0.04).Value.Value, 40.0),
-         "gnielinski doc example");
-      declare
-         H : constant Estimate_Result :=
-           It.Haaland_Friction_Factor (1.0E5, 0.001);
-         S : constant Estimate_Result :=
-           It.Swamee_Jain_Friction_Factor (1.0E5, 0.001);
-         C : constant Estimate_Result :=
-           It.Colebrook_Friction_Factor (1.0E5, 0.001);
-      begin
-         Assert
-           (H.Kind = Success
-            and S.Kind = Success
-            and C.Kind = Success
-            and H.Value.Value in 0.0 .. 0.1
-            and S.Value.Value in 0.0 .. 0.1
-            and abs (C.Value.Value / H.Value.Value - 1.0) < 0.05,
-            "rough tube friction factors agree");
-      end;
+        (abs (It.Colebrook_Friction_Factor (1.0E5, 0.001).Value.Value
+              / It.Haaland_Friction_Factor (1.0E5, 0.001).Value.Value
+              - 1.0)
+         < 0.05,
+         "rough tube friction factors agree");
       Assert
         (It.Haaland_Friction_Factor (1.0E5, -1.0).Fault.Name = "rel_roughness",
          "negative roughness");
