@@ -407,6 +407,9 @@ step "cargo clippy and cargo test --features simd (AVX2 kernels)"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
 
+step "batch benchmark document checks"
+cargo test --offline --locked $J --features simd --bench batch benchmark_document_has_complete_table
+
 step "cargo clippy and batch tests for aarch64 (NEON kernels)"
 cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
 if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
