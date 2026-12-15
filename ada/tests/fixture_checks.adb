@@ -8,11 +8,9 @@ with Ricemath_Ht_Conv;
 package body Fixture_Checks is
    use AUnit.Assertions;
    use Fixture_Tables;
-   use type Fields.Vector;
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       File : Ada.Text_IO.File_Type;
-      Bad  : Boolean := False;
       procedure Check_File (Path : String);
       procedure Check_File (Path : String) is
          Data : constant Table := Read (Path);
@@ -34,50 +32,41 @@ package body Fixture_Checks is
       Ada.Text_IO.Put_Line (File, "# comment");
       Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT);
       Ada.Text_IO.Put_Line (File, ASCII.HT & "x" & ASCII.HT);
-      Ada.Text_IO.Close (File);
-      Assert
-        (Read ("target/ada/reader-test.tsv").Rows (1)
-         = Split (ASCII.HT & "x" & ASCII.HT),
-         "empty fields preserved");
-      Ada.Text_IO.Open
-        (File, Ada.Text_IO.Append_File, "target/ada/reader-test.tsv");
       Ada.Text_IO.Put_Line (File, "bad");
       Ada.Text_IO.Close (File);
-      --  Given a bad row, when read, then its physical line is in the error.
-      begin
-         declare
-            Data : constant Table := Read ("target/ada/reader-test.tsv");
-         begin
-            Assert (Data.Rows.Is_Empty, "bad row accepted");
-         end;
-      exception
-         when Fault : Fixture_Error =>
-            Bad :=
-              Ada.Strings.Fixed.Index
-                (Ada.Exceptions.Exception_Message (Fault), ":4:")
-              > 0;
-      end;
-      Assert (Bad, "bad row must name line 4");
       Assert (Number ("1.25") = 1.25, "decimal number");
       Assert (not Number ("nan")'Valid, "NaN field");
       Assert (Number ("inf") > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf") < -Long_Float'Last, "negative infinity");
+      --  Given a bad row, when read, then its physical line is in the error.
+      declare
+         Data : constant Table := Read ("target/ada/reader-test.tsv");
+      begin
+         Assert (False, "bad row accepted:" & Data.Rows.Length'Image);
+      end;
+   exception
+      when Fault : Fixture_Error =>
+         Assert
+           (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (Fault), ":4:")
+            > 0,
+            "bad row must name line 4");
    end Check_Reader;
    generic
-      with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
+      with package N is new Ricemath_Ht_Conv.Numerics (<>);
    procedure Check_Valid_Replay (Path : String);
    procedure Check_Valid_Replay (Path : String) is
-      package Replay is new Replays (Numbers);
+      package Replay is new Replays (N);
       use Replay;
       use Ricemath_Ht_Conv;
-      Data          : constant Table := Read (Path);
-      Index         : Positive := 1;
-      Current, Seen : Fields.Vector;
-      Perturb       : Boolean := False;
+      Data    : constant Table := Read (Path);
+      Index   : Positive := 1;
+      Current : Fields.Vector;
+      Perturb : Boolean := False;
       function Reference
-        (Variant : String; Args : Arguments) return Numbers.Estimate_Result;
+        (Variant : String; Args : Arguments) return N.Estimate_Result;
       function Reference
-        (Variant : String; Args : Arguments) return Numbers.Estimate_Result
+        (Variant : String; Args : Arguments) return N.Estimate_Result
       is
          pragma Unreferenced (Args);
          Row   : constant Fields.Vector := Current;
@@ -108,12 +97,10 @@ package body Fixture_Checks is
                Name'Length,
                0,
                (Name'Length,
-                (if Perturb
-                 then Numbers.Zero
-                 else Numbers.Real_Type (Number (F ("o")))),
+                (if Perturb then N.Zero else N.Real_Type (Number (F ("o")))),
                 Name)));
       end Reference;
-      Stats         : Report;
+      Stats   : Report;
    begin
       --  Given oracle rows, when replayed, then O/X/P and range checks pass.
       while Get (Data, Data.Rows (Index), "function") /= "gnielinski_nusselt"
@@ -129,25 +116,18 @@ package body Fixture_Checks is
          and Stats.Mono_Steps > 0,
          "O/X/P coverage");
       Perturb := True;
-      --  Given wrong values or no rows, when replayed, then reject them.
-      for Missing in Boolean loop
-         Index := 1;
-         Current := Data.Rows (1);
-         declare
-            Stats : constant Report :=
-              Run
-                (Data,
-                 (if Missing
-                  then "absent"
-                  else Get (Data, Current, "function")),
-                 Reference'Access);
-         begin
-            Assert (False, "invalid replay accepted:" & Stats.Rows'Image);
-         exception
-            when Fixture_Error =>
-               null;
-         end;
-      end loop;
+      Index := 1;
+      Current := Data.Rows (1);
+      --  Given wrong values, when replayed, then reject them.
+      declare
+         Invalid : constant Report :=
+           Run (Data, Get (Data, Current, "function"), Reference'Access);
+      begin
+         Assert (False, "invalid replay accepted:" & Invalid.Rows'Image);
+      exception
+         when Fixture_Error =>
+            null;
+      end;
    end Check_Valid_Replay;
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);

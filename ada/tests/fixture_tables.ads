@@ -20,9 +20,9 @@ is
      (Data : Table; Row : Fields.Vector; Name : String) return String;
    function Number (Text : String) return Long_Float;
    generic
-      with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
+      with package N is new Ricemath_Ht_Conv.Numerics (<>);
    package Replays is
-      type Arguments is array (Positive range <>) of Numbers.Real_Type;
+      type Arguments is array (Positive range <>) of N.Real_Type;
       type Report is record
          Rows, Error_Rows, Flagged_Rows, X_Rows, Mono_Steps : Natural := 0;
          Worst                                              : Long_Float :=
@@ -33,7 +33,7 @@ is
          Name     : String;
          Evaluate :
            not null access function
-             (Variant : String; Args : Arguments)
-              return Numbers.Estimate_Result) return Report;
+             (Variant : String; Args : Arguments) return N.Estimate_Result)
+         return Report;
    end Replays;
 end Fixture_Tables;

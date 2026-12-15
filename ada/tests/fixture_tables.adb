@@ -90,7 +90,7 @@ package body Fixture_Tables is
       type Previous is record
          Value, Bound : Long_Float;
       end record;
-      package History_Maps is new
+      package Maps is new
         Ada.Containers.Indefinite_Hashed_Maps
           (String,
            Previous,
@@ -115,7 +115,7 @@ package body Fixture_Tables is
             begin
                if Value /= "-" then
                   Count := Count + 1;
-                  Result (Count) := Numbers.Real_Type (Number (Value));
+                  Result (Count) := N.Real_Type (Number (Value));
                end if;
             end;
          end loop;
@@ -124,15 +124,15 @@ package body Fixture_Tables is
       procedure Check_Row
         (Data    : Table;
          Row     : Fields.Vector;
-         Item    : Numbers.Estimate_Result;
+         Item    : N.Estimate_Result;
          Stats   : in out Report;
-         History : in out History_Maps.Map);
+         History : in out Maps.Map);
       procedure Check_Row
         (Data    : Table;
          Row     : Fields.Vector;
-         Item    : Numbers.Estimate_Result;
+         Item    : N.Estimate_Result;
          Stats   : in out Report;
-         History : in out History_Maps.Map)
+         History : in out Maps.Map)
       is
          function F (Name : String) return String
          is (Get (Data, Row, Name));
@@ -153,7 +153,7 @@ package body Fixture_Tables is
          declare
             Oracle     : constant Long_Float := Number (F ("o"));
             Unit_Value : constant Long_Float :=
-              Long_Float (Numbers.Epsilon) * Number (F ("scale"));
+              Long_Float (N.Epsilon) * Number (F ("scale"));
             Bound      : constant Long_Float := Number (F ("k")) * Unit_Value;
             Y          : constant Long_Float := Long_Float (Item.Value.Value);
             Key        : constant String :=
@@ -203,11 +203,11 @@ package body Fixture_Tables is
          Name     : String;
          Evaluate :
            not null access function
-             (Variant : String; Args : Arguments)
-              return Numbers.Estimate_Result) return Report
+             (Variant : String; Args : Arguments) return N.Estimate_Result)
+         return Report
       is
          Stats   : Report;
-         History : History_Maps.Map;
+         History : Maps.Map;
       begin
          for Row of Data.Rows loop
             if Get (Data, Row, "function") = Name then
