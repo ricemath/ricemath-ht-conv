@@ -20,3 +20,4 @@ Writable cache paths resolved the staticcheck failure; Go lint and race tests pa
 Go cross builds passed; the gate is checking the isolated Go module. No additional failures or source changes.
 The full gate passed its Ada build, replay, formatting and SPARK proof steps; gnatcheck is unavailable and the declared gate skips it. Python binding checks are running.
 Python tests and wheel replay passed. The full gate is checking Perl and the remaining language add-ins.
+Perl lint, formatting and tests passed. MATLAB generated-file, lint and gateway checks passed; Octave tests are running.
