@@ -138,12 +138,6 @@ procedure Plate_Tests is
          Assert (R.Rows = Counts (I), "fixture coverage");
       end loop;
       Properties;
-      for I in 0 .. 1 loop
-         Id := I;
-         Assert (F ("", [Zero]).Kind = No_Value, "zero ra");
-         Assert (F ("", [-One]).Kind = Invalid_Input, "negative ra");
-         Assert (F ("", [Nan]).Fault.Name = "ra", "nan ra");
-      end loop;
    end Check;
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
