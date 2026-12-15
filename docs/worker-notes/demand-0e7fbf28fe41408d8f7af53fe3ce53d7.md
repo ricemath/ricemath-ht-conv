@@ -35,3 +35,4 @@ Go lint, race tests, cross builds and standalone tests passed again. Ada regress
 Ada proofs and both Python suites passed in the current rerun. The gate is rebuilding and checking the Python wheel before Perl and MATLAB.
 - 2026-12-15T03:17:41Z launcher: no commit for 60 s; 1688 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, AGENTS.md, README.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb.
 Wheel installation and Perl lint passed again. Repository Perl tests are running; no new source failures have appeared.
+Perl and MATLAB checks passed again, including zero differences in fixture replay. Excel validation is running before the Wine harness retry.
