@@ -118,6 +118,8 @@ procedure Plate_Enclosure_Tests is
                N.Append (V.Element (9));
                N.Append ("-");
                T.Rows.Append (N);
+               N.Replace_Element (8, V.Element (9));
+               T.Rows.Append (N);
             end;
          end loop;
          for Id in 9 .. 13 loop
