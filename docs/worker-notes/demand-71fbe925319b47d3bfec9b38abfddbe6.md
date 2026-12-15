@@ -5,3 +5,5 @@ Keep changes in ada/ plus this required work record; run the declared gate.
 Added replay and property tests first; the AUnit build fails because both Ada module specs are absent, as expected. Include all current flat-plate functions and their generated heat-flux data.
 - 2026-12-15T06:18:47Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: ada/tests/plate_enclosure_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-71fbe925319b47d3bfec9b38abfddbe6.md.
 Implemented the two public packages and their shared arithmetic/check engine. The first build exposed an Ada discriminant constraint in the scalar-to-estimate test adapter; fixing that before replay.
+The compiler required explicit discriminant variants and vector Element calls in the test adapter. Added the Rust cross-precision cases and separated property procedures to keep them small.
+Focused AUnit tests pass for both precisions, including generated data, input order, scaling, limits, heat-flux boundaries, and cross-precision comparisons. The full tools/gate.sh run is in progress.
