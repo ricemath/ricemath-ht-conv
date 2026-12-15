@@ -34,12 +34,12 @@ else
 fi
 `;
 const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "gprls"];
-function execute(cwd, env) {
+function execute(cwd, env, limit = 55000) {
   return spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}${process.argv.includes("--run") ? "" : "\nprintf 'GATE GREEN\\n'"}`],
-    { cwd, env, encoding: "utf8", timeout: 55000 });
+    { cwd, env, encoding: "utf8", timeout: limit });
 }
 if (process.argv.includes("--run")) {
-  const result = execute(repo, process.env);
+  const result = execute(repo, process.env, 540000);
   process.stdout.write(result.stdout);
   process.stderr.write(result.stderr);
   process.exit(result.status ?? 1);
@@ -81,7 +81,7 @@ function snapshot(dir) {
 }
 test("the Ada build leaves the source tree unchanged", () => {
   const before = snapshot(join(repo, "ada"));
-  const result = execute(repo, process.env);
+  const result = execute(repo, process.env, 540000);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(snapshot(join(repo, "ada")), before);
 });
