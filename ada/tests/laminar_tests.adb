@@ -36,7 +36,6 @@ procedure Laminar_Tests is
       Errors : Fixture_Reader.Row;
       function Near (A, B : Real) return Boolean
       is (abs (A / B - One) <= 64.0 * Epsilon);
-      D : Scalar_Result (Success, 0, 0);
    begin
       for I in 0 .. 1 loop
          Id := I;
@@ -92,8 +91,12 @@ procedure Laminar_Tests is
       Assert
         (Il.Shah_London_Rectangular_Nusselt_H1 (-0.5).Fault.Name = "aspect",
          "aspect below 0");
-      D := Il.Rectangular_Hydraulic_Diameter (2.0, 2.0);
-      Assert (D.Kind = Success and then Near (D.Value, 2.0), "square d_h");
+      declare
+         D : constant Scalar_Result :=
+           Il.Rectangular_Hydraulic_Diameter (2.0, 2.0);
+      begin
+         Assert (D.Kind = Success and then Near (D.Value, 2.0), "square d_h");
+      end;
       Assert
         (Il.Rectangular_Hydraulic_Diameter (2.0, -1.0).Fault.Name = "height",
          "hydraulic height check");
