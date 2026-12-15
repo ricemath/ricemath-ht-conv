@@ -106,7 +106,7 @@ re: must be finite and greater than 0
 All inputs and outputs are dimensionless, unless a section says otherwise.
 The crate has no units: make each group with one consistent set of units.
 Every function is generic over `f32` and `f64`.
-Each name in the first table is a link to its section.
+Each function name in the second list is a link to its section.
 
 By task:
 
