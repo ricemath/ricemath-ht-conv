@@ -4,8 +4,6 @@ Processor family: Intel Xeon E5 v4 (Broadwell), x86-64 with AVX2.
 Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
 Profile: release, default `std` feature, `simd` enabled, default target CPU.
 
-Run from the repository root:
-
 ```sh
 nice -n 10 cargo test --offline --locked --release -j 2 --features simd --bench batch -- --nocapture --test-threads=1
 ```
@@ -13,7 +11,6 @@ nice -n 10 cargo test --offline --locked --release -j 2 --features simd --bench 
 Values are median ns/element from five samples of at least 10 ms. Lower is better.
 Batch scalar forces scalar. Batch selected uses CPU detection. Only Richardson uses SIMD (AVX2 here).
 Setup and warmup are not timed. Each path checks bits, errors, and flags against the scalar loop.
-The benchmark needs no new dependency.
 
 | Function | Type | Elements | Scalar loop ns/element | Batch scalar ns/element | Batch selected ns/element | Kernel |
 |---|---|---|---|---|---|---|
