@@ -7,6 +7,7 @@ with Ricemath_Ht_Conv.Internal_Classic;
 
 --  Fixture replay of the horizontal plate and classic internal-flow
 --  functions in f64 and f32, with ports of the Rust tests of horizontal_plate.
+
 procedure Plate_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
@@ -28,7 +29,7 @@ procedure Plate_Tests is
       type Args is array (Positive range <>) of Real;
       package Hp is new Ricemath_Ht_Conv.Horizontal_Plate (Numbers);
       package Ic is new Ricemath_Ht_Conv.Internal_Classic (Numbers);
-      Id : Natural := 0;
+      Id     : Natural := 0;
       function F (Variant : String; A : Args) return Estimate_Result;
       function F (Variant : String; A : Args) return Estimate_Result is
          pragma Unreferenced (Variant);

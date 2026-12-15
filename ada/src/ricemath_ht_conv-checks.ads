@@ -5,8 +5,7 @@
 
 generic
    with package Numbers is new Numerics (<>);
-package Ricemath_Ht_Conv.Checks with
-    SPARK_Mode => Off  --  float comparisons
+package Ricemath_Ht_Conv.Checks with SPARK_Mode => Off  --  float comparisons
 is
    use Numbers;
    --  True when V is not finite, or below 0 (Zero_Ok) or not above 0.
