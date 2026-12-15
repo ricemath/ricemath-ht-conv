@@ -4,3 +4,4 @@ Keep fixture replay and meaningful Rust test coverage, then run the focused Ada 
 The existing implementation passes through a shared engine; reducing wrapper duplication and replay scaffolding without changing formulas.
 Reused Replay for both fixture formats and kept every public function in the dispatch; focused Ada validation is running.
 Ada replay and proof checks passed. Consolidating the existing convection test harness to avoid a second dispatch and normalization scaffold.
+The shared suite retains old and new fixture dispatch. Reduced the heat-flux adapter to one normalized row aggregate; checking final size and gate next.
