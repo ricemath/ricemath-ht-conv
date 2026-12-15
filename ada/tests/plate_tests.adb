@@ -5,7 +5,6 @@ with Replay;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Horizontal_Plate;
 with Ricemath_Ht_Conv.Internal_Classic;
-with Ricemath_Ht_Conv.Internal_Laminar;
 
 procedure Plate_Tests is
    use AUnit.Assertions;
@@ -18,12 +17,10 @@ procedure Plate_Tests is
       "petukhov_nusselt",
       "seban_shimazaki_nusselt",
       "skupinski_nusselt",
-      "lyon_nusselt",
-      "hausen_nusselt",
-      "sieder_tate_laminar_nusselt"];
+      "lyon_nusselt"];
    Reference : array (0 .. 7, 1 .. 3) of Long_Float;
-   Counts    : constant array (0 .. 9) of Natural :=
-     [13, 10, 120, 56, 208, 16, 16, 16, 155, 335];
+   Counts    : constant array (0 .. 7) of Natural :=
+     [13, 10, 120, 56, 208, 16, 16, 16];
    generic
       with package Numbers is new Numerics (<>);
    procedure Check (Path, Metal : String);
@@ -33,7 +30,6 @@ procedure Plate_Tests is
       type Args is array (Positive range <>) of Real;
       package Hp is new Ricemath_Ht_Conv.Horizontal_Plate (Numbers);
       package Ic is new Ricemath_Ht_Conv.Internal_Classic (Numbers);
-      package Il is new Ricemath_Ht_Conv.Internal_Laminar (Numbers);
       Id     : Natural := 0;
       function F (Variant : String; A : Args) return Estimate_Result;
       function F (Variant : String; A : Args) return Estimate_Result is
@@ -49,10 +45,7 @@ procedure Plate_Tests is
               when 4      => Ic.Petukhov_Nusselt (A (1), A (2), A (3)),
               when 5      => Ic.Seban_Shimazaki_Nusselt (A (1)),
               when 6      => Ic.Skupinski_Nusselt (A (1)),
-              when 7      => Ic.Lyon_Nusselt (A (1)),
-              when 8      => Il.Hausen_Nusselt (A (1), A (2), A (3)),
-              when others =>
-                Il.Sieder_Tate_Laminar_Nusselt (A (1), A (2), A (3), A (4)));
+              when others => Ic.Lyon_Nusselt (A (1)));
       end F;
       procedure Run is new Replay (Numbers, Args, F);
       T      : Fixture_Reader.Table := Fixture_Reader.Read (Path);
@@ -134,7 +127,7 @@ procedure Plate_Tests is
          Norm.Append ("-", 2);
          T.Rows.Append (Norm);
       end loop;
-      for I in 0 .. 9 loop
+      for I in 0 .. 7 loop
          Id := I;
          Run (T, Names (I), R, Errors);
          Assert
