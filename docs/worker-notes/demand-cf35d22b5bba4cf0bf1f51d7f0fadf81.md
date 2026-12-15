@@ -12,3 +12,4 @@ Recorded the source-permission blocker in NEEDS_OWNER.json with two prerequisite
 All 10 Ada gate-harness regression tests passed. Formatting and whitespace checks passed; the owner question preserves the current task plan and requests a separate provenance prerequisite.
 Measured the focused AUnit suite at 0.548 seconds. The rerun of the project gate has passed Rust, C, and WebAssembly checks and reached Go checks with a writable cache.
 The gate then stopped at its read-only git archive step because the launcher git shim returned non-archive output. Reran with /usr/bin ahead of the shim in PATH; repository files and gate remain unchanged.
+Final scope check: four new Ada test/helper files, existing AUnit runner registration, and the required notes and owner-question artifact. New helper/test files total 558 lines; no fixtures or gate files changed.
