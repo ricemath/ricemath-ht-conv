@@ -208,7 +208,8 @@ procedure Run_Tests is
                  (Success,
                   Name'Length,
                   0,
-                  (Value        =>
+                  (Name_Length  => Name'Length,
+                   Value        =>
                      (if Bad then 0.0 else Number (R (Col (T, "o")))),
                    Out_Of_Range => Name));
             end;
