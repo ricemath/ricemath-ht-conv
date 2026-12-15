@@ -1,7 +1,0 @@
-HTCONV-ADA-7-TUBE-BANK: Ada port of src/tube_bank.rs
-
-Add Tube_Bank generic package (three public functions and Row_Factor),
-fixture replay in f64 and f32 (484, 52 and 92 rows), and ports of the
-two Rust unit tests. Nothing is left over.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
