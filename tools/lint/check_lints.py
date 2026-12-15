@@ -4,7 +4,7 @@ Run: python3 -I tools/lint/check_lints.py [--self-test].
 
 The rules R1 to R6 of the ricemath lint standard v1 (ricemathplan file 29, section 1.9):
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has #![forbid(unsafe_code)].
+   [lints] workspace = true and no [lints.*] table; src/lib.rs gates its unsafe policy and sole SIMD exception on the simd feature.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and # lines ignored); tsconfig.lint.json has the compilerOptions here;
    tools/lint/golangci.yml equals its text when the crate has Go.

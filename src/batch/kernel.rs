@@ -73,3 +73,29 @@ pub(crate) fn run3<T: Float>(
         }
     }
 }
+
+/// Forces the scalar kernel (`true`) or lets the run-time check of the processor choose
+/// (`false`). A test hook; the result bits are the same for both kernels.
+///
+/// # Usage
+///
+/// Pass `true` to test the scalar path. Pass `false` to restore processor detection.
+///
+/// # Examples
+///
+/// ```
+/// # #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+/// # {
+/// ricemath_ht_conv::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");
+/// ricemath_ht_conv::batch::force_scalar_kernel(false);
+/// # }
+/// ```
+///
+/// # See also
+///
+/// - [`batch_kernel`]: the name of the selected kernel.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::x86_64::force_scalar(on);
+}
