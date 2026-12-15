@@ -629,6 +629,7 @@ Single precision form of L</dittus_boelter_nusselt>. Use the same inputs, limits
 
 =head2 gnielinski_nusselt
 
+C<NoValue> also occurs when C<< re <= 1000 >> or the denominator is not positive.
 Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
 
 B<Inputs:> C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000. C<< fd >>: Darcy friction factor of the tube (not the Fanning factor). Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = gnielinski_nusselt(1e4, 0.71, 0.03); >>
@@ -719,6 +720,7 @@ Single precision form of L</churchill_sphere_natural_nusselt>. Use the same inpu
 
 =head2 mixed_convection_nusselt
 
+With positive forced flow and opposing flow, the natural term must be smaller than the forced term. Otherwise the call throws C<NoValue>.
 Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
 
 B<Inputs:> C<< nu_forced >>: Nusselt number from forced flow; finite and at least zero.  C<< nu_natural >>: Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers. C<< exponent >>: combination power; finite and greater than zero. Validity range: 3 to 4. C<< assisting >>: 1 if natural flow helps forced flow, 0 if it opposes it. 0 or 1. Returns a hash reference. C<value> is the Nusselt number (no unit). If C<< nu_forced >> is zero, it returns the natural value for either direction. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = mixed_convection_nusselt(50, 20, 3, 1); >>
@@ -771,7 +773,7 @@ Single precision form of L</zukauskas_tube_bank_nusselt>. Use the same inputs, l
 
 Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of C<< zukauskas_tube_bank_nusselt >> by this factor.
 
-B<Inputs:> C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< rows >>: Number of tube rows along the flow. A whole number from 1 to 4 294 967 295. With 20 or more the factor is 1. Returns a hash reference. C<value> is the factor (dimensionless, 1 or less). It has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = zukauskas_row_correction(1, 5); >>
+B<Inputs:> C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< rows >>: Number of tube rows along the flow. A whole number from 1 to 4 294 967 295. With 20 or more the factor is 1. Returns a hash reference. C<value> is the factor (dimensionless, 1 or less). It has no range flag. Throws C<InvalidInput> for an invalid layout or a zero row count. Shared errors are in L</ERRORS>. Example: C<< my $result = zukauskas_row_correction(1, 5); >>
 
 =head2 zukauskas_row_correction_f32
 
@@ -846,6 +848,9 @@ Inputs and results are dimensionless except C<width>, C<height> and hydraulic di
 Range codes are 0 in range, 1 C<re>, 2 C<pr>, 3 C<ra>, 4 C<re_c>, 5 C<viscosity_ratio>, 6 C<h_over_l>, 7 C<st_over_sl>, 8 C<pe>, 9 C<gz>, and 255 other.
 The wrapper returns C results without change. Tests compare result bits and range codes through Perl and C.
 The core was compared with an mpmath oracle at 70 digits. Each reference row has its own error bound.
+The validation report covers 31 functions, with 4026 rows in each precision. The other 23 Perl functions are not in that report.
+Its C<worst> field is the largest error divided by the allowed bound. Values at most 1 meet that bound.
+The largest reported values are 6.160 in f64 (C<dittus_boelter_nusselt>) and 3.887 in f32. The report does not claim that bounds hold above 1.
 These numerical checks do not give a guarantee of physical accuracy outside the correlation's stated range.
 See L<https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/validation-report.json> for the validation report.
 
