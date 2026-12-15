@@ -4,3 +4,4 @@ I will make the smallest required correction and run focused tests plus tools/ga
 I will record failures and follow-up fixes here without changing the task plan.
 Reproduced the rustdoc failure; added hook documentation and aligned the SIMD unsafe policy and lint checks.
 Focused tests pass. The gate next required user pages for the test-only hook; moved it into the kernel module and kept a hidden re-export for integration tests.
+The gate passed rustdoc, pages and default Clippy; corrected a long lint-checker docstring found by Ruff. Re-running the gate.
