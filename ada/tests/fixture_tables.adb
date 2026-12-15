@@ -40,7 +40,9 @@ package body Fixture_Tables is
                   then
                      raise Fixture_Error
                        with
-                         Path & ":" & Line'Image (2 .. Line'Image'Last)
+                         Path
+                         & ":"
+                         & Line'Image (2 .. Line'Image'Last)
                          & ": bad row width";
                   else
                      Result.Rows.Append (Row);
@@ -186,20 +188,26 @@ package body Fixture_Tables is
          Stats   : in out Report)
       is
          Text : constant String :=
-           Get (Data, Row, "variant") & ASCII.HT & Get (Data, Row, "a2")
-           & ASCII.HT & Get (Data, Row, "a3") & ASCII.HT
-           & Get (Data, Row, "a4") & ASCII.HT & Get (Data, Row, "a5");
+           Get (Data, Row, "variant")
+           & ASCII.HT
+           & Get (Data, Row, "a2")
+           & ASCII.HT
+           & Get (Data, Row, "a3")
+           & ASCII.HT
+           & Get (Data, Row, "a4")
+           & ASCII.HT
+           & Get (Data, Row, "a5");
       begin
          if Get (Data, Row, "mono") /= "up" then
             return;
          end if;
-            if History.Contains (Text) then
-               Stats.Mono_Steps := Stats.Mono_Steps + 1;
-               Require
-                 (History (Text).Value - Item.Value
-                  <= 2.0 * Long_Float'Max (Item.Bound, History (Text).Bound),
-                  "route P");
-            end if;
+         if History.Contains (Text) then
+            Stats.Mono_Steps := Stats.Mono_Steps + 1;
+            Require
+              (History (Text).Value - Item.Value
+               <= 2.0 * Long_Float'Max (Item.Bound, History (Text).Bound),
+               "route P");
+         end if;
          History.Include (Text, Item);
       end Check_Mono;
 
@@ -234,8 +242,11 @@ package body Fixture_Tables is
                   else
                      Require (Item.Kind = Success, "expected value");
                      Check_Mono
-                       (Data, Row, Check_Value (Data, Row, Item, Stats),
-                        History, Stats);
+                       (Data,
+                        Row,
+                        Check_Value (Data, Row, Item, Stats),
+                        History,
+                        Stats);
                   end if;
                end;
             end if;

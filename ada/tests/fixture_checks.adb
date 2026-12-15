@@ -105,8 +105,8 @@ package body Fixture_Checks is
             Index := Index + 1;
             exit when Index > Data.Rows.Last_Index;
             Current := Data.Rows (Index);
-            exit when Get (Data, Current, "function") =
-              Get (Data, Row, "function");
+            exit when
+              Get (Data, Current, "function") = Get (Data, Row, "function");
          end loop;
          if Fault = "NoValue" then
             return (No_Value, 0, 0, No_Result (""));
