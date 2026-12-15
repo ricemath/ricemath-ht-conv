@@ -1,8 +1,9 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Annulus with
-   SPARK_Mode => Off  --  Correlations use float arithmetic.
+    SPARK_Mode => Off  --  Correlations use float arithmetic.
 is
    use Numbers;
    --  Dimensionless k_eff/k = 0.386 (Pr/(0.861+Pr))^0.25 Ra_c^0.25.

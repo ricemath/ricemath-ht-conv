@@ -1,6 +1,7 @@
 with Ricemath_Ht_Conv.Float_Ops;
-package body Ricemath_Ht_Conv.Annulus with
-   SPARK_Mode => Off  --  Correlations use float arithmetic.
+
+package body Ricemath_Ht_Conv.Annulus
+  with SPARK_Mode => Off  --  Correlations use float arithmetic.
 is
    subtype Real is Real_Type;
    package Ops is new Float_Ops (Real);
@@ -20,10 +21,11 @@ is
       end if;
       return (Success, 0, 0, (0, One, ""));
    end Validate;
-   function Finish (Nu, Effective : Real; Upper : Long_Float)
-                    return Estimate_Result;
-   function Finish (Nu, Effective : Real; Upper : Long_Float)
-                    return Estimate_Result is
+   function Finish
+     (Nu, Effective : Real; Upper : Long_Float) return Estimate_Result;
+   function Finish
+     (Nu, Effective : Real; Upper : Long_Float) return Estimate_Result
+   is
       Reason : constant String :=
         "the correlation gives no finite value greater than 0 here";
    begin
@@ -37,8 +39,9 @@ is
    function Concentric_Cylinders_Conductivity_Ratio
      (Ra, Pr, Diameter_Ratio : Real) return Estimate_Result
    is
-      Checked : constant Estimate_Result := Validate (Ra, Pr, Diameter_Ratio);
-      R : constant Real := Diameter_Ratio;
+      Checked                        : constant Estimate_Result :=
+        Validate (Ra, Pr, Diameter_Ratio);
+      R                              : constant Real := Diameter_Ratio;
       X, Q, S, Nu, L2, S2, Effective : Real;
    begin
       if Checked.Kind /= Success then
@@ -47,8 +50,9 @@ is
       X := (R - One) * C (0.5);
       Q := Sqrt (Sqrt (Pr / (C (0.861) + Pr)));
       S := One + Powf (R, C (-0.6));
-      Nu := (((C (0.386) * Q) * Ln (R)) * Sqrt (Sqrt (Ra))) /
-        (Powf (X, C (0.75)) * Powf (S, C (1.25)));
+      Nu :=
+        (((C (0.386) * Q) * Ln (R)) * Sqrt (Sqrt (Ra)))
+        / (Powf (X, C (0.75)) * Powf (S, C (1.25)));
       L2 := Ln (R) * Ln (R);
       S2 := S * S;
       Effective := ((L2 * L2) / ((X * X * X) * ((S2 * S2) * S))) * Ra;
@@ -57,8 +61,9 @@ is
    function Concentric_Spheres_Conductivity_Ratio
      (Ra, Pr, Diameter_Ratio : Real) return Estimate_Result
    is
-      Checked : constant Estimate_Result := Validate (Ra, Pr, Diameter_Ratio);
-      R : constant Real := Diameter_Ratio;
+      Checked                        : constant Estimate_Result :=
+        Validate (Ra, Pr, Diameter_Ratio);
+      R                              : constant Real := Diameter_Ratio;
       X, Q, S, Nu, R2, S2, Effective : Real;
    begin
       if Checked.Kind /= Success then
@@ -67,8 +72,7 @@ is
       X := (R - One) * C (0.5);
       Q := Sqrt (Sqrt (Pr / (C (0.861) + Pr)));
       S := One + Powf (R, C (-1.4));
-      Nu := ((C (0.74) * Q) * Sqrt (Sqrt (X * Ra))) /
-        (R * Powf (S, C (1.25)));
+      Nu := ((C (0.74) * Q) * Sqrt (Sqrt (X * Ra))) / (R * Powf (S, C (1.25)));
       R2 := R * R;
       S2 := S * S;
       Effective := (X / ((R2 * R2) * ((S2 * S2) * S))) * Ra;

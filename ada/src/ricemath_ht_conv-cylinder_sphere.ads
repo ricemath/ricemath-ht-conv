@@ -1,8 +1,9 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Cylinder_Sphere with
-   SPARK_Mode => Off  --  Correlations use float arithmetic.
+    SPARK_Mode => Off  --  Correlations use float arithmetic.
 is
    use Numbers;
    --  All inputs and Nu are dimensionless; re and Nu use the diameter.
@@ -30,8 +31,7 @@ is
      (Re, Pr, Viscosity_Ratio : Real_Type) return Estimate_Result;
    --  Nu=(0.35+0.34 re^0.5+0.15 re^0.58) pr^0.3; re [0.1,1e5].
    --  Errors: Invalid_Input (re, pr), No_Value.
-   function Fand_Cylinder_Nusselt
-     (Re, Pr : Real_Type) return Estimate_Result;
+   function Fand_Cylinder_Nusselt (Re, Pr : Real_Type) return Estimate_Result;
    --  Nu=(0.31 re^0.5+0.11 re^0.67) pr^0.4 viscosity_ratio^0.25.
    --  Ranges: re [2e3,1.2e5], pr [1,7]. Ratio=mu_free_stream/mu_wall.
    --  Errors: Invalid_Input (re, pr, viscosity_ratio), No_Value.

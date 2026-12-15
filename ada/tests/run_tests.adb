@@ -283,8 +283,8 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("fixture replay", Api_Tests.Check_Replay'Access));
       Result.Add_Test
-        (Caller.Create ("annulus and cylinder sphere",
-                        Api_Tests.Check_Convection'Access));
+        (Caller.Create
+           ("annulus and cylinder sphere", Api_Tests.Check_Convection'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
