@@ -9,3 +9,5 @@ Full-file replay exposed interleaved function rows in the test callback. Selecte
 AUnit now passes all three cases, including complete reference replay for Float and Long_Float. Reader/replay changes stay in ada/tests; fixtures and source provenance remain unchanged.
 The full gate stopped at staticcheck because its default cache is read-only. Reran the unchanged gate with XDG_CACHE_HOME under target/gate-cache; focused Ada tests remain green.
 Recorded the source-permission blocker in NEEDS_OWNER.json with two prerequisite options. No libm source has been read or ported; completing that portion requires approved provenance first.
+All 10 Ada gate-harness regression tests passed. Formatting and whitespace checks passed; the owner question preserves the current task plan and requests a separate provenance prerequisite.
+Measured the focused AUnit suite at 0.548 seconds. The rerun of the project gate has passed Rust, C, and WebAssembly checks and reached Go checks with a writable cache.
