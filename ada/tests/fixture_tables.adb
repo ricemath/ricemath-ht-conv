@@ -70,9 +70,6 @@ package body Fixture_Tables is
          return From_Bits (16#FFF0_0000_0000_0000#);
       end if;
       return Long_Float'Value (Text);
-   exception
-      when Constraint_Error =>
-         raise Fixture_Error with "bad number: " & Text;
    end Number;
    package body Replays is
       use Ricemath_Ht_Conv;

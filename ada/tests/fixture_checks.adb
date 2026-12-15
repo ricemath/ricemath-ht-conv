@@ -8,6 +8,7 @@ with Ricemath_Ht_Conv;
 package body Fixture_Checks is
    use AUnit.Assertions;
    use Fixture_Tables;
+   use Ricemath_Ht_Conv;
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       File : Ada.Text_IO.File_Type;
@@ -52,7 +53,6 @@ package body Fixture_Checks is
    procedure Check_Valid_Replay (Path : String) is
       package Replay is new Replays (N);
       use Replay;
-      use Ricemath_Ht_Conv;
       Data    : constant Table := Read (Path);
       Index   : Positive := 1;
       Current : Fields.Vector;
@@ -124,10 +124,8 @@ package body Fixture_Checks is
    end Check_Valid_Replay;
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      procedure Check_Single is new
-        Check_Valid_Replay (Ricemath_Ht_Conv.Single);
-      procedure Check_Double is new
-        Check_Valid_Replay (Ricemath_Ht_Conv.Double);
+      procedure Check_Single is new Check_Valid_Replay (Single);
+      procedure Check_Double is new Check_Valid_Replay (Double);
    begin
       Check_Single ("tests/fixtures/values_f32.tsv");
       Check_Double ("tests/fixtures/values.tsv");
