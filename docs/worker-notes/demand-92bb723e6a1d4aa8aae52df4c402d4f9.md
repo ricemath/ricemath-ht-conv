@@ -15,3 +15,4 @@ Final Ada tests and formatting pass. The gate has reached Go validation after su
 The full gate stopped at staticcheck because its default cache is read-only. Rerunning with cache and Wine runtime paths under target; no gate configuration changes are needed.
 Diff whitespace checks pass. The second full gate uses writable build caches and the final source edits are limited to the Ada helper and regression tests.
 The second full gate is still running with writable caches; no source changes have been made since the passing Ada checks.
+Waiting for the full gate rerun; Ada fixtures and regression tests remain green and no further implementation changes are needed.
