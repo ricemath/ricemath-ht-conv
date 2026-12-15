@@ -13,3 +13,4 @@ All 10 Ada gate-harness regression tests passed. Formatting and whitespace check
 Measured the focused AUnit suite at 0.548 seconds. The rerun of the project gate has passed Rust, C, and WebAssembly checks and reached Go checks with a writable cache.
 The gate then stopped at its read-only git archive step because the launcher git shim returned non-archive output. Reran with /usr/bin ahead of the shim in PATH; repository files and gate remain unchanged.
 Final scope check: four new Ada test/helper files, existing AUnit runner registration, and the required notes and owner-question artifact. New helper/test files total 558 lines; no fixtures or gate files changed.
+The gate rerun is still progressing with system Git and a writable cache; no source changes are needed for these environment adjustments.
