@@ -113,11 +113,10 @@ package body Fixture_Checks is
       Index := 1;
       Current := Data.Rows (1);
       --  Given wrong values, when replayed, then reject them.
-      declare
-         Invalid : constant Report :=
-           Run (Data, Get (Data, Current, "function"), Reference'Access);
       begin
-         Assert (False, "invalid replay accepted:" & Invalid.Rows'Image);
+         Stats :=
+           Run (Data, Get (Data, Current, "function"), Reference'Access);
+         Assert (False, "invalid replay accepted:" & Stats.Rows'Image);
       exception
          when Fixture_Error =>
             null;

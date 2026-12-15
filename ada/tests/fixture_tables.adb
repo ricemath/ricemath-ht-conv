@@ -163,9 +163,7 @@ package body Fixture_Tables is
             if F ("range") /= "in" then
                Stats.Flagged_Rows := Stats.Flagged_Rows + 1;
             end if;
-            Require
-              (Y'Valid and then abs (Y - Oracle) <= Bound,
-               "route O " & Y'Image & Oracle'Image & Bound'Image);
+            Require (Y'Valid and then abs (Y - Oracle) <= Bound, "route O");
             if F ("x") /= "-" then
                Stats.X_Rows := Stats.X_Rows + 1;
                Require
