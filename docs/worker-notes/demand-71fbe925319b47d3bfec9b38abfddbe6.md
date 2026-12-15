@@ -3,3 +3,4 @@ Reduce the task changes to the requested 400-line budget by reusing existing hel
 Keep fixture replay and meaningful Rust test coverage, then run the focused Ada tests and gate.
 The existing implementation passes through a shared engine; reducing wrapper duplication and replay scaffolding without changing formulas.
 Reused Replay for both fixture formats and kept every public function in the dispatch; focused Ada validation is running.
+Ada replay and proof checks passed. Consolidating the existing convection test harness to avoid a second dispatch and normalization scaffold.
