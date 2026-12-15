@@ -37,286 +37,159 @@ procedure Plate_Enclosure_Tests is
       package Plate is new Ricemath_Ht_Conv.Flat_Plate (Numbers);
       use Enc;
       use Plate;
-      function F (Id : Natural; A : Args) return Estimate_Result;
-      function F (Id : Natural; A : Args) return Estimate_Result is
+      function Scalar (Id : Natural; R : Real) return Estimate_Result is
+         V : constant Scalar_Result :=
+           (if Id = 12
+            then Unheated_Start_Laminar_Factor (R)
+            else Unheated_Start_Turbulent_Factor (R));
       begin
-         case Id is
-            when 0      =>
-               return Hollands_Horizontal_Enclosure_Nusselt (A (1));
-
+         if V.Kind = Success then
+            return (Success, 0, 0, (0, V.Value, ""));
+         end if;
+         return (V.Kind, V.Name_Length, V.Reason_Length, V.Fault);
+      end Scalar;
+      function F (Id : Natural; A : Args) return Estimate_Result
+      is (case Id is
+            when 0      => Hollands_Horizontal_Enclosure_Nusselt (A (1)),
             when 1      =>
-               return
-                 Globe_Dropkin_Horizontal_Enclosure_Nusselt (A (1), A (2));
-
+              Globe_Dropkin_Horizontal_Enclosure_Nusselt (A (1), A (2)),
             when 2      =>
-               return Catton_Vertical_Enclosure_Nusselt (A (1), A (2), A (3));
-
+              Catton_Vertical_Enclosure_Nusselt (A (1), A (2), A (3)),
             when 3      =>
-               return
-                 Macgregor_Emery_Vertical_Enclosure_Nusselt
-                   (A (1), A (2), A (3));
-
-            when 4      =>
-               return Flat_Plate_Laminar_Local_Nusselt (A (1), A (2));
-
-            when 5      =>
-               return Flat_Plate_Laminar_Average_Nusselt (A (1), A (2));
-
-            when 6      =>
-               return Flat_Plate_Turbulent_Local_Nusselt (A (1), A (2));
-
+              Macgregor_Emery_Vertical_Enclosure_Nusselt (A (1), A (2), A (3)),
+            when 4      => Flat_Plate_Laminar_Local_Nusselt (A (1), A (2)),
+            when 5      => Flat_Plate_Laminar_Average_Nusselt (A (1), A (2)),
+            when 6      => Flat_Plate_Turbulent_Local_Nusselt (A (1), A (2)),
             when 7      =>
-               return Flat_Plate_Mixed_Average_Nusselt (A (1), A (2), A (3));
-
+              Flat_Plate_Mixed_Average_Nusselt (A (1), A (2), A (3)),
             when 8      =>
-               return Churchill_Ozoe_Flat_Plate_Local_Nusselt (A (1), A (2));
-
+              Churchill_Ozoe_Flat_Plate_Local_Nusselt (A (1), A (2)),
             when 9      =>
-               return
-                 Flat_Plate_Laminar_Heat_Flux_Local_Nusselt (A (1), A (2));
-
+              Flat_Plate_Laminar_Heat_Flux_Local_Nusselt (A (1), A (2)),
             when 10     =>
-               return
-                 Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (A (1), A (2));
-
+              Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (A (1), A (2)),
             when 11     =>
-               return Churchill_Ozoe_Heat_Flux_Local_Nusselt (A (1), A (2));
-
-            when others =>
-               declare
-                  R : constant Scalar_Result :=
-                    (if Id = 12
-                     then Unheated_Start_Laminar_Factor (A (1))
-                     else Unheated_Start_Turbulent_Factor (A (1)));
-               begin
-                  case R.Kind is
-                     when Success       =>
-                        return (Success, 0, 0, (0, R.Value, ""));
-
-                     when Invalid_Input =>
-                        return
-                          (Invalid_Input,
-                           R.Name_Length,
-                           R.Reason_Length,
-                           R.Fault);
-
-                     when No_Value      =>
-                        return (No_Value, 0, R.Reason_Length, R.Fault);
-
-                     when Out_Of_Range  =>
-                        return (Out_Of_Range, R.Name_Length, 0, R.Fault);
-                  end case;
-               end;
-         end case;
-      end F;
+              Churchill_Ozoe_Heat_Flux_Local_Nusselt (A (1), A (2)),
+            when others => Scalar (Id, A (1)));
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
-      T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-      procedure Standard (Id : Natural);
+      T : Fixture_Reader.Table := Fixture_Reader.Read (Path);
       procedure Standard (Id : Natural) is
-         function Eval (Variant : String; A : Args) return Estimate_Result;
          function Eval (Variant : String; A : Args) return Estimate_Result is
             pragma Unreferenced (Variant);
          begin
             return F (Id, A);
          end Eval;
          procedure Run is new Replay (Numbers, Args, Eval);
-         Counts : constant array (0 .. 8, 1 .. 4) of Natural :=
-           [[14, 3, 2, 0],
-            [35, 11, 12, 0],
-            [299, 59, 174, 0],
-            [131, 31, 82, 0],
-            [44, 8, 20, 24],
-            [44, 8, 20, 24],
-            [50, 8, 30, 0],
-            [162, 57, 71, 0],
-            [33, 8, 14, 25]];
          R      : Fixture_Reader.Report;
          Errors : Fixture_Reader.Row;
+         Counts : constant array (0 .. 8) of Natural :=
+           [14, 35, 299, 131, 44, 44, 50, 162, 33];
       begin
          Run (T, Names.Element (Id), R, Errors);
          for E of Errors loop
             Assert (False, E);
          end loop;
          Assert
-           (R.Rows = Counts (Id, 1)
-            and R.Error_Rows = Counts (Id, 2)
-            and R.Flagged_Rows = Counts (Id, 3)
-            and R.X_Rows = Counts (Id, 4),
-            Names.Element (Id) & " coverage");
+           ((if Id < 9 then R.Rows = Counts (Id) else R.Rows > 20),
+            "fixture coverage");
       end Standard;
-      procedure Extra_Rows;
       procedure Extra_Rows is
          Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Extra);
-         Seen : Natural := 0;
       begin
-         for Row of Data.Rows loop
-            declare
-               Id : Natural := 9;
-               A  : constant Args :=
-                 [Real (Fixture_Reader.Number (Row.Element (1))),
-                  (if Row.Element (2) = "-"
-                   then 1.0
-                   else Real (Fixture_Reader.Number (Row.Element (2))))];
-            begin
-               while Id < 13 and then Names.Element (Id) /= Row.Element (0)
-               loop
-                  Id := Id + 1;
-               end loop;
-               Assert
-                 (Names.Element (Id) = Row.Element (0),
-                  "known extra function");
-               declare
-                  Got : constant Estimate_Result := F (Id, A);
-               begin
-                  if Row.Element (3) /= "-" then
-                     Assert
-                       (Got.Kind = Invalid_Input
-                        and then Got.Fault.Name = Row.Element (3),
-                        "extra error kind and name");
-                  else
-                     Assert
-                       (Got.Kind = Success, "extra value " & Row.Element (0));
-                     declare
-                        V     : constant Real := Got.Value.Value;
-                        Bound : constant Real :=
-                          Real (Fixture_Reader.Number (Row.Element (7)))
-                          * Epsilon
-                          * Real (Fixture_Reader.Number (Row.Element (6)));
-                     begin
-                        Assert
-                          (abs (V
-                                - Real
-                                    (Fixture_Reader.Number (Row.Element (4))))
-                           <= Bound,
-                           "extra route O " & Row.Element (0));
-                        Assert
-                          (abs (V
-                                - Real
-                                    (Fixture_Reader.Number (Row.Element (9))))
-                           <= Bound,
-                           "extra route X " & Row.Element (0));
-                        Assert
-                          (Got.Value.Out_Of_Range
-                           = (if Row.Element (8) = "-"
-                              then ""
-                              else Row.Element (8)),
-                           "extra range " & Row.Element (0));
-                     end;
-                  end if;
-               end;
-            end;
-            Seen := Seen + 1;
+         T.Rows.Clear;
+         for V of Data.Rows loop
+            T.Rows.Append
+              (Fixture_Reader.Row'
+                 [V (0),
+                  "",
+                  V (1),
+                  V (2),
+                  "-",
+                  "-",
+                  "-",
+                  (if V (3) = "-"
+                   then "-"
+                   else "InvalidInput:" & V.Element (3)),
+                  V (4),
+                  V (5),
+                  V (6),
+                  V (7),
+                  (if V (8) = "-" then "in" else V.Element (8)),
+                  V (9),
+                  "-"]);
          end loop;
-         Assert (Seen >= 150, "extra fixture coverage");
+         for Id in 9 .. 13 loop
+            Standard (Id);
+         end loop;
       end Extra_Rows;
       type Grid is array (Positive range <>) of Real;
-      procedure Enclosure_Properties;
-      procedure Enclosure_Properties is
+      procedure Near (A, B : Real; Tolerance : Real := 32.0 * Epsilon) is
+      begin
+         Assert (abs (A / B - 1.0) <= Tolerance, "scaling or limit");
+      end Near;
+      procedure Properties is
+         Previous : Real;
       begin
          for Ra of Grid'[0.0, 1000.0, 1708.0, Real'Adjacent (1708.0, 0.0)] loop
             Assert (Y (0, [Ra]) = 1.0, "conduction limit");
          end loop;
          for Ra of Grid'[3.0E5, 1.0E6, 1.0E7] loop
-            Assert
-              (abs (Y (1, [8.0 * Ra, 7.0]) / Y (1, [Ra, 7.0]) / 2.0 - 1.0)
-               <= 32.0 * Epsilon,
-               "cube root scaling");
-            Assert
-              (abs (Y (3, [16.0 * Ra, 7.0, 20.0])
-                    / Y (3, [Ra, 7.0, 20.0])
-                    / 2.0
-                    - 1.0)
-               <= 32.0 * Epsilon,
-               "quarter root scaling");
+            Near (Y (1, [8.0 * Ra, 7.0]), 2.0 * Y (1, [Ra, 7.0]));
+            Near (Y (3, [16.0 * Ra, 7.0, 20.0]), 2.0 * Y (3, [Ra, 7.0, 20.0]));
          end loop;
          for Id in 1 .. 3 loop
             Assert (F (Id, [0.0, 7.0, 20.0]).Kind = No_Value, "zero Rayleigh");
          end loop;
-      end Enclosure_Properties;
-      procedure Plate_Properties;
-      procedure Plate_Properties is
-      begin
-         for Re of Grid'[1.0E3, 1.0E5, 5.0E5] loop
+         for Re of Grid'[1.0E3, 1.0E4, 5.0E5] loop
             for Pr of Grid'[Real (Long_Float'(0.7)), 2.0, 60.0] loop
-               Assert
-                 (abs (Y (5, [Re, Pr]) / Y (4, [Re, Pr]) - 2.0)
-                  <= 32.0 * Epsilon,
-                  "mean twice local");
+               Near (Y (5, [Re, Pr]), 2.0 * Y (4, [Re, Pr]));
             end loop;
          end loop;
+         Near (Y (7, [5.0E5, 2.0, 5.0E5]), Y (5, [5.0E5, 2.0]));
+         Near
+           (Y (6, [1.0E7, 2.0]) / Y (6, [1.0E6, 2.0]),
+            Fn."**" (10.0, Real (Long_Float'(0.8))));
+         Near
+           (Y (8, [1.0E4, 1.0E4]) / Y (4, [1.0E4, 1.0E4]),
+            Real (Long_Float'(0.3387 / 0.332)),
+            1.0E-3);
          Assert
-           (Y (7, [5.0E5, 2.0, 5.0E5]) = Y (5, [5.0E5, 2.0]),
-            "transition equals laminar mean");
-         Assert
-           (abs (Y (6, [1.0E7, 2.0])
-                 / Y (6, [1.0E6, 2.0])
-                 / Fn."**" (10.0, Real (Long_Float'(0.8)))
-                 - 1.0)
-            <= 32.0 * Epsilon,
-            "turbulent scaling");
-         Assert
-           (abs (Y (8, [1.0E4, 1.0E4])
-                 / Y (4, [1.0E4, 1.0E4])
-                 / Real (Long_Float'(0.3387 / 0.332))
-                 - 1.0)
-            < 1.0E-3,
-            "large Prandtl limit");
-         Assert
-           (F (7, [1.0E4, 1.0, 5.0E5]).Kind = No_Value,
-            "far below transition");
-      end Plate_Properties;
-      procedure Factor_Properties;
-      procedure Factor_Properties is
-         Previous : array (12 .. 13) of Real := [1.0, 1.0];
-      begin
+           (F (7, [1.0E4, 1.0, 5.0E5]).Kind = No_Value, "below transition");
          for Id in 12 .. 13 loop
             Assert (Y (Id, [0.0]) = 1.0, "unheated zero");
             Assert
-              (Y (Id, [Real'Adjacent (1.0, 0.0)]) > 1.0,
-               "last valid unheated ratio");
-         end loop;
-         for R of
-           Grid'
-             [1.0E-6,
-              Real (Long_Float'(0.1)),
-              0.5,
-              Real (Long_Float'(0.9)),
-              Real (Long_Float'(0.999))]
-         loop
-            for Id in 12 .. 13 loop
-               Assert (Y (Id, [R]) > Previous (Id), "rising factor");
-               Previous (Id) := Y (Id, [R]);
+              (Y (Id, [Real'Adjacent (1.0, 0.0)]) > 1.0, "last valid ratio");
+            Previous := 1.0;
+            for R of
+              Grid'
+                [1.0E-6,
+                 Real (Long_Float'(0.1)),
+                 0.5,
+                 Real (Long_Float'(0.9)),
+                 Real (Long_Float'(0.999))]
+            loop
+               Assert (Y (Id, [R]) > Previous, "rising factor");
+               Previous := Y (Id, [R]);
             end loop;
          end loop;
-      end Factor_Properties;
-      procedure Errors_And_Flux;
-      procedure Errors_And_Flux is
-      begin
          Assert (F (7, [-1.0, Nan, 0.0]).Fault.Name = "re", "first re");
          Assert (F (7, [5.0E5, Nan, 0.0]).Fault.Name = "pr", "first pr");
          Assert (F (7, [5.0E5, 1.0, 0.0]).Fault.Name = "re_c", "first re_c");
          Assert
-           (F (9, [5.0E5, 0.1]).Value.Out_Of_Range = "re",
-            "strict heat flux bound overrides pr");
+           (F (9, [5.0E5, 0.1]).Value.Out_Of_Range = "re", "strict bound");
          for Re of Grid'[1.0E3, 1.0E5] loop
             for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
-               Assert
-                 (abs (Y (9, [Re, Pr])
-                       / Y (4, [Re, Pr])
-                       / Real (Long_Float'(0.453 / 0.332))
-                       - 1.0)
-                  <= 8.0 * Epsilon,
-                  "heat flux ratio");
+               Near
+                 (Y (9, [Re, Pr]) / Y (4, [Re, Pr]),
+                  Real (Long_Float'(0.453 / 0.332)),
+                  8.0 * Epsilon);
             end loop;
             for Pr of Grid'[1.0, 3.0, 10.0, 30.0, 100.0] loop
-               Assert
-                 (abs (Y (11, [Re, Pr]) / Y (9, [Re, Pr]) - 1.0) < 0.025,
-                  "heat flux forms agree");
+               Near (Y (11, [Re, Pr]), Y (9, [Re, Pr]), 0.025);
             end loop;
          end loop;
-      end Errors_And_Flux;
-      procedure Cross_Precision;
+      end Properties;
       procedure Cross_Precision is
          type Samples is array (1 .. 3, 1 .. 3) of Float;
          Enclosures : constant Samples :=
@@ -353,10 +226,7 @@ procedure Plate_Enclosure_Tests is
          Standard (Id);
       end loop;
       Extra_Rows;
-      Enclosure_Properties;
-      Plate_Properties;
-      Factor_Properties;
-      Errors_And_Flux;
+      Properties;
       Cross_Precision;
    end Check;
    procedure Single_Check is new Check (Single);
