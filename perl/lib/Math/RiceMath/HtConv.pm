@@ -121,6 +121,8 @@ sub library_path {
 1;
 __DATA__
 
+=encoding UTF-8
+
 =head1 NAME
 
 Math::RiceMath::HtConv - Heat transfer by convection in tubes, ducts and around surfaces
@@ -247,9 +249,7 @@ assisting 0 opposing, 1 assisting); C<rows> is an unsigned integer.
 
 =head2 concentric_cylinders_conductivity_ratio
 
-Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity. Inputs: C<< ra >>: Rayleigh number, based on the gap width. Must be finite and 0 or more. The range check uses the effective Rayleigh number C<< Ra_c >>, not this input directly; see below. C<< pr >>: Prandtl number. Must be finite and greater than 0. C<< diameter_ratio >>: outer diameter divided by inner diameter. Must be finite and greater than 1. Returns a hash reference. C<value> is the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). With C<< r = diameter_ratio >>, C<< x = (r - 1) / 2 >>, and C<< s = 1 + r^(-3/5) >>, C<< Ra_c = ln(r)^4 * ra / (x^3 * s^5) >>. The validity range is 100 to 10^7 for C<< Ra_c >>; the flag names C<< ra >>. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = concentric_cylinders_conductivity_ratio(1e4, 0.7, 2);
+Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity. Inputs: C<< ra >>: Rayleigh number, based on the gap width. Must be finite and 0 or more. The range check uses the effective Rayleigh number C<< Ra_c >>, not this input directly; see below. C<< pr >>: Prandtl number. Must be finite and greater than 0. C<< diameter_ratio >>: outer diameter divided by inner diameter. Must be finite and greater than 1. Returns a hash reference. C<value> is the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). With C<< r = diameter_ratio >>, C<< x = (r - 1) / 2 >>, and C<< s = 1 + r^(-3/5) >>, C<< Ra_c = ln(r)^4 * ra / (x^3 * s^5) >>. The validity range is 100 to 10^7 for C<< Ra_c >>; the flag names C<< ra >>. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = concentric_cylinders_conductivity_ratio(1e4, 0.7, 2); >>
 
 =head2 concentric_cylinders_conductivity_ratio_f32
 
@@ -257,9 +257,7 @@ Single precision form of L</concentric_cylinders_conductivity_ratio>. Use the sa
 
 =head2 concentric_spheres_conductivity_ratio
 
-Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity. Inputs: C<< ra >>: Rayleigh number, based on the gap width. Must be finite and 0 or more. The range check uses the effective Rayleigh number C<< Ra_s >>, not this input directly; see below. C<< pr >>: Prandtl number. Must be finite and greater than 0. C<< diameter_ratio >>: outer diameter divided by inner diameter. Must be finite and greater than 1. Returns a hash reference. C<value> is the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). With C<< r = diameter_ratio >>, C<< x = (r - 1) / 2 >>, and C<< s = 1 + r^(-7/5) >>, C<< Ra_s = x * ra / (r^4 * s^5) >>. The validity range is 100 to 10^4 for C<< Ra_s >>; the flag names C<< ra >>. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = concentric_spheres_conductivity_ratio(1e4, 0.7, 2);
+Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity. Inputs: C<< ra >>: Rayleigh number, based on the gap width. Must be finite and 0 or more. The range check uses the effective Rayleigh number C<< Ra_s >>, not this input directly; see below. C<< pr >>: Prandtl number. Must be finite and greater than 0. C<< diameter_ratio >>: outer diameter divided by inner diameter. Must be finite and greater than 1. Returns a hash reference. C<value> is the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1). With C<< r = diameter_ratio >>, C<< x = (r - 1) / 2 >>, and C<< s = 1 + r^(-7/5) >>, C<< Ra_s = x * ra / (r^4 * s^5) >>. The validity range is 100 to 10^4 for C<< Ra_s >>; the flag names C<< ra >>. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = concentric_spheres_conductivity_ratio(1e4, 0.7, 2); >>
 
 =head2 concentric_spheres_conductivity_ratio_f32
 
@@ -267,9 +265,7 @@ Single precision form of L</concentric_spheres_conductivity_ratio>. Use the same
 
 =head2 churchill_bernstein_cylinder_nusselt
 
-Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire, a pipe in the wind or a pin in a stream. Inputs: C<< re >>: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: C<< re >> times C<< pr >> must be 0.2 or more. Returns a hash reference. C<value> is the mean Nusselt number. The range flag C<< pe >> shows when C<< re >> times C<< pr >> is below 0.2. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_bernstein_cylinder_nusselt(1e4, 0.71);
+Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire, a pipe in the wind or a pin in a stream. Inputs: C<< re >>: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: C<< re >> times C<< pr >> must be 0.2 or more. Returns a hash reference. C<value> is the mean Nusselt number. The range flag C<< pe >> shows when C<< re >> times C<< pr >> is below 0.2. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_bernstein_cylinder_nusselt(1e4, 0.71); >>
 
 =head2 churchill_bernstein_cylinder_nusselt_f32
 
@@ -277,9 +273,7 @@ Single precision form of L</churchill_bernstein_cylinder_nusselt>. Use the same 
 
 =head2 zukauskas_cylinder_nusselt
 
-Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences. Inputs: C<< re >>: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0. Good range: 1 to 1 000 000. C<< pr >>: Prandtl number of the stream. Must be finite and greater than 0. Good range: 0.7 to 500. C<< pr_wall >>: Prandtl number at the wall temperature. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = zukauskas_cylinder_nusselt(1e4, 0.71, 0.7);
+Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences. Inputs: C<< re >>: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0. Good range: 1 to 1 000 000. C<< pr >>: Prandtl number of the stream. Must be finite and greater than 0. Good range: 0.7 to 500. C<< pr_wall >>: Prandtl number at the wall temperature. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = zukauskas_cylinder_nusselt(1e4, 0.71, 0.7); >>
 
 =head2 zukauskas_cylinder_nusselt_f32
 
@@ -287,9 +281,7 @@ Single precision form of L</zukauskas_cylinder_nusselt>. Use the same inputs, li
 
 =head2 whitaker_sphere_nusselt
 
-Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream. Inputs: C<< re >>: Reynolds number, based on the sphere diameter. Must be finite and greater than 0. Good range: 3.5 to 76 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.71 to 380. C<< viscosity_ratio >>: viscosity of the stream divided by viscosity at the wall. Must be finite and greater than 0. Good range: 1 to 3.2. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = whitaker_sphere_nusselt(1e4, 0.71, 1);
+Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream. Inputs: C<< re >>: Reynolds number, based on the sphere diameter. Must be finite and greater than 0. Good range: 3.5 to 76 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.71 to 380. C<< viscosity_ratio >>: viscosity of the stream divided by viscosity at the wall. Must be finite and greater than 0. Good range: 1 to 3.2. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = whitaker_sphere_nusselt(1e4, 0.71, 1); >>
 
 =head2 whitaker_sphere_nusselt_f32
 
@@ -297,9 +289,7 @@ Single precision form of L</whitaker_sphere_nusselt>. Use the same inputs, limit
 
 =head2 hollands_horizontal_enclosure_nusselt
 
-Tells you how well heat crosses a flat air layer between two horizontal plates, when the lower plate is hot. Use it for a double window that lies flat or for a solar collector. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 100 000 or less. Below about 1 708 the result is 1 (heat moves only by conduction). Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = hollands_horizontal_enclosure_nusselt(1e6);
+Tells you how well heat crosses a flat air layer between two horizontal plates, when the lower plate is hot. Use it for a double window that lies flat or for a solar collector. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 100 000 or less. Below about 1 708 the result is 1 (heat moves only by conduction). Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = hollands_horizontal_enclosure_nusselt(1e6); >>
 
 =head2 hollands_horizontal_enclosure_nusselt_f32
 
@@ -307,9 +297,7 @@ Single precision form of L</hollands_horizontal_enclosure_nusselt>. Use the same
 
 =head2 globe_dropkin_horizontal_enclosure_nusselt
 
-Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 300 000 to 7 000 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = globe_dropkin_horizontal_enclosure_nusselt(1e6, 0.71);
+Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 300 000 to 7 000 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = globe_dropkin_horizontal_enclosure_nusselt(1e6, 0.71); >>
 
 =head2 globe_dropkin_horizontal_enclosure_nusselt_f32
 
@@ -317,9 +305,7 @@ Single precision form of L</globe_dropkin_horizontal_enclosure_nusselt>. Use the
 
 =head2 catton_vertical_enclosure_nusselt
 
-Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: C<< ra >> at most 10^10 and C<< ra * pr / (0.2 + pr) >> at least 1 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.001 to 100 000. C<< h_over_l >>: height of the layer divided by the gap. Must be finite and greater than 0. Good range: 1 to 10. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = catton_vertical_enclosure_nusselt(1e5, 0.7, 2);
+Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: C<< ra >> at most 10^10 and C<< ra * pr / (0.2 + pr) >> at least 1 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.001 to 100 000. C<< h_over_l >>: height of the layer divided by the gap. Must be finite and greater than 0. Good range: 1 to 10. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = catton_vertical_enclosure_nusselt(1e5, 0.7, 2); >>
 
 =head2 catton_vertical_enclosure_nusselt_f32
 
@@ -327,9 +313,7 @@ Single precision form of L</catton_vertical_enclosure_nusselt>. Use the same inp
 
 =head2 macgregor_emery_vertical_enclosure_nusselt
 
-Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 10 000 to 10 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 1 to 20 000. C<< h_over_l >>: height of the layer divided by the gap. Must be finite and greater than 0. Good range: 10 to 40. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = macgregor_emery_vertical_enclosure_nusselt(1e5, 0.7, 2);
+Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap. Inputs: C<< ra >>: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 10 000 to 10 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 1 to 20 000. C<< h_over_l >>: height of the layer divided by the gap. Must be finite and greater than 0. Good range: 10 to 40. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = macgregor_emery_vertical_enclosure_nusselt(1e5, 0.7, 2); >>
 
 =head2 macgregor_emery_vertical_enclosure_nusselt_f32
 
@@ -337,9 +321,7 @@ Single precision form of L</macgregor_emery_vertical_enclosure_nusselt>. Use the
 
 =head2 flat_plate_laminar_local_nusselt
 
-Tells you how well heat moves at one spot of a flat plate, when the air or liquid flows over it in smooth layers. Use it for a spot, not for the whole plate. Inputs: C<< re >>: Reynolds number at the spot, based on the distance from the front edge of the plate. Must be finite and greater than 0. Good range: 500 000 or less. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 or more. Returns a hash reference. C<value> is the local Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = flat_plate_laminar_local_nusselt(1e5, 0.71);
+Tells you how well heat moves at one spot of a flat plate, when the air or liquid flows over it in smooth layers. Use it for a spot, not for the whole plate. Inputs: C<< re >>: Reynolds number at the spot, based on the distance from the front edge of the plate. Must be finite and greater than 0. Good range: 500 000 or less. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 or more. Returns a hash reference. C<value> is the local Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = flat_plate_laminar_local_nusselt(1e5, 0.71); >>
 
 =head2 flat_plate_laminar_local_nusselt_f32
 
@@ -347,9 +329,7 @@ Single precision form of L</flat_plate_laminar_local_nusselt>. Use the same inpu
 
 =head2 flat_plate_laminar_average_nusselt
 
-Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow. Inputs: C<< re >>: Reynolds number based on the plate length. Must be finite and greater than 0. Good range: 500 000 or less. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 or more. Returns a hash reference. C<value> is the mean Nusselt number of the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = flat_plate_laminar_average_nusselt(1e5, 0.71);
+Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow. Inputs: C<< re >>: Reynolds number based on the plate length. Must be finite and greater than 0. Good range: 500 000 or less. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 or more. Returns a hash reference. C<value> is the mean Nusselt number of the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = flat_plate_laminar_average_nusselt(1e5, 0.71); >>
 
 =head2 flat_plate_laminar_average_nusselt_f32
 
@@ -357,9 +337,7 @@ Single precision form of L</flat_plate_laminar_average_nusselt>. Use the same in
 
 =head2 flat_plate_turbulent_local_nusselt
 
-Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows. Inputs: C<< re >>: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 to 100 000 000. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 to 60. Returns a hash reference. C<value> is the local Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = flat_plate_turbulent_local_nusselt(1e6, 0.71);
+Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows. Inputs: C<< re >>: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 to 100 000 000. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 to 60. Returns a hash reference. C<value> is the local Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = flat_plate_turbulent_local_nusselt(1e6, 0.71); >>
 
 =head2 flat_plate_turbulent_local_nusselt_f32
 
@@ -367,9 +345,7 @@ Single precision form of L</flat_plate_turbulent_local_nusselt>. Use the same in
 
 =head2 flat_plate_mixed_average_nusselt
 
-Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates. Inputs: C<< re >>: Reynolds number based on the plate length. Must be finite and greater than 0. Good range: from C<< re_c >> up to 100 000 000. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 to 60. C<< re_c >>: Reynolds number where the flow turns rough. Must be finite and greater than 0. Often 500 000. Good range: 100 000 to 3 000 000. Returns a hash reference. C<value> is the mean Nusselt number of the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = flat_plate_mixed_average_nusselt(1e6, 0.71, 5e5);
+Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates. Inputs: C<< re >>: Reynolds number based on the plate length. Must be finite and greater than 0. Good range: from C<< re_c >> up to 100 000 000. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: 0.6 to 60. C<< re_c >>: Reynolds number where the flow turns rough. Must be finite and greater than 0. Often 500 000. Good range: 100 000 to 3 000 000. Returns a hash reference. C<value> is the mean Nusselt number of the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = flat_plate_mixed_average_nusselt(1e6, 0.71, 5e5); >>
 
 =head2 flat_plate_mixed_average_nusselt_f32
 
@@ -377,9 +353,7 @@ Single precision form of L</flat_plate_mixed_average_nusselt>. Use the same inpu
 
 =head2 churchill_ozoe_flat_plate_local_nusselt
 
-Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number. Inputs: C<< re >>: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 or less. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: C<< re >> times C<< pr >> must be 100 or more. Returns a hash reference. C<value> is the local Nusselt number. The range flag C<< pe >> shows when C<< re >> times C<< pr >> is below 100. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_ozoe_flat_plate_local_nusselt(1e5, 0.71);
+Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number. Inputs: C<< re >>: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 or less. C<< pr >>: Prandtl number at the film temperature. Must be finite and greater than 0. Good range: C<< re >> times C<< pr >> must be 100 or more. Returns a hash reference. C<value> is the local Nusselt number. The range flag C<< pe >> shows when C<< re >> times C<< pr >> is below 100. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_ozoe_flat_plate_local_nusselt(1e5, 0.71); >>
 
 =head2 churchill_ozoe_flat_plate_local_nusselt_f32
 
@@ -387,9 +361,7 @@ Single precision form of L</churchill_ozoe_flat_plate_local_nusselt>. Use the sa
 
 =head2 horizontal_plate_upper_hot_nusselt
 
-Tells you how well heat moves for a flat plate that lies flat, when the hot side faces up or the cold side faces down. Use it for a hot table top or a cold ceiling plate. Inputs: C<< ra >>: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 10 000 to 10^11. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = horizontal_plate_upper_hot_nusselt(1e6);
+Tells you how well heat moves for a flat plate that lies flat, when the hot side faces up or the cold side faces down. Use it for a hot table top or a cold ceiling plate. Inputs: C<< ra >>: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 10 000 to 10^11. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = horizontal_plate_upper_hot_nusselt(1e6); >>
 
 =head2 horizontal_plate_upper_hot_nusselt_f32
 
@@ -397,9 +369,7 @@ Single precision form of L</horizontal_plate_upper_hot_nusselt>. Use the same in
 
 =head2 horizontal_plate_lower_hot_nusselt
 
-Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case. Inputs: C<< ra >>: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 100 000 to 10^10. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = horizontal_plate_lower_hot_nusselt(1e6);
+Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case. Inputs: C<< ra >>: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 100 000 to 10^10. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = horizontal_plate_lower_hot_nusselt(1e6); >>
 
 =head2 horizontal_plate_lower_hot_nusselt_f32
 
@@ -407,9 +377,7 @@ Single precision form of L</horizontal_plate_lower_hot_nusselt>. Use the same in
 
 =head2 sieder_tate_turbulent_nusselt
 
-Tells you how well heat moves in a tube with rough flow when the fluid is much thicker at the wall than in the middle. Use it for oils and other fluids whose thickness changes a lot with temperature. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more. C<< pr >>: Prandtl number of the bulk fluid. Must be finite and greater than 0. Good range: 0.7 to 16 700. C<< viscosity_ratio >>: viscosity of the bulk fluid divided by the viscosity at the wall. Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = sieder_tate_turbulent_nusselt(1e4, 0.71, 1.1);
+Tells you how well heat moves in a tube with rough flow when the fluid is much thicker at the wall than in the middle. Use it for oils and other fluids whose thickness changes a lot with temperature. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more. C<< pr >>: Prandtl number of the bulk fluid. Must be finite and greater than 0. Good range: 0.7 to 16 700. C<< viscosity_ratio >>: viscosity of the bulk fluid divided by the viscosity at the wall. Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = sieder_tate_turbulent_nusselt(1e4, 0.71, 1.1); >>
 
 =head2 sieder_tate_turbulent_nusselt_f32
 
@@ -417,9 +385,7 @@ Single precision form of L</sieder_tate_turbulent_nusselt>. Use the same inputs,
 
 =head2 colburn_nusselt
 
-Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.7 to 160. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = colburn_nusselt(1e4, 0.71);
+Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.7 to 160. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = colburn_nusselt(1e4, 0.71); >>
 
 =head2 colburn_nusselt_f32
 
@@ -427,9 +393,7 @@ Single precision form of L</colburn_nusselt>. Use the same inputs, limits, retur
 
 =head2 petukhov_nusselt
 
-Tells you how well heat moves in a smooth tube over a very wide range of flows, when you know the friction factor. Use it when the Reynolds number is large or the Prandtl number is far from 1. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 to 5 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000. C<< fd >>: Darcy friction factor (not the Fanning factor). Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = petukhov_nusselt(1e5, 0.71, 0.018);
+Tells you how well heat moves in a smooth tube over a very wide range of flows, when you know the friction factor. Use it when the Reynolds number is large or the Prandtl number is far from 1. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 to 5 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000. C<< fd >>: Darcy friction factor (not the Fanning factor). Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = petukhov_nusselt(1e5, 0.71, 0.018); >>
 
 =head2 petukhov_nusselt_f32
 
@@ -437,9 +401,7 @@ Single precision form of L</petukhov_nusselt>. Use the same inputs, limits, retu
 
 =head2 fand_cylinder_nusselt
 
-Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder. Inputs: C<< re >>: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 0.1 to 100 000. C<< pr >>: Prandtl number; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It is the mean around the cylinder. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = fand_cylinder_nusselt(1e4, 0.71);
+Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder. Inputs: C<< re >>: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 0.1 to 100 000. C<< pr >>: Prandtl number; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It is the mean around the cylinder. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = fand_cylinder_nusselt(1e4, 0.71); >>
 
 =head2 fand_cylinder_nusselt_f32
 
@@ -447,9 +409,7 @@ Single precision form of L</fand_cylinder_nusselt>. Use the same inputs, limits,
 
 =head2 perkins_leppert_cylinder_nusselt
 
-Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity. Inputs: C<< re >>: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 120 000. C<< pr >>: Prandtl number; finite and greater than zero. Validity range: 1 to 7. C<< viscosity_ratio >>: viscosity in the main flow divided by viscosity at the wall; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It is the mean around the cylinder. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = perkins_leppert_cylinder_nusselt(1e4, 0.71, 1.1);
+Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity. Inputs: C<< re >>: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 120 000. C<< pr >>: Prandtl number; finite and greater than zero. Validity range: 1 to 7. C<< viscosity_ratio >>: viscosity in the main flow divided by viscosity at the wall; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It is the mean around the cylinder. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = perkins_leppert_cylinder_nusselt(1e4, 0.71, 1.1); >>
 
 =head2 perkins_leppert_cylinder_nusselt_f32
 
@@ -457,9 +417,7 @@ Single precision form of L</perkins_leppert_cylinder_nusselt>. Use the same inpu
 
 =head2 sanitjai_goldstein_cylinder_nusselt
 
-Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow. Inputs: C<< re >>: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 90 000. C<< pr >>: Prandtl number; finite and greater than zero. Validity range: 0.7 to 176. Returns a hash reference. C<value> is the Nusselt number (no unit). It is the mean around the cylinder. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = sanitjai_goldstein_cylinder_nusselt(1e4, 0.71);
+Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow. Inputs: C<< re >>: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 90 000. C<< pr >>: Prandtl number; finite and greater than zero. Validity range: 0.7 to 176. Returns a hash reference. C<value> is the Nusselt number (no unit). It is the mean around the cylinder. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = sanitjai_goldstein_cylinder_nusselt(1e4, 0.71); >>
 
 =head2 sanitjai_goldstein_cylinder_nusselt_f32
 
@@ -467,9 +425,7 @@ Single precision form of L</sanitjai_goldstein_cylinder_nusselt>. Use the same i
 
 =head2 flat_plate_laminar_heat_flux_local_nusselt
 
-Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly. Inputs: C<< re >>: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It describes the spot, not the mean over the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = flat_plate_laminar_heat_flux_local_nusselt(1e5, 0.71);
+Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly. Inputs: C<< re >>: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It describes the spot, not the mean over the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = flat_plate_laminar_heat_flux_local_nusselt(1e5, 0.71); >>
 
 =head2 flat_plate_laminar_heat_flux_local_nusselt_f32
 
@@ -477,9 +433,7 @@ Single precision form of L</flat_plate_laminar_heat_flux_local_nusselt>. Use the
 
 =head2 flat_plate_turbulent_heat_flux_local_nusselt
 
-Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow. Inputs: C<< re >>: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It describes the spot, not the mean over the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = flat_plate_turbulent_heat_flux_local_nusselt(1e6, 0.71);
+Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow. Inputs: C<< re >>: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It describes the spot, not the mean over the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = flat_plate_turbulent_heat_flux_local_nusselt(1e6, 0.71); >>
 
 =head2 flat_plate_turbulent_heat_flux_local_nusselt_f32
 
@@ -487,9 +441,7 @@ Single precision form of L</flat_plate_turbulent_heat_flux_local_nusselt>. Use t
 
 =head2 churchill_ozoe_heat_flux_local_nusselt
 
-Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula. Inputs: C<< re >>: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It describes the spot, not the mean over the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_ozoe_heat_flux_local_nusselt(1e5, 0.71);
+Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula. Inputs: C<< re >>: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It describes the spot, not the mean over the plate. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_ozoe_heat_flux_local_nusselt(1e5, 0.71); >>
 
 =head2 churchill_ozoe_heat_flux_local_nusselt_f32
 
@@ -497,9 +449,7 @@ Single precision form of L</churchill_ozoe_heat_flux_local_nusselt>. Use the sam
 
 =head2 unheated_start_laminar_factor
 
-Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge. Inputs: C<< xi_over_x >>: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit. Returns a hash reference. C<value> is a factor with no unit, without an Estimate wrapper. Zero unheated length gives 1. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = unheated_start_laminar_factor(0.5);
+Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge. Inputs: C<< xi_over_x >>: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit. Returns a hash reference. C<value> is a factor with no unit, without an Estimate wrapper. Zero unheated length gives 1. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = unheated_start_laminar_factor(0.5); >>
 
 =head2 unheated_start_laminar_factor_f32
 
@@ -507,9 +457,7 @@ Single precision form of L</unheated_start_laminar_factor>. Use the same inputs,
 
 =head2 unheated_start_turbulent_factor
 
-Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge. Inputs: C<< xi_over_x >>: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit. Returns a hash reference. C<value> is a factor with no unit, without an Estimate wrapper. Zero unheated length gives 1. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = unheated_start_turbulent_factor(0.5);
+Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge. Inputs: C<< xi_over_x >>: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit. Returns a hash reference. C<value> is a factor with no unit, without an Estimate wrapper. Zero unheated length gives 1. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = unheated_start_turbulent_factor(0.5); >>
 
 =head2 unheated_start_turbulent_factor_f32
 
@@ -517,9 +465,7 @@ Single precision form of L</unheated_start_turbulent_factor>. Use the same input
 
 =head2 seban_shimazaki_nusselt
 
-Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly. Inputs: C<< pe >>: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000. Returns a hash reference. C<value> is the Nusselt number (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = seban_shimazaki_nusselt(1000);
+Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly. Inputs: C<< pe >>: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000. Returns a hash reference. C<value> is the Nusselt number (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = seban_shimazaki_nusselt(1000); >>
 
 =head2 seban_shimazaki_nusselt_f32
 
@@ -527,9 +473,7 @@ Single precision form of L</seban_shimazaki_nusselt>. Use the same inputs, limit
 
 =head2 skupinski_nusselt
 
-Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly. Inputs: C<< pe >>: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000. Returns a hash reference. C<value> is the Nusselt number (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = skupinski_nusselt(1000);
+Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly. Inputs: C<< pe >>: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000. Returns a hash reference. C<value> is the Nusselt number (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = skupinski_nusselt(1000); >>
 
 =head2 skupinski_nusselt_f32
 
@@ -537,9 +481,7 @@ Single precision form of L</skupinski_nusselt>. Use the same inputs, limits, ret
 
 =head2 lyon_nusselt
 
-Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly. Inputs: C<< pe >>: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000. Returns a hash reference. C<value> is the Nusselt number (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = lyon_nusselt(1000);
+Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly. Inputs: C<< pe >>: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000. Returns a hash reference. C<value> is the Nusselt number (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = lyon_nusselt(1000); >>
 
 =head2 lyon_nusselt_f32
 
@@ -547,9 +489,7 @@ Single precision form of L</lyon_nusselt>. Use the same inputs, limits, return f
 
 =head2 hausen_nusselt
 
-Tells you how well heat moves in a tube with smooth flow, when the fluid is still warming up along the first part of the tube. Use it for short tubes with slow flow. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. C<< d_over_l >>: inner diameter divided by tube length (both in the same unit). Must be finite and 0 or more. With 0 you get the long-tube value 3.66. Returns a hash reference. C<value> is the mean Nusselt number over the tube length. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = hausen_nusselt(1000, 0.71, 0.008);
+Tells you how well heat moves in a tube with smooth flow, when the fluid is still warming up along the first part of the tube. Use it for short tubes with slow flow. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. C<< d_over_l >>: inner diameter divided by tube length (both in the same unit). Must be finite and 0 or more. With 0 you get the long-tube value 3.66. Returns a hash reference. C<value> is the mean Nusselt number over the tube length. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = hausen_nusselt(1000, 0.71, 0.008); >>
 
 =head2 hausen_nusselt_f32
 
@@ -557,9 +497,7 @@ Single precision form of L</hausen_nusselt>. Use the same inputs, limits, return
 
 =head2 sieder_tate_laminar_nusselt
 
-Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.48 to 16 700. C<< d_over_l >>: inner diameter divided by tube length. Must be finite and 0 or more. C<< viscosity_ratio >>: bulk viscosity divided by wall viscosity. Must be finite and greater than 0. Good range: 0.0044 to 9.75. Returns a hash reference. C<value> is the mean Nusselt number over the tube length. The range flag C<< gz >> is set when C<< re * pr * d_over_l >> is less than 2. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = sieder_tate_laminar_nusselt(1000, 5, 0.01, 1.1);
+Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.48 to 16 700. C<< d_over_l >>: inner diameter divided by tube length. Must be finite and 0 or more. C<< viscosity_ratio >>: bulk viscosity divided by wall viscosity. Must be finite and greater than 0. Good range: 0.0044 to 9.75. Returns a hash reference. C<value> is the mean Nusselt number over the tube length. The range flag C<< gz >> is set when C<< re * pr * d_over_l >> is less than 2. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = sieder_tate_laminar_nusselt(1000, 5, 0.01, 1.1); >>
 
 =head2 sieder_tate_laminar_nusselt_f32
 
@@ -567,9 +505,7 @@ Single precision form of L</sieder_tate_laminar_nusselt>. Use the same inputs, l
 
 =head2 vdi_laminar_mean_nusselt_t
 
-Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300. C<< pr >>: Prandtl number; finite and greater than zero. Validity range: 0.1 to 1 000. C<< d_over_l >>: inner diameter divided by tube length; finite and at least zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). At C<< d_over_l = 0 >>, the value is 3.66. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = vdi_laminar_mean_nusselt_t(1000, 5, 0.01);
+Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300. C<< pr >>: Prandtl number; finite and greater than zero. Validity range: 0.1 to 1 000. C<< d_over_l >>: inner diameter divided by tube length; finite and at least zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). At C<< d_over_l = 0 >>, the value is 3.66. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = vdi_laminar_mean_nusselt_t(1000, 5, 0.01); >>
 
 =head2 vdi_laminar_mean_nusselt_t_f32
 
@@ -577,9 +513,7 @@ Single precision form of L</vdi_laminar_mean_nusselt_t>. Use the same inputs, li
 
 =head2 shah_entry_mean_nusselt_t
 
-Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300. C<< pr >>: Prandtl number; finite and greater than zero.  C<< d_over_l >>: inner diameter divided by tube length; finite and at least zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). At C<< d_over_l = 0 >>, the value is 3.657. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = shah_entry_mean_nusselt_t(1000, 5, 0.01);
+Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300. C<< pr >>: Prandtl number; finite and greater than zero.  C<< d_over_l >>: inner diameter divided by tube length; finite and at least zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). At C<< d_over_l = 0 >>, the value is 3.657. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = shah_entry_mean_nusselt_t(1000, 5, 0.01); >>
 
 =head2 shah_entry_mean_nusselt_t_f32
 
@@ -587,9 +521,7 @@ Single precision form of L</shah_entry_mean_nusselt_t>. Use the same inputs, lim
 
 =head2 shah_london_rectangular_nusselt_t
 
-Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct. Inputs: C<< aspect >>: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates. Returns a hash reference. C<value> is the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = shah_london_rectangular_nusselt_t(0.5);
+Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct. Inputs: C<< aspect >>: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates. Returns a hash reference. C<value> is the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = shah_london_rectangular_nusselt_t(0.5); >>
 
 =head2 shah_london_rectangular_nusselt_t_f32
 
@@ -597,9 +529,7 @@ Single precision form of L</shah_london_rectangular_nusselt_t>. Use the same inp
 
 =head2 shah_london_rectangular_nusselt_h1
 
-Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct. Inputs: C<< aspect >>: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates. Returns a hash reference. C<value> is the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = shah_london_rectangular_nusselt_h1(0.5);
+Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct. Inputs: C<< aspect >>: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates. Returns a hash reference. C<value> is the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = shah_london_rectangular_nusselt_h1(0.5); >>
 
 =head2 shah_london_rectangular_nusselt_h1_f32
 
@@ -607,9 +537,7 @@ Single precision form of L</shah_london_rectangular_nusselt_h1>. Use the same in
 
 =head2 rectangular_hydraulic_diameter
 
-Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number. Inputs: C<< width >>: duct width; finite and greater than zero.  C<< height >>: duct height; finite and greater than zero.  Returns a hash reference. C<value> is the hydraulic diameter in the same unit as the inputs, without an Estimate wrapper. The unit is the length unit of C<< width >> and C<< height >>. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = rectangular_hydraulic_diameter(0.2, 0.1);
+Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number. Inputs: C<< width >>: duct width; finite and greater than zero.  C<< height >>: duct height; finite and greater than zero.  Returns a hash reference. C<value> is the hydraulic diameter in the same unit as the inputs, without an Estimate wrapper. The unit is the length unit of C<< width >> and C<< height >>. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = rectangular_hydraulic_diameter(0.2, 0.1); >>
 
 =head2 rectangular_hydraulic_diameter_f32
 
@@ -617,9 +545,7 @@ Single precision form of L</rectangular_hydraulic_diameter>. Use the same inputs
 
 =head2 dittus_boelter_nusselt
 
-Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube. Inputs: C<< re >>: Reynolds number of the flow, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more. C<< pr >>: Prandtl number of the fluid. Must be finite and greater than 0. Good range: 0.6 to 160. C<< heat_flow >>: 0 if the wall heats the fluid, 1 if the fluid gives heat to the wall. 0 or 1. Returns a hash reference. C<value> is the Nusselt number, based on the inner diameter. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = dittus_boelter_nusselt(1e4, 0.71, 0);
+Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube. Inputs: C<< re >>: Reynolds number of the flow, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more. C<< pr >>: Prandtl number of the fluid. Must be finite and greater than 0. Good range: 0.6 to 160. C<< heat_flow >>: 0 if the wall heats the fluid, 1 if the fluid gives heat to the wall. 0 or 1. Returns a hash reference. C<value> is the Nusselt number, based on the inner diameter. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = dittus_boelter_nusselt(1e4, 0.71, 0); >>
 
 =head2 dittus_boelter_nusselt_f32
 
@@ -627,9 +553,7 @@ Single precision form of L</dittus_boelter_nusselt>. Use the same inputs, limits
 
 =head2 gnielinski_nusselt
 
-Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000. C<< fd >>: Darcy friction factor of the tube (not the Fanning factor). Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = gnielinski_nusselt(1e4, 0.71, 0.03);
+Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.5 to 2 000. C<< fd >>: Darcy friction factor of the tube (not the Fanning factor). Must be finite and greater than 0. Returns a hash reference. C<value> is the Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = gnielinski_nusselt(1e4, 0.71, 0.03); >>
 
 =head2 gnielinski_nusselt_f32
 
@@ -637,9 +561,7 @@ Single precision form of L</gnielinski_nusselt>. Use the same inputs, limits, re
 
 =head2 petukhov_friction_factor
 
-Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example C<< gnielinski_nusselt >>. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000. Returns a hash reference. C<value> is the Darcy friction factor (dimensionless). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = petukhov_friction_factor(1e5);
+Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example C<< gnielinski_nusselt >>. Inputs: C<< re >>: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000. Returns a hash reference. C<value> is the Darcy friction factor (dimensionless). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = petukhov_friction_factor(1e5); >>
 
 =head2 petukhov_friction_factor_f32
 
@@ -647,9 +569,7 @@ Single precision form of L</petukhov_friction_factor>. Use the same inputs, limi
 
 =head2 haaland_friction_factor
 
-Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8. C<< rel_roughness >>: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05. Returns a hash reference. C<value> is the Darcy friction factor (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = haaland_friction_factor(1e4, 0.001);
+Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8. C<< rel_roughness >>: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05. Returns a hash reference. C<value> is the Darcy friction factor (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = haaland_friction_factor(1e4, 0.001); >>
 
 =head2 haaland_friction_factor_f32
 
@@ -657,9 +577,7 @@ Single precision form of L</haaland_friction_factor>. Use the same inputs, limit
 
 =head2 swamee_jain_friction_factor
 
-Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 5 000 to 10^8. C<< rel_roughness >>: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0.000001 to 0.05. Returns a hash reference. C<value> is the Darcy friction factor (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = swamee_jain_friction_factor(1e4, 0.001);
+Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 5 000 to 10^8. C<< rel_roughness >>: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0.000001 to 0.05. Returns a hash reference. C<value> is the Darcy friction factor (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = swamee_jain_friction_factor(1e4, 0.001); >>
 
 =head2 swamee_jain_friction_factor_f32
 
@@ -667,9 +585,7 @@ Single precision form of L</swamee_jain_friction_factor>. Use the same inputs, l
 
 =head2 colebrook_friction_factor
 
-Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8. C<< rel_roughness >>: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05. Returns a hash reference. C<value> is the Darcy friction factor (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = colebrook_friction_factor(1e4, 0.001);
+Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function. Inputs: C<< re >>: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8. C<< rel_roughness >>: wall roughness height divided by inner diameter; finite and at least zero. Validity range: 0 to 0.05. Returns a hash reference. C<value> is the Darcy friction factor (no unit). Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = colebrook_friction_factor(1e4, 0.001); >>
 
 =head2 colebrook_friction_factor_f32
 
@@ -677,9 +593,7 @@ Single precision form of L</colebrook_friction_factor>. Use the same inputs, lim
 
 =head2 churchill_chu_vertical_plate_nusselt
 
-Tells you how well heat moves between a tall wall and the still air or liquid next to it. Use it for a hot or cold wall, from a smooth to a rough flow. Inputs: C<< ra >>: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 000 (10^12) or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_chu_vertical_plate_nusselt(1e6, 0.7);
+Tells you how well heat moves between a tall wall and the still air or liquid next to it. Use it for a hot or cold wall, from a smooth to a rough flow. Inputs: C<< ra >>: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 000 (10^12) or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_chu_vertical_plate_nusselt(1e6, 0.7); >>
 
 =head2 churchill_chu_vertical_plate_nusselt_f32
 
@@ -687,9 +601,7 @@ Single precision form of L</churchill_chu_vertical_plate_nusselt>. Use the same 
 
 =head2 churchill_chu_vertical_plate_laminar_nusselt
 
-Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion. Inputs: C<< ra >>: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 (10^9) or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_chu_vertical_plate_laminar_nusselt(1e6, 0.71);
+Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion. Inputs: C<< ra >>: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 (10^9) or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_chu_vertical_plate_laminar_nusselt(1e6, 0.71); >>
 
 =head2 churchill_chu_vertical_plate_laminar_nusselt_f32
 
@@ -697,9 +609,7 @@ Single precision form of L</churchill_chu_vertical_plate_laminar_nusselt>. Use t
 
 =head2 churchill_chu_horizontal_cylinder_nusselt
 
-Tells you how well heat moves between a horizontal rod or pipe and the still fluid around it. Use it for a hot pipe in a room. Inputs: C<< ra >>: Rayleigh number, based on the cylinder diameter and the film temperature. Must be finite and 0 or more. Good range: 10^12 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_chu_horizontal_cylinder_nusselt(1e6, 0.71);
+Tells you how well heat moves between a horizontal rod or pipe and the still fluid around it. Use it for a hot pipe in a room. Inputs: C<< ra >>: Rayleigh number, based on the cylinder diameter and the film temperature. Must be finite and 0 or more. Good range: 10^12 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_chu_horizontal_cylinder_nusselt(1e6, 0.71); >>
 
 =head2 churchill_chu_horizontal_cylinder_nusselt_f32
 
@@ -707,9 +617,7 @@ Single precision form of L</churchill_chu_horizontal_cylinder_nusselt>. Use the 
 
 =head2 churchill_sphere_natural_nusselt
 
-Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air. Inputs: C<< ra >>: Rayleigh number, based on the sphere diameter and the film temperature. Must be finite and 0 or more. Good range: 10^11 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.7 or more. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = churchill_sphere_natural_nusselt(1e6, 0.71);
+Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air. Inputs: C<< ra >>: Rayleigh number, based on the sphere diameter and the film temperature. Must be finite and 0 or more. Good range: 10^11 or less. C<< pr >>: Prandtl number. Must be finite and greater than 0. Good range: 0.7 or more. Returns a hash reference. C<value> is the mean Nusselt number. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = churchill_sphere_natural_nusselt(1e6, 0.71); >>
 
 =head2 churchill_sphere_natural_nusselt_f32
 
@@ -717,9 +625,7 @@ Single precision form of L</churchill_sphere_natural_nusselt>. Use the same inpu
 
 =head2 mixed_convection_nusselt
 
-Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength. Inputs: C<< nu_forced >>: Nusselt number from forced flow; finite and at least zero.  C<< nu_natural >>: Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers. C<< exponent >>: combination power; finite and greater than zero. Validity range: 3 to 4. C<< assisting >>: 1 if natural flow helps forced flow, 0 if it opposes it. 0 or 1. Returns a hash reference. C<value> is the Nusselt number (no unit). If C<< nu_forced >> is zero, it returns the natural value for either direction. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = mixed_convection_nusselt(50, 20, 3, 1);
+Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength. Inputs: C<< nu_forced >>: Nusselt number from forced flow; finite and at least zero.  C<< nu_natural >>: Nusselt number from natural flow; finite and at least zero. Use the same surface and length scale for both numbers. C<< exponent >>: combination power; finite and greater than zero. Validity range: 3 to 4. C<< assisting >>: 1 if natural flow helps forced flow, 0 if it opposes it. 0 or 1. Returns a hash reference. C<value> is the Nusselt number (no unit). If C<< nu_forced >> is zero, it returns the natural value for either direction. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = mixed_convection_nusselt(50, 20, 3, 1); >>
 
 =head2 mixed_convection_nusselt_f32
 
@@ -727,9 +633,7 @@ Single precision form of L</mixed_convection_nusselt>. Use the same inputs, limi
 
 =head2 richardson_number
 
-Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate. Inputs: C<< gr >>: Grashof number; finite and at least zero.  C<< re >>: Reynolds number; finite and greater than zero. Use the same length scale and fluid properties for both. Returns a hash reference. C<value> is the Richardson number (no unit). The validity range for the result is 0.1 to 10. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = richardson_number(1e8, 1e4);
+Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate. Inputs: C<< gr >>: Grashof number; finite and at least zero.  C<< re >>: Reynolds number; finite and greater than zero. Use the same length scale and fluid properties for both. Returns a hash reference. C<value> is the Richardson number (no unit). The validity range for the result is 0.1 to 10. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = richardson_number(1e8, 1e4); >>
 
 =head2 richardson_number_f32
 
@@ -737,9 +641,7 @@ Single precision form of L</richardson_number>. Use the same inputs, limits, ret
 
 =head2 popiel_churchill_vertical_cylinder_nusselt
 
-Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small. Inputs: C<< ra >>: Rayleigh number on the cylinder height; finite and greater than zero. Validity limit: at most 10^12. C<< pr >>: Prandtl number at the film temperature; finite and greater than zero. Validity range: 0.01 to 100. C<< l_over_d >>: cylinder height divided by diameter; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It uses cylinder height as its length. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = popiel_churchill_vertical_cylinder_nusselt(1e6, 0.71, 10);
+Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small. Inputs: C<< ra >>: Rayleigh number on the cylinder height; finite and greater than zero. Validity limit: at most 10^12. C<< pr >>: Prandtl number at the film temperature; finite and greater than zero. Validity range: 0.01 to 100. C<< l_over_d >>: cylinder height divided by diameter; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It uses cylinder height as its length. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = popiel_churchill_vertical_cylinder_nusselt(1e6, 0.71, 10); >>
 
 =head2 popiel_churchill_vertical_cylinder_nusselt_f32
 
@@ -747,9 +649,7 @@ Single precision form of L</popiel_churchill_vertical_cylinder_nusselt>. Use the
 
 =head2 kuehn_goldstein_horizontal_cylinder_nusselt
 
-Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths. Inputs: C<< ra >>: Rayleigh number on the cylinder diameter; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It uses diameter as its length and has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = kuehn_goldstein_horizontal_cylinder_nusselt(1e6, 0.71);
+Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths. Inputs: C<< ra >>: Rayleigh number on the cylinder diameter; finite and greater than zero.  C<< pr >>: Prandtl number at the film temperature; finite and greater than zero.  Returns a hash reference. C<value> is the Nusselt number (no unit). It uses diameter as its length and has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = kuehn_goldstein_horizontal_cylinder_nusselt(1e6, 0.71); >>
 
 =head2 kuehn_goldstein_horizontal_cylinder_nusselt_f32
 
@@ -757,9 +657,7 @@ Single precision form of L</kuehn_goldstein_horizontal_cylinder_nusselt>. Use th
 
 =head2 zukauskas_tube_bank_nusselt
 
-Tells you how well heat moves in a bank of tubes with a fluid that flows across them. Use it for a heat exchanger with 20 rows or more. Inputs: C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< re >>: Reynolds number, based on the tube diameter and the largest velocity in the bank. Must be finite and greater than 0. Good range: 10 to 2 000 000. C<< pr >>: Prandtl number of the bulk fluid. Must be finite and greater than 0. Good range: 0.7 to 500. C<< pr_wall >>: Prandtl number at the wall. Must be finite and greater than 0. C<< st_over_sl >>: the pitch across the flow divided by the pitch along the flow. Must be finite and greater than 0. For aligned tubes, 0.7 or more. Returns a hash reference. C<value> is the mean Nusselt number for a bank of 20 rows or more. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = zukauskas_tube_bank_nusselt(1, 1e4, 0.71, 0.7, 1);
+Tells you how well heat moves in a bank of tubes with a fluid that flows across them. Use it for a heat exchanger with 20 rows or more. Inputs: C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< re >>: Reynolds number, based on the tube diameter and the largest velocity in the bank. Must be finite and greater than 0. Good range: 10 to 2 000 000. C<< pr >>: Prandtl number of the bulk fluid. Must be finite and greater than 0. Good range: 0.7 to 500. C<< pr_wall >>: Prandtl number at the wall. Must be finite and greater than 0. C<< st_over_sl >>: the pitch across the flow divided by the pitch along the flow. Must be finite and greater than 0. For aligned tubes, 0.7 or more. Returns a hash reference. C<value> is the mean Nusselt number for a bank of 20 rows or more. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = zukauskas_tube_bank_nusselt(1, 1e4, 0.71, 0.7, 1); >>
 
 =head2 zukauskas_tube_bank_nusselt_f32
 
@@ -767,9 +665,7 @@ Single precision form of L</zukauskas_tube_bank_nusselt>. Use the same inputs, l
 
 =head2 zukauskas_row_correction
 
-Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of C<< zukauskas_tube_bank_nusselt >> by this factor. Inputs: C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< rows >>: Number of tube rows along the flow. A whole number from 1 to 4 294 967 295. With 20 or more the factor is 1. Returns a hash reference. C<value> is the factor (dimensionless, 1 or less). It has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = zukauskas_row_correction(1, 5);
+Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of C<< zukauskas_tube_bank_nusselt >> by this factor. Inputs: C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< rows >>: Number of tube rows along the flow. A whole number from 1 to 4 294 967 295. With 20 or more the factor is 1. Returns a hash reference. C<value> is the factor (dimensionless, 1 or less). It has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = zukauskas_row_correction(1, 5); >>
 
 =head2 zukauskas_row_correction_f32
 
@@ -777,9 +673,7 @@ Single precision form of L</zukauskas_row_correction>. Use the same inputs, limi
 
 =head2 tube_bank_max_velocity_ratio
 
-Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of C<< zukauskas_tube_bank_nusselt >>. Inputs: C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< st_over_d >>: the pitch across the flow divided by the tube diameter. Must be finite and greater than 1. C<< sl_over_d >>: the pitch along the flow divided by the tube diameter. Must be finite and greater than 0. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter. Returns a hash reference. C<value> is the ratio of the largest speed to the approach speed (dimensionless). It has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>.
-
- my $result = tube_bank_max_velocity_ratio(1, 1.5, 1.5);
+Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of C<< zukauskas_tube_bank_nusselt >>. Inputs: C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< st_over_d >>: the pitch across the flow divided by the tube diameter. Must be finite and greater than 1. C<< sl_over_d >>: the pitch along the flow divided by the tube diameter. Must be finite and greater than 0. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter. Returns a hash reference. C<value> is the ratio of the largest speed to the approach speed (dimensionless). It has no range flag. Throws C<InvalidInput> for inputs outside the domain and C<NoValue> for no finite positive result. Shared errors are in L</ERRORS>. Example: C<< my $result = tube_bank_max_velocity_ratio(1, 1.5, 1.5); >>
 
 =head2 tube_bank_max_velocity_ratio_f32
 
