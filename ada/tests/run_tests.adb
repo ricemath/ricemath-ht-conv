@@ -1,6 +1,7 @@
 with Convection_Tests;
 with Laminar_Tests;
 with Turbulent_Tests;
+with Tube_Bank_Tests;
 with Plate_Tests;
 with Ada.Containers;
 with Ada.Exceptions;
@@ -224,6 +225,7 @@ procedure Run_Tests is
          Plate_Tests;
          Laminar_Tests;
          Turbulent_Tests;
+         Tube_Bank_Tests;
          Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert
            (Failures.Is_Empty
