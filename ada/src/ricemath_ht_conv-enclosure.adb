@@ -1,7 +1,7 @@
-with Ricemath_Ht_Conv.Plate_Enclosure_Core;
+with Ricemath_Ht_Conv.Correlation;
 
 package body Ricemath_Ht_Conv.Enclosure is
-   package Engine is new Plate_Enclosure_Core (Numbers);
+   package Engine is new Correlation (Numbers);
    use Engine;
    function Hollands_Horizontal_Enclosure_Nusselt
      (Ra : Real_Type) return Estimate_Result

@@ -37,6 +37,7 @@ procedure Plate_Enclosure_Tests is
       package Plate is new Ricemath_Ht_Conv.Flat_Plate (Numbers);
       use Enc;
       use Plate;
+      function Scalar (Id : Natural; R : Real) return Estimate_Result;
       function Scalar (Id : Natural; R : Real) return Estimate_Result is
          V : constant Scalar_Result :=
            (if Id = 12
@@ -74,7 +75,9 @@ procedure Plate_Enclosure_Tests is
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
       T : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      procedure Standard (Id : Natural);
       procedure Standard (Id : Natural) is
+         function Eval (Variant : String; A : Args) return Estimate_Result;
          function Eval (Variant : String; A : Args) return Estimate_Result is
             pragma Unreferenced (Variant);
          begin
@@ -94,6 +97,7 @@ procedure Plate_Enclosure_Tests is
            ((if Id < 9 then R.Rows = Counts (Id) else R.Rows > 20),
             "fixture coverage");
       end Standard;
+      procedure Extra_Rows;
       procedure Extra_Rows is
          Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Extra);
       begin
@@ -121,10 +125,12 @@ procedure Plate_Enclosure_Tests is
          end loop;
       end Extra_Rows;
       type Grid is array (Positive range <>) of Real;
+      procedure Near (A, B : Real; Tolerance : Real := 32.0 * Epsilon);
       procedure Near (A, B : Real; Tolerance : Real := 32.0 * Epsilon) is
       begin
          Assert (abs (A / B - 1.0) <= Tolerance, "scaling or limit");
       end Near;
+      procedure Properties;
       procedure Properties is
          Previous : Real;
       begin
@@ -187,6 +193,7 @@ procedure Plate_Enclosure_Tests is
             end loop;
          end loop;
       end Properties;
+      procedure Cross_Precision;
       procedure Cross_Precision is
          type Samples is array (1 .. 3, 1 .. 3) of Float;
          Enclosures : constant Samples :=
