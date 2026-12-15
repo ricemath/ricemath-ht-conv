@@ -181,6 +181,9 @@ procedure Convection_Tests is
          for Ra of Args'[0.0, 1000.0, 1708.0, Real'Adjacent (1708.0, 0.0)] loop
             Assert (Y (8, [Ra]) = 1.0, "conduction limit");
          end loop;
+         Assert
+           (F (9, [Max, 1.0]).Kind = Success,
+            "finite maximum Rayleigh has a positive cube-root result");
          for Ra of Args'[3.0E5, 1.0E6, 1.0E7] loop
             Near (Y (9, [8.0 * Ra, 7.0]), 2.0 * Y (9, [Ra, 7.0]));
             Near

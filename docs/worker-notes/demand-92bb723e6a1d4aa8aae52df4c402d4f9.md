@@ -4,3 +4,4 @@ I will keep edits within the Ada row scope and run focused tests followed by the
 The merged port already contains all target APIs; I am running its Ada gate to locate remaining failures before changing code.
 Added a regression for scalar No_Value propagation; the existing Lift helper hard-coded Invalid_Input for all scalar faults.
 Baseline Ada replay passed for both precisions. The full gate is running; a new scalar-error regression is checking the adapter before its fix.
+The scalar regression failed with a discriminant check, as expected; the adapter now preserves No_Value. Added an extreme finite Rayleigh check for cube-root overflow.
