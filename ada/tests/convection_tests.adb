@@ -11,6 +11,37 @@ procedure Convection_Tests is
    use Ricemath_Ht_Conv;
    generic
       with package Numbers is new Numerics (<>);
+      type Args is array (Positive range <>) of Numbers.Real_Type;
+   function Dispatch (Name : String; A : Args) return Numbers.Estimate_Result;
+   function Dispatch (Name : String; A : Args) return Numbers.Estimate_Result
+   is
+      use Numbers;
+      package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
+      package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
+   begin
+      if Name = "concentric_cylinders_conductivity_ratio" then
+         return
+           Ann.Concentric_Cylinders_Conductivity_Ratio (A (1), A (2), A (3));
+      elsif Name = "concentric_spheres_conductivity_ratio" then
+         return
+           Ann.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3));
+      elsif Name = "churchill_bernstein_cylinder_nusselt" then
+         return Cyl.Churchill_Bernstein_Cylinder_Nusselt (A (1), A (2));
+      elsif Name = "zukauskas_cylinder_nusselt" then
+         return Cyl.Zukauskas_Cylinder_Nusselt (A (1), A (2), A (3));
+      elsif Name = "whitaker_sphere_nusselt" then
+         return Cyl.Whitaker_Sphere_Nusselt (A (1), A (2), A (3));
+      elsif Name = "fand_cylinder_nusselt" then
+         return Cyl.Fand_Cylinder_Nusselt (A (1), A (2));
+      elsif Name = "perkins_leppert_cylinder_nusselt" then
+         return Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3));
+      else
+         Assert (Name = "sanitjai_goldstein_cylinder_nusselt", Name);
+         return Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2));
+      end if;
+   end Dispatch;
+   generic
+      with package Numbers is new Numerics (<>);
    procedure Check (Path, Extra : String);
    procedure Check (Path, Extra : String) is
       use Numbers;
@@ -19,31 +50,9 @@ procedure Convection_Tests is
       package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
       package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
       type Args is array (Positive range <>) of Real;
-      function Evaluate (Name : String; A : Args) return Estimate_Result;
-      function Evaluate (Name : String; A : Args) return Estimate_Result is
-      begin
-         if Name = "concentric_cylinders_conductivity_ratio" then
-            return
-              Ann.Concentric_Cylinders_Conductivity_Ratio
-                (A (1), A (2), A (3));
-         elsif Name = "concentric_spheres_conductivity_ratio" then
-            return
-              Ann.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3));
-         elsif Name = "churchill_bernstein_cylinder_nusselt" then
-            return Cyl.Churchill_Bernstein_Cylinder_Nusselt (A (1), A (2));
-         elsif Name = "zukauskas_cylinder_nusselt" then
-            return Cyl.Zukauskas_Cylinder_Nusselt (A (1), A (2), A (3));
-         elsif Name = "whitaker_sphere_nusselt" then
-            return Cyl.Whitaker_Sphere_Nusselt (A (1), A (2), A (3));
-         elsif Name = "fand_cylinder_nusselt" then
-            return Cyl.Fand_Cylinder_Nusselt (A (1), A (2));
-         elsif Name = "perkins_leppert_cylinder_nusselt" then
-            return Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3));
-         else
-            Assert (Name = "sanitjai_goldstein_cylinder_nusselt", Name);
-            return Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2));
-         end if;
-      end Evaluate;
+      function Evaluate is new Dispatch (Numbers, Args);
+      type Double_Args is array (Positive range <>) of Long_Float;
+      function Reference is new Dispatch (Double, Double_Args);
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       procedure Replays (Name : String; Rows, Errors, Flags, X : Natural);
       procedure Replays (Name : String; Rows, Errors, Flags, X : Natural) is
@@ -80,7 +89,7 @@ procedure Convection_Tests is
                is (Fixture_Reader.Number (Row (I)));
                Got : constant Estimate_Result :=
                  Evaluate
-                   (Row (0), (Real (N (1)), Real (N (2)), Real (N (3))));
+                   (Row (0), [Real (N (1)), Real (N (2)), Real (N (3))]);
             begin
                if Row (7) /= "-" then
                   Assert (Got.Kind = Invalid_Input, "extra error kind");
@@ -161,6 +170,96 @@ procedure Convection_Tests is
             <= 32.0 * Epsilon,
             "wall Prandtl ratio");
       end Properties;
+      procedure Agreement (Name : String; A : Args);
+      procedure Agreement (Name : String; A : Args) is
+         B : Double_Args (A'Range);
+      begin
+         for I in A'Range loop
+            B (I) := Long_Float (A (I));
+         end loop;
+         declare
+            Y : constant Long_Float :=
+              Long_Float (Evaluate (Name, A).Value.Value);
+            R : constant Long_Float := Reference (Name, B).Value.Value;
+         begin
+            Assert
+              (abs (Y - R) <= 32.0 * Long_Float (Epsilon) * R,
+               Name & " float agreement");
+         end;
+      end Agreement;
+      procedure Cross_Type_Properties;
+      procedure Cross_Type_Properties is
+         type Points is array (Positive range <>) of Args (1 .. 3);
+         Ann_Points : constant Points :=
+           [[1.0E4, Real (Long_Float'(0.7)), 2.0],
+            [1.0E6, 7.0, 1.5],
+            [1.0E8, Real (Long_Float'(0.7)), 4.0]];
+         Cyl_Points : constant Points :=
+           [[3.5, Real (Long_Float'(0.71)), Real (Long_Float'(0.8))],
+            [1000.0, 10.0, 12.0],
+            [76000.0, 380.0, 300.0]];
+         type Grid is array (Positive range <>) of Real;
+         Prs        : constant Grid := [Real (Long_Float'(0.7)), 7.0, 100.0];
+         Res        : constant Grid :=
+           [Real (Long_Float'(0.1)),
+            1.0,
+            10.0,
+            100.0,
+            1000.0,
+            1.0E4,
+            1.0E5,
+            1.0E6];
+         Ratios     : constant Grid := [1.0, 2.0, Real (Long_Float'(3.2))];
+      begin
+         for A of Ann_Points loop
+            Agreement ("concentric_cylinders_conductivity_ratio", A);
+            Agreement ("concentric_spheres_conductivity_ratio", A);
+         end loop;
+         for I in Cyl_Points'Range loop
+            declare
+               A : constant Args := Cyl_Points (I);
+            begin
+               Agreement ("churchill_bernstein_cylinder_nusselt", A);
+               Agreement ("zukauskas_cylinder_nusselt", A);
+               Agreement
+                 ("whitaker_sphere_nusselt", [A (1), A (2), Ratios (I)]);
+            end;
+         end loop;
+         for Id in 1 .. 3 loop
+            declare
+               Name : constant String :=
+                 (if Id = 1
+                  then "fand_cylinder_nusselt"
+                  elsif Id = 2
+                  then "perkins_leppert_cylinder_nusselt"
+                  else "sanitjai_goldstein_cylinder_nusselt");
+            begin
+               for Pr of Prs loop
+                  declare
+                     Previous : Real := 0.0;
+                  begin
+                     for Re of Res loop
+                        declare
+                           A : constant Args := [Re, Pr, 1.5];
+                           Y : constant Real := Evaluate (Name, A).Value.Value;
+                        begin
+                           Assert (Y > Previous, Name & " rising Reynolds");
+                           Previous := Y;
+                           Agreement (Name, A);
+                        end;
+                     end loop;
+                  end;
+               end loop;
+            end;
+         end loop;
+         Assert
+           (Cyl.Sanitjai_Goldstein_Cylinder_Nusselt
+              (1.0E5, Real (Long_Float'(0.7)))
+              .Value
+              .Out_Of_Range
+            = "re",
+            "finite extrapolation");
+      end Cross_Type_Properties;
    begin
       Replays ("concentric_cylinders_conductivity_ratio", 151, 39, 60, 0);
       Replays ("concentric_spheres_conductivity_ratio", 151, 39, 88, 0);
@@ -169,6 +268,7 @@ procedure Convection_Tests is
       Replays ("whitaker_sphere_nusselt", 132, 12, 102, 0);
       Extra_Replay;
       Properties;
+      Cross_Type_Properties;
    end Check;
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
