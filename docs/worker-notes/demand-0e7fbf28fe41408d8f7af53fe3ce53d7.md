@@ -37,3 +37,4 @@ Ada proofs and both Python suites passed in the current rerun. The gate is rebui
 Wheel installation and Perl lint passed again. Repository Perl tests are running; no new source failures have appeared.
 Perl and MATLAB checks passed again, including zero differences in fixture replay. Excel validation is running before the Wine harness retry.
 Excel checks passed again. The final XLL lint and Wine harness steps are running with the writable runtime directory.
+Final verification: all checks before the XLL Wine harness passed, including default/no_std tests, SIMD Clippy and batch tests, lint policy regressions and all binding checks. Wine still requires the read-only /run/user/1000/wine directory despite XDG_RUNTIME_DIR, so the full gate exits 1 at that environment boundary. Source corrections are complete; the factory must rerun the XLL Wine harness in an environment with a writable Wine runtime directory.
