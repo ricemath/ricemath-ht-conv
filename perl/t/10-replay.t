@@ -14,6 +14,7 @@ plan( skip_all => 'repository checkout required' )
     && !defined $ENV{RICEMATH_HT_CONV_RESULTS};
 
 # Given native results, replay every row through the public Perl subs.
+local $ENV{RICEMATH_HTCONV_LIB} = $ENV{RICEMATH_HTCONV_LIB};
 my ( $rows, $end ) = Replay::read_results();
 my ( %seen, %counts, @differences );
 for my $row ( @{$rows} ) {
