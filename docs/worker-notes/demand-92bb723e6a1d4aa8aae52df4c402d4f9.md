@@ -11,3 +11,5 @@ Applied overflow-safe cube-root correction and preserved scalar No_Value; the fo
 All four AUnit suites pass after the cube-root fix, including both fixture precisions and the maximum-Rayleigh regression.
 Reused the existing plate engine in the regression instead of adding a second generic engine. The full gate has passed host Rust and AVX2/NEON checks so far.
 The overflow fix passes both precision replays. Final formatting and focused checks are running while the gate proceeds through the other language bindings.
+Final Ada tests and formatting pass. The gate has reached Go validation after successful C and WebAssembly checks.
+The full gate stopped at staticcheck because its default cache is read-only. Rerunning with cache and Wine runtime paths under target; no gate configuration changes are needed.
