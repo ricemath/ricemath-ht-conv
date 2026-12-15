@@ -46,7 +46,7 @@ procedure Plate_Enclosure_Tests is
          if V.Kind = Success then
             return (Success, 0, 0, (0, V.Value, ""));
          end if;
-         return (V.Kind, V.Name_Length, V.Reason_Length, V.Fault);
+         return (Invalid_Input, V.Name_Length, V.Reason_Length, V.Fault);
       end Scalar;
       function F (Id : Natural; A : Args) return Estimate_Result
       is (case Id is
@@ -99,25 +99,22 @@ procedure Plate_Enclosure_Tests is
       begin
          T.Rows.Clear;
          for V of Data.Rows loop
-            T.Rows.Append
-              (Fixture_Reader.Row'
-                 [V (0),
-                  "",
-                  V (1),
-                  V (2),
-                  "-",
-                  "-",
-                  "-",
-                  (if V (3) = "-"
+            declare
+               N : Fixture_Reader.Row :=
+                 [V (0), "", V (1), V (2), "-", "-", "-"];
+            begin
+               N.Append
+                 ((if V (3) = "-"
                    then "-"
-                   else "InvalidInput:" & V.Element (3)),
-                  V (4),
-                  V (5),
-                  V (6),
-                  V (7),
-                  (if V (8) = "-" then "in" else V.Element (8)),
-                  V (9),
-                  "-"]);
+                   else "InvalidInput:" & V.Element (3)));
+               for I in 4 .. 7 loop
+                  N.Append (V.Element (I));
+               end loop;
+               N.Append ((if V (8) = "-" then "in" else V.Element (8)));
+               N.Append (V.Element (9));
+               N.Append ("-");
+               T.Rows.Append (N);
+            end;
          end loop;
          for Id in 9 .. 13 loop
             Standard (Id);
