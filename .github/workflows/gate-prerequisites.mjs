@@ -21,7 +21,12 @@ const tools =
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+const targets = [
+  "thumbv7em-none-eabihf",
+  "wasm32-unknown-unknown",
+  "x86_64-pc-windows-gnu",
+  "aarch64-unknown-linux-gnu",
+];
 const officeTools = ["eslint", "prettier"];
 const officePackages = ["@types/node", "typescript-eslint"];
 
@@ -207,12 +212,13 @@ test("tool loop matches the prerequisite list", () => {
   assert.deepEqual(listed, tools);
 });
 
-test("skipped lines name only a missing repository file", () => {
+test("skipped lines name only a missing repository file or an optional emulator", () => {
   const skipped = gate.split("\n").filter((line) => line.includes("SKIPPED"));
   assert.deepEqual(
     skipped.map((line) => line.trim()),
     [
       'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+      'echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed; aarch64 batch tests"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"',
       'echo "SKIPPED: excel/manifest.xml is not present; manifest check"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"',

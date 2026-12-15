@@ -18,8 +18,8 @@ use core::fmt;
 
 use crate::{Error, Estimate, Float};
 
-/// The name of the lane kernel in use. It is `"scalar"`, or `"avx2"` with the feature `simd`
-/// on an `x86_64` processor with AVX2.
+/// The name of the lane kernel in use. It is `"scalar"`, `"avx2"` with the feature `simd`
+/// on an `x86_64` processor with AVX2, or `"neon"` with the feature `simd` on ARM64.
 ///
 /// # Usage
 ///
@@ -28,7 +28,7 @@ use crate::{Error, Estimate, Float};
 /// # Examples
 ///
 /// ```
-/// assert!(matches!(ricemath_ht_conv::batch_kernel(), "scalar" | "avx2"));
+/// assert!(matches!(ricemath_ht_conv::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 ///
 /// # See also
@@ -173,6 +173,6 @@ pub fn petukhov_nusselt_batch<T: Float>(
 }
 
 // Test control for integration tests of the processor dispatch.
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 #[doc(hidden)]
 pub use kernel::force_scalar_kernel;
