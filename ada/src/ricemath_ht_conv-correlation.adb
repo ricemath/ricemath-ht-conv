@@ -7,30 +7,38 @@ package body Ricemath_Ht_Conv.Correlation is
       First, Third : String := "";
       Annulus      : Boolean := False) return Estimate_Result
    is
-      function Bad (Name, Reason : String) return Estimate_Result
-      is (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
-      Positive : constant String := "must be finite and greater than 0";
+      type Values is array (1 .. 3) of Real_Type;
+      V : constant Values := [A, B, D];
    begin
-      if not Ops.Is_Finite (A)
-        or else (if Annulus then not (A >= Zero) else not (A > Zero))
-      then
-         return
-           Bad
-             (First,
-              (if Annulus then "must be finite and at least 0" else Positive));
-      elsif not Ops.Is_Finite (B) or else not (B > Zero) then
-         return Bad ("pr", Positive);
-      elsif Third /= ""
-        and then (not Ops.Is_Finite (D)
-                  or else not (D > (if Annulus then One else Zero)))
-      then
-         return
-           Bad
-             (Third,
-              (if Annulus
-               then "must be finite and greater than 1"
-               else Positive));
-      end if;
+      for I in V'Range loop
+         declare
+            Name        : constant String :=
+              (if I = 1 then First elsif I = 2 then "pr" else Third);
+            Lower       : constant Real_Type :=
+              (if Annulus and I = 3 then One else Zero);
+            Nonnegative : constant Boolean := Annulus and I = 1;
+            Reason      : constant String :=
+              "must be finite and "
+              & (if Nonnegative
+                 then "at least 0"
+                 elsif Lower = One
+                 then "greater than 1"
+                 else "greater than 0");
+         begin
+            if Name /= ""
+              and then (not Ops.Is_Finite (V (I))
+                        or else (if Nonnegative
+                                 then not (V (I) >= Lower)
+                                 else not (V (I) > Lower)))
+            then
+               return
+                 (Invalid_Input,
+                  Name'Length,
+                  Reason'Length,
+                  Invalid (Name, Reason));
+            end if;
+         end;
+      end loop;
       return (Success, 0, 0, (0, One, ""));
    end Validate;
    function Finish (V : Real_Type; Flag : String) return Estimate_Result is
