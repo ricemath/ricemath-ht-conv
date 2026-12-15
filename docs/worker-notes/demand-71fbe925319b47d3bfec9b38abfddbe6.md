@@ -2,3 +2,4 @@ Review the existing Ada enclosure and flat-plate implementation against the repo
 Reduce the task changes to the requested 400-line budget by reusing existing helpers.
 Keep fixture replay and meaningful Rust test coverage, then run the focused Ada tests and gate.
 The existing implementation passes through a shared engine; reducing wrapper duplication and replay scaffolding without changing formulas.
+Reused Replay for both fixture formats and kept every public function in the dispatch; focused Ada validation is running.
