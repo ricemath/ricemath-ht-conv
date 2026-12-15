@@ -11,8 +11,7 @@ with Heat_Example;
 procedure Docs_Tests is
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
-   package Lines is new
-     Ada.Containers.Indefinite_Vectors (Natural, String);
+   package Lines is new Ada.Containers.Indefinite_Vectors (Natural, String);
    Page : constant String := "docs/ada.md";
 
    function Read (Path : String) return Lines.Vector;
@@ -69,8 +68,13 @@ procedure Docs_Tests is
       for I in 0 .. Natural'Min (Doc.Last_Index, Real.Last_Index) loop
          Assert
            (Doc (I) = Real (I),
-            Page & " " & Name & " line" & Natural'Image (I + 1)
-            & " differs: " & Doc (I));
+            Page
+            & " "
+            & Name
+            & " line"
+            & Natural'Image (I + 1)
+            & " differs: "
+            & Doc (I));
       end loop;
       Assert
         (Doc.Length = Real.Length,
@@ -90,12 +94,11 @@ procedure Docs_Tests is
          "internal_turbulent",
          "natural_external",
          "tube_bank"];
-      Prefix : constant String := "   function ";
-      Count  : Natural := 0;
+      Prefix  : constant String := "   function ";
+      Count   : Natural := 0;
    begin
       for Module of Modules loop
-         for Row of Read ("ada/src/ricemath_ht_conv-" & Module & ".ads")
-         loop
+         for Row of Read ("ada/src/ricemath_ht_conv-" & Module & ".ads") loop
             if Row'Length > Prefix'Length
               and then Row (Row'First .. Row'First + Prefix'Length - 1)
                        = Prefix
@@ -113,8 +116,9 @@ procedure Docs_Tests is
                      Found := Found or else Line = "### " & Name;
                   end loop;
                   Count := Count + 1;
-                  Assert (Found or else Name = "Row_Factor",
-                          Page & " has no section for " & Name);
+                  Assert
+                    (Found or else Name = "Row_Factor",
+                     Page & " has no section for " & Name);
                end;
             end if;
          end loop;
@@ -142,10 +146,11 @@ procedure Docs_Tests is
             for Line of Toml loop
                Found :=
                  Found
-                 or else
-                   (Line'Length >= Field'Length
-                    and then Line (Line'First .. Line'First + Field'Length - 1)
-                      = Field);
+                 or else (Line'Length >= Field'Length
+                          and then Line
+                                     (Line'First
+                                      .. Line'First + Field'Length - 1)
+                                   = Field);
             end loop;
             Assert (Found, "ada/alire.toml has no field " & Field);
          end;
