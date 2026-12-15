@@ -12,3 +12,4 @@ All four AUnit tests passed after shared-engine integration. The full gate stopp
 The refactored port passes AUnit, including the dependent annulus/cylinder suite. Task-wide Ada additions are 517 lines versus the original 728; preserving all property checks still exceeds the requested 400-line total.
 Kept the heat-flux route X bound as strict as its Rust test by replaying each normalized row against both oracle columns. This preserves the original checks while removing the custom replay implementation.
 The strict heat-flux replay and all AUnit tests pass. Shared-engine Evaluate is 75 lines and the public APIs keep their formulas and error contracts. The full gate has passed Ada regression checks and is continuing through other language checks.
+Formatting and diff whitespace checks pass. The measured task patch is now 519 added Ada lines, reduced by 209; the requested 400-line total remains unresolved while all original property coverage is retained.
