@@ -6,3 +6,4 @@ AUnit tests are written first; build fails before the missing reader implementat
 Implemented test-only TSV parsing and replay routes O/X/P, errors, and range checks. The first compile caught an unused use clause; correcting it before running AUnit.
 Focused AUnit passed for the initial reader and rejection checks. Added full-file positive replay tests for both precisions, including error, range, X, and monotonic report counts.
 Full-file replay exposed interleaved function rows in the test callback. Selected rows by function before supplying reference results; this corrects the test without changing fixtures. The full gate is running.
+AUnit now passes all three cases, including complete reference replay for Float and Long_Float. Reader/replay changes stay in ada/tests; fixtures and source provenance remain unchanged.
