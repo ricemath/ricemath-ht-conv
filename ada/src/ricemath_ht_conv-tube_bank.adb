@@ -60,7 +60,7 @@ package body Ricemath_Ht_Conv.Tube_Bank is
             Coef := C (0.40);
          end if;
       else
-         Coef := C (if Aligned then 0.021 else 0.022);
+         Coef := C (if Is_Aligned then 0.021 else 0.022);
          Exponent := 0.84;
       end if;
    end Coefficients;
