@@ -8,8 +8,12 @@ package body Ricemath_Ht_Conv.Correlation is
    function Q (V : Real) return Real
    is (Sqrt (Sqrt (V)));
    function "**" (V, E : Real) return Real renames Powf;
-   function Formula (Id : Model; Re, Pr, V : Real; E : out Real) return Real;
-   function Formula (Id : Model; Re, Pr, V : Real; E : out Real) return Real is
+   subtype Original_Model is Model range Ac .. Sg;
+   function Formula
+     (Id : Original_Model; Re, Pr, V : Real; E : out Real) return Real;
+   function Formula
+     (Id : Original_Model; Re, Pr, V : Real; E : out Real) return Real
+   is
       A, F, N, T, B        : Real;
       type Coefficients is array (1 .. 4) of Long_Float;
       Cs                   : constant Coefficients :=
