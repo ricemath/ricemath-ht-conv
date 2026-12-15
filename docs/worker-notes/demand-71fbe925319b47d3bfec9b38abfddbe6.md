@@ -8,3 +8,4 @@ The shared suite retains old and new fixture dispatch. Reduced the heat-flux ada
 Unified both supplemental fixture formats in the existing replay adapter; full gate is running. A compile error in a vector conditional was corrected before rerunning tests.
 The combined Ada suite passes all fixture replay and property assertions. Shared dispatch, adapters and count checks bring the code below 400 net added lines; the full gate continues.
 The full gate reached Go lint, then hit its read-only default cache. Rerunning the unchanged gate with XDG_CACHE_HOME under target; final Ada tests pass.
+Final change is 398 net added lines including this run record before the last two entries. Ada verification is complete; the gate now uses a writable cache.
