@@ -3,3 +3,4 @@ Add failing tests for fixture parsing, replay, and float behavior.
 Implement only the Ada task files and retain the fixed task scope.
 Run focused checks and the declared gate; record any blocker with evidence.
 AUnit tests are written first; build fails before the missing reader implementation. libm source is not in PROVENANCE.md, which this Ada row cannot edit.
+Implemented test-only TSV parsing and replay routes O/X/P, errors, and range checks. The first compile caught an unused use clause; correcting it before running AUnit.
