@@ -80,31 +80,21 @@ package body Ricemath_Ht_Conv.Correlation is
               B * (Pr**C (0.35)) + C (0.528) * (T**C (-0.2)) * (Pr**C (0.42));
       end case;
    end Formula;
-   function Enclosure_Value (Id : Model; Ra, Pr, H : Real) return Real;
-   function Enclosure_Value (Id : Model; Ra, Pr, H : Real) return Real is
-      T1, T2, G : Real;
-   begin
-      case Id is
+   function Enclosure_Value (Id : Model; Ra, Pr, H : Real) return Real
+   is (case Id is
          when Ho     =>
-            T1 := (if Ra > C (1708.0) then One - C (1708.0) / Ra else Zero);
-            T2 := Cbrt (Ra / C (5830.0)) - One;
-            T2 := (if T2 > Zero then T2 else Zero);
-            return (One + C (1.44) * T1) + T2;
-
-         when Gd     =>
-            return (C (0.069) * Cbrt (Ra)) * (Pr**C (0.074));
-
+           (One
+            + C (1.44)
+              * (if Ra > C (1708.0) then One - C (1708.0) / Ra else Zero))
+           + Real'Max (Zero, Cbrt (Ra / C (5830.0)) - One),
+         when Gd     => (C (0.069) * Cbrt (Ra)) * (Pr**C (0.074)),
          when Ca     =>
-            G := (Pr / (C (0.2) + Pr)) * Ra;
-            if H < Two then
-               return C (0.18) * (G**C (0.29));
-            end if;
-            return (C (0.22) * (G**C (0.28))) / Q (H);
-
+           (if H < Two
+            then C (0.18) * (((Pr / (C (0.2) + Pr)) * Ra)**C (0.29))
+            else
+              (C (0.22) * (((Pr / (C (0.2) + Pr)) * Ra)**C (0.28))) / Q (H)),
          when others =>
-            return ((C (0.42) * Q (Ra)) * (Pr**C (0.012))) / (H**C (0.3));
-      end case;
-   end Enclosure_Value;
+           ((C (0.42) * Q (Ra)) * (Pr**C (0.012))) / (H**C (0.3)));
    function Plate_Value (Id : Model; Re, Pr, Rc : Real) return Real;
    function Plate_Value (Id : Model; Re, Pr, Rc : Real) return Real is
       D, Diff, W : Real;
@@ -139,66 +129,33 @@ package body Ricemath_Ht_Conv.Correlation is
             return ((C (0.886) * Sqrt (Re)) * Sqrt (Pr)) / Q (One + W * W);
       end case;
    end Plate_Value;
-   function Range_Flag (Id : Model; A, B, D, R : Real) return String;
-   function Range_Flag (Id : Model; A, B, D, R : Real) return String is
-      Ann    : constant Boolean := Id in Ac | Asph;
-      First  : constant String :=
-        (if Ann or Id in Ho .. Me then "ra" else "re");
-      type Bounds is array (1 .. 4) of Long_Float;
-      Limits : constant array (Model) of Bounds :=
-        [[1.0E2, 1.0E7, 0.0, 0.0],
-         [1.0E2, 1.0E4, 0.0, 0.0],
-         [0.0, 0.0, 0.0, 0.0],
-         [1.0, 1.0E6, 0.7, 500.0],
-         [3.5, 7.6E4, 0.71, 380.0],
-         [0.1, 1.0E5, 0.0, 0.0],
-         [2.0E3, 1.2E5, 1.0, 7.0],
-         [2.0E3, 9.0E4, 0.7, 176.0],
-         [0.0, 1.0E5, 0.0, 0.0],
-         [3.0E5, 7.0E9, 0.0, 0.0],
-         [0.0, 1.0E10, 1.0E-3, 1.0E5],
-         [1.0E4, 1.0E7, 1.0, 2.0E4],
-         [0.0, 5.0E5, 0.6, 0.0],
-         [0.0, 5.0E5, 0.6, 0.0],
-         [5.0E5, 1.0E8, 0.6, 60.0],
-         [0.0, 1.0E8, 0.6, 60.0],
-         [0.0, 5.0E5, 0.0, 0.0],
-         [0.0, 5.0E5, 0.6, 0.0],
-         [5.0E5, 1.0E8, 0.6, 60.0],
-         [0.0, 5.0E5, 0.0, 0.0]];
-      L      : constant Bounds := Limits (Id);
-   begin
-      return
-        (if Id = Cb
-         then (if A * B >= C (0.2) then "" else "pe")
-         elsif not (R >= C (L (1)) and R <= C (L (2)))
-           or else (Id = Ca
-                    and then not ((B / (C (0.2) + B)) * A >= C (1.0E3)))
-           or else (Id = Mix and then not (A - D >= Zero))
-           or else (Id = Lq and then A >= C (5.0E5))
-         then First
-         elsif not Ann
-           and then Id /= Fa
-           and then not (B >= C (L (3))
-                         and (L (4) = 0.0 or else B <= C (L (4))))
-         then "pr"
-         elsif Id = Wh and then not (D >= One and D <= C (3.2))
-         then "viscosity_ratio"
-         elsif Id in Co | Cq and then not (A * B >= C (100.0))
-         then "pe"
-         elsif Id in Ca | Me
-           and then not (D >= C ((if Id = Ca then 1.0 else 10.0))
-                         and D <= C ((if Id = Ca then 10.0 else 40.0)))
-         then "h_over_l"
-         elsif Id = Mix and then not (D >= C (1.0E5) and D <= C (3.0E6))
-         then "re_c"
-         else "");
-   end Range_Flag;
+   type Bounds is array (1 .. 4) of Long_Float;
+   Limits : constant array (Model) of Bounds :=
+     [[1.0E2, 1.0E7, 0.0, 0.0],
+      [1.0E2, 1.0E4, 0.0, 0.0],
+      [0.0, 0.0, 0.0, 0.0],
+      [1.0, 1.0E6, 0.7, 500.0],
+      [3.5, 7.6E4, 0.71, 380.0],
+      [0.1, 1.0E5, 0.0, 0.0],
+      [2.0E3, 1.2E5, 1.0, 7.0],
+      [2.0E3, 9.0E4, 0.7, 176.0],
+      [0.0, 1.0E5, 0.0, 0.0],
+      [3.0E5, 7.0E9, 0.0, 0.0],
+      [0.0, 1.0E10, 1.0E-3, 1.0E5],
+      [1.0E4, 1.0E7, 1.0, 2.0E4],
+      [0.0, 5.0E5, 0.6, 0.0],
+      [0.0, 5.0E5, 0.6, 0.0],
+      [5.0E5, 1.0E8, 0.6, 60.0],
+      [0.0, 1.0E8, 0.6, 60.0],
+      [0.0, 5.0E5, 0.0, 0.0],
+      [0.0, 5.0E5, 0.6, 0.0],
+      [5.0E5, 1.0E8, 0.6, 60.0],
+      [0.0, 5.0E5, 0.0, 0.0]];
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
-      Ann    : constant Boolean := Id in Ac | Asph;
-      Enc    : constant Boolean := Id in Ho .. Me;
-      First  : constant String := (if Ann or Enc then "ra" else "re");
-      Third  : constant String :=
+      Ann      : constant Boolean := Id in Ac | Asph;
+      Enc      : constant Boolean := Id in Ho .. Me;
+      First    : constant String := (if Ann or Enc then "ra" else "re");
+      Third    : constant String :=
         (case Id is
            when Ac | Asph => "diameter_ratio",
            when Z         => "pr_wall",
@@ -206,13 +163,14 @@ package body Ricemath_Ht_Conv.Correlation is
            when Ca | Me   => "h_over_l",
            when Mix       => "re_c",
            when others    => "");
-      Pos    : constant String := "must be finite and greater than 0";
-      Nonneg : constant String := "must be finite and at least 0";
-      Ratio  : constant String := "must be finite and greater than 1";
+      Pos      : constant String := "must be finite and greater than 0";
+      Nonneg   : constant String := "must be finite and at least 0";
+      Ratio    : constant String := "must be finite and greater than 1";
       function Bad (N, R : String) return Estimate_Result
       is (Invalid_Input, N'Length, R'Length, Invalid (N, R));
-      Nu, E  : Real;
-      Reason : constant String :=
+      L        : constant Bounds := Limits (Id);
+      Nu, E, R : Real;
+      Reason   : constant String :=
         "the correlation gives no finite value greater than 0 here";
    begin
       if not Is_Finite (A)
@@ -237,9 +195,33 @@ package body Ricemath_Ht_Conv.Correlation is
       if not Is_Finite (Nu) or else not (Nu > Zero) then
          return (No_Value, 0, Reason'Length, No_Result (Reason));
       end if;
+      R := (if Ann then E else A);
       declare
          Flag : constant String :=
-           Range_Flag (Id, A, B, D, (if Ann then E else A));
+           (if Id = Cb
+            then (if A * B >= C (0.2) then "" else "pe")
+            elsif not (R >= C (L (1)) and R <= C (L (2)))
+              or else (Id = Ca
+                       and then not ((B / (C (0.2) + B)) * A >= C (1.0E3)))
+              or else (Id = Mix and then not (A - D >= Zero))
+              or else (Id = Lq and then A >= C (5.0E5))
+            then First
+            elsif not Ann
+              and then Id /= Fa
+              and then not (B >= C (L (3))
+                            and (L (4) = 0.0 or else B <= C (L (4))))
+            then "pr"
+            elsif Id = Wh and then not (D >= One and D <= C (3.2))
+            then "viscosity_ratio"
+            elsif Id in Co | Cq and then not (A * B >= C (100.0))
+            then "pe"
+            elsif Id in Ca | Me
+              and then not (D >= C ((if Id = Ca then 1.0 else 10.0))
+                            and D <= C ((if Id = Ca then 10.0 else 40.0)))
+            then "h_over_l"
+            elsif Id = Mix and then not (D >= C (1.0E5) and D <= C (3.0E6))
+            then "re_c"
+            else "");
       begin
          return (Success, Flag'Length, 0, (Flag'Length, Nu, Flag));
       end;
