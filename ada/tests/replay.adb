@@ -37,11 +37,14 @@ is
 
    Last : Step_Maps.Map;
 
+   procedure Fail (At_Row, Text : String);
    procedure Fail (At_Row, Text : String) is
    begin
       Failures.Append (At_Row & ": " & Text);
    end Fail;
 
+   procedure Check_Error
+     (At_Row : String; Want : String; Got : Estimate_Result);
    procedure Check_Error
      (At_Row : String; Want : String; Got : Estimate_Result)
    is
@@ -65,6 +68,11 @@ is
       end if;
    end Check_Error;
 
+   procedure Check_Value
+     (At_Row   : String;
+      R        : Row;
+      Got      : Estimate_Result;
+      Y, Bound : out Long_Float);
    procedure Check_Value
      (At_Row   : String;
       R        : Row;
@@ -109,6 +117,7 @@ is
       end if;
    end Check_Value;
 
+   procedure Check_Mono (At_Row : String; R : Row; Y, Bound : Long_Float);
    procedure Check_Mono (At_Row : String; R : Row; Y, Bound : Long_Float) is
       Key : constant String :=
         R (C_Variant)

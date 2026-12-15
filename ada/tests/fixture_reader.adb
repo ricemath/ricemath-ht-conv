@@ -3,10 +3,12 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Fixture_Reader is
+   use type Ada.Containers.Count_Type;
    function To_Long is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    Tab : constant Character := Character'Val (9);
 
+   function Split (Line : String) return Row;
    function Split (Line : String) return Row is
       Result : Row;
       First  : Positive := Line'First;

@@ -173,7 +173,7 @@ procedure Run_Tests is
          use Fixture_Reader;
          use Double;
          type Args is array (Positive range <>) of Long_Float;
-         T        : Table := Read ("tests/fixtures/values.tsv");
+         T        : constant Table := Read ("tests/fixtures/values.tsv");
          Reported : Report;
          Failures : Field_Vectors.Vector;
          Current  : Natural := 0;
