@@ -141,7 +141,9 @@ fn each_function_section_has_every_part() {
             last = at;
         }
         assert!(
-            section.contains("| Name | Type | Unit | Meaning | Limits |"),
+            section
+                .lines()
+                .any(|line| line.starts_with("  - `") && line.contains("; unit ")),
             "{name}"
         );
         count += 1;
@@ -159,15 +161,34 @@ fn every_rust_block_has_a_runnable_copy() {
         if body.starts_with("pub fn ") || body.starts_with("//") || body.starts_with("impl") {
             continue;
         }
+        // A `use` or `println!` statement can cover more than one line.
+        let mut skip_until = None;
         for line in body.lines().map(str::trim) {
+            if let Some(end) = skip_until {
+                if line == end {
+                    skip_until = None;
+                }
+                continue;
+            }
+            if line.starts_with("use ") && !line.ends_with(';') {
+                skip_until = Some("};");
+                continue;
+            }
+            if line == "println!(" {
+                skip_until = Some(");");
+                continue;
+            }
             let skipped = line.is_empty()
                 || line.starts_with("use ")
                 || line.starts_with("fn main")
                 || line == "}"
                 || line.contains("println!(");
             if !skipped {
+                // rustfmt puts a long match arm in braces; the copy has it without them.
+                let arm = line.strip_suffix(" {").filter(|arm| arm.ends_with("=>"));
                 assert!(
-                    tests.lines().any(|copy| copy.trim() == line),
+                    tests.lines().map(str::trim).any(|copy| copy == line
+                        || arm.is_some_and(|arm| copy.starts_with(arm))),
                     "no runnable copy: {line}"
                 );
             }

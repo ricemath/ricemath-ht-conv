@@ -556,11 +556,14 @@ fn readme_function_examples_print_what_the_page_shows() {
         let shown = blocks_of(&readme, &heading, "text");
         let call = code
             .iter()
-            .find_map(|block| block.split("println!(\"{:?}\", ").nth(1))
+            .find_map(|block| {
+                let block = squash(block);
+                let call = block.split("println!(\"{:?}\",").nth(1)?;
+                Some(call.trim_end_matches(");").to_string() + ")")
+            })
             .unwrap_or_else(|| panic!("{name}: no example"));
-        let call = call.trim_end().trim_end_matches(");");
         assert!(
-            source.contains(&squash(&format!("format!(\"{{:?}}\", {call})"))),
+            source.contains(&format!("format!(\"{{:?}}\",{call}")),
             "{name}: no tested copy of {call}"
         );
         assert_eq!(shown, [readme_example(name)], "{name}");

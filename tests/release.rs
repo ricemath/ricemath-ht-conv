@@ -1,6 +1,6 @@
-//! Release 0.1 checks: the crate version and the function table of the README.
+//! Release 0.1 checks: the crate version and the function list of the README.
 
-/// The 31 public functions of the crate, one per README table line.
+/// The 31 public functions of the crate, one per README list item.
 const FUNCTIONS: [&str; 31] = [
     "concentric_cylinders_conductivity_ratio",
     "concentric_spheres_conductivity_ratio",
@@ -44,11 +44,11 @@ fn version_is_0_1_1() {
 fn readme_table_names_every_public_function() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/README.md");
     let text = std::fs::read_to_string(path).unwrap_or_default();
-    let table: Vec<&str> = text.lines().filter(|line| line.starts_with('|')).collect();
     for name in FUNCTIONS {
+        let item = format!("- [`{name}`](#{name}): returns ");
         assert!(
-            table.iter().any(|line| line.contains(name)),
-            "no README table line names {name}"
+            text.lines().any(|line| line.starts_with(&item)),
+            "no README list item names {name}"
         );
     }
 }
