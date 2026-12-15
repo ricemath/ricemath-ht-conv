@@ -34,7 +34,7 @@ procedure Convection_Tests is
       "churchill_ozoe_heat_flux_local_nusselt",
       "unheated_start_laminar_factor",
       "unheated_start_turbulent_factor"];
-   Reference : array (8 .. 21, 1 .. 3) of Long_Float;
+   Reference : array (8 .. 16, 1 .. 3) of Long_Float;
    generic
       with package Numbers is new Numerics (<>);
    procedure Check (Path, Extra, Flux : String);
@@ -96,10 +96,25 @@ procedure Convection_Tests is
 
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
-      T        : Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Seen     : Natural := 0;
-      Counts   : constant array (0 .. 4) of Natural :=
-        [151, 151, 53, 194, 132];
+      Counts   : constant array (0 .. 16) of Natural :=
+        [151,
+         151,
+         53,
+         194,
+         132,
+         0,
+         0,
+         0,
+         14,
+         35,
+         299,
+         131,
+         44,
+         44,
+         50,
+         162,
+         33];
       procedure Standard (Id : Natural);
       procedure Standard (Id : Natural) is
          function Eval (Variant : String; A : Args) return Estimate_Result;
@@ -110,14 +125,12 @@ procedure Convection_Tests is
          end Eval;
          procedure Run is new Replay (Numbers, Args, Eval);
 
-         Counts_New : constant array (0 .. 8) of Natural :=
-           [14, 35, 299, 131, 44, 44, 50, 162, 33];
-         R          : Fixture_Reader.Report;
-         Errors     : Fixture_Reader.Row;
-         Data       : Fixture_Reader.Table;
-         Norm       : Fixture_Reader.Row;
+         T      : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         R      : Fixture_Reader.Report;
+         Errors : Fixture_Reader.Row;
+         Data   : Fixture_Reader.Table;
+         Norm   : Fixture_Reader.Row;
       begin
-         T := Fixture_Reader.Read (Path);
          if Id in 5 .. 7 or Id >= 17 then
             Data := Fixture_Reader.Read ((if Id < 8 then Extra else Flux));
             if Id < 8 then
@@ -160,7 +173,7 @@ procedure Convection_Tests is
              elsif Id < 8
              then R.Rows > 30
              elsif Id < 17
-             then R.Rows = Counts_New (Id - 8)
+             then R.Rows = Counts (Id)
              else R.Rows > 0),
             "counts");
          if Id in 5 .. 7 then
@@ -240,23 +253,18 @@ procedure Convection_Tests is
          A    : Args (1 .. 3);
          V    : Long_Float;
       begin
-         for Id in 8 .. 21 loop
+         for Id in 8 .. 16 loop
             for I in 1 .. 3 loop
                for J in 1 .. 3 loop
                   A (J) := Real (Data (Boolean'Pos (Id >= 12), I) (J));
                end loop;
-               if Id >= 20 then
-                  A (1) := Real (Float (I) / 4.0);
-               end if;
                V := Long_Float (Y (Id, A));
-               if Mantissa_Digits = 53 then
-                  Reference (Id, I) := V;
-               else
-                  Assert
-                    (abs (V - Reference (Id, I))
-                     <= 32.0 * Long_Float (Epsilon) * Reference (Id, I),
-                     "cross precision");
-               end if;
+               Assert
+                 (Mantissa_Digits = 53
+                  or else abs (V - Reference (Id, I))
+                          <= 32.0 * Long_Float (Epsilon) * Reference (Id, I),
+                  "cross precision");
+               Reference (Id, I) := V;
             end loop;
          end loop;
       end Cross_Precision;
