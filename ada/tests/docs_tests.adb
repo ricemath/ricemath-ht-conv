@@ -122,6 +122,45 @@ procedure Docs_Tests is
       Assert (Count >= 50, "found the public functions of the library");
    end Check_Functions;
 
+   --  The Alire index shows these fields (owner decision D70).
+   procedure Check_Alire (Toml : Lines.Vector);
+   procedure Check_Alire (Toml : Lines.Vector) is
+      Needed : constant Lines.Vector :=
+        ["description = ",
+         "long-description = ",
+         "website = ",
+         "authors = [""Kevin J. Rice""]",
+         "maintainers = [""Kevin J. Rice <info@ricemath.com>""]",
+         "licenses = ",
+         "tags = ",
+         "maintainers-logins = [""justanyone""]"];
+   begin
+      for Field of Needed loop
+         declare
+            Found : Boolean := False;
+         begin
+            for Line of Toml loop
+               Found :=
+                 Found
+                 or else
+                   (Line'Length >= Field'Length
+                    and then Line (Line'First .. Line'First + Field'Length - 1)
+                      = Field);
+            end loop;
+            Assert (Found, "ada/alire.toml has no field " & Field);
+         end;
+      end loop;
+      for Line of Toml loop
+         if Line'Length > 14
+           and then Line (Line'First .. Line'First + 13) = "description = "
+         then
+            Assert
+              (Line'Length - 16 <= 72,
+               "the description has more than 72 characters");
+         end if;
+      end loop;
+   end Check_Alire;
+
    Doc : constant Lines.Vector := Read (Page);
 begin
    Same
@@ -133,4 +172,5 @@ begin
       Block (Doc, "<!-- expected output of ada/examples/run_example.adb -->"),
       Split (Heat_Example.Report));
    Check_Functions (Doc);
+   Check_Alire (Read ("ada/alire.toml"));
 end Docs_Tests;
