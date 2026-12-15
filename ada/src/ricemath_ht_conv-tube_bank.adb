@@ -40,8 +40,18 @@ package body Ricemath_Ht_Conv.Tube_Bank is
 
    --  C and m by Re and layout, with strict upper bounds.
    procedure Coefficients
-     (Layout : Tube_Layout; Re, St_Over_Sl : Real; Coef : out Real;
-      Exponent : out Long_Float) is
+     (Layout     : Tube_Layout;
+      Re         : Real;
+      St_Over_Sl : Real;
+      Coef       : out Real;
+      Exponent   : out Long_Float);
+   procedure Coefficients
+     (Layout     : Tube_Layout;
+      Re         : Real;
+      St_Over_Sl : Real;
+      Coef       : out Real;
+      Exponent   : out Long_Float)
+   is
       Is_Aligned : constant Boolean := Layout = Aligned;
    begin
       Exponent := 0.40;
@@ -93,7 +103,8 @@ package body Ricemath_Ht_Conv.Tube_Bank is
             then "re"
             elsif Outside (Pr, 0.7, 500.0)
             then "pr"
-            elsif Layout = Aligned and then Outside (St_Over_Sl, 0.7, Long_Float'Last)
+            elsif Layout = Aligned
+              and then Outside (St_Over_Sl, 0.7, Long_Float'Last)
             then "st_over_sl"
             else ""));
    end Zukauskas_Tube_Bank_Nusselt;
@@ -128,7 +139,10 @@ package body Ricemath_Ht_Conv.Tube_Bank is
       return
         Finish
           (Row_Factor
-             (Rows, (if Layout = Aligned then Aligned_Rows else Staggered_Rows)),
+             (Rows,
+              (if Layout = Aligned
+               then Aligned_Rows
+               else Staggered_Rows)),
            "");
    end Zukauskas_Row_Correction;
 
@@ -139,7 +153,8 @@ package body Ricemath_Ht_Conv.Tube_Bank is
       Half_T, Diagonal, Transverse_Gap, Diagonal_Gap : Real;
    begin
       if not (Is_Finite (St_Over_D) and then St_Over_D > One) then
-         return Invalid_Text ("st_over_d", "must be finite and greater than 1");
+         return
+           Invalid_Text ("st_over_d", "must be finite and greater than 1");
       elsif Is_Bad (Sl_Over_D, False) then
          return Bad ("sl_over_d", False);
       elsif Layout = Aligned then
