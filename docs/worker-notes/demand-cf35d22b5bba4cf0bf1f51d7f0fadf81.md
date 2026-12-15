@@ -7,3 +7,4 @@ Implemented test-only TSV parsing and replay routes O/X/P, errors, and range che
 Focused AUnit passed for the initial reader and rejection checks. Added full-file positive replay tests for both precisions, including error, range, X, and monotonic report counts.
 Full-file replay exposed interleaved function rows in the test callback. Selected rows by function before supplying reference results; this corrects the test without changing fixtures. The full gate is running.
 AUnit now passes all three cases, including complete reference replay for Float and Long_Float. Reader/replay changes stay in ada/tests; fixtures and source provenance remain unchanged.
+The full gate stopped at staticcheck because its default cache is read-only. Reran the unchanged gate with XDG_CACHE_HOME under target/gate-cache; focused Ada tests remain green.
