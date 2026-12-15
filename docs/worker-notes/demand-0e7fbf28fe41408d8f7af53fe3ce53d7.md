@@ -16,3 +16,4 @@ The gate stopped at Go Staticcheck because its default cache is read-only in thi
 The gate rerun with a writable temporary cache has passed repository checks and is replaying the workspace tests. No new source failure has appeared.
 - 2026-12-15T03:00:15Z launcher: no commit for 61 s; 642 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, AGENTS.md, README.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb.
 The cache-adjusted gate rerun passed Rust, SIMD, no_std, C and WebAssembly checks and has reached Go Staticcheck again.
+The temporary cache resolved the environment failure: Go lint reports zero issues. Go race tests are now running.
