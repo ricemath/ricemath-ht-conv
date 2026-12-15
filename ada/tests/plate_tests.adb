@@ -7,7 +7,7 @@ with Ricemath_Ht_Conv.Horizontal_Plate;
 with Ricemath_Ht_Conv.Internal_Classic;
 
 --  Fixture replay of the horizontal plate and classic internal-flow
---  functions in f64 and f32, with ports of the Rust tests of horizontal_plate.
+--  functions in f64 and f32, with Rust property and precision tests.
 
 procedure Plate_Tests is
    use AUnit.Assertions;
@@ -59,6 +59,10 @@ procedure Plate_Tests is
          package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
          function C (V : Long_Float) return Real
          is (Real (V));
+         Re_Samples : constant Args := [1.0E4, 1.0E5, 2.0E5];
+         Pr_Samples : constant Args :=
+           [C (Long_Float (Float'(0.7))), 5.0, 50.0];
+         Pe_Samples : constant Args := [100.0, 1000.0, 9999.5];
          function Y (A : Args) return Real
          is (F ("", A).Value.Value);
          procedure Near (A, B : Real);
@@ -82,33 +86,19 @@ procedure Plate_Tests is
             Id := I;
             for J in 1 .. 3 loop
                declare
-                  Re : constant Real :=
-                    (case J is
-                       when 1      => 1.0E4,
-                       when 2      => 1.0E5,
-                       when others => 2.0E5);
-                  Pr : constant Real :=
-                    (case J is
-                       when 1      => C (Long_Float (Float'(0.7))),
-                       when 2      => 5.0,
-                       when others => 50.0);
-                  V  : constant Long_Float :=
+                  V : constant Long_Float :=
                     Long_Float
                       (Y
                          ((if I < 2
                            then [10.0**(J * 2 + 3)]
                            elsif I < 5
                            then
-                             [Re,
-                              Pr,
+                             [Re_Samples (J),
+                              Pr_Samples (J),
                               (if I = 2
                                then 1.5
                                else C (Long_Float (Float'(0.02))))]
-                           else
-                             [(case J is
-                                 when 1      => 100.0,
-                                 when 2      => 1000.0,
-                                 when others => 9999.5)])));
+                           else [Pe_Samples (J)])));
                begin
                   if Mantissa_Digits = 53 then
                      Reference (I, J) := V;
@@ -141,22 +131,11 @@ procedure Plate_Tests is
       --  relative bound for the shared replay, without changing fixture data.
       Data.Rows.Prepend (Data.Columns);
       for V of Data.Rows loop
-         Norm :=
-           [V (0),
-            V (1),
-            V (2),
-            "-",
-            "-",
-            "-",
-            "-",
-            V (5),
-            V (3),
-            V (3),
-            V (3),
-            "16",
-            V (4),
-            "-",
-            "-"];
+         Norm := [V (0), V (1), V (2), "-", "-", "-", "-", V (5)];
+         Norm.Append (V.Element (3), 3);
+         Norm.Append ("16");
+         Norm.Append (V.Element (4));
+         Norm.Append ("-", 2);
          T.Rows.Append (Norm);
       end loop;
       for I in 0 .. 7 loop
