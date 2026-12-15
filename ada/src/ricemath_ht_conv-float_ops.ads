@@ -7,8 +7,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Ht_Conv.Float_Ops
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+package Ricemath_Ht_Conv.Float_Ops with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
    function From_F64 (V : Long_Float) return Real;
    function To_F64 (V : Real) return Long_Float;

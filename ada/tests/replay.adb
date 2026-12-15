@@ -16,7 +16,10 @@ is
    end record;
    package Step_Maps is new
      Ada.Containers.Indefinite_Hashed_Maps
-       (String, Step, Ada.Strings.Hash, "=");
+       (String,
+        Step,
+        Ada.Strings.Hash,
+        "=");
 
    Tab : constant Character := Character'Val (9);
 
@@ -56,18 +59,22 @@ is
          Good := Got.Kind = No_Value;
       end if;
       if not Good then
-         Fail (At_Row, "expected " & Want & ", got kind "
-               & Status_Kind'Image (Got.Kind));
+         Fail
+           (At_Row,
+            "expected " & Want & ", got kind " & Status_Kind'Image (Got.Kind));
       end if;
    end Check_Error;
 
    procedure Check_Value
-     (At_Row : String; R : Row; Got : Estimate_Result;
+     (At_Row   : String;
+      R        : Row;
+      Got      : Estimate_Result;
       Y, Bound : out Long_Float)
    is
       O    : constant Long_Float := Number (R (C_O));
       Unit : constant Long_Float := Eps * Number (R (C_Scale));
-      Want : constant String := (if R (C_Range) = "in" then "" else R (C_Range));
+      Want : constant String :=
+        (if R (C_Range) = "in" then "" else R (C_Range));
    begin
       Y := Long_Float (Got.Value.Value);
       Bound := Number (R (C_K)) * Unit;
@@ -75,15 +82,20 @@ is
          Result.Flagged_Rows := Result.Flagged_Rows + 1;
       end if;
       if Got.Value.Out_Of_Range /= Want then
-         Fail (At_Row, "range: got " & Got.Value.Out_Of_Range
-               & ", expected " & Want);
+         Fail
+           (At_Row,
+            "range: got " & Got.Value.Out_Of_Range & ", expected " & Want);
       end if;
       if Unit > 0.0 then
          Result.Worst := Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
       end if;
       if Y /= Y or else not (abs (Y - O) <= Bound) then
-         Fail (At_Row, "route O: got " & Long_Float'Image (Y)
-               & ", oracle " & Long_Float'Image (O));
+         Fail
+           (At_Row,
+            "route O: got "
+            & Long_Float'Image (Y)
+            & ", oracle "
+            & Long_Float'Image (O));
       end if;
       if R (C_X) /= "-" then
          declare
@@ -99,8 +111,15 @@ is
 
    procedure Check_Mono (At_Row : String; R : Row; Y, Bound : Long_Float) is
       Key : constant String :=
-        R (C_Variant) & Tab & R (C_A1 + 1) & Tab & R (C_A1 + 2) & Tab
-        & R (C_A1 + 3) & Tab & R (C_A1 + 4);
+        R (C_Variant)
+        & Tab
+        & R (C_A1 + 1)
+        & Tab
+        & R (C_A1 + 2)
+        & Tab
+        & R (C_A1 + 3)
+        & Tab
+        & R (C_A1 + 4);
       Pos : constant Step_Maps.Cursor := Last.Find (Key);
    begin
       if Step_Maps.Has_Element (Pos) then
@@ -109,7 +128,8 @@ is
             Prev : constant Step := Step_Maps.Element (Pos);
          begin
             if Y /= Y
-              or else not (Prev.Value - Y <= 2.0 * Long_Float'Max (Bound, Prev.Bound))
+              or else not (Prev.Value - Y
+                           <= 2.0 * Long_Float'Max (Bound, Prev.Bound))
             then
                Fail (At_Row, "route P: not rising");
             end if;
@@ -132,8 +152,8 @@ begin
                end if;
             end loop;
             declare
-               A     : Args (1 .. Count);
-               Next  : Natural := 0;
+               A    : Args (1 .. Count);
+               Next : Natural := 0;
             begin
                for I in 1 .. 5 loop
                   if R (C_A1 + I - 1) /= "-" then
@@ -142,17 +162,19 @@ begin
                   end if;
                end loop;
                declare
-                  At_Row : constant String :=
+                  At_Row   : constant String :=
                     Name & " variant=" & R (C_Variant);
-                  Got    : constant Estimate_Result := F (R (C_Variant), A);
+                  Got      : constant Estimate_Result := F (R (C_Variant), A);
                   Y, Bound : Long_Float;
                begin
                   if R (C_Error) /= "-" then
                      Result.Error_Rows := Result.Error_Rows + 1;
                      Check_Error (At_Row, R (C_Error), Got);
                   elsif Got.Kind /= Success then
-                     Fail (At_Row, "expected a value, got kind "
-                           & Status_Kind'Image (Got.Kind));
+                     Fail
+                       (At_Row,
+                        "expected a value, got kind "
+                        & Status_Kind'Image (Got.Kind));
                   else
                      Check_Value (At_Row, R, Got, Y, Bound);
                      if R (C_Mono) = "up" then

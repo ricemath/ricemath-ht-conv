@@ -11,8 +11,7 @@ with Ricemath_Ht_Conv;
 generic
    with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
    type Args is array (Positive range <>) of Numbers.Real_Type;
-   with function F
-     (Variant : String; A : Args) return Numbers.Estimate_Result;
+   with function F (Variant : String; A : Args) return Numbers.Estimate_Result;
 procedure Replay
   (Item     : Fixture_Reader.Table;
    Name     : String;

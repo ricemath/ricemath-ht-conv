@@ -105,12 +105,13 @@ package body Ricemath_Ht_Conv.Float_Ops is
          return Nan;
       elsif V < 0.0 and then Real'Floor (P) /= P and then Is_Finite (P) then
          return Nan;
-      elsif Base = 0.0 or else Base > Real'Last or else not Is_Finite (P)
-      then
+      elsif Base = 0.0 or else Base > Real'Last or else not Is_Finite (P) then
          --  Zero, infinite base or infinite exponent: a limit value.
          Mag :=
-           (if (Base < 1.0) = (P > 0.0) and then Base /= 1.0 then 0.0
-            elsif Base = 1.0 then 1.0
+           (if (Base < 1.0) = (P > 0.0) and then Base /= 1.0
+            then 0.0
+            elsif Base = 1.0
+            then 1.0
             else Inf);
       else
          Mag := Fn."**" (Base, P);

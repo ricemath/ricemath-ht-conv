@@ -42,11 +42,15 @@ package body Fixture_Reader is
                      Header := False;
                   elsif Fields.Length /= Result.Columns.Length then
                      raise Format_Error
-                       with Path & ":" & Natural'Image (Number)
-                            & ": got" & Ada.Containers.Count_Type'Image (Fields.Length)
-                            & " fields, want"
-                            & Ada.Containers.Count_Type'Image
-                            (Result.Columns.Length);
+                       with
+                         Path
+                         & ":"
+                         & Natural'Image (Number)
+                         & ": got"
+                         & Ada.Containers.Count_Type'Image (Fields.Length)
+                         & " fields, want"
+                         & Ada.Containers.Count_Type'Image
+                             (Result.Columns.Length);
                   else
                      Result.Rows.Append (Fields);
                   end if;
