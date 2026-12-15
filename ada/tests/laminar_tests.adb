@@ -6,6 +6,7 @@ with Ricemath_Ht_Conv.Internal_Laminar;
 
 --  Replay of the hausen and sieder_tate_laminar rows, and ports of the Rust
 --  tests of internal_laminar: the closed forms and the error order.
+
 procedure Laminar_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
@@ -58,11 +59,10 @@ procedure Laminar_Tests is
          "shah fully developed");
       --  VDI example of the Rust doc test: 14.579 within 1e-3.
       Assert
-        (abs
-           (Il.Vdi_Laminar_Mean_Nusselt_T (1000.0, 7.0, 1.0 / 14.0)
-              .Value
-              .Value
-            - 14.579)
+        (abs (Il.Vdi_Laminar_Mean_Nusselt_T (1000.0, 7.0, 1.0 / 14.0)
+                .Value
+                .Value
+              - 14.579)
          < 1.0E-3,
          "vdi example");
       Assert

@@ -79,7 +79,9 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
       B :=
         Powf (C (2.0) / (One + C (22.0) * Pr), C (1.0) / C (6.0)) * Sqrt (Gz);
       Sum :=
-        C (3.66) * C (3.66) * C (3.66)
+        C (3.66)
+        * C (3.66)
+        * C (3.66)
         + C (0.7) * C (0.7) * C (0.7)
         + A * A * A
         + B * B * B;
@@ -114,10 +116,7 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
    end Shah_Entry_Mean_Nusselt_T;
 
    function Aspect_Fault return Estimate_Result
-   is (Invalid_Input,
-       6,
-       17,
-       Invalid ("aspect", "must be at most 1"));
+   is (Invalid_Input, 6, 17, Invalid ("aspect", "must be at most 1"));
 
    function Shah_London_Rectangular_Nusselt_T
      (Aspect : Real_Type) return Estimate_Result
