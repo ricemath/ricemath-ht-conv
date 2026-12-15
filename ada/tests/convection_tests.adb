@@ -100,6 +100,7 @@ procedure Convection_Tests is
       Seen     : Natural := 0;
       Counts   : constant array (0 .. 4) of Natural :=
         [151, 151, 53, 194, 132];
+      procedure Standard (Id : Natural);
       procedure Standard (Id : Natural) is
          function Eval (Variant : String; A : Args) return Estimate_Result;
          function Eval (Variant : String; A : Args) return Estimate_Result is
@@ -152,7 +153,7 @@ procedure Convection_Tests is
                   V (5),
                   V (6),
                   V (7),
-                  (if V (8) = "-" then "in" else V (8)),
+                  (if V (8) = "-" then "in" else V.Element (8)),
                   V (9),
                   "-"];
                T.Rows.Append (Norm);
@@ -176,10 +177,12 @@ procedure Convection_Tests is
          end if;
       end Standard;
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      procedure Near (A, B : Real; Tolerance : Real := 32.0 * Epsilon);
       procedure Near (A, B : Real; Tolerance : Real := 32.0 * Epsilon) is
       begin
          Assert (abs (A / B - 1.0) <= Tolerance, "scaling or limit");
       end Near;
+      procedure Properties;
       procedure Properties is
          Previous : Real;
       begin
@@ -219,11 +222,12 @@ procedure Convection_Tests is
                Previous := Y (Id, [R]);
             end loop;
          end loop;
-         Assert (F (15, [-1.0, Nan, 0.0]).Fault.Name = "re", "first re");
-         Assert (F (15, [5.0E5, Nan, 0.0]).Fault.Name = "pr", "first pr");
-         Assert (F (15, [5.0E5, 1.0, 0.0]).Fault.Name = "re_c", "first re_c");
          Assert
-           (F (17, [5.0E5, 0.1]).Value.Out_Of_Range = "re", "strict bound");
+           (F (15, [-1.0, Nan, 0.0]).Fault.Name = "re"
+            and F (15, [5.0E5, Nan, 0.0]).Fault.Name = "pr"
+            and F (15, [5.0E5, 1.0, 0.0]).Fault.Name = "re_c"
+            and F (17, [5.0E5, 0.1]).Value.Out_Of_Range = "re",
+            "input order");
          for Re of Args'[1.0E3, 1.0E5] loop
             for Pr of Args'[C (0.7), 7.0, 100.0] loop
                Near
@@ -236,6 +240,7 @@ procedure Convection_Tests is
             end loop;
          end loop;
       end Properties;
+      procedure Cross_Precision;
       procedure Cross_Precision is
          type Samples is array (1 .. 3) of Float;
          Data : constant array (0 .. 1, 1 .. 3) of Samples :=
@@ -264,9 +269,8 @@ procedure Convection_Tests is
             end loop;
          end loop;
       end Cross_Precision;
-      type Grid is array (Positive range <>) of Real;
       Previous : Real;
-      Res      : constant Grid :=
+      Res      : constant Args :=
         [0.1, 1.0, 10.0, 100.0, 1000.0, 1.0E4, 1.0E5, 1.0E6];
    begin
       for Id in 0 .. 1 loop
@@ -276,7 +280,7 @@ procedure Convection_Tests is
             "quarter Rayleigh scaling");
       end loop;
       Assert
-        (abs (Y (2, [1.0E-10, 1.0]) - Real (Long_Float'(0.3))) < 1.0E-4
+        (abs (Y (2, [1.0E-10, 1.0]) - C (0.3)) < 1.0E-4
          and abs (Y (4, [1.0E-10, 1.0, 1.0]) - 2.0) < 1.0E-4,
          "small Reynolds limits");
       Assert
@@ -284,7 +288,7 @@ procedure Convection_Tests is
          <= 128.0 * Epsilon,
          "wall Prandtl ratio");
       for Id in 5 .. 7 loop
-         for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
+         for Pr of Args'[C (0.7), 7.0, 100.0] loop
             Previous := 0.0;
             for Re of Res loop
                Assert (Y (Id, [Re, Pr, 1.5]) > Previous, "rising Re");
