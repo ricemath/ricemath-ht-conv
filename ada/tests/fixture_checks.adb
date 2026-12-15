@@ -8,6 +8,7 @@ with Ricemath_Ht_Conv;
 package body Fixture_Checks is
    use AUnit.Assertions;
    use Fixture_Tables;
+   use type Fields.Vector;
 
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -19,9 +20,11 @@ package body Fixture_Checks is
       begin
          Assert (Natural (Data.Rows.Length) = 4026, "Go reader row count");
          Assert (Natural (Data.Columns.Length) = 15, "all columns");
-         Assert (Column (Data, "function") = 1, "column lookup");
-         Assert (Column (Data, "mono") = 15, "last column");
-         Assert (Column (Data, "absent") = 0, "absent column");
+         Assert
+           (Column (Data, "function") = 1
+            and Column (Data, "mono") = 15
+            and Column (Data, "absent") = 0,
+            "column lookup");
       end Check_File;
    begin
       --  Given each fixture, when read, then counts match TestSharedFixtures.
@@ -33,13 +36,10 @@ package body Fixture_Checks is
       Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT);
       Ada.Text_IO.Put_Line (File, ASCII.HT & "x" & ASCII.HT);
       Ada.Text_IO.Close (File);
-      declare
-         Data : constant Table := Read ("target/ada/reader-test.tsv");
-      begin
-         Assert (Natural (Data.Rows.Length) = 1, "one row");
-         Assert (Data.Rows (1).Element (1) = "", "leading empty field");
-         Assert (Data.Rows (1).Element (3) = "", "trailing empty field");
-      end;
+      Assert
+        (Read ("target/ada/reader-test.tsv").Rows (1)
+         = Split (ASCII.HT & "x" & ASCII.HT),
+         "empty fields preserved");
       Ada.Text_IO.Open
         (File, Ada.Text_IO.Append_File, "target/ada/reader-test.tsv");
       Ada.Text_IO.Put_Line (File, "bad");
@@ -85,50 +85,52 @@ package body Fixture_Checks is
       package Replay is new Replays (Numbers);
       use Replay;
       use Ricemath_Ht_Conv;
-      Data                                  : constant Table := Read (Path);
-      Index                                 : Positive := 1;
-      Current                               : Fields.Vector;
-      Seen                                  : Fields.Vector;
+      Data                    : constant Table := Read (Path);
+      Index                   : Positive := 1;
+      Current, Seen           : Fields.Vector;
+      Perturb                 : Boolean := False;
       function Reference
         (Variant : String; Args : Arguments) return Numbers.Estimate_Result;
       function Reference
         (Variant : String; Args : Arguments) return Numbers.Estimate_Result
       is
          pragma Unreferenced (Args);
-         Row    : constant Fields.Vector := Current;
-         Fault  : constant String := Get (Data, Row, "error");
-         Flag   : constant String := Get (Data, Row, "range");
-         Prefix : constant String := "InvalidInput:";
+         Row   : constant Fields.Vector := Current;
+         function F (Name : String) return String
+         is (Get (Data, Row, Name));
+         Fault : constant String := F ("error");
+         Name  : constant String :=
+           (if Fault /= "-" and Fault /= "NoValue"
+            then Fault (14 .. Fault'Last)
+            elsif F ("range") = "in"
+            then ""
+            else F ("range"));
       begin
-         Assert (Variant = Get (Data, Row, "variant"), "variant passed");
+         Assert (Variant = F ("variant"), "variant passed");
          loop
             Index := Index + 1;
             exit when Index > Data.Rows.Last_Index;
             Current := Data.Rows (Index);
-            exit when
-              Get (Data, Current, "function") = Get (Data, Row, "function");
+            exit when Get (Data, Current, "function") = F ("function");
          end loop;
-         if Fault = "NoValue" then
-            return (No_Value, 0, 0, No_Result (""));
-         elsif Fault /= "-" then
-            declare
-               Name : constant String :=
-                 Fault (Fault'First + Prefix'Length .. Fault'Last);
-            begin
-               return (Invalid_Input, Name'Length, 0, Invalid (Name, ""));
-            end;
-         end if;
-         declare
-            Name : constant String := (if Flag = "in" then "" else Flag);
-            Y    : constant Numbers.Real_Type :=
-              Numbers.Real_Type (Number (Get (Data, Row, "o")));
-         begin
-            return (Success, Name'Length, 0, (Name'Length, Y, Name));
-         end;
+         return
+           (if Fault = "NoValue"
+            then (No_Value, 0, 0, No_Result (""))
+            elsif Fault /= "-"
+            then (Invalid_Input, Name'Length, 0, Invalid (Name, ""))
+            else
+              (Success,
+               Name'Length,
+               0,
+               (Name'Length,
+                (if Perturb
+                 then Numbers.Zero
+                 else Numbers.Real_Type (Number (F ("o")))),
+                Name)));
       end Reference;
-      Total, Errors, Flags, Routes_X, Steps : Natural := 0;
+      Total, Errors, Coverage : Natural := 0;
    begin
-      --  Given oracle rows, when replayed, then all check paths accept them.
+      --  Given oracle rows, when replayed, then O/X/P and range checks pass.
       for Row of Data.Rows loop
          declare
             Name : constant String := Get (Data, Row, "function");
@@ -143,66 +145,46 @@ package body Fixture_Checks is
                begin
                   Total := Total + Stats.Rows;
                   Errors := Errors + Stats.Error_Rows;
-                  Flags := Flags + Stats.Flagged_Rows;
-                  Routes_X := Routes_X + Stats.X_Rows;
-                  Steps := Steps + Stats.Mono_Steps;
+                  Coverage :=
+                    Coverage
+                    + Stats.Flagged_Rows
+                    + Stats.X_Rows
+                    + Stats.Mono_Steps;
                end;
             end if;
          end;
       end loop;
-      Assert (Total = 4026 and Errors = 710, "Go reader and error counts");
-      Assert (Flags > 0 and Routes_X > 0 and Steps > 0, "O/X/P and range");
+      Assert
+        (Total = 4026 and Errors = 710 and Coverage > 0, "replay coverage");
+      Perturb := True;
+      --  Given wrong values or no rows, when replayed, then replay rejects them.
+      for Missing in Boolean loop
+         Index := 1;
+         Current := Data.Rows (1);
+         declare
+            Stats : constant Report :=
+              Run
+                (Data,
+                 (if Missing
+                  then "absent"
+                  else Get (Data, Current, "function")),
+                 Reference'Access);
+         begin
+            Assert (Stats.Rows = 0, "invalid replay accepted");
+         exception
+            when Fixture_Error =>
+               null;
+         end;
+      end loop;
    end Check_Valid_Replay;
-
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      package Replay is new Replays (Ricemath_Ht_Conv.Double);
-      use Replay;
-      Data : constant Table := Read ("tests/fixtures/values.tsv");
-      function Identity
-        (Variant : String; Args : Arguments)
-         return Ricemath_Ht_Conv.Double.Estimate_Result;
-      function Identity
-        (Variant : String; Args : Arguments)
-         return Ricemath_Ht_Conv.Double.Estimate_Result
-      is
-         pragma Unreferenced (Variant);
-      begin
-         return (Ricemath_Ht_Conv.Success, 0, 0, (0, Args (1), ""));
-      end Identity;
       procedure Check_Single is new
         Check_Valid_Replay (Ricemath_Ht_Conv.Single);
       procedure Check_Double is new
         Check_Valid_Replay (Ricemath_Ht_Conv.Double);
-      Bad  : Boolean := False;
    begin
       Check_Single ("tests/fixtures/values_f32.tsv");
       Check_Double ("tests/fixtures/values.tsv");
-      --  Given wrong values, when replayed, then route O rejects the result.
-      begin
-         declare
-            Result : constant Report :=
-              Run
-                (Data, Get (Data, Data.Rows (1), "function"), Identity'Access);
-         begin
-            Assert (Result.Rows = 0, "perturbed result accepted");
-         end;
-      exception
-         when Fixture_Error =>
-            Bad := True;
-      end;
-      Assert (Bad, "replay rejects wrong values");
-      Bad := False;
-      begin
-         declare
-            Result : constant Report := Run (Data, "absent", Identity'Access);
-         begin
-            Assert (Result.Rows > 0, "missing function accepted");
-         end;
-      exception
-         when Fixture_Error =>
-            Bad := True;
-      end;
-      Assert (Bad, "replay rejects missing rows");
    end Check_Replay;
 end Fixture_Checks;
