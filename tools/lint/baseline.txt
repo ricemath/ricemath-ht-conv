@@ -4,3 +4,5 @@
 src/float.rs 1
 excel-xll/tests/harness.c 1
 python/pyo3/src/lib.rs 2
+tests/doc_examples.rs 1
+go/docs_test.go 1

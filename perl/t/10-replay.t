@@ -1,5 +1,6 @@
 package main;
 use 5.020;
+use File::Spec;
 use strict;
 use warnings;
 use FindBin qw($Bin);
@@ -8,7 +9,12 @@ use Replay ();
 require Test2::V0;
 Test2::V0->import();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !defined $ENV{RICEMATH_HT_CONV_RESULTS};
+
 # Given native results, replay every row through the public Perl subs.
+local $ENV{RICEMATH_HTCONV_LIB} = $ENV{RICEMATH_HTCONV_LIB};
 my ( $rows, $end ) = Replay::read_results();
 my ( %seen, %counts, @differences );
 for my $row ( @{$rows} ) {

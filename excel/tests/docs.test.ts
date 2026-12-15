@@ -3,6 +3,9 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/htconv.js";
+import { setEngine } from "../src/engine.ts";
+import { customFunctions } from "../src/register.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -89,21 +92,51 @@ await test("guide names every generated function and its arguments", async (): P
 await test("guide contains user sections and marks owner sideload checks", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const title of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${title}\n`), `missing section ${title}`);
   }
+  for (const title of ["Build and sideload the Office add-in", "How it works", "Lint and tests"]) {
+    assert.ok(document.includes(`### ${title}\n`), `missing subsection ${title}`);
+  }
   assert.doesNotMatch(document, /TODO/);
-  assert.match(document, /Owner steps/);
-  assert.match(document, /nothing published/i);
+  assert.match(document, /Owner steps|These instructions require/);
+  assert.match(document, /not published/i);
   assert.match(document, /XLL/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
   assert.match(document, /placeholders/);
+});
+
+await test("each function example replays to the printed cell value", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const module = process.env.RICEMATH_HT_CONV_WASM;
+  assert.ok(module, "RICEMATH_HT_CONV_WASM must name the wasm module");
+  setEngine(await load(await readFile(module)));
+  const pattern =
+    /^### `(\w+)`\n[\s\S]*?\*\*Example:\*\*\n\n {2}```excel\n {2}=HTCONV\.(\w+)\(([^)]*)\)\n {2}```\n\n {2}Result in the cell:\n\n {2}```text\n {2}(.*)\n {2}```/gm;
+  let count = 0;
+  for (const [, id = "", named = "", list = "", printed = ""] of document.matchAll(pattern)) {
+    assert.equal(named, id, `${id}: the example calls another function`);
+    const fn = customFunctions[id];
+    assert.ok(fn, `docs/excel.md: unknown function ${id}`);
+    const args = list
+      .split(",")
+      .filter((text: string): boolean => text !== "")
+      .map(Number);
+    assert.equal(fn(...args).toPrecision(12), printed, `docs/excel.md: example of ${id}`);
+    count += 1;
+  }
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: unknown[] };
+  assert.equal(count, metadata.functions.length, "every function has one example");
 });

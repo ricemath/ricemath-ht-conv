@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -27,10 +28,10 @@ func readLocal(t *testing.T, name string) string {
 // Given go/README.md, when its headings are read, then the sections are present in order.
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readLocal(t, "README.md")
-	if !strings.HasPrefix(readme, "# htconv\n") {
-		t.Fatal("README must start with # htconv")
+	if !strings.HasPrefix(readme, "# htconv, for Go\n") {
+		t.Fatal("README must start with # htconv, for Go")
 	}
-	want := []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	want := []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 	pos := 0
 	for _, heading := range want {
 		i := strings.Index(readme[pos:], "\n"+heading+"\n")
@@ -66,11 +67,16 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	if code == "" {
 		t.Fatal("no marked example")
 	}
-	_, rest, ok := strings.Cut(readme, "```go\n")
-	if !ok {
-		t.Fatal("README has no go block")
+	program := ""
+	for _, block := range goBlocks(readme) {
+		if strings.Contains(block, "package main") {
+			program = block
+			break
+		}
 	}
-	program, _, _ := strings.Cut(rest, "\n```")
+	if program == "" {
+		t.Fatal("README has no go program")
+	}
 	_, body, ok := strings.Cut(program, "func main() {\n")
 	if !ok {
 		t.Fatal("README program has no func main")
@@ -115,9 +121,9 @@ func compareReadmeOutput(readme, want string) error {
 func TestGuideLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readLocal(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(prose(readLocal(t, name)), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(target); err != nil || strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -131,7 +137,7 @@ func TestGuideLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	text := readLocal(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version = %v, want %s", m, Version)
 	}
 	if !strings.Contains(text, "go/v<version>") {
@@ -267,4 +273,113 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			t.Errorf("missing Go function %s (%s)", name, rust)
 		}
 	}
+}
+
+// goBlocks returns the body of each go block of text.
+func goBlocks(text string) []string {
+	var blocks []string
+	for {
+		_, rest, ok := strings.Cut(text, "```go\n")
+		if !ok {
+			return blocks
+		}
+		block, after, _ := strings.Cut(rest, "\n```")
+		blocks = append(blocks, block)
+		text = after
+	}
+}
+
+// Given each go example of go/README.md, when the gate runs it, then its printed output equals the text block after it.
+func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
+	readme := readLocal(t, "README.md")
+	type block struct{ lang, body string }
+	var blocks []block
+	rest := readme
+	for {
+		_, after, ok := strings.Cut(rest, "\n```")
+		if !ok {
+			break
+		}
+		lang, after, _ := strings.Cut(after, "\n")
+		body, tail, _ := strings.Cut(after, "\n```")
+		blocks = append(blocks, block{lang, body})
+		rest = tail
+	}
+	var snippets, programs [][2]string
+	for i := 0; i+1 < len(blocks); i++ {
+		if blocks[i].lang != "go" || blocks[i+1].lang != "text" {
+			continue
+		}
+		pair := [2]string{blocks[i].body, blocks[i+1].body}
+		if strings.Contains(pair[0], "package main") {
+			programs = append(programs, pair)
+		} else {
+			snippets = append(snippets, pair)
+		}
+	}
+	if len(snippets) < 50 || len(programs) != 2 {
+		t.Fatalf("found %d snippets and %d programs", len(snippets), len(programs))
+	}
+	dir, err := os.MkdirTemp(".", "doccheck_")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Error(err)
+		}
+	})
+	parts := strings.Split(runProgram(t, dir, "snippets", snippetProgram(snippets)), "=== ")[1:]
+	if len(parts) != len(snippets) {
+		t.Fatalf("got %d outputs for %d snippets", len(parts), len(snippets))
+	}
+	for i, part := range parts {
+		_, got, _ := strings.Cut(part, "\n")
+		if got = strings.TrimSuffix(got, "\n"); got != snippets[i][1] {
+			t.Errorf("snippet %d:\n%s\nprints %q, page shows %q", i, snippets[i][0], got, snippets[i][1])
+		}
+	}
+	for i, program := range programs {
+		if got := runProgram(t, dir, fmt.Sprintf("program%d", i), program[0]); got != program[1] {
+			t.Errorf("program %d prints %q, page shows %q", i, got, program[1])
+		}
+	}
+}
+
+// prose removes fenced blocks and inline code from a guide, so that only its links remain.
+func prose(text string) string {
+	text = regexp.MustCompile("(?s)\n```.*?\n```").ReplaceAllString(text, "")
+	return regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+}
+
+// snippetProgram wraps each example snippet in a function of one main program.
+func snippetProgram(snippets [][2]string) string {
+	var all strings.Builder
+	all.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\thtconv \"ricemath.com/ht-conv\"\n)\n\nvar _ = errors.Is\n\n")
+	for i, snippet := range snippets {
+		fmt.Fprintf(&all, "func ex%d() {\n%s\n}\n\n", i, snippet[0])
+	}
+	all.WriteString("func main() {\n")
+	for i := range snippets {
+		fmt.Fprintf(&all, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
+	}
+	all.WriteString("}\n")
+	return all.String()
+}
+
+// runProgram writes source to dir/name/main.go, runs it and returns its output without the last newline.
+func runProgram(t *testing.T, dir, name, source string) string {
+	t.Helper()
+	folder := filepath.Join(dir, name)
+	if err := os.Mkdir(folder, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := exec.Command("go", "run", "./"+folder).CombinedOutput() //nolint:gosec // the folder is made by this test
+	if err != nil {
+		t.Fatalf("%s: %v\n%s", name, err, out)
+	}
+	return strings.TrimSuffix(string(out), "\n")
 }

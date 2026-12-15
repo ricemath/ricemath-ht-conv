@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-ht-conv"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Nusselt number correlations for forced and natural convection in Rust: Dittus-Boelter, Gnielinski, Churchill-Chu, Zukauskas, Whitaker, Hollands. f32 and f64, validity ranges, no_std."
@@ -30,8 +30,6 @@ include = [
     # Run by tests/check_fn_docs.rs and tests/check_lints.rs.
     "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_ht_conv"

@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/ht-conv",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "JavaScript wrapper of the ricemath-ht-conv WebAssembly module (heat transfer convection correlations).",
   "keywords": ["nusselt", "heat-transfer", "convection", "correlation", "no-std", "webassembly", "wasm"],
   "license": "MIT OR Apache-2.0",

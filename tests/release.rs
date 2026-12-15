@@ -37,7 +37,7 @@ const FUNCTIONS: [&str; 31] = [
 
 #[test]
 fn version_is_0_1_1() {
-    assert_eq!(ricemath_ht_conv::VERSION, "0.1.1");
+    assert_eq!(ricemath_ht_conv::VERSION, "0.1.2");
 }
 
 #[test]

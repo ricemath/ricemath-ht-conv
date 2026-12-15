@@ -1,0 +1,100 @@
+name: cpan
+
+# Builds and tests the CPAN tarball of Math::RiceMath::HtConv.
+# Manual runs (workflow_dispatch) test only and never upload.
+# A v* or perl-v* tag push uploads the tarball to PAUSE, after MetaCPAN is checked for a duplicate.
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-ht-conv-capi
+      - name: Install Perl modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball outside the checkout
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/cpan-test"
+          mkdir "$work"
+          tar -xzf perl/Math-RiceMath-HtConv-*.tar.gz -C "$work"
+          echo "CPAN_DIST=$(ls -d "$work"/Math-RiceMath-HtConv-*)" >> "$GITHUB_ENV"
+      - name: Test the unpacked tarball against the C library
+        working-directory: ${{ env.CPAN_DIST }}
+        env:
+          RICEMATH_HTCONV_LIB: ${{ github.workspace }}/target/release/libricemath_ht_conv_capi.so
+        run: |
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-HtConv-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - name: Download the tarball artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v4
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Verify the tag version matches the tarball
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_version="${TAG#perl-}"
+          tag_version="${tag_version#v}"
+          tarball=$(ls dist/Math-RiceMath-HtConv-*.tar.gz)
+          file_version="${tarball#dist/Math-RiceMath-HtConv-}"
+          file_version="${file_version%.tar.gz}"
+          if [ "$tag_version" != "$file_version" ]; then
+            echo "Tag version $tag_version does not match tarball version $file_version" >&2
+            exit 1
+          fi
+          echo "CPAN_VERSION=$file_version" >> "$GITHUB_ENV"
+      - name: Check MetaCPAN for a duplicate release
+        id: metacpan
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-HtConv-${CPAN_VERSION}"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-HtConv-${CPAN_VERSION} is already on MetaCPAN. Nothing to upload."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN answered $code. The release is new."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: steps.metacpan.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-HtConv-*.tar.gz

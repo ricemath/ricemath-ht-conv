@@ -367,6 +367,10 @@ python3 -I tools/check_specs.py
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: plain words, Languages line and footer (standard-library check with self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -487,12 +491,16 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar HEAD go > "$tmp/go.tar"
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
   test "$(go list -m)" = ricemath.com/ht-conv &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+node ada/tests/gate.mjs --run
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'
@@ -522,7 +530,7 @@ cp LICENSE-MIT LICENSE-APACHE python/
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 case "$(basename "${wheels[0]}")" in
-  pyrmathhtconv-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathhtconv-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
 esac
 wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
@@ -555,6 +563,41 @@ sys.exit(
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
 )
 rm -rf python/pyrmathhtconv/_lib
+
+step "Perl: standalone CPAN tarball outside the checkout"
+python3 -I - <<'PERL_STANDALONE'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+names = ("libricemath_ht_conv_capi.so", "libricemath_ht_conv_capi.dylib",
+         "ricemath_ht_conv_capi.dll", "libricemath_ht_conv_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+env = os.environ.copy()
+for key in tuple(env):
+    if key.startswith("RICEMATH_") and key.endswith("_RESULTS"):
+        del env[key]
+env["RICEMATH_HTCONV_LIB"] = str(library)
+# Avoid resolving the checkout through a caller's relative Perl include path.
+env["PERL5LIB"] = os.pathsep.join(
+    str(pathlib.Path(path).resolve()) for path in env.get("PERL5LIB", "").split(os.pathsep) if path
+)
+with tempfile.TemporaryDirectory(prefix="htconv-cpan-build-") as build, \
+        tempfile.TemporaryDirectory(prefix="htconv-cpan-test-") as unpack:
+    dist = pathlib.Path(build) / "perl"
+    shutil.copytree(root / "perl", dist)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=dist, env=env, check=True)
+    with tarfile.open(dist / "Math-RiceMath-HtConv-v0.1.2.tar.gz") as bundle:
+        bundle.extractall(unpack, filter="data")
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=pathlib.Path(unpack) / "Math-RiceMath-HtConv-v0.1.2",
+                       env=env, check=True)
+PERL_STANDALONE
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

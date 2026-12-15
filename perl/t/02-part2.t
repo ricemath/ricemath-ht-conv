@@ -12,6 +12,9 @@ use Math::RiceMath::HtConv::FFI ();
 require Test2::V0;
 Test2::V0->import();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 108, 'all function pairs of parts 2 and 3' );
 my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm' );
 open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
@@ -100,6 +103,7 @@ for my $case (@cases) {
 my $err_wrong = eval { Math::RiceMath::HtConv::colburn_nusselt(1); 1 } ? undef : $@;
 like( $err_wrong, qr/needs\s2\sarguments/xms, 'wrong argument count croaks' );
 {
+    local $ENV{RICEMATH_HTCONV_LIB}  = q{};
     local $ENV{RICEMATH_HT_CONV_LIB} = File::Spec->catfile( $Bin, 'no-such-library.so' );
     my $err = eval { Math::RiceMath::HtConv::FFI::library_path(); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::HtConv::Error::LibraryNotFound'], 'missing library' );
