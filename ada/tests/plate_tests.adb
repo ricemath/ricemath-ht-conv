@@ -61,7 +61,6 @@ procedure Plate_Tests is
          Re_Samples : constant Args := [1.0E5, 1.0E7, 1.0E10];
          Pr_Samples : constant Args :=
            [C (Long_Float (Float'(0.7))), 5.0, 50.0];
-
          function Y (A : Args) return Real
          is (F ("", A).Value.Value);
          procedure Near (A, B : Real);
@@ -133,8 +132,9 @@ procedure Plate_Tests is
          Run (T, Names (I), R, Errors);
          Assert
            (Errors.Is_Empty,
-            Names.Element (I)
-            & (if Errors.Is_Empty then "" else ": " & Errors.First_Element));
+            (if Errors.Is_Empty
+             then Names.Element (I)
+             else Errors.First_Element));
          Assert (R.Rows = Counts (I), "fixture coverage");
       end loop;
       Properties;
