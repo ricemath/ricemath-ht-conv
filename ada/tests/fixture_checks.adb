@@ -78,6 +78,66 @@ package body Fixture_Checks is
       Assert (Bad, "empty numeric field rejected");
    end Check_Reader;
 
+   generic
+      with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
+   procedure Check_Valid_Replay (Path : String);
+   procedure Check_Valid_Replay (Path : String) is
+      package Replay is new Replays (Numbers);
+      use Replay;
+      use Ricemath_Ht_Conv;
+      Data                                  : constant Table := Read (Path);
+      Index                                 : Positive := 1;
+      function Reference
+        (Variant : String; Args : Arguments) return Numbers.Estimate_Result;
+      function Reference
+        (Variant : String; Args : Arguments) return Numbers.Estimate_Result
+      is
+         pragma Unreferenced (Args);
+         Row    : constant Fields.Vector := Data.Rows (Index);
+         Fault  : constant String := Get (Data, Row, "error");
+         Flag   : constant String := Get (Data, Row, "range");
+         Prefix : constant String := "InvalidInput:";
+      begin
+         Assert (Variant = Get (Data, Row, "variant"), "variant passed");
+         Index := Index + 1;
+         if Fault = "NoValue" then
+            return (No_Value, 0, 0, No_Result (""));
+         elsif Fault /= "-" then
+            declare
+               Name : constant String :=
+                 Fault (Fault'First + Prefix'Length .. Fault'Last);
+            begin
+               return (Invalid_Input, Name'Length, 0, Invalid (Name, ""));
+            end;
+         end if;
+         declare
+            Name : constant String := (if Flag = "in" then "" else Flag);
+            Y    : constant Numbers.Real_Type :=
+              Numbers.Real_Type (Number (Get (Data, Row, "o")));
+         begin
+            return (Success, Name'Length, 0, (Name'Length, Y, Name));
+         end;
+      end Reference;
+      Total, Errors, Flags, Routes_X, Steps : Natural := 0;
+   begin
+      --  Given oracle rows, when replayed, then all check paths accept them.
+      while Index <= Natural (Data.Rows.Length) loop
+         declare
+            Name  : constant String :=
+              Get (Data, Data.Rows (Index), "function");
+            Stats : constant Report := Run (Data, Name, Reference'Access);
+         begin
+            Total := Total + Stats.Rows;
+            Errors := Errors + Stats.Error_Rows;
+            Flags := Flags + Stats.Flagged_Rows;
+            Routes_X := Routes_X + Stats.X_Rows;
+            Steps := Steps + Stats.Mono_Steps;
+         end;
+      end loop;
+      Assert (Total = 4026 and Errors = 710, "Go reader and error counts");
+      Assert (Flags > 0 and Routes_X > 0 and Steps > 0, "O/X/P and range");
+   end Check_Valid_Replay;
+
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);
       package Replay is new Replays (Ricemath_Ht_Conv.Double);
@@ -94,16 +154,20 @@ package body Fixture_Checks is
       begin
          return (Ricemath_Ht_Conv.Success, 0, 0, (0, Args (1), ""));
       end Identity;
+      procedure Check_Single is new
+        Check_Valid_Replay (Ricemath_Ht_Conv.Single);
+      procedure Check_Double is new
+        Check_Valid_Replay (Ricemath_Ht_Conv.Double);
       Bad  : Boolean := False;
    begin
+      Check_Single ("tests/fixtures/values_f32.tsv");
+      Check_Double ("tests/fixtures/values.tsv");
       --  Given wrong values, when replayed, then route O rejects the result.
       begin
          declare
             Result : constant Report :=
               Run
-                (Data,
-                 "churchill_chu_vertical_plate_nusselt",
-                 Identity'Access);
+                (Data, Get (Data, Data.Rows (1), "function"), Identity'Access);
          begin
             Assert (Result.Rows = 0, "perturbed result accepted");
          end;
