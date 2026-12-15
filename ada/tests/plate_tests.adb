@@ -6,9 +6,6 @@ with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Horizontal_Plate;
 with Ricemath_Ht_Conv.Internal_Classic;
 
---  Fixture replay of the horizontal plate and classic internal-flow
---  functions in f64 and f32, with Rust property and precision tests.
-
 procedure Plate_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
@@ -121,8 +118,7 @@ procedure Plate_Tests is
          Assert (F ("", [1.0E5, 7.0, 0.0]).Fault.Name = "fd", "zero fd");
       end Properties;
    begin
-      --  Liquid-metal files have no header. Normalize their declared 16-eps
-      --  relative bound for the shared replay, without changing fixture data.
+      --  Headerless liquid-metal rows use the Rust 16-eps relative bound.
       Data.Rows.Prepend (Data.Columns);
       for V of Data.Rows loop
          Norm := [V (0), V (1), V (2), "-", "-", "-", "-", V (5)];
@@ -142,7 +138,6 @@ procedure Plate_Tests is
          Assert (R.Rows = Counts (I), "fixture coverage");
       end loop;
       Properties;
-      --  Port: zero gives No_Value, negative or NaN gives Invalid_Input "ra".
       for I in 0 .. 1 loop
          Id := I;
          Assert (F ("", [Zero]).Kind = No_Value, "zero ra");
