@@ -151,6 +151,13 @@ fn each_function_section_has_every_part() {
     assert!(count >= 31, "{count}");
 }
 
+/// The text without spaces and without the commas that rustfmt adds before a closing bracket.
+fn squash(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<String>()
+        .replace(",)", ")")
+}
+
 // Given README.md, when each rust block is taken, then tests/doc_examples.rs holds a runnable copy.
 #[test]
 fn every_rust_block_has_a_runnable_copy() {
@@ -161,35 +168,29 @@ fn every_rust_block_has_a_runnable_copy() {
         if body.starts_with("pub fn ") || body.starts_with("//") || body.starts_with("impl") {
             continue;
         }
-        // A `use` or `println!` statement can cover more than one line.
-        let mut skip_until = None;
+        // rustfmt can break a statement, so join its lines and compare without spaces.
+        let mut statement = String::new();
         for line in body.lines().map(str::trim) {
-            if let Some(end) = skip_until {
-                if line == end {
-                    skip_until = None;
-                }
+            statement.push_str(line);
+            let open = statement.matches('(').count() > statement.matches(')').count();
+            let unfinished_use = statement.starts_with("use ") && !statement.ends_with(';');
+            if open || unfinished_use || line.ends_with('=') {
+                statement.push(' ');
                 continue;
             }
-            if line.starts_with("use ") && !line.ends_with(';') {
-                skip_until = Some("};");
-                continue;
-            }
-            if line == "println!(" {
-                skip_until = Some(");");
-                continue;
-            }
-            let skipped = line.is_empty()
-                || line.starts_with("use ")
-                || line.starts_with("fn main")
-                || line == "}"
-                || line.contains("println!(");
+            let whole = std::mem::take(&mut statement);
+            let skipped = whole.is_empty()
+                || whole.starts_with("use ")
+                || whole.starts_with("fn main")
+                || whole == "}"
+                || whole.contains("println!(");
             if !skipped {
                 // rustfmt puts a long match arm in braces; the copy has it without them.
-                let arm = line.strip_suffix(" {").filter(|arm| arm.ends_with("=>"));
+                let whole = squash(&whole);
+                let part = whole.strip_suffix('{').filter(|arm| arm.ends_with("=>"));
                 assert!(
-                    tests.lines().map(str::trim).any(|copy| copy == line
-                        || arm.is_some_and(|arm| copy.starts_with(arm))),
-                    "no runnable copy: {line}"
+                    squash(tests).contains(part.unwrap_or(&whole)),
+                    "no runnable copy: {whole}"
                 );
             }
         }

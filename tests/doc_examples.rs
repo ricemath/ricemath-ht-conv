@@ -559,7 +559,7 @@ fn readme_function_examples_print_what_the_page_shows() {
             .find_map(|block| {
                 let block = squash(block);
                 let call = block.split("println!(\"{:?}\",").nth(1)?;
-                Some(call.trim_end_matches(");").to_string() + ")")
+                Some(call.trim_end_matches(");").to_string())
             })
             .unwrap_or_else(|| panic!("{name}: no example"));
         assert!(
