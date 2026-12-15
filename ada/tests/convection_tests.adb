@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Ht_Conv;
+with Ricemath_Ht_Conv.Float_Ops;
 with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Cylinder_Sphere;
 
@@ -14,6 +15,7 @@ procedure Convection_Tests is
    procedure Check (Path, Extra : String) is
       use Numbers;
       subtype Real is Real_Type;
+      package Ops is new Ricemath_Ht_Conv.Float_Ops (Real);
       package Ann is new Ricemath_Ht_Conv.Annulus (Numbers);
       package Cyl is new Ricemath_Ht_Conv.Cylinder_Sphere (Numbers);
       type Args is array (Positive range <>) of Real;
@@ -128,7 +130,7 @@ procedure Convection_Tests is
                         (1.0E4, 5.0, 5.0).Value.Value /
                       Cyl.Zukauskas_Cylinder_Nusselt
                         (1.0E4, 5.0, 10.0).Value.Value /
-                      Real (2.0**0.25) - 1.0) <= 32.0 * Epsilon,
+                      Ops.Sqrt (Ops.Sqrt (2.0)) - 1.0) <= 32.0 * Epsilon,
                  "wall Prandtl ratio");
       end Properties;
    begin
