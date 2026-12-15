@@ -13,3 +13,4 @@ Reused the existing plate engine in the regression instead of adding a second ge
 The overflow fix passes both precision replays. Final formatting and focused checks are running while the gate proceeds through the other language bindings.
 Final Ada tests and formatting pass. The gate has reached Go validation after successful C and WebAssembly checks.
 The full gate stopped at staticcheck because its default cache is read-only. Rerunning with cache and Wine runtime paths under target; no gate configuration changes are needed.
+Diff whitespace checks pass. The second full gate uses writable build caches and the final source edits are limited to the Ada helper and regression tests.
