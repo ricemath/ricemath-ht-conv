@@ -8,44 +8,19 @@ package body Ricemath_Ht_Conv.Correlation is
    function Q (V : Real) return Real
    is (Sqrt (Sqrt (V)));
    function "**" (V, E : Real) return Real renames Powf;
-   function Validate
-     (A, B, D : Real; First, Third : String; Annulus : Boolean)
-      return Estimate_Result;
-   function Validate
-     (A, B, D : Real; First, Third : String; Annulus : Boolean)
-      return Estimate_Result
-   is
-      Pos    : constant String := "must be finite and greater than 0";
-      Nonneg : constant String := "must be finite and at least 0";
-      Ratio  : constant String := "must be finite and greater than 1";
-      function Bad (N, R : String) return Estimate_Result
-      is (Invalid_Input, N'Length, R'Length, Invalid (N, R));
-      Good_A : constant Boolean := (if Annulus then A >= Zero else A > Zero);
-      Good_D : constant Boolean := D > (if Annulus then One else Zero);
-   begin
-      if not Is_Finite (A) or else not Good_A then
-         return Bad (First, (if Annulus then Nonneg else Pos));
-      elsif not Is_Finite (B) or else not (B > Zero) then
-         return Bad ("pr", Pos);
-      elsif Third /= "" and then (not Is_Finite (D) or else not Good_D) then
-         return Bad (Third, (if Annulus then Ratio else Pos));
-      end if;
-      return (Success, 0, 0, (0, One, ""));
-   end Validate;
    function Formula
      (Id : Model; Re, Pr, V : Real; Effective : out Real) return Real;
    function Formula
      (Id : Model; Re, Pr, V : Real; Effective : out Real) return Real
    is
-      A, W, Den, F, N, R13, Inner, Blend : Real;
-      Coef, M                            : Long_Float;
+      A, W, H, F, N, T, B, G : Real;
+      Coef, M                : Long_Float;
       type Coefficients is array (1 .. 4) of Long_Float;
-      Cs                                 : constant Coefficients :=
+      Cs                     : constant Coefficients :=
         [0.75, 0.51, 0.26, 0.076];
-      Ms                                 : constant Coefficients :=
-        [0.4, 0.5, 0.6, 0.7];
-      I                                  : Positive;
-      X, S, S2, L2, R2, Nu               : Real;
+      Ms                     : constant Coefficients := [0.4, 0.5, 0.6, 0.7];
+      I                      : Positive;
+      X, S, S2, L2, R2, Nu   : Real;
    begin
       Effective := Zero;
       case Id is
@@ -70,28 +45,25 @@ package body Ricemath_Ht_Conv.Correlation is
          when Cb        =>
             A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
             W := Cbrt (C (0.4) / Pr);
-            Den := Q (One + W * W);
+            H := Q (One + W * W);
             F := (One + (Re / C (282000.0))**C (0.625))**C (0.8);
-            return C (0.3) + (A / Den) * F;
+            return C (0.3) + (A / H) * F;
 
          when Z         =>
             I :=
-              (if Re < C (40.0)
-               then 1
-               elsif Re < C (1000.0)
-               then 2
-               elsif Re < C (2.0E5)
-               then 3
-               else 4);
+              1
+              + Boolean'Pos (Re >= C (40.0))
+              + Boolean'Pos (Re >= C (1000.0))
+              + Boolean'Pos (Re >= C (2.0E5));
             Coef := Cs (I);
             M := Ms (I);
             N := C ((if Pr <= C (10.0) then 0.37 else 0.36));
             return ((C (Coef) * (Re**C (M))) * (Pr**N)) * Q (Pr / V);
 
          when Wh        =>
-            R13 := Cbrt (Re);
-            Inner := C (0.4) * Sqrt (Re) + C (0.06) * (R13 * R13);
-            return Two + (Inner * (Pr**C (0.4))) * Q (V);
+            T := Cbrt (Re);
+            B := C (0.4) * Sqrt (Re) + C (0.06) * (T * T);
+            return Two + (B * (Pr**C (0.4))) * Q (V);
 
          when Fa        =>
             return
@@ -105,7 +77,7 @@ package body Ricemath_Ht_Conv.Correlation is
               * Q (V);
 
          when Sg        =>
-            Blend :=
+            G :=
               (C (6.5)**C (-5.0))
               * Exp (-Re / C (1000.0))
               + ((C (0.031) * (Re**C (0.8)))**C (-5.0));
@@ -113,7 +85,7 @@ package body Ricemath_Ht_Conv.Correlation is
               C (0.446)
               * Sqrt (Re)
               * (Pr**C (0.35))
-              + C (0.528) * (Blend**C (-0.2)) * (Pr**C (0.42));
+              + C (0.528) * (G**C (-0.2)) * (Pr**C (0.42));
       end case;
    end Formula;
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
@@ -127,8 +99,13 @@ package body Ricemath_Ht_Conv.Correlation is
          elsif Id in Wh | Pl
          then "viscosity_ratio"
          else "");
-      Checked          : constant Estimate_Result :=
-        Validate (A, B, D, First, Third, Ann);
+      Pos              : constant String :=
+        "must be finite and greater than 0";
+      Nonneg           : constant String := "must be finite and at least 0";
+      Ratio            : constant String :=
+        "must be finite and greater than 1";
+      function Bad (N, R : String) return Estimate_Result
+      is (Invalid_Input, N'Length, R'Length, Invalid (N, R));
       type Bounds is array (1 .. 4) of Long_Float;
       Limits           : constant array (Model) of Bounds :=
         [[1.0E2, 1.0E7, 0.0, 0.0],
@@ -144,8 +121,17 @@ package body Ricemath_Ht_Conv.Correlation is
       Reason           : constant String :=
         "the correlation gives no finite value greater than 0 here";
    begin
-      if Checked.Kind /= Success then
-         return Checked;
+      if not Is_Finite (A)
+        or else (if Ann then not (A >= Zero) else not (A > Zero))
+      then
+         return Bad (First, (if Ann then Nonneg else Pos));
+      elsif not Is_Finite (B) or else not (B > Zero) then
+         return Bad ("pr", Pos);
+      elsif Third /= ""
+        and then (not Is_Finite (D)
+                  or else not (D > (if Ann then One else Zero)))
+      then
+         return Bad (Third, (if Ann then Ratio else Pos));
       end if;
       Nu := Formula (Id, A, B, D, Effective);
       if not Is_Finite (Nu) or else not (Nu > Zero) then
@@ -159,7 +145,7 @@ package body Ricemath_Ht_Conv.Correlation is
             elsif not (R >= C (L (1)) and R <= C (L (2)))
             then First
             elsif not Ann
-              and Id /= Fa
+              and then Id /= Fa
               and then not (B >= C (L (3)) and B <= C (L (4)))
             then "pr"
             elsif Id = Wh and then not (D >= One and D <= C (3.2))

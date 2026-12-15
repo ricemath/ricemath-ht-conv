@@ -49,7 +49,6 @@ procedure Convection_Tests is
          elsif Id = 6 then
             return Cyl.Perkins_Leppert_Cylinder_Nusselt (A (1), A (2), A (3));
          else
-            Assert (Id = 7, "function id");
             return Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (A (1), A (2));
          end if;
       end F;
@@ -87,6 +86,10 @@ procedure Convection_Tests is
             declare
                Got : constant Estimate_Result :=
                  F (Id, [Real (N (1)), Real (N (2)), Real (N (3))]);
+               V   : constant Long_Float :=
+                 (if Got.Kind = Success
+                  then Long_Float (Got.Value.Value)
+                  else 0.0);
             begin
                if R (7) /= "-" then
                   Assert
@@ -95,7 +98,7 @@ procedure Convection_Tests is
                else
                   Assert (Got.Kind = Success, "value kind");
                   Assert
-                    (abs (Long_Float (Got.Value.Value) - N (4))
+                    (abs (V - N (4))
                      <= N (6) * Long_Float (Epsilon) * abs (N (4)),
                      "oracle");
                   Assert
@@ -104,8 +107,7 @@ procedure Convection_Tests is
                      "range");
                   Assert
                     (Mantissa_Digits /= 53
-                     or else abs (Long_Float (Got.Value.Value) - N (5))
-                             <= 1.0E-12 * abs (N (5)),
+                     or else abs (V - N (5)) <= 1.0E-12 * abs (N (5)),
                      "route X");
                   Count := Count + 1;
                end if;
@@ -118,56 +120,46 @@ procedure Convection_Tests is
          end loop;
          Assert (Count >= 100, "extra coverage");
       end More;
-      procedure Properties;
-      procedure Properties is
-         type Grid is array (Positive range <>) of Real;
-         Res : constant Grid :=
-           [0.1, 1.0, 10.0, 100.0, 1000.0, 1.0E4, 1.0E5, 1.0E6];
-      begin
-         for Id in 0 .. 1 loop
-            Assert
-              (abs (Y (Id, [1.6E5, 5.0, 2.0])
-                    / Y (Id, [1.0E4, 5.0, 2.0])
-                    - 2.0)
-               <= 32.0 * Epsilon,
-               "quarter Rayleigh scaling");
-
-         end loop;
+      type Grid is array (Positive range <>) of Real;
+      Previous : Real;
+      Res      : constant Grid :=
+        [0.1, 1.0, 10.0, 100.0, 1000.0, 1.0E4, 1.0E5, 1.0E6];
+   begin
+      for Id in 0 .. 1 loop
          Assert
-           (abs (Y (2, [1.0E-10, 1.0]) - Real (Long_Float'(0.3))) < 1.0E-4
-            and abs (Y (4, [1.0E-10, 1.0, 1.0]) - 2.0) < 1.0E-4,
-            "small Reynolds limits");
-         Assert
-           (abs (Y (3, [1.0E4, 5.0, 5.0])
-                 / Y (3, [1.0E4, 5.0, 10.0])
-                 / Ops.Sqrt (Ops.Sqrt (2.0))
-                 - 1.0)
+           (abs (Y (Id, [1.6E5, 5.0, 2.0]) / Y (Id, [1.0E4, 5.0, 2.0]) - 2.0)
             <= 32.0 * Epsilon,
-            "wall Prandtl ratio");
-         for Id in 5 .. 7 loop
-            for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
-               declare
-                  Previous : Real := 0.0;
-               begin
-                  for Re of Res loop
-                     Assert (Y (Id, [Re, Pr, 1.5]) > Previous, "rising Re");
-                     Previous := Y (Id, [Re, Pr, 1.5]);
-                  end loop;
-               end;
+            "quarter Rayleigh scaling");
+      end loop;
+      Assert
+        (abs (Y (2, [1.0E-10, 1.0]) - Real (Long_Float'(0.3))) < 1.0E-4
+         and abs (Y (4, [1.0E-10, 1.0, 1.0]) - 2.0) < 1.0E-4,
+         "small Reynolds limits");
+      Assert
+        (abs (Y (3, [1.0E4, 5.0, 5.0])
+              / Y (3, [1.0E4, 5.0, 10.0])
+              / Ops.Sqrt (Ops.Sqrt (2.0))
+              - 1.0)
+         <= 32.0 * Epsilon,
+         "wall Prandtl ratio");
+      for Id in 5 .. 7 loop
+         for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
+            Previous := 0.0;
+            for Re of Res loop
+               Assert (Y (Id, [Re, Pr, 1.5]) > Previous, "rising Re");
+               Previous := Y (Id, [Re, Pr, 1.5]);
             end loop;
          end loop;
-         Assert
-           (F (7, [1.0E5, 0.7]).Value.Out_Of_Range = "re",
-            "finite extrapolation");
-      end Properties;
-   begin
+      end loop;
+      Assert
+        (F (7, [1.0E5, 0.7]).Value.Out_Of_Range = "re",
+         "finite extrapolation");
       Standard (0, 151);
       Standard (1, 151);
       Standard (2, 53);
       Standard (3, 194);
       Standard (4, 132);
       More;
-      Properties;
    end Check;
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
