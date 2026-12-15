@@ -21,3 +21,4 @@ Go race tests and benchmark smoke checks passed. The gate is running Go cross bu
 - 2026-12-15T03:03:50Z launcher: no commit for 60 s; 858 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, AGENTS.md, README.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb.
 Go cross builds continue without a reported failure. Waiting for the gate to complete its platform checks.
 Go cross builds and the standalone Go module tests passed. The gate is now running Ada regression checks.
+Ada regression tests and proofs passed; gnatcheck is absent and the gate reports its declared skip. Python lint and PyO3 Clippy passed; the Python release build is running.
