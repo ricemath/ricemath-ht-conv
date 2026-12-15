@@ -22,3 +22,6 @@ The full gate passed its Ada build, replay, formatting and SPARK proof steps; gn
 Python tests and wheel replay passed. The full gate is checking Perl and the remaining language add-ins.
 Perl lint, formatting and tests passed. MATLAB generated-file, lint and gateway checks passed; Octave tests are running.
 MATLAB/Octave and Office.js checks passed. The gate is at the final XLL validation steps with the runtime directory under target.
+The second full gate passed all steps before the final XLL Wine harness. Wineserver still uses read-only /run/user/1000/wine despite XDG_RUNTIME_DIR; checking a TMPDIR override.
+TMPDIR and XDG_RUNTIME_DIR overrides did not change wineserver socket placement. The sandbox blocks the last XLL test; no project source change is needed for this environment limit.
+Finished: all requested Ada APIs, both precision fixture replays and Rust property ports are present. Fixed cube-root overflow and scalar No_Value propagation with regressions. Ada tests, formatting and 20 SPARK checks pass; full gate stops only at the final Wine harness, and gnatcheck is unavailable.
