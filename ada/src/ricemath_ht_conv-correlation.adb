@@ -65,21 +65,17 @@ package body Ricemath_Ht_Conv.Correlation is
               * (Pr**C (0.3));
 
          when Pl        =>
-            return
-              (C (0.31) * Sqrt (Re) + C (0.11) * (Re**C (0.67)))
-              * (Pr**C (0.4))
-              * Q (V);
+            B := C (0.31) * Sqrt (Re) + C (0.11) * (Re**C (0.67));
+            return (B * (Pr**C (0.4))) * Q (V);
 
          when Sg        =>
             G :=
               (C (6.5)**C (-5.0))
               * Exp (-Re / C (1000.0))
               + ((C (0.031) * (Re**C (0.8)))**C (-5.0));
+            B := C (0.446) * Sqrt (Re);
             return
-              C (0.446)
-              * Sqrt (Re)
-              * (Pr**C (0.35))
-              + C (0.528) * (G**C (-0.2)) * (Pr**C (0.42));
+              B * (Pr**C (0.35)) + C (0.528) * (G**C (-0.2)) * (Pr**C (0.42));
       end case;
    end Formula;
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is

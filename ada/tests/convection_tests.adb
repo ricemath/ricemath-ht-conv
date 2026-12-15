@@ -2,7 +2,6 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Ht_Conv;
-with Ricemath_Ht_Conv.Float_Ops;
 with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Cylinder_Sphere;
 
@@ -24,7 +23,6 @@ procedure Convection_Tests is
    procedure Check (Path, Extra : String) is
       use Numbers;
       subtype Real is Real_Type;
-      package Ops is new Ricemath_Ht_Conv.Float_Ops (Real);
       type Args is array (Positive range <>) of Real;
       function F (Id : Natural; A : Args) return Estimate_Result;
       function F (Id : Natural; A : Args) return Estimate_Result is
@@ -73,27 +71,23 @@ procedure Convection_Tests is
          if Id >= 5 then
             declare
                Data : Fixture_Reader.Table := Fixture_Reader.Read (Extra);
+               Norm : Fixture_Reader.Row;
             begin
                Data.Rows.Prepend (Data.Columns);
                T.Rows.Clear;
                for V of Data.Rows loop
-                  declare
-                     Norm : Fixture_Reader.Row :=
-                       [V (0), "", V (1), V (2), V (3), V (1), V (1)];
-                  begin
-                     Norm.Append
-                       ((if V (7) = "-"
-                         then "-"
-                         else "InvalidInput:" & V.Element (7)));
-                     Norm.Append (V.Element (4), 3);
-                     Norm.Append (V.Element (6));
-                     Norm.Append
-                       ((if V (8) = "-" then "in" else V.Element (8)));
-                     Norm.Append
-                       ((if Mantissa_Digits = 53 then V.Element (5) else "-"));
-                     Norm.Append ("-");
-                     T.Rows.Append (Norm);
-                  end;
+                  Norm := [V (0), "", V (1), V (2), V (3), V (1), V (1)];
+                  Norm.Append
+                    ((if V (7) = "-"
+                      then "-"
+                      else "InvalidInput:" & V.Element (7)));
+                  Norm.Append (V.Element (4), 3);
+                  Norm.Append (V.Element (6));
+                  Norm.Append ((if V (8) = "-" then "in" else V.Element (8)));
+                  Norm.Append
+                    ((if Mantissa_Digits = 53 then V.Element (5) else "-"));
+                  Norm.Append ("-");
+                  T.Rows.Append (Norm);
                end loop;
             end;
          end if;
@@ -121,11 +115,8 @@ procedure Convection_Tests is
          and abs (Y (4, [1.0E-10, 1.0, 1.0]) - 2.0) < 1.0E-4,
          "small Reynolds limits");
       Assert
-        (abs (Y (3, [1.0E4, 5.0, 5.0])
-              / Y (3, [1.0E4, 5.0, 10.0])
-              / Ops.Sqrt (Ops.Sqrt (2.0))
-              - 1.0)
-         <= 32.0 * Epsilon,
+        (abs ((Y (3, [1.0E4, 5.0, 5.0]) / Y (3, [1.0E4, 5.0, 10.0]))**4 - 2.0)
+         <= 128.0 * Epsilon,
          "wall Prandtl ratio");
       for Id in 5 .. 7 loop
          for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
