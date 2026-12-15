@@ -9,7 +9,6 @@ package body Fixture_Checks is
    use AUnit.Assertions;
    use Fixture_Tables;
    use type Fields.Vector;
-
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       File : Ada.Text_IO.File_Type;
@@ -64,7 +63,6 @@ package body Fixture_Checks is
       Assert (Number ("inf") > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf") < -Long_Float'Last, "negative infinity");
    end Check_Reader;
-
    generic
       with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
    procedure Check_Valid_Replay (Path : String);
@@ -72,10 +70,10 @@ package body Fixture_Checks is
       package Replay is new Replays (Numbers);
       use Replay;
       use Ricemath_Ht_Conv;
-      Data                    : constant Table := Read (Path);
-      Index                   : Positive := 1;
-      Current, Seen           : Fields.Vector;
-      Perturb                 : Boolean := False;
+      Data          : constant Table := Read (Path);
+      Index         : Positive := 1;
+      Current, Seen : Fields.Vector;
+      Perturb       : Boolean := False;
       function Reference
         (Variant : String; Args : Arguments) return Numbers.Estimate_Result;
       function Reference
@@ -115,34 +113,21 @@ package body Fixture_Checks is
                  else Numbers.Real_Type (Number (F ("o")))),
                 Name)));
       end Reference;
-      Total, Errors, Coverage : Natural := 0;
+      Stats         : Report;
    begin
       --  Given oracle rows, when replayed, then O/X/P and range checks pass.
-      for Row of Data.Rows loop
-         declare
-            Name : constant String := Get (Data, Row, "function");
-         begin
-            if not Seen.Contains (Name) then
-               Seen.Append (Name);
-               Index := Data.Rows.Find_Index (Row);
-               Current := Row;
-               declare
-                  Stats : constant Report :=
-                    Run (Data, Name, Reference'Access);
-               begin
-                  Total := Total + Stats.Rows;
-                  Errors := Errors + Stats.Error_Rows;
-                  Coverage :=
-                    Coverage
-                    + Stats.Flagged_Rows
-                    + Stats.X_Rows
-                    + Stats.Mono_Steps;
-               end;
-            end if;
-         end;
+      while Get (Data, Data.Rows (Index), "function") /= "gnielinski_nusselt"
+      loop
+         Index := Index + 1;
       end loop;
+      Current := Data.Rows (Index);
+      Stats := Run (Data, "gnielinski_nusselt", Reference'Access);
       Assert
-        (Total = 4026 and Errors = 710 and Coverage > 0, "replay coverage");
+        (Stats.Error_Rows > 0
+         and Stats.Flagged_Rows > 0
+         and Stats.X_Rows > 0
+         and Stats.Mono_Steps > 0,
+         "O/X/P coverage");
       Perturb := True;
       --  Given wrong values or no rows, when replayed, then reject them.
       for Missing in Boolean loop

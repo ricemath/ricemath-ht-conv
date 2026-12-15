@@ -18,7 +18,6 @@ package body Fixture_Tables is
       Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -63,7 +62,6 @@ package body Fixture_Tables is
          end if;
          raise;
    end Read;
-
    function Column (Data : Table; Name : String) return Natural
    is (Data.Columns.Find_Index (Name));
    function Get
@@ -71,7 +69,6 @@ package body Fixture_Tables is
    is (if Column (Data, Name) = 0
        then raise Fixture_Error with "no column " & Name
        else Row (Column (Data, Name)));
-
    function Number (Text : String) return Long_Float is
       function From_Bits is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
@@ -88,7 +85,6 @@ package body Fixture_Tables is
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Text;
    end Number;
-
    package body Replays is
       use Ricemath_Ht_Conv;
       type Previous is record
@@ -100,7 +96,6 @@ package body Fixture_Tables is
            Previous,
            Ada.Strings.Hash,
            "=");
-
       procedure Require (Condition : Boolean; Reason : String);
       procedure Require (Condition : Boolean; Reason : String) is
       begin
@@ -108,7 +103,6 @@ package body Fixture_Tables is
             raise Fixture_Error with Reason;
          end if;
       end Require;
-
       function Args_Of (Data : Table; Row : Fields.Vector) return Arguments;
       function Args_Of (Data : Table; Row : Fields.Vector) return Arguments is
          Result : Arguments (1 .. 5);
@@ -127,7 +121,6 @@ package body Fixture_Tables is
          end loop;
          return Result (1 .. Count);
       end Args_Of;
-
       procedure Check_Row
         (Data    : Table;
          Row     : Fields.Vector;
@@ -205,7 +198,6 @@ package body Fixture_Tables is
             end if;
          end;
       end Check_Row;
-
       function Run
         (Data     : Table;
          Name     : String;

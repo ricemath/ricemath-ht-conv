@@ -1,6 +1,5 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ricemath_Ht_Conv;
-
 --  Test arithmetic and IEEE special values are outside SPARK.
 
 package Fixture_Tables
