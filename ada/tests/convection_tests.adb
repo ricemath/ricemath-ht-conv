@@ -118,47 +118,38 @@ procedure Convection_Tests is
          Norm       : Fixture_Reader.Row;
       begin
          T := Fixture_Reader.Read (Path);
-         if Id in 5 .. 7 then
-            Data := Fixture_Reader.Read (Extra);
-            Data.Rows.Prepend (Data.Columns);
+         if Id in 5 .. 7 or Id >= 17 then
+            Data := Fixture_Reader.Read ((if Id < 8 then Extra else Flux));
+            if Id < 8 then
+               Data.Rows.Prepend (Data.Columns);
+            end if;
             T.Rows.Clear;
             for V of Data.Rows loop
                Norm := [V (0), "", V (1), V (2), V (3), V (1), V (1)];
                Norm.Append
-                 ((if V (7) = "-"
+                 ((if V ((if Id < 8 then 7 else 3)) = "-"
                    then "-"
-                   else "InvalidInput:" & V.Element (7)));
-               Norm.Append (V.Element (4), 3);
-               Norm.Append (V.Element (6));
+                   else
+                     "InvalidInput:" & V.Element ((if Id < 8 then 7 else 3))));
+               Norm.Append (V.Element (4), 2);
+               Norm.Append (V.Element ((if Id < 8 then 4 else 6)));
+               Norm.Append (V.Element ((if Id < 8 then 6 else 7)));
                Norm.Append ((if V (8) = "-" then "in" else V.Element (8)));
                Norm.Append
-                 ((if Mantissa_Digits = 53 then V.Element (5) else "-"));
+                 ((if Id >= 17
+                   then V.Element (9)
+                   elsif Mantissa_Digits = 53
+                   then V.Element (5)
+                   else "-"));
                Norm.Append ("-");
+               if Id >= 17 then
+                  Norm.Replace_Element (4, "-");
+               end if;
                T.Rows.Append (Norm);
-            end loop;
-         elsif Id >= 17 then
-            Data := Fixture_Reader.Read (Flux);
-            T.Rows.Clear;
-            for V of Data.Rows loop
-               Norm :=
-                 [V (0),
-                  "",
-                  V (1),
-                  V (2),
-                  "-",
-                  "-",
-                  "-",
-                  (if V (3) = "-" then "-" else "InvalidInput:" & V (3)),
-                  V (4),
-                  V (5),
-                  V (6),
-                  V (7),
-                  (if V (8) = "-" then "in" else V.Element (8)),
-                  V (9),
-                  "-"];
-               T.Rows.Append (Norm);
-               Norm.Replace_Element (8, V.Element (9));
-               T.Rows.Append (Norm);
+               if Id >= 17 then
+                  Norm.Replace_Element (8, V.Element (9));
+                  T.Rows.Append (Norm);
+               end if;
             end loop;
          end if;
          Run (T, Names (Id), R, Errors);
