@@ -55,7 +55,10 @@ procedure Plate_Tests is
       for I in 0 .. 7 loop
          Id := I;
          Run (T, Names (I), R, Errors);
-         Assert (Errors.Is_Empty, Names.Element (I));
+         Assert
+           (Errors.Is_Empty,
+            Names.Element (I)
+            & (if Errors.Is_Empty then "" else ": " & Errors.First_Element));
          Assert (R.Rows > 0 and R.Error_Rows > 0, "fixture coverage");
       end loop;
       --  Port: lower hot at 1e8 is 27.
