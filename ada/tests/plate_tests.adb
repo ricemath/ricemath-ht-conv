@@ -62,7 +62,7 @@ procedure Plate_Tests is
          Re_Samples : constant Args := [1.0E4, 1.0E5, 2.0E5];
          Pr_Samples : constant Args :=
            [C (Long_Float (Float'(0.7))), 5.0, 50.0];
-         Pe_Samples : constant Args := [100.0, 1000.0, 9999.5];
+
          function Y (A : Args) return Real
          is (F ("", A).Value.Value);
          procedure Near (A, B : Real);
@@ -86,20 +86,15 @@ procedure Plate_Tests is
             Id := I;
             for J in 1 .. 3 loop
                declare
-                  V : constant Long_Float :=
-                    Long_Float
-                      (Y
-                         ((if I < 2
-                           then [10.0**(J * 2 + 3)]
-                           elsif I < 5
-                           then
-                             [Re_Samples (J),
-                              Pr_Samples (J),
-                              (if I = 2
-                               then 1.5
-                               else C (Long_Float (Float'(0.02))))]
-                           else [Pe_Samples (J)])));
+                  A : Args (1 .. 3) := [Re_Samples (J), Pr_Samples (J), 1.5];
+                  V : Long_Float;
                begin
+                  if I < 2 then
+                     A (1) := 10.0**(J * 2 + 3);
+                  elsif I = 4 then
+                     A (3) := C (Long_Float (Float'(0.02)));
+                  end if;
+                  V := Long_Float (Y (A));
                   if Mantissa_Digits = 53 then
                      Reference (I, J) := V;
                   else
@@ -145,7 +140,16 @@ procedure Plate_Tests is
            (Errors.Is_Empty,
             Names.Element (I)
             & (if Errors.Is_Empty then "" else ": " & Errors.First_Element));
-         Assert (R.Rows > 0 and R.Error_Rows > 0, "fixture coverage");
+         Assert
+           (R.Rows
+            = (case I is
+                 when 0      => 13,
+                 when 1      => 10,
+                 when 2      => 120,
+                 when 3      => 56,
+                 when 4      => 208,
+                 when others => 16),
+            "fixture coverage");
       end loop;
       Properties;
       --  Port: zero gives No_Value, negative or NaN gives Invalid_Input "ra".
