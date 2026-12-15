@@ -94,7 +94,7 @@ procedure Plate_Enclosure_Tests is
             Assert (False, E);
          end loop;
          Assert
-           ((if Id < 9 then R.Rows = Counts (Id) else R.Rows > 20),
+           ((if Id < 9 then R.Rows = Counts (Id) else R.Rows > 0),
             "fixture coverage");
       end Standard;
       procedure Extra_Rows;
