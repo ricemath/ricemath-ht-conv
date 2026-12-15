@@ -18,6 +18,17 @@ package Fixture_Reader is
       Rows    : Row_Vectors.Vector;
    end record;
 
+   --  What a replay did. Worst is the largest route O error in units of
+   --  eps * scale of its row.
+   type Report is record
+      Rows         : Natural := 0;
+      Error_Rows   : Natural := 0;
+      Flagged_Rows : Natural := 0;
+      X_Rows       : Natural := 0;
+      Mono_Steps   : Natural := 0;
+      Worst        : Long_Float := 0.0;
+   end record;
+
    Format_Error : exception;
 
    function Read (Path : String) return Table;
