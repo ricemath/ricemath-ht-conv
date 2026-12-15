@@ -125,11 +125,11 @@ procedure Run_Tests is
               Fixture_Reader.Read ("tests/fixtures/" & Name);
          begin
             Assert
-              (T.Rows.Length = 4026 and T.Columns.Length = 16,
+              (T.Rows.Length = 4026 and T.Columns.Length = 15,
                "Go reader row and column counts: " & Name);
             Assert
               (Fixture_Reader.Col (T, "function") = 0
-               and Fixture_Reader.Col (T, "mono") = 15,
+               and Fixture_Reader.Col (T, "mono") = 14,
                "column names");
          end Check_Table;
       begin

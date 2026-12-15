@@ -24,7 +24,7 @@ package body Ricemath_Ht_Conv.Float_Ops is
    is (V = V and then V >= -Real'Last and then V <= Real'Last);
 
    function Abs_Of (V : Real) return Real
-   is (if V < 0.0 then -V else V);
+   is (abs V);
 
    function Sqrt (V : Real) return Real is
    begin
