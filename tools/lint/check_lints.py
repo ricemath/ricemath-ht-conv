@@ -284,8 +284,31 @@ def rule_r1(root: pathlib.Path) -> list[str]:
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
     lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    if policy not in text or '#![deny(unsafe_code)]' in text:
+        faults.append("src/lib.rs: needs the feature-gated forbid and deny unsafe policy")
+    exception = (
+        '#[cfg(feature = "simd")]\n'
+        '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+        'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+        'scalar kernels are the reference"))]\nmod simd;'
+    )
+    # Whitespace can change under rustfmt, but the exception and its placement cannot.
+    if re.sub(r"\s+", "", exception) not in re.sub(r"\s+", "", text):
+        faults.append("src/lib.rs: needs the sole unsafe exception on the gated simd module")
+    exceptions = [
+        path.relative_to(root).as_posix()
+        for path in files(root / "src", (".rs",))
+        for attr in attributes(path.read_text(encoding="utf-8"))
+        for args in expectations(attr)
+        if "unsafe_code" in args
+    ]
+    if exceptions != ["src/lib.rs"]:
+        faults.append("src/: unsafe_code expect must occur exactly once, in src/lib.rs")
     return faults
 
 

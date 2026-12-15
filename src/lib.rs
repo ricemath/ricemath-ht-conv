@@ -28,24 +28,23 @@
 //! assert!((nu.value - 226.25).abs() < 0.01);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![cfg_attr(
-    not(all(feature = "simd", target_arch = "x86_64")),
-    forbid(unsafe_code)
-)]
-#![cfg_attr(all(feature = "simd", target_arch = "x86_64"), deny(unsafe_code))]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 pub mod batch;
 mod error;
 mod estimate;
 mod float;
 mod kinds;
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
-#[path = "simd/x86_64.rs"]
-#[expect(
-    unsafe_code,
-    reason = "AVX2 intrinsics need unsafe; each block has a SAFETY comment"
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
 )]
-mod simd_x86;
+mod simd;
 
 pub mod annulus;
 pub mod cylinder_sphere;

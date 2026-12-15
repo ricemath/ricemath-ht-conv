@@ -12,7 +12,7 @@ pub(crate) type Lane<T> = Result<Estimate<T>, Error>;
 /// The name of the kernel that runs the lanes.
 pub(crate) fn name() -> &'static str {
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-    if crate::simd_x86::active() {
+    if crate::simd::x86_64::active() {
         return "avx2";
     }
     "scalar"
@@ -22,7 +22,7 @@ pub(crate) fn name() -> &'static str {
 /// the checks and the range are the scalar code.
 pub(crate) fn richardson<T: Float>(gr: &[T], re: &[T], out: &mut [Lane<T>]) {
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-    if crate::simd_x86::active() {
+    if crate::simd::x86_64::active() {
         for ((cg, cr), co) in gr
             .chunks(LANES)
             .zip(re.chunks(LANES))
@@ -30,7 +30,7 @@ pub(crate) fn richardson<T: Float>(gr: &[T], re: &[T], out: &mut [Lane<T>]) {
         {
             let mut ri = [T::ZERO; LANES];
             if let Some(q) = ri.get_mut(..cg.len()) {
-                crate::simd_x86::div_sq(cg, cr, q);
+                crate::simd::x86_64::div_sq(cg, cr, q);
             }
             for (((x, y), q), o) in cg.iter().zip(cr).zip(&ri).zip(co) {
                 *o = crate::natural_external::richardson_lane(*x, *y, *q);
