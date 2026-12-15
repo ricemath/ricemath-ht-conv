@@ -11,7 +11,7 @@ LANGS = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"), ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
-        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("MATLAB and Octave", "docs/matlab.md"),
