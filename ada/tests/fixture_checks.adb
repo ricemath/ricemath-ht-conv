@@ -121,17 +121,30 @@ package body Fixture_Checks is
       Total, Errors, Flags, Routes_X, Steps : Natural := 0;
    begin
       --  Given oracle rows, when replayed, then all check paths accept them.
-      while Index <= Natural (Data.Rows.Length) loop
+      for Row of Data.Rows loop
          declare
-            Name  : constant String :=
-              Get (Data, Data.Rows (Index), "function");
-            Stats : constant Report := Run (Data, Name, Reference'Access);
+            Name : constant String := Get (Data, Row, "function");
          begin
-            Total := Total + Stats.Rows;
-            Errors := Errors + Stats.Error_Rows;
-            Flags := Flags + Stats.Flagged_Rows;
-            Routes_X := Routes_X + Stats.X_Rows;
-            Steps := Steps + Stats.Mono_Steps;
+            if not Seen.Contains (Name) then
+               Seen.Append (Name);
+               Selected := (Data.Columns, Row_Lists.Empty_Vector);
+               for Candidate of Data.Rows loop
+                  if Get (Data, Candidate, "function") = Name then
+                     Selected.Rows.Append (Candidate);
+                  end if;
+               end loop;
+               Index := 1;
+               declare
+                  Stats : constant Report :=
+                    Run (Selected, Name, Reference'Access);
+               begin
+                  Total := Total + Stats.Rows;
+                  Errors := Errors + Stats.Error_Rows;
+                  Flags := Flags + Stats.Flagged_Rows;
+                  Routes_X := Routes_X + Stats.X_Rows;
+                  Steps := Steps + Stats.Mono_Steps;
+               end;
+            end if;
          end;
       end loop;
       Assert (Total = 4026 and Errors = 710, "Go reader and error counts");
