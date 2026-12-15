@@ -17,22 +17,19 @@ is
      (Re, Pr : Real_Type) return Estimate_Result;
    --  Nu=C re^m pr^n (pr/pr_wall)^0.25; n=0.37 if pr<=10, else 0.36.
    --  (C,m)=(0.75,0.4),(0.51,0.5),(0.26,0.6),(0.076,0.7)
-   --  below re=40,1000,2e5,infinity; ranges re [1,1e6], pr [0.7,500].
+   --  below re=40,1000,2e5,infinity.
    function Zukauskas_Cylinder_Nusselt
      (Re, Pr, Pr_Wall : Real_Type) return Estimate_Result;
    --  Nu=2+(0.4 re^0.5+0.06 re^(2/3)) pr^0.4 viscosity_ratio^0.25.
-   --  Ranges: re [3.5,7.6e4], pr [0.71,380], viscosity_ratio [1,3.2].
    function Whitaker_Sphere_Nusselt
      (Re, Pr, Viscosity_Ratio : Real_Type) return Estimate_Result;
    --  Nu=(0.35+0.34 re^0.5+0.15 re^0.58) pr^0.3; re [0.1,1e5].
    function Fand_Cylinder_Nusselt (Re, Pr : Real_Type) return Estimate_Result;
    --  Nu=(0.31 re^0.5+0.11 re^0.67) pr^0.4 viscosity_ratio^0.25.
-   --  Ranges: re [2e3,1.2e5], pr [1,7]. Ratio=mu_free_stream/mu_wall.
    function Perkins_Leppert_Cylinder_Nusselt
      (Re, Pr, Viscosity_Ratio : Real_Type) return Estimate_Result;
    --  Nu=0.446 re^0.5 pr^0.35+0.528 B^-0.2 pr^0.42,
    --  B=6.5^-5 exp(-re/1000)+(0.031 re^0.8)^-5.
-   --  Ranges: re [2e3,9e4], pr [0.7,176].
    function Sanitjai_Goldstein_Cylinder_Nusselt
      (Re, Pr : Real_Type) return Estimate_Result;
 end Ricemath_Ht_Conv.Cylinder_Sphere;

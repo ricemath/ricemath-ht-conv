@@ -8,6 +8,9 @@ is
    package Ops is new Float_Ops (Real);
    use Ops;
    function C (V : Long_Float) return Real renames From_F64;
+   function Q (V : Real) return Real
+   is (Sqrt (Sqrt (V)));
+   function P (V, E : Real) return Real renames Powf;
    package Checks is new Correlation (Numbers);
    use Checks;
    type Model is (Bernstein, Zukauskas, Whitaker, Fand, Perkins, Goldstein);
@@ -20,8 +23,8 @@ is
          when Bernstein =>
             A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
             W := Cbrt (C (0.4) / Pr);
-            Den := Sqrt (Sqrt (One + W * W));
-            F := Powf (One + Powf (Re / C (282000.0), C (0.625)), C (0.8));
+            Den := Q (One + W * W);
+            F := P (One + P (Re / C (282000.0), C (0.625)), C (0.8));
             return C (0.3) + (A / Den) * F;
 
          when Zukauskas =>
@@ -42,38 +45,34 @@ is
                then 0.6
                else 0.7);
             N := C ((if Pr <= C (10.0) then 0.37 else 0.36));
-            return
-              ((C (Coef) * Powf (Re, C (M))) * Powf (Pr, N))
-              * Sqrt (Sqrt (Pr / V));
+            return ((C (Coef) * P (Re, C (M))) * P (Pr, N)) * Q (Pr / V);
 
          when Whitaker  =>
             R13 := Cbrt (Re);
             Inner := C (0.4) * Sqrt (Re) + C (0.06) * (R13 * R13);
-            return Two + (Inner * Powf (Pr, C (0.4))) * Sqrt (Sqrt (V));
+            return Two + (Inner * P (Pr, C (0.4))) * Q (V);
 
          when Fand      =>
             return
-              (C (0.35)
-               + C (0.34) * Sqrt (Re)
-               + C (0.15) * Powf (Re, C (0.58)))
-              * Powf (Pr, C (0.3));
+              (C (0.35) + C (0.34) * Sqrt (Re) + C (0.15) * P (Re, C (0.58)))
+              * P (Pr, C (0.3));
 
          when Perkins   =>
             return
-              (C (0.31) * Sqrt (Re) + C (0.11) * Powf (Re, C (0.67)))
-              * Powf (Pr, C (0.4))
-              * Sqrt (Sqrt (V));
+              (C (0.31) * Sqrt (Re) + C (0.11) * P (Re, C (0.67)))
+              * P (Pr, C (0.4))
+              * Q (V);
 
          when Goldstein =>
             Blend :=
-              Powf (C (6.5), C (-5.0))
+              P (C (6.5), C (-5.0))
               * Exp (-Re / C (1000.0))
-              + Powf (C (0.031) * Powf (Re, C (0.8)), C (-5.0));
+              + P (C (0.031) * P (Re, C (0.8)), C (-5.0));
             return
               C (0.446)
               * Sqrt (Re)
-              * Powf (Pr, C (0.35))
-              + C (0.528) * Powf (Blend, C (-0.2)) * Powf (Pr, C (0.42));
+              * P (Pr, C (0.35))
+              + C (0.528) * P (Blend, C (-0.2)) * P (Pr, C (0.42));
       end case;
    end Formula;
    function Evaluate (Id : Model; Re, Pr, V : Real) return Estimate_Result;

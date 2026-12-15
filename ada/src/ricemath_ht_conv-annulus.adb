@@ -8,32 +8,34 @@ is
    package Ops is new Float_Ops (Real);
    use Ops;
    function C (V : Long_Float) return Real renames From_F64;
+   function Q (V : Real) return Real
+   is (Sqrt (Sqrt (V)));
+   function P (V, E : Real) return Real renames Powf;
    package Checks is new Correlation (Numbers);
    function Evaluate
      (Ra, Pr, R : Real; Sphere : Boolean) return Estimate_Result;
    function Evaluate
      (Ra, Pr, R : Real; Sphere : Boolean) return Estimate_Result
    is
-      Checked                            : constant Estimate_Result :=
+      Checked                                 : constant Estimate_Result :=
         Checks.Validate (Ra, Pr, R, "ra", "diameter_ratio", True);
-      X, Q, S, Nu, L2, S2, R2, Effective : Real;
+      X, Factor, S, Nu, L2, S2, R2, Effective : Real;
    begin
       if Checked.Kind /= Success then
          return Checked;
       end if;
       X := (R - One) * C (0.5);
-      Q := Sqrt (Sqrt (Pr / (C (0.861) + Pr)));
-      S := One + Powf (R, C ((if Sphere then -1.4 else -0.6)));
+      Factor := Q (Pr / (C (0.861) + Pr));
+      S := One + P (R, C ((if Sphere then -1.4 else -0.6)));
       S2 := S * S;
       if Sphere then
-         Nu :=
-           ((C (0.74) * Q) * Sqrt (Sqrt (X * Ra))) / (R * Powf (S, C (1.25)));
+         Nu := ((C (0.74) * Factor) * Q (X * Ra)) / (R * P (S, C (1.25)));
          R2 := R * R;
          Effective := (X / ((R2 * R2) * ((S2 * S2) * S))) * Ra;
       else
          Nu :=
-           (((C (0.386) * Q) * Ln (R)) * Sqrt (Sqrt (Ra)))
-           / (Powf (X, C (0.75)) * Powf (S, C (1.25)));
+           (((C (0.386) * Factor) * Ln (R)) * Q (Ra))
+           / (P (X, C (0.75)) * P (S, C (1.25)));
          L2 := Ln (R) * Ln (R);
          Effective := ((L2 * L2) / ((X * X * X) * ((S2 * S2) * S))) * Ra;
       end if;
