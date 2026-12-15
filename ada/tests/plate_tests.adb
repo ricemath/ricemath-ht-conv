@@ -22,6 +22,8 @@ procedure Plate_Tests is
       "skupinski_nusselt",
       "lyon_nusselt"];
    Reference : array (0 .. 7, 1 .. 3) of Long_Float;
+   Counts    : constant array (0 .. 7) of Natural :=
+     [13, 10, 120, 56, 208, 16, 16, 16];
    generic
       with package Numbers is new Numerics (<>);
    procedure Check (Path, Metal : String);
@@ -59,7 +61,7 @@ procedure Plate_Tests is
          package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
          function C (V : Long_Float) return Real
          is (Real (V));
-         Re_Samples : constant Args := [1.0E4, 1.0E5, 2.0E5];
+         Re_Samples : constant Args := [1.0E5, 1.0E7, 1.0E10];
          Pr_Samples : constant Args :=
            [C (Long_Float (Float'(0.7))), 5.0, 50.0];
 
@@ -86,15 +88,12 @@ procedure Plate_Tests is
             Id := I;
             for J in 1 .. 3 loop
                declare
-                  A : Args (1 .. 3) := [Re_Samples (J), Pr_Samples (J), 1.5];
-                  V : Long_Float;
+                  A : constant Args :=
+                    [Re_Samples (J),
+                     Pr_Samples (J),
+                     (if I = 2 then 1.5 else C (Long_Float (Float'(0.02))))];
+                  V : constant Long_Float := Long_Float (Y (A));
                begin
-                  if I < 2 then
-                     A (1) := 10.0**(J * 2 + 3);
-                  elsif I = 4 then
-                     A (3) := C (Long_Float (Float'(0.02)));
-                  end if;
-                  V := Long_Float (Y (A));
                   if Mantissa_Digits = 53 then
                      Reference (I, J) := V;
                   else
@@ -140,16 +139,7 @@ procedure Plate_Tests is
            (Errors.Is_Empty,
             Names.Element (I)
             & (if Errors.Is_Empty then "" else ": " & Errors.First_Element));
-         Assert
-           (R.Rows
-            = (case I is
-                 when 0      => 13,
-                 when 1      => 10,
-                 when 2      => 120,
-                 when 3      => 56,
-                 when 4      => 208,
-                 when others => 16),
-            "fixture coverage");
+         Assert (R.Rows = Counts (I), "fixture coverage");
       end loop;
       Properties;
       --  Port: zero gives No_Value, negative or NaN gives Invalid_Input "ra".
