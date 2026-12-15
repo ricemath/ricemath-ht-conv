@@ -4,7 +4,8 @@ Run: python3 -I tools/lint/check_lints.py [--self-test].
 
 The rules R1 to R6 of the ricemath lint standard v1 (ricemathplan file 29, section 1.9):
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has #![forbid(unsafe_code)].
+   [lints] workspace = true and no [lints.*] table; src/lib.rs gates its unsafe policy
+   and sole SIMD exception on the simd feature.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and # lines ignored); tsconfig.lint.json has the compilerOptions here;
    tools/lint/golangci.yml equals its text when the crate has Go.
@@ -284,8 +285,31 @@ def rule_r1(root: pathlib.Path) -> list[str]:
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
     lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    if policy not in text or "#![deny(unsafe_code)]" in text:
+        faults.append("src/lib.rs: needs the feature-gated forbid and deny unsafe policy")
+    exception = (
+        '#[cfg(feature = "simd")]\n'
+        '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+        'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+        'scalar kernels are the reference"))]\nmod simd;'
+    )
+    # Whitespace can change under rustfmt, but the exception and its placement cannot.
+    if re.sub(r"\s+", "", exception) not in re.sub(r"\s+", "", text):
+        faults.append("src/lib.rs: needs the sole unsafe exception on the gated simd module")
+    exceptions = [
+        path.relative_to(root).as_posix()
+        for path in files(root / "src", (".rs",))
+        for attr in attributes(path.read_text(encoding="utf-8"))
+        for args in expectations(attr)
+        if "unsafe_code" in args
+    ]
+    if exceptions != ["src/lib.rs"]:
+        faults.append("src/: unsafe_code expect must occur exactly once, in src/lib.rs")
     return faults
 
 
