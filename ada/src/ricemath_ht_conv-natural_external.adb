@@ -32,8 +32,7 @@ package body Ricemath_Ht_Conv.Natural_External is
         C (0.825)
         + (C (0.387) * Sqrt (Cbrt (Ra)))
           / Psi (Pr, 0.492, Long_Float'(8.0) / Long_Float'(27.0));
-      return
-        Finish (T * T, (if Outside (Ra, 0.0, 1.0E12) then "ra" else ""));
+      return Finish (T * T, (if Outside (Ra, 0.0, 1.0E12) then "ra" else ""));
    end Churchill_Chu_Vertical_Plate_Nusselt;
 
    function Churchill_Chu_Vertical_Plate_Laminar_Nusselt
@@ -65,8 +64,7 @@ package body Ricemath_Ht_Conv.Natural_External is
         C (0.60)
         + (C (0.387) * Sqrt (Cbrt (Ra)))
           / Psi (Pr, 0.559, Long_Float'(8.0) / Long_Float'(27.0));
-      return
-        Finish (T * T, (if Outside (Ra, 0.0, 1.0E12) then "ra" else ""));
+      return Finish (T * T, (if Outside (Ra, 0.0, 1.0E12) then "ra" else ""));
    end Churchill_Chu_Horizontal_Cylinder_Nusselt;
 
    function Churchill_Sphere_Natural_Nusselt

@@ -22,8 +22,7 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
          return Bad ("pr", False);
       end if;
       Nu :=
-        (0.023 * Ops64.Powf (To_F64 (Re), 0.8))
-        * Ops64.Powf (To_F64 (Pr), N);
+        (0.023 * Ops64.Powf (To_F64 (Re), 0.8)) * Ops64.Powf (To_F64 (Pr), N);
       return
         Finish
           (C (Nu),
@@ -62,8 +61,7 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
             else ""));
    end Gnielinski_Nusselt;
 
-   function Petukhov_Friction_Factor (Re : Real_Type) return Estimate_Result
-   is
+   function Petukhov_Friction_Factor (Re : Real_Type) return Estimate_Result is
       B  : Real;
       Fd : Real;
    begin
@@ -104,8 +102,7 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
          return Check;
       end if;
       Y := Haaland_Y (Re, Rel_Roughness);
-      return
-        Finish (One / (Y * Y), Flag (Re, Rel_Roughness, 4000.0, 0.0));
+      return Finish (One / (Y * Y), Flag (Re, Rel_Roughness, 4000.0, 0.0));
    end Haaland_Friction_Factor;
 
    function Swamee_Jain_Friction_Factor
@@ -147,8 +144,7 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
            and then Is_Finite (Y)
          then
             return
-              Finish
-                (One / (Y * Y), Flag (Re, Rel_Roughness, 4000.0, 0.0));
+              Finish (One / (Y * Y), Flag (Re, Rel_Roughness, 4000.0, 0.0));
          end if;
       end loop;
       return (No_Value, 0, Why'Length, No_Result (Why));

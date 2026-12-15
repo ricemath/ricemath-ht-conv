@@ -67,10 +67,9 @@ procedure Turbulent_Tests is
       end loop;
       --  Pr^0.4 / Pr^0.3 = Pr^0.1, and 4^0.1 = 2^0.2.
       Assert
-        (abs
-           (It.Dittus_Boelter_Nusselt (1.0E5, 4.0, To_Fluid).Value.Value
-            / It.Dittus_Boelter_Nusselt (1.0E5, 4.0, From_Fluid).Value.Value
-            - 1.148_698_354_997_035)
+        (abs (It.Dittus_Boelter_Nusselt (1.0E5, 4.0, To_Fluid).Value.Value
+              / It.Dittus_Boelter_Nusselt (1.0E5, 4.0, From_Fluid).Value.Value
+              - 1.148_698_354_997_035)
          < 1.0E-5,
          "heat flow selects the exponent");
       Assert
@@ -85,8 +84,7 @@ procedure Turbulent_Tests is
          "invalid input names");
       Assert
         (It.Gnielinski_Nusselt (2000.0, 0.7, 0.05).Value.Out_Of_Range = "re"
-         and It.Gnielinski_Nusselt (1.0E4, 0.1, 0.03).Value.Out_Of_Range
-             = "pr"
+         and It.Gnielinski_Nusselt (1.0E4, 0.1, 0.03).Value.Out_Of_Range = "pr"
          and It.Petukhov_Friction_Factor (5.0E6).Value.Name_Length = 0,
          "range flags");
       Assert
@@ -110,8 +108,7 @@ procedure Turbulent_Tests is
             "rough tube friction factors agree");
       end;
       Assert
-        (It.Haaland_Friction_Factor (1.0E5, -1.0).Fault.Name
-         = "rel_roughness",
+        (It.Haaland_Friction_Factor (1.0E5, -1.0).Fault.Name = "rel_roughness",
          "negative roughness");
    end Check;
    procedure Single_Check is new Check (Single);
