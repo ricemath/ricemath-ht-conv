@@ -170,6 +170,71 @@ procedure Convection_Tests is
             <= 32.0 * Epsilon,
             "wall Prandtl ratio");
       end Properties;
+      procedure Error_Order;
+      procedure Error_Order is
+         procedure Expect (Got : Estimate_Result; Name, Reason : String);
+         procedure Expect (Got : Estimate_Result; Name, Reason : String) is
+         begin
+            Assert (Got.Kind = Invalid_Input, "invalid input kind");
+            Assert
+              (Got.Fault.Name = Name and Got.Fault.Reason = Reason,
+               "input order and error text");
+         end Expect;
+         Positive_Reason    : constant String :=
+           "must be finite and greater than 0";
+         Nonnegative_Reason : constant String :=
+           "must be finite and at least 0";
+         No_Value_Reason    : constant String :=
+           "the correlation gives no finite value greater than 0 here";
+      begin
+         Expect
+           (Ann.Concentric_Cylinders_Conductivity_Ratio (-1.0, 0.0, 1.0),
+            "ra",
+            Nonnegative_Reason);
+         Expect
+           (Ann.Concentric_Spheres_Conductivity_Ratio (0.0, 0.0, 1.0),
+            "pr",
+            Positive_Reason);
+         Expect
+           (Ann.Concentric_Cylinders_Conductivity_Ratio (0.0, 1.0, 1.0),
+            "diameter_ratio",
+            "must be finite and greater than 1");
+         Assert
+           (Ann.Concentric_Spheres_Conductivity_Ratio (0.0, 1.0, 2.0)
+              .Fault
+              .Reason
+            = No_Value_Reason,
+            "annulus no value text");
+         Expect
+           (Cyl.Churchill_Bernstein_Cylinder_Nusselt (0.0, 0.0),
+            "re",
+            Positive_Reason);
+         Expect (Cyl.Fand_Cylinder_Nusselt (1.0, 0.0), "pr", Positive_Reason);
+         Expect
+           (Cyl.Zukauskas_Cylinder_Nusselt (0.0, 0.0, 0.0),
+            "re",
+            Positive_Reason);
+         Expect
+           (Cyl.Zukauskas_Cylinder_Nusselt (1.0, 0.0, 0.0),
+            "pr",
+            Positive_Reason);
+         Expect
+           (Cyl.Zukauskas_Cylinder_Nusselt (1.0, 1.0, 0.0),
+            "pr_wall",
+            Positive_Reason);
+         Expect
+           (Cyl.Whitaker_Sphere_Nusselt (1.0, 1.0, 0.0),
+            "viscosity_ratio",
+            Positive_Reason);
+         Expect
+           (Cyl.Perkins_Leppert_Cylinder_Nusselt (1.0, 0.0, 0.0),
+            "pr",
+            Positive_Reason);
+         Expect
+           (Cyl.Sanitjai_Goldstein_Cylinder_Nusselt (0.0, 0.0),
+            "re",
+            Positive_Reason);
+      end Error_Order;
       procedure Agreement (Name : String; A : Args);
       procedure Agreement (Name : String; A : Args) is
          B : Double_Args (A'Range);
@@ -268,6 +333,7 @@ procedure Convection_Tests is
       Replays ("whitaker_sphere_nusselt", 132, 12, 102, 0);
       Extra_Replay;
       Properties;
+      Error_Order;
       Cross_Type_Properties;
    end Check;
    procedure Single_Check is new Check (Single);
