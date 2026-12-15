@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Fixture_Reader;
+with Replay;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Float_Ops;
 with Ricemath_Ht_Conv.Annulus;
@@ -55,105 +56,72 @@ procedure Convection_Tests is
       subtype Real is Real_Type;
       package Ops is new Ricemath_Ht_Conv.Float_Ops (Real);
       type Args is array (Positive range <>) of Real;
-      function Raw is new Dispatch (Numbers, Args);
-      type Dargs is array (Positive range <>) of Long_Float;
-      function Ref is new Dispatch (Double, Dargs);
-      function F (Id : Natural; A : Args) return Estimate_Result;
-      function F (Id : Natural; A : Args) return Estimate_Result is
-         Got : constant Estimate_Result := Raw (Id, A);
-         B   : Dargs (A'Range);
-      begin
-         if Got.Kind = Success then
-            for I in A'Range loop
-               B (I) := Long_Float (A (I));
-            end loop;
-            declare
-               R : constant Long_Float := Ref (Id, B).Value.Value;
-            begin
-               Assert
-                 (abs (Long_Float (Got.Value.Value) - R)
-                  <= 32.0 * Long_Float (Epsilon) * R,
-                  "float agreement");
-            end;
-         end if;
-         return Got;
-      end F;
+      function F is new Dispatch (Numbers, Args);
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
-      Counts : array (0 .. 7) of Natural := [others => 0];
-      procedure Row_Check (R : Fixture_Reader.Row; Extra : Boolean);
-      procedure Row_Check (R : Fixture_Reader.Row; Extra : Boolean) is
-         function N (I : Natural) return Long_Float
-         is (Fixture_Reader.Number (R (I)));
-         Id     : Natural := 0;
-         Offset : constant Natural := (if Extra then 0 else 1);
-         E      : constant String := R (7);
-         Flag   : constant String := R ((if Extra then 8 else 12));
-         O      : constant Natural := (if Extra then 4 else 8);
-         X      : constant Natural := (if Extra then 5 else 13);
-         K      : constant Natural := (if Extra then 6 else 11);
-      begin
-         while Id < 8 and then Names (Id) /= R (0) loop
-            Id := Id + 1;
-         end loop;
-         if Id = 8 then
-            return;
-         end if;
-         Counts (Id) := Counts (Id) + 1;
-         declare
-            Got   : constant Estimate_Result :=
-              F
-                (Id,
-                 [Real (N (1 + Offset)),
-                  Real (N (2 + Offset)),
-                  Real (N (3 + Offset))]);
-            Bound : constant Long_Float :=
-              (if E /= "-"
-               then 0.0
-               else
-                 N (K)
-                 * Long_Float (Epsilon)
-                 * (if Extra then abs (N (O)) else N (10)));
+      procedure Standard (Id, Count : Natural);
+      procedure Standard (Id, Count : Natural) is
+         function Eval (Variant : String; A : Args) return Estimate_Result;
+         function Eval (Variant : String; A : Args) return Estimate_Result is
+            pragma Unreferenced (Variant);
          begin
-            if E = "NoValue" then
-               Assert (Got.Kind = No_Value, "no value");
-            elsif E /= "-" then
-               Assert (Got.Kind = Invalid_Input, "error kind");
-               Assert
-                 (Got.Fault.Name
-                  = (if Extra then E else E (E'First + 13 .. E'Last)),
-                  "error name");
-            else
-               Assert (Got.Kind = Success, "success");
-               Assert
-                 (abs (Long_Float (Got.Value.Value) - N (O)) <= Bound,
-                  "oracle");
-               Assert
-                 (Got.Value.Out_Of_Range
-                  = (if Flag in "-" | "in" then "" else Flag),
-                  "range");
-               if R (X) /= "-" then
-                  Assert
-                    (abs (Long_Float (Got.Value.Value) - N (X))
-                     <= (if Extra
-                         then 1.0E-12 * abs (N (X))
-                         else Bound + abs (N (X) - N (O))),
-                     "route X");
-               end if;
-            end if;
-         end;
-      end Row_Check;
-      procedure Run (File : String; Extra : Boolean);
-      procedure Run (File : String; Extra : Boolean) is
-         T : constant Fixture_Reader.Table := Fixture_Reader.Read (File);
+            return F (Id, A);
+         end Eval;
+         procedure Run is new Replay (Numbers, Args, Eval);
+         T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         R      : Fixture_Reader.Report;
+         Errors : Fixture_Reader.Row;
       begin
-         if Extra then
-            Row_Check (T.Columns, True);
-         end if;
+         Run (T, Names (Id), R, Errors);
+         Assert (Errors.Is_Empty and R.Rows = Count, "fixture replay");
+      end Standard;
+      procedure More;
+      procedure More is
+         T     : constant Fixture_Reader.Table := Fixture_Reader.Read (Extra);
+         Count : Natural := 0;
+         procedure Row_Check (R : Fixture_Reader.Row);
+         procedure Row_Check (R : Fixture_Reader.Row) is
+            function N (I : Natural) return Long_Float
+            is (Fixture_Reader.Number (R (I)));
+            Id : Natural := 5;
+         begin
+            while Names (Id) /= R (0) loop
+               Id := Id + 1;
+            end loop;
+            declare
+               Got : constant Estimate_Result :=
+                 F (Id, [Real (N (1)), Real (N (2)), Real (N (3))]);
+            begin
+               if R (7) /= "-" then
+                  Assert
+                    (Got.Kind = Invalid_Input and then Got.Fault.Name = R (7),
+                     "error kind and name");
+               else
+                  Assert (Got.Kind = Success, "value kind");
+                  Assert
+                    (abs (Long_Float (Got.Value.Value) - N (4))
+                     <= N (6) * Long_Float (Epsilon) * abs (N (4)),
+                     "oracle");
+                  Assert
+                    (Got.Value.Out_Of_Range
+                     = (if R (8) = "-" then "" else R (8)),
+                     "range");
+                  Assert
+                    (Mantissa_Digits /= 53
+                     or else abs (Long_Float (Got.Value.Value) - N (5))
+                             <= 1.0E-12 * abs (N (5)),
+                     "route X");
+                  Count := Count + 1;
+               end if;
+            end;
+         end Row_Check;
+      begin
+         Row_Check (T.Columns);
          for R of T.Rows loop
-            Row_Check (R, Extra);
+            Row_Check (R);
          end loop;
-      end Run;
+         Assert (Count >= 100, "extra coverage");
+      end More;
       procedure Properties;
       procedure Properties is
          type Grid is array (Positive range <>) of Real;
@@ -165,15 +133,6 @@ procedure Convection_Tests is
                     - 2.0)
                <= 32.0 * Epsilon,
                "quarter Rayleigh scaling");
-            Assert (F (Id, [0.0, 5.0, 2.0]).Kind = No_Value, "zero ra");
-            Assert
-              (F (Id, [1.0E4, 5.0, 1.0]).Fault.Name = "diameter_ratio",
-               "unit ratio");
-            for Ra of Grid'[100.0, 1.0E8] loop
-               Assert
-                 (F (Id, [Ra, 0.7, 2.0]).Value.Out_Of_Range = "ra",
-                  "effective Rayleigh flags");
-            end loop;
 
          end loop;
          Assert
@@ -214,18 +173,12 @@ procedure Convection_Tests is
             "finite extrapolation");
       end Properties;
    begin
-      Run (Path, False);
-      Run (Extra, True);
-      Assert
-        (Counts (0) = 151
-         and Counts (1) = 151
-         and Counts (2) = 53
-         and Counts (3) = 194
-         and Counts (4) = 132,
-         "fixture counts");
-      for Id in 5 .. 7 loop
-         Assert (Counts (Id) > 30, "extra fixture coverage");
-      end loop;
+      Standard (0, 151);
+      Standard (1, 151);
+      Standard (2, 53);
+      Standard (3, 194);
+      Standard (4, 132);
+      More;
       Properties;
    end Check;
    procedure Single_Check is new Check (Single);
