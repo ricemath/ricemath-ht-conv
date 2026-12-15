@@ -116,13 +116,10 @@ pub(crate) fn run3<T: Float>(
 /// # See also
 ///
 /// - [`batch_kernel`]: the name of the selected kernel.
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub fn force_scalar_kernel(on: bool) {
+    #[cfg(target_arch = "x86_64")]
     crate::simd::x86_64::force_scalar(on);
-}
-
-/// The ARM64 form of the test hook: forces the scalar kernel (`true`) or NEON (`false`).
-#[cfg(all(feature = "simd", target_arch = "aarch64"))]
-pub fn force_scalar_kernel(on: bool) {
+    #[cfg(target_arch = "aarch64")]
     crate::simd::aarch64::force_scalar(on);
 }
