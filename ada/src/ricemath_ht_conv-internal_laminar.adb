@@ -113,11 +113,11 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
       return Finish (Nu, Re_Flag (Re));
    end Shah_Entry_Mean_Nusselt_T;
 
-   function Aspect_Fault return Estimate_Result is
-      Reason : constant String := "must be at most 1";
-   begin
-      return (Invalid_Input, 6, Reason'Length, Invalid ("aspect", Reason));
-   end Aspect_Fault;
+   function Aspect_Fault return Estimate_Result
+   is (Invalid_Input,
+       6,
+       17,
+       Invalid ("aspect", "must be at most 1"));
 
    function Shah_London_Rectangular_Nusselt_T
      (Aspect : Real_Type) return Estimate_Result
