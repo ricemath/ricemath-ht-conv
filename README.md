@@ -1736,7 +1736,9 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t;
+use ricemath_ht_conv::internal_laminar::{
+    shah_london_rectangular_nusselt_t,
+};
 
 println!("{:?}", shah_london_rectangular_nusselt_t(0.5_f64));
 ```
@@ -1773,7 +1775,9 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1;
+use ricemath_ht_conv::internal_laminar::{
+    shah_london_rectangular_nusselt_h1,
+};
 
 println!("{:?}", shah_london_rectangular_nusselt_h1(0.5_f64));
 ```
@@ -1958,7 +1962,9 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::flat_plate::flat_plate_laminar_heat_flux_local_nusselt;
+use ricemath_ht_conv::flat_plate::{
+    flat_plate_laminar_heat_flux_local_nusselt,
+};
 
 println!(
     "{:?}",
@@ -2000,7 +2006,9 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::flat_plate::flat_plate_turbulent_heat_flux_local_nusselt;
+use ricemath_ht_conv::flat_plate::{
+    flat_plate_turbulent_heat_flux_local_nusselt,
+};
 
 println!(
     "{:?}",
@@ -2042,7 +2050,9 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::flat_plate::churchill_ozoe_heat_flux_local_nusselt;
+use ricemath_ht_conv::flat_plate::{
+    churchill_ozoe_heat_flux_local_nusselt,
+};
 
 println!(
     "{:?}",
@@ -2241,7 +2251,9 @@ pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt;
+use ricemath_ht_conv::cylinder_sphere::{
+    sanitjai_goldstein_cylinder_nusselt,
+};
 
 println!("{:?}", sanitjai_goldstein_cylinder_nusselt(50000.0_f64, 3.0));
 ```
@@ -2282,7 +2294,9 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt;
+use ricemath_ht_conv::natural_external::{
+    popiel_churchill_vertical_cylinder_nusselt,
+};
 
 println!(
     "{:?}",
@@ -2324,7 +2338,9 @@ pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt;
+use ricemath_ht_conv::natural_external::{
+    kuehn_goldstein_horizontal_cylinder_nusselt,
+};
 
 println!(
     "{:?}",
