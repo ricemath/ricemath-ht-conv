@@ -87,12 +87,12 @@ is
       Checked : constant Estimate_Result := Validate (Re, Pr, V, "re", Third);
       type Bounds is array (1 .. 4) of Long_Float;
       Limits  : constant array (Model) of Bounds :=
-        [(0.0, 0.0, 0.0, 0.0),
-         (1.0, 1.0E6, 0.7, 500.0),
-         (3.5, 7.6E4, 0.71, 380.0),
-         (0.1, 1.0E5, 0.0, 0.0),
-         (2.0E3, 1.2E5, 1.0, 7.0),
-         (2.0E3, 9.0E4, 0.7, 176.0)];
+        [[0.0, 0.0, 0.0, 0.0],
+         [1.0, 1.0E6, 0.7, 500.0],
+         [3.5, 7.6E4, 0.71, 380.0],
+         [0.1, 1.0E5, 0.0, 0.0],
+         [2.0E3, 1.2E5, 1.0, 7.0],
+         [2.0E3, 9.0E4, 0.7, 176.0]];
       B       : constant Bounds := Limits (Id);
    begin
       if Checked.Kind /= Success then
