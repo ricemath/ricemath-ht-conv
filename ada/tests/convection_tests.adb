@@ -154,14 +154,12 @@ procedure Convection_Tests is
          Run (T, Names (Id), R, Errors);
          Assert (Errors.Is_Empty, Names.Element (Id));
          Assert
-           ((if Id < 5
-             then R.Rows = Counts (Id)
-             elsif Id < 8
+           ((if Id in 5 .. 7
              then R.Rows > 30
-             elsif Id < 17
-             then R.Rows = New_Counts (Id)
-             else R.Rows > 0),
-            "counts");
+             elsif Id >= 17
+             then R.Rows > 0
+             else R.Rows = (if Id < 5 then Counts (Id) else New_Counts (Id))),
+            "fixture coverage");
          if Id in 5 .. 7 then
             Seen := Seen + R.Rows - R.Error_Rows;
          end if;
