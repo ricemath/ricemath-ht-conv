@@ -11,11 +11,9 @@ nice -n 10 cargo test --offline --locked --release -j 2 --features simd --bench 
 ```
 
 Values are median ns/element from five samples of at least 10 ms. Lower is better.
-The scalar loop calls each element. Batch scalar forces scalar. Batch selected uses CPU detection.
-Only Richardson uses AVX2 or NEON. This run measured AVX2. Other paths use scalar arithmetic.
-Buffers are filled and warmed before timing. Slices and output use `black_box`. Checks are timed.
-Valid inputs repeat 37 values from 10000 by 1000 and 19 from 0.7 by 0.1. Friction factor: 0.018.
-Each path checks bits, errors, and range flags against the scalar loop. No new dependency is needed.
+Batch scalar forces scalar. Batch selected uses CPU detection. Only Richardson uses SIMD (AVX2 here).
+Setup and warmup are not timed. Each path checks bits, errors, and flags against the scalar loop.
+The benchmark needs no new dependency.
 
 | Function | Type | Elements | Scalar loop ns/element | Batch scalar ns/element | Batch selected ns/element | Kernel |
 |---|---|---|---|---|---|---|
