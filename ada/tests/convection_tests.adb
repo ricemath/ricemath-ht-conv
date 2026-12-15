@@ -55,7 +55,7 @@ procedure Convection_Tests is
       function Lift (V : Scalar_Result) return Estimate_Result
       is (if V.Kind = Success
           then (Success, 0, 0, (0, V.Value, ""))
-          else (V.Kind, V.Name_Length, V.Reason_Length, V.Fault));
+          else (Invalid_Input, V.Name_Length, V.Reason_Length, V.Fault));
       function F (Id : Natural; A : Args) return Estimate_Result
       is (case Id is
             when 0      =>
