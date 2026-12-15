@@ -135,11 +135,11 @@ fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn core::error::Error>> {
             ];
             run(function, true, &a, &b, &c, &mut out)?;
             let reference = out.clone();
-            let mut times = Vec::new();
+            let mut times = [0.0; 3];
             let mut kernel = "scalar";
-            for mode in 0..3 {
+            for (mode, time) in times.iter_mut().enumerate() {
                 force_scalar(mode == 1);
-                times.push(median_time(n, || {
+                *time = median_time(n, || {
                     run(
                         function,
                         mode == 0,
@@ -150,7 +150,7 @@ fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn core::error::Error>> {
                     )?;
                     black_box(&out);
                     Ok(())
-                })?);
+                })?;
                 for (actual, expected) in out.iter().zip(&reference) {
                     match (actual, expected) {
                         (Ok(x), Ok(y)) => {
@@ -164,12 +164,11 @@ fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn core::error::Error>> {
                     kernel = ricemath_ht_conv::batch_kernel();
                 }
             }
-            if let [scalar, batch, selected] = times.as_slice() {
-                writeln!(
-                    output,
-                    "| `{name}` | {kind} | {n} | {scalar:.3} | {batch:.3} | {selected:.3} | {kernel} |"
-                )?;
-            }
+            let [scalar, batch, selected] = times;
+            writeln!(
+                output,
+                "| `{name}` | {kind} | {n} | {scalar:.3} | {batch:.3} | {selected:.3} | {kernel} |"
+            )?;
         }
     }
     force_scalar(false);
