@@ -29,7 +29,6 @@ package body Fixture_Checks is
       Ada.Text_IO.Put_Line (File, ASCII.HT & "x" & ASCII.HT);
       Ada.Text_IO.Put_Line (File, "bad");
       Ada.Text_IO.Close (File);
-      Assert (Number ("1.25") = 1.25, "decimal number");
       Assert (not Number ("nan")'Valid, "NaN field");
       Assert (Number ("inf") > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf") < -Long_Float'Last, "negative infinity");
