@@ -76,7 +76,7 @@ procedure Tube_Bank_Tests is
          "row correction doc example and rows error");
       Assert
         (Tb.Tube_Bank_Max_Velocity_Ratio (Aligned, 2.0, 2.0).Value.Value = Two
-         and Tb.Tube_Bank_Max_Velocity_Ratio (Staggered, 2.0, 0.1).Fault.Name
+         and Tb.Tube_Bank_Max_Velocity_Ratio (Staggered, 1.5, 0.5).Fault.Name
              = "sl_over_d"
          and Tb.Tube_Bank_Max_Velocity_Ratio (Aligned, 1.0, 2.0).Fault.Name
              = "st_over_d",
