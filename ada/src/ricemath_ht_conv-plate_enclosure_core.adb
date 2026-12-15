@@ -76,19 +76,19 @@ package body Ricemath_Ht_Conv.Plate_Enclosure_Core is
               / Sqrt (Sqrt (One + W * W));
       end case;
    end Plate_Value;
-   function Range_Name (Id : Model; A, B, D : Real) return String;
-   function Range_Name (Id : Model; A, B, D : Real) return String is
+   function Enclosure_Range (Id : Model; A, B, D : Real) return String;
+   function Enclosure_Range (Id : Model; A, B, D : Real) return String is
       function Within (V : Real; Lo, Hi : Long_Float) return Boolean
       is (V >= C (Lo) and then V <= C (Hi));
    begin
       case Id is
-         when Ho            =>
+         when Ho     =>
             return (if A <= C (1.0E5) then "" else "ra");
 
-         when Gd            =>
+         when Gd     =>
             return (if Within (A, 3.0E5, 7.0E9) then "" else "ra");
 
-         when Ca            =>
+         when Ca     =>
             if not ((B / (C (0.2) + B)) * A >= C (1.0E3))
               or else not (A <= C (1.0E10))
             then
@@ -98,7 +98,7 @@ package body Ricemath_Ht_Conv.Plate_Enclosure_Core is
             end if;
             return (if Within (D, 1.0, 10.0) then "" else "h_over_l");
 
-         when Me            =>
+         when Me     =>
             if not Within (A, 1.0E4, 1.0E7) then
                return "ra";
             elsif not Within (B, 1.0, 2.0E4) then
@@ -106,6 +106,16 @@ package body Ricemath_Ht_Conv.Plate_Enclosure_Core is
             end if;
             return (if Within (D, 10.0, 40.0) then "" else "h_over_l");
 
+         when others =>
+            return "";
+      end case;
+   end Enclosure_Range;
+   function Plate_Range (Id : Model; A, B, D : Real) return String;
+   function Plate_Range (Id : Model; A, B, D : Real) return String is
+      function Within (V : Real; Lo, Hi : Long_Float) return Boolean
+      is (V >= C (Lo) and then V <= C (Hi));
+   begin
+      case Id is
          when Ll | La | Lq  =>
             if (if Id = Lq then A >= C (5.0E5) else not (A <= C (5.0E5))) then
                return "re";
@@ -131,8 +141,11 @@ package body Ricemath_Ht_Conv.Plate_Enclosure_Core is
                return "re";
             end if;
             return (if A * B >= C (100.0) then "" else "pe");
+
+         when others        =>
+            return "";
       end case;
-   end Range_Name;
+   end Plate_Range;
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
       Enc   : constant Boolean := Id in Ho .. Me;
       Third : constant String :=
@@ -161,7 +174,10 @@ package body Ricemath_Ht_Conv.Plate_Enclosure_Core is
            (No_Value, 0, No_Value_Reason'Length, No_Result (No_Value_Reason));
       end if;
       declare
-         Flag : constant String := Range_Name (Id, A, B, D);
+         Flag : constant String :=
+           (if Enc
+            then Enclosure_Range (Id, A, B, D)
+            else Plate_Range (Id, A, B, D));
       begin
          return (Success, Flag'Length, 0, (Flag'Length, Nu, Flag));
       end;
