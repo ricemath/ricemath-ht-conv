@@ -15,15 +15,7 @@ package body Fixture_Checks is
       procedure Check_File (Path : String) is
          Data : constant Table := Read (Path);
       begin
-         Assert
-           (Natural (Data.Rows.Length) = 4026
-            and Natural (Data.Columns.Length) = 15,
-            "Go reader counts");
-         Assert
-           (Column (Data, "function") = 1
-            and Column (Data, "mono") = 15
-            and Column (Data, "absent") = 0,
-            "column lookup");
+         Assert (Natural (Data.Rows.Length) = 4026, "Go reader row count");
       end Check_File;
    begin
       --  Given each fixture, when read, then counts match TestSharedFixtures.

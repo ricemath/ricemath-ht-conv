@@ -15,7 +15,6 @@ is
    Fixture_Error : exception;
    function Split (Text : String) return Fields.Vector;
    function Read (Path : String) return Table;
-   function Column (Data : Table; Name : String) return Natural;
    function Get
      (Data : Table; Row : Fields.Vector; Name : String) return String;
    function Number (Text : String) return Long_Float;

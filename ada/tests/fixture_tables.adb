@@ -27,22 +27,19 @@ package body Fixture_Tables is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Text : constant String := Ada.Text_IO.Get_Line (File);
+            Row  : constant Fields.Vector := Split (Text);
          begin
             Line := Line + 1;
             if Text'Length = 0 or else Text (Text'First) /= '#' then
-               declare
-                  Row : constant Fields.Vector := Split (Text);
-               begin
-                  if Result.Columns.Is_Empty then
-                     Result.Columns := Row;
-                  elsif Natural (Row.Length) /= Natural (Result.Columns.Length)
-                  then
-                     raise Fixture_Error
-                       with Path & ":" & Line'Image & ": bad row width";
-                  else
-                     Result.Rows.Append (Row);
-                  end if;
-               end;
+               if Result.Columns.Is_Empty then
+                  Result.Columns := Row;
+               elsif Natural (Row.Length) /= Natural (Result.Columns.Length)
+               then
+                  raise Fixture_Error
+                    with Path & ":" & Line'Image & ": bad row width";
+               else
+                  Result.Rows.Append (Row);
+               end if;
             end if;
          end;
       end loop;
@@ -58,13 +55,11 @@ package body Fixture_Tables is
          end if;
          raise;
    end Read;
-   function Column (Data : Table; Name : String) return Natural
-   is (Data.Columns.Find_Index (Name));
    function Get
      (Data : Table; Row : Fields.Vector; Name : String) return String
-   is (if Column (Data, Name) = 0
+   is (if Data.Columns.Find_Index (Name) = 0
        then raise Fixture_Error with "no column " & Name
-       else Row (Column (Data, Name)));
+       else Row (Data.Columns.Find_Index (Name)));
    function Number (Text : String) return Long_Float is
       function From_Bits is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
