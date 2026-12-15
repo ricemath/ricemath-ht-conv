@@ -2,7 +2,7 @@
 
 generic
    with package Numbers is new Numerics (<>);
-private package Ricemath_Ht_Conv.Correlation with
+package Ricemath_Ht_Conv.Correlation with
     SPARK_Mode => Off  --  Correlations use float arithmetic.
 is
    use Numbers;
