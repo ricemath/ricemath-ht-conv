@@ -7,3 +7,4 @@ Baseline Ada replay passed for both precisions. The full gate is running; a new 
 The scalar regression failed with a discriminant check, as expected; the adapter now preserves No_Value. Added an extreme finite Rayleigh check for cube-root overflow.
 The scalar regression now passes. I am checking the maximum finite Rayleigh input and waiting for the complete repository gate.
 Maximum finite Rayleigh failed in Float because cube-root correction cubed its estimate. Replaced it with a division form that avoids overflow; replay will check its rounding.
+Applied overflow-safe cube-root correction and preserved scalar No_Value; the focused build is checking all existing and new tests.
