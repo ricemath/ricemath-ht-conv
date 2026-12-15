@@ -27,3 +27,4 @@ Python PyO3 tests passed (75), ctypes tests passed (261), and the wheel built. T
 Python wheel installation checks and Perl standalone package tests passed. Perl lint passed; repository Perl tests are running.
 All 1265 Perl tests passed. MATLAB lint and Octave tests passed, including 8052 replay rows with zero differences. Excel checks are running.
 Excel checks passed, including all 28 Node tests and the add-in build. The Windows XLL build and harness checks are running.
+XLL build and lint passed. Wine stopped because /run/user/1000 is read-only; rerunning with XDG_RUNTIME_DIR and XDG_CACHE_HOME under /tmp.
