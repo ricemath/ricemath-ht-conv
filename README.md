@@ -15,7 +15,7 @@ Facts about the crate:
 - Every function works with `f32` and `f64`.
 - The crate works without the standard library (`no_std`) when you turn off the default feature `std`.
 - The crate does not allocate memory.
-- The crate has no unsafe code (`#![forbid(unsafe_code)]`).
+- With default features, the crate forbids unsafe code (`#![forbid(unsafe_code)]`).
 - All hard math goes through `libm`. Thus the results are the same bits on every platform.
 - The only dependency is `libm`.
 
@@ -38,6 +38,23 @@ ricemath-ht-conv = "0.1"
 - The crate needs Rust 1.85 or newer.
 - The crate runs on every platform that Rust supports, because it has no code for one platform only.
 - For `no_std`, use `ricemath-ht-conv = { version = "0.1", default-features = false }`.
+
+### Optional SIMD batch kernels
+
+The `simd` feature is off by default. To enable it, use:
+
+```toml
+ricemath-ht-conv = { version = "0.1", features = ["simd"] }
+```
+
+The feature uses AVX2 on supported x86-64 processors and NEON on ARM64.
+Other processors use scalar kernels. On x86-64, AVX2 detection needs `std`.
+Only `richardson_number_batch` currently uses SIMD arithmetic.
+The flat-plate and Petukhov batch functions use scalar kernels.
+Each batch result has the same bits as the scalar function for that element.
+Errors and range flags also stay the same. The SIMD kernels use unsafe intrinsics.
+Speed depends on the function, input size, and processor.
+See `docs/benchmarks.md` in the repository for measured results and the repeat command.
 
 Import a function with a line like this one:
 
