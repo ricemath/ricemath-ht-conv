@@ -83,7 +83,7 @@ procedure Convection_Tests is
             end loop;
          end if;
          Run (T, Names (Id), R, Errors);
-         Assert (Errors.Is_Empty, "fixture replay");
+         Assert (Errors.Is_Empty, Names.Element (Id));
          Assert
            ((if Id < 5 then R.Rows = Counts (Id) else R.Rows > 30), "counts");
          if Id >= 5 then
