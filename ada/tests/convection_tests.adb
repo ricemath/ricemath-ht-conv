@@ -209,7 +209,8 @@ procedure Convection_Tests is
            (F (15, [1.0E4, 1.0, 5.0E5]).Kind = No_Value, "below transition");
          Assert
            (Lift (Core.Factor (0.5, Long_Float'Model_Small, 1.0)).Kind
-            = No_Value, "factor rejects zero and preserves error kind");
+            = No_Value,
+            "factor rejects zero and preserves error kind");
          for Id in 20 .. 21 loop
             Assert (Y (Id, [0.0]) = 1.0, "unheated zero");
             Assert
