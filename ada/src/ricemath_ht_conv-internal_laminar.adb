@@ -1,0 +1,177 @@
+with Ricemath_Ht_Conv.Checks;
+with Ricemath_Ht_Conv.Float_Ops;
+
+package body Ricemath_Ht_Conv.Internal_Laminar is
+   subtype Real is Real_Type;
+   package Chk is new Checks (Numbers);
+   package Ops is new Float_Ops (Real);
+   use Chk;
+   use Ops;
+   function C (V : Long_Float) return Real renames From_F64;
+   Top : constant Long_Float := Long_Float'Last;
+
+   function Re_Flag (Re : Real) return String
+   is (if Outside (Re, 0.0, 2300.0) then "re" else "");
+
+   function Bad_Entry (Re, Pr, D_Over_L : Real) return Boolean
+   is (Is_Bad (Re, False)
+       or else Is_Bad (Pr, False)
+       or else Is_Bad (D_Over_L, True));
+
+   function Entry_Fault (Re, Pr : Real) return Estimate_Result
+   is (if Is_Bad (Re, False)
+       then Bad ("re", False)
+       elsif Is_Bad (Pr, False)
+       then Bad ("pr", False)
+       else Bad ("d_over_l", True));
+
+   function Hausen_Nusselt
+     (Re, Pr, D_Over_L : Real_Type) return Estimate_Result
+   is
+      Gz, G13 : Real;
+   begin
+      if Bad_Entry (Re, Pr, D_Over_L) then
+         return Entry_Fault (Re, Pr);
+      end if;
+      Gz := (D_Over_L * Re) * Pr;
+      G13 := Cbrt (Gz);
+      return
+        Finish
+          (C (3.66) + (C (0.0668) * Gz) / (One + C (0.04) * (G13 * G13)),
+           Re_Flag (Re));
+   end Hausen_Nusselt;
+
+   function Sieder_Tate_Laminar_Nusselt
+     (Re, Pr, D_Over_L, Viscosity_Ratio : Real_Type) return Estimate_Result
+   is
+      G : Real;
+   begin
+      if Bad_Entry (Re, Pr, D_Over_L) then
+         return Entry_Fault (Re, Pr);
+      elsif Is_Bad (Viscosity_Ratio, False) then
+         return Bad ("viscosity_ratio", False);
+      end if;
+      G := Cbrt ((D_Over_L * Re) * Pr) * Powf (Viscosity_Ratio, C (0.14));
+      return
+        Finish
+          (C (1.86) * G,
+           (if Outside (Re, 0.0, 2300.0)
+            then "re"
+            elsif Outside (Pr, 0.48, 16700.0)
+            then "pr"
+            elsif Outside (Viscosity_Ratio, 0.0044, 9.75)
+            then "viscosity_ratio"
+            elsif Outside (G, 2.0, Top)
+            then "gz"
+            else ""));
+   end Sieder_Tate_Laminar_Nusselt;
+
+   function Vdi_Laminar_Mean_Nusselt_T
+     (Re, Pr, D_Over_L : Real_Type) return Estimate_Result
+   is
+      Gz, A, B, Sum : Real;
+   begin
+      if Bad_Entry (Re, Pr, D_Over_L) then
+         return Entry_Fault (Re, Pr);
+      end if;
+      Gz := (Re * Pr) * D_Over_L;
+      A := C (1.615) * Cbrt (Gz) - C (0.7);
+      B :=
+        Powf (C (2.0) / (One + C (22.0) * Pr), C (1.0) / C (6.0)) * Sqrt (Gz);
+      Sum :=
+        C (3.66)
+        * C (3.66)
+        * C (3.66)
+        + C (0.7) * C (0.7) * C (0.7)
+        + A * A * A
+        + B * B * B;
+      return
+        Finish
+          (Cbrt (Sum),
+           (if Outside (Re, 0.0, 2300.0)
+            then "re"
+            elsif Outside (Pr, 0.1, 1000.0)
+            then "pr"
+            else ""));
+   end Vdi_Laminar_Mean_Nusselt_T;
+
+   function Shah_Entry_Mean_Nusselt_T
+     (Re, Pr, D_Over_L : Real_Type) return Estimate_Result
+   is
+      Gz, X, Nu : Real;
+   begin
+      if Bad_Entry (Re, Pr, D_Over_L) then
+         return Entry_Fault (Re, Pr);
+      end if;
+      Gz := (Re * Pr) * D_Over_L;
+      X := One / Gz;
+      if X <= C (0.005) then
+         Nu := C (1.615) * Cbrt (Gz) - C (0.7);
+      elsif X < C (0.03) then
+         Nu := C (1.615) * Cbrt (Gz) - C (0.2);
+      else
+         Nu := C (3.657) + C (0.0499) * Gz;
+      end if;
+      return Finish (Nu, Re_Flag (Re));
+   end Shah_Entry_Mean_Nusselt_T;
+
+   function Aspect_Fault return Estimate_Result
+   is (Invalid_Input, 6, 17, Invalid ("aspect", "must be at most 1"));
+
+   function Shah_London_Rectangular_Nusselt_T
+     (Aspect : Real_Type) return Estimate_Result
+   is
+      Poly : Real := C (-0.548);
+   begin
+      if Is_Bad (Aspect, True) then
+         return Bad ("aspect", True);
+      elsif Aspect > One then
+         return Aspect_Fault;
+      end if;
+      Poly := C (2.702) + Aspect * Poly;
+      Poly := C (-5.119) + Aspect * Poly;
+      Poly := C (4.970) + Aspect * Poly;
+      Poly := C (-2.610) + Aspect * Poly;
+      return Finish (C (7.541) * (One + Aspect * Poly), "");
+   end Shah_London_Rectangular_Nusselt_T;
+
+   function Shah_London_Rectangular_Nusselt_H1
+     (Aspect : Real_Type) return Estimate_Result
+   is
+      Poly : Real := C (-0.1861);
+   begin
+      if Is_Bad (Aspect, True) then
+         return Bad ("aspect", True);
+      elsif Aspect > One then
+         return Aspect_Fault;
+      end if;
+      Poly := C (1.0578) + Aspect * Poly;
+      Poly := C (-2.4765) + Aspect * Poly;
+      Poly := C (3.0853) + Aspect * Poly;
+      Poly := C (-2.0421) + Aspect * Poly;
+      return Finish (C (8.235) * (One + Aspect * Poly), "");
+   end Shah_London_Rectangular_Nusselt_H1;
+
+   function Rectangular_Hydraulic_Diameter
+     (Width, Height : Real_Type) return Scalar_Result
+   is
+      Reason : constant String :=
+        "hydraulic diameter is not finite and positive";
+      Value  : Real;
+   begin
+      if Is_Bad (Width, False) or else Is_Bad (Height, False) then
+         declare
+            E : constant Estimate_Result :=
+              Bad
+                ((if Is_Bad (Width, False) then "width" else "height"), False);
+         begin
+            return (Invalid_Input, E.Name_Length, E.Reason_Length, E.Fault);
+         end;
+      end if;
+      Value := (Two * Width * Height) / (Width + Height);
+      if Is_Finite (Value) and then Value > Zero then
+         return (Success, 0, 0, Value);
+      end if;
+      return (No_Value, 0, Reason'Length, No_Result (Reason));
+   end Rectangular_Hydraulic_Diameter;
+end Ricemath_Ht_Conv.Internal_Laminar;
