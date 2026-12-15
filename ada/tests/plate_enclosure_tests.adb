@@ -9,7 +9,7 @@ with Ricemath_Ht_Conv.Flat_Plate;
 procedure Plate_Enclosure_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
-   Names : constant Fixture_Reader.Row :=
+   Names     : constant Fixture_Reader.Row :=
      ["hollands_horizontal_enclosure_nusselt",
       "globe_dropkin_horizontal_enclosure_nusselt",
       "catton_vertical_enclosure_nusselt",
@@ -24,6 +24,7 @@ procedure Plate_Enclosure_Tests is
       "churchill_ozoe_heat_flux_local_nusselt",
       "unheated_start_laminar_factor",
       "unheated_start_turbulent_factor"];
+   Reference : array (0 .. 13, 1 .. 3) of Long_Float;
    generic
       with package Numbers is new Numerics (<>);
    procedure Check (Path, Extra : String);
@@ -133,7 +134,7 @@ procedure Plate_Enclosure_Tests is
          R      : Fixture_Reader.Report;
          Errors : Fixture_Reader.Row;
       begin
-         Run (T, Names (Id), R, Errors);
+         Run (T, Names.Element (Id), R, Errors);
          for E of Errors loop
             Assert (False, E);
          end loop;
@@ -142,7 +143,7 @@ procedure Plate_Enclosure_Tests is
             and R.Error_Rows = Counts (Id, 2)
             and R.Flagged_Rows = Counts (Id, 3)
             and R.X_Rows = Counts (Id, 4),
-            Names (Id) & " coverage");
+            Names.Element (Id) & " coverage");
       end Standard;
       procedure Extra_Rows;
       procedure Extra_Rows is
@@ -153,44 +154,54 @@ procedure Plate_Enclosure_Tests is
             declare
                Id : Natural := 9;
                A  : constant Args :=
-                 [Real (Fixture_Reader.Number (Row (1))),
-                  (if Row (2) = "-"
+                 [Real (Fixture_Reader.Number (Row.Element (1))),
+                  (if Row.Element (2) = "-"
                    then 1.0
-                   else Real (Fixture_Reader.Number (Row (2))))];
+                   else Real (Fixture_Reader.Number (Row.Element (2))))];
             begin
-               while Id < 13 and then Names (Id) /= Row (0) loop
+               while Id < 13 and then Names.Element (Id) /= Row.Element (0)
+               loop
                   Id := Id + 1;
                end loop;
-               Assert (Names (Id) = Row (0), "known extra function");
+               Assert
+                 (Names.Element (Id) = Row.Element (0),
+                  "known extra function");
                declare
                   Got : constant Estimate_Result := F (Id, A);
                begin
-                  if Row (3) /= "-" then
+                  if Row.Element (3) /= "-" then
                      Assert
                        (Got.Kind = Invalid_Input
-                        and then Got.Fault.Name = Row (3),
+                        and then Got.Fault.Name = Row.Element (3),
                         "extra error kind and name");
                   else
-                     Assert (Got.Kind = Success, "extra value " & Row (0));
+                     Assert
+                       (Got.Kind = Success, "extra value " & Row.Element (0));
                      declare
                         V     : constant Real := Got.Value.Value;
                         Bound : constant Real :=
-                          Real (Fixture_Reader.Number (Row (7)))
+                          Real (Fixture_Reader.Number (Row.Element (7)))
                           * Epsilon
-                          * Real (Fixture_Reader.Number (Row (6)));
+                          * Real (Fixture_Reader.Number (Row.Element (6)));
                      begin
                         Assert
-                          (abs (V - Real (Fixture_Reader.Number (Row (4))))
+                          (abs (V
+                                - Real
+                                    (Fixture_Reader.Number (Row.Element (4))))
                            <= Bound,
-                           "extra route O " & Row (0));
+                           "extra route O " & Row.Element (0));
                         Assert
-                          (abs (V - Real (Fixture_Reader.Number (Row (9))))
+                          (abs (V
+                                - Real
+                                    (Fixture_Reader.Number (Row.Element (9))))
                            <= Bound,
-                           "extra route X " & Row (0));
+                           "extra route X " & Row.Element (0));
                         Assert
                           (Got.Value.Out_Of_Range
-                           = (if Row (8) = "-" then "" else Row (8)),
-                           "extra range " & Row (0));
+                           = (if Row.Element (8) = "-"
+                              then ""
+                              else Row.Element (8)),
+                           "extra range " & Row.Element (0));
                      end;
                   end if;
                end;
@@ -200,9 +211,8 @@ procedure Plate_Enclosure_Tests is
          Assert (Seen >= 150, "extra fixture coverage");
       end Extra_Rows;
       type Grid is array (Positive range <>) of Real;
-      procedure Properties;
-      procedure Properties is
-         Previous : array (12 .. 13) of Real := [1.0, 1.0];
+      procedure Enclosure_Properties;
+      procedure Enclosure_Properties is
       begin
          for Ra of Grid'[0.0, 1000.0, 1708.0, Real'Adjacent (1708.0, 0.0)] loop
             Assert (Y (0, [Ra]) = 1.0, "conduction limit");
@@ -223,6 +233,10 @@ procedure Plate_Enclosure_Tests is
          for Id in 1 .. 3 loop
             Assert (F (Id, [0.0, 7.0, 20.0]).Kind = No_Value, "zero Rayleigh");
          end loop;
+      end Enclosure_Properties;
+      procedure Plate_Properties;
+      procedure Plate_Properties is
+      begin
          for Re of Grid'[1.0E3, 1.0E5, 5.0E5] loop
             for Pr of Grid'[Real (Long_Float'(0.7)), 2.0, 60.0] loop
                Assert
@@ -251,6 +265,11 @@ procedure Plate_Enclosure_Tests is
          Assert
            (F (7, [1.0E4, 1.0, 5.0E5]).Kind = No_Value,
             "far below transition");
+      end Plate_Properties;
+      procedure Factor_Properties;
+      procedure Factor_Properties is
+         Previous : array (12 .. 13) of Real := [1.0, 1.0];
+      begin
          for Id in 12 .. 13 loop
             Assert (Y (Id, [0.0]) = 1.0, "unheated zero");
             Assert
@@ -270,7 +289,7 @@ procedure Plate_Enclosure_Tests is
                Previous (Id) := Y (Id, [R]);
             end loop;
          end loop;
-      end Properties;
+      end Factor_Properties;
       procedure Errors_And_Flux;
       procedure Errors_And_Flux is
       begin
@@ -297,19 +316,54 @@ procedure Plate_Enclosure_Tests is
             end loop;
          end loop;
       end Errors_And_Flux;
+      procedure Cross_Precision;
+      procedure Cross_Precision is
+         type Samples is array (1 .. 3, 1 .. 3) of Float;
+         Enclosures : constant Samples :=
+           [[1000.0, 0.7, 1.5], [1.0E6, 7.0, 2.0], [1.0E7, 100.0, 20.0]];
+         Plates     : constant Samples :=
+           [[5.0E5, 0.7, 5.0E5], [2.0E6, 7.0, 3.0E5], [1.0E5, 100.0, 1.0E5]];
+         A          : Args (1 .. 3);
+         V          : Long_Float;
+      begin
+         for Id in 0 .. 13 loop
+            for I in 1 .. 3 loop
+               for J in 1 .. 3 loop
+                  A (J) :=
+                    Real
+                      ((if Id < 4 then Enclosures (I, J) else Plates (I, J)));
+               end loop;
+               if Id >= 12 then
+                  A (1) := Real (Float (I) / 4.0);
+               end if;
+               V := Long_Float (Y (Id, A));
+               if Mantissa_Digits = 53 then
+                  Reference (Id, I) := V;
+               else
+                  Assert
+                    (abs (V - Reference (Id, I))
+                     <= 32.0 * Long_Float (Epsilon) * Reference (Id, I),
+                     "f32 agrees with f64 " & Names.Element (Id));
+               end if;
+            end loop;
+         end loop;
+      end Cross_Precision;
    begin
       for Id in 0 .. 8 loop
          Standard (Id);
       end loop;
       Extra_Rows;
-      Properties;
+      Enclosure_Properties;
+      Plate_Properties;
+      Factor_Properties;
       Errors_And_Flux;
+      Cross_Precision;
    end Check;
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
 begin
-   Single_Check
-     ("tests/fixtures/values_f32.tsv", "tests/data/heat_flux_plate_f32.tsv");
    Double_Check
      ("tests/fixtures/values.tsv", "tests/data/heat_flux_plate.tsv");
+   Single_Check
+     ("tests/fixtures/values_f32.tsv", "tests/data/heat_flux_plate_f32.tsv");
 end Plate_Enclosure_Tests;
