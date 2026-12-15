@@ -216,6 +216,7 @@ test("skipped lines name only a missing repository file", () => {
       'echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"',
       'echo "SKIPPED: excel/manifest.xml is not present; manifest check"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"',
+      'echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed; aarch64 batch tests"',
     ],
   );
   assert.doesNotMatch(gate, /\bhave(_go|_xll)?\b/);

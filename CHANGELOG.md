@@ -2,6 +2,10 @@
 
 This file lists what is new for a user in each release.
 
+## Unreleased
+
+- Rust: with the feature `simd` on ARM64, `richardson_number_batch` uses NEON lanes. Each result has the bits of the scalar function.
+
 ## 0.1.1 (2026-12-08)
 
 - Rust: install `ricemath-ht-conv` 0.1.1 from crates.io.

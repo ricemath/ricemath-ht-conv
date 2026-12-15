@@ -105,7 +105,7 @@ pub(crate) fn run3<T: Float>(
 /// # Examples
 ///
 /// ```
-/// # #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+/// # #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 /// # {
 /// ricemath_ht_conv::batch::force_scalar_kernel(true);
 /// assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");

@@ -26,6 +26,7 @@ pub(crate) fn active() -> bool {
 /// # Safety
 ///
 /// `a`, `b` and `o` point to `n` valid elements.
+#[target_feature(enable = "neon")]
 unsafe fn div_sq_f64(a: *const f64, b: *const f64, o: *mut f64, n: usize) -> usize {
     let mut i = 0;
     while i + 2 <= n {
@@ -46,6 +47,7 @@ unsafe fn div_sq_f64(a: *const f64, b: *const f64, o: *mut f64, n: usize) -> usi
 /// # Safety
 ///
 /// `a`, `b` and `o` point to `n` valid elements.
+#[target_feature(enable = "neon")]
 unsafe fn div_sq_f32(a: *const f32, b: *const f32, o: *mut f32, n: usize) -> usize {
     let mut i = 0;
     while i + 4 <= n {
