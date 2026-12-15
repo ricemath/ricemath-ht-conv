@@ -27,8 +27,8 @@ package body Fixture_Checks is
       --  Given each fixture, when read, then counts match TestSharedFixtures.
       Check_File ("tests/fixtures/values.tsv");
       Check_File ("tests/fixtures/values_f32.tsv");
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File,
-                          "target/ada/reader-test.tsv");
+      Ada.Text_IO.Create
+        (File, Ada.Text_IO.Out_File, "target/ada/reader-test.tsv");
       Ada.Text_IO.Put_Line (File, "# comment");
       Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b" & ASCII.HT);
       Ada.Text_IO.Put_Line (File, ASCII.HT & "x" & ASCII.HT);
@@ -40,8 +40,8 @@ package body Fixture_Checks is
          Assert (Data.Rows (1).Element (1) = "", "leading empty field");
          Assert (Data.Rows (1).Element (3) = "", "trailing empty field");
       end;
-      Ada.Text_IO.Open (File, Ada.Text_IO.Append_File,
-                        "target/ada/reader-test.tsv");
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.Append_File, "target/ada/reader-test.tsv");
       Ada.Text_IO.Put_Line (File, "bad");
       Ada.Text_IO.Close (File);
       --  Given a bad row, when read, then its physical line is in the error.
@@ -53,8 +53,10 @@ package body Fixture_Checks is
          end;
       exception
          when Fault : Fixture_Error =>
-            Bad := Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (Fault), ":4:") > 0;
+            Bad :=
+              Ada.Strings.Fixed.Index
+                (Ada.Exceptions.Exception_Message (Fault), ":4:")
+              > 0;
       end;
       Assert (Bad, "bad row must name line 4");
       Assert (not Optional_Number ("-").Present, "absent number");
@@ -81,21 +83,27 @@ package body Fixture_Checks is
       package Replay is new Replays (Ricemath_Ht_Conv.Double);
       use Replay;
       Data : constant Table := Read ("tests/fixtures/values.tsv");
-      function Identity (Variant : String; Args : Arguments)
-                         return Ricemath_Ht_Conv.Double.Estimate_Result;
-      function Identity (Variant : String; Args : Arguments)
-                         return Ricemath_Ht_Conv.Double.Estimate_Result is
+      function Identity
+        (Variant : String; Args : Arguments)
+         return Ricemath_Ht_Conv.Double.Estimate_Result;
+      function Identity
+        (Variant : String; Args : Arguments)
+         return Ricemath_Ht_Conv.Double.Estimate_Result
+      is
          pragma Unreferenced (Variant);
       begin
          return (Ricemath_Ht_Conv.Success, 0, 0, (0, Args (1), ""));
       end Identity;
-      Bad : Boolean := False;
+      Bad  : Boolean := False;
    begin
       --  Given wrong values, when replayed, then route O rejects the result.
       begin
          declare
-            Result : constant Report := Run
-              (Data, "churchill_chu_vertical_plate_nusselt", Identity'Access);
+            Result : constant Report :=
+              Run
+                (Data,
+                 "churchill_chu_vertical_plate_nusselt",
+                 Identity'Access);
          begin
             Assert (Result.Rows = 0, "perturbed result accepted");
          end;
