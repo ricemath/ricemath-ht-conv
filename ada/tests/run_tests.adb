@@ -1,4 +1,5 @@
 with Convection_Tests;
+with Plate_Tests;
 with Ada.Containers;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -218,6 +219,7 @@ procedure Run_Tests is
          procedure Run_Replay is new Replay (Double, Args, Echo);
       begin
          Convection_Tests;
+         Plate_Tests;
          Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert
            (Failures.Is_Empty

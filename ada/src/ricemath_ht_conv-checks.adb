@@ -4,7 +4,8 @@ package body Ricemath_Ht_Conv.Checks is
    package Ops is new Float_Ops (Real_Type);
 
    function Is_Bad (V : Real_Type; Zero_Ok : Boolean) return Boolean
-   is (not Ops.Is_Finite (V) or else not (if Zero_Ok then V >= Zero else V > Zero));
+   is (not Ops.Is_Finite (V)
+       or else not (if Zero_Ok then V >= Zero else V > Zero));
 
    function Bad (Name : String; Zero_Ok : Boolean) return Estimate_Result is
       Reason : constant String :=
