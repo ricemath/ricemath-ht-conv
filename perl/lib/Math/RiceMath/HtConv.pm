@@ -825,34 +825,11 @@ No native library was found, or an explicit override names a missing file.
 
 =back
 
-Use C<eval> to catch an exception. Save C<$@> and test its class with C<< $error->isa(...) >>.
-An exception is true in a boolean test and stringifies to C<message>.
-C<throw(%fields)> creates and throws it. All fields have methods of the same name.
-C<status> is the full C status. C<kind> is C<< status & 255 >>. C<kind_name> is its text name.
-C<position> is the zero-based argument index, or undef. When known, C<status> is C<kind + 256 * (position + 1)>.
-C<field> names the input. C<reason> gives the cause.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are undef unless their C detail bits are set.
-Each call has its own buffer. A later successful call does not change an exception.
-C<LibraryNotFound> has C<message> and C<kind_name>; other fields are undef.
-Wrong argument counts croak with a plain message.
+Use C<eval> to catch an exception. Save C<$@> and test its class with C<< $error->isa(...) >>. An exception is true in a boolean test and stringifies to C<message>. C<throw(%fields)> creates and throws it. All fields have methods of the same name. C<status> is the full C status. C<kind> is C<< status & 255 >>. C<kind_name> is its text name. C<position> is the zero-based argument index, or undef. When known, C<status> is C<kind + 256 * (position + 1)>. C<field> names the input. C<reason> gives the cause. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are undef unless their C detail bits are set. Each call has its own buffer. A later successful call does not change an exception. C<LibraryNotFound> has C<message> and C<kind_name>; other fields are undef. Wrong argument counts croak with a plain message.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Plain names pass Perl numbers as C double and compute in f64.
-C<_f32> names round floating inputs to C float and compute in f32.
-The result is a Perl number. An f32 value has about 7 decimal digits.
-Floating inputs are converted by FFI::Platypus. This wrapper has no separate string parser or exact-decimal interface.
-Give valid integer codes and counts: C<heat_flow> is 0 to the fluid or 1 from it; C<layout> is 0 aligned or 1 staggered; C<assisting> is 0 opposing or 1 assisting.
-C<rows> is an unsigned 32-bit count, from 1 to 4294967295.
-Inputs and results are dimensionless except C<width>, C<height> and hydraulic diameter, which share one length unit.
-Range codes are 0 in range, 1 C<re>, 2 C<pr>, 3 C<ra>, 4 C<re_c>, 5 C<viscosity_ratio>, 6 C<h_over_l>, 7 C<st_over_sl>, 8 C<pe>, 9 C<gz>, and 255 other.
-The wrapper returns C results without change. Tests compare result bits and range codes through Perl and C.
-The core was compared with an mpmath oracle at 70 digits. Each reference row has its own error bound.
-The validation report covers 31 functions, with 4026 rows in each precision. The other 23 Perl functions are not in that report.
-Its C<worst> field is the largest error divided by the allowed bound. Values at most 1 meet that bound.
-The largest reported values are 6.160 in f64 (C<dittus_boelter_nusselt>) and 3.887 in f32. The report does not claim that bounds hold above 1.
-These numerical checks do not give a guarantee of physical accuracy outside the correlation's stated range.
-See L<https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/validation-report.json> for the validation report.
+Plain names pass Perl numbers as C double and compute in f64. C<_f32> names round floating inputs to C float and compute in f32. The result is a Perl number. An f32 value has about 7 decimal digits. Floating inputs are converted by FFI::Platypus. This wrapper has no separate string parser or exact-decimal interface. Give valid integer codes and counts: C<heat_flow> is 0 to the fluid or 1 from it; C<layout> is 0 aligned or 1 staggered; C<assisting> is 0 opposing or 1 assisting. C<rows> is an unsigned 32-bit count, from 1 to 4294967295. Inputs and results are dimensionless except C<width>, C<height> and hydraulic diameter, which share one length unit. Range codes are 0 in range, 1 C<re>, 2 C<pr>, 3 C<ra>, 4 C<re_c>, 5 C<viscosity_ratio>, 6 C<h_over_l>, 7 C<st_over_sl>, 8 C<pe>, 9 C<gz>, and 255 other. The wrapper returns C results without change. Tests compare result bits and range codes through Perl and C. The core was compared with an mpmath oracle at 70 digits. Each reference row has its own error bound. The validation report covers 31 functions, with 4026 rows in each precision. The other 23 Perl functions are not in that report. Its C<worst> field is the largest error divided by the allowed bound. Values at most 1 meet that bound. The largest reported values are 6.160 in f64 (C<dittus_boelter_nusselt>) and 3.887 in f32. The report does not claim that bounds hold above 1. These numerical checks do not give a guarantee of physical accuracy outside the correlation's stated range. See L<https://github.com/ricemath/ricemath-ht-conv/blob/HEAD/docs/validation-report.json> for the validation report.
 
 =head1 SEE ALSO
 
@@ -860,8 +837,7 @@ L<Math::RiceMath>, L<Math::RiceMath::HtConv::Error>, L<Math::RiceMath::HtConv::F
 
 =head1 SUPPORT
 
-Report issues at L<https://github.com/ricemath/ricemath-ht-conv/issues>.
-See L<https://metacpan.org/pod/Math::RiceMath::HtConv> for the CPAN module page.
+Report issues at L<https://github.com/ricemath/ricemath-ht-conv/issues>. See L<https://metacpan.org/pod/Math::RiceMath::HtConv> for the CPAN module page.
 
 =head1 AUTHOR
 
@@ -869,7 +845,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option.
-See the distribution LICENSE file and L<https://justanyone.com>.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the distribution LICENSE file and L<https://justanyone.com>.
 
 =cut
