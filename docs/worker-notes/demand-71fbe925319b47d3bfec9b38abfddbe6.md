@@ -7,3 +7,4 @@ Added replay and property tests first; the AUnit build fails because both Ada mo
 Implemented the two public packages and their shared arithmetic/check engine. The first build exposed an Ada discriminant constraint in the scalar-to-estimate test adapter; fixing that before replay.
 The compiler required explicit discriminant variants and vector Element calls in the test adapter. Added the Rust cross-precision cases and separated property procedures to keep them small.
 Focused AUnit tests pass for both precisions, including generated data, input order, scaling, limits, heat-flux boundaries, and cross-precision comparisons. The full tools/gate.sh run is in progress.
+The complete AUnit executable passes in 0.94 seconds. The gate has passed fixture integrity, specs, Rust formatting, clippy, and lint-standard checks; broader language checks continue.
