@@ -62,26 +62,13 @@ package body Fixture_Tables is
          raise;
    end Read;
 
-   function Column (Data : Table; Name : String) return Natural is
-   begin
-      for Index in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns (Index) = Name then
-            return Index;
-         end if;
-      end loop;
-      return 0;
-   end Column;
-
+   function Column (Data : Table; Name : String) return Natural
+   is (Data.Columns.Find_Index (Name));
    function Get
      (Data : Table; Row : Fields.Vector; Name : String) return String
-   is
-      Index : constant Natural := Column (Data, Name);
-   begin
-      if Index = 0 then
-         raise Fixture_Error with "no column " & Name;
-      end if;
-      return Row (Index);
-   end Get;
+   is (if Column (Data, Name) = 0
+       then raise Fixture_Error with "no column " & Name
+       else Row (Column (Data, Name)));
 
    function Number (Text : String) return Long_Float is
       function From_Bits is new
@@ -100,13 +87,8 @@ package body Fixture_Tables is
          raise Fixture_Error with "bad number: " & Text;
    end Number;
 
-   function Optional_Number (Text : String) return Optional_Value is
-   begin
-      if Text = "-" then
-         return (Present => False);
-      end if;
-      return (True, Number (Text));
-   end Optional_Number;
+   function Optional_Number (Text : String) return Optional_Value
+   is (if Text = "-" then (Present => False) else (True, Number (Text)));
 
    package body Replays is
       use Ricemath_Ht_Conv;
@@ -120,6 +102,7 @@ package body Fixture_Tables is
            Ada.Strings.Hash,
            "=");
 
+      procedure Require (Condition : Boolean; Reason : String);
       procedure Require (Condition : Boolean; Reason : String) is
       begin
          if not Condition then
@@ -127,6 +110,7 @@ package body Fixture_Tables is
          end if;
       end Require;
 
+      function Args_Of (Data : Table; Row : Fields.Vector) return Arguments;
       function Args_Of (Data : Table; Row : Fields.Vector) return Arguments is
          Result : Arguments (1 .. 5);
          Count  : Natural := 0;
@@ -146,6 +130,11 @@ package body Fixture_Tables is
          return Result (1 .. Count);
       end Args_Of;
 
+      function Check_Value
+        (Data  : Table;
+         Row   : Fields.Vector;
+         Item  : Numbers.Estimate_Result;
+         Stats : in out Report) return Previous;
       function Check_Value
         (Data  : Table;
          Row   : Fields.Vector;
@@ -183,6 +172,12 @@ package body Fixture_Tables is
          return (Y, Bound);
       end Check_Value;
 
+      procedure Check_Mono
+        (Data    : Table;
+         Row     : Fields.Vector;
+         Item    : Previous;
+         History : in out History_Maps.Map;
+         Stats   : in out Report);
       procedure Check_Mono
         (Data    : Table;
          Row     : Fields.Vector;

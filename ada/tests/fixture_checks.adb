@@ -78,18 +78,6 @@ package body Fixture_Checks is
       Assert (Bad, "empty numeric field rejected");
    end Check_Reader;
 
-   function Select_Rows (Data : Table; Name : String) return Table;
-   function Select_Rows (Data : Table; Name : String) return Table is
-      Result : Table := (Data.Columns, Row_Lists.Empty_Vector);
-   begin
-      for Row of Data.Rows loop
-         if Get (Data, Row, "function") = Name then
-            Result.Rows.Append (Row);
-         end if;
-      end loop;
-      return Result;
-   end Select_Rows;
-
    generic
       with package Numbers is new Ricemath_Ht_Conv.Numerics (<>);
    procedure Check_Valid_Replay (Path : String);
@@ -99,7 +87,7 @@ package body Fixture_Checks is
       use Ricemath_Ht_Conv;
       Data                                  : constant Table := Read (Path);
       Index                                 : Positive := 1;
-      Selected                              : Table;
+      Current                               : Fields.Vector;
       Seen                                  : Fields.Vector;
       function Reference
         (Variant : String; Args : Arguments) return Numbers.Estimate_Result;
@@ -107,13 +95,19 @@ package body Fixture_Checks is
         (Variant : String; Args : Arguments) return Numbers.Estimate_Result
       is
          pragma Unreferenced (Args);
-         Row    : constant Fields.Vector := Selected.Rows (Index);
+         Row    : constant Fields.Vector := Current;
          Fault  : constant String := Get (Data, Row, "error");
          Flag   : constant String := Get (Data, Row, "range");
          Prefix : constant String := "InvalidInput:";
       begin
          Assert (Variant = Get (Data, Row, "variant"), "variant passed");
-         Index := Index + 1;
+         loop
+            Index := Index + 1;
+            exit when Index > Data.Rows.Last_Index;
+            Current := Data.Rows (Index);
+            exit when Get (Data, Current, "function") =
+              Get (Data, Row, "function");
+         end loop;
          if Fault = "NoValue" then
             return (No_Value, 0, 0, No_Result (""));
          elsif Fault /= "-" then
@@ -141,11 +135,11 @@ package body Fixture_Checks is
          begin
             if not Seen.Contains (Name) then
                Seen.Append (Name);
-               Selected := Select_Rows (Data, Name);
-               Index := 1;
+               Index := Data.Rows.Find_Index (Row);
+               Current := Row;
                declare
                   Stats : constant Report :=
-                    Run (Selected, Name, Reference'Access);
+                    Run (Data, Name, Reference'Access);
                begin
                   Total := Total + Stats.Rows;
                   Errors := Errors + Stats.Error_Rows;
