@@ -2,7 +2,7 @@
 //! docs/benchmarks.md. The Cargo test harness runs the measurements in release mode.
 
 #[test]
-fn benchmark_document_has_complete_table() -> Result<(), Box<dyn std::error::Error>> {
+fn benchmark_document_has_complete_table() -> Result<(), Box<dyn core::error::Error>> {
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     assert!(doc.contains("| Function | Type | Elements | Scalar loop ns/element | Batch scalar ns/element | Batch selected ns/element | Kernel |"));
     let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| `")).collect();
@@ -39,10 +39,11 @@ fn benchmark_document_has_complete_table() -> Result<(), Box<dyn std::error::Err
 }
 
 use core::hint::black_box;
+use core::time::Duration;
 use ricemath_ht_conv::natural_external::richardson_number;
 use ricemath_ht_conv::{BatchError, Error, Estimate, Float};
 use std::io::{Write, stdout};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 type Lane<T> = Result<Estimate<T>, Error>;
 const FUNCTIONS: [&str; 3] = [
@@ -119,7 +120,7 @@ fn median_time(
     Ok(samples.into_iter().nth(2).unwrap_or_default())
 }
 
-fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut output = stdout().lock();
     for (function, name) in FUNCTIONS.into_iter().enumerate() {
         for n in [64_u32, 1_000, 100_000] {
@@ -180,7 +181,7 @@ fn measure<T: Float>(kind: &str) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn measure_batches() -> Result<(), Box<dyn std::error::Error>> {
+fn measure_batches() -> Result<(), Box<dyn core::error::Error>> {
     measure::<f32>("f32")?;
     measure::<f64>("f64")
 }
