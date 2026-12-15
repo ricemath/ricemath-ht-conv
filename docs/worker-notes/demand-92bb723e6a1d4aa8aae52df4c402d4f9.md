@@ -3,3 +3,4 @@ I will port enclosure and flat-plate behavior with fixture replay and Rust test 
 I will keep edits within the Ada row scope and run focused tests followed by the gate.
 The merged port already contains all target APIs; I am running its Ada gate to locate remaining failures before changing code.
 Added a regression for scalar No_Value propagation; the existing Lift helper hard-coded Invalid_Input for all scalar faults.
+Baseline Ada replay passed for both precisions. The full gate is running; a new scalar-error regression is checking the adapter before its fix.
