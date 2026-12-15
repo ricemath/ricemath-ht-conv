@@ -1,0 +1,3 @@
+Review the existing Ada enclosure and flat-plate implementation against the repository plan.
+Reduce the task changes to the requested 400-line budget by reusing existing helpers.
+Keep fixture replay and meaningful Rust test coverage, then run the focused Ada tests and gate.
