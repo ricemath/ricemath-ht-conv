@@ -15,6 +15,10 @@ pub(crate) fn name() -> &'static str {
     if crate::simd::x86_64::active() {
         return "avx2";
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::active() {
+        return "neon";
+    }
     "scalar"
 }
 
@@ -31,6 +35,23 @@ pub(crate) fn richardson<T: Float>(gr: &[T], re: &[T], out: &mut [Lane<T>]) {
             let mut ri = [T::ZERO; LANES];
             if let Some(q) = ri.get_mut(..cg.len()) {
                 crate::simd::x86_64::div_sq(cg, cr, q);
+            }
+            for (((x, y), q), o) in cg.iter().zip(cr).zip(&ri).zip(co) {
+                *o = crate::natural_external::richardson_lane(*x, *y, *q);
+            }
+        }
+        return;
+    }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::active() {
+        for ((cg, cr), co) in gr
+            .chunks(LANES)
+            .zip(re.chunks(LANES))
+            .zip(out.chunks_mut(LANES))
+        {
+            let mut ri = [T::ZERO; LANES];
+            if let Some(q) = ri.get_mut(..cg.len()) {
+                crate::simd::aarch64::div_sq(cg, cr, q);
             }
             for (((x, y), q), o) in cg.iter().zip(cr).zip(&ri).zip(co) {
                 *o = crate::natural_external::richardson_lane(*x, *y, *q);
@@ -98,4 +119,10 @@ pub(crate) fn run3<T: Float>(
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd::x86_64::force_scalar(on);
+}
+
+/// The ARM64 form of the test hook: forces the scalar kernel (`true`) or NEON (`false`).
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::aarch64::force_scalar(on);
 }
