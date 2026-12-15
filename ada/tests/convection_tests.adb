@@ -125,6 +125,8 @@ procedure Convection_Tests is
       procedure Properties;
       procedure Properties is
          type Grid is array (Positive range <>) of Real;
+         Res : constant Grid :=
+           [0.1, 1.0, 10.0, 100.0, 1000.0, 1.0E4, 1.0E5, 1.0E6];
       begin
          for Id in 0 .. 1 loop
             Assert
@@ -151,17 +153,7 @@ procedure Convection_Tests is
                declare
                   Previous : Real := 0.0;
                begin
-                  for Re of
-                    Grid'
-                      [Real (Long_Float'(0.1)),
-                       1.0,
-                       10.0,
-                       100.0,
-                       1000.0,
-                       1.0E4,
-                       1.0E5,
-                       1.0E6]
-                  loop
+                  for Re of Res loop
                      Assert (Y (Id, [Re, Pr, 1.5]) > Previous, "rising Re");
                      Previous := Y (Id, [Re, Pr, 1.5]);
                   end loop;

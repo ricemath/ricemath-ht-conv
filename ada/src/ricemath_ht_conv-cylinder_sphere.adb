@@ -24,7 +24,7 @@ is
             A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
             W := Cbrt (C (0.4) / Pr);
             Den := Q (One + W * W);
-            F := (One + (Re / C (282000.0)**C (0.625))**C (0.8));
+            F := (One + (Re / C (282000.0))**C (0.625))**C (0.8);
             return C (0.3) + (A / Den) * F;
 
          when Zukauskas =>
@@ -67,7 +67,7 @@ is
             Blend :=
               (C (6.5)**C (-5.0))
               * Exp (-Re / C (1000.0))
-              + (C (0.031) * (Re**C (0.8))**C (-5.0));
+              + ((C (0.031) * (Re**C (0.8)))**C (-5.0));
             return
               C (0.446)
               * Sqrt (Re)
