@@ -10,13 +10,13 @@ package body Ricemath_Ht_Conv.Correlation is
    function "**" (V, E : Real) return Real renames Powf;
    function Formula (Id : Model; Re, Pr, V : Real; E : out Real) return Real;
    function Formula (Id : Model; Re, Pr, V : Real; E : out Real) return Real is
-      A, W, H, F, N, T, B, G : Real;
+      A, F, N, T, B        : Real;
       type Coefficients is array (1 .. 4) of Long_Float;
-      Cs                     : constant Coefficients :=
+      Cs                   : constant Coefficients :=
         [0.75, 0.51, 0.26, 0.076];
-      Ms                     : constant Coefficients := [0.4, 0.5, 0.6, 0.7];
-      I                      : Positive;
-      X, S, S2, L2, R2, Nu   : Real;
+      Ms                   : constant Coefficients := [0.4, 0.5, 0.6, 0.7];
+      I                    : Positive;
+      X, S, S2, L2, R2, Nu : Real;
    begin
       E := Zero;
       case Id is
@@ -30,9 +30,8 @@ package body Ricemath_Ht_Conv.Correlation is
                R2 := V * V;
                E := (X / ((R2 * R2) * ((S2 * S2) * S))) * Re;
             else
-               Nu :=
-                 (((C (0.386) * A) * Ln (V)) * Q (Re))
-                 / (X**C (0.75) * S**C (1.25));
+               B := ((C (0.386) * A) * Ln (V)) * Q (Re);
+               Nu := B / (X**C (0.75) * S**C (1.25));
                L2 := Ln (V) * Ln (V);
                E := ((L2 * L2) / ((X * X * X) * ((S2 * S2) * S))) * Re;
             end if;
@@ -40,10 +39,9 @@ package body Ricemath_Ht_Conv.Correlation is
 
          when Cb        =>
             A := (C (0.62) * Sqrt (Re)) * Cbrt (Pr);
-            W := Cbrt (C (0.4) / Pr);
-            H := Q (One + W * W);
+            T := Cbrt (C (0.4) / Pr);
             F := (One + (Re / C (282000.0))**C (0.625))**C (0.8);
-            return C (0.3) + (A / H) * F;
+            return C (0.3) + (A / Q (One + T * T)) * F;
 
          when Z         =>
             I :=
@@ -69,13 +67,13 @@ package body Ricemath_Ht_Conv.Correlation is
             return (B * (Pr**C (0.4))) * Q (V);
 
          when Sg        =>
-            G :=
+            T :=
               (C (6.5)**C (-5.0))
               * Exp (-Re / C (1000.0))
               + ((C (0.031) * (Re**C (0.8)))**C (-5.0));
             B := C (0.446) * Sqrt (Re);
             return
-              B * (Pr**C (0.35)) + C (0.528) * (G**C (-0.2)) * (Pr**C (0.42));
+              B * (Pr**C (0.35)) + C (0.528) * (T**C (-0.2)) * (Pr**C (0.42));
       end case;
    end Formula;
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
