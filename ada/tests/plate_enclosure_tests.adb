@@ -100,12 +100,130 @@ procedure Plate_Enclosure_Tests is
            and R.Flagged_Rows = Counts (Id, 3)
            and R.X_Rows = Counts (Id, 4), Names (Id) & " coverage");
       end Standard;
+      procedure Extra_Rows;
+      procedure Extra_Rows is
+         Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Extra);
+         Seen : Natural := 0;
+      begin
+         for Row of Data.Rows loop
+            declare
+               Id : Natural := 9;
+               A : constant Args :=
+                 [Real (Fixture_Reader.Number (Row (1))),
+                  (if Row (2) = "-" then 1.0
+                   else Real (Fixture_Reader.Number (Row (2))))];
+            begin
+               while Id < 13 and then Names (Id) /= Row (0) loop
+                  Id := Id + 1;
+               end loop;
+               Assert (Names (Id) = Row (0), "known extra function");
+               declare
+                  Got : constant Estimate_Result := F (Id, A);
+               begin
+                  if Row (3) /= "-" then
+                     Assert (Got.Kind = Invalid_Input and then
+                       Got.Fault.Name = Row (3), "extra error kind and name");
+                  else
+                     Assert (Got.Kind = Success, "extra value " & Row (0));
+                     declare
+                        V : constant Real := Got.Value.Value;
+                        Bound : constant Real :=
+                          Real (Fixture_Reader.Number (Row (7))) * Epsilon *
+                          Real (Fixture_Reader.Number (Row (6)));
+                     begin
+                        Assert (abs (V - Real (Fixture_Reader.Number
+                          (Row (4)))) <= Bound, "extra route O " & Row (0));
+                        Assert (abs (V - Real (Fixture_Reader.Number
+                          (Row (9)))) <= Bound, "extra route X " & Row (0));
+                        Assert (Got.Value.Out_Of_Range =
+                          (if Row (8) = "-" then "" else Row (8)),
+                          "extra range " & Row (0));
+                     end;
+                  end if;
+               end;
+            end;
+            Seen := Seen + 1;
+         end loop;
+         Assert (Seen >= 150, "extra fixture coverage");
+      end Extra_Rows;
+      type Grid is array (Positive range <>) of Real;
+      procedure Properties;
+      procedure Properties is
+         Previous : array (12 .. 13) of Real := [1.0, 1.0];
+      begin
+         for Ra of Grid'[0.0, 1000.0, 1708.0,
+                          Real'Adjacent (1708.0, 0.0)] loop
+            Assert (Y (0, [Ra]) = 1.0, "conduction limit");
+         end loop;
+         for Ra of Grid'[3.0E5, 1.0E6, 1.0E7] loop
+            Assert (abs (Y (1, [8.0 * Ra, 7.0]) /
+              Y (1, [Ra, 7.0]) / 2.0 - 1.0) <= 32.0 * Epsilon,
+              "cube root scaling");
+            Assert (abs (Y (3, [16.0 * Ra, 7.0, 20.0]) /
+              Y (3, [Ra, 7.0, 20.0]) / 2.0 - 1.0) <= 32.0 * Epsilon,
+              "quarter root scaling");
+         end loop;
+         for Id in 1 .. 3 loop
+            Assert (F (Id, [0.0, 7.0, 20.0]).Kind = No_Value,
+                    "zero Rayleigh");
+         end loop;
+         for Re of Grid'[1.0E3, 1.0E5, 5.0E5] loop
+            for Pr of Grid'[Real (Long_Float'(0.7)), 2.0, 60.0] loop
+               Assert (abs (Y (5, [Re, Pr]) / Y (4, [Re, Pr]) - 2.0)
+                 <= 32.0 * Epsilon, "mean twice local");
+            end loop;
+         end loop;
+         Assert (Y (7, [5.0E5, 2.0, 5.0E5]) = Y (5, [5.0E5, 2.0]),
+                 "transition equals laminar mean");
+         Assert (abs (Y (6, [1.0E7, 2.0]) / Y (6, [1.0E6, 2.0]) /
+           Real (Long_Float'(10.0 ** 0.8)) - 1.0) <= 32.0 * Epsilon,
+           "turbulent scaling");
+         Assert (abs (Y (8, [1.0E4, 1.0E4]) / Y (4, [1.0E4, 1.0E4]) /
+           Real (Long_Float'(0.3387 / 0.332)) - 1.0) < 1.0E-3,
+           "large Prandtl limit");
+         Assert (F (7, [1.0E4, 1.0, 5.0E5]).Kind = No_Value,
+                 "far below transition");
+         for Id in 12 .. 13 loop
+            Assert (Y (Id, [0.0]) = 1.0, "unheated zero");
+            Assert (Y (Id, [Real'Adjacent (1.0, 0.0)]) > 1.0,
+                    "last valid unheated ratio");
+         end loop;
+         for R of Grid'[1.0E-6, Real (Long_Float'(0.1)), 0.5,
+                         Real (Long_Float'(0.9)), Real (Long_Float'(0.999))]
+         loop
+            for Id in 12 .. 13 loop
+               Assert (Y (Id, [R]) > Previous (Id), "rising factor");
+               Previous (Id) := Y (Id, [R]);
+            end loop;
+         end loop;
+      end Properties;
+      procedure Errors_And_Flux;
+      procedure Errors_And_Flux is
+      begin
+         Assert (F (7, [-1.0, Nan, 0.0]).Fault.Name = "re", "first re");
+         Assert (F (7, [5.0E5, Nan, 0.0]).Fault.Name = "pr", "first pr");
+         Assert (F (7, [5.0E5, 1.0, 0.0]).Fault.Name = "re_c", "first re_c");
+         Assert (F (9, [5.0E5, 0.1]).Value.Out_Of_Range = "re",
+                 "strict heat flux bound overrides pr");
+         for Re of Grid'[1.0E3, 1.0E5] loop
+            for Pr of Grid'[Real (Long_Float'(0.7)), 7.0, 100.0] loop
+               Assert (abs (Y (9, [Re, Pr]) / Y (4, [Re, Pr]) /
+                 Real (Long_Float'(0.453 / 0.332)) - 1.0) <= 8.0 * Epsilon,
+                 "heat flux ratio");
+            end loop;
+            for Pr of Grid'[1.0, 3.0, 10.0, 30.0, 100.0] loop
+               Assert (abs (Y (11, [Re, Pr]) / Y (9, [Re, Pr]) - 1.0)
+                 < 0.025, "heat flux forms agree");
+            end loop;
+         end loop;
+      end Errors_And_Flux;
    begin
       for Id in 0 .. 8 loop
          Standard (Id);
       end loop;
-      Assert (Extra'Length > 0, "extra fixture path");
-      Assert (Y (0, [0.0]) = 1.0, "conduction");
+      Extra_Rows;
+      Properties;
+      Errors_And_Flux;
    end Check;
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
