@@ -54,6 +54,7 @@ procedure Convection_Tests is
       end F;
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
+      Seen     : Natural := 0;
       procedure Standard (Id, Count : Natural);
       procedure Standard (Id, Count : Natural) is
          function Eval (Variant : String; A : Args) return Estimate_Result;
@@ -63,63 +64,44 @@ procedure Convection_Tests is
             return F (Id, A);
          end Eval;
          procedure Run is new Replay (Numbers, Args, Eval);
-         T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         T      : Fixture_Reader.Table := Fixture_Reader.Read (Path);
          R      : Fixture_Reader.Report;
          Errors : Fixture_Reader.Row;
       begin
-         Run (T, Names (Id), R, Errors);
-         Assert (Errors.Is_Empty and R.Rows = Count, "fixture replay");
-      end Standard;
-      procedure More;
-      procedure More is
-         T     : constant Fixture_Reader.Table := Fixture_Reader.Read (Extra);
-         Count : Natural := 0;
-         procedure Row_Check (R : Fixture_Reader.Row);
-         procedure Row_Check (R : Fixture_Reader.Row) is
-            function N (I : Natural) return Long_Float
-            is (Fixture_Reader.Number (R (I)));
-            Id : Natural := 5;
-         begin
-            while Names (Id) /= R (0) loop
-               Id := Id + 1;
-            end loop;
+         if Id >= 5 then
             declare
-               Got : constant Estimate_Result :=
-                 F (Id, [Real (N (1)), Real (N (2)), Real (N (3))]);
-               V   : constant Long_Float :=
-                 (if Got.Kind = Success
-                  then Long_Float (Got.Value.Value)
-                  else 0.0);
+               Data : Fixture_Reader.Table := Fixture_Reader.Read (Extra);
             begin
-               if R (7) /= "-" then
-                  Assert
-                    (Got.Kind = Invalid_Input and then Got.Fault.Name = R (7),
-                     "error kind and name");
-               else
-                  Assert (Got.Kind = Success, "value kind");
-                  Assert
-                    (abs (V - N (4))
-                     <= N (6) * Long_Float (Epsilon) * abs (N (4)),
-                     "oracle");
-                  Assert
-                    (Got.Value.Out_Of_Range
-                     = (if R (8) = "-" then "" else R (8)),
-                     "range");
-                  Assert
-                    (Mantissa_Digits /= 53
-                     or else abs (V - N (5)) <= 1.0E-12 * abs (N (5)),
-                     "route X");
-                  Count := Count + 1;
-               end if;
+               Data.Rows.Prepend (Data.Columns);
+               T.Rows.Clear;
+               for V of Data.Rows loop
+                  T.Rows.Append
+                    (Fixture_Reader.Row'
+                       [V (0),
+                        "",
+                        V (1),
+                        V (2),
+                        V (3),
+                        V (1),
+                        V (1),
+                        (if V (7) = "-" then "-" else "InvalidInput:" & V (7)),
+                        V (4),
+                        V (4),
+                        V (4),
+                        V (6),
+                        (if V (8) = "-" then "in" else V (8)),
+                        (if Mantissa_Digits = 53 then V (5) else "-"),
+                        "-"]);
+               end loop;
             end;
-         end Row_Check;
-      begin
-         Row_Check (T.Columns);
-         for R of T.Rows loop
-            Row_Check (R);
-         end loop;
-         Assert (Count >= 100, "extra coverage");
-      end More;
+         end if;
+         Run (T, Names (Id), R, Errors);
+         Assert (Errors.Is_Empty, "fixture replay");
+         Assert ((if Id < 5 then R.Rows = Count else R.Rows > 30), "counts");
+         if Id >= 5 then
+            Seen := Seen + R.Rows - R.Error_Rows;
+         end if;
+      end Standard;
       type Grid is array (Positive range <>) of Real;
       Previous : Real;
       Res      : constant Grid :=
@@ -159,7 +141,10 @@ procedure Convection_Tests is
       Standard (2, 53);
       Standard (3, 194);
       Standard (4, 132);
-      More;
+      Standard (5, 0);
+      Standard (6, 0);
+      Standard (7, 0);
+      Assert (Seen >= 100, "extra coverage");
    end Check;
    procedure Single_Check is new Check (Single);
    procedure Double_Check is new Check (Double);
