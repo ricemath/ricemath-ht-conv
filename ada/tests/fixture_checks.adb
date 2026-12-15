@@ -15,8 +15,10 @@ package body Fixture_Checks is
       procedure Check_File (Path : String) is
          Data : constant Table := Read (Path);
       begin
-         Assert (Natural (Data.Rows.Length) = 4026, "Go reader row count");
-         Assert (Natural (Data.Columns.Length) = 15, "all columns");
+         Assert
+           (Natural (Data.Rows.Length) = 4026
+            and Natural (Data.Columns.Length) = 15,
+            "Go reader counts");
          Assert
            (Column (Data, "function") = 1
             and Column (Data, "mono") = 15
@@ -48,7 +50,7 @@ package body Fixture_Checks is
       when Fault : Fixture_Error =>
          Assert
            (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (Fault), ":4:")
+              (Ada.Exceptions.Exception_Message (Fault), ": 4:")
             > 0,
             "bad row must name line 4");
    end Check_Reader;

@@ -38,11 +38,7 @@ package body Fixture_Tables is
                   elsif Natural (Row.Length) /= Natural (Result.Columns.Length)
                   then
                      raise Fixture_Error
-                       with
-                         Path
-                         & ":"
-                         & Line'Image (2 .. Line'Image'Last)
-                         & ": bad row width";
+                       with Path & ":" & Line'Image & ": bad row width";
                   else
                      Result.Rows.Append (Row);
                   end if;
@@ -175,10 +171,6 @@ package body Fixture_Tables is
                Stats.Flagged_Rows := Stats.Flagged_Rows + 1;
             end if;
             Require (Y'Valid and then abs (Y - Oracle) <= Bound, "route O");
-            if Unit_Value > 0.0 then
-               Stats.Worst :=
-                 Long_Float'Max (Stats.Worst, abs (Y - Oracle) / Unit_Value);
-            end if;
             if F ("x") /= "-" then
                Stats.X_Rows := Stats.X_Rows + 1;
                Require

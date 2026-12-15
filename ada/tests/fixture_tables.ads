@@ -25,8 +25,6 @@ is
       type Arguments is array (Positive range <>) of N.Real_Type;
       type Report is record
          Rows, Error_Rows, Flagged_Rows, X_Rows, Mono_Steps : Natural := 0;
-         Worst                                              : Long_Float :=
-           0.0;
       end record;
       function Run
         (Data     : Table;
