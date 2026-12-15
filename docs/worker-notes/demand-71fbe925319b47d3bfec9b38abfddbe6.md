@@ -8,3 +8,4 @@ Wine still selects the protected /run/user runtime path despite XDG_RUNTIME_DIR.
 - 2026-12-15T07:07:05Z launcher: no commit for 60 s; 910 s elapsed. Files changed so far: ada/src/ricemath_ht_conv-correlation.adb, ada/src/ricemath_ht_conv-correlation.ads, ada/src/ricemath_ht_conv-enclosure.ads, ada/src/ricemath_ht_conv-flat_plate.ads, ada/tests/convection_tests.adb, docs/worker-notes/demand-71fbe925319b47d3bfec9b38abfddbe6.md.
 The temporary-directory override also leaves Wine on /run/user. The final full-gate replay is confirming the same environment-only block; Ada checks are still green.
 The final gate replay again passed MATLAB and Excel. Waiting for XLL completion; no source or test changes were made after the passing Ada run.
+Stopped with all Ada code and tests complete. Gate cannot finish GATE GREEN: the final XLL Wine harness cannot create /run/user/1000/wine on the read-only filesystem; gnatcheck is unavailable.
