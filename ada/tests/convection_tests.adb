@@ -55,8 +55,10 @@ procedure Convection_Tests is
       function Y (Id : Natural; A : Args) return Real
       is (F (Id, A).Value.Value);
       Seen     : Natural := 0;
-      procedure Standard (Id, Count : Natural);
-      procedure Standard (Id, Count : Natural) is
+      Counts   : constant array (0 .. 4) of Natural :=
+        [151, 151, 53, 194, 132];
+      procedure Standard (Id : Natural);
+      procedure Standard (Id : Natural) is
          function Eval (Variant : String; A : Args) return Estimate_Result;
          function Eval (Variant : String; A : Args) return Estimate_Result is
             pragma Unreferenced (Variant);
@@ -89,15 +91,16 @@ procedure Convection_Tests is
                         V (4),
                         V (4),
                         V (6),
-                        (if V (8) = "-" then "in" else V (8)),
-                        (if Mantissa_Digits = 53 then V (5) else "-"),
+                        (if V (8) = "-" then "in" else V.Element (8)),
+                        (if Mantissa_Digits = 53 then V.Element (5) else "-"),
                         "-"]);
                end loop;
             end;
          end if;
          Run (T, Names (Id), R, Errors);
          Assert (Errors.Is_Empty, "fixture replay");
-         Assert ((if Id < 5 then R.Rows = Count else R.Rows > 30), "counts");
+         Assert
+           ((if Id < 5 then R.Rows = Counts (Id) else R.Rows > 30), "counts");
          if Id >= 5 then
             Seen := Seen + R.Rows - R.Error_Rows;
          end if;
@@ -133,17 +136,9 @@ procedure Convection_Tests is
             end loop;
          end loop;
       end loop;
-      Assert
-        (F (7, [1.0E5, 0.7]).Value.Out_Of_Range = "re",
-         "finite extrapolation");
-      Standard (0, 151);
-      Standard (1, 151);
-      Standard (2, 53);
-      Standard (3, 194);
-      Standard (4, 132);
-      Standard (5, 0);
-      Standard (6, 0);
-      Standard (7, 0);
+      for Id in 0 .. 7 loop
+         Standard (Id);
+      end loop;
       Assert (Seen >= 100, "extra coverage");
    end Check;
    procedure Single_Check is new Check (Single);

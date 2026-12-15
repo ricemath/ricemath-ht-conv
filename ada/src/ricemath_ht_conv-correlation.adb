@@ -8,13 +8,9 @@ package body Ricemath_Ht_Conv.Correlation is
    function Q (V : Real) return Real
    is (Sqrt (Sqrt (V)));
    function "**" (V, E : Real) return Real renames Powf;
-   function Formula
-     (Id : Model; Re, Pr, V : Real; Effective : out Real) return Real;
-   function Formula
-     (Id : Model; Re, Pr, V : Real; Effective : out Real) return Real
-   is
+   function Formula (Id : Model; Re, Pr, V : Real; E : out Real) return Real;
+   function Formula (Id : Model; Re, Pr, V : Real; E : out Real) return Real is
       A, W, H, F, N, T, B, G : Real;
-      Coef, M                : Long_Float;
       type Coefficients is array (1 .. 4) of Long_Float;
       Cs                     : constant Coefficients :=
         [0.75, 0.51, 0.26, 0.076];
@@ -22,7 +18,7 @@ package body Ricemath_Ht_Conv.Correlation is
       I                      : Positive;
       X, S, S2, L2, R2, Nu   : Real;
    begin
-      Effective := Zero;
+      E := Zero;
       case Id is
          when Ac | Asph =>
             X := (V - One) * C (0.5);
@@ -32,13 +28,13 @@ package body Ricemath_Ht_Conv.Correlation is
             if Id = Asph then
                Nu := ((C (0.74) * A) * Q (X * Re)) / (V * S**C (1.25));
                R2 := V * V;
-               Effective := (X / ((R2 * R2) * ((S2 * S2) * S))) * Re;
+               E := (X / ((R2 * R2) * ((S2 * S2) * S))) * Re;
             else
                Nu :=
                  (((C (0.386) * A) * Ln (V)) * Q (Re))
                  / (X**C (0.75) * S**C (1.25));
                L2 := Ln (V) * Ln (V);
-               Effective := ((L2 * L2) / ((X * X * X) * ((S2 * S2) * S))) * Re;
+               E := ((L2 * L2) / ((X * X * X) * ((S2 * S2) * S))) * Re;
             end if;
             return Nu;
 
@@ -55,10 +51,8 @@ package body Ricemath_Ht_Conv.Correlation is
               + Boolean'Pos (Re >= C (40.0))
               + Boolean'Pos (Re >= C (1000.0))
               + Boolean'Pos (Re >= C (2.0E5));
-            Coef := Cs (I);
-            M := Ms (I);
             N := C ((if Pr <= C (10.0) then 0.37 else 0.36));
-            return ((C (Coef) * (Re**C (M))) * (Pr**N)) * Q (Pr / V);
+            return ((C (Cs (I)) * (Re**C (Ms (I)))) * (Pr**N)) * Q (Pr / V);
 
          when Wh        =>
             T := Cbrt (Re);
@@ -89,9 +83,9 @@ package body Ricemath_Ht_Conv.Correlation is
       end case;
    end Formula;
    function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
-      Ann              : constant Boolean := Id in Ac | Asph;
-      First            : constant String := (if Ann then "ra" else "re");
-      Third            : constant String :=
+      Ann      : constant Boolean := Id in Ac | Asph;
+      First    : constant String := (if Ann then "ra" else "re");
+      Third    : constant String :=
         (if Ann
          then "diameter_ratio"
          elsif Id = Z
@@ -99,15 +93,13 @@ package body Ricemath_Ht_Conv.Correlation is
          elsif Id in Wh | Pl
          then "viscosity_ratio"
          else "");
-      Pos              : constant String :=
-        "must be finite and greater than 0";
-      Nonneg           : constant String := "must be finite and at least 0";
-      Ratio            : constant String :=
-        "must be finite and greater than 1";
+      Pos      : constant String := "must be finite and greater than 0";
+      Nonneg   : constant String := "must be finite and at least 0";
+      Ratio    : constant String := "must be finite and greater than 1";
       function Bad (N, R : String) return Estimate_Result
       is (Invalid_Input, N'Length, R'Length, Invalid (N, R));
       type Bounds is array (1 .. 4) of Long_Float;
-      Limits           : constant array (Model) of Bounds :=
+      Limits   : constant array (Model) of Bounds :=
         [[1.0E2, 1.0E7, 0.0, 0.0],
          [1.0E2, 1.0E4, 0.0, 0.0],
          [0.0, 0.0, 0.0, 0.0],
@@ -116,9 +108,9 @@ package body Ricemath_Ht_Conv.Correlation is
          [0.1, 1.0E5, 0.0, 0.0],
          [2.0E3, 1.2E5, 1.0, 7.0],
          [2.0E3, 9.0E4, 0.7, 176.0]];
-      L                : constant Bounds := Limits (Id);
-      Nu, Effective, R : Real;
-      Reason           : constant String :=
+      L        : constant Bounds := Limits (Id);
+      Nu, E, R : Real;
+      Reason   : constant String :=
         "the correlation gives no finite value greater than 0 here";
    begin
       if not Is_Finite (A)
@@ -133,11 +125,11 @@ package body Ricemath_Ht_Conv.Correlation is
       then
          return Bad (Third, (if Ann then Ratio else Pos));
       end if;
-      Nu := Formula (Id, A, B, D, Effective);
+      Nu := Formula (Id, A, B, D, E);
       if not Is_Finite (Nu) or else not (Nu > Zero) then
          return (No_Value, 0, Reason'Length, No_Result (Reason));
       end if;
-      R := (if Ann then Effective else A);
+      R := (if Ann then E else A);
       declare
          Flag : constant String :=
            (if Id = Cb
