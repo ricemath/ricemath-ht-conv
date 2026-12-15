@@ -12,3 +12,4 @@ The core Rust suite and C unit tests passed. The gate is continuing through wrap
 The full workspace suite, documentation tests, SIMD Clippy and all SIMD batch tests passed. The no_std test build is now running.
 - 2026-12-15T02:56:40Z launcher: no commit for 61 s; 427 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, AGENTS.md, README.md, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_ht_conv.gpr, ada/src/ricemath_ht_conv.adb, ada/src/ricemath_ht_conv.ads, ada/tests/gate.mjs, ada/tests/run_tests.adb.
 No_std host tests, Rust documentation, microcontroller builds and C smoke tests passed. The gate is running the language binding checks.
+The gate stopped at Go Staticcheck because its default cache is read-only in this sandbox. Re-running the unchanged gate with XDG_CACHE_HOME under /tmp.
