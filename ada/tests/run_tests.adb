@@ -183,7 +183,9 @@ procedure Run_Tests is
             pragma Unreferenced (Variant, A);
             R : Row;
          begin
-            while T.Rows (Current) (Col (T, "function")) /= "gnielinski" loop
+            while T.Rows (Current) (Col (T, "function"))
+              /= "gnielinski_nusselt"
+            loop
                Current := Current + 1;
             end loop;
             R := T.Rows (Current);
@@ -206,13 +208,14 @@ procedure Run_Tests is
                  (Success,
                   Name'Length,
                   0,
-                  (Name'Length,
-                   (if Bad then 0.0 else Number (R (Col (T, "o"))), Name)));
+                  (Value        =>
+                     (if Bad then 0.0 else Number (R (Col (T, "o")))),
+                   Out_Of_Range => Name));
             end;
          end Echo;
          procedure Run_Replay is new Replay (Double, Args, Echo);
       begin
-         Run_Replay (T, "gnielinski", Reported, Failures);
+         Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert
            (Failures.Is_Empty
             and Reported.Rows > 0
@@ -222,7 +225,7 @@ procedure Run_Tests is
             "replay accepts oracle and errors");
          Bad := True;
          Current := 0;
-         Run_Replay (T, "gnielinski", Reported, Failures);
+         Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert (not Failures.Is_Empty, "replay rejects wrong values");
       end Check_Replay;
       procedure Check_Api (Test : in out Fixture) is
