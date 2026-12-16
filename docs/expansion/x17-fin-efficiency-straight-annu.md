@@ -42,3 +42,7 @@ Status: nothing built. Every function of the task text is left out, with the rea
   `MANIFEST`.
 - Permission to add a module line and re-exports to `src/lib.rs`, and a spec file `spec/fin.yaml`.
 - A text source for the formulas (a heat transfer textbook or paper) with `read: direct`.
+
+## C ABI and wasm/TypeScript
+
+Nothing is built in Rust for this row, so no function is added to `capi/` or `wasm/`; nothing is built for this part.
