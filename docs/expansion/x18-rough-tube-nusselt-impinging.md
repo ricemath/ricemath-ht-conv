@@ -5,6 +5,8 @@ present or left out, with the reasons below.
 
 C ABI (`capi/`) and wasm/TypeScript part: nothing to add, because this file lists no built function; no export was written.
 
+Python part (ctypes and pyo3): nothing to add, because this file lists no built function; no binding was written.
+
 ## Search result
 
 - `src/internal_turbulent.rs` has `gnielinski_nusselt(re, pr, fd)` and the rough friction factors
