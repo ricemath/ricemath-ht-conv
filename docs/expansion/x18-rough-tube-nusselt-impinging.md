@@ -3,6 +3,8 @@
 Status: nothing built. No new source, test or spec file. Each function of the task text is already
 present or left out, with the reasons below.
 
+C ABI (`capi/`) and wasm/TypeScript part: nothing to add, because this file lists no built function; no export was written.
+
 ## Search result
 
 - `src/internal_turbulent.rs` has `gnielinski_nusselt(re, pr, fd)` and the rough friction factors
