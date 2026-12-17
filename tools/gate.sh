@@ -28,7 +28,8 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
+  aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -403,6 +404,23 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo clippy and cargo test --features simd (AVX2 kernels)"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd --test batch
+
+step "batch benchmark document checks"
+cargo test --offline --locked $J --features simd --bench batch benchmark_document_has_complete_table
+
+step "cargo clippy and batch tests for aarch64 (NEON kernels)"
+cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
+if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+else
+  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed; aarch64 batch tests"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -481,6 +499,11 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
 # Gates in other worktrees can run at the same time: wait for the golangci-lint lock, do not fail.
+# The default cache directory may be unwritable (sandbox, other user): fall back to a temp directory.
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint" 2>/dev/null; then
+  export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+  mkdir -p "$GOLANGCI_LINT_CACHE"
+fi
 (cd go && golangci-lint run --allow-serial-runners --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
@@ -734,6 +757,13 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/xll/fixture_results.tsv
 # LoadLibraryW searches beside the executable for this module name.
 # Keep the repository working directory for the harness documentation checks.
+# Wine needs a private, writable runtime directory; fall back to a temp one when the session has none.
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -w "$XDG_RUNTIME_DIR" ]; then
+  XDG_RUNTIME_DIR="${TMPDIR:-/tmp}/xdg-runtime-$(id -u)"
+  mkdir -p "$XDG_RUNTIME_DIR"
+  chmod 700 "$XDG_RUNTIME_DIR"
+  export XDG_RUNTIME_DIR
+fi
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe ricemath_htconv.xll target/xll/fixture_results.tsv tests/fixtures
 

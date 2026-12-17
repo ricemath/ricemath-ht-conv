@@ -161,7 +161,45 @@ fn wrong_lengths_error_and_write_nothing() {
     assert_ne!(err.to_string(), "");
 }
 
+#[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+/// With the feature, both kernels give the scalar bits; the hook forces the scalar kernel.
+#[cfg(all(feature = "simd", target_arch = "x86_64", feature = "std"))]
+#[test]
+fn both_kernels_equal_scalar() {
+    use ricemath_ht_conv::batch::force_scalar_kernel;
+    force_scalar_kernel(false);
+    let want = if std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), want);
+    check_all::<f64>();
+    check_all::<f32>();
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    check_all::<f64>();
+    check_all::<f32>();
+    force_scalar_kernel(false);
+}
+
+/// On ARM64 with the feature, the NEON kernel and the scalar kernel give the same bits.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn neon_kernel_equals_scalar() {
+    use ricemath_ht_conv::batch::force_scalar_kernel;
+    force_scalar_kernel(false);
+    assert_eq!(batch_kernel(), "neon");
+    check_all::<f64>();
+    check_all::<f32>();
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    check_all::<f64>();
+    check_all::<f32>();
+    force_scalar_kernel(false);
 }

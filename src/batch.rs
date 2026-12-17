@@ -18,7 +18,8 @@ use core::fmt;
 
 use crate::{Error, Estimate, Float};
 
-/// The name of the lane kernel in use. It is `"scalar"`.
+/// The name of the lane kernel in use. It is `"scalar"`, `"avx2"` with the feature `simd`
+/// on an `x86_64` processor with AVX2, or `"neon"` with the feature `simd` on ARM64.
 ///
 /// # Usage
 ///
@@ -27,14 +28,14 @@ use crate::{Error, Estimate, Float};
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_ht_conv::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_ht_conv::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 ///
 /// # See also
 ///
 /// - [`BatchError`]: the error of a wrong slice length.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
 
@@ -132,7 +133,7 @@ pub fn richardson_number_batch<T: Float>(
     out: &mut [Result<Estimate<T>, Error>],
 ) -> Result<(), BatchError> {
     check(gr.len(), &[re.len(), out.len()])?;
-    kernel::run2(gr, re, out, crate::natural_external::richardson_number);
+    kernel::richardson(gr, re, out);
     Ok(())
 }
 
@@ -170,3 +171,8 @@ pub fn petukhov_nusselt_batch<T: Float>(
     kernel::run3(re, pr, fd, out, crate::petukhov_nusselt);
     Ok(())
 }
+
+// Test control for integration tests of the processor dispatch.
+#[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[doc(hidden)]
+pub use kernel::force_scalar_kernel;

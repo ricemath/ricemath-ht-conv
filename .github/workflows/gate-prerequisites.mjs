@@ -21,7 +21,12 @@ const tools =
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+const targets = [
+  "thumbv7em-none-eabihf",
+  "wasm32-unknown-unknown",
+  "x86_64-pc-windows-gnu",
+  "aarch64-unknown-linux-gnu",
+];
 const officeTools = ["eslint", "prettier"];
 const officePackages = ["@types/node", "typescript-eslint"];
 
@@ -207,12 +212,13 @@ test("tool loop matches the prerequisite list", () => {
   assert.deepEqual(listed, tools);
 });
 
-test("skipped lines name only a missing repository file", () => {
+test("skipped lines name only a missing repository file or an optional emulator", () => {
   const skipped = gate.split("\n").filter((line) => line.includes("SKIPPED"));
   assert.deepEqual(
     skipped.map((line) => line.trim()),
     [
       'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+      'echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed; aarch64 batch tests"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"',
       'echo "SKIPPED: excel/manifest.xml is not present; manifest check"',
       'echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"',
@@ -460,32 +466,58 @@ test("crates.io package fails when cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release workflow publishes on a v tag with the organization token only", () => {
+function releaseWorkflowProblems(workflow) {
+  const problems = [];
+  if (/id-token/.test(workflow)) problems.push("id-token");
+  if (/crates-io-auth-action/.test(workflow)) problems.push("crates-io-auth-action");
+  if ((workflow.match(/secrets\./g) ?? []).length !== 1) problems.push("secrets count");
+  const publish = workflow.indexOf("\n  publish-crate:\n");
+  if (publish === -1) return [...problems, "no publish-crate"];
+  const job = workflow.slice(publish);
+  const step =
+    "      - if: steps.exists.outputs.found == 'false'\n" +
+    "        run: cargo publish --locked\n" +
+    "        env:\n" +
+    "          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+  if (!job.includes(step)) problems.push("publish step form");
+  return problems;
+}
+
+test("release workflow publishes on a v tag with the organisation token only", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/release.yml"), "utf8");
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+  assert.deepEqual(releaseWorkflowProblems(workflow), []);
   const publish = workflow.indexOf("\n  publish-crate:\n");
-  assert.notEqual(publish, -1);
   const check = workflow.slice(0, publish);
   const job = workflow.slice(publish);
-  assert.doesNotMatch(check, /secrets\./);
-  assert.doesNotMatch(workflow, /id-token/);
   assert.match(job, /^    needs: check$/m);
   assert.match(job, /^    environment: crates-io$/m);
+  assert.match(job, /^    permissions:\n      contents: read\n    steps:/m);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(job, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.equal(job.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 1);
   const uses = workflow.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
   assert.ok(uses.length >= 4);
   for (const line of uses) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
   }
+});
+
+test("release workflow check fails when the token is at job level or in a second step", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/release.yml"), "utf8");
+  const token = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
+  const jobLevel = workflow.replace(
+    "    environment: crates-io\n",
+    `    environment: crates-io\n    env:\n      ${token}\n`,
+  );
+  assert.notEqual(jobLevel, workflow);
+  assert.notDeepEqual(releaseWorkflowProblems(jobLevel), []);
+  const secondStep = `${workflow}      - run: echo\n        env:\n          ${token}\n`;
+  assert.notDeepEqual(releaseWorkflowProblems(secondStep), []);
 });
 
 test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
