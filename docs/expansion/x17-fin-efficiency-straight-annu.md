@@ -50,3 +50,7 @@ Nothing is built in Rust for this row, so no function is added to `capi/` or `wa
 ## Python (ctypes and pyo3)
 
 Nothing is built in Rust for this part, so no Python function is added (ctypes or pyo3); nothing is built for this part.
+
+## Go (go/)
+
+Nothing is built in Rust for this part, so no function is added to the native Go port (go/); nothing is built for this part.
