@@ -1,0 +1,12 @@
+name = "ricemath-ht-conv"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath-ht-conv C library: convection heat transfer correlations."
+homepage = "https://github.com/ricemath/ricemath-ht-conv/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
