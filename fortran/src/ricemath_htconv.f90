@@ -7,42 +7,114 @@ module ricemath_htconv
   public :: htconv_estimate, htconv_estimate_f32, htconv_error_detail
   public :: htconv_error_kind, htconv_error_kind_name, htconv_version
   public :: htconv_detail_field, htconv_detail_reason
-  public :: dittus_boelter_nusselt, dittus_boelter_nusselt_f32, gnielinski_nusselt
-  public :: gnielinski_nusselt_f32, petukhov_friction_factor, petukhov_friction_factor_f32
-  public :: sieder_tate_turbulent_nusselt, sieder_tate_turbulent_nusselt_f32, colburn_nusselt
-  public :: colburn_nusselt_f32, petukhov_nusselt, petukhov_nusselt_f32
-  public :: hausen_nusselt, hausen_nusselt_f32, sieder_tate_laminar_nusselt
-  public :: sieder_tate_laminar_nusselt_f32, flat_plate_laminar_local_nusselt, flat_plate_laminar_local_nusselt_f32
-  public :: flat_plate_laminar_average_nusselt, flat_plate_laminar_average_nusselt_f32, flat_plate_turbulent_local_nusselt
-  public :: flat_plate_turbulent_local_nusselt_f32, flat_plate_mixed_average_nusselt, flat_plate_mixed_average_nusselt_f32
-  public :: churchill_ozoe_flat_plate_local_nusselt, churchill_ozoe_flat_plate_local_nusselt_f32, churchill_bernstein_cylinder_nusselt
-  public :: churchill_bernstein_cylinder_nusselt_f32, zukauskas_cylinder_nusselt, zukauskas_cylinder_nusselt_f32
-  public :: whitaker_sphere_nusselt, whitaker_sphere_nusselt_f32, churchill_chu_vertical_plate_nusselt
-  public :: churchill_chu_vertical_plate_nusselt_f32, churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_vertical_plate_laminar_nusselt_f32
-  public :: churchill_chu_horizontal_cylinder_nusselt, churchill_chu_horizontal_cylinder_nusselt_f32, churchill_sphere_natural_nusselt
-  public :: churchill_sphere_natural_nusselt_f32, horizontal_plate_upper_hot_nusselt, horizontal_plate_upper_hot_nusselt_f32
-  public :: horizontal_plate_lower_hot_nusselt, horizontal_plate_lower_hot_nusselt_f32, hollands_horizontal_enclosure_nusselt
-  public :: hollands_horizontal_enclosure_nusselt_f32, globe_dropkin_horizontal_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt_f32
-  public :: catton_vertical_enclosure_nusselt, catton_vertical_enclosure_nusselt_f32, macgregor_emery_vertical_enclosure_nusselt
-  public :: macgregor_emery_vertical_enclosure_nusselt_f32, concentric_cylinders_conductivity_ratio, concentric_cylinders_conductivity_ratio_f32
-  public :: concentric_spheres_conductivity_ratio, concentric_spheres_conductivity_ratio_f32, zukauskas_tube_bank_nusselt
-  public :: zukauskas_tube_bank_nusselt_f32, zukauskas_row_correction, zukauskas_row_correction_f32
-  public :: tube_bank_max_velocity_ratio, tube_bank_max_velocity_ratio_f32, fand_cylinder_nusselt
-  public :: fand_cylinder_nusselt_f32, perkins_leppert_cylinder_nusselt, perkins_leppert_cylinder_nusselt_f32
-  public :: sanitjai_goldstein_cylinder_nusselt, sanitjai_goldstein_cylinder_nusselt_f32, flat_plate_laminar_heat_flux_local_nusselt
-  public :: flat_plate_laminar_heat_flux_local_nusselt_f32, flat_plate_turbulent_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt_f32
-  public :: churchill_ozoe_heat_flux_local_nusselt, churchill_ozoe_heat_flux_local_nusselt_f32, unheated_start_laminar_factor
-  public :: unheated_start_laminar_factor_f32, unheated_start_turbulent_factor, unheated_start_turbulent_factor_f32
-  public :: seban_shimazaki_nusselt, seban_shimazaki_nusselt_f32, skupinski_nusselt
-  public :: skupinski_nusselt_f32, lyon_nusselt, lyon_nusselt_f32
-  public :: vdi_laminar_mean_nusselt_t, vdi_laminar_mean_nusselt_t_f32, shah_entry_mean_nusselt_t
-  public :: shah_entry_mean_nusselt_t_f32, shah_london_rectangular_nusselt_t, shah_london_rectangular_nusselt_t_f32
-  public :: shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_h1_f32, rectangular_hydraulic_diameter
-  public :: rectangular_hydraulic_diameter_f32, haaland_friction_factor, haaland_friction_factor_f32
-  public :: swamee_jain_friction_factor, swamee_jain_friction_factor_f32, colebrook_friction_factor
-  public :: colebrook_friction_factor_f32, mixed_convection_nusselt, mixed_convection_nusselt_f32
-  public :: richardson_number, richardson_number_f32, popiel_churchill_vertical_cylinder_nusselt
-  public :: popiel_churchill_vertical_cylinder_nusselt_f32, kuehn_goldstein_horizontal_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt_f32
+  public :: dittus_boelter_nusselt
+  public :: dittus_boelter_nusselt_f32
+  public :: gnielinski_nusselt
+  public :: gnielinski_nusselt_f32
+  public :: petukhov_friction_factor
+  public :: petukhov_friction_factor_f32
+  public :: sieder_tate_turbulent_nusselt
+  public :: sieder_tate_turbulent_nusselt_f32
+  public :: colburn_nusselt
+  public :: colburn_nusselt_f32
+  public :: petukhov_nusselt
+  public :: petukhov_nusselt_f32
+  public :: hausen_nusselt
+  public :: hausen_nusselt_f32
+  public :: sieder_tate_laminar_nusselt
+  public :: sieder_tate_laminar_nusselt_f32
+  public :: flat_plate_laminar_local_nusselt
+  public :: flat_plate_laminar_local_nusselt_f32
+  public :: flat_plate_laminar_average_nusselt
+  public :: flat_plate_laminar_average_nusselt_f32
+  public :: flat_plate_turbulent_local_nusselt
+  public :: flat_plate_turbulent_local_nusselt_f32
+  public :: flat_plate_mixed_average_nusselt
+  public :: flat_plate_mixed_average_nusselt_f32
+  public :: churchill_ozoe_flat_plate_local_nusselt
+  public :: churchill_ozoe_flat_plate_local_nusselt_f32
+  public :: churchill_bernstein_cylinder_nusselt
+  public :: churchill_bernstein_cylinder_nusselt_f32
+  public :: zukauskas_cylinder_nusselt
+  public :: zukauskas_cylinder_nusselt_f32
+  public :: whitaker_sphere_nusselt
+  public :: whitaker_sphere_nusselt_f32
+  public :: churchill_chu_vertical_plate_nusselt
+  public :: churchill_chu_vertical_plate_nusselt_f32
+  public :: churchill_chu_vertical_plate_laminar_nusselt
+  public :: churchill_chu_vertical_plate_laminar_nusselt_f32
+  public :: churchill_chu_horizontal_cylinder_nusselt
+  public :: churchill_chu_horizontal_cylinder_nusselt_f32
+  public :: churchill_sphere_natural_nusselt
+  public :: churchill_sphere_natural_nusselt_f32
+  public :: horizontal_plate_upper_hot_nusselt
+  public :: horizontal_plate_upper_hot_nusselt_f32
+  public :: horizontal_plate_lower_hot_nusselt
+  public :: horizontal_plate_lower_hot_nusselt_f32
+  public :: hollands_horizontal_enclosure_nusselt
+  public :: hollands_horizontal_enclosure_nusselt_f32
+  public :: globe_dropkin_horizontal_enclosure_nusselt
+  public :: globe_dropkin_horizontal_enclosure_nusselt_f32
+  public :: catton_vertical_enclosure_nusselt
+  public :: catton_vertical_enclosure_nusselt_f32
+  public :: macgregor_emery_vertical_enclosure_nusselt
+  public :: macgregor_emery_vertical_enclosure_nusselt_f32
+  public :: concentric_cylinders_conductivity_ratio
+  public :: concentric_cylinders_conductivity_ratio_f32
+  public :: concentric_spheres_conductivity_ratio
+  public :: concentric_spheres_conductivity_ratio_f32
+  public :: zukauskas_tube_bank_nusselt
+  public :: zukauskas_tube_bank_nusselt_f32
+  public :: zukauskas_row_correction
+  public :: zukauskas_row_correction_f32
+  public :: tube_bank_max_velocity_ratio
+  public :: tube_bank_max_velocity_ratio_f32
+  public :: fand_cylinder_nusselt
+  public :: fand_cylinder_nusselt_f32
+  public :: perkins_leppert_cylinder_nusselt
+  public :: perkins_leppert_cylinder_nusselt_f32
+  public :: sanitjai_goldstein_cylinder_nusselt
+  public :: sanitjai_goldstein_cylinder_nusselt_f32
+  public :: flat_plate_laminar_heat_flux_local_nusselt
+  public :: flat_plate_laminar_heat_flux_local_nusselt_f32
+  public :: flat_plate_turbulent_heat_flux_local_nusselt
+  public :: flat_plate_turbulent_heat_flux_local_nusselt_f32
+  public :: churchill_ozoe_heat_flux_local_nusselt
+  public :: churchill_ozoe_heat_flux_local_nusselt_f32
+  public :: unheated_start_laminar_factor
+  public :: unheated_start_laminar_factor_f32
+  public :: unheated_start_turbulent_factor
+  public :: unheated_start_turbulent_factor_f32
+  public :: seban_shimazaki_nusselt
+  public :: seban_shimazaki_nusselt_f32
+  public :: skupinski_nusselt
+  public :: skupinski_nusselt_f32
+  public :: lyon_nusselt
+  public :: lyon_nusselt_f32
+  public :: vdi_laminar_mean_nusselt_t
+  public :: vdi_laminar_mean_nusselt_t_f32
+  public :: shah_entry_mean_nusselt_t
+  public :: shah_entry_mean_nusselt_t_f32
+  public :: shah_london_rectangular_nusselt_t
+  public :: shah_london_rectangular_nusselt_t_f32
+  public :: shah_london_rectangular_nusselt_h1
+  public :: shah_london_rectangular_nusselt_h1_f32
+  public :: rectangular_hydraulic_diameter
+  public :: rectangular_hydraulic_diameter_f32
+  public :: haaland_friction_factor
+  public :: haaland_friction_factor_f32
+  public :: swamee_jain_friction_factor
+  public :: swamee_jain_friction_factor_f32
+  public :: colebrook_friction_factor
+  public :: colebrook_friction_factor_f32
+  public :: mixed_convection_nusselt
+  public :: mixed_convection_nusselt_f32
+  public :: richardson_number
+  public :: richardson_number_f32
+  public :: popiel_churchill_vertical_cylinder_nusselt
+  public :: popiel_churchill_vertical_cylinder_nusselt_f32
+  public :: kuehn_goldstein_horizontal_cylinder_nusselt
+  public :: kuehn_goldstein_horizontal_cylinder_nusselt_f32
   integer(c_int32_t), parameter, public :: HTCONV_OK = 0_c_int32_t
   integer(c_int32_t), parameter, public :: HTCONV_INVALID_INPUT = 1_c_int32_t
   integer(c_int32_t), parameter, public :: HTCONV_NO_VALUE = 2_c_int32_t

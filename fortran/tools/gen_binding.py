@@ -164,8 +164,8 @@ def module(funcs):
         "  public :: htconv_detail_field, htconv_detail_reason",
     ]
     names = [f[0] for f in funcs]
-    for i in range(0, len(names), 3):
-        lines.append("  public :: " + ", ".join(names[i:i + 3]))
+    for name in names:
+        lines.append(f"  public :: {name}")
     for n, v in CONSTS:
         lines.append(f"  integer(c_int32_t), parameter, public :: {n} = {v}_c_int32_t")
     lines.append(FIXED_TYPES.rstrip("\n"))
