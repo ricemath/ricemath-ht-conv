@@ -9,6 +9,7 @@ Python part (ctypes and pyo3): nothing to add, because this file lists no built 
 
 Go part (`go/`): nothing to add, because this file lists no built function; no port was written.
 Ada and Perl part: nothing to add, because this file lists no built function; no port or binding was written.
+MATLAB/Octave and Excel (Office.js and XLL) part: nothing to add, because this file lists no built function; no wrapper was written.
 
 ## Search result
 
