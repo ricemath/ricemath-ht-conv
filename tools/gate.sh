@@ -499,6 +499,11 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
 # Gates in other worktrees can run at the same time: wait for the golangci-lint lock, do not fail.
+# The default cache directory may be unwritable (sandbox, other user): fall back to a temp directory.
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint" 2>/dev/null; then
+  export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+  mkdir -p "$GOLANGCI_LINT_CACHE"
+fi
 (cd go && golangci-lint run --allow-serial-runners --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
@@ -752,6 +757,13 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/xll/fixture_results.tsv
 # LoadLibraryW searches beside the executable for this module name.
 # Keep the repository working directory for the harness documentation checks.
+# Wine needs a private, writable runtime directory; fall back to a temp one when the session has none.
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -w "$XDG_RUNTIME_DIR" ]; then
+  XDG_RUNTIME_DIR="${TMPDIR:-/tmp}/xdg-runtime-$(id -u)"
+  mkdir -p "$XDG_RUNTIME_DIR"
+  chmod 700 "$XDG_RUNTIME_DIR"
+  export XDG_RUNTIME_DIR
+fi
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe ricemath_htconv.xll target/xll/fixture_results.tsv tests/fixtures
 

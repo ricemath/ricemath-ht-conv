@@ -58,3 +58,7 @@ Nothing is built in Rust for this part, so no Ada or Perl function is added; not
 ## Go (go/)
 
 Nothing is built in Rust for this part, so no function is added to the native Go port (go/); nothing is built for this part.
+
+## MATLAB/Octave and Excel (matlab/, excel/, excel-xll/)
+
+Nothing is built in Rust for this part, so no MATLAB/Octave function and no Excel function (Office.js or XLL) is added; nothing is built for this part.
