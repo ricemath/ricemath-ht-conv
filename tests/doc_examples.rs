@@ -43,6 +43,7 @@ fn readme_block_3_f32_and_f64() {
 fn readme_example(name: &str) -> String {
     forced_convection_example(name)
         .or_else(|| natural_convection_example(name))
+        .or_else(|| duct_example(name))
         .or_else(|| extension_example(name))
         .or_else(|| method_example(name))
         .unwrap_or_else(|| panic!("no example for {name}"))
@@ -175,17 +176,8 @@ fn natural_convection_example(name: &str) -> Option<String> {
     })
 }
 
-/// The submodule examples of [`readme_example`]. `None` if `name` is not one of them.
-fn extension_example(name: &str) -> Option<String> {
-    use ricemath_ht_conv::cylinder_sphere::{
-        fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt,
-        sanitjai_goldstein_cylinder_nusselt,
-    };
-    use ricemath_ht_conv::flat_plate::{
-        churchill_ozoe_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt,
-        flat_plate_turbulent_heat_flux_local_nusselt, unheated_start_laminar_factor,
-        unheated_start_turbulent_factor,
-    };
+/// The friction and duct flow examples of [`readme_example`]. `None` if `name` is not one of them.
+fn duct_example(name: &str) -> Option<String> {
     use ricemath_ht_conv::internal_classic::{
         lyon_nusselt, seban_shimazaki_nusselt, skupinski_nusselt,
     };
@@ -196,10 +188,6 @@ fn extension_example(name: &str) -> Option<String> {
     };
     use ricemath_ht_conv::internal_turbulent::{
         colebrook_friction_factor, haaland_friction_factor, swamee_jain_friction_factor,
-    };
-    use ricemath_ht_conv::natural_external::{
-        kuehn_goldstein_horizontal_cylinder_nusselt, mixed_convection_nusselt,
-        popiel_churchill_vertical_cylinder_nusselt, richardson_number,
     };
     Some(match name {
         "haaland_friction_factor" => format!("{:?}", haaland_friction_factor(50000.0_f64, 0.001)),
@@ -227,6 +215,26 @@ fn extension_example(name: &str) -> Option<String> {
         "seban_shimazaki_nusselt" => format!("{:?}", seban_shimazaki_nusselt(10000.0_f64)),
         "skupinski_nusselt" => format!("{:?}", skupinski_nusselt(10000.0_f64)),
         "lyon_nusselt" => format!("{:?}", lyon_nusselt(10000.0_f64)),
+        _ => return None,
+    })
+}
+
+/// The flux, start and external examples of [`readme_example`]. `None` if `name` is not one of them.
+fn extension_example(name: &str) -> Option<String> {
+    use ricemath_ht_conv::cylinder_sphere::{
+        fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt,
+        sanitjai_goldstein_cylinder_nusselt,
+    };
+    use ricemath_ht_conv::flat_plate::{
+        churchill_ozoe_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt,
+        flat_plate_turbulent_heat_flux_local_nusselt, unheated_start_laminar_factor,
+        unheated_start_turbulent_factor,
+    };
+    use ricemath_ht_conv::natural_external::{
+        kuehn_goldstein_horizontal_cylinder_nusselt, mixed_convection_nusselt,
+        popiel_churchill_vertical_cylinder_nusselt, richardson_number,
+    };
+    Some(match name {
         "flat_plate_laminar_heat_flux_local_nusselt" => format!(
             "{:?}",
             flat_plate_laminar_heat_flux_local_nusselt(50000.0_f64, 3.0)
