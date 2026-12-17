@@ -69,9 +69,7 @@
        MAIN.
            ACCEPT WS-PATH FROM ENVIRONMENT "RICEMATH_HT_CONV_RESULTS"
            IF WS-PATH = SPACES
-               DISPLAY "replay: RICEMATH_HT_CONV_RESULTS is not set"
-               MOVE 2 TO RETURN-CODE
-               STOP RUN
+               MOVE "target/cobol/fixture_results.tsv" TO WS-PATH
            END-IF
            OPEN INPUT RESULTS
            IF WS-FS NOT = "00"
