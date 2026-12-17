@@ -52,6 +52,7 @@
        01  WS-HEX                     PIC X(16).
        01  WS-BYTES                   PIC X(8).
        01  WS-I                       BINARY-LONG.
+       01  WS-K                     BINARY-LONG.
        01  WS-J                       BINARY-LONG.
        01  WS-HI                      BINARY-LONG.
        01  WS-LO                      BINARY-LONG.
@@ -118,13 +119,13 @@
            END-IF
            UNSTRING WS-ARGHEX DELIMITED BY "," OR SPACE INTO HEX-ARG(1) HEX-ARG(2)
                HEX-ARG(3) HEX-ARG(4) HEX-ARG(5)
-           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
-               IF HEX-ARG(WS-I) NOT = SPACES AND HEX-ARG(WS-I) NOT = "-"
-                   MOVE HEX-ARG(WS-I) TO WS-HEX
+           PERFORM VARYING WS-K FROM 1 BY 1 UNTIL WS-K > 5
+               IF HEX-ARG(WS-K) NOT = SPACES AND HEX-ARG(WS-K) NOT = "-"
+                   MOVE HEX-ARG(WS-K) TO WS-HEX
                    PERFORM HEX-TO-BYTES
-                   MOVE WS-BYTES TO ARG-X(WS-I)
+                   MOVE WS-BYTES TO ARG-X(WS-K)
                ELSE
-                   MOVE LOW-VALUES TO ARG-X(WS-I)
+                   MOVE LOW-VALUES TO ARG-X(WS-K)
                END-IF
            END-PERFORM
            INITIALIZE HTCONV-ESTIMATE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
