@@ -392,13 +392,12 @@ macro_rules! flow {
 
 /// The f64 and f32 functions of a tube bank correlation with a layout code and reals.
 macro_rules! layout {
-    ($(#[$attr:meta])* $n64:ident, $n32:ident, $core:ident, $($a:ident),+) => {
-        layout!(@one [$(#[$attr])*] $n64, f64, $core, $($a),+);
-        layout!(@one [$(#[$attr])*] $n32, f32, $core, $($a),+);
+    ($n64:ident, $n32:ident, $core:ident, $($a:ident),+) => {
+        layout!(@one $n64, f64, $core, $($a),+);
+        layout!(@one $n32, f32, $core, $($a),+);
     };
-    (@one [$(#[$attr:meta])*] $name:ident, $t:ty, $core:ident, $($a:ident),+) => {
+    (@one $name:ident, $t:ty, $core:ident, $($a:ident),+) => {
         #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
-        $(#[$attr])*
         #[pyfunction]
         #[pyo3(pass_module)]
         fn $name<'py>(
@@ -433,6 +432,35 @@ macro_rules! row_correction {
             let layout = code(m, 1, layout)?;
             let result = m.py().detach(|| {
                 ricemath_ht_conv::tube_bank::zukauskas_row_correction::<$t>(tube_layout_of(layout)?, rows)
+            });
+            finish(m, &names, result)
+        }
+    )+};
+}
+
+/// The f64 and f32 functions of the maximum velocity ratio (a layout code and two pitch ratios).
+/// The body names `st_over_d` and `sl_over_d` itself: they are the public parameter names.
+macro_rules! velocity_ratio {
+    ($($name:ident: $t:ty),+) => {$(
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            layout: &Bound<'py, PyAny>,
+            st_over_d: &Bound<'py, PyAny>,
+            sl_over_d: &Bound<'py, PyAny>,
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = ["layout", "st_over_d", "sl_over_d"];
+            let layout = code(m, 1, layout)?;
+            let st_over_d = <$t as Real>::of(m, 2, st_over_d)?;
+            let sl_over_d = <$t as Real>::of(m, 3, sl_over_d)?;
+            let result = m.py().detach(|| {
+                ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio::<$t>(
+                    tube_layout_of(layout)?,
+                    st_over_d,
+                    sl_over_d,
+                )
             });
             finish(m, &names, result)
         }
@@ -656,13 +684,7 @@ layout!(
     st_over_sl
 );
 row_correction!(zukauskas_row_correction: f64, zukauskas_row_correction_f32: f32);
-layout!(
-    tube_bank_max_velocity_ratio,
-    tube_bank_max_velocity_ratio_f32,
-    tube_bank_max_velocity_ratio,
-    st_over_d,
-    sl_over_d
-);
+velocity_ratio!(tube_bank_max_velocity_ratio: f64, tube_bank_max_velocity_ratio_f32: f32);
 
 /// Adds the functions to the module.
 macro_rules! add_functions {
