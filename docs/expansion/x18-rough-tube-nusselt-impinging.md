@@ -7,6 +7,8 @@ C ABI (`capi/`) and wasm/TypeScript part: nothing to add, because this file list
 
 Python part (ctypes and pyo3): nothing to add, because this file lists no built function; no binding was written.
 
+Go part (`go/`): nothing to add, because this file lists no built function; no port was written.
+
 ## Search result
 
 - `src/internal_turbulent.rs` has `gnielinski_nusselt(re, pr, fd)` and the rough friction factors
