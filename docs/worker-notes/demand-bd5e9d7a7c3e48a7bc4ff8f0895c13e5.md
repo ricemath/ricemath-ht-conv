@@ -2,3 +2,4 @@ x17 fin efficiency, Ada and Perl: the x17 doc lists nothing built, so add no cod
 Plan: add one section to the doc saying so for Ada and Perl, run tools/gate.sh, commit.
 - 2026-12-17T00:15:07Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
 - 2026-12-17T00:16:08Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
+- 2026-12-17T00:17:12Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
