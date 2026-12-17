@@ -1,0 +1,307 @@
+"""Write the Fortran binding and its test dispatcher from the C header. Standard library only.
+
+Run `python3 -I fortran/tools/gen_binding.py` to write the files, or add `--check` to compare.
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+HEADER = ROOT / "capi/include/ricemath_htconv.h"
+HAND = {"error_kind", "error_kind_name", "version"}
+KIND = {"double": "real(c_double)", "float": "real(c_float)",
+        "int32_t": "integer(c_int32_t)", "uint32_t": "integer(c_int32_t)"}
+CONSTS = [("HTCONV_OK", 0), ("HTCONV_INVALID_INPUT", 1), ("HTCONV_NO_VALUE", 2),
+          ("HTCONV_OUT_OF_RANGE", 3), ("HTCONV_NULL_POINTER", 4), ("HTCONV_PANIC", 5),
+          ("HTCONV_UNKNOWN_ERROR", 6), ("HTCONV_HEAT_FLOW_TO_FLUID", 0),
+          ("HTCONV_HEAT_FLOW_FROM_FLUID", 1), ("HTCONV_TUBE_LAYOUT_ALIGNED", 0),
+          ("HTCONV_TUBE_LAYOUT_STAGGERED", 1)]
+
+FIXED_TYPES = """
+  !> Result of an estimate: the value and a flag (0 inside the validity range, else the
+  !> range code of the first input outside it).
+  type, bind(C) :: htconv_estimate
+    real(c_double) :: value = 0.0_c_double
+    integer(c_int32_t) :: out_of_range = 0_c_int32_t
+  end type htconv_estimate
+  type, bind(C) :: htconv_estimate_f32
+    real(c_float) :: value = 0.0_c_float
+    integer(c_int32_t) :: out_of_range = 0_c_int32_t
+  end type htconv_estimate_f32
+  !> Detail of an error: the code, which members are set, and the name and reason texts.
+  type, bind(C) :: htconv_error_detail
+    integer(c_int32_t) :: code = 0_c_int32_t
+    integer(c_int32_t) :: set = 0_c_int32_t
+    integer(c_int64_t) :: expected = 0_c_int64_t
+    integer(c_int64_t) :: found = 0_c_int64_t
+    integer(c_int64_t) :: index = 0_c_int64_t
+    real(c_double) :: expected_value = 0.0_c_double
+    real(c_double) :: found_value = 0.0_c_double
+    character(kind=c_char) :: field(32) = c_null_char
+    character(kind=c_char) :: reason(128) = c_null_char
+  end type htconv_error_detail
+
+  interface
+    function c_error_kind(code) bind(C, name="rm_htconv_error_kind") result(kind)
+      import :: c_int32_t
+      integer(c_int32_t), value :: code
+      integer(c_int32_t) :: kind
+    end function c_error_kind
+    function c_error_kind_name(code) bind(C, name="rm_htconv_error_kind_name") &
+        result(text)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: code
+      type(c_ptr) :: text
+    end function c_error_kind_name
+    function c_version() bind(C, name="rm_htconv_version") result(text)
+      import :: c_ptr
+      type(c_ptr) :: text
+    end function c_version
+"""
+
+FIXED_PROCS = """
+contains
+
+  !> The error kind of a status code: 1 invalid input, 2 no value, 3 out of range,
+  !> 4 null pointer, 5 panic, 6 unknown error.
+  function htconv_error_kind(code) result(kind)
+    integer(c_int32_t), intent(in) :: code
+    integer(c_int32_t) :: kind
+    kind = c_error_kind(code)
+  end function htconv_error_kind
+
+  !> The name of the error kind of a status code.
+  function htconv_error_kind_name(code) result(text)
+    integer(c_int32_t), intent(in) :: code
+    character(len=:), allocatable :: text
+    text = from_c(c_error_kind_name(code))
+  end function htconv_error_kind_name
+
+  !> The version of the C library.
+  function htconv_version() result(text)
+    character(len=:), allocatable :: text
+    text = from_c(c_version())
+  end function htconv_version
+
+  !> The name of the input that an error names, or an empty text.
+  function htconv_detail_field(detail) result(text)
+    type(htconv_error_detail), intent(in) :: detail
+    character(len=:), allocatable :: text
+    text = from_chars(detail%field)
+  end function htconv_detail_field
+
+  !> The reason text of an error, or an empty text.
+  function htconv_detail_reason(detail) result(text)
+    type(htconv_error_detail), intent(in) :: detail
+    character(len=:), allocatable :: text
+    text = from_chars(detail%reason)
+  end function htconv_detail_reason
+
+  function from_chars(chars) result(text)
+    character(kind=c_char), intent(in) :: chars(:)
+    character(len=:), allocatable :: text
+    integer :: n, i
+    n = 0
+    do while (n < size(chars))
+      if (chars(n + 1) == c_null_char) exit
+      n = n + 1
+    end do
+    allocate (character(len=n) :: text)
+    do i = 1, n
+      text(i:i) = chars(i)
+    end do
+  end function from_chars
+
+  function from_c(ptr) result(text)
+    type(c_ptr), intent(in) :: ptr
+    character(len=:), allocatable :: text
+    character(kind=c_char), pointer :: chars(:)
+    integer :: n, i
+    if (.not. c_associated(ptr)) then
+      text = ''
+      return
+    end if
+    call c_f_pointer(ptr, chars, [256])
+    n = 0
+    do while (n < 255)
+      if (chars(n + 1) == c_null_char) exit
+      n = n + 1
+    end do
+    allocate (character(len=n) :: text)
+    do i = 1, n
+      text(i:i) = chars(i)
+    end do
+  end function from_c
+"""
+
+
+def parse(text):
+    """Return (name, [(ctype, argname)], precision) for each estimate function."""
+    out = []
+    for m in re.finditer(r"(?m)^int32_t rm_htconv_(\w+)\((.*)\);$", text):
+        name, params = m.groups()
+        if name in HAND:
+            continue
+        args = []
+        for p in params.split(", "):
+            ctype, arg = p.rsplit(" ", 1)
+            args.append((ctype.strip(), arg.lstrip("*")))
+        out.append((name, args[:-2], "f32" if name.endswith("_f32") else "f64"))
+    return out
+
+
+def module(funcs):
+    """Build src/ricemath_htconv.f90."""
+    lines = [
+        "! Generated by python3 -I fortran/tools/gen_binding.py. Do not edit by hand.",
+        "! Fortran binding of the C library of capi/ (header capi/include/ricemath_htconv.h).",
+        "module ricemath_htconv",
+        "  use, intrinsic :: iso_c_binding",
+        "  implicit none",
+        "  private",
+        "  public :: htconv_estimate, htconv_estimate_f32, htconv_error_detail",
+        "  public :: htconv_error_kind, htconv_error_kind_name, htconv_version",
+        "  public :: htconv_detail_field, htconv_detail_reason",
+    ]
+    names = [f[0] for f in funcs]
+    for name in names:
+        lines.append(f"  public :: {name}")
+    for n, v in CONSTS:
+        lines.append(f"  integer(c_int32_t), parameter, public :: {n} = {v}_c_int32_t")
+    lines.append(FIXED_TYPES.rstrip("\n"))
+    for name, args, prec in funcs:
+        est = "htconv_estimate" if prec == "f64" else "htconv_estimate_f32"
+        arglist = ", ".join([x for _, x in args] + ["out", "detail"])
+        lines.append(f"    function c_{name}({arglist}) &")
+        lines.append(f'        bind(C, name="rm_htconv_{name}") result(code)')
+        lines.append(f"      import :: c_double, c_float, c_int32_t, {est}, htconv_error_detail")
+        for ct, an in args:
+            lines.append(f"      {KIND[ct]}, value :: {an}")
+        lines.append(f"      type({est}), intent(inout) :: out")
+        lines.append("      type(htconv_error_detail), intent(inout) :: detail")
+        lines.append("      integer(c_int32_t) :: code")
+        lines.append(f"    end function c_{name}")
+    lines.append("  end interface")
+    lines.append(FIXED_PROCS.rstrip("\n"))
+    for name, args, prec in funcs:
+        est = "htconv_estimate" if prec == "f64" else "htconv_estimate_f32"
+        arglist = ", ".join([x for _, x in args] + ["result", "status", "detail"])
+        lines += ["", f"  !> {name}: status 0 is success; else a code (see htconv_error_kind).",
+                  "  !> On an error, result is untouched.",
+                  f"  subroutine {name}({arglist})"]
+        for ct, an in args:
+            lines.append(f"    {KIND[ct]}, intent(in) :: {an}")
+        lines += [f"    type({est}), intent(inout) :: result",
+                  "    integer(c_int32_t), intent(out) :: status",
+                  "    type(htconv_error_detail), intent(out), optional :: detail",
+                  "    type(htconv_error_detail) :: local"]
+        carg = ", ".join([x for _, x in args] + ["result", "local"])
+        lines += [f"    status = c_{name}({carg})",
+                  "    if (present(detail)) detail = local",
+                  f"  end subroutine {name}"]
+    lines += ["", "end module ricemath_htconv"]
+    return "\n".join(lines) + "\n"
+
+
+def dispatch(funcs):
+    """Build test/replay_dispatch.f90: call any function by name with real values."""
+    base = [f for f in funcs if f[2] == "f64"]
+    a = [
+        "! Generated by python3 -I fortran/tools/gen_binding.py. Do not edit by hand.",
+        "! Calls a function of ricemath_htconv by name; each argument is a real(c_double).",
+        "module replay_dispatch",
+        "  use, intrinsic :: iso_c_binding",
+        "  use, intrinsic :: iso_fortran_env, only: int64",
+        "  use ricemath_htconv",
+        "  implicit none",
+        "  private",
+        "  public :: function_names, arity, call_by_name",
+        f"  integer, parameter, public :: n_functions = {len(base)}",
+        "contains",
+        "  function function_names() result(names)",
+        "    character(len=64) :: names(n_functions)",
+    ]
+    for i, f in enumerate(base):
+        a.append(f"    names({i + 1}) = '{f[0]}'")
+    a += ["  end function function_names", "  function arity(name) result(n)",
+          "    character(len=*), intent(in) :: name", "    integer :: n",
+          "    select case (trim(name))"]
+    for name, args, _ in base:
+        a.append(f"    case ('{name}'); n = {len(args)}")
+    a += ["    case default; n = -1", "    end select", "  end function arity",
+          "  !> Call `name` (the f32 form when single is true). found is false for an unknown name.",
+          "  subroutine call_by_name(name, single, v, value, out_of_range, status, detail, found)",
+          "    character(len=*), intent(in) :: name",
+          "    logical, intent(in) :: single",
+          "    real(c_double), intent(in) :: v(:)",
+          "    real(c_double), intent(out) :: value",
+          "    integer(c_int32_t), intent(out) :: out_of_range, status",
+          "    type(htconv_error_detail), intent(out) :: detail",
+          "    logical, intent(out) :: found",
+          "    type(htconv_estimate) :: e64",
+          "    type(htconv_estimate_f32) :: e32",
+          "    found = .true.",
+          "    value = 0.0_c_double",
+          "    out_of_range = 0_c_int32_t",
+          "    status = 0_c_int32_t",
+          "    select case (trim(name))"]
+    for name, args, _ in base:
+        a.append(f"    case ('{name}')")
+        for prec in ("f64", "f32"):
+            fname = name if prec == "f64" else name + "_f32"
+            a.append("      if (.not. single) then" if prec == "f64" else "      else")
+            exprs = []
+            for k, (ct, an) in enumerate(args, 1):
+                if ct in ("double", "float"):
+                    kind = "c_double" if prec == "f64" else "c_float"
+                    exprs.append(f"real(v({k}), {kind})")
+                elif an in ("heat_flow", "layout"):
+                    exprs.append(f"merge(0_c_int32_t, 1_c_int32_t, transfer(v({k}), 0_int64) == 0_int64)")
+                elif an == "assisting":
+                    exprs.append(f"merge(1_c_int32_t, 0_c_int32_t, v({k}) /= 0.0_c_double)")
+                else:
+                    exprs.append(f"to_count(v({k}))")
+            est = "e64" if prec == "f64" else "e32"
+            a.append(f"        call {fname}( &")
+            for e in exprs:
+                a.append(f"            {e}, &")
+            a.append(f"            {est}, status, detail)")
+            a.append(f"        value = real({est}%value, c_double)")
+            a.append(f"        out_of_range = {est}%out_of_range")
+        a.append("      end if")
+    a += ["    case default", "      found = .false.", "    end select",
+          "  end subroutine call_by_name",
+          "  !> A non-negative whole number as a count; else 0.",
+          "  function to_count(x) result(n)",
+          "    real(c_double), intent(in) :: x",
+          "    integer(c_int32_t) :: n",
+          "    if (x >= 0.0_c_double .and. x < 2.0e9_c_double) then",
+          "      if (x == aint(x)) then",
+          "        n = int(x, c_int32_t)",
+          "        return",
+          "      end if",
+          "    end if",
+          "    n = 0_c_int32_t",
+          "  end function to_count",
+          "end module replay_dispatch"]
+    return "\n".join(a) + "\n"
+
+
+def main():
+    """Write the generated files, or with --check compare them."""
+    funcs = parse(HEADER.read_text(encoding="utf-8"))
+    files = {ROOT / "fortran/src/ricemath_htconv.f90": module(funcs),
+             ROOT / "fortran/test/replay_dispatch.f90": dispatch(funcs)}
+    bad = 0
+    for path, text in files.items():
+        if "--check" in sys.argv:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                print(f"{path.relative_to(ROOT)}: not equal to the generator output")
+                bad = 1
+        else:
+            path.write_text(text, encoding="utf-8")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main())
