@@ -256,16 +256,16 @@ impl Real for f64 {
 }
 
 impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes rounds a Python float to the nearest C float in the same way"
-    )]
     fn of(
         module: &Bound<'_, PyModule>,
         position: usize,
         value: &Bound<'_, PyAny>,
     ) -> PyResult<Self> {
-        Ok(f64::of(module, position, value)? as f32)
+        // pyo3 reads the `float` as f64 and rounds it to f32, as ctypes does for a C float.
+        match value.extract::<f32>() {
+            Ok(x) => Ok(x),
+            Err(e) => Err(argument_error(module, position, &e)?),
+        }
     }
 }
 
@@ -657,10 +657,6 @@ layout!(
 );
 row_correction!(zukauskas_row_correction: f64, zukauskas_row_correction_f32: f32);
 layout!(
-    #[expect(
-        clippy::similar_names,
-        reason = "st_over_d and sl_over_d are the public parameter names"
-    )]
     tube_bank_max_velocity_ratio,
     tube_bank_max_velocity_ratio_f32,
     tube_bank_max_velocity_ratio,
