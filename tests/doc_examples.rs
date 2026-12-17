@@ -40,52 +40,27 @@ fn readme_block_3_f32_and_f64() {
 
 /// Tested copy of the example of each function section of the README. It returns what the
 /// `println!` line of the example prints.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one match arm for each README example"
-)]
 fn readme_example(name: &str) -> String {
-    use ricemath_ht_conv::cylinder_sphere::{
-        fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt,
-        sanitjai_goldstein_cylinder_nusselt,
-    };
-    use ricemath_ht_conv::flat_plate::{
-        churchill_ozoe_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt,
-        flat_plate_turbulent_heat_flux_local_nusselt, unheated_start_laminar_factor,
-        unheated_start_turbulent_factor,
-    };
-    use ricemath_ht_conv::internal_classic::{
-        lyon_nusselt, seban_shimazaki_nusselt, skupinski_nusselt,
-    };
-    use ricemath_ht_conv::internal_laminar::{
-        rectangular_hydraulic_diameter, shah_entry_mean_nusselt_t,
-        shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t,
-        vdi_laminar_mean_nusselt_t,
-    };
-    use ricemath_ht_conv::internal_turbulent::{
-        colebrook_friction_factor, haaland_friction_factor, swamee_jain_friction_factor,
-    };
-    use ricemath_ht_conv::natural_external::{
-        kuehn_goldstein_horizontal_cylinder_nusselt, mixed_convection_nusselt,
-        popiel_churchill_vertical_cylinder_nusselt, richardson_number,
-    };
+    forced_convection_example(name)
+        .or_else(|| natural_convection_example(name))
+        .or_else(|| duct_example(name))
+        .or_else(|| extension_example(name))
+        .or_else(|| method_example(name))
+        .unwrap_or_else(|| panic!("no example for {name}"))
+}
+
+/// The forced convection examples of [`readme_example`]. `None` if `name` is not one of them.
+fn forced_convection_example(name: &str) -> Option<String> {
     use ricemath_ht_conv::{
-        Float, HeatFlow, TubeLayout, catton_vertical_enclosure_nusselt,
-        churchill_bernstein_cylinder_nusselt, churchill_chu_horizontal_cylinder_nusselt,
-        churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_vertical_plate_nusselt,
-        churchill_ozoe_flat_plate_local_nusselt, churchill_sphere_natural_nusselt, colburn_nusselt,
-        concentric_cylinders_conductivity_ratio, concentric_spheres_conductivity_ratio,
-        dittus_boelter_nusselt, flat_plate_laminar_average_nusselt,
-        flat_plate_laminar_local_nusselt, flat_plate_mixed_average_nusselt,
-        flat_plate_turbulent_local_nusselt, globe_dropkin_horizontal_enclosure_nusselt,
-        gnielinski_nusselt, hausen_nusselt, hollands_horizontal_enclosure_nusselt,
-        horizontal_plate_lower_hot_nusselt, horizontal_plate_upper_hot_nusselt,
-        macgregor_emery_vertical_enclosure_nusselt, petukhov_friction_factor, petukhov_nusselt,
-        sieder_tate_laminar_nusselt, sieder_tate_turbulent_nusselt, tube_bank_max_velocity_ratio,
-        whitaker_sphere_nusselt, zukauskas_cylinder_nusselt, zukauskas_row_correction,
-        zukauskas_tube_bank_nusselt,
+        HeatFlow, TubeLayout, churchill_bernstein_cylinder_nusselt,
+        churchill_ozoe_flat_plate_local_nusselt, colburn_nusselt, dittus_boelter_nusselt,
+        flat_plate_laminar_average_nusselt, flat_plate_laminar_local_nusselt,
+        flat_plate_mixed_average_nusselt, flat_plate_turbulent_local_nusselt, gnielinski_nusselt,
+        hausen_nusselt, petukhov_friction_factor, petukhov_nusselt, sieder_tate_laminar_nusselt,
+        sieder_tate_turbulent_nusselt, tube_bank_max_velocity_ratio, whitaker_sphere_nusselt,
+        zukauskas_cylinder_nusselt, zukauskas_row_correction, zukauskas_tube_bank_nusselt,
     };
-    match name {
+    Some(match name {
         "dittus_boelter_nusselt" => format!(
             "{:?}",
             dittus_boelter_nusselt(50000.0_f64, 3.0, HeatFlow::ToFluid)
@@ -140,6 +115,21 @@ fn readme_example(name: &str) -> String {
             "{:?}",
             tube_bank_max_velocity_ratio(TubeLayout::Staggered, 1.5_f64, 1.5)
         ),
+        _ => return None,
+    })
+}
+
+/// The natural convection examples of [`readme_example`]. `None` if `name` is not one of them.
+fn natural_convection_example(name: &str) -> Option<String> {
+    use ricemath_ht_conv::{
+        catton_vertical_enclosure_nusselt, churchill_chu_horizontal_cylinder_nusselt,
+        churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_vertical_plate_nusselt,
+        churchill_sphere_natural_nusselt, concentric_cylinders_conductivity_ratio,
+        concentric_spheres_conductivity_ratio, globe_dropkin_horizontal_enclosure_nusselt,
+        hollands_horizontal_enclosure_nusselt, horizontal_plate_lower_hot_nusselt,
+        horizontal_plate_upper_hot_nusselt, macgregor_emery_vertical_enclosure_nusselt,
+    };
+    Some(match name {
         "churchill_chu_vertical_plate_nusselt" => {
             format!("{:?}", churchill_chu_vertical_plate_nusselt(1e6_f64, 3.0))
         }
@@ -182,6 +172,24 @@ fn readme_example(name: &str) -> String {
             "{:?}",
             concentric_spheres_conductivity_ratio(1e6_f64, 3.0, 2.0)
         ),
+        _ => return None,
+    })
+}
+
+/// The friction and duct flow examples of [`readme_example`]. `None` if `name` is not one of them.
+fn duct_example(name: &str) -> Option<String> {
+    use ricemath_ht_conv::internal_classic::{
+        lyon_nusselt, seban_shimazaki_nusselt, skupinski_nusselt,
+    };
+    use ricemath_ht_conv::internal_laminar::{
+        rectangular_hydraulic_diameter, shah_entry_mean_nusselt_t,
+        shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t,
+        vdi_laminar_mean_nusselt_t,
+    };
+    use ricemath_ht_conv::internal_turbulent::{
+        colebrook_friction_factor, haaland_friction_factor, swamee_jain_friction_factor,
+    };
+    Some(match name {
         "haaland_friction_factor" => format!("{:?}", haaland_friction_factor(50000.0_f64, 0.001)),
         "swamee_jain_friction_factor" => {
             format!("{:?}", swamee_jain_friction_factor(50000.0_f64, 0.001))
@@ -207,6 +215,26 @@ fn readme_example(name: &str) -> String {
         "seban_shimazaki_nusselt" => format!("{:?}", seban_shimazaki_nusselt(10000.0_f64)),
         "skupinski_nusselt" => format!("{:?}", skupinski_nusselt(10000.0_f64)),
         "lyon_nusselt" => format!("{:?}", lyon_nusselt(10000.0_f64)),
+        _ => return None,
+    })
+}
+
+/// The flux, start and external examples of [`readme_example`]. `None` if `name` is not one of them.
+fn extension_example(name: &str) -> Option<String> {
+    use ricemath_ht_conv::cylinder_sphere::{
+        fand_cylinder_nusselt, perkins_leppert_cylinder_nusselt,
+        sanitjai_goldstein_cylinder_nusselt,
+    };
+    use ricemath_ht_conv::flat_plate::{
+        churchill_ozoe_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt,
+        flat_plate_turbulent_heat_flux_local_nusselt, unheated_start_laminar_factor,
+        unheated_start_turbulent_factor,
+    };
+    use ricemath_ht_conv::natural_external::{
+        kuehn_goldstein_horizontal_cylinder_nusselt, mixed_convection_nusselt,
+        popiel_churchill_vertical_cylinder_nusselt, richardson_number,
+    };
+    Some(match name {
         "flat_plate_laminar_heat_flux_local_nusselt" => format!(
             "{:?}",
             flat_plate_laminar_heat_flux_local_nusselt(50000.0_f64, 3.0)
@@ -244,6 +272,14 @@ fn readme_example(name: &str) -> String {
             format!("{:?}", mixed_convection_nusselt(50.0_f64, 30.0, 3.0, true))
         }
         "richardson_number" => format!("{:?}", richardson_number(1e8_f64, 50000.0)),
+        _ => return None,
+    })
+}
+
+/// The result and `Float` method examples of [`readme_example`]. `None` if `name` is not one of them.
+fn method_example(name: &str) -> Option<String> {
+    use ricemath_ht_conv::{Float, colburn_nusselt};
+    Some(match name {
         "in_range" => format!("{:?}", colburn_nusselt(5e4_f64, 3.0).unwrap().in_range()),
         "checked" => format!("{:?}", colburn_nusselt(5e4_f64, 3.0).unwrap().checked()),
         "from_f64" => format!("{:?}", <f32 as Float>::from_f64(0.1)),
@@ -258,8 +294,8 @@ fn readme_example(name: &str) -> String {
         "ln_1p" => format!("{:?}", Float::ln_1p(1e-3_f64)),
         "is_nan" => format!("{:?}", Float::is_nan(f64::NAN)),
         "is_finite" => format!("{:?}", Float::is_finite(1.0_f64)),
-        _ => panic!("no example for {name}"),
-    }
+        _ => return None,
+    })
 }
 
 #[test]
