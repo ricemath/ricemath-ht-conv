@@ -10,3 +10,4 @@ Plan: add one section to the doc saying so for Ada and Perl, run tools/gate.sh, 
 - 2026-12-17T00:22:30Z launcher: no commit for 60 s; 534 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
 - 2026-12-17T00:23:32Z launcher: no commit for 60 s; 595 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
 Gate running in background (over 10 min); waiting for its result.
+- 2026-12-17T00:25:05Z launcher: no commit for 60 s; 688 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
