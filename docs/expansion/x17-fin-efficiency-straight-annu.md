@@ -54,3 +54,7 @@ Nothing is built in Rust for this part, so no Python function is added (ctypes o
 ## Ada and Perl
 
 Nothing is built in Rust for this part, so no Ada or Perl function is added; nothing is built for this part.
+
+## Go (go/)
+
+Nothing is built in Rust for this part, so no function is added to the native Go port (go/); nothing is built for this part.
