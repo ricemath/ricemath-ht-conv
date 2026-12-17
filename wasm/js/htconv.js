@@ -147,8 +147,11 @@ async function packagedBytes() {
     /** The Node `process` global, read through globalThis so no Node type declarations are needed. */
     const host = /** @type {{ process?: { versions?: { node?: string } } }} */ (/** @type {unknown} */ (globalThis));
     if (host.process?.versions?.node) {
-        const { readFile } = await import("node:fs/promises");
-        const { fileURLToPath } = await import("node:url");
+        // The specifiers are variables so tsc does not look for Node type declarations.
+        const fsModule = "node:fs/promises";
+        const urlModule = "node:url";
+        const { readFile } = await import(fsModule);
+        const { fileURLToPath } = await import(urlModule);
         return readFile(fileURLToPath(url));
     }
     const response = await fetch(url);
