@@ -81,6 +81,42 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+/// The `f32` nearest to `v`, ties to even, computed on the bits.
+///
+/// A value too large for `f32` gives an infinity. A NaN stays a quiet NaN with the same
+/// sign and the upper payload bits.
+#[inline]
+fn narrow(v: f64) -> f32 {
+    const INFINITY: u32 = 0x7f80_0000;
+    const QUIET_NAN: u32 = 0x7fc0_0000;
+
+    let bits = v.to_bits();
+    let sign = u32::from(v.is_sign_negative()) << 31;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1 << 52) - 1);
+    if exponent == 0x7ff {
+        // 23 bits remain after the shift, so the conversion cannot fail.
+        let magnitude = match u32::try_from(fraction >> 29) {
+            Ok(payload) if fraction != 0 => QUIET_NAN | payload,
+            _ => INFINITY,
+        };
+        return f32::from_bits(sign | magnitude);
+    }
+    // 897 is the `f64` exponent field of the smallest normal `f32`. Below it the result is
+    // subnormal and more bits drop out. With a shift of 63 every value rounds to zero.
+    let shift = 926_u64.saturating_sub(exponent).clamp(29, 63);
+    let significand = fraction | (1 << 52);
+    let kept = significand >> shift;
+    let dropped = significand & ((1 << shift) - 1);
+    let half = 1 << (shift - 1);
+    let round_up = dropped > half || (dropped == half && kept & 1 == 1);
+    // `kept` holds the hidden bit, which adds 1 to the exponent field. A carry from the
+    // rounding moves into the exponent field in the same way.
+    let magnitude = (exponent.saturating_sub(897) << 23) + kept + u64::from(round_up);
+    let magnitude = u32::try_from(magnitude).map_or(INFINITY, |m| m.min(INFINITY));
+    f32::from_bits(sign | magnitude)
+}
+
 impl Float for f32 {
     const ZERO: Self = 0.0;
     const ONE: Self = 1.0;
@@ -93,12 +129,8 @@ impl Float for f32 {
     const MANTISSA_DIGITS: u32 = Self::MANTISSA_DIGITS;
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "intentional narrowing: rounding f64 to the nearest f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as Self
+        narrow(v)
     }
     #[inline]
     fn to_f64(self) -> f64 {
