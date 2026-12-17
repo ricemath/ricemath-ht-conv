@@ -5,3 +5,4 @@ Plan: add one section to the doc saying so for Ada and Perl, run tools/gate.sh, 
 - 2026-12-17T00:17:12Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
 - 2026-12-17T00:18:15Z launcher: no commit for 61 s; 279 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
 - 2026-12-17T00:19:19Z launcher: no commit for 60 s; 342 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
+- 2026-12-17T00:20:22Z launcher: no commit for 60 s; 405 s elapsed. Files changed so far: docs/expansion/x17-fin-efficiency-straight-annu.md, docs/worker-notes/demand-bd5e9d7a7c3e48a7bc4ff8f0895c13e5.md.
