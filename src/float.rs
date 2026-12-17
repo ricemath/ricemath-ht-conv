@@ -243,6 +243,60 @@ impl Float for f64 {
 mod tests {
     use super::Float;
 
+    fn narrow_bits(v: f64) -> u32 {
+        <f32 as Float>::from_f64(v).to_bits()
+    }
+
+    /// Given two adjacent `f32` values, when `f64` values at and around their midpoint are
+    /// converted, then each gives the nearer one, and the midpoint gives the even one.
+    #[test]
+    fn from_f64_rounds_to_nearest_ties_to_even() {
+        const MAX_BITS: u32 = 0x7f7f_ffff;
+        let edges = [0, 1, 0x007f_fffe, 0x007f_ffff, 0x0080_0000, MAX_BITS - 1];
+        for low in (0..MAX_BITS).step_by(65_521).chain(edges) {
+            let high = low + 1;
+            let below = f64::from(f32::from_bits(low));
+            let above = f64::from(f32::from_bits(high));
+            let middle = f64::midpoint(below, above);
+            let even = if low % 2 == 0 { low } else { high };
+            for (value, expected) in [
+                (below, low),
+                (f64::from_bits(middle.to_bits() - 1), low),
+                (middle, even),
+                (f64::from_bits(middle.to_bits() + 1), high),
+                (above, high),
+            ] {
+                assert_eq!(narrow_bits(value), expected, "{value:e}");
+                assert_eq!(narrow_bits(-value), expected | 0x8000_0000, "-{value:e}");
+            }
+        }
+    }
+
+    /// Given values outside the finite range of `f32`, when they are converted, then they
+    /// give infinity, zero or a quiet NaN with the sign kept.
+    #[test]
+    fn from_f64_handles_overflow_underflow_and_nan() {
+        let infinity = f32::INFINITY.to_bits();
+        let max = f64::from(f32::MAX);
+        // Half of the last step of `f32::MAX` above it: the tie goes to infinity.
+        let step = max - f64::from(f32::from_bits(f32::MAX.to_bits() - 1));
+        let limit = max + step / 2.0;
+        assert_eq!(
+            narrow_bits(f64::from_bits(limit.to_bits() - 1)),
+            f32::MAX.to_bits()
+        );
+        for huge in [limit, f64::MAX, f64::INFINITY] {
+            assert_eq!(narrow_bits(huge), infinity);
+            assert_eq!(narrow_bits(-huge), f32::NEG_INFINITY.to_bits());
+        }
+        for tiny in [0.0, f64::from_bits(1), f64::MIN_POSITIVE] {
+            assert_eq!(narrow_bits(tiny), 0);
+            assert_eq!(narrow_bits(-tiny), 0x8000_0000);
+        }
+        let nan = f64::from_bits(0xfff0_0000_2000_0000);
+        assert_eq!(narrow_bits(nan), 0xffc0_0001);
+    }
+
     #[test]
     fn libm_functions_are_used() {
         assert_eq!(Float::sqrt(4.0_f64), 2.0);
