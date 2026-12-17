@@ -3,5 +3,4 @@
 # in the same change (tools/lint/check_lints.py rule R4 compares it).
 src/lib.rs 1
 excel-xll/tests/harness.c 1
-python/pyo3/src/lib.rs 2
 go/docs_test.go 1
