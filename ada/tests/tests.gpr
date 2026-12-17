@@ -2,7 +2,7 @@ with "aunit";
 with "../ricemath_ht_conv.gpr";
 project Tests is
    Build_Root := external ("RICEMATH_ADA_BUILD", "../../target/ada");
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "../examples");
    for Object_Dir use Build_Root & "/tests";
    for Exec_Dir use Build_Root & "/bin";
    for Main use ("run_tests.adb");
