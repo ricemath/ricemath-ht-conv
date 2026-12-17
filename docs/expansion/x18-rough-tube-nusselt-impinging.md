@@ -8,6 +8,7 @@ C ABI (`capi/`) and wasm/TypeScript part: nothing to add, because this file list
 Python part (ctypes and pyo3): nothing to add, because this file lists no built function; no binding was written.
 
 Go part (`go/`): nothing to add, because this file lists no built function; no port was written.
+Ada and Perl part: nothing to add, because this file lists no built function; no port or binding was written.
 
 ## Search result
 
