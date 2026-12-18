@@ -1,0 +1,15 @@
+Package: ricemath.htconv
+Type: Package
+Title: Convection Correlations for Heat Transfer
+Version: 0.1.1
+Date: 2026-12-16
+Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", "cre", "cph"))
+Description: Estimates how well heat moves between a surface and a fluid.
+    Each function calls the C library and returns a value with a range flag.
+    An input the library rejects raises a condition and does not stop the process.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+NeedsCompilation: yes
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
