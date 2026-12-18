@@ -16,7 +16,7 @@ HEADER = ROOT / "capi" / "include" / "ricemath_htconv.h"
 PKG = ROOT / "r"
 SKIP_PUBLIC = set()  # filled after the header parse; non-C names go on the user page
 
-DECL = re.compile(r"^int32_t (rm_htconv_[A-Za-z0-9_]+)\((.*)\);\s*$", re.M)
+DECL = re.compile(r"^int32_t (rm_htconv_[A-Za-z0-9_]+)\((.*)\);\s*$", re.MULTILINE)
 
 
 def parse_header() -> list[dict]:
@@ -516,7 +516,7 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
             continue
         name = title.strip("`").split("(")[0]
         body = text[start:end]
-        plain_match = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.S)
+        plain_match = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.DOTALL)
         words = " ".join(plain_match.group(1).split()) if plain_match else ""
         plain[name] = words
         if name not in wrapped:
@@ -702,7 +702,7 @@ Not in this language: {", ".join(absent)}
 
 
 def emit_tests() -> str:
-    return r'''# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+    return r"""# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 repo_root <- function() {
   env <- Sys.getenv("RICEMATH_HT_CONV_ROOT", "")
@@ -876,7 +876,7 @@ replay_file <- function(path, f32, box) {
   }
   invisible(TRUE)
 }
-'''
+"""
 
 
 def write(path: Path, text: str) -> None:
@@ -972,10 +972,10 @@ def patch_check_pages() -> None:
         text = text.replace(old, new, 1)
     elif new not in text:
         raise SystemExit("R languages entry not found")
-    old_pages = '''pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md")]'''
-    new_pages = '''pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md", "r/README.md")]'''
+    old_pages = """pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
+                               "go/README.md")]"""
+    new_pages = """pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
+                               "go/README.md", "r/README.md")]"""
     if old_pages in text:
         text = text.replace(old_pages, new_pages, 1)
     elif '"r/README.md"' not in text:
@@ -1048,7 +1048,7 @@ library(ricemath.htconv)
 test_check("ricemath.htconv")
 """)
     write(PKG / "tests" / "testthat" / "helper-replay.R", emit_tests())
-    write(PKG / "tests" / "testthat" / "test-errors.R", r'''test_that("a rejected input returns an error and a later call still runs", {
+    write(PKG / "tests" / "testthat" / "test-errors.R", r"""test_that("a rejected input returns an error and a later call still runs", {
   err <- tryCatch(colburn_nusselt(-1, 0.7), error = function(e) e)
   expect_s3_class(err, "htconv_invalid_input")
   expect_s3_class(err, "htconv_error")
@@ -1089,8 +1089,8 @@ test_that("the user page example matches a live call", {
   page <- readLines(file.path(repo_root(), "r", "README.md"), warn = FALSE)
   for (line in lines) expect_true(any(page == line), info = line)
 })
-''')
-    write(PKG / "tests" / "testthat" / "test-replay.R", r'''test_that("every header function is exported", {
+""")
+    write(PKG / "tests" / "testthat" / "test-replay.R", r"""test_that("every header function is exported", {
   sig <- get(".htconv_signature", envir = asNamespace("ricemath.htconv"))
   ns <- asNamespace("ricemath.htconv")
   expect_gte(length(sig), 50)
@@ -1121,7 +1121,7 @@ test_that("each header function agrees with the repository cases", {
   }
   expect_identical(box$failures, character())
 })
-''')
+""")
     write(PKG / "man" / "ricemath.htconv-package.Rd", r"""\name{ricemath.htconv-package}
 \alias{ricemath.htconv-package}
 \alias{ricemath.htconv}

@@ -59,7 +59,7 @@ def copybook(consts: list[tuple[str, str]]) -> str:
     return "\n".join(out) + "\n"
 
 
-def call(name: str, args: list[tuple[str, str]], single: bool) -> list[str]:
+def call(name: str, args: list[tuple[str, str]], *, single: bool) -> list[str]:
     """Write the statements that call one function for one precision."""
     lines, using = [], []
     for i, (kind, _) in enumerate(args, 1):
@@ -95,8 +95,12 @@ def dispatch(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     for name, args in funcs:
         for single, tag in ((False, "f64"), (True, "f32")):
             out.append(f'             WHEN WS-PREC = "{tag}" AND WS-NAME = "{name}"')
-            out += call(name, args, single)
-    out += ["             WHEN OTHER", "               MOVE 100 TO WS-STATUS", "           END-EVALUATE"]
+            out += call(name, args, single=single)
+    out += [
+        "             WHEN OTHER",
+        "               MOVE 100 TO WS-STATUS",
+        "           END-EVALUATE",
+    ]
     return "\n".join(out) + "\n"
 
 
