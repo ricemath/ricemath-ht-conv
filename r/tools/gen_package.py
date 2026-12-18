@@ -683,7 +683,9 @@ f"""+ 256 * (position + 1)`.
 - **name:** the input that failed, such as `re`.
 - **reason:** the sentence that says what is wrong.
 - **kind:** `invalid_input` (class `htconv_invalid_input`) when an input is outside the """
-f"""formula domain. `no_value` (class `htconv_no_value`) when the formula has no positive finite value. `out_of_range` is reserved. An input outside the validity range is not an error: `out_of_range` on the result names that input.
+f"""formula domain. `no_value` (class `htconv_no_value`) when the formula has no """
+f"""positive finite value. `out_of_range` is reserved. """
+f"""An input outside the validity range is not an error: `out_of_range` on the result names that input.
 
 ```r
 library(ricemath.htconv)
