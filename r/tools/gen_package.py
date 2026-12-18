@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the R package under r/ from capi/include/ricemath_htconv.h.
 
 The generated C wrappers and R functions are the package. This script does not
@@ -7,14 +6,22 @@ run during the gate. Re-run it when the C header gains a function.
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import textwrap
+from typing import NoReturn
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_htconv.h"
 PKG = ROOT / "r"
 SKIP_PUBLIC = set()  # filled after the header parse; non-C names go on the user page
+
+
+def die(message: str) -> NoReturn:
+    """Stop the script with a message."""
+    raise SystemExit(message)
+
 
 DECL = re.compile(r"^int32_t (rm_htconv_[A-Za-z0-9_]+)\((.*)\);\s*$", re.MULTILINE)
 
@@ -29,8 +36,8 @@ def parse_header() -> list[dict]:
         if "rm_htconv_estimate" not in args:
             continue
         inputs = []
-        for part in args.split(","):
-            part = part.strip()
+        for raw in args.split(","):
+            part = raw.strip()
             if not part or "*" in part:
                 continue
             tokens = part.split()
@@ -47,11 +54,12 @@ def parse_header() -> list[dict]:
             inputs.append({"name": arg, "kind": kind, "code": code})
         found.append({"c_name": name, "name": name.removeprefix("rm_htconv_"), "inputs": inputs})
     if len(found) < 30:
-        raise SystemExit(f"expected the header functions, found {len(found)}")
+        die(f"expected the header functions, found {len(found)}")
     return found
 
 
-def c_read(code: str, index: int, f32: bool) -> str:
+def c_read(code: str, index: int, *, f32: bool) -> str:
+    """Return the C expression that reads one argument."""
     if code == "d" and f32:
         return f"(float) read_real(args, {index})"
     if code == "d":
@@ -62,12 +70,13 @@ def c_read(code: str, index: int, f32: bool) -> str:
 
 
 def emit_c(functions: list[dict]) -> str:
+    """Return the C source of the wrappers."""
     bodies = []
     table = []
     for fn in functions:
         n_arg = len(fn["inputs"])
-        args64 = ", ".join(c_read(item["code"], i, False) for i, item in enumerate(fn["inputs"]))
-        args32 = ", ".join(c_read(item["code"], i, True) for i, item in enumerate(fn["inputs"]))
+        args64 = ", ".join(c_read(item["code"], i, f32=False) for i, item in enumerate(fn["inputs"]))
+        args32 = ", ".join(c_read(item["code"], i, f32=True) for i, item in enumerate(fn["inputs"]))
         comma64 = ", " if args64 else ""
         comma32 = ", " if args32 else ""
         bodies.append(
@@ -282,6 +291,7 @@ void R_init_ricemath_htconv(DllInfo *dll) {{
 
 
 def emit_r(functions: list[dict]) -> str:
+    """Return the R source of the exported functions."""
     sig_rows = []
     wrappers = []
     for fn in functions:
@@ -460,10 +470,12 @@ error_kind_name <- function(status) {{
 
 
 def rd_escape(text: str) -> str:
+    """Escape the characters that Rd treats as markup."""
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("{", "\\{").replace("}", "\\}")
 
 
 def emit_rd(fn: dict, plain: str) -> str:
+    """Return the Rd page of one function."""
     args = fn["inputs"]
     usage = ", ".join(item["name"] for item in args)
     items = "\n".join(
@@ -494,6 +506,7 @@ An object of class \\code{{htconv_estimate}} with \\code{{value}} and \\code{{ou
 
 
 def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[str]]:
+    """Return the README function sections, the plain words and the absent names."""
     text = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     wrapped = {fn["name"] for fn in functions}
     by_name = {fn["name"]: fn for fn in functions}
@@ -552,15 +565,16 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
         )
     missing = sorted(wrapped - set(plain))
     if missing:
-        raise SystemExit("header functions with no plain words: " + ", ".join(missing))
+        die("header functions with no plain words: " + ", ".join(missing))
     return "\n".join(chunks).rstrip() + "\n", plain, absent
 
 
 def public_names() -> set[str]:
+    """Return the public names of the Rust crate."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
     blocks = re.findall(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
     names = {n for block in blocks for n in re.findall(r"\w+", block) if n.islower()}
-    modules = re.findall(r"pub mod (\w+);", lib) + ["estimate", "float"]
+    modules = [*re.findall(r"pub mod (\w+);", lib), "estimate", "float"]
     for module in modules:
         source = (ROOT / "src" / f"{module}.rs").read_text(encoding="utf-8")
         names.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
@@ -570,11 +584,10 @@ def public_names() -> set[str]:
 
 
 def emit_readme(functions: list[dict], sections: str, plain: dict[str, str]) -> str:
-    import importlib.util
-
+    """Return the text of r/README.md."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
     if spec is None or spec.loader is None:
-        raise SystemExit("cannot load tools/check_pages.py")
+        die("cannot load tools/check_pages.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     documented = {fn["name"] for fn in functions}
@@ -691,13 +704,13 @@ Not in this language: {", ".join(absent)}
     lower = page.lower()
     hits = [word for word in banned if word.lower() in lower]
     if hits:
-        raise SystemExit("banned words in README: " + ", ".join(hits))
+        die("banned words in README: " + ", ".join(hits))
     # The page check compares collapsed plain words. Confirm each one is present.
     for name, words in plain.items():
         if name not in documented:
             continue
         if words and words not in page:
-            raise SystemExit(f"plain words missing for {name}")
+            die(f"plain words missing for {name}")
     return page
 
 
@@ -886,11 +899,11 @@ def write(path: Path, text: str) -> None:
 
 
 def patch_pages() -> None:
-    import importlib.util
-
+    """Add the R page to the language lists of the Markdown pages."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
+    if spec is None or spec.loader is None:
+        die("cannot load tools/check_pages.py")
     module = importlib.util.module_from_spec(spec)
-    assert spec is not None and spec.loader is not None
     spec.loader.exec_module(module)
     langs = module.LANGS
     for path in ROOT.rglob("*.md"):
@@ -922,6 +935,7 @@ def patch_pages() -> None:
 
 
 def patch_gate() -> None:
+    """Add the R checks to tools/gate.sh."""
     path = ROOT / "tools" / "gate.sh"
     text = path.read_text(encoding="utf-8")
     old_path = 'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
@@ -929,7 +943,7 @@ def patch_gate() -> None:
     if old_path in text:
         text = text.replace(old_path, new_path, 1)
     elif "$HOME/.local/rlang/bin" not in text:
-        raise SystemExit("PATH line not found")
+        die("PATH line not found")
     old_tools = """for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \\
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \\
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do"""
@@ -939,12 +953,12 @@ def patch_gate() -> None:
     if old_tools in text:
         text = text.replace(old_tools, new_tools, 1)
     elif " R Rscript " not in text and "\n  prove python3 R Rscript " not in text:
-        raise SystemExit("tool list not found")
+        die("tool list not found")
     testthat = 'Rscript -e \'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)\' >/dev/null 2>&1 || fail "required R package testthat is missing"\n'
     anchor = 'python3 -c \'import pytest\' >/dev/null 2>&1 || fail "required Python module pytest is missing"\n'
     if "required R package testthat" not in text:
         if anchor not in text:
-            raise SystemExit("pytest check not found")
+            die("pytest check not found")
         text = text.replace(anchor, anchor + testthat, 1)
     step = """step "R: ricemath.htconv calls the C library (.Call)"
 export RICEMATH_HT_CONV_ROOT="$PWD"
@@ -957,13 +971,14 @@ Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::tes
     marker = "printf '\\nGATE GREEN\\n'\n"
     if 'step "R: ricemath.htconv' not in text:
         if marker not in text:
-            raise SystemExit("GATE GREEN marker not found")
+            die("GATE GREEN marker not found")
         text = text.replace(marker, step + marker, 1)
     path.write_text(text, encoding="utf-8")
     print("patched tools/gate.sh")
 
 
 def patch_check_pages() -> None:
+    """Add the R page to tools/check_pages.py."""
     path = ROOT / "tools" / "check_pages.py"
     text = path.read_text(encoding="utf-8")
     old = '("R (under construction)", "docs/pages/under-construction.md#r")'
@@ -971,7 +986,7 @@ def patch_check_pages() -> None:
     if old in text:
         text = text.replace(old, new, 1)
     elif new not in text:
-        raise SystemExit("R languages entry not found")
+        die("R languages entry not found")
     old_pages = """pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md")]"""
     new_pages = """pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
@@ -979,12 +994,13 @@ def patch_check_pages() -> None:
     if old_pages in text:
         text = text.replace(old_pages, new_pages, 1)
     elif '"r/README.md"' not in text:
-        raise SystemExit("pages list not found")
+        die("pages list not found")
     path.write_text(text, encoding="utf-8")
     print("patched tools/check_pages.py")
 
 
 def patch_agents() -> None:
+    """Add the R section to AGENTS.md."""
     path = ROOT / "AGENTS.md"
     text = path.read_text(encoding="utf-8")
     block = (
@@ -997,13 +1013,14 @@ def patch_agents() -> None:
     if "The R package `r/`" not in text:
         needle = "\n## 7. Where things are\n"
         if needle not in text:
-            raise SystemExit("AGENTS section 7 not found")
+            die("AGENTS section 7 not found")
         text = text.replace(needle, block + needle, 1)
         path.write_text(text, encoding="utf-8")
         print("patched AGENTS.md")
 
 
 def main() -> None:
+    """Write the R package and patch the files that name it."""
     functions = parse_header()
     print(f"{len(functions)} header functions")
     patch_check_pages()
