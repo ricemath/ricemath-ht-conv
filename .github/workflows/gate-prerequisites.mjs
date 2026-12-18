@@ -230,7 +230,7 @@ test("skipped lines name only a missing repository file or an optional emulator"
 test("XLL harness resolves its library beside the executable and reads repository documents", () => {
   const start = gate.indexOf('step "XLL: UDF harness under wine"');
   assert.notEqual(start, -1);
-  const block = gate.slice(start, gate.indexOf("\nprintf ", start));
+  const block = gate.slice(start, gate.indexOf(`\nstep "R:`, start));
   sandbox((root) => {
     const bin = join(root, "bin");
     const output = join(root, "target/xll");
@@ -585,6 +585,8 @@ process.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.sl
         "perltidy",
         "wine",
         "wine64",
+        "r-base",
+        "r-cran-testthat",
       ],
       ["rustup", "target", "add", ...targets],
       ["sudo", "npm", "install", "--global", "typescript@5.9.3"],
@@ -638,6 +640,8 @@ const installedBy = {
   octave: "octave",
   perlcritic: "libperl-critic-perl",
   perltidy: "perltidy",
+  R: "r-base",
+  Rscript: "r-base",
   ruff: "ruff==",
   staticcheck: "staticcheck@v",
   tsc: "typescript@",
