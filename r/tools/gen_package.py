@@ -846,6 +846,8 @@ classify_row <- function(values) {
   if (startsWith(folded, "invalidinput:")) {
     return(list(kind = "invalid", name = sub("^[^:]*:", "", err)))
   }
+  if (folded == "invalidinput") return(list(kind = "invalid", name = NA_character_))
+  if (grepl("^[A-Za-z_][A-Za-z0-9_]*$", err)) return(list(kind = "invalid", name = err))
   stop(sprintf("unknown error mark %s", err), call. = FALSE)
 }
 
@@ -910,7 +912,7 @@ r"""field_of(values, "range"))
     } else if (!inherits(result, "htconv_error")) {
       bad <- sprintf("%s expected an error (%s)", where, mark$kind)
     } else if (mark$kind == "invalid" && (!inherits(result, "htconv_invalid_input") || """
-r"""!identical(result$name, mark$name))) {
+r"""(!is.na(mark$name) && !identical(result$name, mark$name)))) {
       bad <- sprintf("%s invalid name %s != %s", where, result$name, mark$name)
     } else if (mark$kind == "novalue" && !inherits(result, "htconv_no_value")) {
       bad <- sprintf("%s expected no_value, got %s", where, class(result)[1])
