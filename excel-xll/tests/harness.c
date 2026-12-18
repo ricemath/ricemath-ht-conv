@@ -261,7 +261,8 @@ static void docs_check(HMODULE library) {
     unsigned seen[sizeof rows / sizeof rows[0]] = {0};
     char line[2048]; struct DocsBlock state = {0};
     while (fgets(line, sizeof line, file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        size_t len = strcspn(line, "\r\n");
+        if (len < sizeof line) { line[len] = '\0'; }
         docs_function(line, seen); docs_line(line, output, &state);
     }
     if (!state.differs && state.index < 4) { docs_difference(state.index, "<end of example>", output[state.index]); }
