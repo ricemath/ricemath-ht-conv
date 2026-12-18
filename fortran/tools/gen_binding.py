@@ -228,8 +228,8 @@ def dispatch(funcs: list) -> str:
     for name, args, _ in base:
         a.append(f"    case ('{name}'); n = {len(args)}")
     a += ["    case default; n = -1", "    end select", "  end function arity",
-          "  !> Call `name` (the f32 form when single is true)."
-          " found is false for an unknown name.",
+          ("  !> Call `name` (the f32 form when single is true)."
+           " found is false for an unknown name."),
           "  subroutine call_by_name(name, single, v, value, out_of_range, status, detail, found)",
           "    character(len=*), intent(in) :: name",
           "    logical, intent(in) :: single",
