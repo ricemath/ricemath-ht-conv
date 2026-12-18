@@ -602,7 +602,7 @@ def emit_readme(functions: list[dict], sections: str, plain: dict[str, str]) -> 
             continue
     banned = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
               "route O", "route X", "not yet published", "names no overlap"]
-    page = f"""# ricemath.htconv
+    page = (f"""# ricemath.htconv
 
 {module.LANGS}
 
@@ -613,13 +613,16 @@ Engineers use these estimates to choose the size of pipes, heaters, and coolers.
 You supply numbers that describe the flow, the fluid, and the shape.
 The library returns a value and warns you when an input is outside the range of its formula.
 
-Use this package from R. All inputs and results are dimensionless: they have no unit, unless a function says otherwise.
-Each function also has an `_f32` form. That form rounds the inputs and the result to binary32, a number type with about 7 decimal digits.
+Use this package from R. All inputs and results are dimensionless: they have no unit, """
+f"""unless a function says otherwise.
+Each function also has an `_f32` form. That form rounds the inputs and the result to """
+f"""binary32, a number type with about 7 decimal digits.
 
 ## Install
 
 The package is in this repository. It is not on CRAN.
-You need R and a C toolchain. Build the C library first, then install the package from the repository root.
+You need R and a C toolchain. Build the C library first, then install the package from """
+f"""the repository root.
 
 ```sh
 cargo build --release -p ricemath-ht-conv-capi
@@ -646,8 +649,10 @@ fd <- petukhov_friction_factor(1e4)
 nu <- gnielinski_nusselt(1e4, 0.7, fd$value)
 low <- colburn_nusselt(1e3, 0.7)
 cat(sprintf("fd = %.6f\\n", fd$value))
-cat(sprintf("Nu = %.4f, out_of_range = %s\\n", nu$value, ifelse(is.null(nu$out_of_range), "NULL", nu$out_of_range)))
-cat(sprintf("Nu = %.4f, out_of_range = %s\\n", low$value, ifelse(is.null(low$out_of_range), "NULL", low$out_of_range)))
+cat(sprintf("Nu = %.4f, out_of_range = %s\\n", nu$value, """
+f"""ifelse(is.null(nu$out_of_range), "NULL", nu$out_of_range)))
+cat(sprintf("Nu = %.4f, out_of_range = %s\\n", low$value, """
+f"""ifelse(is.null(low$out_of_range), "NULL", low$out_of_range)))
 ```
 
 Output:
@@ -663,10 +668,12 @@ Nu = 5.1297, out_of_range = re
 A bad input does not stop the R process. The call stops, and R returns a condition you can catch.
 The message names the status code, the input that failed, and the reason.
 
-- **status:** the C status. The low 8 bits are the kind. A known input position is `kind + 256 * (position + 1)`.
+- **status:** the C status. The low 8 bits are the kind. A known input position is `kind """
+f"""+ 256 * (position + 1)`.
 - **name:** the input that failed, such as `re`.
 - **reason:** the sentence that says what is wrong.
-- **kind:** `invalid_input` (class `htconv_invalid_input`) when an input is outside the formula domain. `no_value` (class `htconv_no_value`) when the formula has no positive finite value. `out_of_range` is reserved. An input outside the validity range is not an error: `out_of_range` on the result names that input.
+- **kind:** `invalid_input` (class `htconv_invalid_input`) when an input is outside the """
+f"""formula domain. `no_value` (class `htconv_no_value`) when the formula has no positive finite value. `out_of_range` is reserved. An input outside the validity range is not an error: `out_of_range` on the result names that input.
 
 ```r
 library(ricemath.htconv)
@@ -693,7 +700,8 @@ The last line shows that a later call still runs.
 Each function returns an `htconv_estimate`: a number and a range flag.
 A range flag names the first input outside the range for which the formula is intended.
 `NULL` means every input is inside that range.
-The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_over_sl`, `pe`, `gz`, and `other`.
+The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, """
+f"""`st_over_sl`, `pe`, `gz`, and `other`.
 
 {sections}
 Not in this language: {", ".join(absent)}
@@ -704,7 +712,7 @@ Not in this language: {", ".join(absent)}
 - **0.1.0:** first release of the Rust core, which this package calls.
 
 {module.FOOTER}
-"""
+""")
     lower = page.lower()
     hits = [word for word in banned if word.lower() in lower]
     if hits:
