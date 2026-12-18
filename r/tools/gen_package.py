@@ -728,7 +728,8 @@ repo_root <- function() {
     return(normalizePath(env, mustWork = TRUE))
   }
   for (up in 2:6) {
-    cand <- normalizePath(file.path(getwd(), paste(rep("..", up), collapse = .Platform$file.sep)), mustWork = FALSE)
+    cand <- normalizePath(file.path(getwd(), paste(rep("..", up), collapse = """
+r""".Platform$file.sep)), mustWork = FALSE)
     if (dir.exists(file.path(cand, "tests", "fixtures"))) return(cand)
   }
   stop("Set RICEMATH_HT_CONV_ROOT to the repository root.", call. = FALSE)
@@ -783,7 +784,8 @@ build_args <- function(name, values) {
       args[[i]] <- field_of(values, "variant")
     } else if (kind == "layout") {
       variant <- field_of(values, "variant")
-      if (is.na(variant) || !nzchar(variant) || variant == "-") variant <- field_of(values, "layout")
+      if (is.na(variant) || !nzchar(variant) || variant == "-") variant <- """
+r"""field_of(values, "layout")
       args[[i]] <- sub("/.*$", "", variant)
     } else if (kind == "rows") {
       variant <- field_of(values, "variant")
@@ -833,7 +835,8 @@ limit_of <- function(values, f32) {
   eps <- if (f32) 2^-23 else 2^-52
   if (!is.na(k_raw) && nzchar(k_raw) && k_raw != "-") {
     scale_raw <- field_of(values, "scale")
-    scale <- if (!is.na(scale_raw) && nzchar(scale_raw) && scale_raw != "-") as.numeric(scale_raw) else abs(o)
+    scale <- if (!is.na(scale_raw) && nzchar(scale_raw) && scale_raw != "-") """
+r"""as.numeric(scale_raw) else abs(o)
     as.numeric(k_raw) * eps * scale
   } else if (!is.na(bound) && nzchar(bound) && bound != "-") {
     as.numeric(bound)
@@ -871,18 +874,22 @@ replay_file <- function(path, f32, box) {
     bad <- NULL
     if (mark$kind == "value") {
       if (!inherits(result, "htconv_estimate")) {
-        bad <- sprintf("%s expected a value, got %s", where, if (inherits(result, "condition")) conditionMessage(result) else "non-estimate")
+        bad <- sprintf("%s expected a value, got %s", where, if (inherits(result, """
+r""""condition")) conditionMessage(result) else "non-estimate")
       } else {
         limit <- limit_of(values, f32)
         gap <- abs(result$value - as.numeric(field_of(values, "o")))
-        if (!is.finite(gap) || gap > limit) bad <- sprintf("%s value gap %g > %g", where, gap, limit)
+        if (!is.finite(gap) || gap > limit) bad <- sprintf("%s value gap %g > %g", """
+r"""where, gap, limit)
         else if (!range_ok(result$out_of_range, field_of(values, "range"))) {
-          bad <- sprintf("%s range %s != %s", where, deparse(result$out_of_range), field_of(values, "range"))
+          bad <- sprintf("%s range %s != %s", where, deparse(result$out_of_range), """
+r"""field_of(values, "range"))
         }
       }
     } else if (!inherits(result, "htconv_error")) {
       bad <- sprintf("%s expected an error (%s)", where, mark$kind)
-    } else if (mark$kind == "invalid" && (!inherits(result, "htconv_invalid_input") || !identical(result$name, mark$name))) {
+    } else if (mark$kind == "invalid" && (!inherits(result, "htconv_invalid_input") || """
+r"""!identical(result$name, mark$name))) {
       bad <- sprintf("%s invalid name %s != %s", where, result$name, mark$name)
     } else if (mark$kind == "novalue" && !inherits(result, "htconv_no_value")) {
       bad <- sprintf("%s expected no_value, got %s", where, class(result)[1])
@@ -950,12 +957,14 @@ def patch_gate() -> None:
         text = text.replace(old_path, new_path, 1)
     elif "$HOME/.local/rlang/bin" not in text:
         die("PATH line not found")
-    old_tools = """for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \\
+    old_tools = ("""for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt """
+"""goimports golangci-lint \\
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \\
-  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do"""
-    new_tools = """for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \\
+  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do""")
+    new_tools = ("""for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt """
+"""goimports golangci-lint \\
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \\
-  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do"""
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do""")
     if old_tools in text:
         text = text.replace(old_tools, new_tools, 1)
     elif " R Rscript " not in text and "\n  prove python3 R Rscript " not in text:
@@ -966,14 +975,15 @@ def patch_gate() -> None:
         if anchor not in text:
             die("pytest check not found")
         text = text.replace(anchor, anchor + testthat, 1)
-    step = """step "R: ricemath.htconv calls the C library (.Call)"
+    step = ("""step "R: ricemath.htconv calls the C library (.Call)"
 export RICEMATH_HT_CONV_ROOT="$PWD"
 cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
 mkdir -p target/r-lib
 R CMD INSTALL -l target/r-lib --no-multiarch --preclean r
-Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); """
+"""testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE)'
 
-"""
+""")
     marker = "printf '\\nGATE GREEN\\n'\n"
     if 'step "R: ricemath.htconv' not in text:
         if marker not in text:
@@ -1033,7 +1043,8 @@ def main() -> None:
     sections, plain, absent_headings = function_sections(functions)
     write(PKG / "src" / "htconv.c", emit_c(functions))
     write(PKG / "R" / "htconv.R", emit_r(functions))
-    write(PKG / "src" / "Makevars", """# RICEMATH_HT_CONV_ROOT is the repository root. R CMD INSTALL copies this
+    write(PKG / "src" / "Makevars", """# RICEMATH_HT_CONV_ROOT is the repository root. R """
+"""CMD INSTALL copies this
 # package, so a relative path would miss the C library.
 ifndef RICEMATH_HT_CONV_ROOT
 $(error RICEMATH_HT_CONV_ROOT must be the repository root)
@@ -1047,7 +1058,8 @@ Type: Package
 Title: Convection Correlations for Heat Transfer
 Version: 0.1.1
 Date: 2026-12-16
-Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", """
+""""cre", "cph"))
 Description: Estimates how well heat moves between a surface and a fluid.
     Each function calls the C library and returns a value with a range flag.
     An input the library rejects raises a condition and does not stop the process.
@@ -1071,7 +1083,8 @@ library(ricemath.htconv)
 test_check("ricemath.htconv")
 """)
     write(PKG / "tests" / "testthat" / "helper-replay.R", emit_tests())
-    write(PKG / "tests" / "testthat" / "test-errors.R", r"""test_that("a rejected input returns an error and a later call still runs", {
+    write(PKG / "tests" / "testthat" / "test-errors.R", r"""test_that("a rejected input """
+r"""returns an error and a later call still runs", {
   err <- tryCatch(colburn_nusselt(-1, 0.7), error = function(e) e)
   expect_s3_class(err, "htconv_invalid_input")
   expect_s3_class(err, "htconv_error")
@@ -1103,8 +1116,10 @@ test_that("the user page example matches a live call", {
   ok <- colburn_nusselt(1e4, 0.7)
   lines <- c(
     sprintf("fd = %.6f", fd$value),
-    sprintf("Nu = %.4f, out_of_range = %s", nu$value, if (is.null(nu$out_of_range)) "NULL" else nu$out_of_range),
-    sprintf("Nu = %.4f, out_of_range = %s", low$value, if (is.null(low$out_of_range)) "NULL" else low$out_of_range),
+    sprintf("Nu = %.4f, out_of_range = %s", nu$value, if (is.null(nu$out_of_range)) """
+r""""NULL" else nu$out_of_range),
+    sprintf("Nu = %.4f, out_of_range = %s", low$value, if (is.null(low$out_of_range)) """
+r""""NULL" else low$out_of_range),
     conditionMessage(err),
     sprintf("class = %s, status = %d, name = %s", class(err)[1], err$status, err$name),
     sprintf("later value = %.4f", ok$value)
@@ -1113,13 +1128,15 @@ test_that("the user page example matches a live call", {
   for (line in lines) expect_true(any(page == line), info = line)
 })
 """)
-    write(PKG / "tests" / "testthat" / "test-replay.R", r"""test_that("every header function is exported", {
+    write(PKG / "tests" / "testthat" / "test-replay.R", r"""test_that("every header """
+r"""function is exported", {
   sig <- get(".htconv_signature", envir = asNamespace("ricemath.htconv"))
   ns <- asNamespace("ricemath.htconv")
   expect_gte(length(sig), 50)
   for (name in names(sig)) {
     expect_true(exists(name, envir = ns, mode = "function", inherits = FALSE), info = name)
-    expect_true(exists(paste0(name, "_f32"), envir = ns, mode = "function", inherits = FALSE), info = name)
+    expect_true(exists(paste0(name, "_f32"), envir = ns, mode = "function", inherits = """
+r"""FALSE), info = name)
   }
 })
 
@@ -1169,7 +1186,8 @@ error_kind_name(status)
 }
 \value{
 A correlation returns an object of class \code{htconv_estimate}.
-\code{value} is the number. \code{out_of_range} is NULL or the name of the first input outside the validity range.
+\code{value} is the number. \code{out_of_range} is NULL or the name of the first input """
+r"""outside the validity range.
 \code{htconv_version} returns the core version.
 \code{error_kind} returns the low 8 bits of a status.
 \code{error_kind_name} returns the name of that kind.
