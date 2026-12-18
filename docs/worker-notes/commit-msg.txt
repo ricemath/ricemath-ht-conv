@@ -1,0 +1,6 @@
+HTCONV-REFACTORY-11: attach the installed R package in the gate test run
+
+testthat::test_dir did not attach ricemath.htconv, so every R test failed
+with "could not find function". Pass package and load_package = "installed".
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
