@@ -1,0 +1,629 @@
+# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
+.range_names <- c(
+  "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"
+)
+
+.htconv_signature <- list(
+  dittus_boelter_nusselt = list(names = c("re", "pr", "heat_flow"), kinds = c("number", "number", "heat_flow")),
+  gnielinski_nusselt = list(names = c("re", "pr", "fd"), kinds = c("number", "number", "number")),
+  petukhov_friction_factor = list(names = c("re"), kinds = c("number")),
+  sieder_tate_turbulent_nusselt = list(names = c("re", "pr", "viscosity_ratio"), kinds = c("number", "number", "number")),
+  colburn_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  petukhov_nusselt = list(names = c("re", "pr", "fd"), kinds = c("number", "number", "number")),
+  hausen_nusselt = list(names = c("re", "pr", "d_over_l"), kinds = c("number", "number", "number")),
+  sieder_tate_laminar_nusselt = list(names = c("re", "pr", "d_over_l", "viscosity_ratio"), kinds = c("number", "number", "number", "number")),
+  flat_plate_laminar_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  flat_plate_laminar_average_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  flat_plate_turbulent_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  flat_plate_mixed_average_nusselt = list(names = c("re", "pr", "re_c"), kinds = c("number", "number", "number")),
+  churchill_ozoe_flat_plate_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  churchill_bernstein_cylinder_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  zukauskas_cylinder_nusselt = list(names = c("re", "pr", "pr_wall"), kinds = c("number", "number", "number")),
+  whitaker_sphere_nusselt = list(names = c("re", "pr", "viscosity_ratio"), kinds = c("number", "number", "number")),
+  churchill_chu_vertical_plate_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number")),
+  churchill_chu_vertical_plate_laminar_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number")),
+  churchill_chu_horizontal_cylinder_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number")),
+  churchill_sphere_natural_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number")),
+  horizontal_plate_upper_hot_nusselt = list(names = c("ra"), kinds = c("number")),
+  horizontal_plate_lower_hot_nusselt = list(names = c("ra"), kinds = c("number")),
+  hollands_horizontal_enclosure_nusselt = list(names = c("ra"), kinds = c("number")),
+  globe_dropkin_horizontal_enclosure_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number")),
+  catton_vertical_enclosure_nusselt = list(names = c("ra", "pr", "h_over_l"), kinds = c("number", "number", "number")),
+  macgregor_emery_vertical_enclosure_nusselt = list(names = c("ra", "pr", "h_over_l"), kinds = c("number", "number", "number")),
+  concentric_cylinders_conductivity_ratio = list(names = c("ra", "pr", "diameter_ratio"), kinds = c("number", "number", "number")),
+  concentric_spheres_conductivity_ratio = list(names = c("ra", "pr", "diameter_ratio"), kinds = c("number", "number", "number")),
+  zukauskas_tube_bank_nusselt = list(names = c("layout", "re", "pr", "pr_wall", "st_over_sl"), kinds = c("layout", "number", "number", "number", "number")),
+  zukauskas_row_correction = list(names = c("layout", "rows"), kinds = c("layout", "rows")),
+  tube_bank_max_velocity_ratio = list(names = c("layout", "st_over_d", "sl_over_d"), kinds = c("layout", "number", "number")),
+  fand_cylinder_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  perkins_leppert_cylinder_nusselt = list(names = c("re", "pr", "viscosity_ratio"), kinds = c("number", "number", "number")),
+  sanitjai_goldstein_cylinder_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  flat_plate_laminar_heat_flux_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  flat_plate_turbulent_heat_flux_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  churchill_ozoe_heat_flux_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
+  unheated_start_laminar_factor = list(names = c("xi_over_x"), kinds = c("number")),
+  unheated_start_turbulent_factor = list(names = c("xi_over_x"), kinds = c("number")),
+  seban_shimazaki_nusselt = list(names = c("pe"), kinds = c("number")),
+  skupinski_nusselt = list(names = c("pe"), kinds = c("number")),
+  lyon_nusselt = list(names = c("pe"), kinds = c("number")),
+  vdi_laminar_mean_nusselt_t = list(names = c("re", "pr", "d_over_l"), kinds = c("number", "number", "number")),
+  shah_entry_mean_nusselt_t = list(names = c("re", "pr", "d_over_l"), kinds = c("number", "number", "number")),
+  shah_london_rectangular_nusselt_t = list(names = c("aspect"), kinds = c("number")),
+  shah_london_rectangular_nusselt_h1 = list(names = c("aspect"), kinds = c("number")),
+  rectangular_hydraulic_diameter = list(names = c("width", "height"), kinds = c("number", "number")),
+  haaland_friction_factor = list(names = c("re", "rel_roughness"), kinds = c("number", "number")),
+  swamee_jain_friction_factor = list(names = c("re", "rel_roughness"), kinds = c("number", "number")),
+  colebrook_friction_factor = list(names = c("re", "rel_roughness"), kinds = c("number", "number")),
+  mixed_convection_nusselt = list(names = c("nu_forced", "nu_natural", "exponent", "assisting"), kinds = c("number", "number", "number", "assisting")),
+  richardson_number = list(names = c("gr", "re"), kinds = c("number", "number")),
+  popiel_churchill_vertical_cylinder_nusselt = list(names = c("ra", "pr", "l_over_d"), kinds = c("number", "number", "number")),
+  kuehn_goldstein_horizontal_cylinder_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number"))
+)
+
+.as_heat_flow <- function(value) {
+  if (length(value) != 1L) stop("heat_flow must be one value", call. = FALSE)
+  if (is.character(value)) {
+    if (value %in% c("to_fluid", "ToFluid")) return(0L)
+    if (value %in% c("from_fluid", "FromFluid")) return(1L)
+    stop("heat_flow must be \"to_fluid\" or \"from_fluid\"", call. = FALSE)
+  }
+  if (is.na(value)) stop("heat_flow must be 0 or 1", call. = FALSE)
+  as.integer(value)
+}
+
+.as_layout <- function(value) {
+  if (length(value) != 1L) stop("layout must be one value", call. = FALSE)
+  if (is.character(value)) {
+    if (value %in% c("aligned", "Aligned")) return(0L)
+    if (value %in% c("staggered", "Staggered")) return(1L)
+    stop("layout must be \"aligned\" or \"staggered\"", call. = FALSE)
+  }
+  if (is.na(value)) stop("layout must be 0 or 1", call. = FALSE)
+  as.integer(value)
+}
+
+.as_assisting <- function(value) {
+  if (length(value) != 1L) stop("assisting must be one value", call. = FALSE)
+  if (is.character(value)) {
+    if (value %in% c("assisting", "true", "TRUE")) return(1L)
+    if (value %in% c("opposing", "false", "FALSE")) return(0L)
+    stop("assisting must be \"assisting\" or \"opposing\"", call. = FALSE)
+  }
+  if (is.logical(value)) {
+    if (is.na(value)) stop("assisting must be TRUE or FALSE", call. = FALSE)
+    return(as.integer(value))
+  }
+  if (is.na(value)) stop("assisting must be 0 or 1", call. = FALSE)
+  as.integer(value)
+}
+
+.as_rows <- function(value) {
+  if (length(value) != 1L || is.na(value)) {
+    stop("rows must be one whole number", call. = FALSE)
+  }
+  number <- as.numeric(value)
+  if (!is.finite(number) || number < 0 || number > 4294967295 || number != floor(number)) {
+    stop("rows must be a whole number from 0 to 4294967295", call. = FALSE)
+  }
+  if (number > 2147483647) number else as.integer(number)
+}
+
+.htconv_range_name <- function(code) {
+  code <- as.integer(code)
+  if (is.na(code) || code == 0L) {
+    NULL
+  } else if (code >= 1L && code <= length(.range_names)) {
+    .range_names[[code]]
+  } else {
+    "other"
+  }
+}
+
+.htconv_stop <- function(raw) {
+  kind_name <- raw$kind_name
+  if (!nzchar(kind_name)) kind_name <- "unknown_error"
+  label <- switch(
+    kind_name,
+    invalid_input = "Invalid input",
+    no_value = "No value",
+    out_of_range = "Out of range",
+    null_pointer = "Null pointer",
+    panic = "Panic",
+    unknown_error = "Unknown error",
+    kind_name
+  )
+  name <- raw$field
+  if (!nzchar(name)) name <- "(none)"
+  message <- sprintf("%s: status %d, name %s", label, raw$status, name)
+  if (nzchar(raw$reason)) message <- paste0(message, ". ", raw$reason)
+  cond <- structure(
+    list(
+      message = message,
+      status = as.integer(raw$status),
+      kind = as.integer(raw$kind),
+      kind_name = kind_name,
+      name = raw$field,
+      reason = raw$reason,
+      call = sys.call(-1)
+    ),
+    class = c(paste0("htconv_", kind_name), "htconv_error", "error", "condition")
+  )
+  stop(cond)
+}
+
+.htconv_invoke <- function(name, args, use_f32) {
+  raw <- .Call("ricemath_htconv_call", name, args, isTRUE(use_f32), PACKAGE = "ricemath.htconv")
+  if (raw$status != 0L) .htconv_stop(raw)
+  structure(
+    list(value = raw$value, out_of_range = .htconv_range_name(raw$out_of_range)),
+    class = "htconv_estimate"
+  )
+}
+
+format.htconv_estimate <- function(x, ...) {
+  flag <- if (is.null(x$out_of_range)) "NULL" else x$out_of_range
+  sprintf("htconv_estimate(value = %g, out_of_range = %s)", x$value, flag)
+}
+
+print.htconv_estimate <- function(x, ...) {
+  cat(format(x), "\n", sep = "")
+  invisible(x)
+}
+
+htconv_version <- function() {
+  .Call("ricemath_htconv_version", PACKAGE = "ricemath.htconv")
+}
+
+error_kind <- function(status) {
+  .Call("ricemath_htconv_error_kind", as.integer(status), PACKAGE = "ricemath.htconv")
+}
+
+error_kind_name <- function(status) {
+  .Call("ricemath_htconv_error_kind_name", as.integer(status), PACKAGE = "ricemath.htconv")
+}
+
+              dittus_boelter_nusselt <- function(re, pr, heat_flow) {
+                heat_flow <- .as_heat_flow(heat_flow)
+.htconv_invoke("dittus_boelter_nusselt", list(re, pr, heat_flow), FALSE)
+              }
+
+              dittus_boelter_nusselt_f32 <- function(re, pr, heat_flow) {
+                heat_flow <- .as_heat_flow(heat_flow)
+.htconv_invoke("dittus_boelter_nusselt", list(re, pr, heat_flow), TRUE)
+              }
+
+gnielinski_nusselt <- function(re, pr, fd) {
+  .htconv_invoke("gnielinski_nusselt", list(re, pr, fd), FALSE)
+}
+
+gnielinski_nusselt_f32 <- function(re, pr, fd) {
+  .htconv_invoke("gnielinski_nusselt", list(re, pr, fd), TRUE)
+}
+
+petukhov_friction_factor <- function(re) {
+  .htconv_invoke("petukhov_friction_factor", list(re), FALSE)
+}
+
+petukhov_friction_factor_f32 <- function(re) {
+  .htconv_invoke("petukhov_friction_factor", list(re), TRUE)
+}
+
+sieder_tate_turbulent_nusselt <- function(re, pr, viscosity_ratio) {
+  .htconv_invoke("sieder_tate_turbulent_nusselt", list(re, pr, viscosity_ratio), FALSE)
+}
+
+sieder_tate_turbulent_nusselt_f32 <- function(re, pr, viscosity_ratio) {
+  .htconv_invoke("sieder_tate_turbulent_nusselt", list(re, pr, viscosity_ratio), TRUE)
+}
+
+colburn_nusselt <- function(re, pr) {
+  .htconv_invoke("colburn_nusselt", list(re, pr), FALSE)
+}
+
+colburn_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("colburn_nusselt", list(re, pr), TRUE)
+}
+
+petukhov_nusselt <- function(re, pr, fd) {
+  .htconv_invoke("petukhov_nusselt", list(re, pr, fd), FALSE)
+}
+
+petukhov_nusselt_f32 <- function(re, pr, fd) {
+  .htconv_invoke("petukhov_nusselt", list(re, pr, fd), TRUE)
+}
+
+hausen_nusselt <- function(re, pr, d_over_l) {
+  .htconv_invoke("hausen_nusselt", list(re, pr, d_over_l), FALSE)
+}
+
+hausen_nusselt_f32 <- function(re, pr, d_over_l) {
+  .htconv_invoke("hausen_nusselt", list(re, pr, d_over_l), TRUE)
+}
+
+sieder_tate_laminar_nusselt <- function(re, pr, d_over_l, viscosity_ratio) {
+  .htconv_invoke("sieder_tate_laminar_nusselt", list(re, pr, d_over_l, viscosity_ratio), FALSE)
+}
+
+sieder_tate_laminar_nusselt_f32 <- function(re, pr, d_over_l, viscosity_ratio) {
+  .htconv_invoke("sieder_tate_laminar_nusselt", list(re, pr, d_over_l, viscosity_ratio), TRUE)
+}
+
+flat_plate_laminar_local_nusselt <- function(re, pr) {
+  .htconv_invoke("flat_plate_laminar_local_nusselt", list(re, pr), FALSE)
+}
+
+flat_plate_laminar_local_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("flat_plate_laminar_local_nusselt", list(re, pr), TRUE)
+}
+
+flat_plate_laminar_average_nusselt <- function(re, pr) {
+  .htconv_invoke("flat_plate_laminar_average_nusselt", list(re, pr), FALSE)
+}
+
+flat_plate_laminar_average_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("flat_plate_laminar_average_nusselt", list(re, pr), TRUE)
+}
+
+flat_plate_turbulent_local_nusselt <- function(re, pr) {
+  .htconv_invoke("flat_plate_turbulent_local_nusselt", list(re, pr), FALSE)
+}
+
+flat_plate_turbulent_local_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("flat_plate_turbulent_local_nusselt", list(re, pr), TRUE)
+}
+
+flat_plate_mixed_average_nusselt <- function(re, pr, re_c) {
+  .htconv_invoke("flat_plate_mixed_average_nusselt", list(re, pr, re_c), FALSE)
+}
+
+flat_plate_mixed_average_nusselt_f32 <- function(re, pr, re_c) {
+  .htconv_invoke("flat_plate_mixed_average_nusselt", list(re, pr, re_c), TRUE)
+}
+
+churchill_ozoe_flat_plate_local_nusselt <- function(re, pr) {
+  .htconv_invoke("churchill_ozoe_flat_plate_local_nusselt", list(re, pr), FALSE)
+}
+
+churchill_ozoe_flat_plate_local_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("churchill_ozoe_flat_plate_local_nusselt", list(re, pr), TRUE)
+}
+
+churchill_bernstein_cylinder_nusselt <- function(re, pr) {
+  .htconv_invoke("churchill_bernstein_cylinder_nusselt", list(re, pr), FALSE)
+}
+
+churchill_bernstein_cylinder_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("churchill_bernstein_cylinder_nusselt", list(re, pr), TRUE)
+}
+
+zukauskas_cylinder_nusselt <- function(re, pr, pr_wall) {
+  .htconv_invoke("zukauskas_cylinder_nusselt", list(re, pr, pr_wall), FALSE)
+}
+
+zukauskas_cylinder_nusselt_f32 <- function(re, pr, pr_wall) {
+  .htconv_invoke("zukauskas_cylinder_nusselt", list(re, pr, pr_wall), TRUE)
+}
+
+whitaker_sphere_nusselt <- function(re, pr, viscosity_ratio) {
+  .htconv_invoke("whitaker_sphere_nusselt", list(re, pr, viscosity_ratio), FALSE)
+}
+
+whitaker_sphere_nusselt_f32 <- function(re, pr, viscosity_ratio) {
+  .htconv_invoke("whitaker_sphere_nusselt", list(re, pr, viscosity_ratio), TRUE)
+}
+
+churchill_chu_vertical_plate_nusselt <- function(ra, pr) {
+  .htconv_invoke("churchill_chu_vertical_plate_nusselt", list(ra, pr), FALSE)
+}
+
+churchill_chu_vertical_plate_nusselt_f32 <- function(ra, pr) {
+  .htconv_invoke("churchill_chu_vertical_plate_nusselt", list(ra, pr), TRUE)
+}
+
+churchill_chu_vertical_plate_laminar_nusselt <- function(ra, pr) {
+  .htconv_invoke("churchill_chu_vertical_plate_laminar_nusselt", list(ra, pr), FALSE)
+}
+
+churchill_chu_vertical_plate_laminar_nusselt_f32 <- function(ra, pr) {
+  .htconv_invoke("churchill_chu_vertical_plate_laminar_nusselt", list(ra, pr), TRUE)
+}
+
+churchill_chu_horizontal_cylinder_nusselt <- function(ra, pr) {
+  .htconv_invoke("churchill_chu_horizontal_cylinder_nusselt", list(ra, pr), FALSE)
+}
+
+churchill_chu_horizontal_cylinder_nusselt_f32 <- function(ra, pr) {
+  .htconv_invoke("churchill_chu_horizontal_cylinder_nusselt", list(ra, pr), TRUE)
+}
+
+churchill_sphere_natural_nusselt <- function(ra, pr) {
+  .htconv_invoke("churchill_sphere_natural_nusselt", list(ra, pr), FALSE)
+}
+
+churchill_sphere_natural_nusselt_f32 <- function(ra, pr) {
+  .htconv_invoke("churchill_sphere_natural_nusselt", list(ra, pr), TRUE)
+}
+
+horizontal_plate_upper_hot_nusselt <- function(ra) {
+  .htconv_invoke("horizontal_plate_upper_hot_nusselt", list(ra), FALSE)
+}
+
+horizontal_plate_upper_hot_nusselt_f32 <- function(ra) {
+  .htconv_invoke("horizontal_plate_upper_hot_nusselt", list(ra), TRUE)
+}
+
+horizontal_plate_lower_hot_nusselt <- function(ra) {
+  .htconv_invoke("horizontal_plate_lower_hot_nusselt", list(ra), FALSE)
+}
+
+horizontal_plate_lower_hot_nusselt_f32 <- function(ra) {
+  .htconv_invoke("horizontal_plate_lower_hot_nusselt", list(ra), TRUE)
+}
+
+hollands_horizontal_enclosure_nusselt <- function(ra) {
+  .htconv_invoke("hollands_horizontal_enclosure_nusselt", list(ra), FALSE)
+}
+
+hollands_horizontal_enclosure_nusselt_f32 <- function(ra) {
+  .htconv_invoke("hollands_horizontal_enclosure_nusselt", list(ra), TRUE)
+}
+
+globe_dropkin_horizontal_enclosure_nusselt <- function(ra, pr) {
+  .htconv_invoke("globe_dropkin_horizontal_enclosure_nusselt", list(ra, pr), FALSE)
+}
+
+globe_dropkin_horizontal_enclosure_nusselt_f32 <- function(ra, pr) {
+  .htconv_invoke("globe_dropkin_horizontal_enclosure_nusselt", list(ra, pr), TRUE)
+}
+
+catton_vertical_enclosure_nusselt <- function(ra, pr, h_over_l) {
+  .htconv_invoke("catton_vertical_enclosure_nusselt", list(ra, pr, h_over_l), FALSE)
+}
+
+catton_vertical_enclosure_nusselt_f32 <- function(ra, pr, h_over_l) {
+  .htconv_invoke("catton_vertical_enclosure_nusselt", list(ra, pr, h_over_l), TRUE)
+}
+
+macgregor_emery_vertical_enclosure_nusselt <- function(ra, pr, h_over_l) {
+  .htconv_invoke("macgregor_emery_vertical_enclosure_nusselt", list(ra, pr, h_over_l), FALSE)
+}
+
+macgregor_emery_vertical_enclosure_nusselt_f32 <- function(ra, pr, h_over_l) {
+  .htconv_invoke("macgregor_emery_vertical_enclosure_nusselt", list(ra, pr, h_over_l), TRUE)
+}
+
+concentric_cylinders_conductivity_ratio <- function(ra, pr, diameter_ratio) {
+  .htconv_invoke("concentric_cylinders_conductivity_ratio", list(ra, pr, diameter_ratio), FALSE)
+}
+
+concentric_cylinders_conductivity_ratio_f32 <- function(ra, pr, diameter_ratio) {
+  .htconv_invoke("concentric_cylinders_conductivity_ratio", list(ra, pr, diameter_ratio), TRUE)
+}
+
+concentric_spheres_conductivity_ratio <- function(ra, pr, diameter_ratio) {
+  .htconv_invoke("concentric_spheres_conductivity_ratio", list(ra, pr, diameter_ratio), FALSE)
+}
+
+concentric_spheres_conductivity_ratio_f32 <- function(ra, pr, diameter_ratio) {
+  .htconv_invoke("concentric_spheres_conductivity_ratio", list(ra, pr, diameter_ratio), TRUE)
+}
+
+              zukauskas_tube_bank_nusselt <- function(layout, re, pr, pr_wall, st_over_sl) {
+                layout <- .as_layout(layout)
+.htconv_invoke("zukauskas_tube_bank_nusselt", list(layout, re, pr, pr_wall, st_over_sl), FALSE)
+              }
+
+              zukauskas_tube_bank_nusselt_f32 <- function(layout, re, pr, pr_wall, st_over_sl) {
+                layout <- .as_layout(layout)
+.htconv_invoke("zukauskas_tube_bank_nusselt", list(layout, re, pr, pr_wall, st_over_sl), TRUE)
+              }
+
+              zukauskas_row_correction <- function(layout, rows) {
+                layout <- .as_layout(layout)
+rows <- .as_rows(rows)
+.htconv_invoke("zukauskas_row_correction", list(layout, rows), FALSE)
+              }
+
+              zukauskas_row_correction_f32 <- function(layout, rows) {
+                layout <- .as_layout(layout)
+rows <- .as_rows(rows)
+.htconv_invoke("zukauskas_row_correction", list(layout, rows), TRUE)
+              }
+
+              tube_bank_max_velocity_ratio <- function(layout, st_over_d, sl_over_d) {
+                layout <- .as_layout(layout)
+.htconv_invoke("tube_bank_max_velocity_ratio", list(layout, st_over_d, sl_over_d), FALSE)
+              }
+
+              tube_bank_max_velocity_ratio_f32 <- function(layout, st_over_d, sl_over_d) {
+                layout <- .as_layout(layout)
+.htconv_invoke("tube_bank_max_velocity_ratio", list(layout, st_over_d, sl_over_d), TRUE)
+              }
+
+fand_cylinder_nusselt <- function(re, pr) {
+  .htconv_invoke("fand_cylinder_nusselt", list(re, pr), FALSE)
+}
+
+fand_cylinder_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("fand_cylinder_nusselt", list(re, pr), TRUE)
+}
+
+perkins_leppert_cylinder_nusselt <- function(re, pr, viscosity_ratio) {
+  .htconv_invoke("perkins_leppert_cylinder_nusselt", list(re, pr, viscosity_ratio), FALSE)
+}
+
+perkins_leppert_cylinder_nusselt_f32 <- function(re, pr, viscosity_ratio) {
+  .htconv_invoke("perkins_leppert_cylinder_nusselt", list(re, pr, viscosity_ratio), TRUE)
+}
+
+sanitjai_goldstein_cylinder_nusselt <- function(re, pr) {
+  .htconv_invoke("sanitjai_goldstein_cylinder_nusselt", list(re, pr), FALSE)
+}
+
+sanitjai_goldstein_cylinder_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("sanitjai_goldstein_cylinder_nusselt", list(re, pr), TRUE)
+}
+
+flat_plate_laminar_heat_flux_local_nusselt <- function(re, pr) {
+  .htconv_invoke("flat_plate_laminar_heat_flux_local_nusselt", list(re, pr), FALSE)
+}
+
+flat_plate_laminar_heat_flux_local_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("flat_plate_laminar_heat_flux_local_nusselt", list(re, pr), TRUE)
+}
+
+flat_plate_turbulent_heat_flux_local_nusselt <- function(re, pr) {
+  .htconv_invoke("flat_plate_turbulent_heat_flux_local_nusselt", list(re, pr), FALSE)
+}
+
+flat_plate_turbulent_heat_flux_local_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("flat_plate_turbulent_heat_flux_local_nusselt", list(re, pr), TRUE)
+}
+
+churchill_ozoe_heat_flux_local_nusselt <- function(re, pr) {
+  .htconv_invoke("churchill_ozoe_heat_flux_local_nusselt", list(re, pr), FALSE)
+}
+
+churchill_ozoe_heat_flux_local_nusselt_f32 <- function(re, pr) {
+  .htconv_invoke("churchill_ozoe_heat_flux_local_nusselt", list(re, pr), TRUE)
+}
+
+unheated_start_laminar_factor <- function(xi_over_x) {
+  .htconv_invoke("unheated_start_laminar_factor", list(xi_over_x), FALSE)
+}
+
+unheated_start_laminar_factor_f32 <- function(xi_over_x) {
+  .htconv_invoke("unheated_start_laminar_factor", list(xi_over_x), TRUE)
+}
+
+unheated_start_turbulent_factor <- function(xi_over_x) {
+  .htconv_invoke("unheated_start_turbulent_factor", list(xi_over_x), FALSE)
+}
+
+unheated_start_turbulent_factor_f32 <- function(xi_over_x) {
+  .htconv_invoke("unheated_start_turbulent_factor", list(xi_over_x), TRUE)
+}
+
+seban_shimazaki_nusselt <- function(pe) {
+  .htconv_invoke("seban_shimazaki_nusselt", list(pe), FALSE)
+}
+
+seban_shimazaki_nusselt_f32 <- function(pe) {
+  .htconv_invoke("seban_shimazaki_nusselt", list(pe), TRUE)
+}
+
+skupinski_nusselt <- function(pe) {
+  .htconv_invoke("skupinski_nusselt", list(pe), FALSE)
+}
+
+skupinski_nusselt_f32 <- function(pe) {
+  .htconv_invoke("skupinski_nusselt", list(pe), TRUE)
+}
+
+lyon_nusselt <- function(pe) {
+  .htconv_invoke("lyon_nusselt", list(pe), FALSE)
+}
+
+lyon_nusselt_f32 <- function(pe) {
+  .htconv_invoke("lyon_nusselt", list(pe), TRUE)
+}
+
+vdi_laminar_mean_nusselt_t <- function(re, pr, d_over_l) {
+  .htconv_invoke("vdi_laminar_mean_nusselt_t", list(re, pr, d_over_l), FALSE)
+}
+
+vdi_laminar_mean_nusselt_t_f32 <- function(re, pr, d_over_l) {
+  .htconv_invoke("vdi_laminar_mean_nusselt_t", list(re, pr, d_over_l), TRUE)
+}
+
+shah_entry_mean_nusselt_t <- function(re, pr, d_over_l) {
+  .htconv_invoke("shah_entry_mean_nusselt_t", list(re, pr, d_over_l), FALSE)
+}
+
+shah_entry_mean_nusselt_t_f32 <- function(re, pr, d_over_l) {
+  .htconv_invoke("shah_entry_mean_nusselt_t", list(re, pr, d_over_l), TRUE)
+}
+
+shah_london_rectangular_nusselt_t <- function(aspect) {
+  .htconv_invoke("shah_london_rectangular_nusselt_t", list(aspect), FALSE)
+}
+
+shah_london_rectangular_nusselt_t_f32 <- function(aspect) {
+  .htconv_invoke("shah_london_rectangular_nusselt_t", list(aspect), TRUE)
+}
+
+shah_london_rectangular_nusselt_h1 <- function(aspect) {
+  .htconv_invoke("shah_london_rectangular_nusselt_h1", list(aspect), FALSE)
+}
+
+shah_london_rectangular_nusselt_h1_f32 <- function(aspect) {
+  .htconv_invoke("shah_london_rectangular_nusselt_h1", list(aspect), TRUE)
+}
+
+rectangular_hydraulic_diameter <- function(width, height) {
+  .htconv_invoke("rectangular_hydraulic_diameter", list(width, height), FALSE)
+}
+
+rectangular_hydraulic_diameter_f32 <- function(width, height) {
+  .htconv_invoke("rectangular_hydraulic_diameter", list(width, height), TRUE)
+}
+
+haaland_friction_factor <- function(re, rel_roughness) {
+  .htconv_invoke("haaland_friction_factor", list(re, rel_roughness), FALSE)
+}
+
+haaland_friction_factor_f32 <- function(re, rel_roughness) {
+  .htconv_invoke("haaland_friction_factor", list(re, rel_roughness), TRUE)
+}
+
+swamee_jain_friction_factor <- function(re, rel_roughness) {
+  .htconv_invoke("swamee_jain_friction_factor", list(re, rel_roughness), FALSE)
+}
+
+swamee_jain_friction_factor_f32 <- function(re, rel_roughness) {
+  .htconv_invoke("swamee_jain_friction_factor", list(re, rel_roughness), TRUE)
+}
+
+colebrook_friction_factor <- function(re, rel_roughness) {
+  .htconv_invoke("colebrook_friction_factor", list(re, rel_roughness), FALSE)
+}
+
+colebrook_friction_factor_f32 <- function(re, rel_roughness) {
+  .htconv_invoke("colebrook_friction_factor", list(re, rel_roughness), TRUE)
+}
+
+              mixed_convection_nusselt <- function(nu_forced, nu_natural, exponent, assisting) {
+                assisting <- .as_assisting(assisting)
+.htconv_invoke("mixed_convection_nusselt", list(nu_forced, nu_natural, exponent, assisting), FALSE)
+              }
+
+              mixed_convection_nusselt_f32 <- function(nu_forced, nu_natural, exponent, assisting) {
+                assisting <- .as_assisting(assisting)
+.htconv_invoke("mixed_convection_nusselt", list(nu_forced, nu_natural, exponent, assisting), TRUE)
+              }
+
+richardson_number <- function(gr, re) {
+  .htconv_invoke("richardson_number", list(gr, re), FALSE)
+}
+
+richardson_number_f32 <- function(gr, re) {
+  .htconv_invoke("richardson_number", list(gr, re), TRUE)
+}
+
+popiel_churchill_vertical_cylinder_nusselt <- function(ra, pr, l_over_d) {
+  .htconv_invoke("popiel_churchill_vertical_cylinder_nusselt", list(ra, pr, l_over_d), FALSE)
+}
+
+popiel_churchill_vertical_cylinder_nusselt_f32 <- function(ra, pr, l_over_d) {
+  .htconv_invoke("popiel_churchill_vertical_cylinder_nusselt", list(ra, pr, l_over_d), TRUE)
+}
+
+kuehn_goldstein_horizontal_cylinder_nusselt <- function(ra, pr) {
+  .htconv_invoke("kuehn_goldstein_horizontal_cylinder_nusselt", list(ra, pr), FALSE)
+}
+
+kuehn_goldstein_horizontal_cylinder_nusselt_f32 <- function(ra, pr) {
+  .htconv_invoke("kuehn_goldstein_horizontal_cylinder_nusselt", list(ra, pr), TRUE)
+}
+

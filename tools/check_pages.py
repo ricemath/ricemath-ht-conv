@@ -9,7 +9,7 @@ LANGS = "**Languages:** " + " | ".join(
     for n, p in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"), ("Perl", "docs/perl.md"),
+        ("R", "r/README.md"), ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
@@ -130,7 +130,7 @@ def run(root: Path) -> list[str]:
     faults = check_functions(text, sorted(public))
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md")]
+                               "go/README.md", "r/README.md")]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for page in pages:
         if page.is_file():

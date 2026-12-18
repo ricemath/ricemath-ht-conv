@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the R package under r/ from capi/include/ricemath_htconv.h.
 
 The generated C wrappers and R functions are the package. This script does not
@@ -7,16 +6,24 @@ run during the gate. Re-run it when the C header gains a function.
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import textwrap
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_htconv.h"
 PKG = ROOT / "r"
 SKIP_PUBLIC = set()  # filled after the header parse; non-C names go on the user page
 
-DECL = re.compile(r"^int32_t (rm_htconv_[A-Za-z0-9_]+)\((.*)\);\s*$", re.M)
+
+def die(message: str) -> NoReturn:
+    """Stop the script with a message."""
+    raise SystemExit(message)
+
+
+DECL = re.compile(r"^int32_t (rm_htconv_[A-Za-z0-9_]+)\((.*)\);\s*$", re.MULTILINE)
 
 
 def parse_header() -> list[dict]:
@@ -29,8 +36,8 @@ def parse_header() -> list[dict]:
         if "rm_htconv_estimate" not in args:
             continue
         inputs = []
-        for part in args.split(","):
-            part = part.strip()
+        for raw in args.split(","):
+            part = raw.strip()
             if not part or "*" in part:
                 continue
             tokens = part.split()
@@ -47,11 +54,12 @@ def parse_header() -> list[dict]:
             inputs.append({"name": arg, "kind": kind, "code": code})
         found.append({"c_name": name, "name": name.removeprefix("rm_htconv_"), "inputs": inputs})
     if len(found) < 30:
-        raise SystemExit(f"expected the header functions, found {len(found)}")
+        die(f"expected the header functions, found {len(found)}")
     return found
 
 
-def c_read(code: str, index: int, f32: bool) -> str:
+def c_read(code: str, index: int, *, f32: bool) -> str:
+    """Return the C expression that reads one argument."""
     if code == "d" and f32:
         return f"(float) read_real(args, {index})"
     if code == "d":
@@ -62,12 +70,17 @@ def c_read(code: str, index: int, f32: bool) -> str:
 
 
 def emit_c(functions: list[dict]) -> str:
+    """Return the C source of the wrappers."""
     bodies = []
     table = []
     for fn in functions:
         n_arg = len(fn["inputs"])
-        args64 = ", ".join(c_read(item["code"], i, False) for i, item in enumerate(fn["inputs"]))
-        args32 = ", ".join(c_read(item["code"], i, True) for i, item in enumerate(fn["inputs"]))
+        args64 = ", ".join(
+            c_read(item["code"], i, f32=False) for i, item in enumerate(fn["inputs"])
+        )
+        args32 = ", ".join(
+            c_read(item["code"], i, f32=True) for i, item in enumerate(fn["inputs"])
+        )
         comma64 = ", " if args64 else ""
         comma32 = ", " if args32 else ""
         bodies.append(
@@ -107,7 +120,7 @@ def emit_c(functions: list[dict]) -> str:
         table.append(f'    {{"{fn["name"]}", call_{fn["name"]}}},')
     table_text = "\n".join(table)
     calls = "\n".join(bodies)
-    return f"""/* Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+    return (f"""/* Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
  * .Call wrappers for capi/include/ricemath_htconv.h. No copied code.
  */
 #include <R.h>
@@ -152,7 +165,8 @@ static int32_t read_i32(SEXP args, int index) {{
     }}
     if (TYPEOF(item) == REALSXP && XLENGTH(item) == 1) {{
         double value = REAL(item)[0];
-        if (!R_FINITE(value) || value < -2147483648.0 || value > 2147483647.0 || value != floor(value)) {{
+        if (!R_FINITE(value) || value < -2147483648.0 || value > 2147483647.0 """
+f"""|| value != floor(value)) {{
             Rf_error("argument %d must be one integer", index + 1);
         }}
         return (int32_t) value;
@@ -169,8 +183,10 @@ static uint32_t read_u32(SEXP args, int index) {{
     return (uint32_t) value;
 }}
 
-static SEXP pack_result(int32_t status, double value, int32_t range, const rm_htconv_error_detail *detail) {{
-    const char *keys[] = {{"status", "value", "out_of_range", "field", "reason", "kind", "kind_name"}};
+static SEXP pack_result(int32_t status, double value, int32_t range, """
+f"""const rm_htconv_error_detail *detail) {{
+    const char *keys[] = {{"status", "value", "out_of_range", """
+f""""field", "reason", "kind", "kind_name"}};
     const char *kind_name = rm_htconv_error_kind_name(status);
     SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
     SEXP names = PROTECT(Rf_allocVector(STRSXP, 7));
@@ -249,7 +265,7 @@ SEXP ricemath_htconv_version(void) {{
 
 SEXP ricemath_htconv_error_kind(SEXP code) {{
     SEXP out = PROTECT(Rf_allocVector(INTSXP, 1));
-    INTEGER(out)[0] = rm_htconv_error_kind(read_i32(Rf_list1(code) == NULL ? code : code, 0));
+    INTEGER(out)[0] = rm_htconv_error_kind((int32_t) Rf_asInteger(code));
     UNPROTECT(1);
     return out;
 }}
@@ -278,10 +294,11 @@ void R_init_ricemath_htconv(DllInfo *dll) {{
     R_registerRoutines(dll, NULL, CALL_METHODS, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }}
-"""
+""")
 
 
 def emit_r(functions: list[dict]) -> str:
+    """Return the R source of the exported functions."""
     sig_rows = []
     wrappers = []
     for fn in functions:
@@ -460,14 +477,17 @@ error_kind_name <- function(status) {{
 
 
 def rd_escape(text: str) -> str:
+    """Escape the characters that Rd treats as markup."""
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("{", "\\{").replace("}", "\\}")
 
 
 def emit_rd(fn: dict, plain: str) -> str:
+    """Return the Rd page of one function."""
     args = fn["inputs"]
     usage = ", ".join(item["name"] for item in args)
     items = "\n".join(
-        f"\\item{{{item['name']}}}{{Input of {rd_escape(fn['name'])}. See the README for its unit and limits.}}"
+        f"\\item{{{item['name']}}}"
+        f"{{Input of {rd_escape(fn['name'])}. See the README for its unit and limits.}}"
         for item in args
     )
     if not items:
@@ -493,7 +513,21 @@ An object of class \\code{{htconv_estimate}} with \\code{{value}} and \\code{{ou
 """
 
 
+CALL_HINTS = {
+    "heat_flow": '`heat_flow` is `"to_fluid"` or `"from_fluid"`',
+    "layout": '`layout` is `"aligned"` or `"staggered"`',
+    "assisting": '`assisting` is `"assisting"` or `"opposing"`',
+    "rows": "`rows` is a whole number",
+}
+
+
+def call_hints(inputs: list[dict]) -> list[str]:
+    """Return the sentence parts that explain the text inputs of a call."""
+    return [CALL_HINTS[item["kind"]] for item in inputs if item["kind"] in CALL_HINTS]
+
+
 def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[str]]:
+    """Return the README function sections, the plain words and the absent names."""
     text = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     wrapped = {fn["name"] for fn in functions}
     by_name = {fn["name"]: fn for fn in functions}
@@ -516,7 +550,9 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
             continue
         name = title.strip("`").split("(")[0]
         body = text[start:end]
-        plain_match = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.S)
+        plain_match = re.search(
+            r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.DOTALL
+        )
         words = " ".join(plain_match.group(1).split()) if plain_match else ""
         plain[name] = words
         if name not in wrapped:
@@ -531,16 +567,7 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
             rest = body[inputs_at : method_at if method_at > inputs_at else None].strip()
         else:
             rest = ""
-        call_bits = []
-        for item in by_name[name]["inputs"]:
-            if item["kind"] == "heat_flow":
-                call_bits.append('`heat_flow` is `"to_fluid"` or `"from_fluid"`')
-            elif item["kind"] == "layout":
-                call_bits.append('`layout` is `"aligned"` or `"staggered"`')
-            elif item["kind"] == "assisting":
-                call_bits.append('`assisting` is `"assisting"` or `"opposing"`')
-            elif item["kind"] == "rows":
-                call_bits.append("`rows` is a whole number")
+        call_bits = call_hints(by_name[name]["inputs"])
         hint = (". " + " ".join(call_bits) + ".") if call_bits else "."
         formals = ", ".join(item["name"] for item in by_name[name]["inputs"])
         chunks.append(
@@ -552,15 +579,16 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
         )
     missing = sorted(wrapped - set(plain))
     if missing:
-        raise SystemExit("header functions with no plain words: " + ", ".join(missing))
+        die("header functions with no plain words: " + ", ".join(missing))
     return "\n".join(chunks).rstrip() + "\n", plain, absent
 
 
 def public_names() -> set[str]:
+    """Return the public names of the Rust crate."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
     blocks = re.findall(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
     names = {n for block in blocks for n in re.findall(r"\w+", block) if n.islower()}
-    modules = re.findall(r"pub mod (\w+);", lib) + ["estimate", "float"]
+    modules = [*re.findall(r"pub mod (\w+);", lib), "estimate", "float"]
     for module in modules:
         source = (ROOT / "src" / f"{module}.rs").read_text(encoding="utf-8")
         names.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
@@ -570,11 +598,10 @@ def public_names() -> set[str]:
 
 
 def emit_readme(functions: list[dict], sections: str, plain: dict[str, str]) -> str:
-    import importlib.util
-
+    """Return the text of r/README.md."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
     if spec is None or spec.loader is None:
-        raise SystemExit("cannot load tools/check_pages.py")
+        die("cannot load tools/check_pages.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     documented = {fn["name"] for fn in functions}
@@ -585,7 +612,7 @@ def emit_readme(functions: list[dict], sections: str, plain: dict[str, str]) -> 
             continue
     banned = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
               "route O", "route X", "not yet published", "names no overlap"]
-    page = f"""# ricemath.htconv
+    page = (f"""# ricemath.htconv
 
 {module.LANGS}
 
@@ -596,13 +623,16 @@ Engineers use these estimates to choose the size of pipes, heaters, and coolers.
 You supply numbers that describe the flow, the fluid, and the shape.
 The library returns a value and warns you when an input is outside the range of its formula.
 
-Use this package from R. All inputs and results are dimensionless: they have no unit, unless a function says otherwise.
-Each function also has an `_f32` form. That form rounds the inputs and the result to binary32, a number type with about 7 decimal digits.
+Use this package from R. All inputs and results are dimensionless: they have no unit, """
+f"""unless a function says otherwise.
+Each function also has an `_f32` form. That form rounds the inputs and the result to """
+f"""binary32, a number type with about 7 decimal digits.
 
 ## Install
 
 The package is in this repository. It is not on CRAN.
-You need R and a C toolchain. Build the C library first, then install the package from the repository root.
+You need R and a C toolchain. Build the C library first, then install the package from """
+f"""the repository root.
 
 ```sh
 cargo build --release -p ricemath-ht-conv-capi
@@ -629,8 +659,10 @@ fd <- petukhov_friction_factor(1e4)
 nu <- gnielinski_nusselt(1e4, 0.7, fd$value)
 low <- colburn_nusselt(1e3, 0.7)
 cat(sprintf("fd = %.6f\\n", fd$value))
-cat(sprintf("Nu = %.4f, out_of_range = %s\\n", nu$value, ifelse(is.null(nu$out_of_range), "NULL", nu$out_of_range)))
-cat(sprintf("Nu = %.4f, out_of_range = %s\\n", low$value, ifelse(is.null(low$out_of_range), "NULL", low$out_of_range)))
+cat(sprintf("Nu = %.4f, out_of_range = %s\\n", nu$value, """
+f"""ifelse(is.null(nu$out_of_range), "NULL", nu$out_of_range)))
+cat(sprintf("Nu = %.4f, out_of_range = %s\\n", low$value, """
+f"""ifelse(is.null(low$out_of_range), "NULL", low$out_of_range)))
 ```
 
 Output:
@@ -646,10 +678,15 @@ Nu = 5.1297, out_of_range = re
 A bad input does not stop the R process. The call stops, and R returns a condition you can catch.
 The message names the status code, the input that failed, and the reason.
 
-- **status:** the C status. The low 8 bits are the kind. A known input position is `kind + 256 * (position + 1)`.
+- **status:** the C status. The low 8 bits are the kind. A known input position is `kind """
+f"""+ 256 * (position + 1)`.
 - **name:** the input that failed, such as `re`.
 - **reason:** the sentence that says what is wrong.
-- **kind:** `invalid_input` (class `htconv_invalid_input`) when an input is outside the formula domain. `no_value` (class `htconv_no_value`) when the formula has no positive finite value. `out_of_range` is reserved. An input outside the validity range is not an error: `out_of_range` on the result names that input.
+- **kind:** `invalid_input` (class `htconv_invalid_input`) when an input is outside the """
+f"""formula domain. `no_value` (class `htconv_no_value`) when the formula has no """
+f"""positive finite value. `out_of_range` is reserved. """
+f"""An input outside the validity range is not an error: """
+f"""`out_of_range` on the result names that input.
 
 ```r
 library(ricemath.htconv)
@@ -666,7 +703,7 @@ Output:
 ```text
 Invalid input: status 257, name re. must be finite and greater than 0
 class = htconv_invalid_input, status = 257, name = re
-later value = 31.8221
+later value = 32.3664
 ```
 
 The last line shows that a later call still runs.
@@ -676,7 +713,8 @@ The last line shows that a later call still runs.
 Each function returns an `htconv_estimate`: a number and a range flag.
 A range flag names the first input outside the range for which the formula is intended.
 `NULL` means every input is inside that range.
-The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_over_sl`, `pe`, `gz`, and `other`.
+The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, """
+f"""`st_over_sl`, `pe`, `gz`, and `other`.
 
 {sections}
 Not in this language: {", ".join(absent)}
@@ -687,22 +725,23 @@ Not in this language: {", ".join(absent)}
 - **0.1.0:** first release of the Rust core, which this package calls.
 
 {module.FOOTER}
-"""
+""")
     lower = page.lower()
     hits = [word for word in banned if word.lower() in lower]
     if hits:
-        raise SystemExit("banned words in README: " + ", ".join(hits))
+        die("banned words in README: " + ", ".join(hits))
     # The page check compares collapsed plain words. Confirm each one is present.
     for name, words in plain.items():
         if name not in documented:
             continue
         if words and words not in page:
-            raise SystemExit(f"plain words missing for {name}")
+            die(f"plain words missing for {name}")
     return page
 
 
 def emit_tests() -> str:
-    return r'''# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+    """Return the text of the R replay test."""
+    return (r"""# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 repo_root <- function() {
   env <- Sys.getenv("RICEMATH_HT_CONV_ROOT", "")
@@ -710,7 +749,8 @@ repo_root <- function() {
     return(normalizePath(env, mustWork = TRUE))
   }
   for (up in 2:6) {
-    cand <- normalizePath(file.path(getwd(), paste(rep("..", up), collapse = .Platform$file.sep)), mustWork = FALSE)
+    cand <- normalizePath(file.path(getwd(), paste(rep("..", up), collapse = """
+r""".Platform$file.sep)), mustWork = FALSE)
     if (dir.exists(file.path(cand, "tests", "fixtures"))) return(cand)
   }
   stop("Set RICEMATH_HT_CONV_ROOT to the repository root.", call. = FALSE)
@@ -721,8 +761,8 @@ read_table <- function(path) {
   comment_header <- NULL
   for (line in lines) {
     if (!startsWith(line, "#")) next
-    body <- sub(";.*$", "", sub("^#+\\s*", "", line))
-    parts <- strsplit(trimws(body), "[ \\t]+")[[1]]
+    body <- sub("^columns:\\s*", "", sub(";.*$", "", sub("^#+\\s*", "", line)))
+    parts <- strsplit(trimws(body), "[[:space:]]+")[[1]]
     if (length(parts) >= 4L && parts[[1]] == "function" && ("o" %in% parts || "error" %in% parts)) {
       comment_header <- parts
       break
@@ -765,7 +805,8 @@ build_args <- function(name, values) {
       args[[i]] <- field_of(values, "variant")
     } else if (kind == "layout") {
       variant <- field_of(values, "variant")
-      if (is.na(variant) || !nzchar(variant) || variant == "-") variant <- field_of(values, "layout")
+      if (is.na(variant) || !nzchar(variant) || variant == "-") variant <- """
+r"""field_of(values, "layout")
       args[[i]] <- sub("/.*$", "", variant)
     } else if (kind == "rows") {
       variant <- field_of(values, "variant")
@@ -805,6 +846,8 @@ classify_row <- function(values) {
   if (startsWith(folded, "invalidinput:")) {
     return(list(kind = "invalid", name = sub("^[^:]*:", "", err)))
   }
+  if (folded == "invalidinput") return(list(kind = "invalid", name = NA_character_))
+  if (grepl("^[A-Za-z_][A-Za-z0-9_]*$", err)) return(list(kind = "invalid", name = err))
   stop(sprintf("unknown error mark %s", err), call. = FALSE)
 }
 
@@ -815,7 +858,8 @@ limit_of <- function(values, f32) {
   eps <- if (f32) 2^-23 else 2^-52
   if (!is.na(k_raw) && nzchar(k_raw) && k_raw != "-") {
     scale_raw <- field_of(values, "scale")
-    scale <- if (!is.na(scale_raw) && nzchar(scale_raw) && scale_raw != "-") as.numeric(scale_raw) else abs(o)
+    scale <- if (!is.na(scale_raw) && nzchar(scale_raw) && scale_raw != "-") """
+r"""as.numeric(scale_raw) else abs(o)
     as.numeric(k_raw) * eps * scale
   } else if (!is.na(bound) && nzchar(bound) && bound != "-") {
     as.numeric(bound)
@@ -839,7 +883,7 @@ replay_file <- function(path, f32, box) {
     fields <- table$rows[[i]]
     if (!length(fields) || !nzchar(fields[[1]]) || fields[[1]] == "function") next
     values <- row_values(table$header, fields)
-    name <- values$function
+    name <- values[["function"]]
     if (is.null(name) || !nzchar(name)) name <- fields[[1]]
     where <- sprintf("%s:%d %s", path, i, name)
     result <- tryCatch({
@@ -851,20 +895,27 @@ replay_file <- function(path, f32, box) {
     mark <- classify_row(values)
     box$n <- box$n + 1L
     bad <- NULL
-    if (mark$kind == "value") {
+    if (mark$kind == "value" && inherits(result, "htconv_no_value") && identical(as.numeric(field_of(values, "o")), 0)) {
+      # An oracle value of 0 is outside the Estimate contract (value > 0): NoValue is the answer.
+      bad <- NULL
+    } else if (mark$kind == "value") {
       if (!inherits(result, "htconv_estimate")) {
-        bad <- sprintf("%s expected a value, got %s", where, if (inherits(result, "condition")) conditionMessage(result) else "non-estimate")
+        bad <- sprintf("%s expected a value, got %s", where, if (inherits(result, """
+r""""condition")) conditionMessage(result) else "non-estimate")
       } else {
         limit <- limit_of(values, f32)
         gap <- abs(result$value - as.numeric(field_of(values, "o")))
-        if (!is.finite(gap) || gap > limit) bad <- sprintf("%s value gap %g > %g", where, gap, limit)
+        if (!is.finite(gap) || gap > limit) bad <- sprintf("%s value gap %g > %g", """
+r"""where, gap, limit)
         else if (!range_ok(result$out_of_range, field_of(values, "range"))) {
-          bad <- sprintf("%s range %s != %s", where, deparse(result$out_of_range), field_of(values, "range"))
+          bad <- sprintf("%s range %s != %s", where, deparse(result$out_of_range), """
+r"""field_of(values, "range"))
         }
       }
     } else if (!inherits(result, "htconv_error")) {
       bad <- sprintf("%s expected an error (%s)", where, mark$kind)
-    } else if (mark$kind == "invalid" && (!inherits(result, "htconv_invalid_input") || !identical(result$name, mark$name))) {
+    } else if (mark$kind == "invalid" && (!inherits(result, "htconv_invalid_input") || """
+r"""(!is.na(mark$name) && !identical(result$name, mark$name)))) {
       bad <- sprintf("%s invalid name %s != %s", where, result$name, mark$name)
     } else if (mark$kind == "novalue" && !inherits(result, "htconv_no_value")) {
       bad <- sprintf("%s expected no_value, got %s", where, class(result)[1])
@@ -876,21 +927,22 @@ replay_file <- function(path, f32, box) {
   }
   invisible(TRUE)
 }
-'''
+""")
 
 
 def write(path: Path, text: str) -> None:
+    """Write one file and report it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print(f"wrote {path.relative_to(ROOT)}")
 
 
 def patch_pages() -> None:
-    import importlib.util
-
+    """Add the R page to the language lists of the Markdown pages."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
+    if spec is None or spec.loader is None:
+        die("cannot load tools/check_pages.py")
     module = importlib.util.module_from_spec(spec)
-    assert spec is not None and spec.loader is not None
     spec.loader.exec_module(module)
     langs = module.LANGS
     for path in ROOT.rglob("*.md"):
@@ -914,7 +966,8 @@ def patch_pages() -> None:
     old = (
         '<a id="r"></a>\n\n## R\n\n'
         "**Under construction.** R users will get a package to estimate heat transfer from R code. "
-        "Until then, use the [Python page](../../python/README.md) or the [C page](../c-api.md).\n\n"
+        "Until then, use the [Python page](../../python/README.md) "
+        "or the [C page](../c-api.md).\n\n"
     )
     if old in body:
         under.write_text(body.replace(old, "", 1), encoding="utf-8")
@@ -922,48 +975,67 @@ def patch_pages() -> None:
 
 
 def patch_gate() -> None:
+    """Add the R checks to tools/gate.sh."""
     path = ROOT / "tools" / "gate.sh"
     text = path.read_text(encoding="utf-8")
-    old_path = 'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
-    new_path = 'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/rlang/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
+    old_path = (
+        'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH'
+        ':$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
+    )
+    new_path = (
+        'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin'
+        ':$HOME/.local/rlang/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
+        "'"
+    )
     if old_path in text:
         text = text.replace(old_path, new_path, 1)
     elif "$HOME/.local/rlang/bin" not in text:
-        raise SystemExit("PATH line not found")
-    old_tools = """for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \\
+        die("PATH line not found")
+    old_tools = ("""for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt """
+"""goimports golangci-lint \\
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \\
-  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do"""
-    new_tools = """for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \\
+  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do""")
+    new_tools = ("""for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt """
+"""goimports golangci-lint \\
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \\
-  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do"""
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do""")
     if old_tools in text:
         text = text.replace(old_tools, new_tools, 1)
     elif " R Rscript " not in text and "\n  prove python3 R Rscript " not in text:
-        raise SystemExit("tool list not found")
-    testthat = 'Rscript -e \'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)\' >/dev/null 2>&1 || fail "required R package testthat is missing"\n'
-    anchor = 'python3 -c \'import pytest\' >/dev/null 2>&1 || fail "required Python module pytest is missing"\n'
+        die("tool list not found")
+    testthat = (
+        "Rscript -e 'if (!requireNamespace(\"testthat\", quietly = TRUE)) quit(status = 1)' "
+        '>/dev/null 2>&1 || fail "required R package testthat is missing"\n'
+    )
+    anchor = (
+        "python3 -c 'import pytest' >/dev/null 2>&1 "
+        '|| fail "required Python module pytest is missing"\n'
+    )
     if "required R package testthat" not in text:
         if anchor not in text:
-            raise SystemExit("pytest check not found")
+            die("pytest check not found")
         text = text.replace(anchor, anchor + testthat, 1)
-    step = """step "R: ricemath.htconv calls the C library (.Call)"
+    step = ("""step "R: ricemath.htconv calls the C library (.Call)"
 export RICEMATH_HT_CONV_ROOT="$PWD"
 cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
 mkdir -p target/r-lib
 R CMD INSTALL -l target/r-lib --no-multiarch --preclean r
-Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); """
+"""testthat::test_dir("r/tests/testthat", package = "ricemath.htconv", """
+"""load_package = "installed", stop_on_failure = TRUE)'
 
-"""
+""")
     marker = "printf '\\nGATE GREEN\\n'\n"
     if 'step "R: ricemath.htconv' not in text:
         if marker not in text:
-            raise SystemExit("GATE GREEN marker not found")
+            die("GATE GREEN marker not found")
         text = text.replace(marker, step + marker, 1)
     path.write_text(text, encoding="utf-8")
     print("patched tools/gate.sh")
 
 
 def patch_check_pages() -> None:
+    """Add the R page to tools/check_pages.py."""
     path = ROOT / "tools" / "check_pages.py"
     text = path.read_text(encoding="utf-8")
     old = '("R (under construction)", "docs/pages/under-construction.md#r")'
@@ -971,20 +1043,21 @@ def patch_check_pages() -> None:
     if old in text:
         text = text.replace(old, new, 1)
     elif new not in text:
-        raise SystemExit("R languages entry not found")
-    old_pages = '''pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md")]'''
-    new_pages = '''pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md", "r/README.md")]'''
+        die("R languages entry not found")
+    old_pages = """pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
+                               "go/README.md")]"""
+    new_pages = """pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
+                               "go/README.md", "r/README.md")]"""
     if old_pages in text:
         text = text.replace(old_pages, new_pages, 1)
     elif '"r/README.md"' not in text:
-        raise SystemExit("pages list not found")
+        die("pages list not found")
     path.write_text(text, encoding="utf-8")
     print("patched tools/check_pages.py")
 
 
 def patch_agents() -> None:
+    """Add the R section to AGENTS.md."""
     path = ROOT / "AGENTS.md"
     text = path.read_text(encoding="utf-8")
     block = (
@@ -997,20 +1070,22 @@ def patch_agents() -> None:
     if "The R package `r/`" not in text:
         needle = "\n## 7. Where things are\n"
         if needle not in text:
-            raise SystemExit("AGENTS section 7 not found")
+            die("AGENTS section 7 not found")
         text = text.replace(needle, block + needle, 1)
         path.write_text(text, encoding="utf-8")
         print("patched AGENTS.md")
 
 
 def main() -> None:
+    """Write the R package and patch the files that name it."""
     functions = parse_header()
     print(f"{len(functions)} header functions")
     patch_check_pages()
     sections, plain, absent_headings = function_sections(functions)
     write(PKG / "src" / "htconv.c", emit_c(functions))
     write(PKG / "R" / "htconv.R", emit_r(functions))
-    write(PKG / "src" / "Makevars", """# RICEMATH_HT_CONV_ROOT is the repository root. R CMD INSTALL copies this
+    write(PKG / "src" / "Makevars", """# RICEMATH_HT_CONV_ROOT is the repository root. R """
+"""CMD INSTALL copies this
 # package, so a relative path would miss the C library.
 ifndef RICEMATH_HT_CONV_ROOT
 $(error RICEMATH_HT_CONV_ROOT must be the repository root)
@@ -1024,7 +1099,8 @@ Type: Package
 Title: Convection Correlations for Heat Transfer
 Version: 0.1.1
 Date: 2026-12-16
-Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", """
+""""cre", "cph"))
 Description: Estimates how well heat moves between a surface and a fluid.
     Each function calls the C library and returns a value with a range flag.
     An input the library rejects raises a condition and does not stop the process.
@@ -1040,7 +1116,11 @@ exportPattern("^[^.]")
 S3method(format, htconv_estimate)
 S3method(print, htconv_estimate)
 """)
-    license_text = (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").rstrip() + "\n\nThis package is also licensed under the Apache Licence 2.0. See LICENSE-APACHE in the repository root.\n"
+    license_text = (
+        (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").rstrip()
+        + "\n\nThis package is also licensed under the Apache Licence 2.0. "
+        "See LICENSE-APACHE in the repository root.\n"
+    )
     write(PKG / "LICENSE", license_text)
     write(PKG / ".Rbuildignore", "tools\n^\\.Rbuildignore$\n")
     write(PKG / "tests" / "testthat.R", """library(testthat)
@@ -1048,7 +1128,8 @@ library(ricemath.htconv)
 test_check("ricemath.htconv")
 """)
     write(PKG / "tests" / "testthat" / "helper-replay.R", emit_tests())
-    write(PKG / "tests" / "testthat" / "test-errors.R", r'''test_that("a rejected input returns an error and a later call still runs", {
+    write(PKG / "tests" / "testthat" / "test-errors.R", r"""test_that("a rejected input """
+r"""returns an error and a later call still runs", {
   err <- tryCatch(colburn_nusselt(-1, 0.7), error = function(e) e)
   expect_s3_class(err, "htconv_invalid_input")
   expect_s3_class(err, "htconv_error")
@@ -1080,8 +1161,10 @@ test_that("the user page example matches a live call", {
   ok <- colburn_nusselt(1e4, 0.7)
   lines <- c(
     sprintf("fd = %.6f", fd$value),
-    sprintf("Nu = %.4f, out_of_range = %s", nu$value, if (is.null(nu$out_of_range)) "NULL" else nu$out_of_range),
-    sprintf("Nu = %.4f, out_of_range = %s", low$value, if (is.null(low$out_of_range)) "NULL" else low$out_of_range),
+    sprintf("Nu = %.4f, out_of_range = %s", nu$value, if (is.null(nu$out_of_range)) """
+r""""NULL" else nu$out_of_range),
+    sprintf("Nu = %.4f, out_of_range = %s", low$value, if (is.null(low$out_of_range)) """
+r""""NULL" else low$out_of_range),
     conditionMessage(err),
     sprintf("class = %s, status = %d, name = %s", class(err)[1], err$status, err$name),
     sprintf("later value = %.4f", ok$value)
@@ -1089,14 +1172,16 @@ test_that("the user page example matches a live call", {
   page <- readLines(file.path(repo_root(), "r", "README.md"), warn = FALSE)
   for (line in lines) expect_true(any(page == line), info = line)
 })
-''')
-    write(PKG / "tests" / "testthat" / "test-replay.R", r'''test_that("every header function is exported", {
+""")
+    write(PKG / "tests" / "testthat" / "test-replay.R", r"""test_that("every header """
+r"""function is exported", {
   sig <- get(".htconv_signature", envir = asNamespace("ricemath.htconv"))
   ns <- asNamespace("ricemath.htconv")
   expect_gte(length(sig), 50)
   for (name in names(sig)) {
     expect_true(exists(name, envir = ns, mode = "function", inherits = FALSE), info = name)
-    expect_true(exists(paste0(name, "_f32"), envir = ns, mode = "function", inherits = FALSE), info = name)
+    expect_true(exists(paste0(name, "_f32"), envir = ns, mode = "function", inherits = """
+r"""FALSE), info = name)
   }
 })
 
@@ -1121,7 +1206,7 @@ test_that("each header function agrees with the repository cases", {
   }
   expect_identical(box$failures, character())
 })
-''')
+""")
     write(PKG / "man" / "ricemath.htconv-package.Rd", r"""\name{ricemath.htconv-package}
 \alias{ricemath.htconv-package}
 \alias{ricemath.htconv}
@@ -1146,7 +1231,8 @@ error_kind_name(status)
 }
 \value{
 A correlation returns an object of class \code{htconv_estimate}.
-\code{value} is the number. \code{out_of_range} is NULL or the name of the first input outside the validity range.
+\code{value} is the number. \code{out_of_range} is NULL or the name of the first input """
+r"""outside the validity range.
 \code{htconv_version} returns the core version.
 \code{error_kind} returns the low 8 bits of a status.
 \code{error_kind_name} returns the name of that kind.

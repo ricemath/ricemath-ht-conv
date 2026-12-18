@@ -1,0 +1,8 @@
+# RICEMATH_HT_CONV_ROOT is the repository root. R CMD INSTALL copies this
+# package, so a relative path would miss the C library.
+ifndef RICEMATH_HT_CONV_ROOT
+$(error RICEMATH_HT_CONV_ROOT must be the repository root)
+endif
+PKG_CPPFLAGS = -I$(RICEMATH_HT_CONV_ROOT)/capi/include
+PKG_CFLAGS = -std=c99 -Wall -Wextra
+PKG_LIBS = $(RICEMATH_HT_CONV_ROOT)/target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm

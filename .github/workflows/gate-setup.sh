@@ -6,7 +6,7 @@ export CARGO_BUILD_JOBS=2 GOMAXPROCS=2 GOFLAGS='-p=2'
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine wine64
+  octave perltidy wine wine64 r-base r-cran-testthat
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
   aarch64-unknown-linux-gnu
 sudo npm install --global typescript@5.9.3

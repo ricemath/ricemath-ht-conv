@@ -1,0 +1,4 @@
+useDynLib(ricemath.htconv, .registration = TRUE)
+exportPattern("^[^.]")
+S3method(format, htconv_estimate)
+S3method(print, htconv_estimate)
