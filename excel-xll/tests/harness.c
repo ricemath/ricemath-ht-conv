@@ -181,7 +181,7 @@ static void replay(HMODULE library, const char *filename) {
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u f32 skipped, %u differences\n", replayed, skipped, single, differences);
 }
 
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): stays; docs.c uses the harness statics and tools/gate.sh builds one unit, so a split would change the build.
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
