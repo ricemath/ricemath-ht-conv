@@ -9,8 +9,8 @@ from __future__ import annotations
 import importlib.util
 import re
 import textwrap
-from typing import NoReturn
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_htconv.h"
@@ -505,6 +505,19 @@ An object of class \\code{{htconv_estimate}} with \\code{{value}} and \\code{{ou
 """
 
 
+CALL_HINTS = {
+    "heat_flow": '`heat_flow` is `"to_fluid"` or `"from_fluid"`',
+    "layout": '`layout` is `"aligned"` or `"staggered"`',
+    "assisting": '`assisting` is `"assisting"` or `"opposing"`',
+    "rows": "`rows` is a whole number",
+}
+
+
+def call_hints(inputs: list[dict]) -> list[str]:
+    """Return the sentence parts that explain the text inputs of a call."""
+    return [CALL_HINTS[item["kind"]] for item in inputs if item["kind"] in CALL_HINTS]
+
+
 def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[str]]:
     """Return the README function sections, the plain words and the absent names."""
     text = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
@@ -544,16 +557,7 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
             rest = body[inputs_at : method_at if method_at > inputs_at else None].strip()
         else:
             rest = ""
-        call_bits = []
-        for item in by_name[name]["inputs"]:
-            if item["kind"] == "heat_flow":
-                call_bits.append('`heat_flow` is `"to_fluid"` or `"from_fluid"`')
-            elif item["kind"] == "layout":
-                call_bits.append('`layout` is `"aligned"` or `"staggered"`')
-            elif item["kind"] == "assisting":
-                call_bits.append('`assisting` is `"assisting"` or `"opposing"`')
-            elif item["kind"] == "rows":
-                call_bits.append("`rows` is a whole number")
+        call_bits = call_hints(by_name[name]["inputs"])
         hint = (". " + " ".join(call_bits) + ".") if call_bits else "."
         formals = ", ".join(item["name"] for item in by_name[name]["inputs"])
         chunks.append(
@@ -715,6 +719,7 @@ Not in this language: {", ".join(absent)}
 
 
 def emit_tests() -> str:
+    """Return the text of the R replay test."""
     return r"""# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 repo_root <- function() {
@@ -893,6 +898,7 @@ replay_file <- function(path, f32, box) {
 
 
 def write(path: Path, text: str) -> None:
+    """Write one file and report it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print(f"wrote {path.relative_to(ROOT)}")
