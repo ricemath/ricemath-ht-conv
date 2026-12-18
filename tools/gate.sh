@@ -773,6 +773,6 @@ export RICEMATH_HT_CONV_ROOT="$PWD"
 cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
 mkdir -p target/r-lib
 R CMD INSTALL -l target/r-lib --no-multiarch --preclean r
-Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", package = "ricemath.htconv", load_package = "installed", stop_on_failure = TRUE)'
 
 printf '\nGATE GREEN\n'
