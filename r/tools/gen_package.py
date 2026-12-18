@@ -703,7 +703,7 @@ Output:
 ```text
 Invalid input: status 257, name re. must be finite and greater than 0
 class = htconv_invalid_input, status = 257, name = re
-later value = 31.8221
+later value = 32.3664
 ```
 
 The last line shows that a later call still runs.
@@ -762,7 +762,7 @@ read_table <- function(path) {
   for (line in lines) {
     if (!startsWith(line, "#")) next
     body <- sub(";.*$", "", sub("^#+\\s*", "", line))
-    parts <- strsplit(trimws(body), "[ \\t]+")[[1]]
+    parts <- strsplit(trimws(body), "[[:space:]]+")[[1]]
     if (length(parts) >= 4L && parts[[1]] == "function" && ("o" %in% parts || "error" %in% parts)) {
       comment_header <- parts
       break

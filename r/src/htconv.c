@@ -1758,7 +1758,7 @@ SEXP ricemath_htconv_version(void) {
 
 SEXP ricemath_htconv_error_kind(SEXP code) {
     SEXP out = PROTECT(Rf_allocVector(INTSXP, 1));
-    INTEGER(out)[0] = rm_htconv_error_kind(read_i32(Rf_list1(code) == NULL ? code : code, 0));
+    INTEGER(out)[0] = rm_htconv_error_kind((int32_t) Rf_asInteger(code));
     UNPROTECT(1);
     return out;
 }
