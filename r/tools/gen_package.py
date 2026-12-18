@@ -120,7 +120,7 @@ def emit_c(functions: list[dict]) -> str:
         table.append(f'    {{"{fn["name"]}", call_{fn["name"]}}},')
     table_text = "\n".join(table)
     calls = "\n".join(bodies)
-    return f"""/* Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+    return (f"""/* Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
  * .Call wrappers for capi/include/ricemath_htconv.h. No copied code.
  */
 #include <R.h>
@@ -294,7 +294,7 @@ void R_init_ricemath_htconv(DllInfo *dll) {{
     R_registerRoutines(dll, NULL, CALL_METHODS, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }}
-"""
+""")
 
 
 def emit_r(functions: list[dict]) -> str:
@@ -741,7 +741,7 @@ Not in this language: {", ".join(absent)}
 
 def emit_tests() -> str:
     """Return the text of the R replay test."""
-    return r"""# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+    return (r"""# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 repo_root <- function() {
   env <- Sys.getenv("RICEMATH_HT_CONV_ROOT", "")
@@ -922,7 +922,7 @@ r"""!identical(result$name, mark$name))) {
   }
   invisible(TRUE)
 }
-"""
+""")
 
 
 def write(path: Path, text: str) -> None:
@@ -979,7 +979,7 @@ def patch_gate() -> None:
     )
     new_path = (
         'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin'
-        ":$HOME/.local/rlang/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin\""
+        ':$HOME/.local/rlang/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
         "'"
     )
     if old_path in text:
