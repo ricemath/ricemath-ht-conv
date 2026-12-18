@@ -135,7 +135,7 @@ replay_file <- function(path, f32, box) {
     fields <- table$rows[[i]]
     if (!length(fields) || !nzchar(fields[[1]]) || fields[[1]] == "function") next
     values <- row_values(table$header, fields)
-    name <- values$function
+    name <- values[["function"]]
     if (is.null(name) || !nzchar(name)) name <- fields[[1]]
     where <- sprintf("%s:%d %s", path, i, name)
     result <- tryCatch({
