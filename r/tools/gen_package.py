@@ -75,8 +75,12 @@ def emit_c(functions: list[dict]) -> str:
     table = []
     for fn in functions:
         n_arg = len(fn["inputs"])
-        args64 = ", ".join(c_read(item["code"], i, f32=False) for i, item in enumerate(fn["inputs"]))
-        args32 = ", ".join(c_read(item["code"], i, f32=True) for i, item in enumerate(fn["inputs"]))
+        args64 = ", ".join(
+            c_read(item["code"], i, f32=False) for i, item in enumerate(fn["inputs"])
+        )
+        args32 = ", ".join(
+            c_read(item["code"], i, f32=True) for i, item in enumerate(fn["inputs"])
+        )
         comma64 = ", " if args64 else ""
         comma32 = ", " if args32 else ""
         bodies.append(
@@ -161,7 +165,8 @@ static int32_t read_i32(SEXP args, int index) {{
     }}
     if (TYPEOF(item) == REALSXP && XLENGTH(item) == 1) {{
         double value = REAL(item)[0];
-        if (!R_FINITE(value) || value < -2147483648.0 || value > 2147483647.0 || value != floor(value)) {{
+        if (!R_FINITE(value) || value < -2147483648.0 || value > 2147483647.0 """
+f"""|| value != floor(value)) {{
             Rf_error("argument %d must be one integer", index + 1);
         }}
         return (int32_t) value;
@@ -178,8 +183,10 @@ static uint32_t read_u32(SEXP args, int index) {{
     return (uint32_t) value;
 }}
 
-static SEXP pack_result(int32_t status, double value, int32_t range, const rm_htconv_error_detail *detail) {{
-    const char *keys[] = {{"status", "value", "out_of_range", "field", "reason", "kind", "kind_name"}};
+static SEXP pack_result(int32_t status, double value, int32_t range, """
+f"""const rm_htconv_error_detail *detail) {{
+    const char *keys[] = {{"status", "value", "out_of_range", """
+f""""field", "reason", "kind", "kind_name"}};
     const char *kind_name = rm_htconv_error_kind_name(status);
     SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
     SEXP names = PROTECT(Rf_allocVector(STRSXP, 7));
@@ -479,7 +486,8 @@ def emit_rd(fn: dict, plain: str) -> str:
     args = fn["inputs"]
     usage = ", ".join(item["name"] for item in args)
     items = "\n".join(
-        f"\\item{{{item['name']}}}{{Input of {rd_escape(fn['name'])}. See the README for its unit and limits.}}"
+        f"\\item{{{item['name']}}}"
+        f"{{Input of {rd_escape(fn['name'])}. See the README for its unit and limits.}}"
         for item in args
     )
     if not items:
@@ -542,7 +550,9 @@ def function_sections(functions: list[dict]) -> tuple[str, dict[str, str], list[
             continue
         name = title.strip("`").split("(")[0]
         body = text[start:end]
-        plain_match = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.DOTALL)
+        plain_match = re.search(
+            r"\*\*In plain words:\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.DOTALL
+        )
         words = " ".join(plain_match.group(1).split()) if plain_match else ""
         plain[name] = words
         if name not in wrapped:
@@ -948,7 +958,8 @@ def patch_pages() -> None:
     old = (
         '<a id="r"></a>\n\n## R\n\n'
         "**Under construction.** R users will get a package to estimate heat transfer from R code. "
-        "Until then, use the [Python page](../../python/README.md) or the [C page](../c-api.md).\n\n"
+        "Until then, use the [Python page](../../python/README.md) "
+        "or the [C page](../c-api.md).\n\n"
     )
     if old in body:
         under.write_text(body.replace(old, "", 1), encoding="utf-8")
@@ -959,8 +970,15 @@ def patch_gate() -> None:
     """Add the R checks to tools/gate.sh."""
     path = ROOT / "tools" / "gate.sh"
     text = path.read_text(encoding="utf-8")
-    old_path = 'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
-    new_path = 'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/rlang/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
+    old_path = (
+        'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH'
+        ':$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"'
+    )
+    new_path = (
+        'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin'
+        ":$HOME/.local/rlang/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin\""
+        "'"
+    )
     if old_path in text:
         text = text.replace(old_path, new_path, 1)
     elif "$HOME/.local/rlang/bin" not in text:
@@ -977,8 +995,14 @@ def patch_gate() -> None:
         text = text.replace(old_tools, new_tools, 1)
     elif " R Rscript " not in text and "\n  prove python3 R Rscript " not in text:
         die("tool list not found")
-    testthat = 'Rscript -e \'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)\' >/dev/null 2>&1 || fail "required R package testthat is missing"\n'
-    anchor = 'python3 -c \'import pytest\' >/dev/null 2>&1 || fail "required Python module pytest is missing"\n'
+    testthat = (
+        "Rscript -e 'if (!requireNamespace(\"testthat\", quietly = TRUE)) quit(status = 1)' "
+        '>/dev/null 2>&1 || fail "required R package testthat is missing"\n'
+    )
+    anchor = (
+        "python3 -c 'import pytest' >/dev/null 2>&1 "
+        '|| fail "required Python module pytest is missing"\n'
+    )
     if "required R package testthat" not in text:
         if anchor not in text:
             die("pytest check not found")
@@ -1083,7 +1107,11 @@ exportPattern("^[^.]")
 S3method(format, htconv_estimate)
 S3method(print, htconv_estimate)
 """)
-    license_text = (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").rstrip() + "\n\nThis package is also licensed under the Apache Licence 2.0. See LICENSE-APACHE in the repository root.\n"
+    license_text = (
+        (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").rstrip()
+        + "\n\nThis package is also licensed under the Apache Licence 2.0. "
+        "See LICENSE-APACHE in the repository root.\n"
+    )
     write(PKG / "LICENSE", license_text)
     write(PKG / ".Rbuildignore", "tools\n^\\.Rbuildignore$\n")
     write(PKG / "tests" / "testthat.R", """library(testthat)
