@@ -761,7 +761,7 @@ read_table <- function(path) {
   comment_header <- NULL
   for (line in lines) {
     if (!startsWith(line, "#")) next
-    body <- sub(";.*$", "", sub("^#+\\s*", "", line))
+    body <- sub("^columns:\\s*", "", sub(";.*$", "", sub("^#+\\s*", "", line)))
     parts <- strsplit(trimws(body), "[[:space:]]+")[[1]]
     if (length(parts) >= 4L && parts[[1]] == "function" && ("o" %in% parts || "error" %in% parts)) {
       comment_header <- parts
