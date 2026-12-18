@@ -377,7 +377,9 @@ func runProgram(t *testing.T, dir, name, source string) string {
 	if err := os.WriteFile(filepath.Join(folder, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command("go", "run", "./"+folder).CombinedOutput() //nolint:gosec // the folder is made by this test
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = folder
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("%s: %v\n%s", name, err, out)
 	}
