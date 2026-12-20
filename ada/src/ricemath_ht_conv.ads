@@ -6,7 +6,7 @@ with Interfaces;
 package Ricemath_Ht_Conv
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    type Status_Kind is (Success, Invalid_Input, No_Value, Out_Of_Range);
    type Error
