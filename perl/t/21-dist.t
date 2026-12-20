@@ -59,9 +59,9 @@ for my $command (
         "@{$command} reports no missing files"
     );
 }
-my $tar = Archive::Tar->new('Math-RiceMath-HtConv-v0.1.1.tar.gz');
+my $tar = Archive::Tar->new('Math-RiceMath-HtConv-v0.1.2.tar.gz');
 my $meta
-    = CPAN::Meta->load_json_string( $tar->get_content('Math-RiceMath-HtConv-v0.1.1/META.json') );
+    = CPAN::Meta->load_json_string( $tar->get_content('Math-RiceMath-HtConv-v0.1.2/META.json') );
 my $data      = $meta->as_struct();
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid(), 'meta-spec 2 validates' ) or diag( $validator->errors() );
@@ -78,7 +78,7 @@ is( $data->{resources},
     'metadata resources'
 );
 my @archives = glob 'Math-RiceMath-HtConv-*.tar.gz';
-is( \@archives, ['Math-RiceMath-HtConv-v0.1.1.tar.gz'], 'make dist creates the release tarball' );
+is( \@archives, ['Math-RiceMath-HtConv-v0.1.2.tar.gz'], 'make dist creates the release tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
 open my $manifest, '<', 'MANIFEST' or croak "Cannot open MANIFEST: $!";
 my $contents = do { local $/ = undef; <$manifest> };

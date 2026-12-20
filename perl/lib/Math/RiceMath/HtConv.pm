@@ -9,7 +9,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::HtConv::Error ();
 use Math::RiceMath::HtConv::FFI   ();
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 sub library_filenames {
@@ -129,7 +129,7 @@ Math::RiceMath::HtConv - Heat transfer by convection in tubes, ducts and around 
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 
