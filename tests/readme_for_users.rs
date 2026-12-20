@@ -95,6 +95,7 @@ fn release_notes_and_footer_are_present() {
     let notes = notes.split("\n## ").next().unwrap_or_default();
     let newest = notes.find("### 0.1.2 (2026-12-14)").expect("0.1.2");
     let first = notes.find("### 0.1.1 (2026-12-08)").expect("0.1.1");
+    assert!(newest < first);
     assert!(first < notes.find("### 0.1.0 (2026-12-08)").expect("0.1.0"));
     assert!(notes.contains("/CHANGELOG.md"));
     assert!(README.contains("https://justanyone.com"));
