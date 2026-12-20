@@ -46,7 +46,7 @@ The import line, in MATLAB or Octave, at the repository root:
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Octave can also install the package. `build_pkg` makes the archive `ricemath-htconv-0.1.1.tar.gz`:
+Octave can also install the package. `build_pkg` makes the archive `ricemath-htconv-0.1.2.tar.gz`:
 
 ```octave
 addpath('matlab/pkg');

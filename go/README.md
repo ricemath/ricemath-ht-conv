@@ -1714,7 +1714,7 @@ The Go functions take the steps of the Rust code. The `math` functions of Go dif
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md) and [go/CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/CHANGELOG.md).
 
-### 0.1.1
+### 0.1.2
 
 - First Go release in the repository: 54 correlation functions for internal flow, flat plates, cylinders and spheres, natural convection, enclosures, annuli and tube banks.
 - The types `Estimate`, `HeatFlow` and `TubeLayout`, the constant `Version`, and the errors `ErrInvalidInput`, `ErrNoValue` and `ErrOutOfRange` with their concrete types.
@@ -1727,7 +1727,7 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 ## Technical notes
 
 - The package is a port of the Rust crate. It takes the steps of the Rust code, in the same order. It uses the Go standard library only and needs no cgo.
-- Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version v0 makes no stability promise.
+- Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version v0 makes no stability promise.
 - Maintainer notes are in [docs/go.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/go.md) and [go/INSTALL.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/INSTALL.md).
 - The Go reference page is https://pkg.go.dev/ricemath.com/ht-conv.
 

@@ -1393,6 +1393,7 @@ The [validation report](https://github.com/ricemath/ricemath-ht-conv/blob/main/d
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md) has all notes.
 
+- **0.1.2 (2026-12-14):** new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1:** the package `pyrmathhtconv` is in the source repository. Install it with `pip install pyrmathhtconv` when it is on PyPI. It needs no other package.
 - **0.1.0:** first release of the Rust core, which this package calls.
 

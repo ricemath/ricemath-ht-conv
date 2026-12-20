@@ -1,5 +1,5 @@
 name = "ricemath_ht_conv"
-version = "0.1.1"
+version = "0.1.2"
 description = "Heat transfer correlations: Nusselt, friction, tube banks"
 long-description = """Heat transfer correlations for engineers, in plain Ada 2022.
 
