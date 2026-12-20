@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Math::RiceMath::HtConv::Error ();
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 my @KIND_CLASS
     = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError', );
 

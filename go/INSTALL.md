@@ -14,7 +14,7 @@ go get ricemath.com/ht-conv@latest
 To use a fixed version, give the version:
 
 ```sh
-go get ricemath.com/ht-conv@v0.1.1
+go get ricemath.com/ht-conv@v0.1.2
 ```
 
 Import the package:

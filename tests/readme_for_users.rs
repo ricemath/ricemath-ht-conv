@@ -93,6 +93,7 @@ fn no_factory_text() {
 fn release_notes_and_footer_are_present() {
     let notes = README.split("\n## Release notes\n").nth(1).expect("notes");
     let notes = notes.split("\n## ").next().unwrap_or_default();
+    let newest = notes.find("### 0.1.2 (2026-12-14)").expect("0.1.2");
     let first = notes.find("### 0.1.1 (2026-12-08)").expect("0.1.1");
     assert!(first < notes.find("### 0.1.0 (2026-12-08)").expect("0.1.0"));
     assert!(notes.contains("/CHANGELOG.md"));

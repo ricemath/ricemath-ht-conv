@@ -2,6 +2,13 @@
 
 This file lists what is new for a user in each release.
 
+## 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new batch functions `flat_plate_laminar_local_nusselt_batch`, `petukhov_nusselt_batch` and `richardson_number_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- Python: `pyrmathhtconv` 0.1.2 has no change to its functions or their results.
+
 ## Unreleased
 
 - Rust: with the feature `simd` on ARM64, `richardson_number_batch` uses NEON lanes. Each result has the bits of the scalar function.

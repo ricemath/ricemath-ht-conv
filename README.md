@@ -3118,6 +3118,12 @@ The crate code is new. No code of another library was ported.
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md) has the full list.
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `flat_plate_laminar_local_nusselt_batch`, `petukhov_nusselt_batch` and `richardson_number_batch`: one call for many inputs. Each result has the same bits as the function for one input, or its error. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
+
 ### 0.1.1 (2026-12-08)
 
 - Rust: install `ricemath-ht-conv` 0.1.1 from crates.io.

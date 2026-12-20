@@ -554,7 +554,7 @@ cp LICENSE-MIT LICENSE-APACHE python/
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
 case "$(basename "${wheels[0]}")" in
-  pyrmathhtconv-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathhtconv-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
 esac
 wheel_listing="$(python3 -m zipfile -l "${wheels[0]}")"
@@ -616,10 +616,10 @@ with tempfile.TemporaryDirectory(prefix="htconv-cpan-build-") as build, \
     shutil.copytree(root / "perl", dist)
     for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
         subprocess.run(command, cwd=dist, env=env, check=True)
-    with tarfile.open(dist / "Math-RiceMath-HtConv-v0.1.1.tar.gz") as bundle:
+    with tarfile.open(dist / "Math-RiceMath-HtConv-v0.1.2.tar.gz") as bundle:
         bundle.extractall(unpack, filter="data")
     for command in (["perl", "Makefile.PL"], ["make", "test"]):
-        subprocess.run(command, cwd=pathlib.Path(unpack) / "Math-RiceMath-HtConv-v0.1.1",
+        subprocess.run(command, cwd=pathlib.Path(unpack) / "Math-RiceMath-HtConv-v0.1.2",
                        env=env, check=True)
 PERL_STANDALONE
 
