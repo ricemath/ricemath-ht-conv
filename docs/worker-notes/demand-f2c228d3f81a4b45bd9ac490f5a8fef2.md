@@ -21,3 +21,4 @@ Consolidated repeated error assertions into a shared test helper, retaining ever
 Gate continues: cargo test --no-default-features (no_std mode on the host). All completed checks pass.
 Gate stopped; investigate the reported failure before handoff.
 Standard Rust, inventory, SIMD, ARM64 clippy and no_std tests passed. Warnings-as-errors rustdoc identified bracketed units as unresolved links; formatted units as inline code and checked documentation directly before restarting the full gate.
+Gate continues: cargo test. All completed checks pass.
