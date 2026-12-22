@@ -18,7 +18,9 @@ library](c-api.md). Results are Excel doubles; range flags are not exposed. Chec
 ranges: extrapolations remain numbers.
 
 All arguments and results have unit 1 (dimensionless), except `width`, `height` and the result of
-`RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit. `rows` is an integer count from 1
+`RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit. `length`, `area_over_perimeter` and the result of
+`CORRECTED_FIN_LENGTH` also use one common length unit. `fin_area` and `total_area` use
+one common area unit. `rows` is an integer count from 1
 through 4294967295. Numeric enum cells use: `heat_flow`: 0 = to fluid (heating), 1 = from fluid
 (cooling); `layout`: 0 = aligned, 1 = staggered; `assisting`: 0 = opposing, 1 = assisting. Enums
 must be exactly 0 or 1; fractional values, NaN and infinities are invalid.
