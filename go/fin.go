@@ -106,7 +106,7 @@ func AnnularFinEfficiencyConvectiveTip[T Float](innerMr, outerMr, tipParameter T
 	}
 	xi, xo, b := float64(innerMr), float64(outerMr), float64(tipParameter)
 	delta := xo - xi
-	area := delta*(0.5+0.5*(xo/xi)) + b*(xo/xi)
+	area := float64(delta*(0.5+float64(0.5*(xo/xi)))) + float64(b*(xo/xi))
 	var value float64
 	if delta < 0.01 && delta < 0.01*xo {
 		value = annularShort(xo, delta, b, area)
@@ -117,10 +117,10 @@ func AnnularFinEfficiencyConvectiveTip[T Float](innerMr, outerMr, tipParameter T
 		if b > 1 {
 			c, d = k1o/b-k0o, i1o/b+i0o
 		} else {
-			c, d = k1o-b*k0o, i1o+b*i0o
+			c, d = k1o-float64(b*k0o), i1o+float64(b*i0o)
 		}
 		decay := math.Exp(-2 * delta)
-		value = ((d*k1 - c*i1*decay) / (d*k0 + c*i0*decay)) / area
+		value = ((float64(d*k1) - float64(c*i1*decay)) / (float64(d*k0) + float64(c*i0*decay))) / area
 	}
 	return rangeCheck[T]{}.value(T(value))
 }
@@ -140,9 +140,9 @@ func annularShort(xo, delta, b, area float64) float64 {
 	value := current + next
 	weighted := next
 	for j := 0.0; j < 40; j++ {
-		term := (delta*delta*(current+z*previous) - (j+1)*(j+1)*z*next) / ((j + 2) * (j + 1))
+		term := (float64(delta*delta*(current+float64(z*previous))) - float64((j+1)*(j+1)*z*next)) / ((j + 2) * (j + 1))
 		value += term
-		weighted += (j + 2) * term
+		weighted += float64((j + 2) * term)
 		previous, current, next = current, next, term
 	}
 	return (weighted / (delta * area)) / value
@@ -152,7 +152,7 @@ func annularShort(xo, delta, b, area float64) float64 {
 func finAsymptotic(x, order float64, growing bool) float64 {
 	term, sum := 1.0, 1.0
 	for j := 1.0; j <= 128; j++ {
-		odd := 2*j - 1
+		odd := float64(2*j) - 1
 		sign := 1.0
 		if growing {
 			sign = -1
@@ -206,14 +206,14 @@ func finScaled(target float64) (float64, float64, float64, float64) {
 		z := (next - x) / x
 		previous := f
 		current := x * (f - k1)
-		value := previous + current*z
+		value := previous + float64(current*z)
 		derivative := current
 		power := z
 		for j := 0.0; j < 80; j++ {
-			coefficient := (x*(2*j+1)*previous - (j+1)*(j+1-2*x)*current) / ((j + 2) * (j + 1))
-			derivative += (j + 2) * coefficient * power
+			coefficient := (float64(x*(float64(2*j)+1)*previous) - float64((j+1)*(j+1-float64(2*x))*current)) / ((j + 2) * (j + 1))
+			derivative += float64((j + 2) * coefficient * power)
 			power *= z
-			value += coefficient * power
+			value += float64(coefficient * power)
 			previous, current = current, coefficient
 		}
 		f = value

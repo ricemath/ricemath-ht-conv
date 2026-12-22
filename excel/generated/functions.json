@@ -1327,7 +1327,7 @@
       "parameters": [
         {
           "name": "ml",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1344,13 +1344,13 @@
       "parameters": [
         {
           "name": "ml",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "tip_parameter",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1367,7 +1367,7 @@
       "parameters": [
         {
           "name": "ml",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1384,13 +1384,13 @@
       "parameters": [
         {
           "name": "ml",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "tip_parameter",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1407,13 +1407,13 @@
       "parameters": [
         {
           "name": "length",
-          "description": "Length in a common length unit, finite and nonnegative.",
+          "description": "Fin length in a common length unit, finite and nonnegative.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "area_over_perimeter",
-          "description": "Length in a common length unit, finite and nonnegative.",
+          "description": "Tip area divided by perimeter, in the common length unit; finite and nonnegative.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1430,19 +1430,19 @@
       "parameters": [
         {
           "name": "fin_efficiency",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless fin efficiency, finite and between zero and one.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "fin_area",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Total fin area in a common area unit, finite and between zero and total_area.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "total_area",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Total exposed area in the same area unit, finite and greater than zero.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1459,13 +1459,13 @@
       "parameters": [
         {
           "name": "inner_mr",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*r_inner, finite and greater than zero.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "outer_mr",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*r_outer, finite and at least inner_mr.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1482,19 +1482,19 @@
       "parameters": [
         {
           "name": "inner_mr",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*r_inner, finite and greater than zero.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "outer_mr",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless m*r_outer, finite and at least inner_mr.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "tip_parameter",
-          "description": "Finite model input; see the fin input domains in the user guide.",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
           "type": "number",
           "dimensionality": "scalar"
         }
