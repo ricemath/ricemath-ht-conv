@@ -1,9 +1,20 @@
 """Fin references and invalid inputs through the active Python binding."""
-from pathlib import Path
+
 import math
+from pathlib import Path
+
 import pyrmathhtconv as ht
 
-ARITY = {'straight_fin_efficiency_adiabatic_tip': 1, 'straight_fin_efficiency_convective_tip': 2, 'pin_fin_efficiency_adiabatic_tip': 1, 'pin_fin_efficiency_convective_tip': 2, 'corrected_fin_length': 2, 'overall_surface_efficiency': 3, 'annular_fin_efficiency_adiabatic_tip': 2, 'annular_fin_efficiency_convective_tip': 3}
+ARITY = {
+    "straight_fin_efficiency_adiabatic_tip": 1,
+    "straight_fin_efficiency_convective_tip": 2,
+    "pin_fin_efficiency_adiabatic_tip": 1,
+    "pin_fin_efficiency_convective_tip": 2,
+    "corrected_fin_length": 2,
+    "overall_surface_efficiency": 3,
+    "annular_fin_efficiency_adiabatic_tip": 2,
+    "annular_fin_efficiency_convective_tip": 3,
+}
 
 
 def replay() -> None:
@@ -18,13 +29,20 @@ def replay() -> None:
                     continue
                 row = line.split("\t")
                 annular = file.startswith("annular")
-                name = "annular_fin_efficiency_convective_tip" if annular else row.pop(0)
-                args = list(map(float, row[:ARITY[name]]))
+                name = (
+                    "annular_fin_efficiency_convective_tip" if annular else row.pop(0)
+                )
+                args = list(map(float, row[: ARITY[name]]))
                 oracle = float(row[3])
-                tolerance = (4e-6 if suffix else 2e-11) if annular else float(row[4]) * eps
+                tolerance = (
+                    (4e-6 if suffix else 2e-11) if annular else float(row[4]) * eps
+                )
                 call = getattr(ht, name + suffix)
                 result = call(*args)
-                if abs(result.value - oracle) > tolerance * abs(oracle) or result.out_of_range is not None:
+                if (
+                    abs(result.value - oracle) > tolerance * abs(oracle)
+                    or result.out_of_range is not None
+                ):
                     raise AssertionError((name, args, result, oracle))
                 args[0] = -1
                 try:
@@ -32,11 +50,13 @@ def replay() -> None:
                 except ht.InvalidInputError:
                     pass
                 else:
-                    raise AssertionError("missing invalid input error")
+                    message = "missing invalid input error"
+                    raise AssertionError(message)
                 count += 1
     if count < 480:
-        raise AssertionError("incomplete fin replay")
-    print(f"Python fin references and errors: {count} ({ht._impl.__name__})")
+        message = "incomplete fin replay"
+        raise AssertionError(message)
+    print(f"Python fin references and errors: {count}")
 
 
 if __name__ == "__main__":

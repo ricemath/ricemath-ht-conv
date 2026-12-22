@@ -141,7 +141,8 @@ def run(root: Path) -> list[str]:
         if page.is_file():
             body = page.read_text(encoding="utf-8")
             deferred = ("go/README.md", "wasm/js/README.md", "docs/ada.md", "docs/excel.md")
-            page_names = public - rust_only if page.relative_to(root).as_posix() in deferred else public
+            page_names = (public - rust_only
+                          if page.relative_to(root).as_posix() in deferred else public)
             faults += check_page(body, str(page.relative_to(root)), sorted(page_names), plain)
     return faults
 

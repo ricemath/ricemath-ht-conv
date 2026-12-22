@@ -28,6 +28,8 @@
        01 ws-k comp-2.
        01 ws-tol comp-2.
        01 ws-value comp-2.
+       01 WS-WIDE comp-2.
+       01 WS-RANGE binary-long.
        procedure division.
        main.
            perform varying ws-pass from 1 by 1 until ws-pass > 2
@@ -75,8 +77,8 @@
                    compute ws-tol = ws-k * 2 ** -23
                end-if
                if ws-pass = 2
-                   move 2e-11 to ws-tol
-                   if ws-precision = 2 move 4e-6 to ws-tol end-if
+                   move 2.0e-11 to ws-tol
+                   if ws-precision = 2 move 4.0e-6 to ws-tol end-if
                end-if
                perform call-fin
                if ws-status not = 0
