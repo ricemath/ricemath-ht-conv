@@ -13,3 +13,5 @@ The full gate has passed prerequisite regressions, unchanged fixture hashes, spe
 Verified the complete change stays below the 1500 added-line limit outside generated data. Existing reference files are unchanged; new generated data contain 205 function rows, 36 annular rows and 23 scaled Bessel rows.
 The gate is still in the Rust workspace build/test phase. No failures have appeared after the lint fixes; waiting for the required full regression result before handoff.
 The full gate caught a README link convention: crates.io requires absolute repository links. Corrected the new fin-documentation link; all other tests reached so far passed. Restarting the gate with the corrected documentation.
+Regenerated all new data with the final formatted generator sources and their independent numerical shooting assertions. The corrected README link regression passes; the full gate is running again with cached builds.
+Final generators completed successfully, including their numerical boundary-value assertions. The repeated gate has again passed unchanged fixture hashes, specs, docs, and formatting, and is proceeding through the cached regression build.
