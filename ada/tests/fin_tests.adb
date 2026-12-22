@@ -63,10 +63,10 @@ procedure Fin_Tests is
          while not Ada.Text_IO.End_Of_File (File) loop
             Found :=
               Found
-              or else Ada.Strings.Fixed.Index
-                        (Ada.Text_IO.Get_Line (File),
-                         "--  Value.Value.Value = " & Printed & " ")
-                      > 0;
+              or Ada.Strings.Fixed.Index
+                   (Ada.Text_IO.Get_Line (File),
+                    "--  Value.Value.Value = " & Printed & " ")
+                 > 0;
          end loop;
          Ada.Text_IO.Close (File);
          Assert (Found, "documented rounded value " & Name);

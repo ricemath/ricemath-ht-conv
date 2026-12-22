@@ -15,11 +15,12 @@ func finEfficiency[T Float](ml, tip T) (Estimate[T], error) {
 	e := expM1(-(2 * ml))
 	t := -e / (2 + e)
 	var value T
-	if tip == 0 {
+	switch {
+	case tip == 0:
 		value = t / ml
-	} else if tip >= ml {
+	case tip >= ml:
 		value = ((1 + t/tip) / (1 + ml/tip)) / (1 + T(tip*t))
-	} else {
+	default:
 		value = ((t/ml + tip/ml) / (1 + tip/ml)) / (1 + T(tip*t))
 	}
 	return rangeCheck[T]{}.value(value)
