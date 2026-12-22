@@ -3,11 +3,11 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import tarfile
 import urllib.request
 import zipfile
+from pathlib import Path
 
 system = {"Linux": "linux", "Darwin": "mac", "Windows": "windows"}[platform.system()]
 machine = platform.machine().lower()
@@ -28,7 +28,11 @@ if system == "windows":
 else:
     with tarfile.open(archive) as contents:
         contents.extractall(root, filter="data")
-home = next(root.glob("jdk-*/Contents/Home")) if system == "mac" else next(p for p in root.glob("jdk-*") if p.is_dir())
+home = (
+    next(root.glob("jdk-*/Contents/Home"))
+    if system == "mac"
+    else next(p for p in root.glob("jdk-*") if p.is_dir())
+)
 with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
     output.write(f"JAVA_HOME={home}\n")
 with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as output:

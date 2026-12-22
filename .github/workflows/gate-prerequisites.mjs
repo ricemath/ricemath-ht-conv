@@ -680,3 +680,59 @@ test("setup fetches every Cargo.lock of the repository", () => {
     assert.ok(setup.includes(expected), `setup does not fetch ${lock}`);
   }
 });
+
+test("Maven jar workflow publishes only pushed v tags after every native replay", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
+  assert.match(workflow, /on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/);
+  const publish = workflow.slice(workflow.indexOf("\n  publish:\n"));
+  assert.match(publish, /needs: replay/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /Missing required Maven Central secret/);
+  assert.match(publish, /Version already on Maven Central; skipping publish/);
+  assert.match(publish, /if error.code != 404:\n\s+raise/);
+  assert.match(publish, /mvn .* -Pcentral -DskipTests deploy/);
+  assert.equal((workflow.match(/\bdeploy\b/g) ?? []).length, 1);
+  assert.match(publish, /if: steps.version.outputs.needed == 'true'/);
+  assert.doesNotMatch(workflow, /uses:.*\.github\/workflows\/|uses: ricemath\//);
+  const c = readFileSync(join(repo, ".github/workflows/c-release.yml"), "utf8");
+  const pairs = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(pairs(workflow), pairs(c));
+  const replay = workflow.slice(workflow.indexOf("\n  replay:\n"), workflow.indexOf("\n  publish:\n"));
+  for (const [, runner] of pairs(c)) assert.ok(replay.includes(runner), runner);
+  assert.match(replay, /name: java-jar/);
+  assert.match(replay, /-Djava.library.path=/);
+  assert.match(replay, /env -u RICEMATH_HT_CONV_LIB/);
+  assert.match(replay, /com.ricemath.htconv.BindingTest/);
+  const assembly = workflow.slice(workflow.indexOf("\n  assemble:\n"), workflow.indexOf("\n  replay:\n"));
+  assert.match(assembly, /pattern: java-native-\*/);
+  assert.match(assembly, /merge-multiple: true/);
+  assert.match(assembly, /bash java\/package.sh/);
+});
+
+test("Maven Central preflight skips existing versions and rejects server failures", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
+  const script = workflow.match(/          python - <<'PY'\n([\s\S]*?)          PY/)[1].replace(/^          /gm, "");
+  for (const [status, tag, success, needed] of [[200, "v0.1.2", true, "false"], [404, "v0.1.2", true, "true"], [500, "v0.1.2", false], [200, "v999", false]]) {
+    const fake = `
+import io, os, urllib.request, urllib.error
+os.environ['TAG'] = '${tag}'
+class Output(io.StringIO):
+    def close(self):
+        print('OUTPUT:' + self.getvalue())
+output = Output()
+import builtins
+original_open = builtins.open
+builtins.open = lambda path, *args, **kwargs: output if path == '__output__' else original_open(path, *args, **kwargs)
+os.environ['GITHUB_OUTPUT'] = '__output__'
+def response(url, **kwargs):
+    if ${status} != 200:
+        raise urllib.error.HTTPError(url, ${status}, 'test', {}, None)
+    return io.BytesIO(b'')
+urllib.request.urlopen = response
+`;
+    const result = spawnSync("python3", ["-c", fake + script], { cwd: repo, encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status === 0, success, result.stderr);
+    if (success) assert.ok(result.stdout.includes(`needed=${needed}`), result.stdout);
+  }
+});

@@ -56,7 +56,13 @@ public final class PageTest {
             Files.copy(Path.of(nativeFile), archive);
             archive.closeEntry();
         }
-        checkVersion(run(jar.toAbsolutePath().toString(), List.of("-Djava.library.path=/missing"), null, probe, true), version);
+        Path temporary = Path.of("target/java-loader-temp").toAbsolutePath();
+        Files.createDirectories(temporary);
+        checkVersion(run(jar.toAbsolutePath().toString(), List.of("-Djava.library.path=/missing",
+            "-Djava.io.tmpdir=" + temporary, "-Dricemath.loader.check-temp=true"), null, probe, true), version);
+        try (var files = Files.list(temporary)) {
+            if (files.findAny().isPresent()) throw new AssertionError("extracted library was not cleaned up");
+        }
         String unsupported = run(jar.toAbsolutePath().toString(),
             List.of("-Dos.arch=unsupported-cpu", "-Djava.library.path=/missing"), null, probe, false);
         if (!unsupported.contains("unsupported-cpu") || !unsupported.contains("ricemath.ht-conv.lib"))
