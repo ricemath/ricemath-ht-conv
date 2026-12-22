@@ -7,7 +7,7 @@ module replay_dispatch
   implicit none
   private
   public :: function_names, arity, call_by_name
-  integer, parameter, public :: n_functions = 54
+  integer, parameter, public :: n_functions = 62
 contains
   function function_names() result(names)
     character(len=64) :: names(n_functions)
@@ -65,6 +65,14 @@ contains
     names(52) = 'richardson_number'
     names(53) = 'popiel_churchill_vertical_cylinder_nusselt'
     names(54) = 'kuehn_goldstein_horizontal_cylinder_nusselt'
+    names(55) = 'straight_fin_efficiency_adiabatic_tip'
+    names(56) = 'straight_fin_efficiency_convective_tip'
+    names(57) = 'pin_fin_efficiency_adiabatic_tip'
+    names(58) = 'pin_fin_efficiency_convective_tip'
+    names(59) = 'corrected_fin_length'
+    names(60) = 'overall_surface_efficiency'
+    names(61) = 'annular_fin_efficiency_adiabatic_tip'
+    names(62) = 'annular_fin_efficiency_convective_tip'
   end function function_names
   function arity(name) result(n)
     character(len=*), intent(in) :: name
@@ -124,6 +132,14 @@ contains
     case ('richardson_number'); n = 2
     case ('popiel_churchill_vertical_cylinder_nusselt'); n = 3
     case ('kuehn_goldstein_horizontal_cylinder_nusselt'); n = 2
+    case ('straight_fin_efficiency_adiabatic_tip'); n = 1
+    case ('straight_fin_efficiency_convective_tip'); n = 2
+    case ('pin_fin_efficiency_adiabatic_tip'); n = 1
+    case ('pin_fin_efficiency_convective_tip'); n = 2
+    case ('corrected_fin_length'); n = 2
+    case ('overall_surface_efficiency'); n = 3
+    case ('annular_fin_efficiency_adiabatic_tip'); n = 2
+    case ('annular_fin_efficiency_convective_tip'); n = 3
     case default; n = -1
     end select
   end function arity
@@ -1029,6 +1045,134 @@ contains
         call kuehn_goldstein_horizontal_cylinder_nusselt_f32( &
             real(v(1), c_float), &
             real(v(2), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('straight_fin_efficiency_adiabatic_tip')
+      if (.not. single) then
+        call straight_fin_efficiency_adiabatic_tip( &
+            real(v(1), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call straight_fin_efficiency_adiabatic_tip_f32( &
+            real(v(1), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('straight_fin_efficiency_convective_tip')
+      if (.not. single) then
+        call straight_fin_efficiency_convective_tip( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call straight_fin_efficiency_convective_tip_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('pin_fin_efficiency_adiabatic_tip')
+      if (.not. single) then
+        call pin_fin_efficiency_adiabatic_tip( &
+            real(v(1), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call pin_fin_efficiency_adiabatic_tip_f32( &
+            real(v(1), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('pin_fin_efficiency_convective_tip')
+      if (.not. single) then
+        call pin_fin_efficiency_convective_tip( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call pin_fin_efficiency_convective_tip_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('corrected_fin_length')
+      if (.not. single) then
+        call corrected_fin_length( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call corrected_fin_length_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('overall_surface_efficiency')
+      if (.not. single) then
+        call overall_surface_efficiency( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            real(v(3), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call overall_surface_efficiency_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            real(v(3), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('annular_fin_efficiency_adiabatic_tip')
+      if (.not. single) then
+        call annular_fin_efficiency_adiabatic_tip( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call annular_fin_efficiency_adiabatic_tip_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('annular_fin_efficiency_convective_tip')
+      if (.not. single) then
+        call annular_fin_efficiency_convective_tip( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            real(v(3), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call annular_fin_efficiency_convective_tip_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            real(v(3), c_float), &
             e32, status, detail)
         value = real(e32%value, c_double)
         out_of_range = e32%out_of_range

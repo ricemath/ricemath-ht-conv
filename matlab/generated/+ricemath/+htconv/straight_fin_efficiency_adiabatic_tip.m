@@ -1,0 +1,13 @@
+function r = straight_fin_efficiency_adiabatic_tip(ml)
+%STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP Straight fin efficiency adiabatic tip; see fin input units and limits.
+%   R = STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP(ML) calls the C library through the MEX gateway.
+%
+%   Inputs: real numeric arrays, broadcast; scalars expand. Dimensionless unless
+%   the C header says otherwise; heat_flow, layout, assisting, rows: integer codes.
+%   A single input calls the single precision export and gives single results.
+%   Outputs: struct R with fields value and out_of_range, in the shape of the input.
+%   Errors: ricemath:htconv:<kind name> with the error detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+    r = ricemath_htconv_call('straight_fin_efficiency_adiabatic_tip', ml);
+end

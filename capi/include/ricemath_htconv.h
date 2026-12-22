@@ -258,6 +258,38 @@ int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32(float ra, float
 int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* Kuehn-Goldstein horizontal cylinder natural convection Nusselt number. */
 int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency adiabatic tip; see fin input units and limits. */
+int32_t rm_htconv_straight_fin_efficiency_adiabatic_tip(double ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency adiabatic tip; see fin input units and limits. */
+int32_t rm_htconv_straight_fin_efficiency_adiabatic_tip_f32(float ml, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency convective tip; see fin input units and limits. */
+int32_t rm_htconv_straight_fin_efficiency_convective_tip(double ml, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency convective tip; see fin input units and limits. */
+int32_t rm_htconv_straight_fin_efficiency_convective_tip_f32(float ml, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency adiabatic tip; see fin input units and limits. */
+int32_t rm_htconv_pin_fin_efficiency_adiabatic_tip(double ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency adiabatic tip; see fin input units and limits. */
+int32_t rm_htconv_pin_fin_efficiency_adiabatic_tip_f32(float ml, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency convective tip; see fin input units and limits. */
+int32_t rm_htconv_pin_fin_efficiency_convective_tip(double ml, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency convective tip; see fin input units and limits. */
+int32_t rm_htconv_pin_fin_efficiency_convective_tip_f32(float ml, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Corrected fin length; see fin input units and limits. */
+int32_t rm_htconv_corrected_fin_length(double length, double area_over_perimeter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Corrected fin length; see fin input units and limits. */
+int32_t rm_htconv_corrected_fin_length_f32(float length, float area_over_perimeter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Overall surface efficiency; see fin input units and limits. */
+int32_t rm_htconv_overall_surface_efficiency(double fin_efficiency, double fin_area, double total_area, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Overall surface efficiency; see fin input units and limits. */
+int32_t rm_htconv_overall_surface_efficiency_f32(float fin_efficiency, float fin_area, float total_area, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency adiabatic tip; see fin input units and limits. */
+int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip(double inner_mr, double outer_mr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency adiabatic tip; see fin input units and limits. */
+int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(float inner_mr, float outer_mr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency convective tip; see fin input units and limits. */
+int32_t rm_htconv_annular_fin_efficiency_convective_tip(double inner_mr, double outer_mr, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency convective tip; see fin input units and limits. */
+int32_t rm_htconv_annular_fin_efficiency_convective_tip_f32(float inner_mr, float outer_mr, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

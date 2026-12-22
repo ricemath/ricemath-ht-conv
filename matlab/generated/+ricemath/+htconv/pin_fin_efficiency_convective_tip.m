@@ -1,0 +1,13 @@
+function r = pin_fin_efficiency_convective_tip(ml, tip_parameter)
+%PIN_FIN_EFFICIENCY_CONVECTIVE_TIP Pin fin efficiency convective tip; see fin input units and limits.
+%   R = PIN_FIN_EFFICIENCY_CONVECTIVE_TIP(ML, TIP_PARAMETER) calls the C library through the MEX gateway.
+%
+%   Inputs: real numeric arrays, broadcast; scalars expand. Dimensionless unless
+%   the C header says otherwise; heat_flow, layout, assisting, rows: integer codes.
+%   A single input calls the single precision export and gives single results.
+%   Outputs: struct R with fields value and out_of_range, in the shape of the input.
+%   Errors: ricemath:htconv:<kind name> with the error detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+    r = ricemath_htconv_call('pin_fin_efficiency_convective_tip', ml, tip_parameter);
+end

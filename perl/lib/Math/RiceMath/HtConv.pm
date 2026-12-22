@@ -484,3 +484,39 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the distribution LICENSE file and L<https://justanyone.com>.
 
 =cut
+
+=head1 FIN EFFICIENCIES
+
+ straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_f32 (ml)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_f32 (ml, tip_parameter)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_f32 (ml)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_f32 (ml, tip_parameter)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ corrected_fin_length, corrected_fin_length_f32 (length, area_over_perimeter)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ overall_surface_efficiency, overall_surface_efficiency_f32 (fin_efficiency, fin_area, total_area)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_f32 (inner_mr, outer_mr)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+ annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_f32 (inner_mr, outer_mr, tip_parameter)
+
+Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
+
+=cut

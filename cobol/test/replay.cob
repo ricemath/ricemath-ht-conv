@@ -1896,6 +1896,262 @@
                    RETURNING WS-STATUS
                MOVE EST32-VALUE TO WS-WIDE
                MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "straight_fin_efficiency_adiabatic_tip"
+               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip"
+                   USING BY VALUE ARG-D(1)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "straight_fin_efficiency_adiabatic_tip"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip_f32"
+                   USING BY VALUE F32-ARG(1)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "straight_fin_efficiency_adiabatic_tip_f32"
+               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip_f32"
+                   USING BY VALUE ARG-D(1)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "straight_fin_efficiency_adiabatic_tip_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip_f32_f32"
+                   USING BY VALUE F32-ARG(1)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "straight_fin_efficiency_convective_tip"
+               CALL "rm_htconv_straight_fin_efficiency_convective_tip"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "straight_fin_efficiency_convective_tip"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_straight_fin_efficiency_convective_tip_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "straight_fin_efficiency_convective_tip_f32"
+               CALL "rm_htconv_straight_fin_efficiency_convective_tip_f32"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "straight_fin_efficiency_convective_tip_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_straight_fin_efficiency_convective_tip_f32_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "pin_fin_efficiency_adiabatic_tip"
+               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip"
+                   USING BY VALUE ARG-D(1)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "pin_fin_efficiency_adiabatic_tip"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip_f32"
+                   USING BY VALUE F32-ARG(1)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "pin_fin_efficiency_adiabatic_tip_f32"
+               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip_f32"
+                   USING BY VALUE ARG-D(1)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "pin_fin_efficiency_adiabatic_tip_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip_f32_f32"
+                   USING BY VALUE F32-ARG(1)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "pin_fin_efficiency_convective_tip"
+               CALL "rm_htconv_pin_fin_efficiency_convective_tip"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "pin_fin_efficiency_convective_tip"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_pin_fin_efficiency_convective_tip_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "pin_fin_efficiency_convective_tip_f32"
+               CALL "rm_htconv_pin_fin_efficiency_convective_tip_f32"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "pin_fin_efficiency_convective_tip_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_pin_fin_efficiency_convective_tip_f32_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "corrected_fin_length"
+               CALL "rm_htconv_corrected_fin_length"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "corrected_fin_length"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_corrected_fin_length_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "corrected_fin_length_f32"
+               CALL "rm_htconv_corrected_fin_length_f32"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "corrected_fin_length_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_corrected_fin_length_f32_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "overall_surface_efficiency"
+               CALL "rm_htconv_overall_surface_efficiency"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "overall_surface_efficiency"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               CALL "rm_htconv_overall_surface_efficiency_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "overall_surface_efficiency_f32"
+               CALL "rm_htconv_overall_surface_efficiency_f32"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "overall_surface_efficiency_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               CALL "rm_htconv_overall_surface_efficiency_f32_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "annular_fin_efficiency_adiabatic_tip"
+               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "annular_fin_efficiency_adiabatic_tip"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "annular_fin_efficiency_adiabatic_tip_f32"
+               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip_f32"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "annular_fin_efficiency_adiabatic_tip_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip_f32_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "annular_fin_efficiency_convective_tip"
+               CALL "rm_htconv_annular_fin_efficiency_convective_tip"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "annular_fin_efficiency_convective_tip"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               CALL "rm_htconv_annular_fin_efficiency_convective_tip_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "annular_fin_efficiency_convective_tip_f32"
+               CALL "rm_htconv_annular_fin_efficiency_convective_tip_f32"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "annular_fin_efficiency_convective_tip_f32"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               CALL "rm_htconv_annular_fin_efficiency_convective_tip_f32_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
              WHEN OTHER
                MOVE 100 TO WS-STATUS
            END-EVALUATE
