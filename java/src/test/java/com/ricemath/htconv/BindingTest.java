@@ -1,0 +1,211 @@
+package com.ricemath.htconv;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.lang.reflect.Method;
+import java.util.regex.Pattern;
+
+/** Plain Java acceptance tests, without a test framework. */
+public final class BindingTest {
+    private BindingTest() { }
+
+    /** Runs header coverage before replay tests.
+     * @param args unused
+     * @throws Exception if a check fails
+     */
+    public static void main(String[] args) throws Exception {
+        var header = Files.readString(Path.of("capi/include/ricemath_htconv.h"));
+        var functions = Pattern.compile("(?:int32_t|const char \\*) (rm_htconv_\\w+)\\(([^;]*)\\);").matcher(header);
+        int count = 0;
+        while (functions.find()) {
+            String c = functions.group(1).substring("rm_htconv_".length());
+            boolean f32 = c.endsWith("_f32");
+            String base = f32 ? c.substring(0, c.length() - 4) : c;
+            String name = camel(base);
+            Class<?>[] types = functions.group(2).equals("void") ? new Class<?>[0] :
+                java.util.Arrays.stream(functions.group(2).split(", "))
+                .filter(p -> !p.contains("*"))
+                .map(p -> p.startsWith("double ") ? double.class : p.startsWith("float ") ? float.class : int.class)
+                .toArray(Class<?>[]::new);
+            // The integer-only f32 correction cannot be a return-type overload.
+            if (f32 && base.equals("zukauskas_row_correction")) name += "F32";
+            Method method = HtConv.class.getMethod(name, types);
+            if (!java.lang.reflect.Modifier.isStatic(method.getModifiers())) throw new AssertionError(c);
+            count++;
+        }
+        if (count < 3) throw new AssertionError("header parser found no API");
+        if (count != header.split("int32_t rm_htconv_", -1).length - 1 + 2)
+            throw new AssertionError("unparsed header function");
+        System.out.println("Java header coverage: " + count + " functions");
+        replay(false);
+        replay(true);
+        errors();
+        directC(header);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            var barrier = new java.util.concurrent.CyclicBarrier(4);
+            var jobs = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+            for (int i = 0; i < 4; i++) jobs.add(pool.submit(() -> {
+                barrier.await();
+                for (int j = 0; j < 100; j++) {
+                    if (HtConv.colburnNusselt(10000.0, 0.7).value() != HtConv.colburnNusselt(10000.0, 0.7).value())
+                        throw new AssertionError("concurrent result");
+                    errors();
+                }
+                return null;
+            }));
+            for (var job : jobs) job.get(30, java.util.concurrent.TimeUnit.SECONDS);
+        }
+        if (HtConv.version().isBlank() || HtConv.errorKind(257) != HtConvException.Kind.INVALID_INPUT
+            || !HtConv.errorKindName(257).equals("invalid_input")) throw new AssertionError("metadata");
+        System.out.println("Java errors, C comparisons, metadata and four threads: PASS");
+    }
+
+    static void errors() {
+        try { HtConv.colburnNusselt(-1.0, 0.7); throw new AssertionError("missing error"); }
+        catch (HtConvException e) {
+            if (e.kind != HtConvException.Kind.INVALID_INPUT || e.code != 257
+                || !e.field.equals("re") || !e.reason.equals("must be finite and greater than 0")
+                || !e.getMessage().contains("INVALID_INPUT") || e.set != 0
+                || e.expected != 0 || e.found != 0 || e.index != 0
+                || e.expectedValue != 0 || e.foundValue != 0) throw new AssertionError(e);
+        }
+    }
+
+    static void replay(boolean f32) throws Exception {
+        int count = 0;
+        for (String line : Files.readAllLines(Path.of("tests/fixtures/values" + (f32 ? "_f32" : "") + ".tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function")) continue;
+            String[] row = line.split("\\t");
+            String name = camel(row[0]);
+            if (f32 && row[0].equals("zukauskas_row_correction")) name += "F32";
+            String target = name;
+            Method method = java.util.Arrays.stream(HtConv.class.getMethods())
+                .filter(m -> m.getName().equals(target))
+                .filter(m -> m.getReturnType() == (f32 ? HtConv.EstimateF32.class : HtConv.Estimate.class))
+                .findFirst().orElseThrow();
+            Object[] args = new Object[method.getParameterCount()];
+            int numeric = 2;
+            for (int i = 0; i < args.length; i++) {
+                Class<?> type = method.getParameterTypes()[i];
+                if (type == int.class) {
+                    if (row[0].equals("zukauskas_row_correction") && i == 1)
+                        args[i] = Integer.parseUnsignedInt(row[1].split("/")[1]);
+                    else args[i] = row[1].startsWith("staggered") || row[1].equals("from_fluid") ? 1 : 0;
+                } else {
+                    double value = Double.parseDouble(row[numeric++].replace("inf", "Infinity").replace("nan", "NaN"));
+                    if (type == float.class) args[i] = (float) value;
+                    else args[i] = value;
+                }
+            }
+            try {
+                Object estimate = method.invoke(null, args);
+                if (!row[7].equals("-")) throw new AssertionError("expected " + row[7]);
+                double value;
+                int range;
+                if (estimate instanceof HtConv.Estimate e) { value = e.value(); range = e.outOfRange(); }
+                else { var e = (HtConv.EstimateF32) estimate; value = e.value(); range = e.outOfRange(); }
+                double oracle = Double.parseDouble(row[8]);
+                double tolerance = Double.parseDouble(row[11]) * Math.scalb(1.0, f32 ? -23 : -52)
+                    * Double.parseDouble(row[10]);
+                if (!(Math.abs(value - oracle) <= tolerance))
+                    throw new AssertionError(row[0] + " value " + value + " oracle " + oracle);
+                String[] ranges = {"in", "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"};
+                if (!row[12].equals(range < ranges.length ? ranges[range] : "other"))
+                    throw new AssertionError(row[0] + " range " + range);
+                if (!row[13].equals("-") && !(Math.abs(value - Double.parseDouble(row[13]))
+                    <= tolerance + Math.abs(Double.parseDouble(row[13]) - oracle)))
+                    throw new AssertionError("route X");
+            } catch (java.lang.reflect.InvocationTargetException wrapped) {
+                if (!(wrapped.getCause() instanceof HtConvException e)) throw wrapped;
+                if (row[7].equals("NoValue")) {
+                    if (e.kind != HtConvException.Kind.NO_VALUE) throw new AssertionError(e);
+                } else if (!row[7].startsWith("InvalidInput:") || e.kind != HtConvException.Kind.INVALID_INPUT
+                    || !e.field.equals(row[7].substring("InvalidInput:".length()))) throw new AssertionError(e);
+            }
+            count++;
+        }
+        if (count != 4026) throw new AssertionError("incomplete replay " + count);
+        System.out.println("Java " + (f32 ? "f32" : "f64") + " replay: " + count + " rows");
+    }
+
+    // Independent FFM calls compare header signatures and full result/error data for every wrapper.
+    @SuppressWarnings("restricted")
+    static void directC(String header) throws Exception {
+        var functions = Pattern.compile("int32_t (rm_htconv_\\w+)\\(([^;]*)\\);").matcher(header);
+        var linker = java.lang.foreign.Linker.nativeLinker();
+        var lookup = java.lang.foreign.SymbolLookup.libraryLookup(
+            Path.of(System.getProperty("ricemath.ht-conv.lib")), java.lang.foreign.Arena.global());
+        int count = 0;
+        while (functions.find()) {
+            if (!functions.group(2).contains("estimate")) continue;
+            String c = functions.group(1).substring(10);
+            boolean f32 = c.endsWith("_f32");
+            String base = f32 ? c.substring(0, c.length() - 4) : c;
+            String name = camel(base) + (f32 && base.equals("zukauskas_row_correction") ? "F32" : "");
+            String[] params = functions.group(2).split(", ");
+            Class<?>[] types = new Class<?>[params.length - 2];
+            Object[] args = new Object[types.length];
+            for (int i = 0; i < args.length; i++) {
+                types[i] = params[i].startsWith("float ") ? float.class : params[i].startsWith("double ") ? double.class : int.class;
+                if (types[i] == int.class) args[i] = params[i].contains("rows") ? 4 : 0;
+                else if (types[i] == float.class) args[i] = 2.0f;
+                else args[i] = 2.0;
+            }
+            Method method = HtConv.class.getMethod(name, types);
+            for (boolean invalid : new boolean[]{false, true}) {
+                Object[] probe = args.clone();
+                if (invalid) {
+                    if (types[0] == float.class) probe[0] = Float.NaN;
+                    else if (types[0] == double.class) probe[0] = Double.NaN;
+                    else probe[0] = -1;
+                }
+                try (var arena = java.lang.foreign.Arena.ofConfined()) {
+                    var out = arena.allocate(16, 8);
+                    var detail = arena.allocate(208, 8);
+                    var layouts = new java.lang.foreign.MemoryLayout[params.length];
+                    for (int i = 0; i < args.length; i++) layouts[i] = types[i] == float.class ? java.lang.foreign.ValueLayout.JAVA_FLOAT :
+                        types[i] == double.class ? java.lang.foreign.ValueLayout.JAVA_DOUBLE : java.lang.foreign.ValueLayout.JAVA_INT;
+                    layouts[args.length] = java.lang.foreign.ValueLayout.ADDRESS;
+                    layouts[args.length + 1] = java.lang.foreign.ValueLayout.ADDRESS;
+                    var raw = java.util.Arrays.copyOf(probe, params.length);
+                    raw[args.length] = out; raw[args.length + 1] = detail;
+                    int code;
+                    try { code = (Integer) linker.downcallHandle(lookup.find(functions.group(1)).orElseThrow(),
+                        java.lang.foreign.FunctionDescriptor.of(java.lang.foreign.ValueLayout.JAVA_INT, layouts)).invokeWithArguments(raw); }
+                    catch (Throwable e) { throw new AssertionError(e); }
+                    try {
+                        Object result = method.invoke(null, probe);
+                        if (code != 0) throw new AssertionError("expected C error " + code);
+                        double value = result instanceof HtConv.Estimate e ? e.value() : ((HtConv.EstimateF32) result).value();
+                        double expected = f32 ? out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0) : out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+                        int range = result instanceof HtConv.Estimate e ? e.outOfRange() : ((HtConv.EstimateF32) result).outOfRange();
+                        if (Double.doubleToRawLongBits(value) != Double.doubleToRawLongBits(expected)
+                            || range != out.get(java.lang.foreign.ValueLayout.JAVA_INT, f32 ? 4 : 8)) throw new AssertionError(c);
+                    } catch (java.lang.reflect.InvocationTargetException e) {
+                        if (!(e.getCause() instanceof HtConvException error) || error.code != code
+                            || error.set != detail.get(java.lang.foreign.ValueLayout.JAVA_INT, 4)
+                            || error.expected != detail.get(java.lang.foreign.ValueLayout.JAVA_LONG, 8)
+                            || error.found != detail.get(java.lang.foreign.ValueLayout.JAVA_LONG, 16)
+                            || error.index != detail.get(java.lang.foreign.ValueLayout.JAVA_LONG, 24)
+                            || error.expectedValue != detail.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 32)
+                            || error.foundValue != detail.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 40)
+                            || !error.field.equals(detail.getString(48)) || !error.reason.equals(detail.getString(80)))
+                            throw new AssertionError(c, e);
+                    }
+                }
+                count++;
+            }
+        }
+        if (count != 216) throw new AssertionError("C comparisons: " + count);
+    }
+
+    static String camel(String name) {
+        StringBuilder result = new StringBuilder();
+        boolean upper = false;
+        for (char c : name.toCharArray()) {
+            if (c == '_') upper = true;
+            else { result.append(upper ? Character.toUpperCase(c) : c); upper = false; }
+        }
+        return result.toString();
+    }
+}
