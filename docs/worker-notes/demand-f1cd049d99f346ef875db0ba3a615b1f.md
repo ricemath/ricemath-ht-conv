@@ -3,3 +3,4 @@ Implement missing Java API, replay tests, and user page within the authorized sc
 Run focused Java checks and the project gate; record evidence and any blocking tools.
 Java 25 is available; the header exposes scalar calls only. Building header coverage and fixture replay before the binding.
 Wrote all 108 scalar correlation wrappers and copied error details. Initial compile exposed Java 25 restricted-FFM warnings; checking the compiler native-access option before adding any suppression.
+- 2026-12-22T17:29:11Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-f1cd049d99f346ef875db0ba3a615b1f.md, java/src/main/java/com/ricemath/htconv/HtConv.java, java/src/main/java/com/ricemath/htconv/HtConvException.java, java/src/main/java/com/ricemath/htconv/package-info.java, java/src/test/java/com/ricemath/htconv/BindingTest.java.
