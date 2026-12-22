@@ -214,9 +214,14 @@ pub fn corrected_fin_length<T: Float>(
 
 fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
     if value.is_finite() && value >= T::ZERO {
-        Ok(Estimate { value, out_of_range: None })
+        Ok(Estimate {
+            value,
+            out_of_range: None,
+        })
     } else {
-        Err(Error::NoValue { reason: "the result is not finite and nonnegative" })
+        Err(Error::NoValue {
+            reason: "the result is not finite and nonnegative",
+        })
     }
 }
 
@@ -254,11 +259,17 @@ pub fn overall_surface_efficiency<T: Float>(
 ) -> Result<Estimate<T>, Error> {
     check_input("fin_efficiency", fin_efficiency, true)?;
     if fin_efficiency > T::ONE {
-        return Err(Error::InvalidInput { name: "fin_efficiency", reason: "must be at most 1" });
+        return Err(Error::InvalidInput {
+            name: "fin_efficiency",
+            reason: "must be at most 1",
+        });
     }
     check_input("fin_area", fin_area, true)?;
     if total_area.is_finite() && total_area > T::ZERO && fin_area > total_area {
-        return Err(Error::InvalidInput { name: "fin_area", reason: "must not exceed total_area" });
+        return Err(Error::InvalidInput {
+            name: "fin_area",
+            reason: "must not exceed total_area",
+        });
     }
     check_input("total_area", total_area, false)?;
     nonnegative(T::ONE - (fin_area / total_area) * (T::ONE - fin_efficiency))

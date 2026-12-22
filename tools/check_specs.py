@@ -24,6 +24,7 @@ MODULES = [
     "horizontal_plate",
     "enclosure",
     "annulus",
+    "fin",
 ]
 KEYS = [
     "name",
