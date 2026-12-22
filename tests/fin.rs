@@ -6,6 +6,10 @@ use ricemath_ht_conv::fin::{
 };
 use ricemath_ht_conv::{Error, Float};
 
+fn invalid<T: Float>(result: Result<ricemath_ht_conv::Estimate<T>, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+}
+
 fn call<T: Float>(name: &str, a: T, b: T, c: T) -> Result<ricemath_ht_conv::Estimate<T>, Error> {
     match name {
         "straight_fin_efficiency_adiabatic_tip" => straight_fin_efficiency_adiabatic_tip(a),
@@ -115,22 +119,13 @@ fn invalid_inputs_in_argument_order() {
             "straight_fin_efficiency_convective_tip",
             "pin_fin_efficiency_convective_tip",
         ] {
-            assert!(matches!(
-                call(name, bad, 0.5, 0.0),
-                Err(Error::InvalidInput { name: "ml", .. })
-            ));
+            invalid(call(name, bad, 0.5, 0.0), "ml");
         }
         for f in [
             straight_fin_efficiency_convective_tip,
             pin_fin_efficiency_convective_tip,
         ] {
-            assert!(matches!(
-                f(1.0, bad),
-                Err(Error::InvalidInput {
-                    name: "tip_parameter",
-                    ..
-                })
-            ));
+            invalid(f(1.0, bad), "tip_parameter");
         }
     }
 }
@@ -138,60 +133,18 @@ fn invalid_inputs_in_argument_order() {
 #[test]
 fn invalid_helper_arguments() {
     for bad in [-1.0_f64, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            corrected_fin_length(bad, 0.5),
-            Err(Error::InvalidInput { name: "length", .. })
-        ));
-        assert!(matches!(
-            corrected_fin_length(1.0, bad),
-            Err(Error::InvalidInput {
-                name: "area_over_perimeter",
-                ..
-            })
-        ));
-        assert!(matches!(
-            overall_surface_efficiency(bad, 1.0, 2.0),
-            Err(Error::InvalidInput {
-                name: "fin_efficiency",
-                ..
-            })
-        ));
-        assert!(matches!(
-            overall_surface_efficiency(0.5, bad, 2.0),
-            Err(Error::InvalidInput {
-                name: "fin_area",
-                ..
-            })
-        ));
-        assert!(matches!(
-            overall_surface_efficiency(0.5, 1.0, bad),
-            Err(Error::InvalidInput {
-                name: "total_area",
-                ..
-            })
-        ));
+        invalid(corrected_fin_length(bad, 0.5), "length");
+        invalid(corrected_fin_length(1.0, bad), "area_over_perimeter");
+        invalid(overall_surface_efficiency(bad, 1.0, 2.0), "fin_efficiency");
+        invalid(overall_surface_efficiency(0.5, bad, 2.0), "fin_area");
+        invalid(overall_surface_efficiency(0.5, 1.0, bad), "total_area");
     }
-    assert!(matches!(
+    invalid(
         overall_surface_efficiency(1.1_f64, 1.0, 2.0),
-        Err(Error::InvalidInput {
-            name: "fin_efficiency",
-            ..
-        })
-    ));
-    assert!(matches!(
-        overall_surface_efficiency(0.5_f64, 3.0, 2.0),
-        Err(Error::InvalidInput {
-            name: "fin_area",
-            ..
-        })
-    ));
-    assert!(matches!(
-        overall_surface_efficiency(0.5_f64, 0.0, 0.0),
-        Err(Error::InvalidInput {
-            name: "total_area",
-            ..
-        })
-    ));
+        "fin_efficiency",
+    );
+    invalid(overall_surface_efficiency(0.5_f64, 3.0, 2.0), "fin_area");
+    invalid(overall_surface_efficiency(0.5_f64, 0.0, 0.0), "total_area");
     assert!(matches!(
         corrected_fin_length(f64::MAX, f64::MAX),
         Err(Error::NoValue { .. })
@@ -284,44 +237,14 @@ fn annular_invalid_inputs() {
         annular_fin_efficiency_adiabatic_tip as ad, annular_fin_efficiency_convective_tip as cv,
     };
     for bad in [0.0_f64, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            ad(bad, 2.0),
-            Err(Error::InvalidInput {
-                name: "inner_mr",
-                ..
-            })
-        ));
-        assert!(matches!(
-            cv(bad, 2.0, 0.5),
-            Err(Error::InvalidInput {
-                name: "inner_mr",
-                ..
-            })
-        ));
+        invalid(ad(bad, 2.0), "inner_mr");
+        invalid(cv(bad, 2.0, 0.5), "inner_mr");
     }
     for bad in [0.0_f64, 0.5, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            ad(1.0, bad),
-            Err(Error::InvalidInput {
-                name: "outer_mr",
-                ..
-            })
-        ));
-        assert!(matches!(
-            cv(1.0, bad, 0.5),
-            Err(Error::InvalidInput {
-                name: "outer_mr",
-                ..
-            })
-        ));
+        invalid(ad(1.0, bad), "outer_mr");
+        invalid(cv(1.0, bad, 0.5), "outer_mr");
     }
     for bad in [-1.0_f64, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            cv(1.0, 2.0, bad),
-            Err(Error::InvalidInput {
-                name: "tip_parameter",
-                ..
-            })
-        ));
+        invalid(cv(1.0, 2.0, bad), "tip_parameter");
     }
 }
