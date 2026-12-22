@@ -51,47 +51,31 @@ program fin
   end do
   ! Given the documented examples, both precision overloads return their stated outputs.
   do precision = 1, 2
-    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
-    call call_by_name('straight_fin_efficiency_adiabatic_tip', precision == 2, &
-                      a(1:1), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
-      error stop 'documented fin output differs'
-    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
-    call call_by_name('straight_fin_efficiency_convective_tip', precision == 2, &
-                      a(1:2), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
-      error stop 'documented fin output differs'
-    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
-    call call_by_name('pin_fin_efficiency_adiabatic_tip', precision == 2, &
-                      a(1:1), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
-      error stop 'documented fin output differs'
-    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
-    call call_by_name('pin_fin_efficiency_convective_tip', precision == 2, &
-                      a(1:2), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
-      error stop 'documented fin output differs'
-    a = [1.0_c_double, 1.0_c_double, 0.0_c_double]
-    call call_by_name('corrected_fin_length', precision == 2, &
-                      a(1:2), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 2.0_c_double) &
-      error stop 'documented fin output differs'
-    a = [0.5_c_double, 1.0_c_double, 2.0_c_double]
-    call call_by_name('overall_surface_efficiency', precision == 2, &
-                      a(1:3), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 0.75_c_double) &
-      error stop 'documented fin output differs'
-    a = [1.0_c_double, 1.0_c_double, 0.0_c_double]
-    call call_by_name('annular_fin_efficiency_adiabatic_tip', precision == 2, &
-                      a(1:2), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
-      error stop 'documented fin output differs'
-    a = [1.0_c_double, 1.0_c_double, 1.0_c_double]
-    call call_by_name('annular_fin_efficiency_convective_tip', precision == 2, &
-                      a(1:3), value, oor, status, detail, found)
-    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
-      error stop 'documented fin output differs'
+    call check_example('straight_fin_efficiency_adiabatic_tip', &
+                       [0.0_c_double], 1.0_c_double)
+    call check_example('straight_fin_efficiency_convective_tip', &
+                       [0.0_c_double, 0.0_c_double], 1.0_c_double)
+    call check_example('pin_fin_efficiency_adiabatic_tip', &
+                       [0.0_c_double], 1.0_c_double)
+    call check_example('pin_fin_efficiency_convective_tip', &
+                       [0.0_c_double, 0.0_c_double], 1.0_c_double)
+    call check_example('corrected_fin_length', &
+                       [1.0_c_double, 1.0_c_double], 2.0_c_double)
+    call check_example('overall_surface_efficiency', &
+                       [0.5_c_double, 1.0_c_double, 2.0_c_double], 0.75_c_double)
+    call check_example('annular_fin_efficiency_adiabatic_tip', &
+                       [1.0_c_double, 1.0_c_double], 1.0_c_double)
+    call check_example('annular_fin_efficiency_convective_tip', &
+                       [1.0_c_double, 1.0_c_double, 1.0_c_double], 1.0_c_double)
   end do
   if (count < 480) error stop 'incomplete fin references'
   print *, 'Fortran fin references and errors:', count
+contains
+  subroutine check_example(function_name, args, output)
+    character(len=*), intent(in) :: function_name
+    real(c_double), intent(in) :: args(:), output
+    call call_by_name(function_name, precision == 2, args, value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. oor /= 0 .or. value /= output) &
+      error stop 'documented fin output differs'
+  end subroutine check_example
 end program fin
