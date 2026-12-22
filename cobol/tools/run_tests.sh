@@ -3,6 +3,7 @@
 # Run from anywhere: cobol/tools/run_tests.sh  (needs cobc, GnuCOBOL 3 or later)
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
+export COB_CC="${COB_CC:-$(command -p -v cc)}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 command -v cobc >/dev/null 2>&1 || { echo "cobol: required tool cobc is not installed" >&2; exit 1; }
