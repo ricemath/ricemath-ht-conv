@@ -132,6 +132,12 @@ fn invalid_inputs_in_argument_order() {
                 })
             ));
         }
+    }
+}
+
+#[test]
+fn invalid_helper_arguments() {
+    for bad in [-1.0_f64, f64::NAN, f64::INFINITY] {
         assert!(matches!(
             corrected_fin_length(bad, 0.5),
             Err(Error::InvalidInput { name: "length", .. })
