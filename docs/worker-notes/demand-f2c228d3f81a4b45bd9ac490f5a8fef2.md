@@ -7,3 +7,4 @@ Both generators regenerated all three reference files byte for byte unchanged. A
 The first gate passed Rust/no_std, C and wasm checks, then staticcheck could not write its cache in the read-only home directory. Rerunning the unchanged gate with XDG_CACHE_HOME pointing to writable /tmp/htconv-fin-cache.
 The gate rerun is progressing with the writable cache; no source or reference changes were needed after the focused checks passed.
 The writable cache resolved staticcheck; Go lint, race tests and cross builds pass. Ada checks and Python suites (75 pyo3 tests and 261 ctypes tests) pass. The gate continues through packaging and remaining bindings.
+Python wheel checks and both Perl package/repository test runs pass (169 and 1265 tests). MATLAB style/lint/metrics pass; waiting for the remaining gate checks.
