@@ -45,12 +45,30 @@ public final class HtConv {
                 catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
             }
         }
-        try (var resource = HtConv.class.getResourceAsStream("/native/" + file)) {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+        String platform = os + "-" + arch;
+        try (var resource = HtConv.class.getResourceAsStream("/native/" + platform + "/" + file)) {
             if (resource != null) {
-                Path extracted = Files.createTempFile("ricemath-htconv-", "-" + file);
-                extracted.toFile().deleteOnExit();
-                Files.copy(resource, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(extracted, Arena.global());
+                Path directory = Files.createTempDirectory("ricemath-htconv-");
+                Path extracted = directory.resolve(file);
+                Arena arena = Arena.ofShared();
+                try {
+                    Files.copy(resource, extracted);
+                    SymbolLookup lookup = SymbolLookup.libraryLookup(extracted, arena);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        // Close first so Windows can remove the loaded DLL.
+                        arena.close();
+                        deleteExtracted(extracted, directory);
+                    }, "ricemath-htconv-cleanup"));
+                    return lookup;
+                } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+                    arena.close();
+                    deleteExtracted(extracted, directory);
+                    throw e;
+                }
             }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         try { return SymbolLookup.libraryLookup(file, Arena.global()); }
@@ -59,10 +77,21 @@ public final class HtConv {
             try { return SymbolLookup.libraryLookup(Path.of(directory, file).toAbsolutePath(), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         }
-        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file
+        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file + " for platform " + platform
             + "; set -Dricemath.ht-conv.lib=/path/" + file + " or RICEMATH_HT_CONV_LIB");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    private static void deleteExtracted(Path file, Path directory) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(directory);
+        } catch (IOException e) {
+            // Retry at VM shutdown if an external handle temporarily holds the file.
+            directory.toFile().deleteOnExit();
+            file.toFile().deleteOnExit();
+        }
     }
 
     // Restricted FFM access is required at this native boundary; the gate enables native access.
