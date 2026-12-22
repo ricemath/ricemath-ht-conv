@@ -438,7 +438,7 @@ cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
 mkdir -p target/capi
 
 step "Java: required tools, compile for Java 22, replay and API documentation"
-for tool in javac java javadoc; do
+for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
 mkdir -p target/java target/java-doc
@@ -446,6 +446,15 @@ javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/rice
 java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.PageTest
 javadoc -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/htconv/*.java
+step "Java: platform jar replay without a library override and Maven metadata"
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "unsupported Java jar architecture $(uname -m)" ;;
+esac
+mkdir -p "java/src/main/resources/native/linux-$java_arch"
+cp target/release/libricemath_ht_conv_capi.so "java/src/main/resources/native/linux-$java_arch/"
+bash java/package.sh
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -o target/capi/smoke
