@@ -8,12 +8,14 @@ package body Ricemath_Ht_Conv.Fin is
    use Check;
    use Ops;
 
+   function Fault (Name, Reason : String) return Estimate_Result;
    function Fault (Name, Reason : String) return Estimate_Result is
    begin
       return
         (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
    end Fault;
 
+   function Nonnegative (Value : Real_Type) return Estimate_Result;
    function Nonnegative (Value : Real_Type) return Estimate_Result is
       Reason : constant String := "the result is not finite and nonnegative";
    begin
@@ -23,6 +25,7 @@ package body Ricemath_Ht_Conv.Fin is
       return (No_Value, 0, Reason'Length, No_Result (Reason));
    end Nonnegative;
 
+   function Efficiency (Ml, Tip_Parameter : Real_Type) return Estimate_Result;
    function Efficiency (Ml, Tip_Parameter : Real_Type) return Estimate_Result
    is
       E, T, Value : Real_Type;

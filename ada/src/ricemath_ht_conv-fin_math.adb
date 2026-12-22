@@ -10,6 +10,8 @@ package body Ricemath_Ht_Conv.Fin_Math is
    end record;
    --  Native translation of the recurrences derived in src/bessel_mod.rs.
    function Asymptotic
+     (X, Order : Long_Float; Growing : Boolean) return Long_Float;
+   function Asymptotic
      (X, Order : Long_Float; Growing : Boolean) return Long_Float
    is
       Term, Sum         : Long_Float := 1.0;
@@ -33,6 +35,7 @@ package body Ricemath_Ht_Conv.Fin_Math is
       return (Sum * Sqrt (Ada.Numerics.Pi / 2.0)) / Sqrt (X);
    end Asymptotic;
 
+   function I_Series (X : Long_Float; Order : Natural) return Long_Float;
    function I_Series (X : Long_Float; Order : Natural) return Long_Float is
       Term    : Long_Float := (if Order = 0 then 1.0 else X / 2.0);
       Sum     : Long_Float := Term;
@@ -47,6 +50,7 @@ package body Ricemath_Ht_Conv.Fin_Math is
       return Sum * Exp (-X);
    end I_Series;
 
+   function Bessel (Target : Long_Float) return Scaled;
    function Bessel (Target : Long_Float) return Scaled is
       X                                                                      :
         Long_Float := 32.0;
@@ -96,6 +100,7 @@ package body Ricemath_Ht_Conv.Fin_Math is
       return (I_Series (Target, 0), I_Series (Target, 1), F, K1);
    end Bessel;
 
+   function Short (Xo, Distance, B, Area : Long_Float) return Long_Float;
    function Short (Xo, Distance, B, Area : Long_Float) return Long_Float is
       Z         : constant Long_Float := -Distance / Xo;
       Previous  : Long_Float := 0.0;
