@@ -6,3 +6,4 @@ Reproduced all three findings; replaced object addition with mp.fadd and global 
 Both generators regenerated all three reference files byte for byte unchanged. All seven fin tests and 17 library tests pass; pyright, vulture and Ruff pass. The full gate has passed spec/docs checks, fixture integrity, lint and the initial Rust suite; remaining gate checks are running.
 The first gate passed Rust/no_std, C and wasm checks, then staticcheck could not write its cache in the read-only home directory. Rerunning the unchanged gate with XDG_CACHE_HOME pointing to writable /tmp/htconv-fin-cache.
 The gate rerun is progressing with the writable cache; no source or reference changes were needed after the focused checks passed.
+The writable cache resolved staticcheck; Go lint, race tests and cross builds pass. Ada checks and Python suites (75 pyo3 tests and 261 ctypes tests) pass. The gate continues through packaging and remaining bindings.
