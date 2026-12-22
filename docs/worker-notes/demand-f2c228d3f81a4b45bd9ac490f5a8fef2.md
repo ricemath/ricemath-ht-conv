@@ -30,3 +30,4 @@ Gate continues with writable caches: Go: tests with the race detector, benchmark
 Gate continues with writable caches: Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x. All completed checks pass.
 Gate continues with writable caches: Ada: gate regression tests. All completed checks pass.
 Gate continues with writable caches: Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes. All completed checks pass.
+Gate continues with writable caches: Perl: tests under prove. All completed checks pass.
