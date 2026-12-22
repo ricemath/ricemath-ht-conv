@@ -16,3 +16,4 @@ Focused Java checks remain green; full gate continues through existing cross-lan
 Full gate passed Java but staticcheck could not write its default cache in the sandbox. Rerunning the unchanged gate with writable XDG, staticcheck and golangci-lint caches under target/.
 Rerun continues with writable caches; no implementation changes were needed after focused Java validation.
 Rerun continues with writable caches; no implementation changes were needed after focused Java validation.
+Rerun continues with writable caches; no implementation changes were needed after focused Java validation.
