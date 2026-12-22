@@ -1754,7 +1754,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### annular_fin_efficiency_convective_tip
 
-`ricemath.htconv.annular_fin_efficiency_convective_tip(1, 1)` gives `1`.
+`ricemath.htconv.annular_fin_efficiency_convective_tip(1, 1, 1)` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 

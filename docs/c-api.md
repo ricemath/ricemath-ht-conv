@@ -2376,7 +2376,7 @@ Inputs in order: `inner_mr, outer_mr`. Status 0 writes `out.value` and clears th
 
 ### annular_fin_efficiency_convective_tip
 
-`rm_htconv_annular_fin_efficiency_convective_tip(1, 1, &out, &detail);` gives `1`.
+`rm_htconv_annular_fin_efficiency_convective_tip(1, 1, 1, &out, &detail);` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 

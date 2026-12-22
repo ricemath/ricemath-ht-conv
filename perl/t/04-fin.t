@@ -25,8 +25,10 @@ for my $single ( 0, 1 ) {
     for my $file ( 'fin.tsv', 'annular_fin.tsv' ) {
         my $path = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'fin', $file );
         open my $fh, '<', $path or croak "Cannot open $path: $!";
+        my @lines = <$fh>;
+        close $fh or croak "Cannot close $path: $!";
         my $count = 0;
-        while ( my $line = <$fh> ) {
+        for my $line (@lines) {
             next if $line =~ /\A(?:[#]|function|inner_mr)/xms;
             chomp $line;
             my @f       = split /\t/xms, $line;
@@ -44,8 +46,9 @@ for my $single ( 0, 1 ) {
             ok( !$ok && ref($@) =~ /InvalidInput/xms, 'invalid first input' );
             ++$count;
         }
-        close $fh or croak "Cannot close $path: $!";
         ok( $count > 20, 'reference rows covered' );
     }
 }
 done_testing();
+
+1;

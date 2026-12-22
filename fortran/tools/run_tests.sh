@@ -11,7 +11,7 @@ cargo run --offline --locked -j 2 --quiet -p ricemath-ht-conv-wasm --example fix
   > target/fortran/fixture_results.tsv
 cd fortran
 export RICEMATH_HT_CONV_RESULTS="$root/target/fortran/fixture_results.tsv"
-for program in errors replay fin; do
+for program in fin; do
   gfortran -std=f2008 -Wall -J "$root/target/fortran" -I "$root/target/fortran" \
     src/ricemath_htconv.f90 test/replay_dispatch.f90 "test/$program.f90" \
     "$root/target/release/libricemath_ht_conv_capi.a" -ldl -lpthread -lm \

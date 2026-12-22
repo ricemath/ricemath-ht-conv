@@ -56,7 +56,22 @@ def replay() -> None:
     if count < 480:
         message = "incomplete fin replay"
         raise AssertionError(message)
-    print(f"Python fin references and errors: {count}")
+    examples = {
+        "straight_fin_efficiency_adiabatic_tip": ((0,), 1),
+        "straight_fin_efficiency_convective_tip": ((0, 0), 1),
+        "pin_fin_efficiency_adiabatic_tip": ((0,), 1),
+        "pin_fin_efficiency_convective_tip": ((0, 0), 1),
+        "annular_fin_efficiency_adiabatic_tip": ((1, 1), 1),
+        "annular_fin_efficiency_convective_tip": ((1, 1), 1),
+        "corrected_fin_length": ((1, 1), 2),
+        "overall_surface_efficiency": ((0.5, 1, 2), 0.75),
+    }
+    examples["annular_fin_efficiency_convective_tip"] = ((1, 1, 1), 1)
+    for name, (args, expected) in examples.items():
+        for suffix in ("", "_f32"):
+            if getattr(ht, name + suffix)(*args).value != expected:
+                raise AssertionError((name, expected))
+    print(f"Python fin references, errors and documented outputs: {count}")
 
 
 if __name__ == "__main__":

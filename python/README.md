@@ -1528,7 +1528,7 @@ Use the `_f32` function for single precision.
 
 ### annular_fin_efficiency_convective_tip
 
-`ht.annular_fin_efficiency_convective_tip(1, 1).value` gives `1`.
+`ht.annular_fin_efficiency_convective_tip(1, 1, 1).value` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 

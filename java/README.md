@@ -1206,7 +1206,7 @@ Use float arguments for the single precision overload.
 
 ### annularFinEfficiencyConvectiveTip
 
-`HtConv.annularFinEfficiencyConvectiveTip(1.0, 1.0).value()` gives `1`.
+`HtConv.annularFinEfficiencyConvectiveTip(1.0, 1.0, 1.0).value()` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
