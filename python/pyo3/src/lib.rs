@@ -817,6 +817,12 @@ fn add_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
         tube_bank_max_velocity_ratio,
         tube_bank_max_velocity_ratio_f32,
     );
+    add_fin_correlations(m)?;
+    Ok(())
+}
+
+/// Adds the fin functions in both precisions.
+fn add_fin_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_functions!(
         m,
         straight_fin_efficiency_adiabatic_tip,
