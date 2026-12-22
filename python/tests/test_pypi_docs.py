@@ -64,10 +64,21 @@ def test_python_blocks_run(name: str, tmp_path: Path) -> None:
             runpy.run_path(str(script), run_name="__main__")
 
 
-def test_wheel_table_lists_each_workflow_target() -> None:
-    """Given the wheel workflow, when its targets are read, then the table has each one."""
+def test_documented_wheel_targets_have_workflow_builds() -> None:
+    """Given advertised wheel targets, when the matrix is read, then each has a build."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    targets = re.findall(r"target: ([a-z0-9_]+-[a-z0-9_-]+),", workflow)
+    builds = set(re.findall(r"name: ([a-z0-9_-]+), os:", workflow))
+    assert builds
+    # The template names builds and images instead of listing explicit Rust targets.
+    targets = re.findall(r"\| `([a-z0-9_]+-[a-z0-9_-]+)` \|", read("python-wheels.md"))
     assert targets
-    text = read("python-wheels.md")
-    assert all(f"| `{target}` |" in text for target in targets), targets
+    for target in targets:
+        cpu, platform = target.split("-", 1)
+        if platform == "unknown-linux-gnu":
+            build = f"linux-{cpu}"
+        elif platform == "apple-darwin":
+            build = "macos-arm64" if cpu == "aarch64" else f"macos-{cpu}"
+        else:
+            assert platform == "pc-windows-msvc", target
+            build = "windows-x64" if cpu == "x86_64" else "windows-arm64"
+        assert build in builds, target
