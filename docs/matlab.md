@@ -1658,6 +1658,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 `ricemath.htconv.straight_fin_efficiency_adiabatic_tip(0)` gives `1`.
 
+C export: `rm_htconv_straight_fin_efficiency_adiabatic_tip`.
+
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
 
 **Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
@@ -1671,6 +1673,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 ### straight_fin_efficiency_convective_tip
 
 `ricemath.htconv.straight_fin_efficiency_convective_tip(0, 0)` gives `1`.
+
+C export: `rm_htconv_straight_fin_efficiency_convective_tip`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
@@ -1686,6 +1690,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 `ricemath.htconv.pin_fin_efficiency_adiabatic_tip(0)` gives `1`.
 
+C export: `rm_htconv_pin_fin_efficiency_adiabatic_tip`.
+
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
 
 **Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
@@ -1699,6 +1705,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 ### pin_fin_efficiency_convective_tip
 
 `ricemath.htconv.pin_fin_efficiency_convective_tip(0, 0)` gives `1`.
+
+C export: `rm_htconv_pin_fin_efficiency_convective_tip`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
@@ -1714,6 +1722,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 `ricemath.htconv.corrected_fin_length(1, 1)` gives `2`.
 
+C export: `rm_htconv_corrected_fin_length`.
+
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
 
 **Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m).
@@ -1727,6 +1737,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 ### overall_surface_efficiency
 
 `ricemath.htconv.overall_surface_efficiency(0.5, 1, 2)` gives `0.75`.
+
+C export: `rm_htconv_overall_surface_efficiency`.
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
 
@@ -1742,6 +1754,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 `ricemath.htconv.annular_fin_efficiency_adiabatic_tip(1, 1)` gives `1`.
 
+C export: `rm_htconv_annular_fin_efficiency_adiabatic_tip`.
+
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
 **Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive.
@@ -1755,6 +1769,8 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 ### annular_fin_efficiency_convective_tip
 
 `ricemath.htconv.annular_fin_efficiency_convective_tip(1, 1, 1)` gives `1`.
+
+C export: `rm_htconv_annular_fin_efficiency_convective_tip`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
