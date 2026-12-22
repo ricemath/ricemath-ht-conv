@@ -1412,6 +1412,12 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Fin efficiencies
 
+For straight and pin fins, `m = sqrt(h P/(k A))`.
+Here `h` is the film coefficient, `P` is the perimeter, `A` is the section area,
+and `k` is the fin conductivity. For annular fins, use `m = sqrt(2 h/(k t))`,
+where `t` is the thickness. The tip parameter is `h_tip/(m k)`.
+Use consistent length and area units.
+
 ### `straight_fin_efficiency_adiabatic_tip`
 
 `ht.straight_fin_efficiency_adiabatic_tip(0).value` gives `1.0`.
