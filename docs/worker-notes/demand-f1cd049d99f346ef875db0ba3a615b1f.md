@@ -7,3 +7,4 @@ Wrote all 108 scalar correlation wrappers and copied error details. Initial comp
 Header coverage and replay tests are now running. All per-call data uses confined arenas; library lifetime is process-wide. Next: user page, navigation and gate integration.
 Both precisions replayed all 4026 rows successfully; 216 direct C comparisons and four-thread checks passed. Added the user page, shared navigation and Java gate steps; full gate started.
 The page checker and strict Javadoc pass. Added executable README-output validation and isolated loader tests for property, environment, packed resource, system path and missing-library diagnostics.
+Executable page and all loader-route tests pass, including packed-jar extraction. Full gate has passed prerequisites, page checks and lint checks and is building the existing Rust test suite.
