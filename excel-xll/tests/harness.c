@@ -408,6 +408,17 @@ static void fin_examples(HMODULE library) {
         fin_reference(library, examples[i].name, args, examples[i].expected, 0);
     }
 }
+static int fin_numbers(const char *text, double *values, size_t count) {
+    const char *cursor = text;
+    for (size_t i = 0; i < count; ++i) {
+        char *end;
+        errno = 0;
+        values[i] = strtod(cursor, &end);
+        if (end == cursor || errno != 0 || !isfinite(values[i])) { return 0; }
+        cursor = end;
+    }
+    return strspn(cursor, " \t\r\n") == strlen(cursor);
+}
 static void fin_replay(HMODULE library) {
     fin_examples(library);
     FILE *file = fopen("tests/data/fin/fin.tsv", "r");
@@ -415,9 +426,17 @@ static void fin_replay(HMODULE library) {
     if (file == NULL) { return; }
     char line[1024]; unsigned count = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        char name[128]; double a[5] = {0}; double expected; double k;
-        if (sscanf(line, "%127s %lf %lf %lf %lf %lf", name, &a[0], &a[1], &a[2], &expected, &k) != 6) { continue; }
-        fin_reference(library, name, a, expected, k * 0x1p-52); ++count;
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+        char *separator = strchr(line, '\t');
+        check(separator != NULL, "fin reference columns");
+        if (separator == NULL) { continue; }
+        *separator = '\0';
+        double numbers[5];
+        const int parsed = fin_numbers(separator + 1, numbers, 5);
+        check(parsed, "fin reference numbers");
+        if (!parsed) { continue; }
+        double a[5] = {numbers[0], numbers[1], numbers[2], 0, 0};
+        fin_reference(library, line, a, numbers[3], numbers[4] * 0x1p-52); ++count;
     }
     (void)fclose(file);
     check(count > 200, "fin reference coverage");
@@ -426,9 +445,13 @@ static void fin_replay(HMODULE library) {
     if (file == NULL) { return; }
     count = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        double a[5] = {0}; double expected;
-        if (sscanf(line, "%lf %lf %lf %lf", &a[0], &a[1], &a[2], &expected) != 4) { continue; }
-        fin_reference(library, "annular_fin_efficiency_convective_tip", a, expected, 2e-11); ++count;
+        if (line[0] == '#' || strncmp(line, "inner_mr", 8) == 0) { continue; }
+        double numbers[4];
+        const int parsed = fin_numbers(line, numbers, 4);
+        check(parsed, "annular reference numbers");
+        if (!parsed) { continue; }
+        double a[5] = {numbers[0], numbers[1], numbers[2], 0, 0};
+        fin_reference(library, "annular_fin_efficiency_convective_tip", a, numbers[3], 2e-11); ++count;
     }
     (void)fclose(file);
     check(count > 20, "annular reference coverage");
