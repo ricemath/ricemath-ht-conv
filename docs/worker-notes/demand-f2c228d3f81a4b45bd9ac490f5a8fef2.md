@@ -23,3 +23,5 @@ Gate stopped; investigate the reported failure before handoff.
 Standard Rust, inventory, SIMD, ARM64 clippy and no_std tests passed. Warnings-as-errors rustdoc identified bracketed units as unresolved links; formatted units as inline code and checked documentation directly before restarting the full gate.
 Gate continues: cargo test. All completed checks pass.
 Gate continues: cargo test --no-default-features (no_std mode on the host). All completed checks pass.
+Gate stopped; investigate the reported failure before handoff.
+The gate passed Rust/doc/no_std/embedded C and WebAssembly checks, then staticcheck could not write its default cache outside the checkout. Re-running with XDG_CACHE_HOME under target/; this is an environment correction and changes no project configuration or language binding.
