@@ -452,8 +452,8 @@ case "$(uname -m)" in
   aarch64|arm64) java_arch=aarch64 ;;
   *) fail "unsupported Java jar architecture $(uname -m)" ;;
 esac
-mkdir -p "java/src/main/resources/native/linux-$java_arch"
-cp target/release/libricemath_ht_conv_capi.so "java/src/main/resources/native/linux-$java_arch/"
+mkdir -p "target/java-native/native/linux-$java_arch"
+cp target/release/libricemath_ht_conv_capi.so "target/java-native/native/linux-$java_arch/"
 bash java/package.sh
 
 step "C library: C99 smoke test"

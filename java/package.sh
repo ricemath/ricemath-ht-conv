@@ -3,7 +3,7 @@
 set -euo pipefail
 mkdir -p target/java-jar/classes target/java-jar/tests target/java-jar/docs
 javac --release 22 -Xlint:all -Werror -d target/java-jar/classes java/src/main/java/com/ricemath/htconv/*.java
-jar --create --file target/ricemath-ht-conv.jar -C target/java-jar/classes . -C java/src/main/resources native -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
+jar --create --file target/ricemath-ht-conv.jar -C target/java-jar/classes . -C target/java-native native -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
 javac --release 22 -Xlint:all -Werror -cp target/ricemath-ht-conv.jar -d target/java-jar/tests java/src/test/java/com/ricemath/htconv/*.java
 separator=:
 if [[ "${RUNNER_OS:-}" == Windows || "${OS:-}" == Windows_NT ]]; then separator=';'; fi

@@ -71,7 +71,7 @@ jobs:
         with:
           pattern: java-native-*
           merge-multiple: true
-          path: java/src/main/resources/native
+          path: target/java-native/native
       - name: Install JDK 22
         run: python java/ci-jdk.py
       - name: Assemble and replay the complete platform jar
@@ -157,7 +157,7 @@ jobs:
         with:
           pattern: java-native-*
           merge-multiple: true
-          path: java/src/main/resources/native
+          path: target/java-native/native
       - name: Install JDK 22
         if: steps.version.outputs.needed == 'true'
         run: python java/ci-jdk.py
