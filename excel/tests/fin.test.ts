@@ -10,12 +10,28 @@ setEngine(await load(await readFile(path)));
 const data = await readFile(new URL("../../tests/data/fin/fin.tsv", import.meta.url), "utf8");
 await test("Given fin references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM", (): void => {
   const seen = new Set<string>();
-  for (const line of data.trim().split("\n").filter((l): boolean => !l.startsWith("#")).slice(1)) {
+  for (const line of data
+    .trim()
+    .split("\n")
+    .filter((l): boolean => !l.startsWith("#"))
+    .slice(1)) {
     const [name, ...fields] = line.split("\t");
     assert.ok(name);
     const [a, b, c, expected, k] = fields.map(Number);
-    assert.ok(a !== undefined && b !== undefined && c !== undefined && expected !== undefined && k !== undefined);
-    const count = name.includes("adiabatic") ? (name.startsWith("annular") ? 2 : 1) : (/overall|annular/.test(name) ? 3 : 2);
+    assert.ok(
+      a !== undefined &&
+        b !== undefined &&
+        c !== undefined &&
+        expected !== undefined &&
+        k !== undefined,
+    );
+    const count = name.includes("adiabatic")
+      ? name.startsWith("annular")
+        ? 2
+        : 1
+      : /overall|annular/.test(name)
+        ? 3
+        : 2;
     const fn = customFunctions[name.toUpperCase()];
     assert.ok(fn, name);
     const actual = fn(...[a, b, c].slice(0, count));

@@ -643,8 +643,14 @@ export function corrected_fin_length(length: number, area_over_perimeter: number
  * @param total_area Finite model input; see the fin input domains in the user guide.
  * @returns Dimensionless efficiency.
  */
-export function overall_surface_efficiency(fin_efficiency: number, fin_area: number, total_area: number): number {
-  return call(() => engine().f64.overallSurfaceEfficiency(fin_efficiency, fin_area, total_area).value);
+export function overall_surface_efficiency(
+  fin_efficiency: number,
+  fin_area: number,
+  total_area: number,
+): number {
+  return call(
+    () => engine().f64.overallSurfaceEfficiency(fin_efficiency, fin_area, total_area).value,
+  );
 }
 
 /** annular fin efficiency adiabatic tip.
@@ -664,6 +670,12 @@ export function annular_fin_efficiency_adiabatic_tip(inner_mr: number, outer_mr:
  * @param tip_parameter Finite model input; see the fin input domains in the user guide.
  * @returns Dimensionless efficiency.
  */
-export function annular_fin_efficiency_convective_tip(inner_mr: number, outer_mr: number, tip_parameter: number): number {
-  return call(() => engine().f64.annularFinEfficiencyConvectiveTip(inner_mr, outer_mr, tip_parameter).value);
+export function annular_fin_efficiency_convective_tip(
+  inner_mr: number,
+  outer_mr: number,
+  tip_parameter: number,
+): number {
+  return call(
+    () => engine().f64.annularFinEfficiencyConvectiveTip(inner_mr, outer_mr, tip_parameter).value,
+  );
 }

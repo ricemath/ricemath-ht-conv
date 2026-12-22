@@ -1,6 +1,6 @@
 # X17: fin efficiency (straight, annular, pin)
 
-Implemented in Rust. No requested function is left out. C, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL now bind all eight functions.
+Implemented in Rust. No requested function is left out. C, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL the Excel XLL, WebAssembly/JavaScript and the Excel add-in now bind all eight functions. Go and Ada provide native ports of all eight.
 
 ## Signatures
 
