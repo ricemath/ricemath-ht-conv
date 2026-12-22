@@ -16,3 +16,4 @@ The full gate caught a README link convention: crates.io requires absolute repos
 Regenerated all new data with the final formatted generator sources and their independent numerical shooting assertions. The corrected README link regression passes; the full gate is running again with cached builds.
 Final generators completed successfully, including their numerical boundary-value assertions. The repeated gate has again passed unchanged fixture hashes, specs, docs, and formatting, and is proceeding through the cached regression build.
 Gate stopped; the reported failure will be corrected before handoff.
+A later spec-inventory regression needed to recognize the independently generated fin and Bessel suites, which their dedicated tests replay. Extended its coverage union without dropping any old check or changing an existing reference row; focused inventory and numerical tests are running before the gate restart.

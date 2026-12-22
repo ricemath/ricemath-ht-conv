@@ -301,8 +301,21 @@ fn replay_helper_still_accepts_the_fixture_rows() {
 /// F1: independent fresh-point coverage must include every spec-backed function.
 #[test]
 fn fresh_points_cover_spec_inventory() {
-    let covered: std::collections::BTreeSet<String> =
+    let mut covered: std::collections::BTreeSet<String> =
         points().into_iter().map(|p| p.name).collect();
+    // Fin and private Bessel references are generated independently of the
+    // original fixture grids and replayed by tests/fin.rs and tests/bessel_mod.rs.
+    for data in [
+        include_str!("data/fin.tsv"),
+        include_str!("data/bessel_mod.tsv"),
+    ] {
+        covered.extend(
+            data.lines()
+                .filter(|line| !line.starts_with('#'))
+                .skip(1)
+                .map(|line| line.split('\t').next().unwrap().to_string()),
+        );
+    }
     let mut missing = std::collections::BTreeSet::new();
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
         let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
