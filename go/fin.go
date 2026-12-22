@@ -157,7 +157,7 @@ func finAsymptotic(x, order float64, growing bool) float64 {
 		if growing {
 			sign = -1
 		}
-		next := term * (sign * (4*order*order - odd*odd) / (8 * j)) / x
+		next := term * (sign * (float64(4*order*order) - float64(odd*odd)) / (8 * j)) / x
 		if math.Abs(next) > math.Abs(term) {
 			break
 		}
