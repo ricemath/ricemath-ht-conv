@@ -1,0 +1,115 @@
+with Ricemath_Ht_Conv.Checks;
+with Ricemath_Ht_Conv.Float_Ops;
+with Ricemath_Ht_Conv.Fin_Math;
+
+package body Ricemath_Ht_Conv.Fin is
+   package Check is new Checks (Numbers);
+   package Ops is new Float_Ops (Real_Type);
+   use Check;
+   use Ops;
+
+   function Fault (Name, Reason : String) return Estimate_Result is
+   begin
+      return (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
+   end Fault;
+
+   function Nonnegative (Value : Real_Type) return Estimate_Result is
+      Reason : constant String := "the result is not finite and nonnegative";
+   begin
+      if Is_Finite (Value) and then Value >= Zero then
+         return (Success, 0, 0, (0, Value, ""));
+      end if;
+      return (No_Value, 0, Reason'Length, No_Result (Reason));
+   end Nonnegative;
+
+   function Efficiency (Ml, Tip_Parameter : Real_Type) return Estimate_Result is
+      E, T, Value : Real_Type;
+   begin
+      if Is_Bad (Ml, True) then
+         return Bad ("ml", True);
+      elsif Is_Bad (Tip_Parameter, True) then
+         return Bad ("tip_parameter", True);
+      elsif Ml = Zero then
+         return Finish (One, "");
+      end if;
+      E := Exp_M1 (-(Two * Ml));
+      T := -E / (Two + E);
+      if Tip_Parameter = Zero then
+         Value := T / Ml;
+      elsif Tip_Parameter >= Ml then
+         Value := ((One + T / Tip_Parameter) / (One + Ml / Tip_Parameter)) /
+                  (One + Tip_Parameter * T);
+      else
+         Value := ((T / Ml + Tip_Parameter / Ml) / (One + Tip_Parameter / Ml)) /
+                  (One + Tip_Parameter * T);
+      end if;
+      return Finish (Value, "");
+   end Efficiency;
+
+   function Straight_Fin_Efficiency_Adiabatic_Tip
+     (Ml : Real_Type) return Estimate_Result
+   is (Efficiency (Ml, Zero));
+   function Straight_Fin_Efficiency_Convective_Tip
+     (Ml, Tip_Parameter : Real_Type) return Estimate_Result
+   is (Efficiency (Ml, Tip_Parameter));
+   function Pin_Fin_Efficiency_Adiabatic_Tip
+     (Ml : Real_Type) return Estimate_Result
+   is (Efficiency (Ml, Zero));
+   function Pin_Fin_Efficiency_Convective_Tip
+     (Ml, Tip_Parameter : Real_Type) return Estimate_Result
+   is (Efficiency (Ml, Tip_Parameter));
+
+   function Corrected_Fin_Length
+     (Length, Area_Over_Perimeter : Real_Type) return Estimate_Result is
+   begin
+      if Is_Bad (Length, True) then
+         return Bad ("length", True);
+      elsif Is_Bad (Area_Over_Perimeter, True) then
+         return Bad ("area_over_perimeter", True);
+      end if;
+      return Nonnegative (Length + Area_Over_Perimeter);
+   end Corrected_Fin_Length;
+
+   function Overall_Surface_Efficiency
+     (Fin_Efficiency, Fin_Area, Total_Area : Real_Type) return Estimate_Result is
+   begin
+      if Is_Bad (Fin_Efficiency, True) then
+         return Bad ("fin_efficiency", True);
+      elsif Fin_Efficiency > One then
+         return Fault ("fin_efficiency", "must be at most 1");
+      elsif Is_Bad (Fin_Area, True) then
+         return Bad ("fin_area", True);
+      elsif Is_Finite (Total_Area) and then Total_Area > Zero
+        and then Fin_Area > Total_Area
+      then
+         return Fault ("fin_area", "must not exceed total_area");
+      elsif Is_Bad (Total_Area, False) then
+         return Bad ("total_area", False);
+      end if;
+      return Nonnegative ((Total_Area - Fin_Area) / Total_Area +
+                          (Fin_Area / Total_Area) * Fin_Efficiency);
+   end Overall_Surface_Efficiency;
+
+   function Annular_Fin_Efficiency_Adiabatic_Tip
+     (Inner_Mr, Outer_Mr : Real_Type) return Estimate_Result
+   is (Annular_Fin_Efficiency_Convective_Tip (Inner_Mr, Outer_Mr, Zero));
+
+   function Annular_Fin_Efficiency_Convective_Tip
+     (Inner_Mr, Outer_Mr, Tip_Parameter : Real_Type) return Estimate_Result is
+   begin
+      if Is_Bad (Inner_Mr, False) then
+         return Bad ("inner_mr", False);
+      elsif Is_Bad (Outer_Mr, False) then
+         return Bad ("outer_mr", False);
+      elsif Outer_Mr < Inner_Mr then
+         return Fault ("outer_mr", "must be at least inner_mr");
+      elsif Is_Bad (Tip_Parameter, True) then
+         return Bad ("tip_parameter", True);
+      elsif Inner_Mr = Outer_Mr then
+         return Finish (One, "");
+      end if;
+      return Finish
+        (From_F64 (Fin_Math.Annular (To_F64 (Inner_Mr), To_F64 (Outer_Mr),
+                                    To_F64 (Tip_Parameter))), "");
+   end Annular_Fin_Efficiency_Convective_Tip;
+end Ricemath_Ht_Conv.Fin;
