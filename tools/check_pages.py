@@ -133,7 +133,10 @@ def run(root: Path) -> list[str]:
                                "go/README.md", "r/README.md")]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     fin_path = root / "src/fin.rs"
-    rust_only = set(re.findall(r"(?m)^pub fn (\w+)", fin_path.read_text(encoding="utf-8"))) if fin_path.is_file() else set()
+    # Fin APIs ship in Rust first; other pages describe their existing bindings.
+    rust_only = set()
+    if fin_path.is_file():
+        rust_only = set(re.findall(r"(?m)^pub fn (\w+)", fin_path.read_text(encoding="utf-8")))
     for page in pages:
         if page.is_file():
             body = page.read_text(encoding="utf-8")
