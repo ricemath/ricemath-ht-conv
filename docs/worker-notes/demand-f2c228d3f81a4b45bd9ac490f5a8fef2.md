@@ -37,3 +37,4 @@ Gate continues after nesting Rust-only references: Go: tests with the race detec
 Gate continues after nesting Rust-only references: Python: wheel build (maturin, pyo3 abi3), install and replay. All completed checks pass.
 Gate continues after nesting Rust-only references: MATLAB: MEX gateway C lint. All completed checks pass.
 Gate continues after nesting Rust-only references: XLL: cross build with -Werror. All completed checks pass.
+The declared gate completed successfully with GATE GREEN using writable caches under target/.
