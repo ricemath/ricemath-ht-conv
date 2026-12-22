@@ -33,6 +33,8 @@ public final class HtConv {
      */
     public record EstimateF32(float value, int outOfRange) { }
 
+    // Restricted FFM access is required at this native boundary; the gate enables native access.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_ht_conv_capi");
         List<Throwable> failures = new ArrayList<>();
@@ -63,6 +65,8 @@ public final class HtConv {
         throw error;
     }
 
+    // Restricted FFM access is required at this native boundary; the gate enables native access.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, java.lang.foreign.MemoryLayout result,
                                        java.lang.foreign.MemoryLayout... arguments) {
         return LINKER.downcallHandle(LIBRARY.find("rm_htconv_" + name).orElseThrow(
@@ -79,7 +83,7 @@ public final class HtConv {
     private static Object calculate(String name, boolean f32, Object... arguments) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(f32 ? 8 : 16, 8);
-            MemorySegment detail = arena.allocate(216, 8);
+            MemorySegment detail = arena.allocate(208, 8);
             var layouts = new java.lang.foreign.MemoryLayout[arguments.length + 2];
             var actual = java.util.Arrays.copyOf(arguments, arguments.length + 2);
             for (int i = 0; i < arguments.length; i++) {
@@ -100,6 +104,8 @@ public final class HtConv {
     /** Returns the core library version.
      * @return version string copied into Java memory
      */
+    // Restricted FFM access is required at this native boundary; the gate enables native access.
+    @SuppressWarnings("restricted")
     public static String version() {
         return ((MemorySegment) invoke(handle("version", ValueLayout.ADDRESS))).reinterpret(256).getString(0);
     }
@@ -117,6 +123,8 @@ public final class HtConv {
      * @param code C error code
      * @return error kind name
      */
+    // Restricted FFM access is required at this native boundary; the gate enables native access.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         return ((MemorySegment) invoke(handle("error_kind_name", ValueLayout.ADDRESS,
             ValueLayout.JAVA_INT), code)).reinterpret(256).getString(0);
