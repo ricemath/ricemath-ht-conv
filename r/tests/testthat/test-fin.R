@@ -8,7 +8,7 @@ test_that("fin references and invalid inputs match in both precisions", {
         annular <- file == "annular_fin.tsv"
         name <- if (annular) "annular_fin_efficiency_convective_tip" else rows[["function"]][[i]]
         offset <- if (annular) 0L else 1L
-        args <- as.list(as.numeric(rows[i, offset + seq_len(arity[[name]])]))
+        args <- as.list(as.numeric(unlist(rows[i, offset + seq_len(arity[[name]])])))
         oracle <- rows$o[[i]]
         tol <- if (annular) { if (single) 4e-6 else 2e-11 } else rows$k[[i]] * 2^(if (single) -23 else -52)
         fn <- get(paste0(name, if (single) "_f32" else ""), asNamespace("ricemath.htconv"))
