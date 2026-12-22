@@ -686,14 +686,62 @@ layout!(
 row_correction!(zukauskas_row_correction: f64, zukauskas_row_correction_f32: f32);
 velocity_ratio!(tube_bank_max_velocity_ratio: f64, tube_bank_max_velocity_ratio_f32: f32);
 
-reals!(straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::straight_fin_efficiency_adiabatic_tip, ml);
-reals!(straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::straight_fin_efficiency_convective_tip, ml, tip_parameter);
-reals!(pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::pin_fin_efficiency_adiabatic_tip, ml);
-reals!(pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::pin_fin_efficiency_convective_tip, ml, tip_parameter);
-reals!(corrected_fin_length, corrected_fin_length_f32, ricemath_ht_conv::fin::corrected_fin_length, length, area_over_perimeter);
-reals!(overall_surface_efficiency, overall_surface_efficiency_f32, ricemath_ht_conv::fin::overall_surface_efficiency, fin_efficiency, fin_area, total_area);
-reals!(annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip, inner_mr, outer_mr);
-reals!(annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip, inner_mr, outer_mr, tip_parameter);
+reals!(
+    straight_fin_efficiency_adiabatic_tip,
+    straight_fin_efficiency_adiabatic_tip_f32,
+    ricemath_ht_conv::fin::straight_fin_efficiency_adiabatic_tip,
+    ml
+);
+reals!(
+    straight_fin_efficiency_convective_tip,
+    straight_fin_efficiency_convective_tip_f32,
+    ricemath_ht_conv::fin::straight_fin_efficiency_convective_tip,
+    ml,
+    tip_parameter
+);
+reals!(
+    pin_fin_efficiency_adiabatic_tip,
+    pin_fin_efficiency_adiabatic_tip_f32,
+    ricemath_ht_conv::fin::pin_fin_efficiency_adiabatic_tip,
+    ml
+);
+reals!(
+    pin_fin_efficiency_convective_tip,
+    pin_fin_efficiency_convective_tip_f32,
+    ricemath_ht_conv::fin::pin_fin_efficiency_convective_tip,
+    ml,
+    tip_parameter
+);
+reals!(
+    corrected_fin_length,
+    corrected_fin_length_f32,
+    ricemath_ht_conv::fin::corrected_fin_length,
+    length,
+    area_over_perimeter
+);
+reals!(
+    overall_surface_efficiency,
+    overall_surface_efficiency_f32,
+    ricemath_ht_conv::fin::overall_surface_efficiency,
+    fin_efficiency,
+    fin_area,
+    total_area
+);
+reals!(
+    annular_fin_efficiency_adiabatic_tip,
+    annular_fin_efficiency_adiabatic_tip_f32,
+    ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip,
+    inner_mr,
+    outer_mr
+);
+reals!(
+    annular_fin_efficiency_convective_tip,
+    annular_fin_efficiency_convective_tip_f32,
+    ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip,
+    inner_mr,
+    outer_mr,
+    tip_parameter
+);
 
 /// Adds the functions to the module.
 macro_rules! add_functions {
@@ -769,7 +817,25 @@ fn add_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
         tube_bank_max_velocity_ratio,
         tube_bank_max_velocity_ratio_f32,
     );
-    add_functions!(m, straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_f32, straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_f32, pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_f32, pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_f32, corrected_fin_length, corrected_fin_length_f32, overall_surface_efficiency, overall_surface_efficiency_f32, annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_f32, annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_f32);
+    add_functions!(
+        m,
+        straight_fin_efficiency_adiabatic_tip,
+        straight_fin_efficiency_adiabatic_tip_f32,
+        straight_fin_efficiency_convective_tip,
+        straight_fin_efficiency_convective_tip_f32,
+        pin_fin_efficiency_adiabatic_tip,
+        pin_fin_efficiency_adiabatic_tip_f32,
+        pin_fin_efficiency_convective_tip,
+        pin_fin_efficiency_convective_tip_f32,
+        corrected_fin_length,
+        corrected_fin_length_f32,
+        overall_surface_efficiency,
+        overall_surface_efficiency_f32,
+        annular_fin_efficiency_adiabatic_tip,
+        annular_fin_efficiency_adiabatic_tip_f32,
+        annular_fin_efficiency_convective_tip,
+        annular_fin_efficiency_convective_tip_f32
+    );
     Ok(())
 }
 
