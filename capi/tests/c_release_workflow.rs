@@ -102,7 +102,7 @@ fn workflow_check_rejects_manual_publication_and_unpinned_actions() {
     }
 }
 
-const PACK_CHECK: &str = r"
+const PACK_CHECK: &str = r#"
 import hashlib
 import os
 from pathlib import Path
@@ -162,7 +162,7 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
             members = packed.namelist() if extension == '.zip' else [member.name for member in packed.getmembers() if member.isfile()]
             assert set(members) == expected
     os.chdir(root)
-";
+"#;
 #[test]
 fn archive_scripts_pack_reproducibly() {
     // Given staged files, when the real workflow scripts run, then archives contain the required files and are stable.
