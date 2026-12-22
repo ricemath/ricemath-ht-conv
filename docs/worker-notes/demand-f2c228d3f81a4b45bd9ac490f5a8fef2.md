@@ -26,3 +26,4 @@ Gate continues: cargo test --no-default-features (no_std mode on the host). All 
 Gate stopped; investigate the reported failure before handoff.
 The gate passed Rust/doc/no_std/embedded C and WebAssembly checks, then staticcheck could not write its default cache outside the checkout. Re-running with XDG_CACHE_HOME under target/; this is an environment correction and changes no project configuration or language binding.
 - 2026-12-22T19:30:46Z launcher: no commit for 60 s; 1251 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/expansion/x17-fin-efficiency-straight-annu.md, docs/pages/functions.md, docs/worker-notes/demand-f2c228d3f81a4b45bd9ac490f5a8fef2.md, spec/bessel_mod.yaml, spec/fin.yaml, src/bessel_mod.rs, src/estimate.rs, src/fin.rs, src/lib.rs.
+Gate continues with writable caches: Go: tests with the race detector, benchmarks once. All completed checks pass.
