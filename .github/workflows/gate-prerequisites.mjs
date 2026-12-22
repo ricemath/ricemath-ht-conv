@@ -764,10 +764,10 @@ test("CI JDK installer selects all runner platforms and verifies the download ch
 import hashlib, io, json, os, pathlib, platform, tempfile, urllib.request, zipfile, tarfile
 platform.system = lambda: '${system}'
 platform.machine = lambda: '${machine}'
-root = tempfile.TemporaryDirectory()
-os.environ['RUNNER_TEMP'] = root.name
-os.environ['GITHUB_ENV'] = root.name + '/env'
-os.environ['GITHUB_PATH'] = root.name + '/path'
+temporary_context = tempfile.TemporaryDirectory()
+os.environ['RUNNER_TEMP'] = temporary_context.name
+os.environ['GITHUB_ENV'] = temporary_context.name + '/env'
+os.environ['GITHUB_PATH'] = temporary_context.name + '/path'
 def response(url, **kwargs):
     if 'assets/latest' in url:
         assert 'os=${expectedOS}' in url and 'architecture=${expectedArch}' in url
