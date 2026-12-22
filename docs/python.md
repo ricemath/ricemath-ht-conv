@@ -175,6 +175,15 @@ Each row below names both Python functions and their C counterparts.
 | `zukauskas_row_correction` | `rm_htconv_zukauskas_row_correction` | `zukauskas_row_correction_f32` | `rm_htconv_zukauskas_row_correction_f32` |
 | `tube_bank_max_velocity_ratio` | `rm_htconv_tube_bank_max_velocity_ratio` | `tube_bank_max_velocity_ratio_f32` | `rm_htconv_tube_bank_max_velocity_ratio_f32` |
 
+| `straight_fin_efficiency_adiabatic_tip`, `straight_fin_efficiency_adiabatic_tip_f32` | ml | Estimate |
+| `straight_fin_efficiency_convective_tip`, `straight_fin_efficiency_convective_tip_f32` | ml, tip_parameter | Estimate |
+| `pin_fin_efficiency_adiabatic_tip`, `pin_fin_efficiency_adiabatic_tip_f32` | ml | Estimate |
+| `pin_fin_efficiency_convective_tip`, `pin_fin_efficiency_convective_tip_f32` | ml, tip_parameter | Estimate |
+| `corrected_fin_length`, `corrected_fin_length_f32` | length, area_over_perimeter | Estimate |
+| `overall_surface_efficiency`, `overall_surface_efficiency_f32` | fin_efficiency, fin_area, total_area | Estimate |
+| `annular_fin_efficiency_adiabatic_tip`, `annular_fin_efficiency_adiabatic_tip_f32` | inner_mr, outer_mr | Estimate |
+| `annular_fin_efficiency_convective_tip`, `annular_fin_efficiency_convective_tip_f32` | inner_mr, outer_mr, tip_parameter | Estimate |
+
 ## Threads
 
 The C library has no state: no stored error record, no thread-local error and
