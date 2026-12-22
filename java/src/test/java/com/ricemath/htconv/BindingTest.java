@@ -233,7 +233,7 @@ public final class BindingTest {
                 count++;
             }
         }
-        if (count != 216) throw new AssertionError("C comparisons: " + count);
+        if (count != 2 * (header.split("int32_t rm_htconv_", -1).length - 2)) throw new AssertionError("C comparisons: " + count);
     }
 
     static String camel(String name) {
