@@ -1,0 +1,26 @@
+name: bessel_mod
+module: bessel_mod
+status: implemented
+row: HTCONV-FIN-EFFICIENCY-RS
+functions: [scaled]
+signatures: |
+  pub(crate) fn scaled(x: f64) -> (f64, f64, f64, f64)
+summary: "Crate-private scaled modified Bessel I0, I1, K0 and K1"
+fixture: ../data/bessel_mod.tsv scaled
+formula: "Power-series I, differential-equation asymptotic coefficients for x>=32, backwards convergent Taylor continuation for scaled K below 32; derivations in src/bessel_mod.rs"
+range_note: "Internal precondition: x finite and >0. Relative tolerance 2e-12 on the tested grid 1e-10 through 1e6; no public API."
+citations:
+  - source: "Series solutions of the modified Bessel differential equation, derived locally"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "80-digit mpmath besseli and besselk, scaled independently"
+    test: tests/bessel_mod.rs
+  - route: X
+    what: "Independent Bessel implementation in mpmath; radial numerical shooting validates the fin consumer"
+    test: tests/bessel_mod.rs
+  - route: P
+    what: "Wronskian I0e*K1e+I1e*K0e=1/x, including asymptotic switch and large arguments"
+    test: tests/bessel_mod.rs
+types: [f64]

@@ -18,14 +18,14 @@ def generate(date: str) -> None:
         x = mp.mpf(raw)
         values = [mp.exp(-x) * mp.besseli(n, x) for n in (0, 1)]
         values += [mp.exp(x) * mp.besselk(n, x) for n in (0, 1)]
-        rows.append("\t".join([repr(raw), *(mp.nstr(v, 82) for v in values)]))
+        rows.append("\t".join(["scaled", repr(raw), *(mp.nstr(v, 82) for v in values)]))
     header = (f"# generator: tools/oracle/gen_bessel_mod.py version 1; "
               f"Python={platform.python_version()}; mpmath={mp.__version__}; "
               f"numpy=unused; ht=unused; date={date}; precision=80 digits\n"
               "# Relative tolerance: 2e-12 for each scaled value.\n")
     root = pathlib.Path(__file__).resolve().parents[2]
     (root / "tests/data/bessel_mod.tsv").write_text(
-        header + "x\ti0e\ti1e\tk0e\tk1e\n" + "\n".join(rows) + "\n", encoding="utf-8"
+        header + "function\tx\ti0e\ti1e\tk0e\tk1e\n" + "\n".join(rows) + "\n", encoding="utf-8"
     )
 
 

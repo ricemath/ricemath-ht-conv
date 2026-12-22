@@ -47,8 +47,8 @@ def generate(date: str) -> None:
     check_shooting()
     rows = []
 
-    def add(name: str, a: object, b: object, c: object, value: object) -> None:
-        rows.append("\t".join([name, str(a), str(b), str(c), mp.nstr(value, 62), "32"]))
+    def add(name: str, a: object, b: object, c: object, value: object, k: int = 32) -> None:
+        rows.append("\t".join([name, str(a), str(b), str(c), mp.nstr(value, 62), str(k)]))
 
     for shape in ("straight", "pin"):
         for x in (0, 2**-30, 0.03125, 0.125, 0.5, 1, 3, 8, 32, 512, 65536):
@@ -82,6 +82,9 @@ def generate(date: str) -> None:
                 y0, dy0, y1, dy1 = fundamental(z)
                 numerical = (dy0 + beta*y0)/(dy1 + beta*y1)
                 assert abs(numerical/slope-1) < mp.mpf("1e-45")
+            add("annular_fin_efficiency_convective_tip", xi, xo, b, expected, 131072)
+            if b == 0:
+                add("annular_fin_efficiency_adiabatic_tip", xi, xo, 0, expected, 131072)
             annular.append("\t".join([str(xi), str(xo), str(b), mp.nstr(expected, 62)]))
     annular_header = (f"# generator: tools/oracle/gen_fin.py version 1; Python={platform.python_version()}; "
                       f"mpmath={mp.__version__}; numpy=unused; ht=unused; date={date}; precision=60 digits\n"
@@ -92,7 +95,7 @@ def generate(date: str) -> None:
         f"# generator: tools/oracle/gen_fin.py version 1; Python={platform.python_version()}; "
         f"mpmath={mp.__version__}; numpy=unused; ht=unused; date={date}; precision=60 digits\n"
         "# Bound: abs(actual-o) <= k*eps*abs(o), exact zero must remain zero.\n"
-        "# k=32 is the declared roundoff budget for the stable closed form, not a fitted constant.\n"
+        "# k=32 (131072 for annular Bessel evaluation) is the declared roundoff budget for the stable closed form, not a fitted constant.\n"
         "# O: hyperbolic form. X: independent numerical Taylor shooting at x=1/8,1,3.\n"
     )
     text = header + "function\ta1\ta2\ta3\to\tk\n" + "\n".join(rows) + "\n"

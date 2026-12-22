@@ -2,9 +2,9 @@
 //!
 //! No source text read and no fitted coefficients. Substitution of
 //! `I_n(x)=sum c_j x^(2j+n)` into `x²y''+xy'-(x²+n²)y=0`
-//! gives c_j/c_(j-1)=1/(4j(j+n)), with c_0=1 or 1/2.
+//! gives `c_j/c_(j-1)=1/(4j(j+n))`, with `c_0=1` or 1/2.
 //! For large x, substitute `y=exp(±x) x^(-1/2) sum a_j/x^j`:
-//! a_j/a_(j-1)=(4n²-(2j-1)²)/(8j), with alternating signs for I.
+//! `a_j/a_(j-1)=(4n²-(2j-1)²)/(8j)`, with alternating signs for I.
 //! The normalization follows from the Gaussian integral: sqrt(pi/2)
 //! for K and 1/sqrt(2pi) for I. At x>=32, terms reach roundoff well
 //! before the least term; the omitted opposite exponential is <exp(-64).

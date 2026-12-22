@@ -10,13 +10,13 @@
 //! Straight fins assume negligible edge area; cylindrical pins use their
 //! full lateral perimeter. Their dimensionless equations are identical.
 //!
-//! Operation order: evaluate tanh via exp_m1 to retain small x and avoid
+//! Operation order: evaluate tanh via `exp_m1` to retain small x and avoid
 //! growing exponentials. For a convective tip, divide numerator and area
 //! factor by the larger of x and b before forming the quotient. Both
 //! zero-length limits are defined as 1. There are no fitted constants.
 //!
 //! The corrected-length approximation replaces a convective tip by an
-//! equal lateral area: P (Lc-L)=A_tip, hence Lc=L+A_tip/P. Surface heat
+//! equal lateral area: P (Lc-L)=A_tip, hence `Lc=L+A_tip/P`. Surface heat
 //! rates add, so eta_surface=1-(Af/At)(1-eta_fin). The latter can be 0.
 //! No empirical validity bounds apply to these mathematical models.
 //!
@@ -94,7 +94,7 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 ///
 /// Supply dimensionless `ml = m L` and `tip_parameter = h_tip/(m k)`,
 /// each finite and >= 0; m=sqrt(h P/(k A)) [1/m], L [m], k [W/(m K)],
-/// h and h_tip [W/(m² K)]. The tip area equals the section area A [m²].
+/// h and `h_tip` [W/(m² K)]. The tip area equals the section area A [m²].
 /// The result includes lateral and tip isothermal heat rates, weighted
 /// by their respective film coefficients. For equal coefficients this
 /// is efficiency relative to total fin area. Length 0 gives 1.
@@ -158,7 +158,7 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 ///
 /// Supply dimensionless `ml = m L` and `tip_parameter = h_tip/(m k)`,
 /// both finite and >= 0; m=sqrt(4 h/(k diameter)) [1/m], L and diameter
-/// [m], h and h_tip [W/(m² K)], k [W/(m K)]. The result includes the
+/// [m], h and `h_tip` [W/(m² K)], k [W/(m K)]. The result includes the
 /// circular tip area and is dimensionless; length 0 gives 1.
 /// Common mistake: treating the convective tip as an insulated tip.
 ///
@@ -240,8 +240,8 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 ///
 /// Supply dimensionless `fin_efficiency` in [0,1], total `fin_area` >= 0,
 /// and `total_area` > 0, each finite. Areas use the same squared-length
-/// unit (for example m²); total_area includes exposed base and all fins,
-/// and fin_area must not exceed it. Result: dimensionless efficiency in
+/// unit (for example m²); `total_area` includes exposed base and all fins,
+/// and `fin_area` must not exceed it. Result: dimensionless efficiency in
 /// [0,1]. All surfaces must have the same film coefficient.
 /// Common mistake: counting base area covered by fin roots as exposed.
 ///
@@ -289,7 +289,7 @@ pub fn overall_surface_efficiency<T: Float>(
 /// # Usage
 ///
 /// Supply dimensionless `inner_mr = m r_inner` > 0 and `outer_mr = m r_outer`
-/// >= inner_mr, both finite; m=sqrt(2 h/(k thickness)) [1/m], radii and
+/// at least `inner_mr`, both finite; m=sqrt(2 h/(k thickness)) [1/m], radii and
 /// thickness [m], h [W/(m² K)], k [W/(m K)]. The result is dimensionless
 /// efficiency relative to both flat faces, excluding the insulated rim.
 /// Equal radii (length 0) give 1. Common mistake: including the root area.
@@ -321,9 +321,9 @@ pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
 ///
 /// # Usage
 ///
-/// Supply dimensionless `inner_mr` > 0, `outer_mr` >= inner_mr, and
+/// Supply dimensionless `inner_mr` > 0, `outer_mr` >= `inner_mr`, and
 /// `tip_parameter = h_tip/(m k)` >= 0, all finite. Here m=sqrt(2 h/(k t))
-/// [1/m], t and radii [m], h and h_tip [W/(m² K)], k [W/(m K)]. The
+/// [1/m], t and radii [m], h and `h_tip` [W/(m² K)], k [W/(m K)]. The
 /// result includes both flat faces and the rim, weighted by their film
 /// coefficients. Equal radii give 1. Common mistake: using a diameter
 /// in place of a radius. Computation uses f64 internally for both types.
@@ -359,7 +359,7 @@ pub fn annular_fin_efficiency_convective_tip<T: Float>(
     }
     check_input("tip_parameter", tip_parameter, true)?;
     let (xi, xo, b) = (inner_mr.to_f64(), outer_mr.to_f64(), tip_parameter.to_f64());
-    if xi == xo {
+    if inner_mr == outer_mr {
         return Range::new().value(T::ONE);
     }
     let delta = xo - xi;

@@ -11,6 +11,7 @@ fn generated_scaled_bessel_values() {
         .skip(1)
     {
         let mut fields = line.split('\t');
+        assert_eq!(fields.next(), Some("scaled"));
         let x: f64 = fields.next().unwrap().parse().unwrap();
         let actual = bessel_mod::scaled(x);
         for value in [actual.0, actual.1, actual.2, actual.3] {

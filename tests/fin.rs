@@ -12,6 +12,12 @@ fn call<T: Float>(name: &str, a: T, b: T, c: T) -> Result<ricemath_ht_conv::Esti
         "straight_fin_efficiency_convective_tip" => straight_fin_efficiency_convective_tip(a, b),
         "pin_fin_efficiency_adiabatic_tip" => pin_fin_efficiency_adiabatic_tip(a),
         "pin_fin_efficiency_convective_tip" => pin_fin_efficiency_convective_tip(a, b),
+        "annular_fin_efficiency_adiabatic_tip" => {
+            ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip(a, b)
+        }
+        "annular_fin_efficiency_convective_tip" => {
+            ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip(a, b, c)
+        }
         "corrected_fin_length" => corrected_fin_length(a, b),
         "overall_surface_efficiency" => overall_surface_efficiency(a, b, c),
         _ => panic!("unknown fin function: {name}"),
