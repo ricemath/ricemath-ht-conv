@@ -2,6 +2,7 @@ package htconv
 
 import (
 	"errors"
+	"math"
 	"strconv"
 	"strings"
 	"testing"
@@ -125,4 +126,21 @@ func finResult(value Estimate[float64], err error) struct {
 		value Estimate[float64]
 		err   error
 	}{value, err}
+}
+
+// Given nonfinite inputs or overflowing sums, when called, then invalid input or no value is returned.
+func TestFinNonfinite(t *testing.T) {
+	for name := range tubeBankPublicPorts() {
+		if !strings.Contains(name, "fin_") && name != "overall_surface_efficiency" {
+			continue
+		}
+		for _, v := range []float64{math.NaN(), math.Inf(1)} {
+			if _, err := finCall(name, v, 2.0, 0.0); !errors.Is(err, ErrInvalidInput) {
+				t.Fatalf("%s: %v", name, err)
+			}
+		}
+	}
+	if _, err := CorrectedFinLength(math.MaxFloat64, math.MaxFloat64); !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
+	}
 }
