@@ -18,3 +18,5 @@ Final generators completed successfully, including their numerical boundary-valu
 Gate stopped; the reported failure will be corrected before handoff.
 A later spec-inventory regression needed to recognize the independently generated fin and Bessel suites, which their dedicated tests replay. Extended its coverage union without dropping any old check or changing an existing reference row; focused inventory and numerical tests are running before the gate restart.
 Consolidated repeated error assertions into a shared test helper, retaining every invalid-argument case and leaving room under the added-line limit for the required final evidence notes. The gate restart includes the inventory integration.
+Gate continues: cargo test --no-default-features (no_std mode on the host). All completed checks pass.
+Gate stopped; investigate the reported failure before handoff.
