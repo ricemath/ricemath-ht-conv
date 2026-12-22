@@ -196,7 +196,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)[<(]`)
 	for _, module := range []string{
 		"annulus", "cylinder_sphere", "enclosure", "flat_plate", "horizontal_plate",
-		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank",
+		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank", "fin",
 	} {
 		source, err := fs.ReadFile(src, module+".rs")
 		if err != nil {

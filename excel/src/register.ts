@@ -4,14 +4,6 @@ import { load } from "../../wasm/js/htconv.js";
 
 declare const Office: {
   onReady(callback: () => void): void;
-  STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP: functions.straight_fin_efficiency_adiabatic_tip,
-  STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP: functions.straight_fin_efficiency_convective_tip,
-  PIN_FIN_EFFICIENCY_ADIABATIC_TIP: functions.pin_fin_efficiency_adiabatic_tip,
-  PIN_FIN_EFFICIENCY_CONVECTIVE_TIP: functions.pin_fin_efficiency_convective_tip,
-  CORRECTED_FIN_LENGTH: functions.corrected_fin_length,
-  OVERALL_SURFACE_EFFICIENCY: functions.overall_surface_efficiency,
-  ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP: functions.annular_fin_efficiency_adiabatic_tip,
-  ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP: functions.annular_fin_efficiency_convective_tip,
 };
 
 declare const CustomFunctions: {
