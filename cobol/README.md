@@ -1,5 +1,8 @@
 # Fin efficiency binding
 
+Use COMP-2 variables for the double precision inputs and COMP-1 for single precision.
+Compile with the generated `copy/htconv_abi.h` prototypes as the test runner does.
+
 ## Fin efficiencies
 
 Lengths use one common length unit. Areas use its square. Other inputs and efficiencies have no unit.
@@ -8,7 +11,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### straight_fin_efficiency_adiabatic_tip
 
-`CALL STATIC "rm_htconv_straight_fin_efficiency_adiabatic_tip" USING BY VALUE 0 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `1`.
+`CALL STATIC "rm_htconv_straight_fin_efficiency_adiabatic_tip" USING BY VALUE ML BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `1`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
 
@@ -22,7 +25,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### straight_fin_efficiency_convective_tip
 
-`CALL STATIC "rm_htconv_straight_fin_efficiency_convective_tip" USING BY VALUE 0, 0 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `1`.
+`CALL STATIC "rm_htconv_straight_fin_efficiency_convective_tip" USING BY VALUE ML BY VALUE TIP-PARAMETER BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `1`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
@@ -36,7 +39,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### pin_fin_efficiency_adiabatic_tip
 
-`CALL STATIC "rm_htconv_pin_fin_efficiency_adiabatic_tip" USING BY VALUE 0 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `1`.
+`CALL STATIC "rm_htconv_pin_fin_efficiency_adiabatic_tip" USING BY VALUE ML BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `1`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
 
@@ -50,7 +53,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### pin_fin_efficiency_convective_tip
 
-`CALL STATIC "rm_htconv_pin_fin_efficiency_convective_tip" USING BY VALUE 0, 0 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `1`.
+`CALL STATIC "rm_htconv_pin_fin_efficiency_convective_tip" USING BY VALUE ML BY VALUE TIP-PARAMETER BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `1`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
@@ -64,7 +67,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### corrected_fin_length
 
-`CALL STATIC "rm_htconv_corrected_fin_length" USING BY VALUE 1, 1 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `2`.
+`CALL STATIC "rm_htconv_corrected_fin_length" USING BY VALUE LENGTH BY VALUE AREA-OVER-PERIMETER BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `2`.
 
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
 
@@ -78,7 +81,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### overall_surface_efficiency
 
-`CALL STATIC "rm_htconv_overall_surface_efficiency" USING BY VALUE 0.5, 1, 2 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `0.75`.
+`CALL STATIC "rm_htconv_overall_surface_efficiency" USING BY VALUE FIN-EFFICIENCY BY VALUE FIN-AREA BY VALUE TOTAL-AREA BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `0.75`.
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
 
@@ -92,7 +95,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### annular_fin_efficiency_adiabatic_tip
 
-`CALL STATIC "rm_htconv_annular_fin_efficiency_adiabatic_tip" USING BY VALUE 1, 1 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `1`.
+`CALL STATIC "rm_htconv_annular_fin_efficiency_adiabatic_tip" USING BY VALUE INNER-MR BY VALUE OUTER-MR BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
@@ -106,7 +109,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### annular_fin_efficiency_convective_tip
 
-`CALL STATIC "rm_htconv_annular_fin_efficiency_convective_tip" USING BY VALUE 1, 1 BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL` gives `1`.
+`CALL STATIC "rm_htconv_annular_fin_efficiency_convective_tip" USING BY VALUE INNER-MR BY VALUE OUTER-MR BY VALUE TIP-PARAMETER BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL RETURNING STATUS` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 

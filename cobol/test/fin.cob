@@ -72,9 +72,9 @@
            compute ws-k = function numval-f(raw-field(5))
            perform varying ws-precision from 1 by 1 until ws-precision > 2
                if ws-precision = 1
-                   compute ws-tol = ws-k * 2 ** -52
+                   compute ws-tol = ws-k / 4503599627370496
                else
-                   compute ws-tol = ws-k * 2 ** -23
+                   compute ws-tol = ws-k / 8388608
                end-if
                if ws-pass = 2
                    move 2.0e-11 to ws-tol

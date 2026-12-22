@@ -12,7 +12,7 @@ For example, you can estimate how well hot water gives heat to a pipe wall.
 You supply numbers that describe the flow, the fluid, and the shape.
 The library returns a value and warns you when an input is outside the range of its formula.
 
-The Perl module gives 54 functions. Each function has an f64 form and an f32 form. The module calls the C library of this repository through FFI::Platypus. It contains no formulas of its own.
+The Perl module gives 62 functions. Each function has an f64 form and an f32 form. The module calls the C library of this repository through FFI::Platypus. It contains no formulas of its own.
 
 ## Install
 

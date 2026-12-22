@@ -8,7 +8,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### straight_fin_efficiency_adiabatic_tip
 
-`straight_fin_efficiency_adiabatic_tip(0, result, status, detail)` gives `1`.
+`call straight_fin_efficiency_adiabatic_tip(0.0_c_double, result, status, detail)` gives `1`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
 
@@ -22,7 +22,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### straight_fin_efficiency_convective_tip
 
-`straight_fin_efficiency_convective_tip(0, 0, result, status, detail)` gives `1`.
+`call straight_fin_efficiency_convective_tip(0.0_c_double, 0.0_c_double, result, status, detail)` gives `1`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
@@ -36,7 +36,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### pin_fin_efficiency_adiabatic_tip
 
-`pin_fin_efficiency_adiabatic_tip(0, result, status, detail)` gives `1`.
+`call pin_fin_efficiency_adiabatic_tip(0.0_c_double, result, status, detail)` gives `1`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
 
@@ -50,7 +50,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### pin_fin_efficiency_convective_tip
 
-`pin_fin_efficiency_convective_tip(0, 0, result, status, detail)` gives `1`.
+`call pin_fin_efficiency_convective_tip(0.0_c_double, 0.0_c_double, result, status, detail)` gives `1`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
@@ -78,7 +78,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### overall_surface_efficiency
 
-`overall_surface_efficiency(0.5, 1, 2, result, status, detail)` gives `0.75`.
+`call overall_surface_efficiency(0.5_c_double, 1.0_c_double, 2.0_c_double, result, status, detail)` gives `0.75`.
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
 
@@ -92,7 +92,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### annular_fin_efficiency_adiabatic_tip
 
-`annular_fin_efficiency_adiabatic_tip(1, 1, result, status, detail)` gives `1`.
+`call annular_fin_efficiency_adiabatic_tip(1.0_c_double, 1.0_c_double, result, status, detail)` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
@@ -106,7 +106,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### annular_fin_efficiency_convective_tip
 
-`annular_fin_efficiency_convective_tip(1, 1, 1, result, status, detail)` gives `1`.
+`call annular_fin_efficiency_convective_tip(1.0_c_double, 1.0_c_double, 1.0_c_double, result, status, detail)` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
