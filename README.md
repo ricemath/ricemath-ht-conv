@@ -3114,6 +3114,8 @@ The named sources are:
 The crate code is new. No code of another library was ported.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/PROVENANCE.md) has the details and the table of citations.
 
+Fin APIs are also available in C, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL. See their language pages for calls and input units.
+
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md) has the full list.
@@ -3182,7 +3184,5 @@ Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricem
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
-
-Fin APIs are also available in C, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL. See their language pages for calls and input units.
 
 <!-- user-page -->
