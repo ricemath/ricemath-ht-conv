@@ -94,6 +94,8 @@ def dispatch(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Write the EVALUATE that calls a function by name."""
     out = ["           EVALUATE TRUE"]
     for name, args in funcs:
+        if name.endswith("_f32"):
+            continue
         for single, tag in ((False, "f64"), (True, "f32")):
             out.append(f'             WHEN WS-PREC = "{tag}" AND WS-NAME = "{name}"')
             out += call(name, args, single=single)
@@ -110,7 +112,13 @@ def build() -> dict[str, str]:
     consts, funcs = parse(HEADER.read_text(encoding="utf-8"))
     template = (ROOT / "cobol/tools/replay.template").read_text(encoding="utf-8")
     program = template.replace("      *> DISPATCH\n", dispatch(funcs))
-    return {"cobol/copy/HTCONV.cpy": copybook(consts), "cobol/test/replay.cob": program}
+    # COBOL owns untyped record buffers; preserve scalar prototypes so float
+    # arguments are not promoted to double by a C compiler without a prototype.
+    header = HEADER.read_text(encoding="utf-8")
+    for kind in ("rm_htconv_estimate", "rm_htconv_estimate_f32", "rm_htconv_error_detail"):
+        header = header.replace(kind + " *", "void *")
+    return {"cobol/copy/HTCONV.cpy": copybook(consts), "cobol/test/replay.cob": program,
+            "cobol/copy/htconv_abi.h": header}
 
 
 def main() -> int:

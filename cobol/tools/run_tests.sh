@@ -15,10 +15,10 @@ cargo run --offline --locked -j 2 --quiet -p ricemath-ht-conv-wasm --example fix
   > target/cobol/fixture_results.tsv
 lib="$root/target/release/libricemath_ht_conv_capi.a"
 for program in replay errors fin; do
-  cobc -x -free -fstatic-call -I cobol/copy -o "target/cobol/$program" "cobol/test/$program.cob" \
+  cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -A "-include $root/cobol/copy/htconv_abi.h" -I cobol/copy -o "target/cobol/$program" "cobol/test/$program.cob" \
     "$lib" -ldl -lpthread -lm
 done
-cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/nusselt cobol/examples/nusselt.cob \
+cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -A "-include $root/cobol/copy/htconv_abi.h" -I cobol/copy -o target/cobol/nusselt cobol/examples/nusselt.cob \
   "$lib" -ldl -lpthread -lm
 RICEMATH_HT_CONV_RESULTS="$root/target/cobol/fixture_results.tsv" target/cobol/replay
 target/cobol/errors
