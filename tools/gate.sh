@@ -444,6 +444,7 @@ done
 mkdir -p target/java target/java-doc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/htconv/*.java java/src/test/java/com/ricemath/htconv/*.java
 java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.PageTest
 javadoc -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/htconv/*.java
 
 step "C library: C99 smoke test"
