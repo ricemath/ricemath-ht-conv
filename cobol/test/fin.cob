@@ -17,11 +17,14 @@
        01 fields.
            05 raw-field pic x(128) occurs 5.
        01 args.
-           05 arg-d comp-2 occurs 3.
-       01 f32-arg comp-1 occurs 3.
+           05 arg-d comp-2 occurs 5.
+       01 f32-arg comp-1 occurs 5.
+       01 i32-arg binary-long occurs 5.
+       01 u32-arg binary-long unsigned occurs 5.
        01 ws-status binary-long.
        01 ws-pass binary-long.
        01 ws-precision binary-long.
+       01 ws-prec pic xxx.
        01 ws-i binary-long.
        01 ws-count binary-long value 0.
        01 ws-oracle comp-2.
@@ -102,231 +105,53 @@
            perform varying ws-precision from 1 by 1 until ws-precision > 2
                move "straight_fin_efficiency_adiabatic_tip" to ws-name
                move 0 to arg-d(1)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 1
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 1 to ws-oracle
+               perform check-example
                move "straight_fin_efficiency_convective_tip" to ws-name
                move 0 to arg-d(1)
                move 0 to arg-d(2)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 1
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 1 to ws-oracle
+               perform check-example
                move "pin_fin_efficiency_adiabatic_tip" to ws-name
                move 0 to arg-d(1)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 1
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 1 to ws-oracle
+               perform check-example
                move "pin_fin_efficiency_convective_tip" to ws-name
                move 0 to arg-d(1)
                move 0 to arg-d(2)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 1
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 1 to ws-oracle
+               perform check-example
                move "corrected_fin_length" to ws-name
                move 1 to arg-d(1)
                move 1 to arg-d(2)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 2
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 2 to ws-oracle
+               perform check-example
                move "overall_surface_efficiency" to ws-name
                move 0.5 to arg-d(1)
                move 1 to arg-d(2)
                move 2 to arg-d(3)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 0.75
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 0.75 to ws-oracle
+               perform check-example
                move "annular_fin_efficiency_adiabatic_tip" to ws-name
                move 1 to arg-d(1)
                move 1 to arg-d(2)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 1
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 1 to ws-oracle
+               perform check-example
                move "annular_fin_efficiency_convective_tip" to ws-name
                move 1 to arg-d(1)
                move 1 to arg-d(2)
                move 1 to arg-d(3)
-               perform call-fin
-               if ws-status not = 0 or ws-value not = 1
-                   display "documented output differs: " ws-name
-                   stop run returning 1
-               end-if
+               move 1 to ws-oracle
+               perform check-example
            end-perform.
        call-fin.
-           evaluate ws-name
-             when "straight_fin_efficiency_adiabatic_tip"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip_f32"
-                   USING BY VALUE F32-ARG(1)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip"
-                   USING BY VALUE ARG-D(1)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "straight_fin_efficiency_convective_tip"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_straight_fin_efficiency_convective_tip_f32"
-                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_straight_fin_efficiency_convective_tip"
-                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "pin_fin_efficiency_adiabatic_tip"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip_f32"
-                   USING BY VALUE F32-ARG(1)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip"
-                   USING BY VALUE ARG-D(1)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "pin_fin_efficiency_convective_tip"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_pin_fin_efficiency_convective_tip_f32"
-                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_pin_fin_efficiency_convective_tip"
-                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "corrected_fin_length"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_corrected_fin_length_f32"
-                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_corrected_fin_length"
-                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "overall_surface_efficiency"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               MOVE ARG-D(2) TO F32-ARG(2)
-               MOVE ARG-D(3) TO F32-ARG(3)
-               CALL "rm_htconv_overall_surface_efficiency_f32"
-                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_overall_surface_efficiency"
-                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "annular_fin_efficiency_adiabatic_tip"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip_f32"
-                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip"
-                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when "annular_fin_efficiency_convective_tip"
-               if ws-precision = 2
-               MOVE ARG-D(1) TO F32-ARG(1)
-               MOVE ARG-D(2) TO F32-ARG(2)
-               MOVE ARG-D(3) TO F32-ARG(3)
-               CALL "rm_htconv_annular_fin_efficiency_convective_tip_f32"
-                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
-                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST32-VALUE TO WS-WIDE
-               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
-                   move EST32-VALUE to ws-value
-               else
-               CALL "rm_htconv_annular_fin_efficiency_convective_tip"
-                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3)
-                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
-                   RETURNING WS-STATUS
-               MOVE EST-VALUE TO WS-WIDE
-               MOVE EST-OUT-OF-RANGE TO WS-RANGE
-                   move EST-VALUE to ws-value
-               end-if
-             when other
+           move "f64" to ws-prec
+           if ws-precision = 2 move "f32" to ws-prec end-if
+           COPY "dispatch.cpy".
+           move ws-wide to ws-value.
+       check-example.
+           perform call-fin
+           if ws-status not = 0 or ws-value not = ws-oracle
+               display "documented output differs: " ws-name
                stop run returning 1
-           end-evaluate.
+           end-if.

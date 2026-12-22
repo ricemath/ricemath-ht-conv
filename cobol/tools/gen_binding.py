@@ -111,7 +111,7 @@ def build() -> dict[str, str]:
     """Return the generated files by path."""
     consts, funcs = parse(HEADER.read_text(encoding="utf-8"))
     template = (ROOT / "cobol/tools/replay.template").read_text(encoding="utf-8")
-    program = template.replace("      *> DISPATCH\n", dispatch(funcs))
+    program = template.replace("      *> DISPATCH\n", '           COPY "dispatch.cpy".\n')
     # COBOL owns untyped record buffers; preserve scalar prototypes so float
     # arguments are not promoted to double by a C compiler without a prototype.
     header = HEADER.read_text(encoding="utf-8")
@@ -120,7 +120,8 @@ def build() -> dict[str, str]:
     for kind in ("rm_htconv_estimate", "rm_htconv_estimate_f32", "rm_htconv_error_detail"):
         header = header.replace(kind + " *", "void *")
     return {"cobol/copy/HTCONV.cpy": copybook(consts), "cobol/test/replay.cob": program,
-            "cobol/copy/htconv_abi.h": header}
+            "cobol/copy/htconv_abi.h": header,
+            "cobol/copy/dispatch.cpy": dispatch(funcs)}
 
 
 def main() -> int:
