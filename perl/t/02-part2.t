@@ -15,23 +15,32 @@ Test2::V0->import();
 plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
 
-is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 108, 'all function pairs of parts 2 and 3' );
+is( scalar @Math::RiceMath::HtConv::EXPORT_OK, 124, 'all function pairs of parts 2 and 3' );
 my $pm = File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'HtConv.pm' );
 open my $pm_fh, '<', $pm or croak "Cannot open $pm: $!";
 my $text = do { local $/ = undef; <$pm_fh> };
 close $pm_fh or croak "Cannot close $pm: $!";
 my %inputs = (
-    ra              => [ 1e5,  1e6 ],
-    pr              => [ 0.7,  7 ],
-    re              => [ 1e4,  2e4 ],
-    diameter_ratio  => [ 2,    3 ],
-    pr_wall         => [ 0.7,  7 ],
-    viscosity_ratio => [ 1,    2 ],
-    h_over_l        => [ 10,   20 ],
-    re_c            => [ 1e3,  1e3 ],
-    xi_over_x       => [ 0,    0.5 ],
-    pe              => [ 0,    1e3 ],
-    fd              => [ 0.03, 0.02 ]
+    ra                  => [ 1e5,  1e6 ],
+    pr                  => [ 0.7,  7 ],
+    re                  => [ 1e4,  2e4 ],
+    diameter_ratio      => [ 2,    3 ],
+    pr_wall             => [ 0.7,  7 ],
+    viscosity_ratio     => [ 1,    2 ],
+    h_over_l            => [ 10,   20 ],
+    re_c                => [ 1e3,  1e3 ],
+    xi_over_x           => [ 0,    0.5 ],
+    pe                  => [ 0,    1e3 ],
+    fd                  => [ 0.03, 0.02 ],
+    ml                  => [ 1,    2 ],
+    tip_parameter       => [ 0,    0.5 ],
+    inner_mr            => [ 1,    2 ],
+    outer_mr            => [ 2,    4 ],
+    length              => [ 1,    2 ],
+    area_over_perimeter => [ 0.5,  1 ],
+    fin_efficiency      => [ 0.5,  0.75 ],
+    fin_area            => [ 1,    2 ],
+    total_area          => [ 2,    4 ]
 );
 my @cases;
 
@@ -50,7 +59,7 @@ sub core_bits {
     my $dir     = tempdir( CLEANUP => 1 );
     my $source  = File::Spec->catfile( $dir, 'core.rs' );
     my $program
-        = "use ricemath_ht_conv::{annulus::*, cylinder_sphere::*, enclosure::*, flat_plate::*, horizontal_plate::*, internal_classic::*}; fn main() {\n";
+        = "use ricemath_ht_conv::{annulus::*, cylinder_sphere::*, enclosure::*, flat_plate::*, horizontal_plate::*, internal_classic::*, fin::*}; fn main() {\n";
     for my $case ( @{$cases} ) {
         my ( $name, $single, $args ) = @{$case};
         my $type   = $single ? 'f32' : 'f64';
@@ -93,7 +102,10 @@ for my $case (@cases) {
         kind_name => 'invalid_input',
         position  => 0,
         field     => $case->[3],
-        reason => 'must be finite and ' . ( $case->[3] eq 're' ? 'greater than 0' : 'at least 0' ),
+        reason    => 'must be finite and '
+            . (
+            ( $case->[3] eq 're' || $case->[3] eq 'inner_mr' ) ? 'greater than 0' : 'at least 0'
+            ),
         map { $_ => undef } qw(expected found index expected_value found_value)
     );
     is( { map { $_ => $err->$_ } keys %expected }, \%expected, "$public detail" );

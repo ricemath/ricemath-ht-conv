@@ -49,7 +49,7 @@ for my $row ( @{$extra} ) {
 }
 note($_) for @differences[ 0 .. ( @differences < 10 ? $#differences : 9 ) ];
 note( 'Additional rows: ' . scalar @{$extra} . '; differences: ' . scalar @differences );
-is( scalar @{$extra},    2380, 'all additional fixture rows' );
+is( scalar @{$extra},    2790, 'all additional fixture rows' );
 is( scalar @differences, 0, 'additional fixtures have equal Rust bits, status and detail field' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],

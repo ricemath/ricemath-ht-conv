@@ -443,6 +443,78 @@ Tells you by how much to lower the heat transfer for a bank with fewer than 20 r
 
 Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of C<< zukauskas_tube_bank_nusselt >>. B<Inputs:> C<< layout >>: Tube layout: 0 for aligned tubes (straight lines), 1 for staggered tubes (zigzag). 0 or 1. C<< st_over_d >>: the pitch across the flow divided by the tube diameter. Must be finite and greater than 1. C<< sl_over_d >>: the pitch along the flow divided by the tube diameter. Must be finite and greater than 0. For a staggered bank, the diagonal pitch must also be greater than 1 tube diameter. C<value> is the ratio of the largest speed to the approach speed (dimensionless). It has no range flag. Example: C<< my $result = tube_bank_max_velocity_ratio(1, 1.5, 1.5); >> Single precision example: C<< my $single = tube_bank_max_velocity_ratio_f32(1, 1.5, 1.5); >>
 
+=head2 straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_f32
+
+ straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_f32 (ml)
+
+C<straight_fin_efficiency_adiabatic_tip(0)> gives C<value> 1.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_f32
+
+ straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_f32 (ml, tip_parameter)
+
+C<straight_fin_efficiency_convective_tip(0, 0)> gives C<value> 1.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_f32
+
+ pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_f32 (ml)
+
+C<pin_fin_efficiency_adiabatic_tip(0)> gives C<value> 1.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_f32
+
+ pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_f32 (ml, tip_parameter)
+
+C<pin_fin_efficiency_convective_tip(0, 0)> gives C<value> 1.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 corrected_fin_length, corrected_fin_length_f32
+
+ corrected_fin_length, corrected_fin_length_f32 (length, area_over_perimeter)
+
+C<corrected_fin_length(1, 1)> gives C<value> 2.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 overall_surface_efficiency, overall_surface_efficiency_f32
+
+ overall_surface_efficiency, overall_surface_efficiency_f32 (fin_efficiency, fin_area, total_area)
+
+C<overall_surface_efficiency(0.5, 1, 2)> gives C<value> 0.75.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_f32
+
+ annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_f32 (inner_mr, outer_mr)
+
+C<annular_fin_efficiency_adiabatic_tip(1, 1)> gives C<value> 1.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_f32
+
+ annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_f32 (inner_mr, outer_mr, tip_parameter)
+
+C<annular_fin_efficiency_convective_tip(1, 1, 1)> gives C<value> 1.
+Use consistent length and area units. Other inputs and efficiencies have no unit.
+Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
+a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
 =head1 ERRORS
 
 A C error throws an object of L<Math::RiceMath::HtConv::Error> with one of these class suffixes:
@@ -482,41 +554,5 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the distribution LICENSE file and L<https://justanyone.com>.
-
-=cut
-
-=head1 FIN EFFICIENCIES
-
- straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_f32 (ml)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_f32 (ml, tip_parameter)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_f32 (ml)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_f32 (ml, tip_parameter)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- corrected_fin_length, corrected_fin_length_f32 (length, area_over_perimeter)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- overall_surface_efficiency, overall_surface_efficiency_f32 (fin_efficiency, fin_area, total_area)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_f32 (inner_mr, outer_mr)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
-
- annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_f32 (inner_mr, outer_mr, tip_parameter)
-
-Returns C<value> and C<out_of_range>. Invalid inputs throw C<InvalidInput>.
 
 =cut

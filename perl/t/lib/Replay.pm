@@ -118,6 +118,24 @@ sub compare_call {
     return;
 }
 
+# Fin references provide a separate header and are replayed in both precisions.
+sub fin_inputs {
+    my ($root) = @_;
+    my @records;
+    my $file = File::Spec->catfile( $root, 'tests', 'data', 'fin', 'fin.tsv' );
+    for my $line ( read_lines($file) ) {
+        next if $line =~ /\A(?:[#]|function)/xms;
+        chomp $line;
+        my ( $name, @values ) = split /\t/xms, $line;
+        my $entry = $functions{$name} or croak "unknown fin function $name";
+        my @args  = map { bits( 0 + $values[$_] ) } 0 .. $#{ $entry->{args} };
+        for my $type ( 'f64', 'f32' ) {
+            push @records, join "\t", 'R', $type, $name, $file, join q{,}, @args;
+        }
+    }
+    return \@records;
+}
+
 # Additional fixtures use several headers. Only their input columns feed the Rust reference.
 sub extra_inputs {
     my ($root) = @_;
@@ -150,6 +168,7 @@ sub extra_inputs {
             push @records, join "\t", 'R', $type, $name, "$file:$line_number", join q{,}, @args;
         }
     }
+    push @records, @{ fin_inputs($root) };
     return \@records;
 }
 
@@ -292,3 +311,11 @@ kuehn_goldstein_horizontal_cylinder_nusselt natural_external ra pr extra
 zukauskas_tube_bank_nusselt tube_bank layout re pr pr_wall st_over_sl native
 zukauskas_row_correction tube_bank layout rows native
 tube_bank_max_velocity_ratio tube_bank layout st_over_d sl_over_d native
+straight_fin_efficiency_adiabatic_tip fin ml extra
+straight_fin_efficiency_convective_tip fin ml tip_parameter extra
+pin_fin_efficiency_adiabatic_tip fin ml extra
+pin_fin_efficiency_convective_tip fin ml tip_parameter extra
+corrected_fin_length fin length area_over_perimeter extra
+overall_surface_efficiency fin fin_efficiency fin_area total_area extra
+annular_fin_efficiency_adiabatic_tip fin inner_mr outer_mr extra
+annular_fin_efficiency_convective_tip fin inner_mr outer_mr tip_parameter extra

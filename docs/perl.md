@@ -2367,6 +2367,18 @@ For the full list, read [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-c
 
 If you find a mistake or need help, open an issue at [the issues page](https://github.com/ricemath/ricemath-ht-conv/issues).
 
+| Function pair | Inputs |
+|---|---|
+| `straight_fin_efficiency_adiabatic_tip`, `straight_fin_efficiency_adiabatic_tip_f32` | ml |
+| `straight_fin_efficiency_convective_tip`, `straight_fin_efficiency_convective_tip_f32` | ml, tip_parameter |
+| `pin_fin_efficiency_adiabatic_tip`, `pin_fin_efficiency_adiabatic_tip_f32` | ml |
+| `pin_fin_efficiency_convective_tip`, `pin_fin_efficiency_convective_tip_f32` | ml, tip_parameter |
+| `corrected_fin_length`, `corrected_fin_length_f32` | length, area_over_perimeter |
+| `overall_surface_efficiency`, `overall_surface_efficiency_f32` | fin_efficiency, fin_area, total_area |
+| `annular_fin_efficiency_adiabatic_tip`, `annular_fin_efficiency_adiabatic_tip_f32` | inner_mr, outer_mr |
+| `annular_fin_efficiency_convective_tip`, `annular_fin_efficiency_convective_tip_f32` | inner_mr, outer_mr, tip_parameter |
+
+
 ## Fin efficiencies
 
 Lengths use one common length unit. Areas use its square. Other inputs and efficiencies have no unit.
