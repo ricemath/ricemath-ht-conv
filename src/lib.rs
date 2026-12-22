@@ -9,7 +9,8 @@
 //! trait [`Float`].
 //!
 //! The crate is unit-neutral: every input and output is dimensionless. Form the groups in one
-//! consistent set of units; the characteristic length of each group is named in the doc of
+//! consistent set of units. The fin corrected-length helper accepts and returns a length
+//! in the caller's chosen unit. The characteristic length of each group is named in the doc of
 //! its function.
 //!
 //! All function modules are written. Each function is available at the crate root, for

@@ -281,7 +281,7 @@ pub fn overall_surface_efficiency<T: Float>(
         });
     }
     check_input("total_area", total_area, false)?;
-    nonnegative(T::ONE - (fin_area / total_area) * (T::ONE - fin_efficiency))
+    nonnegative((total_area - fin_area) / total_area + (fin_area / total_area) * fin_efficiency)
 }
 
 /// Efficiency of a constant-thickness annular fin with an adiabatic rim.

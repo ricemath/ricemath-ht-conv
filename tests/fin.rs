@@ -200,6 +200,13 @@ fn invalid_helper_arguments() {
 
 #[test]
 fn efficiency_decreases_with_length_and_surface_loss() {
+    assert_eq!(
+        overall_surface_efficiency(1e-200_f64, 1.0, 1.0)
+            .unwrap()
+            .value,
+        1e-200
+    );
+    assert_eq!(corrected_fin_length(0.0_f64, 0.0).unwrap().value, 0.0);
     let mut previous = 1.0;
     for ml in [0.01_f64, 0.1, 1.0, 10.0, 100.0] {
         let value = straight_fin_efficiency_adiabatic_tip(ml).unwrap().value;

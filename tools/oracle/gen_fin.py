@@ -8,10 +8,13 @@ shooting route uses a Taylor ODE solver, independent of the hyperbolic oracle.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable
 import importlib
 import pathlib
 import platform
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
