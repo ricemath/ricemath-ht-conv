@@ -10,6 +10,9 @@ mp = importlib.import_module("mpmath")
 
 def generate(date: str) -> None:
     """Evaluate library special functions at 80 digits, without crate code."""
+    (pathlib.Path(__file__).resolve().parents[2] / "tests/data/fin").mkdir(
+        parents=True, exist_ok=True
+    )
     mp.mp.dps = 80
     rows = []
     points = [
@@ -49,7 +52,7 @@ def generate(date: str) -> None:
         "# Relative tolerance: 2e-12 for each scaled value.\n"
     )
     root = pathlib.Path(__file__).resolve().parents[2]
-    (root / "tests/data/bessel_mod.tsv").write_text(
+    (root / "tests/data/fin/bessel_mod.tsv").write_text(
         header + "function\tx\ti0e\ti1e\tk0e\tk1e\n" + "\n".join(rows) + "\n", encoding="utf-8"
     )
 

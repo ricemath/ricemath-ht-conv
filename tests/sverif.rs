@@ -306,8 +306,8 @@ fn fresh_points_cover_spec_inventory() {
     // Fin and private Bessel references are generated independently of the
     // original fixture grids and replayed by tests/fin.rs and tests/bessel_mod.rs.
     for data in [
-        include_str!("data/fin.tsv"),
-        include_str!("data/bessel_mod.tsv"),
+        include_str!("data/fin/fin.tsv"),
+        include_str!("data/fin/bessel_mod.tsv"),
     ] {
         covered.extend(
             data.lines()

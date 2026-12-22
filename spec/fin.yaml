@@ -13,7 +13,7 @@ signatures: |
   pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(     inner_mr: T,     outer_mr: T, ) -> Result<Estimate<T>, Error>
   pub fn annular_fin_efficiency_convective_tip<T: Float>(     inner_mr: T,     outer_mr: T,     tip_parameter: T, ) -> Result<Estimate<T>, Error>
 summary: "One-dimensional constant-section fin efficiencies and surface-area helpers"
-fixture: ../data/fin.tsv all
+fixture: ../data/fin/fin.tsv all
 formula: "eta=(tanh(ml)+b)/((1+b*tanh(ml))*(ml+b)); adiabatic b=0. Annular: modified Bessel solution of theta''+theta'/x-theta=0, scaled products. Lc=L+A_tip/P; eta_surface=1-Af/At*(1-eta_fin). Derivations in src/fin.rs."
 range_note: "All inputs finite. ml, tip_parameter, length and area_over_perimeter >=0; inner_mr>0, outer_mr>=inner_mr; fin_efficiency in [0,1], 0<=fin_area<=total_area, total_area>0. InvalidInput in argument order; NoValue for unrepresentable output. Zero-length efficiency 1. Zero corrected length and surface efficiency allowed. No empirical range flags."
 citations:

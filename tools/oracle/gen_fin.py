@@ -86,7 +86,7 @@ def generate_annular(date: str, add: Callable[..., None]) -> None:
         f"date={date}; precision=60 digits\n"
         "# Relative bound: 2e-11 f64, 4e-6 f32; exactly representable inputs.\n"
     )
-    (ROOT / "tests/data/annular_fin.tsv").write_text(
+    (ROOT / "tests/data/fin/annular_fin.tsv").write_text(
         annular_header + "inner_mr\touter_mr\ttip_parameter\to\n" + "\n".join(annular) + "\n",
         encoding="utf-8",
     )
@@ -94,6 +94,7 @@ def generate_annular(date: str, add: Callable[..., None]) -> None:
 
 def generate(date: str) -> None:
     """Write reference values with explicit roundoff bounds and provenance."""
+    (ROOT / "tests/data/fin").mkdir(parents=True, exist_ok=True)
     mp.mp.dps = 60
     check_shooting()
     rows = []
@@ -125,7 +126,7 @@ def generate(date: str) -> None:
         "# O: hyperbolic form. X: independent numerical Taylor shooting at x=1/8,1,3.\n"
     )
     text = header + "function\ta1\ta2\ta3\to\tk\n" + "\n".join(rows) + "\n"
-    (ROOT / "tests/data/fin.tsv").write_text(text, encoding="utf-8")
+    (ROOT / "tests/data/fin/fin.tsv").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

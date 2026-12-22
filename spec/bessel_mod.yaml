@@ -6,7 +6,7 @@ functions: [scaled]
 signatures: |
   pub(crate) fn scaled(x: f64) -> (f64, f64, f64, f64)
 summary: "Crate-private scaled modified Bessel I0, I1, K0 and K1"
-fixture: ../data/bessel_mod.tsv scaled
+fixture: ../data/fin/bessel_mod.tsv scaled
 formula: "Power-series I, differential-equation asymptotic coefficients for x>=32, backwards convergent Taylor continuation for scaled K below 32; derivations in src/bessel_mod.rs"
 range_note: "Internal precondition: x finite and >0. Relative tolerance 2e-12 on the tested grid 1e-10 through 1e6; no public API."
 citations:

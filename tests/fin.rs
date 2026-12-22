@@ -30,7 +30,7 @@ fn call<T: Float>(name: &str, a: T, b: T, c: T) -> Result<ricemath_ht_conv::Esti
 
 fn replay<T: Float>() {
     let mut rows = 0;
-    for line in include_str!("data/fin.tsv")
+    for line in include_str!("data/fin/fin.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)
@@ -180,7 +180,7 @@ fn annular_references_and_limits() {
         annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_convective_tip,
     };
     let mut rows = 0;
-    for line in include_str!("data/annular_fin.tsv")
+    for line in include_str!("data/fin/annular_fin.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)

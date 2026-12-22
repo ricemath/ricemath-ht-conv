@@ -32,3 +32,4 @@ Gate continues with writable caches: Ada: gate regression tests. All completed c
 Gate continues with writable caches: Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes. All completed checks pass.
 Gate continues with writable caches: Perl: tests under prove. All completed checks pass.
 Gate stopped; investigate the reported failure before handoff.
+Perl's existing replay consumes every top-level tests/data TSV and cannot bind Rust-only fin names. Moved the three new generated files into tests/data/fin/ and updated their generators, specs and Rust replay paths. Existing binding fixtures and language folders remain unchanged.

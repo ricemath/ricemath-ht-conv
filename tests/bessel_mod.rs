@@ -5,7 +5,7 @@ mod bessel_mod;
 #[test]
 fn generated_scaled_bessel_values() {
     let mut rows = 0;
-    for line in include_str!("data/bessel_mod.tsv")
+    for line in include_str!("data/fin/bessel_mod.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)
