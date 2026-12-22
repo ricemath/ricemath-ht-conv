@@ -36,3 +36,4 @@ Perl's existing replay consumes every top-level tests/data TSV and cannot bind R
 Gate continues after nesting Rust-only references: Go: tests with the race detector, benchmarks once. All completed checks pass.
 Gate continues after nesting Rust-only references: Python: wheel build (maturin, pyo3 abi3), install and replay. All completed checks pass.
 Gate continues after nesting Rust-only references: MATLAB: MEX gateway C lint. All completed checks pass.
+Gate continues after nesting Rust-only references: XLL: cross build with -Werror. All completed checks pass.
