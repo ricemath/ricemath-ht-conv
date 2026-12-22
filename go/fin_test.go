@@ -64,3 +64,65 @@ func finReferences[T Float](t *testing.T) {
 		}
 	}
 }
+
+// Given domain boundaries and physical limits, when evaluated, then zeros, error order and shape identities hold.
+func TestFinBoundaries(t *testing.T) {
+	for _, ml := range []float64{0, 1e-200, 1, 100, 1e200} {
+		a, err := StraightFinEfficiencyAdiabaticTip(ml)
+		if err != nil || a.Value <= 0 || a.Value > 1 {
+			t.Fatalf("ml %g: %+v %v", ml, a, err)
+		}
+		b, err := PinFinEfficiencyAdiabaticTip(ml)
+		if err != nil || a != b {
+			t.Fatalf("pin identity: %+v %v", b, err)
+		}
+		c, err := StraightFinEfficiencyConvectiveTip(ml, 0)
+		if err != nil || a != c {
+			t.Fatalf("adiabatic limit: %+v %v", c, err)
+		}
+	}
+	for _, result := range []struct {
+		value Estimate[float64]
+		err   error
+	}{
+		finResult(CorrectedFinLength(0.0, 0.0)), finResult(OverallSurfaceEfficiency(0.0, 1.0, 1.0)),
+	} {
+		if result.err != nil || result.value.Value != 0 {
+			t.Fatalf("zero: %+v", result)
+		}
+	}
+	equal, err := AnnularFinEfficiencyConvectiveTip(1.0, 1.0, 2.0)
+	if err != nil || equal.Value != 1 {
+		t.Fatalf("equal radii: %+v %v", equal, err)
+	}
+	for _, test := range []struct {
+		name    string
+		a, b, c float64
+		field   string
+	}{
+		{"straight_fin_efficiency_convective_tip", 1, -1, 0, "tip_parameter"},
+		{"pin_fin_efficiency_convective_tip", 1, -1, 0, "tip_parameter"},
+		{"corrected_fin_length", 1, -1, 0, "area_over_perimeter"},
+		{"overall_surface_efficiency", 2, -1, 0, "fin_efficiency"},
+		{"overall_surface_efficiency", 1, 2, 1, "fin_area"},
+		{"overall_surface_efficiency", 1, 0, 0, "total_area"},
+		{"annular_fin_efficiency_convective_tip", 2, 1, -1, "outer_mr"},
+		{"annular_fin_efficiency_convective_tip", 1, 2, -1, "tip_parameter"},
+	} {
+		_, err := finCall(test.name, test.a, test.b, test.c)
+		var invalid *InvalidInputError
+		if !errors.As(err, &invalid) || invalid.Name != test.field {
+			t.Fatalf("%s: %v", test.name, err)
+		}
+	}
+}
+
+func finResult(value Estimate[float64], err error) struct {
+	value Estimate[float64]
+	err   error
+} {
+	return struct {
+		value Estimate[float64]
+		err   error
+	}{value, err}
+}
