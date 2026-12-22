@@ -790,7 +790,7 @@ Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::tes
 
 step "Fortran and COBOL: generated bindings and reference tests"
 python3 -I fortran/tools/gen_binding.py --check
-nice -n 10 fortran/tools/run_tests.sh
-nice -n 10 cobol/tools/run_tests.sh
+nice -n 10 bash fortran/tools/run_tests.sh
+nice -n 10 bash cobol/tools/run_tests.sh
 
 printf '\nGATE GREEN\n' 
