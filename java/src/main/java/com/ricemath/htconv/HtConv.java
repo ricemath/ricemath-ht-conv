@@ -1235,4 +1235,164 @@ public final class HtConv {
     public static EstimateF32 kuehnGoldsteinHorizontalCylinderNusselt(float ra, float pr) {
         return (EstimateF32) calculate("kuehn_goldstein_horizontal_cylinder_nusselt_f32", true, ra, pr);
     }
+    /** straight fin efficiency adiabatic tip.
+     * @param ml ml
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate straightFinEfficiencyAdiabaticTip(double ml) {
+        return (Estimate) calculate("straight_fin_efficiency_adiabatic_tip", false, ml);
+    }
+
+    /** straight fin efficiency adiabatic tip.
+     * @param ml ml
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 straightFinEfficiencyAdiabaticTip(float ml) {
+        return (EstimateF32) calculate("straight_fin_efficiency_adiabatic_tip_f32", true, ml);
+    }
+
+    /** straight fin efficiency convective tip.
+     * @param ml ml
+     * @param tipParameter tip parameter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate straightFinEfficiencyConvectiveTip(double ml, double tipParameter) {
+        return (Estimate) calculate("straight_fin_efficiency_convective_tip", false, ml, tipParameter);
+    }
+
+    /** straight fin efficiency convective tip.
+     * @param ml ml
+     * @param tipParameter tip parameter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 straightFinEfficiencyConvectiveTip(float ml, float tipParameter) {
+        return (EstimateF32) calculate("straight_fin_efficiency_convective_tip_f32", true, ml, tipParameter);
+    }
+
+    /** pin fin efficiency adiabatic tip.
+     * @param ml ml
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate pinFinEfficiencyAdiabaticTip(double ml) {
+        return (Estimate) calculate("pin_fin_efficiency_adiabatic_tip", false, ml);
+    }
+
+    /** pin fin efficiency adiabatic tip.
+     * @param ml ml
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 pinFinEfficiencyAdiabaticTip(float ml) {
+        return (EstimateF32) calculate("pin_fin_efficiency_adiabatic_tip_f32", true, ml);
+    }
+
+    /** pin fin efficiency convective tip.
+     * @param ml ml
+     * @param tipParameter tip parameter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate pinFinEfficiencyConvectiveTip(double ml, double tipParameter) {
+        return (Estimate) calculate("pin_fin_efficiency_convective_tip", false, ml, tipParameter);
+    }
+
+    /** pin fin efficiency convective tip.
+     * @param ml ml
+     * @param tipParameter tip parameter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 pinFinEfficiencyConvectiveTip(float ml, float tipParameter) {
+        return (EstimateF32) calculate("pin_fin_efficiency_convective_tip_f32", true, ml, tipParameter);
+    }
+
+    /** corrected fin length.
+     * @param length length
+     * @param areaOverPerimeter area over perimeter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate correctedFinLength(double length, double areaOverPerimeter) {
+        return (Estimate) calculate("corrected_fin_length", false, length, areaOverPerimeter);
+    }
+
+    /** corrected fin length.
+     * @param length length
+     * @param areaOverPerimeter area over perimeter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 correctedFinLength(float length, float areaOverPerimeter) {
+        return (EstimateF32) calculate("corrected_fin_length_f32", true, length, areaOverPerimeter);
+    }
+
+    /** overall surface efficiency.
+     * @param finEfficiency fin efficiency
+     * @param finArea fin area
+     * @param totalArea total area
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate overallSurfaceEfficiency(double finEfficiency, double finArea, double totalArea) {
+        return (Estimate) calculate("overall_surface_efficiency", false, finEfficiency, finArea, totalArea);
+    }
+
+    /** overall surface efficiency.
+     * @param finEfficiency fin efficiency
+     * @param finArea fin area
+     * @param totalArea total area
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 overallSurfaceEfficiency(float finEfficiency, float finArea, float totalArea) {
+        return (EstimateF32) calculate("overall_surface_efficiency_f32", true, finEfficiency, finArea, totalArea);
+    }
+
+    /** annular fin efficiency adiabatic tip.
+     * @param innerMr inner mr
+     * @param outerMr outer mr
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate annularFinEfficiencyAdiabaticTip(double innerMr, double outerMr) {
+        return (Estimate) calculate("annular_fin_efficiency_adiabatic_tip", false, innerMr, outerMr);
+    }
+
+    /** annular fin efficiency adiabatic tip.
+     * @param innerMr inner mr
+     * @param outerMr outer mr
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 annularFinEfficiencyAdiabaticTip(float innerMr, float outerMr) {
+        return (EstimateF32) calculate("annular_fin_efficiency_adiabatic_tip_f32", true, innerMr, outerMr);
+    }
+
+    /** annular fin efficiency convective tip.
+     * @param innerMr inner mr
+     * @param outerMr outer mr
+     * @param tipParameter tip parameter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate annularFinEfficiencyConvectiveTip(double innerMr, double outerMr, double tipParameter) {
+        return (Estimate) calculate("annular_fin_efficiency_convective_tip", false, innerMr, outerMr, tipParameter);
+    }
+
+    /** annular fin efficiency convective tip.
+     * @param innerMr inner mr
+     * @param outerMr outer mr
+     * @param tipParameter tip parameter
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 annularFinEfficiencyConvectiveTip(float innerMr, float outerMr, float tipParameter) {
+        return (EstimateF32) calculate("annular_fin_efficiency_convective_tip_f32", true, innerMr, outerMr, tipParameter);
+    }
+
 }

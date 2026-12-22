@@ -115,6 +115,22 @@ module ricemath_htconv
   public :: popiel_churchill_vertical_cylinder_nusselt_f32
   public :: kuehn_goldstein_horizontal_cylinder_nusselt
   public :: kuehn_goldstein_horizontal_cylinder_nusselt_f32
+  public :: straight_fin_efficiency_adiabatic_tip
+  public :: straight_fin_efficiency_adiabatic_tip_f32
+  public :: straight_fin_efficiency_convective_tip
+  public :: straight_fin_efficiency_convective_tip_f32
+  public :: pin_fin_efficiency_adiabatic_tip
+  public :: pin_fin_efficiency_adiabatic_tip_f32
+  public :: pin_fin_efficiency_convective_tip
+  public :: pin_fin_efficiency_convective_tip_f32
+  public :: corrected_fin_length
+  public :: corrected_fin_length_f32
+  public :: overall_surface_efficiency
+  public :: overall_surface_efficiency_f32
+  public :: annular_fin_efficiency_adiabatic_tip
+  public :: annular_fin_efficiency_adiabatic_tip_f32
+  public :: annular_fin_efficiency_convective_tip
+  public :: annular_fin_efficiency_convective_tip_f32
   integer(c_int32_t), parameter, public :: HTCONV_OK = 0_c_int32_t
   integer(c_int32_t), parameter, public :: HTCONV_INVALID_INPUT = 1_c_int32_t
   integer(c_int32_t), parameter, public :: HTCONV_NO_VALUE = 2_c_int32_t
@@ -1164,6 +1180,150 @@ module ricemath_htconv
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_kuehn_goldstein_horizontal_cylinder_nusselt_f32
+    function c_straight_fin_efficiency_adiabatic_tip(ml, out, detail) &
+        bind(C, name="rm_htconv_straight_fin_efficiency_adiabatic_tip") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: ml
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_straight_fin_efficiency_adiabatic_tip
+    function c_straight_fin_efficiency_adiabatic_tip_f32(ml, out, detail) &
+        bind(C, name="rm_htconv_straight_fin_efficiency_adiabatic_tip_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: ml
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_straight_fin_efficiency_adiabatic_tip_f32
+    function c_straight_fin_efficiency_convective_tip(ml, tip_parameter, out, detail) &
+        bind(C, name="rm_htconv_straight_fin_efficiency_convective_tip") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: ml
+      real(c_double), value :: tip_parameter
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_straight_fin_efficiency_convective_tip
+    function c_straight_fin_efficiency_convective_tip_f32(ml, tip_parameter, out, detail) &
+        bind(C, name="rm_htconv_straight_fin_efficiency_convective_tip_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: ml
+      real(c_float), value :: tip_parameter
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_straight_fin_efficiency_convective_tip_f32
+    function c_pin_fin_efficiency_adiabatic_tip(ml, out, detail) &
+        bind(C, name="rm_htconv_pin_fin_efficiency_adiabatic_tip") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: ml
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_pin_fin_efficiency_adiabatic_tip
+    function c_pin_fin_efficiency_adiabatic_tip_f32(ml, out, detail) &
+        bind(C, name="rm_htconv_pin_fin_efficiency_adiabatic_tip_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: ml
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_pin_fin_efficiency_adiabatic_tip_f32
+    function c_pin_fin_efficiency_convective_tip(ml, tip_parameter, out, detail) &
+        bind(C, name="rm_htconv_pin_fin_efficiency_convective_tip") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: ml
+      real(c_double), value :: tip_parameter
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_pin_fin_efficiency_convective_tip
+    function c_pin_fin_efficiency_convective_tip_f32(ml, tip_parameter, out, detail) &
+        bind(C, name="rm_htconv_pin_fin_efficiency_convective_tip_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: ml
+      real(c_float), value :: tip_parameter
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_pin_fin_efficiency_convective_tip_f32
+    function c_corrected_fin_length(length, area_over_perimeter, out, detail) &
+        bind(C, name="rm_htconv_corrected_fin_length") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: length
+      real(c_double), value :: area_over_perimeter
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_corrected_fin_length
+    function c_corrected_fin_length_f32(length, area_over_perimeter, out, detail) &
+        bind(C, name="rm_htconv_corrected_fin_length_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: length
+      real(c_float), value :: area_over_perimeter
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_corrected_fin_length_f32
+    function c_overall_surface_efficiency(fin_efficiency, fin_area, total_area, out, detail) &
+        bind(C, name="rm_htconv_overall_surface_efficiency") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: fin_efficiency
+      real(c_double), value :: fin_area
+      real(c_double), value :: total_area
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_overall_surface_efficiency
+    function c_overall_surface_efficiency_f32(fin_efficiency, fin_area, total_area, out, detail) &
+        bind(C, name="rm_htconv_overall_surface_efficiency_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: fin_efficiency
+      real(c_float), value :: fin_area
+      real(c_float), value :: total_area
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_overall_surface_efficiency_f32
+    function c_annular_fin_efficiency_adiabatic_tip(inner_mr, outer_mr, out, detail) &
+        bind(C, name="rm_htconv_annular_fin_efficiency_adiabatic_tip") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: inner_mr
+      real(c_double), value :: outer_mr
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_annular_fin_efficiency_adiabatic_tip
+    function c_annular_fin_efficiency_adiabatic_tip_f32(inner_mr, outer_mr, out, detail) &
+        bind(C, name="rm_htconv_annular_fin_efficiency_adiabatic_tip_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: inner_mr
+      real(c_float), value :: outer_mr
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_annular_fin_efficiency_adiabatic_tip_f32
+    function c_annular_fin_efficiency_convective_tip(inner_mr, outer_mr, tip_parameter, out, detail) &
+        bind(C, name="rm_htconv_annular_fin_efficiency_convective_tip") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: inner_mr
+      real(c_double), value :: outer_mr
+      real(c_double), value :: tip_parameter
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_annular_fin_efficiency_convective_tip
+    function c_annular_fin_efficiency_convective_tip_f32(inner_mr, outer_mr, tip_parameter, out, detail) &
+        bind(C, name="rm_htconv_annular_fin_efficiency_convective_tip_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: inner_mr
+      real(c_float), value :: outer_mr
+      real(c_float), value :: tip_parameter
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_annular_fin_efficiency_convective_tip_f32
   end interface
 
 contains
@@ -2668,5 +2828,213 @@ contains
     status = c_kuehn_goldstein_horizontal_cylinder_nusselt_f32(ra, pr, result, local)
     if (present(detail)) detail = local
   end subroutine kuehn_goldstein_horizontal_cylinder_nusselt_f32
+
+  !> straight_fin_efficiency_adiabatic_tip: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine straight_fin_efficiency_adiabatic_tip(ml, result, status, detail)
+    real(c_double), intent(in) :: ml
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_straight_fin_efficiency_adiabatic_tip(ml, result, local)
+    if (present(detail)) detail = local
+  end subroutine straight_fin_efficiency_adiabatic_tip
+
+  !> straight_fin_efficiency_adiabatic_tip_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine straight_fin_efficiency_adiabatic_tip_f32(ml, result, status, detail)
+    real(c_float), intent(in) :: ml
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_straight_fin_efficiency_adiabatic_tip_f32(ml, result, local)
+    if (present(detail)) detail = local
+  end subroutine straight_fin_efficiency_adiabatic_tip_f32
+
+  !> straight_fin_efficiency_convective_tip: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine straight_fin_efficiency_convective_tip(ml, tip_parameter, result, status, detail)
+    real(c_double), intent(in) :: ml
+    real(c_double), intent(in) :: tip_parameter
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_straight_fin_efficiency_convective_tip(ml, tip_parameter, result, local)
+    if (present(detail)) detail = local
+  end subroutine straight_fin_efficiency_convective_tip
+
+  !> straight_fin_efficiency_convective_tip_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine straight_fin_efficiency_convective_tip_f32(ml, tip_parameter, result, status, detail)
+    real(c_float), intent(in) :: ml
+    real(c_float), intent(in) :: tip_parameter
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_straight_fin_efficiency_convective_tip_f32(ml, tip_parameter, result, local)
+    if (present(detail)) detail = local
+  end subroutine straight_fin_efficiency_convective_tip_f32
+
+  !> pin_fin_efficiency_adiabatic_tip: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine pin_fin_efficiency_adiabatic_tip(ml, result, status, detail)
+    real(c_double), intent(in) :: ml
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_pin_fin_efficiency_adiabatic_tip(ml, result, local)
+    if (present(detail)) detail = local
+  end subroutine pin_fin_efficiency_adiabatic_tip
+
+  !> pin_fin_efficiency_adiabatic_tip_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine pin_fin_efficiency_adiabatic_tip_f32(ml, result, status, detail)
+    real(c_float), intent(in) :: ml
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_pin_fin_efficiency_adiabatic_tip_f32(ml, result, local)
+    if (present(detail)) detail = local
+  end subroutine pin_fin_efficiency_adiabatic_tip_f32
+
+  !> pin_fin_efficiency_convective_tip: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine pin_fin_efficiency_convective_tip(ml, tip_parameter, result, status, detail)
+    real(c_double), intent(in) :: ml
+    real(c_double), intent(in) :: tip_parameter
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_pin_fin_efficiency_convective_tip(ml, tip_parameter, result, local)
+    if (present(detail)) detail = local
+  end subroutine pin_fin_efficiency_convective_tip
+
+  !> pin_fin_efficiency_convective_tip_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine pin_fin_efficiency_convective_tip_f32(ml, tip_parameter, result, status, detail)
+    real(c_float), intent(in) :: ml
+    real(c_float), intent(in) :: tip_parameter
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_pin_fin_efficiency_convective_tip_f32(ml, tip_parameter, result, local)
+    if (present(detail)) detail = local
+  end subroutine pin_fin_efficiency_convective_tip_f32
+
+  !> corrected_fin_length: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine corrected_fin_length(length, area_over_perimeter, result, status, detail)
+    real(c_double), intent(in) :: length
+    real(c_double), intent(in) :: area_over_perimeter
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_corrected_fin_length(length, area_over_perimeter, result, local)
+    if (present(detail)) detail = local
+  end subroutine corrected_fin_length
+
+  !> corrected_fin_length_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine corrected_fin_length_f32(length, area_over_perimeter, result, status, detail)
+    real(c_float), intent(in) :: length
+    real(c_float), intent(in) :: area_over_perimeter
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_corrected_fin_length_f32(length, area_over_perimeter, result, local)
+    if (present(detail)) detail = local
+  end subroutine corrected_fin_length_f32
+
+  !> overall_surface_efficiency: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine overall_surface_efficiency(fin_efficiency, fin_area, total_area, result, status, detail)
+    real(c_double), intent(in) :: fin_efficiency
+    real(c_double), intent(in) :: fin_area
+    real(c_double), intent(in) :: total_area
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_overall_surface_efficiency(fin_efficiency, fin_area, total_area, result, local)
+    if (present(detail)) detail = local
+  end subroutine overall_surface_efficiency
+
+  !> overall_surface_efficiency_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine overall_surface_efficiency_f32(fin_efficiency, fin_area, total_area, result, status, detail)
+    real(c_float), intent(in) :: fin_efficiency
+    real(c_float), intent(in) :: fin_area
+    real(c_float), intent(in) :: total_area
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_overall_surface_efficiency_f32(fin_efficiency, fin_area, total_area, result, local)
+    if (present(detail)) detail = local
+  end subroutine overall_surface_efficiency_f32
+
+  !> annular_fin_efficiency_adiabatic_tip: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine annular_fin_efficiency_adiabatic_tip(inner_mr, outer_mr, result, status, detail)
+    real(c_double), intent(in) :: inner_mr
+    real(c_double), intent(in) :: outer_mr
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_annular_fin_efficiency_adiabatic_tip(inner_mr, outer_mr, result, local)
+    if (present(detail)) detail = local
+  end subroutine annular_fin_efficiency_adiabatic_tip
+
+  !> annular_fin_efficiency_adiabatic_tip_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine annular_fin_efficiency_adiabatic_tip_f32(inner_mr, outer_mr, result, status, detail)
+    real(c_float), intent(in) :: inner_mr
+    real(c_float), intent(in) :: outer_mr
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_annular_fin_efficiency_adiabatic_tip_f32(inner_mr, outer_mr, result, local)
+    if (present(detail)) detail = local
+  end subroutine annular_fin_efficiency_adiabatic_tip_f32
+
+  !> annular_fin_efficiency_convective_tip: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine annular_fin_efficiency_convective_tip(inner_mr, outer_mr, tip_parameter, result, status, detail)
+    real(c_double), intent(in) :: inner_mr
+    real(c_double), intent(in) :: outer_mr
+    real(c_double), intent(in) :: tip_parameter
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_annular_fin_efficiency_convective_tip(inner_mr, outer_mr, tip_parameter, result, local)
+    if (present(detail)) detail = local
+  end subroutine annular_fin_efficiency_convective_tip
+
+  !> annular_fin_efficiency_convective_tip_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine annular_fin_efficiency_convective_tip_f32(inner_mr, outer_mr, tip_parameter, result, status, detail)
+    real(c_float), intent(in) :: inner_mr
+    real(c_float), intent(in) :: outer_mr
+    real(c_float), intent(in) :: tip_parameter
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_annular_fin_efficiency_convective_tip_f32(inner_mr, outer_mr, tip_parameter, result, local)
+    if (present(detail)) detail = local
+  end subroutine annular_fin_efficiency_convective_tip_f32
 
 end module ricemath_htconv

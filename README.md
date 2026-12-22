@@ -3114,6 +3114,8 @@ The named sources are:
 The crate code is new. No code of another library was ported.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/PROVENANCE.md) has the details and the table of citations.
 
+Fin APIs are also available in C, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL. See their language pages for calls and input units.
+
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md) has the full list.

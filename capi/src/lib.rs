@@ -494,6 +494,15 @@ export! { floats, "Richardson number `Gr / Re^2`.", rm_htconv_richardson_number,
 export! { floats, "Popiel-Churchill vertical cylinder natural convection Nusselt number.", rm_htconv_popiel_churchill_vertical_cylinder_nusselt, rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32, ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt, ra, pr, l_over_d }
 export! { floats, "Kuehn-Goldstein horizontal cylinder natural convection Nusselt number.", rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt, rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32, ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt, ra, pr }
 
+export! { floats, "Straight fin efficiency adiabatic tip; see fin input units and limits.", rm_htconv_straight_fin_efficiency_adiabatic_tip, rm_htconv_straight_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::straight_fin_efficiency_adiabatic_tip, ml }
+export! { floats, "Straight fin efficiency convective tip; see fin input units and limits.", rm_htconv_straight_fin_efficiency_convective_tip, rm_htconv_straight_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::straight_fin_efficiency_convective_tip, ml, tip_parameter }
+export! { floats, "Pin fin efficiency adiabatic tip; see fin input units and limits.", rm_htconv_pin_fin_efficiency_adiabatic_tip, rm_htconv_pin_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::pin_fin_efficiency_adiabatic_tip, ml }
+export! { floats, "Pin fin efficiency convective tip; see fin input units and limits.", rm_htconv_pin_fin_efficiency_convective_tip, rm_htconv_pin_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::pin_fin_efficiency_convective_tip, ml, tip_parameter }
+export! { floats, "Corrected fin length; see fin input units and limits.", rm_htconv_corrected_fin_length, rm_htconv_corrected_fin_length_f32, ricemath_ht_conv::fin::corrected_fin_length, length, area_over_perimeter }
+export! { floats, "Overall surface efficiency; see fin input units and limits.", rm_htconv_overall_surface_efficiency, rm_htconv_overall_surface_efficiency_f32, ricemath_ht_conv::fin::overall_surface_efficiency, fin_efficiency, fin_area, total_area }
+export! { floats, "Annular fin efficiency adiabatic tip; see fin input units and limits.", rm_htconv_annular_fin_efficiency_adiabatic_tip, rm_htconv_annular_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip, inner_mr, outer_mr }
+export! { floats, "Annular fin efficiency convective tip; see fin input units and limits.", rm_htconv_annular_fin_efficiency_convective_tip, rm_htconv_annular_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip, inner_mr, outer_mr, tip_parameter }
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {

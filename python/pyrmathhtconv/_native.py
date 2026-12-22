@@ -45,6 +45,14 @@ globe_dropkin_horizontal_enclosure_nusselt:f f;catton_vertical_enclosure_nusselt
 macgregor_emery_vertical_enclosure_nusselt:f f f;concentric_cylinders_conductivity_ratio:f f f;
 concentric_spheres_conductivity_ratio:f f f;zukauskas_tube_bank_nusselt:i32 f f f f;
 zukauskas_row_correction:i32 u32;tube_bank_max_velocity_ratio:i32 f f;
+straight_fin_efficiency_adiabatic_tip:f;
+straight_fin_efficiency_convective_tip:f f;
+pin_fin_efficiency_adiabatic_tip:f;
+pin_fin_efficiency_convective_tip:f f;
+corrected_fin_length:f f;
+overall_surface_efficiency:f f f;
+annular_fin_efficiency_adiabatic_tip:f f;
+annular_fin_efficiency_convective_tip:f f f;
 """.replace("\n", "").split(";")
     if entry
 }

@@ -9,6 +9,7 @@
 #include <errhandlingapi.h>
 #include <string.h>
 #include <math.h>
+#include <float.h>
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
 
@@ -276,12 +277,14 @@ static void docs_check(HMODULE library) {
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
-#define TEST_E2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10000, 0.7), &expected); invalid(call(-1, 0.7)); } while (0)
-#define TEST_E3(name) do { double c = strstr(#name, "conductivity_ratio") != NULL ? 2 : 0.02; Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, c, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10000, 0.7, c), &expected); invalid(call(-1, 0.7, c)); } while (0)
+#define TEST_E2(name) do { double a = strstr(#name, "annular_fin") != NULL ? 0.5 : 10000; double b = strstr(#name, "annular_fin") != NULL ? 1 : 0.7; Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(a, b, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(a, b), &expected); invalid(call(-1, b)); } while (0)
+#define TEST_E3(name) do { double a = 10000; double b = 0.7; double c = strstr(#name, "conductivity_ratio") != NULL ? 2 : 0.02; Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    if (strstr(#name, "annular_fin") != NULL) { a = 0.5; b = 1; c = 0.125; } \
+    if (strcmp(#name, "overall_surface_efficiency") == 0) { a = 0.5; b = 1; c = 2; } \
+    check(rm_htconv_##name(a, b, c, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(a, b, c), &expected); invalid(call(-1, b, c)); } while (0)
 #define TEST_E4(name) do { Call4 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(1000, 0.7, 0.1, 1, &expected, NULL) == 0, "C success " #name); \
     numeric(call(1000, 0.7, 0.1, 1), &expected); invalid(call(-1, 0.7, 0.1, 1)); } while (0)
@@ -374,6 +377,89 @@ static void (*const tests[])(HMODULE) = {
 #include "udf_list.h"
 };
 #undef UDF
+static void fin_reference(HMODULE library, const char *name, double args[5], double expected, double tolerance) {
+    char procedure[128];
+    (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
+    size_t arity = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        if (strcmp(rows[i].procedure, procedure) == 0) { arity = strlen(rows[i].shape) - 2; }
+    }
+    FARPROC address = GetProcAddress(library, procedure);
+    check(address != NULL && arity > 0, "fin export exists");
+    if (address == NULL || arity == 0) { return; }
+    const XLOPER12 *result = invoke(address, args, arity);
+    check(result != NULL && result->xltype == xltypeNum &&
+          fabs(result->val.num - expected) <= tolerance * fabs(expected), "fin reference tolerance");
+    args[0] = -1;
+    result = invoke(address, args, arity);
+    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "fin invalid input");
+}
+static void fin_examples(HMODULE library) {
+    static const struct { const char *name; double args[5]; double expected; } examples[] = {
+        {"straight_fin_efficiency_adiabatic_tip", {0.0}, 1.0},
+        {"straight_fin_efficiency_convective_tip", {0.0, 0.0}, 1.0},
+        {"pin_fin_efficiency_adiabatic_tip", {0.0}, 1.0},
+        {"pin_fin_efficiency_convective_tip", {0.0, 0.0}, 1.0},
+        {"corrected_fin_length", {1.0, 1.0}, 2.0},
+        {"overall_surface_efficiency", {0.5, 1.0, 2.0}, 0.75},
+        {"annular_fin_efficiency_adiabatic_tip", {1.0, 1.0}, 1.0},
+        {"annular_fin_efficiency_convective_tip", {1.0, 1.0, 1.0}, 1.0},
+    };
+    for (size_t i = 0; i < sizeof examples / sizeof examples[0]; ++i) {
+        double args[5];
+        memcpy(args, examples[i].args, sizeof args);
+        fin_reference(library, examples[i].name, args, examples[i].expected, 0);
+    }
+}
+static int fin_numbers(const char *text, double *values, size_t count) {
+    const char *cursor = text;
+    for (size_t i = 0; i < count; ++i) {
+        char *end;
+        errno = 0;
+        values[i] = strtod(cursor, &end);
+        if (end == cursor || errno != 0 || !(values[i] <= DBL_MAX && values[i] >= -DBL_MAX)) { return 0; }
+        cursor = end;
+    }
+    return strspn(cursor, " \t\r\n") == strlen(cursor);
+}
+static void fin_replay(HMODULE library) {
+    fin_examples(library);
+    FILE *file = fopen("tests/data/fin/fin.tsv", "r");
+    check(file != NULL, "fin references required");
+    if (file == NULL) { return; }
+    char line[1024]; unsigned count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+        char *separator = strchr(line, '\t');
+        check(separator != NULL, "fin reference columns");
+        if (separator == NULL) { continue; }
+        *separator = '\0';
+        double numbers[5];
+        const int parsed = fin_numbers(separator + 1, numbers, 5);
+        check(parsed, "fin reference numbers");
+        if (!parsed) { continue; }
+        double a[5] = {numbers[0], numbers[1], numbers[2], 0, 0};
+        fin_reference(library, line, a, numbers[3], numbers[4] * 0x1p-52); ++count;
+    }
+    (void)fclose(file);
+    check(count > 200, "fin reference coverage");
+    file = fopen("tests/data/fin/annular_fin.tsv", "r");
+    check(file != NULL, "annular references required");
+    if (file == NULL) { return; }
+    count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "inner_mr", 8) == 0) { continue; }
+        double numbers[4];
+        const int parsed = fin_numbers(line, numbers, 4);
+        check(parsed, "annular reference numbers");
+        if (!parsed) { continue; }
+        double a[5] = {numbers[0], numbers[1], numbers[2], 0, 0};
+        fin_reference(library, "annular_fin_efficiency_convective_tip", a, numbers[3], 2e-11); ++count;
+    }
+    (void)fclose(file);
+    check(count > 20, "annular reference coverage");
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     coverage();
@@ -388,6 +474,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) { tests[i](library); }
     docs_check(library);
+    fin_replay(library);
     replay(library, argv[2]);
     address = GetProcAddress(library, "xlAddInManagerInfo12"); Info info;
     if (address == NULL) { return 2; }

@@ -32,6 +32,17 @@ _ARGS = (
     "ra pr diameter_ratio;ra pr diameter_ratio;layout re pr pr_wall st_over_sl;"
     "layout rows;layout st_over_d sl_over_d"
 )
+_ARGS += (
+    ""
+    ";ml"
+    ";ml tip_parameter"
+    ";ml"
+    ";ml tip_parameter"
+    ";length area_over_perimeter"
+    ";fin_efficiency fin_area total_area"
+    ";inner_mr outer_mr"
+    ";inner_mr outer_mr tip_parameter"
+)
 FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 

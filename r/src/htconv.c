@@ -1664,6 +1664,238 @@ static SEXP call_kuehn_goldstein_horizontal_cylinder_nusselt(SEXP args, int use_
     return pack_result(status, value, range, &detail);
 }
 
+static SEXP call_straight_fin_efficiency_adiabatic_tip(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("straight_fin_efficiency_adiabatic_tip expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_straight_fin_efficiency_adiabatic_tip_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_straight_fin_efficiency_adiabatic_tip(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_straight_fin_efficiency_convective_tip(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("straight_fin_efficiency_convective_tip expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_straight_fin_efficiency_convective_tip_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_straight_fin_efficiency_convective_tip(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_pin_fin_efficiency_adiabatic_tip(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("pin_fin_efficiency_adiabatic_tip expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_pin_fin_efficiency_adiabatic_tip_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_pin_fin_efficiency_adiabatic_tip(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_pin_fin_efficiency_convective_tip(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("pin_fin_efficiency_convective_tip expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_pin_fin_efficiency_convective_tip_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_pin_fin_efficiency_convective_tip(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_corrected_fin_length(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("corrected_fin_length expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_corrected_fin_length_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_corrected_fin_length(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_overall_surface_efficiency(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("overall_surface_efficiency expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_overall_surface_efficiency_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_overall_surface_efficiency(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_annular_fin_efficiency_adiabatic_tip(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("annular_fin_efficiency_adiabatic_tip expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_annular_fin_efficiency_adiabatic_tip_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_annular_fin_efficiency_adiabatic_tip(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_annular_fin_efficiency_convective_tip(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("annular_fin_efficiency_convective_tip expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_annular_fin_efficiency_convective_tip_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_annular_fin_efficiency_convective_tip(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
 static const struct {
     const char *name;
     SEXP (*call)(SEXP, int);
@@ -1722,6 +1954,14 @@ static const struct {
     {"richardson_number", call_richardson_number},
     {"popiel_churchill_vertical_cylinder_nusselt", call_popiel_churchill_vertical_cylinder_nusselt},
     {"kuehn_goldstein_horizontal_cylinder_nusselt", call_kuehn_goldstein_horizontal_cylinder_nusselt},
+    {"straight_fin_efficiency_adiabatic_tip", call_straight_fin_efficiency_adiabatic_tip},
+    {"straight_fin_efficiency_convective_tip", call_straight_fin_efficiency_convective_tip},
+    {"pin_fin_efficiency_adiabatic_tip", call_pin_fin_efficiency_adiabatic_tip},
+    {"pin_fin_efficiency_convective_tip", call_pin_fin_efficiency_convective_tip},
+    {"corrected_fin_length", call_corrected_fin_length},
+    {"overall_surface_efficiency", call_overall_surface_efficiency},
+    {"annular_fin_efficiency_adiabatic_tip", call_annular_fin_efficiency_adiabatic_tip},
+    {"annular_fin_efficiency_convective_tip", call_annular_fin_efficiency_convective_tip},
 };
 
 SEXP ricemath_htconv_call(SEXP name, SEXP args, SEXP use_f32) {

@@ -3,6 +3,7 @@
 # Run from anywhere: cobol/tools/run_tests.sh  (needs cobc, GnuCOBOL 3 or later)
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
+export COB_CC="${COB_CC:-$(command -p -v cc)}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 command -v cobc >/dev/null 2>&1 || { echo "cobol: required tool cobc is not installed" >&2; exit 1; }
@@ -14,13 +15,14 @@ mkdir -p target/cobol
 cargo run --offline --locked -j 2 --quiet -p ricemath-ht-conv-wasm --example fixture_results \
   > target/cobol/fixture_results.tsv
 lib="$root/target/release/libricemath_ht_conv_capi.a"
-for program in replay errors; do
-  cobc -x -free -I cobol/copy -o "target/cobol/$program" "cobol/test/$program.cob" \
+for program in replay errors fin; do
+  cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -A "-include $root/cobol/copy/htconv_abi.h" -I cobol/copy -o "target/cobol/$program" "cobol/test/$program.cob" \
     "$lib" -ldl -lpthread -lm
 done
-cobc -x -free -I cobol/copy -o target/cobol/nusselt cobol/examples/nusselt.cob \
+cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -A "-include $root/cobol/copy/htconv_abi.h" -I cobol/copy -o target/cobol/nusselt cobol/examples/nusselt.cob \
   "$lib" -ldl -lpthread -lm
 RICEMATH_HT_CONV_RESULTS="$root/target/cobol/fixture_results.tsv" target/cobol/replay
 target/cobol/errors
+target/cobol/fin
 target/cobol/nusselt | diff - cobol/examples/nusselt.out
 echo "cobol tests ok"

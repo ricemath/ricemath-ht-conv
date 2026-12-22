@@ -58,7 +58,15 @@
   mixed_convection_nusselt = list(names = c("nu_forced", "nu_natural", "exponent", "assisting"), kinds = c("number", "number", "number", "assisting")),
   richardson_number = list(names = c("gr", "re"), kinds = c("number", "number")),
   popiel_churchill_vertical_cylinder_nusselt = list(names = c("ra", "pr", "l_over_d"), kinds = c("number", "number", "number")),
-  kuehn_goldstein_horizontal_cylinder_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number"))
+  kuehn_goldstein_horizontal_cylinder_nusselt = list(names = c("ra", "pr"), kinds = c("number", "number")),
+  straight_fin_efficiency_adiabatic_tip = list(names = c("ml"), kinds = c("number")),
+  straight_fin_efficiency_convective_tip = list(names = c("ml", "tip_parameter"), kinds = c("number", "number")),
+  pin_fin_efficiency_adiabatic_tip = list(names = c("ml"), kinds = c("number")),
+  pin_fin_efficiency_convective_tip = list(names = c("ml", "tip_parameter"), kinds = c("number", "number")),
+  corrected_fin_length = list(names = c("length", "area_over_perimeter"), kinds = c("number", "number")),
+  overall_surface_efficiency = list(names = c("fin_efficiency", "fin_area", "total_area"), kinds = c("number", "number", "number")),
+  annular_fin_efficiency_adiabatic_tip = list(names = c("inner_mr", "outer_mr"), kinds = c("number", "number")),
+  annular_fin_efficiency_convective_tip = list(names = c("inner_mr", "outer_mr", "tip_parameter"), kinds = c("number", "number", "number"))
 )
 
 .as_heat_flow <- function(value) {
@@ -625,5 +633,69 @@ kuehn_goldstein_horizontal_cylinder_nusselt <- function(ra, pr) {
 
 kuehn_goldstein_horizontal_cylinder_nusselt_f32 <- function(ra, pr) {
   .htconv_invoke("kuehn_goldstein_horizontal_cylinder_nusselt", list(ra, pr), TRUE)
+}
+
+straight_fin_efficiency_adiabatic_tip <- function(ml) {
+  .htconv_invoke("straight_fin_efficiency_adiabatic_tip", list(ml), FALSE)
+}
+
+straight_fin_efficiency_adiabatic_tip_f32 <- function(ml) {
+  .htconv_invoke("straight_fin_efficiency_adiabatic_tip", list(ml), TRUE)
+}
+
+straight_fin_efficiency_convective_tip <- function(ml, tip_parameter) {
+  .htconv_invoke("straight_fin_efficiency_convective_tip", list(ml, tip_parameter), FALSE)
+}
+
+straight_fin_efficiency_convective_tip_f32 <- function(ml, tip_parameter) {
+  .htconv_invoke("straight_fin_efficiency_convective_tip", list(ml, tip_parameter), TRUE)
+}
+
+pin_fin_efficiency_adiabatic_tip <- function(ml) {
+  .htconv_invoke("pin_fin_efficiency_adiabatic_tip", list(ml), FALSE)
+}
+
+pin_fin_efficiency_adiabatic_tip_f32 <- function(ml) {
+  .htconv_invoke("pin_fin_efficiency_adiabatic_tip", list(ml), TRUE)
+}
+
+pin_fin_efficiency_convective_tip <- function(ml, tip_parameter) {
+  .htconv_invoke("pin_fin_efficiency_convective_tip", list(ml, tip_parameter), FALSE)
+}
+
+pin_fin_efficiency_convective_tip_f32 <- function(ml, tip_parameter) {
+  .htconv_invoke("pin_fin_efficiency_convective_tip", list(ml, tip_parameter), TRUE)
+}
+
+corrected_fin_length <- function(length, area_over_perimeter) {
+  .htconv_invoke("corrected_fin_length", list(length, area_over_perimeter), FALSE)
+}
+
+corrected_fin_length_f32 <- function(length, area_over_perimeter) {
+  .htconv_invoke("corrected_fin_length", list(length, area_over_perimeter), TRUE)
+}
+
+overall_surface_efficiency <- function(fin_efficiency, fin_area, total_area) {
+  .htconv_invoke("overall_surface_efficiency", list(fin_efficiency, fin_area, total_area), FALSE)
+}
+
+overall_surface_efficiency_f32 <- function(fin_efficiency, fin_area, total_area) {
+  .htconv_invoke("overall_surface_efficiency", list(fin_efficiency, fin_area, total_area), TRUE)
+}
+
+annular_fin_efficiency_adiabatic_tip <- function(inner_mr, outer_mr) {
+  .htconv_invoke("annular_fin_efficiency_adiabatic_tip", list(inner_mr, outer_mr), FALSE)
+}
+
+annular_fin_efficiency_adiabatic_tip_f32 <- function(inner_mr, outer_mr) {
+  .htconv_invoke("annular_fin_efficiency_adiabatic_tip", list(inner_mr, outer_mr), TRUE)
+}
+
+annular_fin_efficiency_convective_tip <- function(inner_mr, outer_mr, tip_parameter) {
+  .htconv_invoke("annular_fin_efficiency_convective_tip", list(inner_mr, outer_mr, tip_parameter), FALSE)
+}
+
+annular_fin_efficiency_convective_tip_f32 <- function(inner_mr, outer_mr, tip_parameter) {
+  .htconv_invoke("annular_fin_efficiency_convective_tip", list(inner_mr, outer_mr, tip_parameter), TRUE)
 }
 

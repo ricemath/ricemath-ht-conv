@@ -1190,6 +1190,182 @@ static int32_t call_kuehn_goldstein_horizontal_cylinder_nusselt_f32(const double
     }
     return code;
 }
+static int32_t call_straight_fin_efficiency_adiabatic_tip(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_straight_fin_efficiency_adiabatic_tip(a[0], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_straight_fin_efficiency_adiabatic_tip_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_straight_fin_efficiency_adiabatic_tip_f32((float)a[0], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_straight_fin_efficiency_convective_tip(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_straight_fin_efficiency_convective_tip(a[0], a[1], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_straight_fin_efficiency_convective_tip_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_straight_fin_efficiency_convective_tip_f32((float)a[0], (float)a[1], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_pin_fin_efficiency_adiabatic_tip(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_pin_fin_efficiency_adiabatic_tip(a[0], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_pin_fin_efficiency_adiabatic_tip_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_pin_fin_efficiency_adiabatic_tip_f32((float)a[0], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_pin_fin_efficiency_convective_tip(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_pin_fin_efficiency_convective_tip(a[0], a[1], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_pin_fin_efficiency_convective_tip_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_pin_fin_efficiency_convective_tip_f32((float)a[0], (float)a[1], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_corrected_fin_length(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_corrected_fin_length(a[0], a[1], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_corrected_fin_length_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_corrected_fin_length_f32((float)a[0], (float)a[1], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_overall_surface_efficiency(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_overall_surface_efficiency(a[0], a[1], a[2], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_overall_surface_efficiency_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_overall_surface_efficiency_f32((float)a[0], (float)a[1], (float)a[2], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_annular_fin_efficiency_adiabatic_tip(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_annular_fin_efficiency_adiabatic_tip(a[0], a[1], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_annular_fin_efficiency_adiabatic_tip_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_annular_fin_efficiency_adiabatic_tip_f32((float)a[0], (float)a[1], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_annular_fin_efficiency_convective_tip(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_annular_fin_efficiency_convective_tip(a[0], a[1], a[2], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_annular_fin_efficiency_convective_tip_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_annular_fin_efficiency_convective_tip_f32((float)a[0], (float)a[1], (float)a[2], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
 typedef int32_t (*rm_mex_fn)(const double *, double *, int32_t *,
     rm_htconv_error_detail *);
 typedef struct rm_mex_entry {
@@ -1255,6 +1431,14 @@ static const rm_mex_entry rm_mex_table[] = {
     {"richardson_number", 2, "dd", "gr,re", call_richardson_number, call_richardson_number_f32},
     {"popiel_churchill_vertical_cylinder_nusselt", 3, "ddd", "ra,pr,l_over_d", call_popiel_churchill_vertical_cylinder_nusselt, call_popiel_churchill_vertical_cylinder_nusselt_f32},
     {"kuehn_goldstein_horizontal_cylinder_nusselt", 2, "dd", "ra,pr", call_kuehn_goldstein_horizontal_cylinder_nusselt, call_kuehn_goldstein_horizontal_cylinder_nusselt_f32},
+    {"straight_fin_efficiency_adiabatic_tip", 1, "d", "ml", call_straight_fin_efficiency_adiabatic_tip, call_straight_fin_efficiency_adiabatic_tip_f32},
+    {"straight_fin_efficiency_convective_tip", 2, "dd", "ml,tip_parameter", call_straight_fin_efficiency_convective_tip, call_straight_fin_efficiency_convective_tip_f32},
+    {"pin_fin_efficiency_adiabatic_tip", 1, "d", "ml", call_pin_fin_efficiency_adiabatic_tip, call_pin_fin_efficiency_adiabatic_tip_f32},
+    {"pin_fin_efficiency_convective_tip", 2, "dd", "ml,tip_parameter", call_pin_fin_efficiency_convective_tip, call_pin_fin_efficiency_convective_tip_f32},
+    {"corrected_fin_length", 2, "dd", "length,area_over_perimeter", call_corrected_fin_length, call_corrected_fin_length_f32},
+    {"overall_surface_efficiency", 3, "ddd", "fin_efficiency,fin_area,total_area", call_overall_surface_efficiency, call_overall_surface_efficiency_f32},
+    {"annular_fin_efficiency_adiabatic_tip", 2, "dd", "inner_mr,outer_mr", call_annular_fin_efficiency_adiabatic_tip, call_annular_fin_efficiency_adiabatic_tip_f32},
+    {"annular_fin_efficiency_convective_tip", 3, "ddd", "inner_mr,outer_mr,tip_parameter", call_annular_fin_efficiency_convective_tip, call_annular_fin_efficiency_convective_tip_f32},
 };
-#define RM_MEX_COUNT 54
+#define RM_MEX_COUNT 62
 #endif

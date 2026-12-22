@@ -495,6 +495,19 @@ functions! {
         );
     }
 
+    fn fin_names() -> [&'static str; 8] {
+        [
+            "straight_fin_efficiency_adiabatic_tip",
+            "straight_fin_efficiency_convective_tip",
+            "pin_fin_efficiency_adiabatic_tip",
+            "pin_fin_efficiency_convective_tip",
+            "corrected_fin_length",
+            "overall_surface_efficiency",
+            "annular_fin_efficiency_adiabatic_tip",
+            "annular_fin_efficiency_convective_tip",
+        ]
+    }
+
     /// D5.1, D5.6, D5.7 (inventory, constants, kind decoding, version).
     #[test]
     fn present_c_surface_inventory_and_abi() {
@@ -509,6 +522,7 @@ functions! {
             .filter(|n| !n.starts_with("rm_htconv_") && !n.starts_with('_'))
             .collect();
         assert_eq!(names.len(), 54);
+        let names: Vec<_> = names.into_iter().chain(fin_names()).collect();
         for n in &names {
             for suffix in ["", "_f32"] {
                 let decl = format!(" rm_htconv_{n}{suffix}(");

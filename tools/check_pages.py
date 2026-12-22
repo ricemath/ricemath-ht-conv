@@ -133,14 +133,16 @@ def run(root: Path) -> list[str]:
                                "go/README.md", "r/README.md", "java/README.md")]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     fin_path = root / "src/fin.rs"
-    # Fin APIs ship in Rust first; other pages describe their existing bindings.
+    # The four deferred language pages retain their pre-fin binding surface.
     rust_only = set()
     if fin_path.is_file():
         rust_only = set(re.findall(r"(?m)^pub fn (\w+)", fin_path.read_text(encoding="utf-8")))
     for page in pages:
         if page.is_file():
             body = page.read_text(encoding="utf-8")
-            page_names = public if page == root / "README.md" else public - rust_only
+            deferred = ("go/README.md", "wasm/js/README.md", "docs/ada.md", "docs/excel.md")
+            page_names = (public - rust_only
+                          if page.relative_to(root).as_posix() in deferred else public)
             faults += check_page(body, str(page.relative_to(root)), sorted(page_names), plain)
     return faults
 

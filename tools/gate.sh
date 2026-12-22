@@ -554,6 +554,7 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" RICEMATH_HT_CONV_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 python/tests/fin_replay.py
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 require_tool maturin
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathhtconv/_lib
@@ -596,6 +597,7 @@ sys.exit(
     RICEMATH_HT_CONV_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
     RICEMATH_HT_CONV_REQUIRE_PYO3=1 \
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
+  env -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" "$wheel_root/python/tests/fin_replay.py"
 )
 rm -rf python/pyrmathhtconv/_lib
 
@@ -786,4 +788,9 @@ mkdir -p target/r-lib
 R CMD INSTALL -l target/r-lib --no-multiarch --preclean r
 Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", package = "ricemath.htconv", load_package = "installed", stop_on_failure = TRUE)'
 
-printf '\nGATE GREEN\n'
+step "Fortran and COBOL: generated bindings and reference tests"
+python3 -I fortran/tools/gen_binding.py --check
+nice -n 10 bash fortran/tools/run_tests.sh
+nice -n 10 bash cobol/tools/run_tests.sh
+
+printf '\nGATE GREEN\n' 

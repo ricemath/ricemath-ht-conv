@@ -63,6 +63,16 @@ FUNCTIONS = (
     "zukauskas_row_correction",
     "tube_bank_max_velocity_ratio",
 )
+FUNCTIONS += (
+    "straight_fin_efficiency_adiabatic_tip",
+    "straight_fin_efficiency_convective_tip",
+    "pin_fin_efficiency_adiabatic_tip",
+    "pin_fin_efficiency_convective_tip",
+    "corrected_fin_length",
+    "overall_surface_efficiency",
+    "annular_fin_efficiency_adiabatic_tip",
+    "annular_fin_efficiency_convective_tip",
+)
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
 _EXPORTS = list(chain(sorted(_CLASSES), (n + s for n in FUNCTIONS for s in ("", "_f32"))))

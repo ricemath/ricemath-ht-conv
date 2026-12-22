@@ -1,5 +1,7 @@
 # Release notes
 
+- Add all eight fin APIs to C, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL.
+
 This file lists what is new for a user in each release.
 
 ## 0.1.2 (2026-12-14)

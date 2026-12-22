@@ -171,17 +171,16 @@ def module(funcs: list) -> str:
     for name, args, prec in funcs:
         est = "htconv_estimate" if prec == "f64" else "htconv_estimate_f32"
         arglist = ", ".join([x for _, x in args] + ["out", "detail"])
-        lines.append(f"    function c_{name}({arglist}) &")
-        lines.append(f'        bind(C, name="rm_htconv_{name}") result(code)')
-        lines.append(f"      import :: c_double, c_float, c_int32_t, {est}, htconv_error_detail")
+        lines.extend((f"    function c_{name}({arglist}) &",
+                      f'        bind(C, name="rm_htconv_{name}") result(code)',
+                      f"      import :: c_double, c_float, c_int32_t, {est}, htconv_error_detail"))
         for ct, an in args:
             lines.append(f"      {KIND[ct]}, value :: {an}")
-        lines.append(f"      type({est}), intent(inout) :: out")
-        lines.append("      type(htconv_error_detail), intent(inout) :: detail")
-        lines.append("      integer(c_int32_t) :: code")
-        lines.append(f"    end function c_{name}")
-    lines.append("  end interface")
-    lines.append(FIXED_PROCS.rstrip("\n"))
+        lines.extend((f"      type({est}), intent(inout) :: out",
+                      "      type(htconv_error_detail), intent(inout) :: detail",
+                      "      integer(c_int32_t) :: code",
+                      f"    end function c_{name}"))
+    lines.extend(("  end interface", FIXED_PROCS.rstrip("\n")))
     for name, args, prec in funcs:
         est = "htconv_estimate" if prec == "f64" else "htconv_estimate_f32"
         arglist = ", ".join([x for _, x in args] + ["result", "status", "detail"])
@@ -268,9 +267,9 @@ def dispatch(funcs: list) -> str:
             a.append(f"        call {fname}( &")
             for e in exprs:
                 a.append(f"            {e}, &")
-            a.append(f"            {est}, status, detail)")
-            a.append(f"        value = real({est}%value, c_double)")
-            a.append(f"        out_of_range = {est}%out_of_range")
+            a.extend((f"            {est}, status, detail)",
+                      f"        value = real({est}%value, c_double)",
+                      f"        out_of_range = {est}%out_of_range"))
         a.append("      end if")
     a += ["    case default", "      found = .false.", "    end select",
           "  end subroutine call_by_name",

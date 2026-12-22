@@ -18,7 +18,9 @@ library](c-api.md). Results are Excel doubles; range flags are not exposed. Chec
 ranges: extrapolations remain numbers.
 
 All arguments and results have unit 1 (dimensionless), except `width`, `height` and the result of
-`RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit. `rows` is an integer count from 1
+`RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit. `length`, `area_over_perimeter` and the result of
+`CORRECTED_FIN_LENGTH` also use one common length unit. `fin_area` and `total_area` use
+one common area unit. `rows` is an integer count from 1
 through 4294967295. Numeric enum cells use: `heat_flow`: 0 = to fluid (heating), 1 = from fluid
 (cooling); `layout`: 0 = aligned, 1 = staggered; `assisting`: 0 = opposing, 1 = assisting. Enums
 must be exactly 0 or 1; fractional values, NaN and infinities are invalid.
@@ -190,3 +192,90 @@ HTCONV.CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT(10000,0.7) = 53.3277886702
 HTCONV.HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT(10000) = 2.3910930132
 HTCONV.COLBURN_NUSSELT(-1,0.7) = #NUM!
 ```
+
+## Fin efficiencies
+
+Lengths use one common length unit. Areas use its square. Other inputs and efficiencies have no unit.
+Inputs outside the stated limits or an unrepresentable result give #NUM!.
+The result is the value. Straight and pin fins use the constant-section fin equation; annular fins use its radial form.
+
+### straight_fin_efficiency_adiabatic_tip
+
+`=HTCONV.STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP(0)` gives `1`.
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+| `HTCONV.STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP` | ml | `rm_htconv_straight_fin_efficiency_adiabatic_tip` |
+
+### straight_fin_efficiency_convective_tip
+
+`=HTCONV.STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP(0, 0)` gives `1`.
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+| `HTCONV.STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP` | ml, tip_parameter | `rm_htconv_straight_fin_efficiency_convective_tip` |
+
+### pin_fin_efficiency_adiabatic_tip
+
+`=HTCONV.PIN_FIN_EFFICIENCY_ADIABATIC_TIP(0)` gives `1`.
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+| `HTCONV.PIN_FIN_EFFICIENCY_ADIABATIC_TIP` | ml | `rm_htconv_pin_fin_efficiency_adiabatic_tip` |
+
+### pin_fin_efficiency_convective_tip
+
+`=HTCONV.PIN_FIN_EFFICIENCY_CONVECTIVE_TIP(0, 0)` gives `1`.
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+| `HTCONV.PIN_FIN_EFFICIENCY_CONVECTIVE_TIP` | ml, tip_parameter | `rm_htconv_pin_fin_efficiency_convective_tip` |
+
+### corrected_fin_length
+
+`=HTCONV.CORRECTED_FIN_LENGTH(1, 1)` gives `2`.
+
+**In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+**Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m). **Result:** Length plus area/perimeter, in the input length unit, including zero. The correction is thickness/2 for a thin plate and diameter/4 for a pin.
+
+| `HTCONV.CORRECTED_FIN_LENGTH` | length, area_over_perimeter | `rm_htconv_corrected_fin_length` |
+
+### overall_surface_efficiency
+
+`=HTCONV.OVERALL_SURFACE_EFFICIENCY(0.5, 1, 2)` gives `0.75`.
+
+**In plain words:** Tells how well a base surface and all its fins transfer heat together.
+
+**Inputs:** Finite fin efficiency in [0,1], total fin area >= 0 and total exposed area > 0 in the same area unit (for example m²). Fin area must not exceed total area. All surfaces use the same film coefficient. **Result:** Dimensionless surface efficiency: 1 - (fin_area/total_area)(1 - fin_efficiency), in [0,1].
+
+| `HTCONV.OVERALL_SURFACE_EFFICIENCY` | fin_efficiency, fin_area, total_area | `rm_htconv_overall_surface_efficiency` |
+
+### annular_fin_efficiency_adiabatic_tip
+
+`=HTCONV.ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP(1, 1)` gives `1`.
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+| `HTCONV.ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP` | inner_mr, outer_mr | `rm_htconv_annular_fin_efficiency_adiabatic_tip` |
+
+### annular_fin_efficiency_convective_tip
+
+`=HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 1, 1)` gives `1`.
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+| `HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP` | inner_mr, outer_mr, tip_parameter | `rm_htconv_annular_fin_efficiency_convective_tip` |
+
