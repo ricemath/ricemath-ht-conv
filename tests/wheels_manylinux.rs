@@ -8,8 +8,8 @@ fn read(path: &str) -> String {
 #[test]
 fn workflows_are_local_pinned_and_portable() {
     // Given all workflows, when inspected, then actions are pinned and runners and flags are portable.
-    for entry in fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows"))
-        .unwrap()
+    for entry in
+        fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows")).unwrap()
     {
         let path = entry.unwrap().path();
         if path.extension().is_none_or(|ext| ext != "yml") {
@@ -19,11 +19,17 @@ fn workflows_are_local_pinned_and_portable() {
         for retired in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
             assert!(!text.contains(retired), "{}: {retired}", path.display());
         }
-        for action in text.lines().filter_map(|line| {
-            line.trim().trim_start_matches("- ").strip_prefix("uses: ")
-        }) {
+        for action in text
+            .lines()
+            .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
+        {
             assert!(!action.contains(".github/workflows/"));
-            let (_, pin) = action.split_whitespace().next().unwrap().split_once('@').unwrap();
+            let (_, pin) = action
+                .split_whitespace()
+                .next()
+                .unwrap()
+                .split_once('@')
+                .unwrap();
             assert_eq!(pin.len(), 40);
             assert!(pin.bytes().all(|b| b.is_ascii_hexdigit()));
         }
@@ -40,18 +46,35 @@ fn platform_workflows_use_the_pinned_template_and_library_values() {
         assert!(!workflow.contains("ricemath-roots"));
         assert!(!workflow.contains("pyrmathroots"));
         assert!(workflow.contains("LIB_CAPI_PACKAGE: ricemath-ht-conv-capi"));
-        for setting in ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0", "GIT_CONFIG_KEY_1", "GIT_CONFIG_VALUE_1"] {
+        for setting in [
+            "GIT_CONFIG_COUNT",
+            "GIT_CONFIG_KEY_0",
+            "GIT_CONFIG_VALUE_0",
+            "GIT_CONFIG_KEY_1",
+            "GIT_CONFIG_VALUE_1",
+        ] {
             assert!(workflow.contains(setting));
         }
         for line in template.lines().filter(|line| {
-            line.contains("os:") || line.contains("runner: [") || line.contains("-unknown-")
-                || line.contains("-linux-") || line.contains("image:")
+            line.contains("os:")
+                || line.contains("runner: [")
+                || line.contains("-unknown-")
+                || line.contains("-linux-")
+                || line.contains("image:")
         }) {
             assert!(workflow.contains(line), "{file}: missing {line}");
         }
     }
     let release = read(".github/workflows/release-ci.yml");
-    for required in ["  native:", "  musl:", "  emulated:", "tags: ['v*']", "workflow_dispatch:", "LIB_CRATE: ricemath-ht-conv", "LIB_CAPI_FILE: ricemath_ht_conv_capi"] {
+    for required in [
+        "  native:",
+        "  musl:",
+        "  emulated:",
+        "tags: ['v*']",
+        "workflow_dispatch:",
+        "LIB_CRATE: ricemath-ht-conv",
+        "LIB_CAPI_FILE: ricemath_ht_conv_capi",
+    ] {
         assert!(release.contains(required), "missing {required}");
     }
     assert!(read(".github/workflows/c-release.yml").contains("LIB_HEADER: ricemath_htconv.h"));
@@ -68,13 +91,28 @@ fn wheels_replay_this_library_and_preserve_trusted_publishing() {
     assert_eq!(build.matches("python/tests/test_replay.py").count(), 2);
     assert_eq!(build.matches("RICEMATH_HT_CONV_REQUIRE_PYO3=1").count(), 2);
     assert_eq!(build.matches("RICEMATH_HT_CONV_RESULTS=").count(), 2);
-    assert_eq!(build.matches("--example \"$LIB_REPLAY_EXAMPLE\"").count(), 2);
+    assert_eq!(
+        build.matches("--example \"$LIB_REPLAY_EXAMPLE\"").count(),
+        2
+    );
     assert!(build.contains("LIB_REPLAY_EXAMPLE: fixture_results"));
     assert!(build.contains("LIB_PYTHON_PACKAGE: pyrmathhtconv"));
     assert!(build.contains("LIB_WASM_PACKAGE: ricemath-ht-conv-wasm"));
     assert!(build.contains("RUSTUP_TOOLCHAIN=stable"));
     assert!(!build.contains("id-token:"));
-    for required in ["name: publish to PyPI", "needs: wheels", "name: pypi", "url: https://pypi.org/p/pyrmathhtconv", "id-token: write", "contents: read", "startsWith(github.ref, 'refs/tags/py-v')", "Check that the version of python/pyproject.toml equals the tag", "Check that every file in dist is a pyrmathhtconv wheel", "dist/pyrmathhtconv-*)", "packages-dir: dist"] {
+    for required in [
+        "name: publish to PyPI",
+        "needs: wheels",
+        "name: pypi",
+        "url: https://pypi.org/p/pyrmathhtconv",
+        "id-token: write",
+        "contents: read",
+        "startsWith(github.ref, 'refs/tags/py-v')",
+        "Check that the version of python/pyproject.toml equals the tag",
+        "Check that every file in dist is a pyrmathhtconv wheel",
+        "dist/pyrmathhtconv-*)",
+        "packages-dir: dist",
+    ] {
         assert!(publish.contains(required), "missing {required}");
     }
 }
