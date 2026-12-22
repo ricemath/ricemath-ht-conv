@@ -62,9 +62,9 @@ fn efficiency<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error> {
 /// # Usage
 ///
 /// Supply dimensionless `ml = L sqrt(h P/(k A))`, finite and >= 0.
-/// Here L is length [m], h is film coefficient [W/(m² K)], k is
-/// conductivity [W/(m K)], P is exposed perimeter [m], and A is section
-/// area [m²]. For a wide thin plate, P/A=2/thickness. Result: dimensionless
+/// Here L is length `[m]`, h is film coefficient `[W/(m² K)]`, k is
+/// conductivity `[W/(m K)]`, P is exposed perimeter `[m]`, and A is section
+/// area `[m²]`. For a wide thin plate, P/A=2/thickness. Result: dimensionless
 /// efficiency in (0,1], relative to the lateral area; length 0 gives 1.
 /// Common mistake: including tip area in the adiabatic model.
 ///
@@ -93,8 +93,8 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 /// # Usage
 ///
 /// Supply dimensionless `ml = m L` and `tip_parameter = h_tip/(m k)`,
-/// each finite and >= 0; m=sqrt(h P/(k A)) [1/m], L [m], k [W/(m K)],
-/// h and `h_tip` [W/(m² K)]. The tip area equals the section area A [m²].
+/// each finite and >= 0; m=sqrt(h P/(k A)) `[1/m]`, L `[m]`, k `[W/(m K)]`,
+/// h and `h_tip` `[W/(m² K)]`. The tip area equals the section area A `[m²]`.
 /// The result includes lateral and tip isothermal heat rates, weighted
 /// by their respective film coefficients. For equal coefficients this
 /// is efficiency relative to total fin area. Length 0 gives 1.
@@ -128,7 +128,7 @@ pub fn straight_fin_efficiency_convective_tip<T: Float>(
 /// # Usage
 ///
 /// Supply dimensionless `ml = L sqrt(4 h/(k diameter))`, finite and >= 0,
-/// with L and diameter [m], h [W/(m² K)], and k [W/(m K)]. The result is
+/// with L and diameter `[m]`, h `[W/(m² K)]`, and k `[W/(m K)]`. The result is
 /// dimensionless, in (0,1], relative to lateral area. Length 0 gives 1.
 /// Common mistake: using the radius in place of the diameter.
 ///
@@ -157,8 +157,8 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 /// # Usage
 ///
 /// Supply dimensionless `ml = m L` and `tip_parameter = h_tip/(m k)`,
-/// both finite and >= 0; m=sqrt(4 h/(k diameter)) [1/m], L and diameter
-/// [m], h and `h_tip` [W/(m² K)], k [W/(m K)]. The result includes the
+/// both finite and >= 0; m=sqrt(4 h/(k diameter)) `[1/m]`, L and diameter
+/// `[m]`, h and `h_tip` `[W/(m² K)]`, k `[W/(m K)]`. The result includes the
 /// circular tip area and is dimensionless; length 0 gives 1.
 /// Common mistake: treating the convective tip as an insulated tip.
 ///
@@ -238,11 +238,11 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 ///
 /// # Usage
 ///
-/// Supply dimensionless `fin_efficiency` in [0,1], total `fin_area` >= 0,
+/// Supply dimensionless `fin_efficiency` in `[0,1]`, total `fin_area` >= 0,
 /// and `total_area` > 0, each finite. Areas use the same squared-length
 /// unit (for example m²); `total_area` includes exposed base and all fins,
 /// and `fin_area` must not exceed it. Result: dimensionless efficiency in
-/// [0,1]. All surfaces must have the same film coefficient.
+/// `[0,1]`. All surfaces must have the same film coefficient.
 /// Common mistake: counting base area covered by fin roots as exposed.
 ///
 /// # Errors
@@ -289,8 +289,8 @@ pub fn overall_surface_efficiency<T: Float>(
 /// # Usage
 ///
 /// Supply dimensionless `inner_mr = m r_inner` > 0 and `outer_mr = m r_outer`
-/// at least `inner_mr`, both finite; m=sqrt(2 h/(k thickness)) [1/m], radii and
-/// thickness [m], h [W/(m² K)], k [W/(m K)]. The result is dimensionless
+/// at least `inner_mr`, both finite; m=sqrt(2 h/(k thickness)) `[1/m]`, radii and
+/// thickness `[m]`, h `[W/(m² K)]`, k `[W/(m K)]`. The result is dimensionless
 /// efficiency relative to both flat faces, excluding the insulated rim.
 /// Equal radii (length 0) give 1. Common mistake: including the root area.
 ///
@@ -323,7 +323,7 @@ pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
 ///
 /// Supply dimensionless `inner_mr` > 0, `outer_mr` >= `inner_mr`, and
 /// `tip_parameter = h_tip/(m k)` >= 0, all finite. Here m=sqrt(2 h/(k t))
-/// [1/m], t and radii [m], h and `h_tip` [W/(m² K)], k [W/(m K)]. The
+/// `[1/m]`, t and radii `[m]`, h and `h_tip` `[W/(m² K)]`, k `[W/(m K)]`. The
 /// result includes both flat faces and the rim, weighted by their film
 /// coefficients. Equal radii give 1. Common mistake: using a diameter
 /// in place of a radius. Computation uses f64 internally for both types.
