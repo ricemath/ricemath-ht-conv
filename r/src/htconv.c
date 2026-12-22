@@ -1,0 +1,1789 @@
+/* Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+ * .Call wrappers for capi/include/ricemath_htconv.h. No copied code.
+ */
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+#include <math.h>
+#include <stdint.h>
+#include <string.h>
+#include "ricemath_htconv.h"
+
+static SEXP mk_chars(const char *text, size_t cap) {
+    char buf[160];
+    size_t n = 0;
+    if (text == NULL) {
+        buf[0] = '\0';
+        return Rf_mkChar(buf);
+    }
+    while (n + 1 < sizeof buf && n < cap && text[n] != '\0') {
+        buf[n] = text[n];
+        n++;
+    }
+    buf[n] = '\0';
+    return Rf_mkChar(buf);
+}
+
+static double read_real(SEXP args, int index) {
+    SEXP item = VECTOR_ELT(args, index);
+    if (TYPEOF(item) == REALSXP && XLENGTH(item) == 1) {
+        return REAL(item)[0];
+    }
+    if (TYPEOF(item) == INTSXP && XLENGTH(item) == 1 && INTEGER(item)[0] != NA_INTEGER) {
+        return (double) INTEGER(item)[0];
+    }
+    Rf_error("argument %d must be one number", index + 1);
+    return NA_REAL;
+}
+
+static int32_t read_i32(SEXP args, int index) {
+    SEXP item = VECTOR_ELT(args, index);
+    if (TYPEOF(item) == INTSXP && XLENGTH(item) == 1) {
+        return (int32_t) INTEGER(item)[0];
+    }
+    if (TYPEOF(item) == REALSXP && XLENGTH(item) == 1) {
+        double value = REAL(item)[0];
+        if (!R_FINITE(value) || value < -2147483648.0 || value > 2147483647.0 || value != floor(value)) {
+            Rf_error("argument %d must be one integer", index + 1);
+        }
+        return (int32_t) value;
+    }
+    Rf_error("argument %d must be one integer", index + 1);
+    return 0;
+}
+
+static uint32_t read_u32(SEXP args, int index) {
+    double value = read_real(args, index);
+    if (!R_FINITE(value) || value < 0.0 || value > 4294967295.0 || value != floor(value)) {
+        Rf_error("argument %d must be a whole number from 0 to 4294967295", index + 1);
+    }
+    return (uint32_t) value;
+}
+
+static SEXP pack_result(int32_t status, double value, int32_t range, const rm_htconv_error_detail *detail) {
+    const char *keys[] = {"status", "value", "out_of_range", "field", "reason", "kind", "kind_name"};
+    const char *kind_name = rm_htconv_error_kind_name(status);
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 7));
+    SEXP status_v = PROTECT(Rf_allocVector(INTSXP, 1));
+    SEXP value_v = PROTECT(Rf_allocVector(REALSXP, 1));
+    SEXP range_v = PROTECT(Rf_allocVector(INTSXP, 1));
+    SEXP field_v = PROTECT(Rf_allocVector(STRSXP, 1));
+    SEXP reason_v = PROTECT(Rf_allocVector(STRSXP, 1));
+    SEXP kind_v = PROTECT(Rf_allocVector(INTSXP, 1));
+    SEXP kind_name_v = PROTECT(Rf_allocVector(STRSXP, 1));
+    int i;
+    if (kind_name == NULL) {
+        kind_name = "";
+    }
+    for (i = 0; i < 7; i++) {
+        SET_STRING_ELT(names, i, Rf_mkChar(keys[i]));
+    }
+    INTEGER(status_v)[0] = status;
+    REAL(value_v)[0] = status == 0 ? value : NA_REAL;
+    INTEGER(range_v)[0] = status == 0 ? range : NA_INTEGER;
+    SET_STRING_ELT(field_v, 0, mk_chars(detail->field, sizeof detail->field));
+    SET_STRING_ELT(reason_v, 0, mk_chars(detail->reason, sizeof detail->reason));
+    INTEGER(kind_v)[0] = status & 255;
+    SET_STRING_ELT(kind_name_v, 0, Rf_mkChar(kind_name));
+    SET_VECTOR_ELT(out, 0, status_v);
+    SET_VECTOR_ELT(out, 1, value_v);
+    SET_VECTOR_ELT(out, 2, range_v);
+    SET_VECTOR_ELT(out, 3, field_v);
+    SET_VECTOR_ELT(out, 4, reason_v);
+    SET_VECTOR_ELT(out, 5, kind_v);
+    SET_VECTOR_ELT(out, 6, kind_name_v);
+    Rf_setAttrib(out, R_NamesSymbol, names);
+    UNPROTECT(9);
+    return out;
+}
+
+static SEXP call_dittus_boelter_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("dittus_boelter_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_dittus_boelter_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), read_i32(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_dittus_boelter_nusselt(read_real(args, 0), read_real(args, 1), read_i32(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_gnielinski_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("gnielinski_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_gnielinski_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_gnielinski_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_petukhov_friction_factor(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("petukhov_friction_factor expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_petukhov_friction_factor_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_petukhov_friction_factor(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_sieder_tate_turbulent_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("sieder_tate_turbulent_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_sieder_tate_turbulent_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_sieder_tate_turbulent_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_colburn_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("colburn_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_colburn_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_colburn_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_petukhov_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("petukhov_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_petukhov_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_petukhov_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_hausen_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("hausen_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_hausen_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_hausen_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_sieder_tate_laminar_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 4) {
+        Rf_error("sieder_tate_laminar_nusselt expects 4 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_sieder_tate_laminar_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_sieder_tate_laminar_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_flat_plate_laminar_local_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("flat_plate_laminar_local_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_laminar_local_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_laminar_local_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_flat_plate_laminar_average_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("flat_plate_laminar_average_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_laminar_average_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_laminar_average_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_flat_plate_turbulent_local_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("flat_plate_turbulent_local_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_turbulent_local_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_turbulent_local_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_flat_plate_mixed_average_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("flat_plate_mixed_average_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_mixed_average_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_mixed_average_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_ozoe_flat_plate_local_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_ozoe_flat_plate_local_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_ozoe_flat_plate_local_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_bernstein_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_bernstein_cylinder_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_bernstein_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_bernstein_cylinder_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_zukauskas_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("zukauskas_cylinder_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zukauskas_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zukauskas_cylinder_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_whitaker_sphere_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("whitaker_sphere_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_whitaker_sphere_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_whitaker_sphere_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_chu_vertical_plate_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_chu_vertical_plate_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_chu_vertical_plate_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_chu_vertical_plate_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_chu_vertical_plate_laminar_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_chu_vertical_plate_laminar_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_chu_horizontal_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_chu_horizontal_cylinder_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_chu_horizontal_cylinder_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_sphere_natural_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_sphere_natural_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_sphere_natural_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_sphere_natural_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_horizontal_plate_upper_hot_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("horizontal_plate_upper_hot_nusselt expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_horizontal_plate_upper_hot_nusselt_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_horizontal_plate_upper_hot_nusselt(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_horizontal_plate_lower_hot_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("horizontal_plate_lower_hot_nusselt expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_horizontal_plate_lower_hot_nusselt_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_horizontal_plate_lower_hot_nusselt(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_hollands_horizontal_enclosure_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("hollands_horizontal_enclosure_nusselt expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_hollands_horizontal_enclosure_nusselt_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_hollands_horizontal_enclosure_nusselt(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_globe_dropkin_horizontal_enclosure_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("globe_dropkin_horizontal_enclosure_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_catton_vertical_enclosure_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("catton_vertical_enclosure_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_catton_vertical_enclosure_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_catton_vertical_enclosure_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_macgregor_emery_vertical_enclosure_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("macgregor_emery_vertical_enclosure_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_macgregor_emery_vertical_enclosure_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_concentric_cylinders_conductivity_ratio(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("concentric_cylinders_conductivity_ratio expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_concentric_cylinders_conductivity_ratio_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_concentric_cylinders_conductivity_ratio(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_concentric_spheres_conductivity_ratio(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("concentric_spheres_conductivity_ratio expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_concentric_spheres_conductivity_ratio_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_concentric_spheres_conductivity_ratio(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_zukauskas_tube_bank_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 5) {
+        Rf_error("zukauskas_tube_bank_nusselt expects 5 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zukauskas_tube_bank_nusselt_f32(read_i32(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zukauskas_tube_bank_nusselt(read_i32(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_zukauskas_row_correction(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("zukauskas_row_correction expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zukauskas_row_correction_f32(read_i32(args, 0), read_u32(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zukauskas_row_correction(read_i32(args, 0), read_u32(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_tube_bank_max_velocity_ratio(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("tube_bank_max_velocity_ratio expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_tube_bank_max_velocity_ratio_f32(read_i32(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_tube_bank_max_velocity_ratio(read_i32(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_fand_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("fand_cylinder_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_fand_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_fand_cylinder_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_perkins_leppert_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("perkins_leppert_cylinder_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_perkins_leppert_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_perkins_leppert_cylinder_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_sanitjai_goldstein_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("sanitjai_goldstein_cylinder_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_sanitjai_goldstein_cylinder_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_flat_plate_laminar_heat_flux_local_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("flat_plate_laminar_heat_flux_local_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_laminar_heat_flux_local_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_flat_plate_turbulent_heat_flux_local_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("flat_plate_turbulent_heat_flux_local_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_churchill_ozoe_heat_flux_local_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("churchill_ozoe_heat_flux_local_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_churchill_ozoe_heat_flux_local_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_unheated_start_laminar_factor(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("unheated_start_laminar_factor expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_unheated_start_laminar_factor_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_unheated_start_laminar_factor(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_unheated_start_turbulent_factor(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("unheated_start_turbulent_factor expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_unheated_start_turbulent_factor_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_unheated_start_turbulent_factor(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_seban_shimazaki_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("seban_shimazaki_nusselt expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_seban_shimazaki_nusselt_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_seban_shimazaki_nusselt(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_skupinski_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("skupinski_nusselt expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_skupinski_nusselt_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_skupinski_nusselt(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_lyon_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("lyon_nusselt expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_lyon_nusselt_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_lyon_nusselt(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_vdi_laminar_mean_nusselt_t(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("vdi_laminar_mean_nusselt_t expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_vdi_laminar_mean_nusselt_t_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_vdi_laminar_mean_nusselt_t(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_shah_entry_mean_nusselt_t(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("shah_entry_mean_nusselt_t expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_shah_entry_mean_nusselt_t_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_shah_entry_mean_nusselt_t(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_shah_london_rectangular_nusselt_t(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("shah_london_rectangular_nusselt_t expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_shah_london_rectangular_nusselt_t_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_shah_london_rectangular_nusselt_t(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_shah_london_rectangular_nusselt_h1(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 1) {
+        Rf_error("shah_london_rectangular_nusselt_h1 expects 1 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_shah_london_rectangular_nusselt_h1_f32((float) read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_shah_london_rectangular_nusselt_h1(read_real(args, 0), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_rectangular_hydraulic_diameter(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("rectangular_hydraulic_diameter expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_rectangular_hydraulic_diameter_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_rectangular_hydraulic_diameter(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_haaland_friction_factor(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("haaland_friction_factor expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_haaland_friction_factor_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_haaland_friction_factor(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_swamee_jain_friction_factor(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("swamee_jain_friction_factor expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_swamee_jain_friction_factor_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_swamee_jain_friction_factor(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_colebrook_friction_factor(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("colebrook_friction_factor expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_colebrook_friction_factor_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_colebrook_friction_factor(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_mixed_convection_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 4) {
+        Rf_error("mixed_convection_nusselt expects 4 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_mixed_convection_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), read_i32(args, 3), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_mixed_convection_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_i32(args, 3), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_richardson_number(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("richardson_number expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_richardson_number_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_richardson_number(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_popiel_churchill_vertical_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 3) {
+        Rf_error("popiel_churchill_vertical_cylinder_nusselt expects 3 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_popiel_churchill_vertical_cylinder_nusselt(read_real(args, 0), read_real(args, 1), read_real(args, 2), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_kuehn_goldstein_horizontal_cylinder_nusselt(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("kuehn_goldstein_horizontal_cylinder_nusselt expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static const struct {
+    const char *name;
+    SEXP (*call)(SEXP, int);
+} CALLS[] = {
+    {"dittus_boelter_nusselt", call_dittus_boelter_nusselt},
+    {"gnielinski_nusselt", call_gnielinski_nusselt},
+    {"petukhov_friction_factor", call_petukhov_friction_factor},
+    {"sieder_tate_turbulent_nusselt", call_sieder_tate_turbulent_nusselt},
+    {"colburn_nusselt", call_colburn_nusselt},
+    {"petukhov_nusselt", call_petukhov_nusselt},
+    {"hausen_nusselt", call_hausen_nusselt},
+    {"sieder_tate_laminar_nusselt", call_sieder_tate_laminar_nusselt},
+    {"flat_plate_laminar_local_nusselt", call_flat_plate_laminar_local_nusselt},
+    {"flat_plate_laminar_average_nusselt", call_flat_plate_laminar_average_nusselt},
+    {"flat_plate_turbulent_local_nusselt", call_flat_plate_turbulent_local_nusselt},
+    {"flat_plate_mixed_average_nusselt", call_flat_plate_mixed_average_nusselt},
+    {"churchill_ozoe_flat_plate_local_nusselt", call_churchill_ozoe_flat_plate_local_nusselt},
+    {"churchill_bernstein_cylinder_nusselt", call_churchill_bernstein_cylinder_nusselt},
+    {"zukauskas_cylinder_nusselt", call_zukauskas_cylinder_nusselt},
+    {"whitaker_sphere_nusselt", call_whitaker_sphere_nusselt},
+    {"churchill_chu_vertical_plate_nusselt", call_churchill_chu_vertical_plate_nusselt},
+    {"churchill_chu_vertical_plate_laminar_nusselt", call_churchill_chu_vertical_plate_laminar_nusselt},
+    {"churchill_chu_horizontal_cylinder_nusselt", call_churchill_chu_horizontal_cylinder_nusselt},
+    {"churchill_sphere_natural_nusselt", call_churchill_sphere_natural_nusselt},
+    {"horizontal_plate_upper_hot_nusselt", call_horizontal_plate_upper_hot_nusselt},
+    {"horizontal_plate_lower_hot_nusselt", call_horizontal_plate_lower_hot_nusselt},
+    {"hollands_horizontal_enclosure_nusselt", call_hollands_horizontal_enclosure_nusselt},
+    {"globe_dropkin_horizontal_enclosure_nusselt", call_globe_dropkin_horizontal_enclosure_nusselt},
+    {"catton_vertical_enclosure_nusselt", call_catton_vertical_enclosure_nusselt},
+    {"macgregor_emery_vertical_enclosure_nusselt", call_macgregor_emery_vertical_enclosure_nusselt},
+    {"concentric_cylinders_conductivity_ratio", call_concentric_cylinders_conductivity_ratio},
+    {"concentric_spheres_conductivity_ratio", call_concentric_spheres_conductivity_ratio},
+    {"zukauskas_tube_bank_nusselt", call_zukauskas_tube_bank_nusselt},
+    {"zukauskas_row_correction", call_zukauskas_row_correction},
+    {"tube_bank_max_velocity_ratio", call_tube_bank_max_velocity_ratio},
+    {"fand_cylinder_nusselt", call_fand_cylinder_nusselt},
+    {"perkins_leppert_cylinder_nusselt", call_perkins_leppert_cylinder_nusselt},
+    {"sanitjai_goldstein_cylinder_nusselt", call_sanitjai_goldstein_cylinder_nusselt},
+    {"flat_plate_laminar_heat_flux_local_nusselt", call_flat_plate_laminar_heat_flux_local_nusselt},
+    {"flat_plate_turbulent_heat_flux_local_nusselt", call_flat_plate_turbulent_heat_flux_local_nusselt},
+    {"churchill_ozoe_heat_flux_local_nusselt", call_churchill_ozoe_heat_flux_local_nusselt},
+    {"unheated_start_laminar_factor", call_unheated_start_laminar_factor},
+    {"unheated_start_turbulent_factor", call_unheated_start_turbulent_factor},
+    {"seban_shimazaki_nusselt", call_seban_shimazaki_nusselt},
+    {"skupinski_nusselt", call_skupinski_nusselt},
+    {"lyon_nusselt", call_lyon_nusselt},
+    {"vdi_laminar_mean_nusselt_t", call_vdi_laminar_mean_nusselt_t},
+    {"shah_entry_mean_nusselt_t", call_shah_entry_mean_nusselt_t},
+    {"shah_london_rectangular_nusselt_t", call_shah_london_rectangular_nusselt_t},
+    {"shah_london_rectangular_nusselt_h1", call_shah_london_rectangular_nusselt_h1},
+    {"rectangular_hydraulic_diameter", call_rectangular_hydraulic_diameter},
+    {"haaland_friction_factor", call_haaland_friction_factor},
+    {"swamee_jain_friction_factor", call_swamee_jain_friction_factor},
+    {"colebrook_friction_factor", call_colebrook_friction_factor},
+    {"mixed_convection_nusselt", call_mixed_convection_nusselt},
+    {"richardson_number", call_richardson_number},
+    {"popiel_churchill_vertical_cylinder_nusselt", call_popiel_churchill_vertical_cylinder_nusselt},
+    {"kuehn_goldstein_horizontal_cylinder_nusselt", call_kuehn_goldstein_horizontal_cylinder_nusselt},
+};
+
+SEXP ricemath_htconv_call(SEXP name, SEXP args, SEXP use_f32) {
+    const char *wanted;
+    int flag;
+    size_t i;
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) {
+        Rf_error("function name must be one string");
+    }
+    wanted = Rf_translateCharUTF8(STRING_ELT(name, 0));
+    flag = Rf_asLogical(use_f32);
+    if (flag == NA_LOGICAL) {
+        Rf_error("the binary32 flag must be TRUE or FALSE");
+    }
+    for (i = 0; i < sizeof CALLS / sizeof CALLS[0]; i++) {
+        if (strcmp(CALLS[i].name, wanted) == 0) {
+            return CALLS[i].call(args, flag);
+        }
+    }
+    Rf_error("unknown function");
+    return R_NilValue;
+}
+
+SEXP ricemath_htconv_version(void) {
+    const char *text = rm_htconv_version();
+    SEXP out = PROTECT(Rf_allocVector(STRSXP, 1));
+    if (text == NULL) {
+        text = "";
+    }
+    SET_STRING_ELT(out, 0, Rf_mkChar(text));
+    UNPROTECT(1);
+    return out;
+}
+
+SEXP ricemath_htconv_error_kind(SEXP code) {
+    SEXP out = PROTECT(Rf_allocVector(INTSXP, 1));
+    INTEGER(out)[0] = rm_htconv_error_kind((int32_t) Rf_asInteger(code));
+    UNPROTECT(1);
+    return out;
+}
+
+SEXP ricemath_htconv_error_kind_name(SEXP code) {
+    const char *text;
+    SEXP out = PROTECT(Rf_allocVector(STRSXP, 1));
+    text = rm_htconv_error_kind_name((int32_t) Rf_asInteger(code));
+    if (text == NULL) {
+        text = "";
+    }
+    SET_STRING_ELT(out, 0, Rf_mkChar(text));
+    UNPROTECT(1);
+    return out;
+}
+
+static const R_CallMethodDef CALL_METHODS[] = {
+    {"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3},
+    {"ricemath_htconv_version", (DL_FUNC) &ricemath_htconv_version, 0},
+    {"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1},
+    {"ricemath_htconv_error_kind_name", (DL_FUNC) &ricemath_htconv_error_kind_name, 1},
+    {NULL, NULL, 0}
+};
+
+void R_init_ricemath_htconv(DllInfo *dll) {
+    R_registerRoutines(dll, NULL, CALL_METHODS, NULL, NULL);
+    R_useDynamicSymbols(dll, FALSE);
+}
