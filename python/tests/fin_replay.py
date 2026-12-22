@@ -61,7 +61,7 @@ def replay() -> None:
 
 
 def documented_outputs() -> None:
-    """Published fin examples return their stated exact values in both precisions."""
+    """Check the published fin outputs in both precisions."""
     examples = {
         "straight_fin_efficiency_adiabatic_tip": ((0,), 1),
         "straight_fin_efficiency_convective_tip": ((0, 0), 1),
