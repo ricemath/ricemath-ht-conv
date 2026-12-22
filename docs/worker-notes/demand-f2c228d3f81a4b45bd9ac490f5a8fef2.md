@@ -34,3 +34,4 @@ Gate continues with writable caches: Perl: tests under prove. All completed chec
 Gate stopped; investigate the reported failure before handoff.
 Perl's existing replay consumes every top-level tests/data TSV and cannot bind Rust-only fin names. Moved the three new generated files into tests/data/fin/ and updated their generators, specs and Rust replay paths. Existing binding fixtures and language folders remain unchanged.
 Gate continues after nesting Rust-only references: Go: tests with the race detector, benchmarks once. All completed checks pass.
+Gate continues after nesting Rust-only references: Python: wheel build (maturin, pyo3 abi3), install and replay. All completed checks pass.
