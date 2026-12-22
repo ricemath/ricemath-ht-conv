@@ -26,3 +26,5 @@ Rerun continues with writable caches; no implementation changes were needed afte
 Rerun continues with writable caches; no implementation changes were needed after focused Java validation.
 Rerun continues with writable caches; no implementation changes were needed after focused Java validation.
 Rerun continues with writable caches; no implementation changes were needed after focused Java validation.
+Finished: all 111 C functions are covered; 8052 fixture rows, direct C comparisons, error details, four threads, executable documentation and loader routes pass.
+Final validation: the full tools/gate.sh exited 0 and ended with GATE GREEN using writable XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/cache. No implementation changes were needed for the sandbox cache issue.
