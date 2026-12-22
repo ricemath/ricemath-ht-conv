@@ -352,7 +352,10 @@ pub fn annular_fin_efficiency_convective_tip<T: Float>(
     check_input("inner_mr", inner_mr, false)?;
     check_input("outer_mr", outer_mr, false)?;
     if outer_mr < inner_mr {
-        return Err(Error::InvalidInput { name: "outer_mr", reason: "must be at least inner_mr" });
+        return Err(Error::InvalidInput {
+            name: "outer_mr",
+            reason: "must be at least inner_mr",
+        });
     }
     check_input("tip_parameter", tip_parameter, true)?;
     let (xi, xo, b) = (inner_mr.to_f64(), outer_mr.to_f64(), tip_parameter.to_f64());
@@ -394,8 +397,8 @@ fn annular_short(xo: f64, delta: f64, b: f64, area: f64) -> f64 {
     let mut weighted = next;
     for j in 0..40 {
         let j = f64::from(j);
-        let term = (delta * delta * (current + z * previous)
-            - (j + 1.0) * (j + 1.0) * z * next) / ((j + 2.0) * (j + 1.0));
+        let term = (delta * delta * (current + z * previous) - (j + 1.0) * (j + 1.0) * z * next)
+            / ((j + 2.0) * (j + 1.0));
         value += term;
         weighted += (j + 2.0) * term;
         previous = current;

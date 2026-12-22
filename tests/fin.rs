@@ -204,28 +204,54 @@ fn efficiency_decreases_with_length_and_surface_loss() {
 
 #[test]
 fn annular_references_and_limits() {
-    use ricemath_ht_conv::fin::{annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_convective_tip};
+    use ricemath_ht_conv::fin::{
+        annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_convective_tip,
+    };
     let mut rows = 0;
-    for line in include_str!("data/annular_fin.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
+    for line in include_str!("data/annular_fin.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+    {
         let mut f = line.split('\t');
         let xi: f64 = f.next().unwrap().parse().unwrap();
         let xo: f64 = f.next().unwrap().parse().unwrap();
         let b: f64 = f.next().unwrap().parse().unwrap();
         let expected: f64 = f.next().unwrap().parse().unwrap();
-        let actual = annular_fin_efficiency_convective_tip(xi, xo, b).unwrap().value;
+        let actual = annular_fin_efficiency_convective_tip(xi, xo, b)
+            .unwrap()
+            .value;
         assert!((actual / expected - 1.0).abs() < 2e-11, "{line}: {actual}");
-        let actual = annular_fin_efficiency_convective_tip(f32::from_f64(xi), f32::from_f64(xo), f32::from_f64(b)).unwrap().value;
-        assert!((f64::from(actual) / expected - 1.0).abs() < 4e-6, "{line}: {actual}");
+        let actual = annular_fin_efficiency_convective_tip(
+            f32::from_f64(xi),
+            f32::from_f64(xo),
+            f32::from_f64(b),
+        )
+        .unwrap()
+        .value;
+        assert!(
+            (f64::from(actual) / expected - 1.0).abs() < 4e-6,
+            "{line}: {actual}"
+        );
         if b == 0.0 {
-            assert_eq!(annular_fin_efficiency_adiabatic_tip(xi, xo).unwrap().value,
-                annular_fin_efficiency_convective_tip(xi, xo, b).unwrap().value);
+            assert_eq!(
+                annular_fin_efficiency_adiabatic_tip(xi, xo).unwrap().value,
+                annular_fin_efficiency_convective_tip(xi, xo, b)
+                    .unwrap()
+                    .value
+            );
         }
         rows += 1;
     }
     assert!(rows >= 30);
     for x in [0.001_f64, 1.0, 32.0, 1e6] {
         for b in [0.0, 0.5, 16.0] {
-            assert_eq!(annular_fin_efficiency_convective_tip(x, x, b).unwrap().value, 1.0);
+            assert_eq!(
+                annular_fin_efficiency_convective_tip(x, x, b)
+                    .unwrap()
+                    .value,
+                1.0
+            );
         }
         let next = f64::from_bits(x.to_bits() + 1);
         let eta = annular_fin_efficiency_adiabatic_tip(x, next).unwrap().value;
@@ -235,16 +261,48 @@ fn annular_references_and_limits() {
 
 #[test]
 fn annular_invalid_inputs() {
-    use ricemath_ht_conv::fin::{annular_fin_efficiency_adiabatic_tip as ad, annular_fin_efficiency_convective_tip as cv};
+    use ricemath_ht_conv::fin::{
+        annular_fin_efficiency_adiabatic_tip as ad, annular_fin_efficiency_convective_tip as cv,
+    };
     for bad in [0.0_f64, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(ad(bad, 2.0), Err(Error::InvalidInput { name: "inner_mr", .. })));
-        assert!(matches!(cv(bad, 2.0, 0.5), Err(Error::InvalidInput { name: "inner_mr", .. })));
+        assert!(matches!(
+            ad(bad, 2.0),
+            Err(Error::InvalidInput {
+                name: "inner_mr",
+                ..
+            })
+        ));
+        assert!(matches!(
+            cv(bad, 2.0, 0.5),
+            Err(Error::InvalidInput {
+                name: "inner_mr",
+                ..
+            })
+        ));
     }
     for bad in [0.0_f64, 0.5, f64::NAN, f64::INFINITY] {
-        assert!(matches!(ad(1.0, bad), Err(Error::InvalidInput { name: "outer_mr", .. })));
-        assert!(matches!(cv(1.0, bad, 0.5), Err(Error::InvalidInput { name: "outer_mr", .. })));
+        assert!(matches!(
+            ad(1.0, bad),
+            Err(Error::InvalidInput {
+                name: "outer_mr",
+                ..
+            })
+        ));
+        assert!(matches!(
+            cv(1.0, bad, 0.5),
+            Err(Error::InvalidInput {
+                name: "outer_mr",
+                ..
+            })
+        ));
     }
     for bad in [-1.0_f64, f64::NAN, f64::INFINITY] {
-        assert!(matches!(cv(1.0, 2.0, bad), Err(Error::InvalidInput { name: "tip_parameter", .. })));
+        assert!(matches!(
+            cv(1.0, 2.0, bad),
+            Err(Error::InvalidInput {
+                name: "tip_parameter",
+                ..
+            })
+        ));
     }
 }
