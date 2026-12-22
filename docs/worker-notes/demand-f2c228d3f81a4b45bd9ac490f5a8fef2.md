@@ -31,3 +31,4 @@ Gate continues with writable caches: Go: cross builds linux/arm64 darwin/arm64 w
 Gate continues with writable caches: Ada: gate regression tests. All completed checks pass.
 Gate continues with writable caches: Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes. All completed checks pass.
 Gate continues with writable caches: Perl: tests under prove. All completed checks pass.
+Gate stopped; investigate the reported failure before handoff.
