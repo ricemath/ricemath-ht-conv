@@ -49,6 +49,23 @@ for my $single ( 0, 1 ) {
         ok( $count > 20, 'reference rows covered' );
     }
 }
+my @examples = (
+    [ 'straight_fin_efficiency_adiabatic_tip',  [0],           1 ],
+    [ 'straight_fin_efficiency_convective_tip', [ 0, 0 ],      1 ],
+    [ 'pin_fin_efficiency_adiabatic_tip',       [0],           1 ],
+    [ 'pin_fin_efficiency_convective_tip',      [ 0, 0 ],      1 ],
+    [ 'corrected_fin_length',                   [ 1, 1 ],      2 ],
+    [ 'overall_surface_efficiency',             [ 0.5, 1, 2 ], 0.75 ],
+    [ 'annular_fin_efficiency_adiabatic_tip',   [ 1, 1 ],      1 ],
+    [ 'annular_fin_efficiency_convective_tip',  [ 1, 1, 1 ],   1 ],
+);
+for my $example (@examples) {
+    my ( $name, $args, $expected ) = @{$example};
+    for my $suffix ( q{}, '_f32' ) {
+        my $call = Math::RiceMath::HtConv->can( $name . $suffix );
+        is( $call->( @{$args} )->{value}, $expected, 'documented output' );
+    }
+}
 done_testing();
 
 1;

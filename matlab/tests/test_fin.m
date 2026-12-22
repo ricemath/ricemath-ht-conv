@@ -63,3 +63,21 @@ end
 %!     assert(count > 20);
 %!   end
 %! end
+
+%!test
+%! result = ricemath.htconv.straight_fin_efficiency_adiabatic_tip(0);
+%! assert(result.value, 1);
+%! result = ricemath.htconv.straight_fin_efficiency_convective_tip(0, 0);
+%! assert(result.value, 1);
+%! result = ricemath.htconv.pin_fin_efficiency_adiabatic_tip(0);
+%! assert(result.value, 1);
+%! result = ricemath.htconv.pin_fin_efficiency_convective_tip(0, 0);
+%! assert(result.value, 1);
+%! result = ricemath.htconv.corrected_fin_length(1, 1);
+%! assert(result.value, 2);
+%! result = ricemath.htconv.overall_surface_efficiency(0.5, 1, 2);
+%! assert(result.value, 0.75);
+%! result = ricemath.htconv.annular_fin_efficiency_adiabatic_tip(1, 1);
+%! assert(result.value, 1);
+%! result = ricemath.htconv.annular_fin_efficiency_convective_tip(1, 1, 1);
+%! assert(result.value, 1);

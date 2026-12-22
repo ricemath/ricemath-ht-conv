@@ -160,3 +160,69 @@ fin_test!(
     1,
     2
 );
+
+#[test]
+fn documented_outputs() {
+    macro_rules! example {
+        ($call:ident, [$($arg:expr),+], $expected:expr) => {
+            let mut out = RmHtconvEstimate { value: -7.0, out_of_range: -7 };
+            // SAFETY: out is an exclusive live buffer and detail is null.
+            let code = unsafe { $call($($arg),+, &raw mut out, core::ptr::null_mut()) };
+            assert_eq!(code, 0);
+            assert_eq!(out.value, $expected);
+            assert_eq!(out.out_of_range, 0);
+        };
+    }
+    example!(rm_htconv_straight_fin_efficiency_adiabatic_tip, [0.0], 1.0);
+    example!(
+        rm_htconv_straight_fin_efficiency_adiabatic_tip_f32,
+        [0.0],
+        1.0
+    );
+    example!(
+        rm_htconv_straight_fin_efficiency_convective_tip,
+        [0.0, 0.0],
+        1.0
+    );
+    example!(
+        rm_htconv_straight_fin_efficiency_convective_tip_f32,
+        [0.0, 0.0],
+        1.0
+    );
+    example!(rm_htconv_pin_fin_efficiency_adiabatic_tip, [0.0], 1.0);
+    example!(rm_htconv_pin_fin_efficiency_adiabatic_tip_f32, [0.0], 1.0);
+    example!(rm_htconv_pin_fin_efficiency_convective_tip, [0.0, 0.0], 1.0);
+    example!(
+        rm_htconv_pin_fin_efficiency_convective_tip_f32,
+        [0.0, 0.0],
+        1.0
+    );
+    example!(rm_htconv_corrected_fin_length, [1.0, 1.0], 2.0);
+    example!(rm_htconv_corrected_fin_length_f32, [1.0, 1.0], 2.0);
+    example!(rm_htconv_overall_surface_efficiency, [0.5, 1.0, 2.0], 0.75);
+    example!(
+        rm_htconv_overall_surface_efficiency_f32,
+        [0.5, 1.0, 2.0],
+        0.75
+    );
+    example!(
+        rm_htconv_annular_fin_efficiency_adiabatic_tip,
+        [1.0, 1.0],
+        1.0
+    );
+    example!(
+        rm_htconv_annular_fin_efficiency_adiabatic_tip_f32,
+        [1.0, 1.0],
+        1.0
+    );
+    example!(
+        rm_htconv_annular_fin_efficiency_convective_tip,
+        [1.0, 1.0, 1.0],
+        1.0
+    );
+    example!(
+        rm_htconv_annular_fin_efficiency_convective_tip_f32,
+        [1.0, 1.0, 1.0],
+        1.0
+    );
+}

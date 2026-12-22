@@ -62,6 +62,23 @@ public final class BindingTest {
     }
 
     static void finReplay() throws Exception {
+        if (HtConv.straightFinEfficiencyAdiabaticTip(0.0).value() != 1) throw new AssertionError("straight_fin_efficiency_adiabatic_tip");
+        if (HtConv.straightFinEfficiencyAdiabaticTip(0.0f).value() != 1) throw new AssertionError("straight_fin_efficiency_adiabatic_tip");
+        if (HtConv.straightFinEfficiencyConvectiveTip(0.0, 0.0).value() != 1) throw new AssertionError("straight_fin_efficiency_convective_tip");
+        if (HtConv.straightFinEfficiencyConvectiveTip(0.0f, 0.0f).value() != 1) throw new AssertionError("straight_fin_efficiency_convective_tip");
+        if (HtConv.pinFinEfficiencyAdiabaticTip(0.0).value() != 1) throw new AssertionError("pin_fin_efficiency_adiabatic_tip");
+        if (HtConv.pinFinEfficiencyAdiabaticTip(0.0f).value() != 1) throw new AssertionError("pin_fin_efficiency_adiabatic_tip");
+        if (HtConv.pinFinEfficiencyConvectiveTip(0.0, 0.0).value() != 1) throw new AssertionError("pin_fin_efficiency_convective_tip");
+        if (HtConv.pinFinEfficiencyConvectiveTip(0.0f, 0.0f).value() != 1) throw new AssertionError("pin_fin_efficiency_convective_tip");
+        if (HtConv.correctedFinLength(1.0, 1.0).value() != 2) throw new AssertionError("corrected_fin_length");
+        if (HtConv.correctedFinLength(1.0f, 1.0f).value() != 2) throw new AssertionError("corrected_fin_length");
+        if (HtConv.overallSurfaceEfficiency(0.5, 1.0, 2.0).value() != 0.75) throw new AssertionError("overall_surface_efficiency");
+        if (HtConv.overallSurfaceEfficiency(0.5f, 1.0f, 2.0f).value() != 0.75) throw new AssertionError("overall_surface_efficiency");
+        if (HtConv.annularFinEfficiencyAdiabaticTip(1.0, 1.0).value() != 1) throw new AssertionError("annular_fin_efficiency_adiabatic_tip");
+        if (HtConv.annularFinEfficiencyAdiabaticTip(1.0f, 1.0f).value() != 1) throw new AssertionError("annular_fin_efficiency_adiabatic_tip");
+        if (HtConv.annularFinEfficiencyConvectiveTip(1.0, 1.0, 1.0).value() != 1) throw new AssertionError("annular_fin_efficiency_convective_tip");
+        if (HtConv.annularFinEfficiencyConvectiveTip(1.0f, 1.0f, 1.0f).value() != 1) throw new AssertionError("annular_fin_efficiency_convective_tip");
+
         for (boolean f32 : new boolean[]{false, true}) {
             int count = 0;
             for (String file : new String[]{"fin.tsv", "annular_fin.tsv"}) {

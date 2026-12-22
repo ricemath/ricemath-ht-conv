@@ -21,3 +21,22 @@ test_that("fin references and invalid inputs match in both precisions", {
     }
   }
 })
+
+test_that("documented fin outputs are exact", {
+  expect_equal(straight_fin_efficiency_adiabatic_tip(0)$value, 1)
+  expect_equal(straight_fin_efficiency_adiabatic_tip_f32(0)$value, 1)
+  expect_equal(straight_fin_efficiency_convective_tip(0, 0)$value, 1)
+  expect_equal(straight_fin_efficiency_convective_tip_f32(0, 0)$value, 1)
+  expect_equal(pin_fin_efficiency_adiabatic_tip(0)$value, 1)
+  expect_equal(pin_fin_efficiency_adiabatic_tip_f32(0)$value, 1)
+  expect_equal(pin_fin_efficiency_convective_tip(0, 0)$value, 1)
+  expect_equal(pin_fin_efficiency_convective_tip_f32(0, 0)$value, 1)
+  expect_equal(corrected_fin_length(1, 1)$value, 2)
+  expect_equal(corrected_fin_length_f32(1, 1)$value, 2)
+  expect_equal(overall_surface_efficiency(0.5, 1, 2)$value, 0.75)
+  expect_equal(overall_surface_efficiency_f32(0.5, 1, 2)$value, 0.75)
+  expect_equal(annular_fin_efficiency_adiabatic_tip(1, 1)$value, 1)
+  expect_equal(annular_fin_efficiency_adiabatic_tip_f32(1, 1)$value, 1)
+  expect_equal(annular_fin_efficiency_convective_tip(1, 1, 1)$value, 1)
+  expect_equal(annular_fin_efficiency_convective_tip_f32(1, 1, 1)$value, 1)
+})
