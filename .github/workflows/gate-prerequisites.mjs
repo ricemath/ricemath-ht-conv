@@ -713,7 +713,8 @@ test("Maven jar workflow publishes only pushed v tags after every native replay"
 test("Maven Central preflight skips existing versions and rejects server failures", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
   const script = workflow.match(/          python - <<'PY'\n([\s\S]*?)          PY/)[1].replace(/^          /gm, "");
-  for (const [status, tag, success, needed] of [[200, "v0.1.2", true, "false"], [404, "v0.1.2", true, "true"], [500, "v0.1.2", false], [200, "v999", false]]) {
+  const version = readFileSync(join(repo, "Cargo.toml"), "utf8").match(/^version = "([^"]+)"/m)[1];
+  for (const [status, tag, success, needed] of [[200, `v${version}`, true, "false"], [404, `v${version}`, true, "true"], [500, `v${version}`, false], [200, "v999", false]]) {
     const fake = `
 import io, os, urllib.request, urllib.error
 os.environ['TAG'] = '${tag}'
@@ -734,5 +735,64 @@ urllib.request.urlopen = response
     const result = spawnSync("python3", ["-c", fake + script], { cwd: repo, encoding: "utf8", timeout: 2000 });
     assert.equal(result.status === 0, success, result.stderr);
     if (success) assert.ok(result.stdout.includes(`needed=${needed}`), result.stdout);
+  }
+});
+
+test("Maven publishing stops with the missing secret name without exposing values", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
+  const script = workflow.match(/          for key in CENTRAL_USERNAME[\s\S]*?          done/)[0].replace(/^          /gm, "");
+  const keys = ["CENTRAL_USERNAME", "CENTRAL_PASSWORD", "MAVEN_GPG_KEY", "MAVEN_GPG_PASSPHRASE"];
+  for (const missing of [...keys, null]) {
+    const env = Object.fromEntries(keys.map((key) => [key, key === missing ? "" : "test-placeholder"]));
+    const result = spawnSync("bash", ["-c", script], { env, encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status, missing === null ? 0 : 1, result.stderr);
+    if (missing !== null) assert.ok(result.stdout.includes(`Missing required Maven Central secret: ${missing}`));
+    assert.ok(!result.stdout.includes("test-placeholder"));
+  }
+});
+
+test("CI JDK installer selects all runner platforms and verifies the download checksum offline", () => {
+  const source = readFileSync(join(repo, "java/ci-jdk.py"), "utf8");
+  for (const [system, machine, expectedOS, expectedArch] of [
+    ["Linux", "x86_64", "linux", "x64"],
+    ["Linux", "aarch64", "linux", "aarch64"],
+    ["Darwin", "x86_64", "mac", "x64"],
+    ["Darwin", "arm64", "mac", "aarch64"],
+    ["Windows", "AMD64", "windows", "x64"],
+  ]) {
+    const stub = `
+import hashlib, io, json, os, pathlib, platform, tempfile, urllib.request, zipfile, tarfile
+platform.system = lambda: '${system}'
+platform.machine = lambda: '${machine}'
+root = tempfile.TemporaryDirectory()
+os.environ['RUNNER_TEMP'] = root.name
+os.environ['GITHUB_ENV'] = root.name + '/env'
+os.environ['GITHUB_PATH'] = root.name + '/path'
+def response(url, **kwargs):
+    if 'assets/latest' in url:
+        assert 'os=${expectedOS}' in url and 'architecture=${expectedArch}' in url
+        return io.BytesIO(json.dumps([{'binary': {'package': {'name': 'jdk-22.zip', 'link': 'https://example.invalid/jdk', 'checksum': hashlib.sha256(b'archive').hexdigest()}}}]).encode())
+    return io.BytesIO(b'archive')
+urllib.request.urlopen = response
+class Archive:
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+    def extractall(self, path, **kwargs):
+        home = pathlib.Path(path) / 'jdk-22'
+        if '${system}' == 'Darwin': home = home / 'Contents' / 'Home'
+        (home / 'bin').mkdir(parents=True)
+zipfile.ZipFile = lambda *args, **kwargs: Archive()
+tarfile.open = lambda *args, **kwargs: Archive()
+`;
+    const check = `
+assert 'JAVA_HOME=' in pathlib.Path(os.environ['GITHUB_ENV']).read_text()
+assert pathlib.Path(os.environ['GITHUB_PATH']).read_text().strip().endswith('/bin')
+`;
+    const result = spawnSync("python3", ["-c", stub + "\n" + source + check], { cwd: repo, encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status, 0, result.stderr);
+    const broken = stub.replace("hashlib.sha256(b'archive').hexdigest()", "'0' * 64");
+    const mismatch = spawnSync("python3", ["-c", broken + "\n" + source], { cwd: repo, encoding: "utf8", timeout: 2000 });
+    assert.notEqual(mismatch.status, 0);
+    assert.match(mismatch.stderr, /JDK archive checksum mismatch/);
   }
 });
