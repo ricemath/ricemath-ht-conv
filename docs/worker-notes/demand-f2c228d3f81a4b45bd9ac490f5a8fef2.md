@@ -15,3 +15,4 @@ The gate is still in the Rust workspace build/test phase. No failures have appea
 The full gate caught a README link convention: crates.io requires absolute repository links. Corrected the new fin-documentation link; all other tests reached so far passed. Restarting the gate with the corrected documentation.
 Regenerated all new data with the final formatted generator sources and their independent numerical shooting assertions. The corrected README link regression passes; the full gate is running again with cached builds.
 Final generators completed successfully, including their numerical boundary-value assertions. The repeated gate has again passed unchanged fixture hashes, specs, docs, and formatting, and is proceeding through the cached regression build.
+Gate stopped; the reported failure will be corrected before handoff.
