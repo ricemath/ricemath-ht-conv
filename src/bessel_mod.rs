@@ -62,7 +62,9 @@ fn k_continue(target: f64) -> (f64, f64) {
     let mut f = asymptotic(x, 0.0, false);
     let mut k1 = asymptotic(x, 1.0, false);
     while x > target {
-        let next = (x * (7.0 / 8.0)).max(target);
+        let candidate = (x * (7.0 / 8.0)).max(target);
+        // Subnormal rounding must not leave the continuation at the same x.
+        let next = if candidate < x { candidate } else { target };
         let z = (next - x) / x;
         let mut previous = f;
         let mut current = x * (f - k1);
