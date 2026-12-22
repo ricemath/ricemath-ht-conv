@@ -3,3 +3,5 @@ Read PLAN.md and AGENTS.md, then inspect the two oracle generators and their typ
 Make the smallest changes that satisfy pyright and vulture without changing generated reference values.
 Run focused validation and the declared project gate; record the results here.
 Reproduced all three findings; replaced object addition with mp.fadd and global precision writes with scoped workdps contexts. Pyright and vulture now pass; wrapped two lines for Ruff and started reference regeneration and focused Rust tests.
+Both generators regenerated all three reference files byte for byte unchanged. All seven fin tests and 17 library tests pass; pyright, vulture and Ruff pass. The full gate has passed spec/docs checks, fixture integrity, lint and the initial Rust suite; remaining gate checks are running.
+The first gate passed Rust/no_std, C and wasm checks, then staticcheck could not write its cache in the read-only home directory. Rerunning the unchanged gate with XDG_CACHE_HOME pointing to writable /tmp/htconv-fin-cache.
