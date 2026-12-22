@@ -29,14 +29,10 @@ def replay() -> None:
                     continue
                 row = line.split("\t")
                 annular = file.startswith("annular")
-                name = (
-                    "annular_fin_efficiency_convective_tip" if annular else row.pop(0)
-                )
+                name = "annular_fin_efficiency_convective_tip" if annular else row.pop(0)
                 args = list(map(float, row[: ARITY[name]]))
                 oracle = float(row[3])
-                tolerance = (
-                    (4e-6 if suffix else 2e-11) if annular else float(row[4]) * eps
-                )
+                tolerance = (4e-6 if suffix else 2e-11) if annular else float(row[4]) * eps
                 call = getattr(ht, name + suffix)
                 result = call(*args)
                 if (

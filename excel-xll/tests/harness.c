@@ -9,6 +9,7 @@
 #include <errhandlingapi.h>
 #include <string.h>
 #include <math.h>
+#include <float.h>
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
 
@@ -414,7 +415,7 @@ static int fin_numbers(const char *text, double *values, size_t count) {
         char *end;
         errno = 0;
         values[i] = strtod(cursor, &end);
-        if (end == cursor || errno != 0 || !isfinite(values[i])) { return 0; }
+        if (end == cursor || errno != 0 || !(values[i] <= DBL_MAX && values[i] >= -DBL_MAX)) { return 0; }
         cursor = end;
     }
     return strspn(cursor, " \t\r\n") == strlen(cursor);
