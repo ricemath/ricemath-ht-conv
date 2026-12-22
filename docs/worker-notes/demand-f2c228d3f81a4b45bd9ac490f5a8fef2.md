@@ -9,3 +9,4 @@ The gate rerun is progressing with the writable cache; no source or reference ch
 The writable cache resolved staticcheck; Go lint, race tests and cross builds pass. Ada checks and Python suites (75 pyo3 tests and 261 ctypes tests) pass. The gate continues through packaging and remaining bindings.
 Python wheel checks and both Perl package/repository test runs pass (169 and 1265 tests). MATLAB style/lint/metrics pass; waiting for the remaining gate checks.
 MATLAB/Octave reference replay reports zero differences; all 28 Office.js tests pass. The gate is now checking Excel artifacts and the remaining bindings.
+Finished: the cache-adjusted tools/gate.sh exited 0 with final line GATE GREEN, including XLL zero-difference replay and 131 passing R checks. All three reported findings are fixed; pyright, vulture and Ruff pass, regenerated reference files are byte-identical, and no Rust implementation changes were needed.
