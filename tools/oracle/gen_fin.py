@@ -24,7 +24,7 @@ def fin(x: object, b: object) -> object:
     """Closed-form base flux divided by the isothermal total heat rate."""
     if not x:
         return mp.mpf(1)
-    return (mp.sinh(x) + b * mp.cosh(x)) / ((mp.cosh(x) + b * mp.sinh(x)) * (x + b))
+    return (mp.sinh(x) + b * mp.cosh(x)) / ((mp.cosh(x) + b * mp.sinh(x)) * mp.fadd(x, b))
 
 
 def check_shooting() -> None:
@@ -94,39 +94,44 @@ def generate_annular(date: str, add: Callable[..., None]) -> None:
 
 def generate(date: str) -> None:
     """Write reference values with explicit roundoff bounds and provenance."""
-    (ROOT / "tests/data/fin").mkdir(parents=True, exist_ok=True)
-    mp.mp.dps = 60
-    check_shooting()
-    rows = []
+    with mp.workdps(60):
+        (ROOT / "tests/data/fin").mkdir(parents=True, exist_ok=True)
+        check_shooting()
+        rows = []
 
-    def add(name: str, a: object, b: object, c: object, value: object) -> None:
-        k = 131072 if name.startswith("annular") else 32
-        rows.append("\t".join([name, str(a), str(b), str(c), mp.nstr(value, 62), str(k)]))
+        def add(name: str, a: object, b: object, c: object, value: object) -> None:
+            k = 131072 if name.startswith("annular") else 32
+            rows.append("\t".join([name, str(a), str(b), str(c), mp.nstr(value, 62), str(k)]))
 
-    for shape in ("straight", "pin"):
-        for x in (0, 2**-30, 0.03125, 0.125, 0.5, 1, 3, 8, 32, 512, 65536):
-            add(f"{shape}_fin_efficiency_adiabatic_tip", x, 0, 0, fin(mp.mpf(x), 0))
-            for b in (0, 0.125, 0.5, 2, 16):
-                add(f"{shape}_fin_efficiency_convective_tip", x, b, 0, fin(mp.mpf(x), mp.mpf(b)))
-    for length in (0, 0.125, 1, 1024):
-        for correction in (0, 0.03125, 1):
-            add("corrected_fin_length", length, correction, 0, mp.mpf(length) + correction)
-    for eta in (0, 0.125, 0.5, 1):
-        for area in (0, 0.25, 0.5, 1):
-            # Sum exposed-base and fin heat rates instead of the implementation formula.
-            add("overall_surface_efficiency", eta, area, 1, (1 - mp.mpf(area)) + mp.mpf(eta) * area)
-    generate_annular(date, add)
-    header = (
-        f"# generator: tools/oracle/gen_fin.py version 1; "
-        f"Python={platform.python_version()}; "
-        f"mpmath={mp.__version__}; numpy=unused; ht=unused; "
-        f"date={date}; precision=60 digits\n"
-        "# Bound: abs(actual-o) <= k*eps*abs(o), exact zero must remain zero.\n"
-        "# k=32 (annular: 131072) is the declared roundoff budget, not a fitted constant.\n"
-        "# O: hyperbolic form. X: independent numerical Taylor shooting at x=1/8,1,3.\n"
-    )
-    text = header + "function\ta1\ta2\ta3\to\tk\n" + "\n".join(rows) + "\n"
-    (ROOT / "tests/data/fin/fin.tsv").write_text(text, encoding="utf-8")
+        for shape in ("straight", "pin"):
+            for x in (0, 2**-30, 0.03125, 0.125, 0.5, 1, 3, 8, 32, 512, 65536):
+                add(f"{shape}_fin_efficiency_adiabatic_tip", x, 0, 0, fin(mp.mpf(x), 0))
+                for b in (0, 0.125, 0.5, 2, 16):
+                    add(
+                        f"{shape}_fin_efficiency_convective_tip", x, b, 0, fin(mp.mpf(x), mp.mpf(b))
+                    )
+        for length in (0, 0.125, 1, 1024):
+            for correction in (0, 0.03125, 1):
+                add("corrected_fin_length", length, correction, 0, mp.mpf(length) + correction)
+        for eta in (0, 0.125, 0.5, 1):
+            for area in (0, 0.25, 0.5, 1):
+                # Sum exposed-base and fin heat rates instead of the implementation formula.
+                add(
+                    "overall_surface_efficiency", eta, area, 1,
+                    (1 - mp.mpf(area)) + mp.mpf(eta) * area,
+                )
+        generate_annular(date, add)
+        header = (
+            f"# generator: tools/oracle/gen_fin.py version 1; "
+            f"Python={platform.python_version()}; "
+            f"mpmath={mp.__version__}; numpy=unused; ht=unused; "
+            f"date={date}; precision=60 digits\n"
+            "# Bound: abs(actual-o) <= k*eps*abs(o), exact zero must remain zero.\n"
+            "# k=32 (annular: 131072) is the declared roundoff budget, not a fitted constant.\n"
+            "# O: hyperbolic form. X: independent numerical Taylor shooting at x=1/8,1,3.\n"
+        )
+        text = header + "function\ta1\ta2\ta3\to\tk\n" + "\n".join(rows) + "\n"
+        (ROOT / "tests/data/fin/fin.tsv").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
