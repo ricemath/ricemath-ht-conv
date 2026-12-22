@@ -133,7 +133,7 @@ def run(root: Path) -> list[str]:
                                "go/README.md", "r/README.md", "java/README.md")]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     fin_path = root / "src/fin.rs"
-    # Fin APIs ship in Rust first; other pages describe their existing bindings.
+    # The four deferred language pages retain their pre-fin binding surface.
     rust_only = set()
     if fin_path.is_file():
         rust_only = set(re.findall(r"(?m)^pub fn (\w+)", fin_path.read_text(encoding="utf-8")))

@@ -1199,7 +1199,7 @@ The number e is the base of natural logarithms, about 2.71828.
 **It fails when:** It does not return an error.
 
 **Method:** Uses the number type test for a finite value.
-## Fin efficiencies (Rust)
+## Fin efficiencies
 
 ### straight_fin_efficiency_adiabatic_tip
 
