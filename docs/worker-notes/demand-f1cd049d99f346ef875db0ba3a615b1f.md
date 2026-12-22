@@ -9,3 +9,4 @@ Both precisions replayed all 4026 rows successfully; 216 direct C comparisons an
 The page checker and strict Javadoc pass. Added executable README-output validation and isolated loader tests for property, environment, packed resource, system path and missing-library diagnostics.
 Executable page and all loader-route tests pass, including packed-jar extraction. Full gate has passed prerequisites, page checks and lint checks and is building the existing Rust test suite.
 No Java failures remain; waiting for the full gate build to finish before reporting completion.
+Focused Java checks remain green; full gate continues through existing cross-language and cross-target checks.
