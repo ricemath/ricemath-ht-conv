@@ -3143,7 +3143,7 @@ First release of the Rust crate. It has 31 functions for the Nusselt number and 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-conv/issues).
 ## Fin efficiencies (Rust)
 
-Units, limits, errors, and examples: [Fin efficiencies](docs/pages/functions.md#fin-efficiencies-rust).
+Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#fin-efficiencies-rust).
 
 ### straight_fin_efficiency_adiabatic_tip
 
