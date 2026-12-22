@@ -121,6 +121,14 @@ table! {
     (51, c"richardson_number", rm_htconv_richardson_number, rm_htconv_richardson_number_f32, [gr: float, re: float]),
     (52, c"popiel_churchill_vertical_cylinder_nusselt", rm_htconv_popiel_churchill_vertical_cylinder_nusselt, rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32, [ra: float, pr: float, l_over_d: float]),
     (53, c"kuehn_goldstein_horizontal_cylinder_nusselt", rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt, rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32, [ra: float, pr: float]),
+    (54, c"straight_fin_efficiency_adiabatic_tip", rm_htconv_straight_fin_efficiency_adiabatic_tip, rm_htconv_straight_fin_efficiency_adiabatic_tip_f32, [ml: float]),
+    (55, c"straight_fin_efficiency_convective_tip", rm_htconv_straight_fin_efficiency_convective_tip, rm_htconv_straight_fin_efficiency_convective_tip_f32, [ml: float, tip_parameter: float]),
+    (56, c"pin_fin_efficiency_adiabatic_tip", rm_htconv_pin_fin_efficiency_adiabatic_tip, rm_htconv_pin_fin_efficiency_adiabatic_tip_f32, [ml: float]),
+    (57, c"pin_fin_efficiency_convective_tip", rm_htconv_pin_fin_efficiency_convective_tip, rm_htconv_pin_fin_efficiency_convective_tip_f32, [ml: float, tip_parameter: float]),
+    (58, c"corrected_fin_length", rm_htconv_corrected_fin_length, rm_htconv_corrected_fin_length_f32, [length: float, area_over_perimeter: float]),
+    (59, c"overall_surface_efficiency", rm_htconv_overall_surface_efficiency, rm_htconv_overall_surface_efficiency_f32, [fin_efficiency: float, fin_area: float, total_area: float]),
+    (60, c"annular_fin_efficiency_adiabatic_tip", rm_htconv_annular_fin_efficiency_adiabatic_tip, rm_htconv_annular_fin_efficiency_adiabatic_tip_f32, [inner_mr: float, outer_mr: float]),
+    (61, c"annular_fin_efficiency_convective_tip", rm_htconv_annular_fin_efficiency_convective_tip, rm_htconv_annular_fin_efficiency_convective_tip_f32, [inner_mr: float, outer_mr: float, tip_parameter: float]),
 }
 #[derive(Debug)]
 struct State {

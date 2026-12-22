@@ -71,6 +71,14 @@ export interface Functions {
     richardsonNumber(gr: number, re: number): Estimate;
     popielChurchillVerticalCylinderNusselt(ra: number, pr: number, l_over_d: number): Estimate;
     kuehnGoldsteinHorizontalCylinderNusselt(ra: number, pr: number): Estimate;
+    straightFinEfficiencyAdiabaticTip(ml: number): Estimate;
+    straightFinEfficiencyConvectiveTip(ml: number, tip_parameter: number): Estimate;
+    pinFinEfficiencyAdiabaticTip(ml: number): Estimate;
+    pinFinEfficiencyConvectiveTip(ml: number, tip_parameter: number): Estimate;
+    correctedFinLength(length: number, area_over_perimeter: number): Estimate;
+    overallSurfaceEfficiency(fin_efficiency: number, fin_area: number, total_area: number): Estimate;
+    annularFinEfficiencyAdiabaticTip(inner_mr: number, outer_mr: number): Estimate;
+    annularFinEfficiencyConvectiveTip(inner_mr: number, outer_mr: number, tip_parameter: number): Estimate;
 }
 export interface Htconv {
     version: string;

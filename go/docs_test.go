@@ -262,8 +262,8 @@ func compareGoOutput(guide, want string) error {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	guide := readGoDoc(t)
 	ports := tubeBankPublicPorts()
-	if len(ports) != 54 {
-		t.Fatalf("public function count = %d, want 54", len(ports))
+	if len(ports) != 62 {
+		t.Fatalf("public function count = %d, want 62", len(ports))
 	}
 	for rust, function := range ports {
 		name := runtime.FuncForPC(reflect.ValueOf(function).Pointer()).Name()
