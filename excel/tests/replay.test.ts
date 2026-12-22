@@ -119,6 +119,14 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
       }
     }
   }
+  for (const [name, id, ...args] of await replayFixtures(
+    new URL("../../tests/data/fin/fin.tsv", import.meta.url),
+  )) {
+    assert.ok(name && id);
+    const fn = bound[name];
+    assert.ok(fn, `missing fin function ${name}`);
+    requests.push(`${name}\t${id}\t${args.slice(0, fn.length).join(",")}`);
+  }
   if (requests.length) rows.push(...supplement(requests));
   let replayed = 0;
   for (const [, , name, id, args, status, output] of rows) {
