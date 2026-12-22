@@ -11,3 +11,4 @@ Executable page and all loader-route tests pass, including packed-jar extraction
 No Java failures remain; waiting for the full gate build to finish before reporting completion.
 Focused Java checks remain green; full gate continues through existing cross-language and cross-target checks.
 Focused Java checks remain green; full gate continues through existing cross-language and cross-target checks.
+Focused Java checks remain green; full gate continues through existing cross-language and cross-target checks.
