@@ -78,6 +78,12 @@ pub use enclosure::{
     catton_vertical_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt,
     hollands_horizontal_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt,
 };
+pub use fin::{
+    annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_convective_tip,
+    corrected_fin_length, overall_surface_efficiency, pin_fin_efficiency_adiabatic_tip,
+    pin_fin_efficiency_convective_tip, straight_fin_efficiency_adiabatic_tip,
+    straight_fin_efficiency_convective_tip,
+};
 pub use flat_plate::{
     churchill_ozoe_flat_plate_local_nusselt, flat_plate_laminar_average_nusselt,
     flat_plate_laminar_local_nusselt, flat_plate_mixed_average_nusselt,

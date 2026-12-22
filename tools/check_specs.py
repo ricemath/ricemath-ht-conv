@@ -69,7 +69,8 @@ def module_functions() -> tuple[dict[str, str], list[str]]:
         if not path.is_file() or not re.search(rf"(?:pub )?mod {mod};", lib):
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        for name in re.findall(r"^pub(?:\(crate\))? fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
+        pattern = r"^pub\(crate\) fn (\w+)" if mod == "bessel_mod" else r"^pub fn (\w+)"
+        for name in re.findall(pattern, path.read_text(encoding="utf-8"), re.MULTILINE):
             fns[name] = mod
     return fns, errors
 

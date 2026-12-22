@@ -11,6 +11,8 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Rust: straight, annular and pin fin efficiencies with adiabatic and convective tips, corrected fin length, and overall surface efficiency.
+
 - Rust: with the feature `simd` on ARM64, `richardson_number_batch` uses NEON lanes. Each result has the bits of the scalar function.
 
 ## 0.1.1 (2026-12-08)
