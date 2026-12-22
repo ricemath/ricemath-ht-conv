@@ -50,6 +50,7 @@ pub mod annulus;
 pub mod cylinder_sphere;
 pub mod enclosure;
 pub mod flat_plate;
+pub mod fin;
 pub mod horizontal_plate;
 pub mod internal_classic;
 pub mod internal_laminar;
