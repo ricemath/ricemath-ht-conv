@@ -107,6 +107,11 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 
 13. The R package `r/` (`ricemath.htconv`) calls the C library through `.Call`. R rows edit only `r/` (this row also `tools/gate.sh`, `tools/check_pages.py`, `AGENTS.md` and the Languages line of the user pages). Set `RICEMATH_HT_CONV_ROOT` to the repository root before `R CMD INSTALL r`. `Rscript`, `R` and the R package testthat are required. Write no GPL code. Later R rows do not edit the gate.
 
+14. Java rows edit `java/`, `tools/gate.sh`, `tools/check_pages.py`, this file and the user-page
+    navigation. Compile with Java 22, use only the final Foreign Function and Memory API and
+    the Java standard library, and run plain Java test programs with native access enabled.
+    Keep each test run under one minute and require Java tools without downloading them.
+
 ## 7. Where things are
 
 | Path | Content |

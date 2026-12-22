@@ -32,9 +32,9 @@ ricemath crate; lint standard v1 from the first commit.
 
 Adjustments to the recommended scope and to the plan row (2026-12-01):
 
-1. The plan row BUILD-1 names boiling and condensation basics and fins. They are not in 0.1: they are
-   a later release (each needs its own property inputs and its own validation). The 0.1 crate is the
-   single-phase convection correlations.
+1. The plan row BUILD-1 names boiling and condensation basics and fins. Boiling and condensation
+   remain later work. Straight, annular and pin fin efficiencies are implemented as a Rust extension
+   after 0.1, with independent fin-equation validation. The 0.1 scope remains unchanged.
 2. Outside its validity range a correlation gives a flagged value, not an error (design point C4).
    A value outside the range is an extrapolation that an engineer often wants to see; the flag names
    the first input outside the range, and `Estimate::checked` turns it into `Error::OutOfRange` for a
@@ -59,7 +59,7 @@ Adjustments to the recommended scope and to the plan row (2026-12-01):
    `1e10`). The Churchill natural-convection sphere is the form `2 + 0.589 Ra^(1/4) / (...)^(4/9)`;
    `ht` has another form at a large `Ra` (11 of 30 route X values kept).
 
-Later, not in 0.1: fins (efficiency of straight, annular and pin fins), boiling and condensation,
+Later, not in 0.1: boiling and condensation,
 non-circular ducts and the hydraulic diameter, rough tubes, liquid metals, mixed convection, impinging
 jets, property functions of fluids (the caller gives the groups), unit types, the Python package (its
 own repository), calculator pages, other languages, a comparison with printed tables, the

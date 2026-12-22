@@ -1,6 +1,6 @@
 # ricemath-ht-conv
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-ht-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-ht-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-conv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you estimate how well heat moves between a surface and a fluid.
 A fluid is a gas or a liquid, such as air or water.
@@ -3141,6 +3141,42 @@ First release of the Rust crate. It has 31 functions for the Nusselt number and 
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-ht-conv/issues).
+## Fin efficiencies (Rust)
+
+Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#fin-efficiencies-rust).
+
+### straight_fin_efficiency_adiabatic_tip
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+### straight_fin_efficiency_convective_tip
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
+
+### pin_fin_efficiency_adiabatic_tip
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+### pin_fin_efficiency_convective_tip
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
+
+### corrected_fin_length
+
+**In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+### overall_surface_efficiency
+
+**In plain words:** Tells how well a base surface and all its fins transfer heat together.
+
+### annular_fin_efficiency_adiabatic_tip
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+### annular_fin_efficiency_convective_tip
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

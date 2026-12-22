@@ -12,7 +12,7 @@ use crate::float::Float;
 /// A value of a correlation and its validity-range flag.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Estimate<T> {
-    /// The value of the correlation (finite and greater than 0).
+    /// The value of the correlation (finite and greater than 0; fin area helpers also allow 0).
     pub value: T,
     /// `None` when every input is inside the validity range of the correlation; else the
     /// name of the first input (in the order of the arguments, then the derived groups such

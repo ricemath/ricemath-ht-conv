@@ -9,7 +9,8 @@
 //! trait [`Float`].
 //!
 //! The crate is unit-neutral: every input and output is dimensionless. Form the groups in one
-//! consistent set of units; the characteristic length of each group is named in the doc of
+//! consistent set of units. The fin corrected-length helper accepts and returns a length
+//! in the caller's chosen unit. The characteristic length of each group is named in the doc of
 //! its function.
 //!
 //! All function modules are written. Each function is available at the crate root, for
@@ -32,6 +33,7 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 pub mod batch;
+mod bessel_mod;
 mod error;
 mod estimate;
 mod float;
@@ -49,6 +51,7 @@ mod simd;
 pub mod annulus;
 pub mod cylinder_sphere;
 pub mod enclosure;
+pub mod fin;
 pub mod flat_plate;
 pub mod horizontal_plate;
 pub mod internal_classic;
@@ -75,6 +78,12 @@ pub use cylinder_sphere::{
 pub use enclosure::{
     catton_vertical_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt,
     hollands_horizontal_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt,
+};
+pub use fin::{
+    annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_convective_tip,
+    corrected_fin_length, overall_surface_efficiency, pin_fin_efficiency_adiabatic_tip,
+    pin_fin_efficiency_convective_tip, straight_fin_efficiency_adiabatic_tip,
+    straight_fin_efficiency_convective_tip,
 };
 pub use flat_plate::{
     churchill_ozoe_flat_plate_local_nusselt, flat_plate_laminar_average_nusselt,
