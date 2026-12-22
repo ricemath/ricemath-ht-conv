@@ -32,6 +32,7 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 pub mod batch;
+mod bessel_mod;
 mod error;
 mod estimate;
 mod float;

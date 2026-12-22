@@ -19,6 +19,15 @@
 //! equal lateral area: P (Lc-L)=A_tip, hence Lc=L+A_tip/P. Surface heat
 //! rates add, so eta_surface=1-(Af/At)(1-eta_fin). The latter can be 0.
 //! No empirical validity bounds apply to these mathematical models.
+//!
+//! For an annulus, radial energy balance gives theta''+theta'/x-theta=0,
+//! x=mr. Write theta=C I0(x)+D K0(x); the rim condition theta'(xo)=-b theta(xo)
+//! gives C/D=(K1(xo)-b K0(xo))/(I1(xo)+b I0(xo)). Base flux is
+//! proportional to xi*(D K1(xi)-C I1(xi)), and the isothermal area factor
+//! is (xo²-xi²)/2+b xo. Their quotient gives efficiency. Exponentials
+//! cancel analytically before the products are formed; only exp(-2(xo-xi))
+//! remains. A local convergent Taylor series avoids cancellation at short
+//! lengths. Scaled Bessel derivations are in the crate-private module.
 
 use crate::error::check_input;
 use crate::estimate::Range;
@@ -273,4 +282,125 @@ pub fn overall_surface_efficiency<T: Float>(
     }
     check_input("total_area", total_area, false)?;
     nonnegative(T::ONE - (fin_area / total_area) * (T::ONE - fin_efficiency))
+}
+
+/// Efficiency of a constant-thickness annular fin with an adiabatic rim.
+///
+/// # Usage
+///
+/// Supply dimensionless `inner_mr = m r_inner` > 0 and `outer_mr = m r_outer`
+/// >= inner_mr, both finite; m=sqrt(2 h/(k thickness)) [1/m], radii and
+/// thickness [m], h [W/(m² K)], k [W/(m K)]. The result is dimensionless
+/// efficiency relative to both flat faces, excluding the insulated rim.
+/// Equal radii (length 0) give 1. Common mistake: including the root area.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid arguments, checked in order;
+/// [`Error::NoValue`] if a finite positive result cannot be computed.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip;
+/// let eta = annular_fin_efficiency_adiabatic_tip(1.0_f64, 2.0).unwrap();
+/// assert!(eta.value > 0.6 && eta.value < 0.8);
+/// ```
+///
+/// # See also
+///
+/// [`annular_fin_efficiency_convective_tip`], [`overall_surface_efficiency`].
+pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
+    inner_mr: T,
+    outer_mr: T,
+) -> Result<Estimate<T>, Error> {
+    annular_fin_efficiency_convective_tip(inner_mr, outer_mr, T::ZERO)
+}
+
+/// Efficiency of a constant-thickness annular fin with a convective rim.
+///
+/// # Usage
+///
+/// Supply dimensionless `inner_mr` > 0, `outer_mr` >= inner_mr, and
+/// `tip_parameter = h_tip/(m k)` >= 0, all finite. Here m=sqrt(2 h/(k t))
+/// [1/m], t and radii [m], h and h_tip [W/(m² K)], k [W/(m K)]. The
+/// result includes both flat faces and the rim, weighted by their film
+/// coefficients. Equal radii give 1. Common mistake: using a diameter
+/// in place of a radius. Computation uses f64 internally for both types.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid arguments, checked in order;
+/// [`Error::NoValue`] if a finite positive result cannot be computed.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip;
+/// let eta = annular_fin_efficiency_convective_tip(1.0_f64, 2.0, 0.1).unwrap();
+/// assert!(eta.value > 0.5 && eta.value < 0.8);
+/// ```
+///
+/// # See also
+///
+/// [`annular_fin_efficiency_adiabatic_tip`], [`overall_surface_efficiency`].
+pub fn annular_fin_efficiency_convective_tip<T: Float>(
+    inner_mr: T,
+    outer_mr: T,
+    tip_parameter: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("inner_mr", inner_mr, false)?;
+    check_input("outer_mr", outer_mr, false)?;
+    if outer_mr < inner_mr {
+        return Err(Error::InvalidInput { name: "outer_mr", reason: "must be at least inner_mr" });
+    }
+    check_input("tip_parameter", tip_parameter, true)?;
+    let (xi, xo, b) = (inner_mr.to_f64(), outer_mr.to_f64(), tip_parameter.to_f64());
+    if xi == xo {
+        return Range::new().value(T::ONE);
+    }
+    let delta = xo - xi;
+    let area = delta * (0.5 + 0.5 * (xo / xi)) + b * (xo / xi);
+    let value = if delta < 0.01 && delta < 0.01 * xo {
+        annular_short(xo, delta, b, area)
+    } else {
+        let (i0, i1, k0, k1) = crate::bessel_mod::scaled(xi);
+        let (i0o, i1o, k0o, k1o) = crate::bessel_mod::scaled(xo);
+        let (c, d) = if b > 1.0 {
+            (k1o / b - k0o, i1o / b + i0o)
+        } else {
+            (k1o - b * k0o, i1o + b * i0o)
+        };
+        let decay = libm::exp(-2.0 * delta);
+        ((d * k1 - c * i1 * decay) / (d * k0 + c * i0 * decay)) / area
+    };
+    Range::new().value(T::from_f64(value))
+}
+
+// At a short rim-to-root distance, differences of Bessel products lose
+// precision. Expand theta''+theta'/x-theta=0 at the rim instead. With
+// z=-delta/xo, weighted Taylor terms t_j=a_j z^j obey
+// t_(j+2)=[delta²(t_j+z t_(j-1))-(j+1)² z t_(j+1)]/((j+2)(j+1)).
+// theta(xo)=1, theta'(xo)=-b; scale both by 1/b when b>1.
+fn annular_short(xo: f64, delta: f64, b: f64, area: f64) -> f64 {
+    if delta * delta == 0.0 && b == 0.0 {
+        return 1.0;
+    }
+    let z = -delta / xo;
+    let mut previous = 0.0;
+    let mut current = if b > 1.0 { 1.0 / b } else { 1.0 };
+    let mut next = if b > 1.0 { delta } else { b * delta };
+    let mut value = current + next;
+    let mut weighted = next;
+    for j in 0..40 {
+        let j = f64::from(j);
+        let term = (delta * delta * (current + z * previous)
+            - (j + 1.0) * (j + 1.0) * z * next) / ((j + 2.0) * (j + 1.0));
+        value += term;
+        weighted += (j + 2.0) * term;
+        previous = current;
+        current = next;
+        next = term;
+    }
+    (weighted / (delta * area)) / value
 }

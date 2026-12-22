@@ -65,6 +65,29 @@ def generate(date: str) -> None:
             # Sum exposed-base and fin heat rates instead of the implementation formula.
             add("overall_surface_efficiency", eta, area, 1,
                 (1 - mp.mpf(area)) + mp.mpf(eta) * area)
+    annular = []
+    for xi, xo in ((0.125, 0.25), (0.5, 1), (1, 2), (2, 2.0009765625),
+                   (4, 8), (16, 32), (32, 64), (512, 1024), (1024, 1024.0009765625)):
+        for b in (0, 0.125, 0.5, 2):
+            a, z, beta = mp.mpf(xi), mp.mpf(xo), mp.mpf(b)
+            c = mp.besselk(1, z) - beta * mp.besselk(0, z)
+            d = mp.besseli(1, z) + beta * mp.besseli(0, z)
+            slope = (d * mp.besselk(1, a) - c * mp.besseli(1, a)) / (
+                d * mp.besselk(0, a) + c * mp.besseli(0, a))
+            expected = a * slope / ((z*z-a*a)/2 + beta*z)
+            if xi == 1:
+                fundamental = mp.odefun(
+                    lambda r, y: [y[1], y[0]-y[1]/r, y[3], y[2]-y[3]/r],
+                    a, [1, 0, 0, 1], tol=mp.mpf("1e-50"))
+                y0, dy0, y1, dy1 = fundamental(z)
+                numerical = (dy0 + beta*y0)/(dy1 + beta*y1)
+                assert abs(numerical/slope-1) < mp.mpf("1e-45")
+            annular.append("\t".join([str(xi), str(xo), str(b), mp.nstr(expected, 62)]))
+    annular_header = (f"# generator: tools/oracle/gen_fin.py version 1; Python={platform.python_version()}; "
+                      f"mpmath={mp.__version__}; numpy=unused; ht=unused; date={date}; precision=60 digits\n"
+                      "# Relative bound: 2e-11 f64, 4e-6 f32; exactly representable inputs.\n")
+    (ROOT / "tests/data/annular_fin.tsv").write_text(
+        annular_header + "inner_mr\touter_mr\ttip_parameter\to\n" + "\n".join(annular) + "\n", encoding="utf-8")
     header = (
         f"# generator: tools/oracle/gen_fin.py version 1; Python={platform.python_version()}; "
         f"mpmath={mp.__version__}; numpy=unused; ht=unused; date={date}; precision=60 digits\n"

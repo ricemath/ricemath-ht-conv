@@ -214,7 +214,7 @@ fn annular_references_and_limits() {
         let expected: f64 = f.next().unwrap().parse().unwrap();
         let actual = annular_fin_efficiency_convective_tip(xi, xo, b).unwrap().value;
         assert!((actual / expected - 1.0).abs() < 2e-11, "{line}: {actual}");
-        let actual = annular_fin_efficiency_convective_tip(xi as f32, xo as f32, b as f32).unwrap().value;
+        let actual = annular_fin_efficiency_convective_tip(f32::from_f64(xi), f32::from_f64(xo), f32::from_f64(b)).unwrap().value;
         assert!((f64::from(actual) / expected - 1.0).abs() < 4e-6, "{line}: {actual}");
         if b == 0.0 {
             assert_eq!(annular_fin_efficiency_adiabatic_tip(xi, xo).unwrap().value,
