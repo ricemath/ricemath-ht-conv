@@ -121,7 +121,11 @@ contains
       if (transfer(value, 0_int64) /= bits) return
       if (oor /= nint(hex_real(fields(7)(p + 1:)))) return
     else
-      if (htconv_detail_field(detail) /= trim(fields(8))) return
+      if (trim(fields(8)) == '-') then
+        if (htconv_detail_field(detail) /= '') return
+      else
+        if (htconv_detail_field(detail) /= trim(fields(8))) return
+      end if
     end if
     good = .true.
   end subroutine check_row

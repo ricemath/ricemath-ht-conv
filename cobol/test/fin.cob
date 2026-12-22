@@ -102,7 +102,7 @@
              when "straight_fin_efficiency_adiabatic_tip"
                if ws-precision = 2
                MOVE ARG-D(1) TO F32-ARG(1)
-               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip_f32_f32"
+               CALL "rm_htconv_straight_fin_efficiency_adiabatic_tip_f32"
                    USING BY VALUE F32-ARG(1)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -122,7 +122,7 @@
                if ws-precision = 2
                MOVE ARG-D(1) TO F32-ARG(1)
                MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_straight_fin_efficiency_convective_tip_f32_f32"
+               CALL "rm_htconv_straight_fin_efficiency_convective_tip_f32"
                    USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -141,7 +141,7 @@
              when "pin_fin_efficiency_adiabatic_tip"
                if ws-precision = 2
                MOVE ARG-D(1) TO F32-ARG(1)
-               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip_f32_f32"
+               CALL "rm_htconv_pin_fin_efficiency_adiabatic_tip_f32"
                    USING BY VALUE F32-ARG(1)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -161,7 +161,7 @@
                if ws-precision = 2
                MOVE ARG-D(1) TO F32-ARG(1)
                MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_pin_fin_efficiency_convective_tip_f32_f32"
+               CALL "rm_htconv_pin_fin_efficiency_convective_tip_f32"
                    USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -181,7 +181,7 @@
                if ws-precision = 2
                MOVE ARG-D(1) TO F32-ARG(1)
                MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_corrected_fin_length_f32_f32"
+               CALL "rm_htconv_corrected_fin_length_f32"
                    USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -202,7 +202,7 @@
                MOVE ARG-D(1) TO F32-ARG(1)
                MOVE ARG-D(2) TO F32-ARG(2)
                MOVE ARG-D(3) TO F32-ARG(3)
-               CALL "rm_htconv_overall_surface_efficiency_f32_f32"
+               CALL "rm_htconv_overall_surface_efficiency_f32"
                    USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -222,7 +222,7 @@
                if ws-precision = 2
                MOVE ARG-D(1) TO F32-ARG(1)
                MOVE ARG-D(2) TO F32-ARG(2)
-               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip_f32_f32"
+               CALL "rm_htconv_annular_fin_efficiency_adiabatic_tip_f32"
                    USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -243,7 +243,7 @@
                MOVE ARG-D(1) TO F32-ARG(1)
                MOVE ARG-D(2) TO F32-ARG(2)
                MOVE ARG-D(3) TO F32-ARG(3)
-               CALL "rm_htconv_annular_fin_efficiency_convective_tip_f32_f32"
+               CALL "rm_htconv_annular_fin_efficiency_convective_tip_f32"
                    USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3)
                    BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
                    RETURNING WS-STATUS

@@ -64,7 +64,7 @@ Invalid inputs report InvalidInput; an unusable result reports NoValue. The XLL 
 
 ### corrected_fin_length
 
-`corrected_fin_length(1, 1, result, status, detail)` gives `2`.
+`call corrected_fin_length(1.0_c_double, 1.0_c_double, result, status, detail)` gives `2`.
 
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
 
