@@ -18,8 +18,8 @@ import java.util.List;
  */
 public final class HtConv {
     private HtConv() { }
-    private static final Linker LINKER = Linker.nativeLinker();
     private static final SymbolLookup LIBRARY = load();
+    private static final Linker LINKER = Linker.nativeLinker();
 
     /** A double precision result.
      * @param value the computed value
