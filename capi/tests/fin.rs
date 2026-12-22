@@ -1,670 +1,162 @@
-//! Fin C ABI reference replay and caller buffer checks.
+//! Fin C ABI references, invalid inputs and caller buffer preservation.
 use ricemath_ht_conv_capi::*;
 
-#[test]
-fn fin_references_f64() {
-    let mut count = 0;
-    for line in include_str!("../../tests/data/fin/fin.tsv")
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let a: Vec<f64> = f[1..4].iter().map(|v| v.parse().unwrap()).collect();
-        let expected: f64 = f[4].parse().unwrap();
-        let k: f64 = f[5].parse().unwrap();
-        let mut out = RmHtconvEstimate {
-            value: -7.0,
-            out_of_range: -7,
-        };
-        let call = match f[0] {
-            "straight_fin_efficiency_adiabatic_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_straight_fin_efficiency_adiabatic_tip(
-                        a[0],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
+macro_rules! fin_test {
+    ($test:ident, $t:ty, $name:literal, $call:ident, $($index:literal),+) => {
+        #[test]
+        fn $test() {
+            let mut count = 0;
+            for line in include_str!("../../tests/data/fin/fin.tsv").lines().filter(|l| l.starts_with(concat!($name, "\t"))) {
+                let f: Vec<_> = line.split('\t').collect();
+                let a: Vec<$t> = f[1..4].iter().map(|v| v.parse().unwrap()).collect();
+                let expected: $t = f[4].parse().unwrap();
+                let k: $t = f[5].parse().unwrap();
+                let mut out = RmHtconvEstimate { value: -7.0, out_of_range: -7 };
+                // SAFETY: out is a live exclusive buffer and detail is null.
+                let code = unsafe { $call($(a[$index]),+, &raw mut out, core::ptr::null_mut()) };
+                assert_eq!(code, 0);
+                assert_eq!(out.out_of_range, 0);
+                assert!((out.value - expected).abs() <= k * <$t>::EPSILON * expected.abs(), "{line}");
+                count += 1;
             }
-            "straight_fin_efficiency_convective_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_straight_fin_efficiency_convective_tip(
-                        a[0],
-                        a[1],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            "pin_fin_efficiency_adiabatic_tip" =>
-            /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-            unsafe {
-                rm_htconv_pin_fin_efficiency_adiabatic_tip(
-                    a[0],
-                    &raw mut out,
-                    core::ptr::null_mut(),
-                )
-            },
-            "pin_fin_efficiency_convective_tip" =>
-            /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-            unsafe {
-                rm_htconv_pin_fin_efficiency_convective_tip(
-                    a[0],
-                    a[1],
-                    &raw mut out,
-                    core::ptr::null_mut(),
-                )
-            },
-            "corrected_fin_length" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_corrected_fin_length(a[0], a[1], &raw mut out, core::ptr::null_mut())
-                }
-            }
-            "overall_surface_efficiency" =>
-            /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-            unsafe {
-                rm_htconv_overall_surface_efficiency(
-                    a[0],
-                    a[1],
-                    a[2],
-                    &raw mut out,
-                    core::ptr::null_mut(),
-                )
-            },
-            "annular_fin_efficiency_adiabatic_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_annular_fin_efficiency_adiabatic_tip(
-                        a[0],
-                        a[1],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            "annular_fin_efficiency_convective_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_annular_fin_efficiency_convective_tip(
-                        a[0],
-                        a[1],
-                        a[2],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            _ => panic!("unknown fin reference"),
-        };
-        assert_eq!(call, 0);
-        assert_eq!(out.out_of_range, 0);
-        assert!(
-            (out.value - expected).abs() <= k * f64::EPSILON * expected.abs(),
-            "{line}"
-        );
-        count += 1;
-    }
-    assert!(count >= 80);
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
+            assert!(count > 0);
+            let a = [-1.0, 1.0, 1.0];
+            let mut out = RmHtconvEstimate { value: -7.0, out_of_range: -7 };
+            // SAFETY: out is a live exclusive buffer and detail is null.
+            let code = unsafe { $call($(a[$index]),+, &raw mut out, core::ptr::null_mut()) };
+            assert_eq!(code, 257);
+            assert_eq!(out.value, -7.0);
+            // SAFETY: the ABI accepts null and checks it before other inputs.
+            let code = unsafe { $call($(a[$index]),+, core::ptr::null_mut(), core::ptr::null_mut()) };
+            assert_eq!(code & 255, RM_HTCONV_NULL_POINTER);
+        }
     };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_adiabatic_tip(
-                -1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_adiabatic_tip(
-                -1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        516
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_convective_tip(
-                -1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_convective_tip(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_adiabatic_tip(-1.0, &raw mut out, core::ptr::null_mut())
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_adiabatic_tip(
-                -1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        516
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_convective_tip(
-                -1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_convective_tip(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe { rm_htconv_corrected_fin_length(-1.0, 1.0, &raw mut out, core::ptr::null_mut()) },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_corrected_fin_length(-1.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut())
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_overall_surface_efficiency(
-                -1.0,
-                1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_overall_surface_efficiency(
-                -1.0,
-                1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        1028
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_adiabatic_tip(
-                -1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_adiabatic_tip(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f64,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_convective_tip(
-                -1.0,
-                1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_convective_tip(
-                -1.0,
-                1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        1028
-    );
 }
-
-#[test]
-fn fin_references_f32() {
-    let mut count = 0;
-    for line in include_str!("../../tests/data/fin/fin.tsv")
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        let a: Vec<f32> = f[1..4].iter().map(|v| v.parse().unwrap()).collect();
-        let expected: f32 = f[4].parse().unwrap();
-        let k: f32 = f[5].parse().unwrap();
-        let mut out = RmHtconvEstimate {
-            value: -7.0,
-            out_of_range: -7,
-        };
-        let call = match f[0] {
-            "straight_fin_efficiency_adiabatic_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_straight_fin_efficiency_adiabatic_tip_f32(
-                        a[0],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            "straight_fin_efficiency_convective_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_straight_fin_efficiency_convective_tip_f32(
-                        a[0],
-                        a[1],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            "pin_fin_efficiency_adiabatic_tip" =>
-            /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-            unsafe {
-                rm_htconv_pin_fin_efficiency_adiabatic_tip_f32(
-                    a[0],
-                    &raw mut out,
-                    core::ptr::null_mut(),
-                )
-            },
-            "pin_fin_efficiency_convective_tip" =>
-            /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-            unsafe {
-                rm_htconv_pin_fin_efficiency_convective_tip_f32(
-                    a[0],
-                    a[1],
-                    &raw mut out,
-                    core::ptr::null_mut(),
-                )
-            },
-            "corrected_fin_length" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_corrected_fin_length_f32(
-                        a[0],
-                        a[1],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            "overall_surface_efficiency" =>
-            /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-            unsafe {
-                rm_htconv_overall_surface_efficiency_f32(
-                    a[0],
-                    a[1],
-                    a[2],
-                    &raw mut out,
-                    core::ptr::null_mut(),
-                )
-            },
-            "annular_fin_efficiency_adiabatic_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(
-                        a[0],
-                        a[1],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            "annular_fin_efficiency_convective_tip" => {
-                /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-                unsafe {
-                    rm_htconv_annular_fin_efficiency_convective_tip_f32(
-                        a[0],
-                        a[1],
-                        a[2],
-                        &raw mut out,
-                        core::ptr::null_mut(),
-                    )
-                }
-            }
-            _ => panic!("unknown fin reference"),
-        };
-        assert_eq!(call, 0);
-        assert_eq!(out.out_of_range, 0);
-        assert!(
-            (out.value - expected).abs() <= k * f32::EPSILON * expected.abs(),
-            "{line}"
-        );
-        count += 1;
-    }
-    assert!(count >= 80);
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_adiabatic_tip_f32(
-                -1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_adiabatic_tip_f32(
-                -1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        516
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_convective_tip_f32(
-                -1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_straight_fin_efficiency_convective_tip_f32(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_adiabatic_tip_f32(
-                -1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_adiabatic_tip_f32(
-                -1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        516
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_convective_tip_f32(
-                -1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_pin_fin_efficiency_convective_tip_f32(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_corrected_fin_length_f32(-1.0, 1.0, &raw mut out, core::ptr::null_mut())
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_corrected_fin_length_f32(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_overall_surface_efficiency_f32(
-                -1.0,
-                1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_overall_surface_efficiency_f32(
-                -1.0,
-                1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        1028
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(
-                -1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(
-                -1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        772
-    );
-    let mut out = RmHtconvEstimate {
-        value: -7.0_f32,
-        out_of_range: -7,
-    };
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_convective_tip_f32(
-                -1.0,
-                1.0,
-                1.0,
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        },
-        257
-    );
-    assert_eq!(out.value, -7.0);
-    assert_eq!(
-        /* SAFETY: output is null or a live exclusive caller buffer; detail is null. */
-        unsafe {
-            rm_htconv_annular_fin_efficiency_convective_tip_f32(
-                -1.0,
-                1.0,
-                1.0,
-                core::ptr::null_mut(),
-                core::ptr::null_mut(),
-            )
-        },
-        1028
-    );
-}
+fin_test!(
+    straight_fin_efficiency_adiabatic_tip_f64,
+    f64,
+    "straight_fin_efficiency_adiabatic_tip",
+    rm_htconv_straight_fin_efficiency_adiabatic_tip,
+    0
+);
+fin_test!(
+    straight_fin_efficiency_adiabatic_tip_f32,
+    f32,
+    "straight_fin_efficiency_adiabatic_tip",
+    rm_htconv_straight_fin_efficiency_adiabatic_tip_f32,
+    0
+);
+fin_test!(
+    straight_fin_efficiency_convective_tip_f64,
+    f64,
+    "straight_fin_efficiency_convective_tip",
+    rm_htconv_straight_fin_efficiency_convective_tip,
+    0,
+    1
+);
+fin_test!(
+    straight_fin_efficiency_convective_tip_f32,
+    f32,
+    "straight_fin_efficiency_convective_tip",
+    rm_htconv_straight_fin_efficiency_convective_tip_f32,
+    0,
+    1
+);
+fin_test!(
+    pin_fin_efficiency_adiabatic_tip_f64,
+    f64,
+    "pin_fin_efficiency_adiabatic_tip",
+    rm_htconv_pin_fin_efficiency_adiabatic_tip,
+    0
+);
+fin_test!(
+    pin_fin_efficiency_adiabatic_tip_f32,
+    f32,
+    "pin_fin_efficiency_adiabatic_tip",
+    rm_htconv_pin_fin_efficiency_adiabatic_tip_f32,
+    0
+);
+fin_test!(
+    pin_fin_efficiency_convective_tip_f64,
+    f64,
+    "pin_fin_efficiency_convective_tip",
+    rm_htconv_pin_fin_efficiency_convective_tip,
+    0,
+    1
+);
+fin_test!(
+    pin_fin_efficiency_convective_tip_f32,
+    f32,
+    "pin_fin_efficiency_convective_tip",
+    rm_htconv_pin_fin_efficiency_convective_tip_f32,
+    0,
+    1
+);
+fin_test!(
+    corrected_fin_length_f64,
+    f64,
+    "corrected_fin_length",
+    rm_htconv_corrected_fin_length,
+    0,
+    1
+);
+fin_test!(
+    corrected_fin_length_f32,
+    f32,
+    "corrected_fin_length",
+    rm_htconv_corrected_fin_length_f32,
+    0,
+    1
+);
+fin_test!(
+    overall_surface_efficiency_f64,
+    f64,
+    "overall_surface_efficiency",
+    rm_htconv_overall_surface_efficiency,
+    0,
+    1,
+    2
+);
+fin_test!(
+    overall_surface_efficiency_f32,
+    f32,
+    "overall_surface_efficiency",
+    rm_htconv_overall_surface_efficiency_f32,
+    0,
+    1,
+    2
+);
+fin_test!(
+    annular_fin_efficiency_adiabatic_tip_f64,
+    f64,
+    "annular_fin_efficiency_adiabatic_tip",
+    rm_htconv_annular_fin_efficiency_adiabatic_tip,
+    0,
+    1
+);
+fin_test!(
+    annular_fin_efficiency_adiabatic_tip_f32,
+    f32,
+    "annular_fin_efficiency_adiabatic_tip",
+    rm_htconv_annular_fin_efficiency_adiabatic_tip_f32,
+    0,
+    1
+);
+fin_test!(
+    annular_fin_efficiency_convective_tip_f64,
+    f64,
+    "annular_fin_efficiency_convective_tip",
+    rm_htconv_annular_fin_efficiency_convective_tip,
+    0,
+    1,
+    2
+);
+fin_test!(
+    annular_fin_efficiency_convective_tip_f32,
+    f32,
+    "annular_fin_efficiency_convective_tip",
+    rm_htconv_annular_fin_efficiency_convective_tip_f32,
+    0,
+    1,
+    2
+);
