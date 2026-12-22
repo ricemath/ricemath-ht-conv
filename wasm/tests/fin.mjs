@@ -29,3 +29,14 @@ for (const precision of ['f64', 'f32']) {
         }
     });
 }
+
+test('Given the wasm guide fin examples, when their plain calls run, then the printed outputs agree', async () => {
+    const document = await readFile(new URL('../../docs/wasm.md', import.meta.url), 'utf8');
+    const pattern = /```js\nconst value = htconv\.f64\.(\w+)\(([^)]*)\);\nconsole.log\(value.value.toPrecision\(12\)\);\n```\n\n```text\n([^\n]+)\n```/g;
+    let count = 0;
+    for (const [, member, argumentsText, expected] of document.matchAll(pattern)) {
+        assert.equal(api.f64[member](...argumentsText.split(',').map(Number)).value.toPrecision(12), expected);
+        count++;
+    }
+    assert.equal(count, 8);
+});

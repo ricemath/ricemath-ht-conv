@@ -30,7 +30,7 @@ Each function returns a variant record. `Kind` is `Success`, `Invalid_Input`, `N
 
 Three functions return `Scalar_Result` instead of `Estimate_Result`: `Rectangular_Hydraulic_Diameter`, `Unheated_Start_Laminar_Factor` and `Unheated_Start_Turbulent_Factor`. They have no range flag. `Zukauskas_Row_Correction` takes the row count as a `Natural`. Tube-bank functions take a `Tube_Layout` (`Aligned` or `Staggered`). `Dittus_Boelter_Nusselt` takes a `Heat_Flow` (`To_Fluid` or `From_Fluid`).
 
-### `Straight_Fin_Efficiency_Adiabatic_Tip`
+### Straight_Fin_Efficiency_Adiabatic_Tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
 
@@ -53,7 +53,7 @@ Value := F.Straight_Fin_Efficiency_Adiabatic_Tip (1.0);
 --  Value.Value.Value = 0.761594155956 (rounded to 12 significant digits).
 ```
 
-### `Straight_Fin_Efficiency_Convective_Tip`
+### Straight_Fin_Efficiency_Convective_Tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
@@ -76,7 +76,7 @@ Value := F.Straight_Fin_Efficiency_Convective_Tip (1.0, 0.125);
 --  Value.Value.Value = 0.719580186121 (rounded to 12 significant digits).
 ```
 
-### `Pin_Fin_Efficiency_Adiabatic_Tip`
+### Pin_Fin_Efficiency_Adiabatic_Tip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
 
@@ -99,7 +99,7 @@ Value := F.Pin_Fin_Efficiency_Adiabatic_Tip (1.0);
 --  Value.Value.Value = 0.761594155956 (rounded to 12 significant digits).
 ```
 
-### `Pin_Fin_Efficiency_Convective_Tip`
+### Pin_Fin_Efficiency_Convective_Tip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
@@ -122,7 +122,7 @@ Value := F.Pin_Fin_Efficiency_Convective_Tip (1.0, 0.125);
 --  Value.Value.Value = 0.719580186121 (rounded to 12 significant digits).
 ```
 
-### `Corrected_Fin_Length`
+### Corrected_Fin_Length
 
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
 
@@ -145,7 +145,7 @@ Value := F.Corrected_Fin_Length (0.02, 0.001);
 --  Value.Value.Value = 0.0210000000000 (rounded to 12 significant digits).
 ```
 
-### `Overall_Surface_Efficiency`
+### Overall_Surface_Efficiency
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
 
@@ -168,7 +168,7 @@ Value := F.Overall_Surface_Efficiency (0.8, 0.75, 1.0);
 --  Value.Value.Value = 0.850000000000 (rounded to 12 significant digits).
 ```
 
-### `Annular_Fin_Efficiency_Adiabatic_Tip`
+### Annular_Fin_Efficiency_Adiabatic_Tip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
@@ -191,7 +191,7 @@ Value := F.Annular_Fin_Efficiency_Adiabatic_Tip (1.0, 2.0);
 --  Value.Value.Value = 0.691539772136 (rounded to 12 significant digits).
 ```
 
-### `Annular_Fin_Efficiency_Convective_Tip`
+### Annular_Fin_Efficiency_Convective_Tip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
