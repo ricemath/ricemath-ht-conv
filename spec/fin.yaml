@@ -1,0 +1,33 @@
+name: fin
+module: fin
+status: implemented
+row: HTCONV-FIN-EFFICIENCY-RS
+functions: [straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_convective_tip, pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_convective_tip, corrected_fin_length, overall_surface_efficiency, annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_convective_tip]
+signatures: |
+  pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, Error>
+  pub fn straight_fin_efficiency_convective_tip<T: Float>(     ml: T,     tip_parameter: T, ) -> Result<Estimate<T>, Error>
+  pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, Error>
+  pub fn pin_fin_efficiency_convective_tip<T: Float>(     ml: T,     tip_parameter: T, ) -> Result<Estimate<T>, Error>
+  pub fn corrected_fin_length<T: Float>(     length: T,     area_over_perimeter: T, ) -> Result<Estimate<T>, Error>
+  pub fn overall_surface_efficiency<T: Float>(     fin_efficiency: T,     fin_area: T,     total_area: T, ) -> Result<Estimate<T>, Error>
+  pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(     inner_mr: T,     outer_mr: T, ) -> Result<Estimate<T>, Error>
+  pub fn annular_fin_efficiency_convective_tip<T: Float>(     inner_mr: T,     outer_mr: T,     tip_parameter: T, ) -> Result<Estimate<T>, Error>
+summary: "One-dimensional constant-section fin efficiencies and surface-area helpers"
+fixture: ../data/fin/fin.tsv all
+formula: "eta=(tanh(ml)+b)/((1+b*tanh(ml))*(ml+b)); adiabatic b=0. Annular: modified Bessel solution of theta''+theta'/x-theta=0, scaled products. Lc=L+A_tip/P; eta_surface=1-Af/At*(1-eta_fin). Derivations in src/fin.rs."
+range_note: "All inputs finite. ml, tip_parameter, length and area_over_perimeter >=0; inner_mr>0, outer_mr>=inner_mr; fin_efficiency in [0,1], 0<=fin_area<=total_area, total_area>0. InvalidInput in argument order; NoValue for unrepresentable output. Zero-length efficiency 1. Zero corrected length and surface efficiency allowed. No empirical range flags."
+citations:
+  - source: "Derivation from one-dimensional fin energy balance and modified Bessel differential equation"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath hyperbolic and Bessel closed forms; exact area arithmetic; declared per-row bounds; binary-exact input grid in both types"
+    test: tests/fin.rs
+  - route: X
+    what: "Independent mpmath Taylor ODE shooting for Cartesian and radial fin equations in gen_fin.py; no crate code called; ht has no matching two-tip API"
+    test: tests/fin.rs
+  - route: P
+    what: "Zero length, zero tip coefficient, equal straight/pin normalization, physical bounds, decreasing efficiency, invalid inputs, short annuli and large arguments"
+    test: tests/fin.rs
+types: [f32, f64]
