@@ -51,6 +51,7 @@
                close refs
            end-perform
            if ws-count < 480 stop run returning 1 end-if
+           perform check-examples
            display "COBOL fin references and errors: " ws-count
            stop run.
        check-row.
@@ -96,6 +97,73 @@
            perform varying ws-precision from 1 by 1 until ws-precision > 2
                perform call-fin
                if ws-status not = 257 stop run returning 1 end-if
+           end-perform.
+       check-examples.
+           perform varying ws-precision from 1 by 1 until ws-precision > 2
+               move "straight_fin_efficiency_adiabatic_tip" to ws-name
+               move 0 to arg-d(1)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 1
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "straight_fin_efficiency_convective_tip" to ws-name
+               move 0 to arg-d(1)
+               move 0 to arg-d(2)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 1
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "pin_fin_efficiency_adiabatic_tip" to ws-name
+               move 0 to arg-d(1)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 1
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "pin_fin_efficiency_convective_tip" to ws-name
+               move 0 to arg-d(1)
+               move 0 to arg-d(2)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 1
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "corrected_fin_length" to ws-name
+               move 1 to arg-d(1)
+               move 1 to arg-d(2)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 2
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "overall_surface_efficiency" to ws-name
+               move 0.5 to arg-d(1)
+               move 1 to arg-d(2)
+               move 2 to arg-d(3)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 0.75
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "annular_fin_efficiency_adiabatic_tip" to ws-name
+               move 1 to arg-d(1)
+               move 1 to arg-d(2)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 1
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
+               move "annular_fin_efficiency_convective_tip" to ws-name
+               move 1 to arg-d(1)
+               move 1 to arg-d(2)
+               move 1 to arg-d(3)
+               perform call-fin
+               if ws-status not = 0 or ws-value not = 1
+                   display "documented output differs: " ws-name
+                   stop run returning 1
+               end-if
            end-perform.
        call-fin.
            evaluate ws-name

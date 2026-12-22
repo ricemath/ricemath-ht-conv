@@ -49,6 +49,49 @@ program fin
     end do
     close(unit)
   end do
+  ! Given the documented examples, both precision overloads return their stated outputs.
+  do precision = 1, 2
+    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
+    call call_by_name('straight_fin_efficiency_adiabatic_tip', precision == 2, &
+                      a(1:1), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
+      error stop 'documented fin output differs'
+    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
+    call call_by_name('straight_fin_efficiency_convective_tip', precision == 2, &
+                      a(1:2), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
+      error stop 'documented fin output differs'
+    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
+    call call_by_name('pin_fin_efficiency_adiabatic_tip', precision == 2, &
+                      a(1:1), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
+      error stop 'documented fin output differs'
+    a = [0.0_c_double, 0.0_c_double, 0.0_c_double]
+    call call_by_name('pin_fin_efficiency_convective_tip', precision == 2, &
+                      a(1:2), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
+      error stop 'documented fin output differs'
+    a = [1.0_c_double, 1.0_c_double, 0.0_c_double]
+    call call_by_name('corrected_fin_length', precision == 2, &
+                      a(1:2), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 2.0_c_double) &
+      error stop 'documented fin output differs'
+    a = [0.5_c_double, 1.0_c_double, 2.0_c_double]
+    call call_by_name('overall_surface_efficiency', precision == 2, &
+                      a(1:3), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 0.75_c_double) &
+      error stop 'documented fin output differs'
+    a = [1.0_c_double, 1.0_c_double, 0.0_c_double]
+    call call_by_name('annular_fin_efficiency_adiabatic_tip', precision == 2, &
+                      a(1:2), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
+      error stop 'documented fin output differs'
+    a = [1.0_c_double, 1.0_c_double, 1.0_c_double]
+    call call_by_name('annular_fin_efficiency_convective_tip', precision == 2, &
+                      a(1:3), value, oor, status, detail, found)
+    if (.not. found .or. status /= 0 .or. value /= 1.0_c_double) &
+      error stop 'documented fin output differs'
+  end do
   if (count < 480) error stop 'incomplete fin references'
   print *, 'Fortran fin references and errors:', count
 end program fin

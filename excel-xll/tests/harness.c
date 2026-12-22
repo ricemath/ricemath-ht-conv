@@ -391,7 +391,25 @@ static void fin_reference(HMODULE library, const char *name, double args[5], dou
     result = invoke(address, args, arity);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "fin invalid input");
 }
+static void fin_examples(HMODULE library) {
+    static const struct { const char *name; double args[5]; double expected; } examples[] = {
+        {"straight_fin_efficiency_adiabatic_tip", {0.0}, 1.0},
+        {"straight_fin_efficiency_convective_tip", {0.0, 0.0}, 1.0},
+        {"pin_fin_efficiency_adiabatic_tip", {0.0}, 1.0},
+        {"pin_fin_efficiency_convective_tip", {0.0, 0.0}, 1.0},
+        {"corrected_fin_length", {1.0, 1.0}, 2.0},
+        {"overall_surface_efficiency", {0.5, 1.0, 2.0}, 0.75},
+        {"annular_fin_efficiency_adiabatic_tip", {1.0, 1.0}, 1.0},
+        {"annular_fin_efficiency_convective_tip", {1.0, 1.0, 1.0}, 1.0},
+    };
+    for (size_t i = 0; i < sizeof examples / sizeof examples[0]; ++i) {
+        double args[5];
+        memcpy(args, examples[i].args, sizeof args);
+        fin_reference(library, examples[i].name, args, examples[i].expected, 0);
+    }
+}
 static void fin_replay(HMODULE library) {
+    fin_examples(library);
     FILE *file = fopen("tests/data/fin/fin.tsv", "r");
     check(file != NULL, "fin references required");
     if (file == NULL) { return; }
