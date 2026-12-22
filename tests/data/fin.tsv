@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_fin.py version 1; Python=3.14.4; mpmath=1.3.0; numpy=unused; ht=unused; date=2026-12-22; precision=60 digits
 # Bound: abs(actual-o) <= k*eps*abs(o), exact zero must remain zero.
-# k=32 (131072 for annular Bessel evaluation) is the declared roundoff budget for the stable closed form, not a fitted constant.
+# k=32 (annular: 131072) is the declared roundoff budget, not a fitted constant.
 # O: hyperbolic form. X: independent numerical Taylor shooting at x=1/8,1,3.
 function	a1	a2	a3	o	k
 straight_fin_efficiency_adiabatic_tip	0	0	0	1.0	32
