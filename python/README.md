@@ -1434,6 +1434,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.straight_fin_efficiency_adiabatic_tip(0).value)
 ```
 
@@ -1468,6 +1469,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.straight_fin_efficiency_convective_tip(0, 0).value)
 ```
 
@@ -1501,6 +1503,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.pin_fin_efficiency_adiabatic_tip(0).value)
 ```
 
@@ -1535,6 +1538,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.pin_fin_efficiency_convective_tip(0, 0).value)
 ```
 
@@ -1569,6 +1573,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.corrected_fin_length(1, 1).value)
 ```
 
@@ -1604,6 +1609,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.overall_surface_efficiency(0.5, 1, 2).value)
 ```
 
@@ -1638,6 +1644,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.annular_fin_efficiency_adiabatic_tip(1, 1).value)
 ```
 
@@ -1673,6 +1680,7 @@ Output:
 
 ```python
 import pyrmathhtconv as ht
+
 print(ht.annular_fin_efficiency_convective_tip(1, 1, 1).value)
 ```
 
