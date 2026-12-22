@@ -70,7 +70,8 @@ contains
     character(len=*), intent(in) :: row
     logical, intent(out) :: good
     integer, intent(out) :: precision
-    character(len=64) :: fields(8), name
+    character(len=256) :: fields(8)
+    character(len=64) :: name
     integer :: nf, p, q, status, oor, n, j
     real(c_double) :: v(8), value
     type(htconv_error_detail) :: detail

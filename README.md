@@ -3183,6 +3183,6 @@ Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricem
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
 
-<!-- user-page -->
-
 Fin APIs are also available in C, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL. See their language pages for calls and input units.
+
+<!-- user-page -->

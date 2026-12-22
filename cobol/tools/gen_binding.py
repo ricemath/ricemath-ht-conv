@@ -76,7 +76,8 @@ def call(name: str, args: list[tuple[str, str]], *, single: bool) -> list[str]:
             lines.append(f"               MOVE ARG-D({i}) TO I32-ARG({i})")
             using.append(f"BY VALUE I32-ARG({i})")
     est = "HTCONV-ESTIMATE-F32" if single else "HTCONV-ESTIMATE"
-    lines.append(f'               CALL "rm_htconv_{name}{"_f32" if single else ""}"')
+    symbol = name.removesuffix("_f32") + ("_f32" if single else "")
+    lines.append(f'               CALL "rm_htconv_{symbol}"')
     lines.append("                   USING " + " ".join(using))
     lines.append(f"                   BY REFERENCE {est} HTCONV-ERROR-DETAIL")
     lines.append("                   RETURNING WS-STATUS")
