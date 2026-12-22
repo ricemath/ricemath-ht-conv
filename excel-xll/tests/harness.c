@@ -277,12 +277,14 @@ static void docs_check(HMODULE library) {
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
-#define TEST_E2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10000, 0.7), &expected); invalid(call(-1, 0.7)); } while (0)
-#define TEST_E3(name) do { double c = strstr(#name, "conductivity_ratio") != NULL ? 2 : 0.02; Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
-    check(rm_htconv_##name(10000, 0.7, c, &expected, NULL) == 0, "C success " #name); \
-    numeric(call(10000, 0.7, c), &expected); invalid(call(-1, 0.7, c)); } while (0)
+#define TEST_E2(name) do { double a = strstr(#name, "annular_fin") != NULL ? 0.5 : 10000; double b = strstr(#name, "annular_fin") != NULL ? 1 : 0.7; Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(a, b, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(a, b), &expected); invalid(call(-1, b)); } while (0)
+#define TEST_E3(name) do { double a = 10000, b = 0.7, c = strstr(#name, "conductivity_ratio") != NULL ? 2 : 0.02; Call3 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    if (strstr(#name, "annular_fin") != NULL) { a = 0.5; b = 1; c = 0.125; } \
+    if (strcmp(#name, "overall_surface_efficiency") == 0) { a = 0.5; b = 1; c = 2; } \
+    check(rm_htconv_##name(a, b, c, &expected, NULL) == 0, "C success " #name); \
+    numeric(call(a, b, c), &expected); invalid(call(-1, b, c)); } while (0)
 #define TEST_E4(name) do { Call4 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(1000, 0.7, 0.1, 1, &expected, NULL) == 0, "C success " #name); \
     numeric(call(1000, 0.7, 0.1, 1), &expected); invalid(call(-1, 0.7, 0.1, 1)); } while (0)
