@@ -40,6 +40,7 @@ public final class BindingTest {
         replay(false);
         replay(true);
         errors();
+        finReplay();
         directC(header);
         try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
             var barrier = new java.util.concurrent.CyclicBarrier(4);
@@ -58,6 +59,42 @@ public final class BindingTest {
         if (HtConv.version().isBlank() || HtConv.errorKind(257) != HtConvException.Kind.INVALID_INPUT
             || !HtConv.errorKindName(257).equals("invalid_input")) throw new AssertionError("metadata");
         System.out.println("Java errors, C comparisons, metadata and four threads: PASS");
+    }
+
+    static void finReplay() throws Exception {
+        for (boolean f32 : new boolean[]{false, true}) {
+            int count = 0;
+            for (String file : new String[]{"fin.tsv", "annular_fin.tsv"}) {
+                for (String line : Files.readAllLines(Path.of("tests/data/fin/" + file))) {
+                    if (line.startsWith("#") || line.startsWith("function") || line.startsWith("inner_mr")) continue;
+                    String[] row = line.split("\t");
+                    boolean annular = file.startsWith("annular");
+                    String name = annular ? "annular_fin_efficiency_convective_tip" : row[0];
+                    Method method = java.util.Arrays.stream(HtConv.class.getMethods())
+                        .filter(m -> m.getName().equals(camel(name)))
+                        .filter(m -> m.getReturnType() == (f32 ? HtConv.EstimateF32.class : HtConv.Estimate.class))
+                        .findFirst().orElseThrow();
+                    Object[] values = new Object[method.getParameterCount()];
+                    for (int i = 0; i < values.length; i++) {
+                        double v = Double.parseDouble(row[i + (annular ? 0 : 1)]);
+                        if (f32) values[i] = (float) v; else values[i] = v;
+                    }
+                    Object result = method.invoke(null, values);
+                    double actual = result instanceof HtConv.Estimate e ? e.value() : ((HtConv.EstimateF32) result).value();
+                    double oracle = Double.parseDouble(row[annular ? 3 : 4]);
+                    double tolerance = annular ? (f32 ? 4e-6 : 2e-11) : Double.parseDouble(row[5]) * Math.scalb(1.0, f32 ? -23 : -52);
+                    if (!(Math.abs(actual - oracle) <= tolerance * Math.abs(oracle))) throw new AssertionError(line);
+                    if (f32) values[0] = -1.0f; else values[0] = -1.0;
+                    try { method.invoke(null, values); throw new AssertionError("missing fin error"); }
+                    catch (java.lang.reflect.InvocationTargetException e) {
+                        if (!(e.getCause() instanceof HtConvException error) || error.code != 257) throw e;
+                    }
+                    count++;
+                }
+            }
+            if (count < 110) throw new AssertionError("incomplete fin replay");
+            System.out.println("Java fin " + (f32 ? "f32" : "f64") + " references: " + count);
+        }
     }
 
     static void errors() {
