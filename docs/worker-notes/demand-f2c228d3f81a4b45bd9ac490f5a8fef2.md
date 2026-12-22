@@ -39,3 +39,4 @@ Gate continues after nesting Rust-only references: MATLAB: MEX gateway C lint. A
 Gate continues after nesting Rust-only references: XLL: cross build with -Werror. All completed checks pass.
 The declared gate completed successfully with GATE GREEN using writable caches under target/.
 Completed all eight functions and scaled Bessel support; nine focused Rust tests and the complete gate pass (GATE GREEN). Final diff has no whitespace errors, remains below 1500 added lines outside generated data, and leaves all original fixtures and their generators unchanged.
+Final verification restored the R build artifact from its original binary Git object and confirmed that no language binding file remains changed. All eight requested APIs are complete; nine focused Rust tests and the complete gate pass with GATE GREEN.
