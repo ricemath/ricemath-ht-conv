@@ -788,4 +788,9 @@ mkdir -p target/r-lib
 R CMD INSTALL -l target/r-lib --no-multiarch --preclean r
 Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", package = "ricemath.htconv", load_package = "installed", stop_on_failure = TRUE)'
 
-printf '\nGATE GREEN\n'
+step "Fortran and COBOL: generated bindings and reference tests"
+python3 -I fortran/tools/gen_binding.py --check
+nice -n 10 fortran/tools/run_tests.sh
+nice -n 10 cobol/tools/run_tests.sh
+
+printf '\nGATE GREEN\n' 

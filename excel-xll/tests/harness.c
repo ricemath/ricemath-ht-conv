@@ -374,6 +374,48 @@ static void (*const tests[])(HMODULE) = {
 #include "udf_list.h"
 };
 #undef UDF
+static void fin_reference(HMODULE library, const char *name, double args[5], double expected, double tolerance) {
+    char procedure[128];
+    (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
+    size_t arity = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        if (strcmp(rows[i].procedure, procedure) == 0) { arity = strlen(rows[i].shape) - 2; }
+    }
+    FARPROC address = GetProcAddress(library, procedure);
+    check(address != NULL && arity > 0, "fin export exists");
+    if (address == NULL || arity == 0) { return; }
+    const XLOPER12 *result = invoke(address, args, arity);
+    check(result != NULL && result->xltype == xltypeNum &&
+          fabs(result->val.num - expected) <= tolerance * fabs(expected), "fin reference tolerance");
+    args[0] = -1;
+    result = invoke(address, args, arity);
+    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "fin invalid input");
+}
+static void fin_replay(HMODULE library) {
+    FILE *file = fopen("tests/data/fin/fin.tsv", "r");
+    check(file != NULL, "fin references required");
+    if (file == NULL) { return; }
+    char line[1024]; unsigned count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        char name[128]; double a[5] = {0}; double expected; double k;
+        if (sscanf(line, "%127s %lf %lf %lf %lf %lf", name, &a[0], &a[1], &a[2], &expected, &k) != 6) { continue; }
+        fin_reference(library, name, a, expected, k * 0x1p-52); ++count;
+    }
+    (void)fclose(file);
+    check(count > 200, "fin reference coverage");
+    file = fopen("tests/data/fin/annular_fin.tsv", "r");
+    check(file != NULL, "annular references required");
+    if (file == NULL) { return; }
+    count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        double a[5] = {0}; double expected;
+        if (sscanf(line, "%lf %lf %lf %lf", &a[0], &a[1], &a[2], &expected) != 4) { continue; }
+        fin_reference(library, "annular_fin_efficiency_convective_tip", a, expected, 2e-11); ++count;
+    }
+    (void)fclose(file);
+    check(count > 20, "annular reference coverage");
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     coverage();
@@ -388,6 +430,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) { tests[i](library); }
     docs_check(library);
+    fin_replay(library);
     replay(library, argv[2]);
     address = GetProcAddress(library, "xlAddInManagerInfo12"); Info info;
     if (address == NULL) { return 2; }
