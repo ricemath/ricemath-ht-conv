@@ -1,3 +1,4 @@
+with Fin_Tests;
 with Docs_Tests;
 with Convection_Tests;
 with Laminar_Tests;
@@ -228,6 +229,7 @@ procedure Run_Tests is
          Turbulent_Tests;
          Tube_Bank_Tests;
          Docs_Tests;
+         Fin_Tests;
          Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert
            (Failures.Is_Empty

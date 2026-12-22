@@ -10,7 +10,8 @@ package body Ricemath_Ht_Conv.Fin is
 
    function Fault (Name, Reason : String) return Estimate_Result is
    begin
-      return (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
+      return
+        (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
    end Fault;
 
    function Nonnegative (Value : Real_Type) return Estimate_Result is
@@ -22,7 +23,8 @@ package body Ricemath_Ht_Conv.Fin is
       return (No_Value, 0, Reason'Length, No_Result (Reason));
    end Nonnegative;
 
-   function Efficiency (Ml, Tip_Parameter : Real_Type) return Estimate_Result is
+   function Efficiency (Ml, Tip_Parameter : Real_Type) return Estimate_Result
+   is
       E, T, Value : Real_Type;
    begin
       if Is_Bad (Ml, True) then
@@ -37,11 +39,13 @@ package body Ricemath_Ht_Conv.Fin is
       if Tip_Parameter = Zero then
          Value := T / Ml;
       elsif Tip_Parameter >= Ml then
-         Value := ((One + T / Tip_Parameter) / (One + Ml / Tip_Parameter)) /
-                  (One + Tip_Parameter * T);
+         Value :=
+           ((One + T / Tip_Parameter) / (One + Ml / Tip_Parameter))
+           / (One + Tip_Parameter * T);
       else
-         Value := ((T / Ml + Tip_Parameter / Ml) / (One + Tip_Parameter / Ml)) /
-                  (One + Tip_Parameter * T);
+         Value :=
+           ((T / Ml + Tip_Parameter / Ml) / (One + Tip_Parameter / Ml))
+           / (One + Tip_Parameter * T);
       end if;
       return Finish (Value, "");
    end Efficiency;
@@ -71,7 +75,8 @@ package body Ricemath_Ht_Conv.Fin is
    end Corrected_Fin_Length;
 
    function Overall_Surface_Efficiency
-     (Fin_Efficiency, Fin_Area, Total_Area : Real_Type) return Estimate_Result is
+     (Fin_Efficiency, Fin_Area, Total_Area : Real_Type) return Estimate_Result
+   is
    begin
       if Is_Bad (Fin_Efficiency, True) then
          return Bad ("fin_efficiency", True);
@@ -79,15 +84,19 @@ package body Ricemath_Ht_Conv.Fin is
          return Fault ("fin_efficiency", "must be at most 1");
       elsif Is_Bad (Fin_Area, True) then
          return Bad ("fin_area", True);
-      elsif Is_Finite (Total_Area) and then Total_Area > Zero
+      elsif Is_Finite (Total_Area)
+        and then Total_Area > Zero
         and then Fin_Area > Total_Area
       then
          return Fault ("fin_area", "must not exceed total_area");
       elsif Is_Bad (Total_Area, False) then
          return Bad ("total_area", False);
       end if;
-      return Nonnegative ((Total_Area - Fin_Area) / Total_Area +
-                          (Fin_Area / Total_Area) * Fin_Efficiency);
+      return
+        Nonnegative
+          ((Total_Area - Fin_Area)
+           / Total_Area
+           + (Fin_Area / Total_Area) * Fin_Efficiency);
    end Overall_Surface_Efficiency;
 
    function Annular_Fin_Efficiency_Adiabatic_Tip
@@ -108,8 +117,13 @@ package body Ricemath_Ht_Conv.Fin is
       elsif Inner_Mr = Outer_Mr then
          return Finish (One, "");
       end if;
-      return Finish
-        (From_F64 (Fin_Math.Annular (To_F64 (Inner_Mr), To_F64 (Outer_Mr),
-                                    To_F64 (Tip_Parameter))), "");
+      return
+        Finish
+          (From_F64
+             (Fin_Math.Annular
+                (To_F64 (Inner_Mr),
+                 To_F64 (Outer_Mr),
+                 To_F64 (Tip_Parameter))),
+           "");
    end Annular_Fin_Efficiency_Convective_Tip;
 end Ricemath_Ht_Conv.Fin;

@@ -1,8 +1,9 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Fin with
-   SPARK_Mode => Off  --  Fin efficiencies use float arithmetic.
+    SPARK_Mode => Off  --  Fin efficiencies use float arithmetic.
 is
    use Numbers;
    --  Straight/pin: ml=m*L >= 0, tip_parameter=h_tip/(m*k) >= 0.
