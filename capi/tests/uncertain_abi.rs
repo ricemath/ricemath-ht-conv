@@ -91,7 +91,7 @@ fn c99_layouts_match() {
     syntax("cc", "-std=c99", &dir, "t.c").expect("layouts");
 }
 
-const OTHER_H: &str = r#"#ifndef OTHER_H
+const OTHER_H: &str = r"#ifndef OTHER_H
 #define OTHER_H
 #include <stdint.h>
 #ifndef RM_MEASURED_DEFINED
@@ -111,15 +111,15 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
 #endif
-"#;
+";
 
-const BODY: &str = r#"static double take(rm_measured m) { return m.value + m.std_dev; }
+const BODY: &str = r"static double take(rm_measured m) { return m.value + m.std_dev; }
 int main(void) {
     rm_measured m = {1.0, 2.0}; rm_measured_out o = {1.0, 2.0, 0};
     rm_measured_f32 f = {1.0f, 2.0f}; rm_measured_out_f32 g = {1.0f, 2.0f, 0};
     (void)o; (void)f; (void)g; return take(m) == 3.0 ? 0 : 1;
 }
-"#;
+";
 
 /// Scenario: Share measured types across libraries.
 #[test]
@@ -205,10 +205,9 @@ fn outputs_are_written_once_on_success() {
         note: -7,
     };
     // SAFETY: `o` is a valid writable value; null is handled.
-    unsafe {
-        assert_eq!(commit(core::ptr::null_mut(), 1.0, 2.0, 0), 4);
-        assert_eq!(commit(&raw mut o, 1.0, 2.0, 257), 0);
-    }
+    unsafe { assert_eq!(commit(core::ptr::null_mut(), 1.0, 2.0, 0), 4) };
+    // SAFETY: as above.
+    unsafe { assert_eq!(commit(&raw mut o, 1.0, 2.0, 257), 0) };
     assert_eq!(
         o,
         RmMeasuredOut {

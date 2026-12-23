@@ -114,7 +114,7 @@ pub extern "C" fn rm_ht_conv_note_text(note: i32) -> *const c_char {
                 .copied()
                 .unwrap_or(c"unavailable: a later input: value and std_dev are NaN"),
             _ => c"unknown note",
-        }
+        },
     };
     s.as_ptr()
 }
@@ -144,7 +144,10 @@ fn at(m: &[f64], n: usize, i: usize, j: usize) -> f64 {
 
 /// True when `a` and `b` differ (also for NaN).
 fn differ(a: f64, b: f64) -> bool {
-    !matches!((a - b).abs().partial_cmp(&0.0), Some(core::cmp::Ordering::Equal))
+    !matches!(
+        (a - b).abs().partial_cmp(&0.0),
+        Some(core::cmp::Ordering::Equal)
+    )
 }
 
 /// Checks a row-major `n` by `n` correlation matrix (at most 8 by 8): diagonal 1, symmetric,
