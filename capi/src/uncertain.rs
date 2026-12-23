@@ -55,7 +55,7 @@ pub struct RmMeasuredOutF32 {
 
 /// Note kind: the input, moved by 2 standard deviations, leaves its range or reaches a corner.
 pub const RM_HTCONV_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind: the output has no valid uncertainty; value and std_dev are NaN.
+/// Note kind: the output has no valid uncertainty; value and `std_dev` are NaN.
 pub const RM_HTCONV_NOTE_UNAVAILABLE: i32 = 2;
 /// Status kind: an input value is invalid (as the plain interface).
 pub const RM_HTCONV_INVALID_INPUT_KIND: i32 = 1;
@@ -68,9 +68,9 @@ pub const RM_HTCONV_BAD_CORRELATION: i32 = 8;
 
 /// The code of a kind and an optional zero-based input position.
 #[must_use]
-pub const fn encode(kind: i32, input: Option<usize>) -> i32 {
-    match input {
-        Some(k) => kind + 256 * (k as i32 + 1),
+pub fn encode(kind: i32, input: Option<usize>) -> i32 {
+    match input.and_then(|k| i32::try_from(k.saturating_add(1)).ok()) {
+        Some(p) => kind.saturating_add(256_i32.saturating_mul(p)),
         None => kind,
     }
 }
@@ -103,10 +103,10 @@ pub extern "C" fn rm_ht_conv_note_text(note: i32) -> *const c_char {
     if note < 0 {
         return c"unknown note".as_ptr();
     }
-    let slot = (note >> 8) as usize;
+    let slot = usize::try_from(note >> 8).unwrap_or(usize::MAX);
     let s: &'static CStr = match note & 255 {
         0 if note == 0 => c"no report",
-        RM_HTCONV_NOTE_NEAR_LIMIT if slot < 9 => NEAR[slot],
+        RM_HTCONV_NOTE_NEAR_LIMIT if slot < 9 => NEAR.get(slot).copied().unwrap_or(NEAR[0]),
         RM_HTCONV_NOTE_NEAR_LIMIT => c"near_limit: a later input",
         RM_HTCONV_NOTE_UNAVAILABLE if slot < 9 => NA[slot],
         RM_HTCONV_NOTE_UNAVAILABLE => c"unavailable: a later input: value and std_dev are NaN",
