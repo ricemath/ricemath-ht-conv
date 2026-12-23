@@ -9,3 +9,4 @@ WebAssembly reference and documentation tests passed in the gate. Waiting for th
 The first gate run stopped at staticcheck because its external cache is read-only in this sandbox. Rerunning the full gate with XDG_CACHE_HOME under target/cache; no source change is needed for this environment issue.
 The rerun passes the Rust and C tests with a writable cache. Confirmed the merged-base diff no longer contains r/src/ricemath.htconv.so; all implementation and test files are retained.
 The cache-adjusted gate has passed Rust, no_std, C header generation and fin reference tests, and has reached the language bindings. No test or implementation was removed to address the scope finding.
+Staticcheck and golangci-lint now pass with zero issues; WebAssembly type, bit-replay, fin-reference and example checks pass. The full gate continues through Go race and portability checks.
