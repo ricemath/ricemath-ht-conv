@@ -15,7 +15,7 @@ fn text(note: i32) -> String {
 
 fn syntax(compiler: &str, std: &str, dir: &Path, file: &str) -> Result<(), String> {
     let out = Command::new(compiler)
-        .args([std, "-Wall", "-Werror", "-fsyntax-only", "-I", "capi/include", "-I"])
+        .args([std, "-Wall", "-Werror", "-fsyntax-only", "-I", concat!(env!("CARGO_MANIFEST_DIR"), "/include"), "-I"])
         .arg(dir)
         .arg(dir.join(file))
         .output()
@@ -30,10 +30,10 @@ fn syntax(compiler: &str, std: &str, dir: &Path, file: &str) -> Result<(), Strin
 /// Scenario: Preserve the plain C ABI.
 #[test]
 fn plain_header_is_included_and_unchanged() {
-    let new = fs::read_to_string("capi/include/ricemath_ht_conv_uncertain.h").expect("header");
+    let new = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_ht_conv_uncertain.h")).expect("header");
     assert!(new.contains("#include \"ricemath_htconv.h\""));
     let out = Command::new("git")
-        .args(["diff", "--quiet", "cfc2f6f6", "--", "capi/include/ricemath_htconv.h"])
+        .args(["diff", "--quiet", "cfc2f6f6", "--", concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_htconv.h")])
         .status()
         .expect("git");
     assert!(out.success(), "plain header differs from the base commit cfc2f6f6");
