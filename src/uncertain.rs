@@ -31,9 +31,26 @@ impl<T: Float> Measured<T> {
     /// A measured number. The value is not checked here: the function that receives it checks
     /// its range, as the plain call does.
     ///
+    /// # Usage
+    ///
+    /// Give the value and its standard deviation in the unit of the value.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::Measured;
+    /// let x = Measured::new(5000.0_f64, 100.0).unwrap();
+    /// assert_eq!(x.std_dev(), 100.0);
+    /// assert!(Measured::new(1.0_f64, -1.0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`exact`](Measured::exact): a number with `std_dev` 0.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -43,6 +60,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: `std_dev` is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::Measured;
+    /// assert_eq!(Measured::exact(0.7_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`new`](Measured::new): a number with a standard deviation.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -52,12 +84,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the nominal value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`std_dev`](Measured::std_dev): the standard deviation.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation, in the unit of the value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::Measured;
+    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`value`](Measured::value): the nominal value.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
