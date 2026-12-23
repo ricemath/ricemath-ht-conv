@@ -350,10 +350,15 @@ def psi(pr: Num, a: str, e: Num) -> Num:
     return (1 + (mpf(a) / pr) ** (mpf(9) / 16)) ** e
 
 
+def chu_squared(ra: Num, pr: Num, c0: str, a: str) -> Num:
+    """Churchill-Chu squared form with constant c0 and Prandtl constant a."""
+    t = mpf(c0) + mpf("0.387") * ra ** (mpf(1) / 6) / psi(pr, a, mpf(8) / 27)
+    return t * t
+
+
 def chu_plate(ra: Num, pr: Num) -> Num:
     """Churchill-Chu vertical plate."""
-    t = mpf("0.825") + mpf("0.387") * ra ** (mpf(1) / 6) / psi(pr, "0.492", mpf(8) / 27)
-    return t * t
+    return chu_squared(ra, pr, "0.825", "0.492")
 
 
 def chu_plate_lam(ra: Num, pr: Num) -> Num:
@@ -363,8 +368,7 @@ def chu_plate_lam(ra: Num, pr: Num) -> Num:
 
 def chu_cyl(ra: Num, pr: Num) -> Num:
     """Churchill-Chu horizontal cylinder."""
-    t = mpf("0.60") + mpf("0.387") * ra ** (mpf(1) / 6) / psi(pr, "0.559", mpf(8) / 27)
-    return t * t
+    return chu_squared(ra, pr, "0.60", "0.559")
 
 
 def chu_sphere(ra: Num, pr: Num) -> Num:
