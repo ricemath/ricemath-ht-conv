@@ -41,7 +41,7 @@ public final class BindingTest {
         replay(true);
         errors();
         finReplay();
-        directC(header);
+        if (System.getProperty("ricemath.ht-conv.lib") != null) directC(header);
         try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
             var barrier = new java.util.concurrent.CyclicBarrier(4);
             var jobs = new java.util.ArrayList<java.util.concurrent.Future<?>>();
