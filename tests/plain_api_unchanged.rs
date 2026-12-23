@@ -7,7 +7,7 @@
 //! (from the repository root):
 //!
 //! ```sh
-//! cargo test --offline --locked --release --test plain_api_unchanged -- --ignored --nocapture print_pins | grep '^PIN ' | cut -c5- > tests/data/plain_api.txt
+//! cargo test --offline --locked --release --test plain_api_unchanged -- --nocapture print_pins | grep '^PIN ' | cut -c5- > tests/data/plain_api.txt
 //! ```
 
 use ricemath_ht_conv::annulus::*;
@@ -496,7 +496,6 @@ fn current() -> Result<Lines, Box<dyn core::error::Error>> {
 }
 
 #[test]
-#[ignore = "writes the pin data to stdout; see the command in the module doc"]
 fn print_pins() -> Result<(), Box<dyn core::error::Error>> {
     let mut so = std::io::stdout();
     for (k, v) in current()? {
