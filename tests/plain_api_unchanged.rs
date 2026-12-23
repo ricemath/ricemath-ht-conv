@@ -62,7 +62,7 @@ macro_rules! pts {
     }};
 }
 
-fn values<T: Float>(tag: &str, out: &mut Lines) {
+fn values_0<T: Float>(tag: &str, out: &mut Lines) {
     macro_rules! re_pr {
         ($($f:ident),+) => { $( pts!(out, tag, $f, show_est, [1.0e4, 0.7], [5.0e4, 7.0], [2.0e5, 3.0]); )+ };
     }
@@ -118,6 +118,9 @@ fn values<T: Float>(tag: &str, out: &mut Lines) {
         churchill_sphere_natural_nusselt,
         kuehn_goldstein_horizontal_cylinder_nusselt
     );
+}
+
+fn values_1<T: Float>(tag: &str, out: &mut Lines) {
     macro_rules! one_ml {
         ($($f:ident),+) => { $( pts!(out, tag, $f, show_est, [0.5], [1.5], [3.0]); )+ };
     }
@@ -175,6 +178,9 @@ fn values<T: Float>(tag: &str, out: &mut Lines) {
         [1.0e6],
         [1.0e8]
     );
+}
+
+fn values_2<T: Float>(tag: &str, out: &mut Lines) {
     pts!(
         out,
         tag,
@@ -238,6 +244,9 @@ fn values<T: Float>(tag: &str, out: &mut Lines) {
         [0.5],
         [0.9]
     );
+}
+
+fn values_3<T: Float>(tag: &str, out: &mut Lines) {
     pts!(
         out,
         tag,
@@ -301,6 +310,9 @@ fn values<T: Float>(tag: &str, out: &mut Lines) {
         [1.0e9, 2.0e4],
         [1.0e7, 5.0e3]
     );
+}
+
+fn values_4<T: Float>(tag: &str, out: &mut Lines) {
     // Functions with an enum, a bool or an integer argument.
     for (i, (re, pr)) in [(1.0e4, 0.7), (5.0e4, 7.0), (2.0e5, 3.0)]
         .into_iter()
@@ -382,6 +394,14 @@ fn values<T: Float>(tag: &str, out: &mut Lines) {
             );
         }
     }
+}
+
+fn values<T: Float>(tag: &str, out: &mut Lines) {
+    values_0::<T>(tag, out);
+    values_1::<T>(tag, out);
+    values_2::<T>(tag, out);
+    values_3::<T>(tag, out);
+    values_4::<T>(tag, out);
 }
 
 fn all_values() -> Lines {
