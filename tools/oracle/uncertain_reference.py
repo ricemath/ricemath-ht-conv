@@ -322,6 +322,146 @@ PART3 = [
 CASES += PART3
 
 
+# Part 4: friction factors, natural convection outside, tube banks. Written from the formulas
+# in spec/, not from the Rust derivatives.
+def haaland_f(re: Num, rr: Num) -> Num:
+    """Haaland Darcy friction factor."""
+    y = -mpf("1.8") * mpmath.log10((rr / mpf("3.7")) ** mpf("1.11") + mpf("6.9") / re)
+    return 1 / (y * y)
+
+
+def swamee_f(re: Num, rr: Num) -> Num:
+    """Swamee-Jain Darcy friction factor."""
+    b = mpmath.log10(rr / mpf("3.7") + mpf("5.74") / re ** mpf("0.9"))
+    return mpf("0.25") / (b * b)
+
+
+def colebrook_f(re: Num, rr: Num) -> Num:
+    """Colebrook Darcy friction factor: the root y of y + 2 log10(rr/3.7 + 2.51 y/re)."""
+    y0 = -mpf("1.8") * mpmath.log10((rr / mpf("3.7")) ** mpf("1.11") + mpf("6.9") / re)
+    y = mpmath.findroot(
+        lambda t: t + 2 * mpmath.log10(rr / mpf("3.7") + mpf("2.51") * t / re), y0
+    )
+    return 1 / (y * y)
+
+
+def psi(pr: Num, a: str, e: Num) -> Num:
+    """Churchill psi: (1 + (a/pr)^(9/16))^e."""
+    return (1 + (mpf(a) / pr) ** (mpf(9) / 16)) ** e
+
+
+def chu_plate(ra: Num, pr: Num) -> Num:
+    """Churchill-Chu vertical plate."""
+    t = mpf("0.825") + mpf("0.387") * ra ** (mpf(1) / 6) / psi(pr, "0.492", mpf(8) / 27)
+    return t * t
+
+
+def chu_plate_lam(ra: Num, pr: Num) -> Num:
+    """Churchill-Chu laminar vertical plate."""
+    return mpf("0.68") + mpf("0.670") * ra ** mpf("0.25") / psi(pr, "0.492", mpf(4) / 9)
+
+
+def chu_cyl(ra: Num, pr: Num) -> Num:
+    """Churchill-Chu horizontal cylinder."""
+    t = mpf("0.60") + mpf("0.387") * ra ** (mpf(1) / 6) / psi(pr, "0.559", mpf(8) / 27)
+    return t * t
+
+
+def chu_sphere(ra: Num, pr: Num) -> Num:
+    """Churchill sphere."""
+    return 2 + mpf("0.589") * ra ** mpf("0.25") / psi(pr, "0.469", mpf(4) / 9)
+
+
+def mixed_conv(sign: int) -> Callable[..., Num]:
+    """Churchill mixed convection, sign +1 assisting, -1 opposing."""
+
+    def f(nf: Num, nn: Num, n: Num) -> Num:
+        """Compute nf (1 +/- (nn/nf)^n)^(1/n)."""
+        return nf * (1 + sign * (nn / nf) ** n) ** (1 / n)
+
+    return f
+
+
+def popiel(ra: Num, pr: Num, ld: Num) -> Num:
+    """Popiel-Churchill vertical cylinder."""
+    gr = ra / pr
+    b = mpf("0.0571322") + mpf("0.20305") * pr ** mpf("-0.43")
+    c = (
+        mpf("0.9165")
+        - mpf("0.0043") * mpmath.sqrt(pr)
+        + mpf("0.01333") * mpmath.log(pr)
+        + mpf("0.0004809") / pr
+    )
+    return chu_plate(ra, pr) * (1 + b * (mpmath.sqrt(32) * gr ** mpf("-0.25") * ld) ** c)
+
+
+def kuehn(ra: Num, pr: Num) -> Num:
+    """Kuehn-Goldstein horizontal cylinder."""
+    p = mpf("0.518") * ra ** mpf("0.25") * (1 + (mpf("0.559") / pr) ** mpf("0.6")) ** (
+        -mpf(5) / 12
+    )
+    q15 = (mpf("0.1") * ra ** (mpf(1) / 3)) ** 15
+    s = (p**15 + q15) ** (mpf(1) / 15)
+    return 2 / mpmath.log(1 + 2 / s)
+
+
+def bank(aligned: bool) -> Callable[..., Num]:
+    """Zukauskas tube bank for 20 rows or more."""
+
+    def f(re: Num, pr: Num, pw: Num, st: Num) -> Num:
+        """Compute C Re^m Pr^0.36 (Pr/Prw)^0.25."""
+        if re < 100:
+            c, m = (mpf("0.80") if aligned else mpf("0.90")), mpf("0.40")
+        elif re < 1000:
+            c, m = mpf("0.51"), mpf("0.50")
+        elif re < 200000:
+            if aligned:
+                c, m = mpf("0.27"), mpf("0.63")
+            else:
+                c, m = (mpf("0.35") * st ** mpf("0.2") if st < 2 else mpf("0.40")), mpf("0.60")
+        else:
+            c, m = (mpf("0.021") if aligned else mpf("0.022")), mpf("0.84")
+        return c * re**m * pr ** mpf("0.36") * (pr / pw) ** mpf("0.25")
+
+    return f
+
+
+def velocity(aligned: bool) -> Callable[..., Num]:
+    """V_max / V of a tube bank."""
+
+    def f(st: Num, sl: Num) -> Num:
+        """Compute the ratio from the smaller gap."""
+        if aligned:
+            return st / (st - 1)
+        diag = mpmath.sqrt(sl * sl + (st / 2) ** 2)
+        return st / min(2 * (diag - 1), st - 1)
+
+    return f
+
+
+PART4: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
+    ("haaland_friction_factor", haaland_f, [[1e5, 0.001], [2e4, 0.02]]),
+    ("swamee_jain_friction_factor", swamee_f, [[1e5, 0.001], [2e4, 0.02]]),
+    ("colebrook_friction_factor", colebrook_f, [[1e5, 0.001], [2e4, 0.02]]),
+    ("churchill_chu_vertical_plate_nusselt", chu_plate, [[1e8, 0.7], [1e10, 7.0]]),
+    ("churchill_chu_vertical_plate_laminar_nusselt", chu_plate_lam, [[1e6, 0.7], [1e8, 7.0]]),
+    ("churchill_chu_horizontal_cylinder_nusselt", chu_cyl, [[1e6, 0.7], [1e9, 7.0]]),
+    ("churchill_sphere_natural_nusselt", chu_sphere, [[1e6, 0.9], [1e9, 7.0]]),
+    ("mixed_convection_nusselt:assisting", mixed_conv(1), [[50.0, 30.0, 3.0], [20.0, 40.0, 3.5]]),
+    ("mixed_convection_nusselt:opposing", mixed_conv(-1), [[50.0, 30.0, 3.0], [80.0, 40.0, 3.5]]),
+    ("richardson_number", lambda gr, re: gr / (re * re), [[1e6, 1e3], [2e6, 700.0]]),
+    ("popiel_churchill_vertical_cylinder_nusselt", popiel, [[1e8, 0.7, 5.0], [1e9, 7.0, 20.0]]),
+    ("kuehn_goldstein_horizontal_cylinder_nusselt", kuehn, [[1e6, 0.7], [1e8, 7.0]]),
+    ("zukauskas_tube_bank_nusselt:aligned", bank(True),
+     [[50.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.2], [5e5, 0.9, 0.9, 1.0]]),
+    ("zukauskas_tube_bank_nusselt:staggered", bank(False),
+     [[500.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.5], [5e3, 5.0, 4.0, 2.5]]),
+    ("tube_bank_max_velocity_ratio:aligned", velocity(True), [[2.0, 2.0], [1.5, 1.1]]),
+    ("tube_bank_max_velocity_ratio:staggered", velocity(False), [[2.5, 2.0], [3.0, 1.0]]),
+]
+CASES += PART4
+
+
 def partial(f: Callable[..., Num], x: list[Num], i: int) -> Num:
     """Return the derivative of f with respect to argument i at x."""
 
