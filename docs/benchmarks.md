@@ -35,3 +35,31 @@ Setup and warmup are not timed. Each path checks bits, errors, and flags against
 
 The gain is smaller than expected and varies with size. This noisy run shows no reliable speed gain.
 Repeat with your inputs and processor before you choose a path for speed. Result bits stay the same.
+
+# Plain scalar call benchmark
+
+Time per call of the three most used scalar functions, before any uncertainty support. It is the
+reference for later changes: a caller who does not want uncertainty must see no slowdown.
+
+Processor family: Intel Xeon E5 v4 (Broadwell), x86-64 with AVX2.
+Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
+Profile: release, default `std` feature, default target CPU.
+
+```sh
+nice -n 10 cargo test --offline --locked --release -j 2 --bench plain_calls plain_call_times -- --nocapture --test-threads=1
+```
+
+Method: five samples of 200000 calls each, the median is shown. The inputs change on each call
+(`re` from 10000 to 19990, `pr` from 0.7 to 5.7) and pass through `black_box`, so the call is not
+removed. The loop sums the values. `dittus_boelter_nusselt` uses `HeatFlow::ToFluid`;
+`gnielinski_nusselt` uses `fd` 0.02. Setup is not timed. Lower is better. Single runs vary by
+several tens of percent; compare with the same method on the same processor.
+
+| Function | Type | ns/call |
+|---|---|---|
+| flat_plate_laminar_local_nusselt | f64 | 60.363 |
+| dittus_boelter_nusselt | f64 | 156.903 |
+| gnielinski_nusselt | f64 | 67.838 |
+| flat_plate_laminar_local_nusselt | f32 | 37.811 |
+| dittus_boelter_nusselt | f32 | 199.536 |
+| gnielinski_nusselt | f32 | 70.510 |
