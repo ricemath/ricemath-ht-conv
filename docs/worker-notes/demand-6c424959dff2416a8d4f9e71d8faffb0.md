@@ -12,3 +12,4 @@ The cache-adjusted gate has passed Rust, no_std, C header generation and fin ref
 Staticcheck and golangci-lint now pass with zero issues; WebAssembly type, bit-replay, fin-reference and example checks pass. The full gate continues through Go race and portability checks.
 Go race tests passed. A byte comparison found the R source binary changed again before the staged R step; investigating the additional build route before final cleanup.
 Direct cmp confirms the R binary still equals the merged base. The previous Python comparison used truncated subprocess capture (12288 bytes versus the 5967528-byte file), so it was a false alarm. Ada build, AUnit runner and proof checks pass; gnatcheck is unavailable and skipped by the existing gate.
+The gate has passed Python binding, wheel and isolated installation tests and is validating Perl before MATLAB and Excel. Direct cmp proved the R artifact restoration; no owner scope question is needed for the unused binary.
