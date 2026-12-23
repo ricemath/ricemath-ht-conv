@@ -259,7 +259,8 @@ func Propagate[T Float](
 }
 
 func one[T Float](est Estimate[T], an Analysis, names []string, x, sd []float64, cov [][]float64, exact, strict bool,
-	plain func([]float64) (Estimate[float64], error)) (Uncertain[T], error) {
+	plain func([]float64) (Estimate[float64], error),
+) (Uncertain[T], error) {
 	best, u := 0, -1.0
 	for k, g := range an.Grads {
 		for i := range g {
