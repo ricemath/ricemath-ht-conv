@@ -111,6 +111,61 @@ def fin(ml: Num, tip: Num) -> Num:
     return (t + tip) / ((1 + tip * t) * (ml + tip))
 
 
+def annular(xi: Num, xo: Num, b: Num) -> Num:
+    """Compute the annular fin efficiency from the two Bessel solutions (part 2)."""
+    # theta = A I0 + B K0, theta(xi) = 1, theta'(xo) = -b theta(xo); eta = -2 xi theta'(xi) /
+    # ((xo^2 - xi^2) + 2 b xo): heat leaving the root over the ideal loss of both faces and rim.
+    i0, i1 = mpmath.besseli(0, xi), mpmath.besseli(1, xi)
+    k0, k1 = mpmath.besselk(0, xi), mpmath.besselk(1, xi)
+    i0o, i1o = mpmath.besseli(0, xo), mpmath.besseli(1, xo)
+    k0o, k1o = mpmath.besselk(0, xo), mpmath.besselk(1, xo)
+    sol = mpmath.lu_solve(
+        mpmath.matrix([[i0, k0], [i1o + b * i0o, -(k1o - b * k0o)]]), mpmath.matrix([1, 0])
+    )
+    slope = sol[0] * i1 - sol[1] * k1
+    return -2 * xi * slope / ((xo * xo - xi * xi) + 2 * b * xo)
+
+
+def overall(eta: Num, fin_area: Num, total_area: Num) -> Num:
+    """Compute the overall surface efficiency."""
+    return (total_area - fin_area) / total_area + fin_area / total_area * eta
+
+
+def plate(coef: Num, re: Num, pr: Num, power: Num) -> Num:
+    """Compute coef re^power Pr^(1/3)."""
+    return mpf(coef) * re**power * pr ** (mpf(1) / 3)
+
+
+def mixed(re: Num, pr: Num, rc: Num) -> Num:
+    """Compute the mixed average Nusselt number: (0.037 Re^0.8 - A) Pr^(1/3)."""
+    a = mpf("0.037") * rc ** mpf("0.8") - mpf("0.664") * mpmath.sqrt(rc)
+    return (mpf("0.037") * re ** mpf("0.8") - a) * pr ** (mpf(1) / 3)
+
+
+def co_local(re: Num, pr: Num) -> Num:
+    """Compute the Churchill-Ozoe local Nusselt number (uniform wall temperature)."""
+    w = (mpf("0.0468") / pr) ** (mpf(1) / 3)
+    return mpf("0.3387") * mpmath.sqrt(re) * pr ** (mpf(1) / 3) / (1 + w * w) ** mpf("0.25")
+
+
+def co_flux(re: Num, pr: Num) -> Num:
+    """Compute the Churchill-Ozoe local Nusselt number (uniform heat flux)."""
+    w = (pr / mpf("0.0207")) ** (mpf(1) / 3)
+    return mpf("0.886") * mpmath.sqrt(re) * mpmath.sqrt(pr) / (1 + w * w) ** mpf("0.25")
+
+
+def unheated(r: Num, p: str, e: Num) -> Num:
+    """Compute (1 - r^p)^e."""
+    return (1 - r ** mpf(p)) ** e
+
+
+def upper(ra: Num) -> Num:
+    """Compute the McAdams upper-hot Nusselt number."""
+    if ra <= 1e7:
+        return mpf("0.54") * ra ** mpf("0.25")
+    return mpf("0.15") * ra ** (mpf(1) / 3)
+
+
 CASES = [
     ("concentric_cylinders_conductivity_ratio", cyl, [[1e5, 0.7, 2.0], [3e4, 5.0, 1.5]]),
     ("concentric_spheres_conductivity_ratio", sph, [[1e4, 0.7, 2.0], [3e3, 5.0, 1.5]]),
@@ -132,6 +187,31 @@ CASES = [
     ("pin_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[0.7], [2.0]]),
     ("straight_fin_efficiency_convective_tip", fin, [[1.3, 0.2], [0.7, 3.0]]),
     ("pin_fin_efficiency_convective_tip", fin, [[0.7, 1.0], [2.0, 0.5]]),
+    ("corrected_fin_length", lambda a, b: a + b, [[0.05, 0.002], [0.3, 0.01]]),
+    ("overall_surface_efficiency", overall, [[0.8, 0.75, 1.0], [0.5, 0.3, 2.0]]),
+    ("annular_fin_efficiency_adiabatic_tip", lambda a, b: annular(a, b, mpf(0)),
+     [[1.0, 2.0], [0.5, 1.2]]),
+    ("annular_fin_efficiency_convective_tip", annular, [[1.0, 2.0, 0.1], [0.7, 1.5, 2.0]]),
+    ("flat_plate_laminar_local_nusselt", lambda r, p: plate("0.332", r, p, mpf("0.5")),
+     [[1e5, 0.7], [2e4, 7.0]]),
+    ("flat_plate_laminar_average_nusselt", lambda r, p: plate("0.664", r, p, mpf("0.5")),
+     [[1e5, 0.7], [2e4, 7.0]]),
+    ("flat_plate_turbulent_local_nusselt", lambda r, p: plate("0.0296", r, p, mpf("0.8")),
+     [[1e6, 0.7], [5e7, 30.0]]),
+    ("flat_plate_mixed_average_nusselt", mixed, [[1e6, 0.7, 5e5], [5e7, 30.0, 3e5]]),
+    ("churchill_ozoe_flat_plate_local_nusselt", co_local, [[1e5, 0.01], [2e4, 7.0]]),
+    ("flat_plate_laminar_heat_flux_local_nusselt", lambda r, p: plate("0.453", r, p, mpf("0.5")),
+     [[1e5, 0.7], [2e4, 7.0]]),
+    ("flat_plate_turbulent_heat_flux_local_nusselt",
+     lambda r, p: plate("0.0308", r, p, mpf("0.8")), [[1e6, 0.7], [5e7, 30.0]]),
+    ("churchill_ozoe_heat_flux_local_nusselt", co_flux, [[1e5, 0.01], [2e4, 7.0]]),
+    ("unheated_start_laminar_factor", lambda r: unheated(r, "0.75", -mpf(1) / 3),
+     [[0.3], [0.8]]),
+    ("unheated_start_turbulent_factor", lambda r: unheated(r, "0.9", -mpf(1) / 9),
+     [[0.3], [0.8]]),
+    ("horizontal_plate_upper_hot_nusselt", upper, [[1e6], [1e9]]),
+    ("horizontal_plate_lower_hot_nusselt", lambda ra: mpf("0.27") * ra ** mpf("0.25"),
+     [[1e6], [1e9]]),
 ]
 
 
