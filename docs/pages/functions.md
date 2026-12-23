@@ -4,59 +4,100 @@
 
 ## In plain words
 
-This library helps you estimate how well heat moves between a surface and a fluid.
-A fluid is a gas or a liquid, such as air or water.
-Heat moves by convection when the fluid flows past the surface.
-Engineers use these estimates to choose the size of pipes, heaters, and coolers.
-For example, you can estimate how well hot water gives heat to a pipe wall.
-You supply numbers that describe the flow, the fluid, and the shape.
-The library returns a value and warns you when an input is outside the range of its formula.
+This library tells you how well heat passes from a surface into a fluid, or the other way. A fluid is a gas or a liquid, such as air or water. The library gives an estimate from a formula that engineers published after experiments.
+
+**What you can do with it:**
+
+- Estimate how well hot water warms a pipe wall with [`dittus_boelter_nusselt`](#dittus_boelter_nusselt).
+- Find the friction factor of a smooth tube with [`petukhov_friction_factor`](#petukhov_friction_factor).
+- Estimate heat transfer for air across a bank of tubes with [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt).
+- Estimate heat transfer on a tall hot wall in still air with [`churchill_chu_vertical_plate_nusselt`](#churchill_chu_vertical_plate_nusselt).
+- Decide whether natural flow matters beside a forced flow with [`richardson_number`](#richardson_number).
+- Check whether an answer is inside the formula's stated range with [`in_range`](#in_range).
+
+**Who uses it:**
+
+- A heating engineer sizes a pipe or a cooler and needs the heat transfer of the fluid inside it.
+- A student checks a hand calculation of heat transfer against a tested function.
+- A software developer builds a design tool and needs the same results in many languages.
+
+**Main topics:**
+
+- [Convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer) "Heat carried by a moving fluid."): heat moves with a flowing gas or liquid, and most functions here cover it.
+- [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number "The heat transfer coefficient times a length, divided by the fluid conductivity."): this is the result of most functions, and it shows how much better flow moves heat than still fluid would.
+- [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number "Flow speed times a length, divided by kinematic viscosity; it describes the flow pattern.") and [Prandtl number](https://en.wikipedia.org/wiki/Prandtl_number "A fluid property that compares how fast motion spreads with how fast heat spreads."): these two inputs describe the flow and the fluid.
+- [Natural convection](https://en.wikipedia.org/wiki/Natural_convection "Flow that starts because temperature differences change fluid density."): warm fluid rises by itself, and the library has formulas for walls, cylinders, spheres and closed boxes.
+- [Fin](https://en.wikipedia.org/wiki/Fin_(extended_surface) "A thin extra surface that gives heat more area to leave from.") efficiency: these functions tell how well a fin passes heat compared with an ideal fin.
+
+**A worked example.** Warm water flows in a smooth tube with a Reynolds number of 20 000 and a Prandtl number of 5. The wall heats the fluid. Call `dittus_boelter_nusselt(20000.0, 5.0, HeatFlow::ToFluid)`. The function multiplies 0.023, 20 000 to the power 0.8 and 5 to the power 0.4. The Nusselt number is about 120.8. Both inputs are inside the good range, so the range flag is empty.
+
+Each result is an Estimate. It holds a value and a range flag. The range flag names the first input outside the formula's stated range.
 
 ## Words to know
 
-- **Heat transfer:** the movement of heat from a warmer place to a cooler place.
-- **Heat transfer coefficient:** heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.
-- **Conductivity:** how readily a material carries heat through itself, measured in watts per metre per kelvin.
-- **Conduction:** heat movement through a material without bulk fluid movement.
-- **Dimensionless:** a number with no unit, such as a ratio of two lengths in the same unit.
-- **Nusselt number (Nu):** the heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.
-- **Viscosity:** a measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.
-- **Kinematic viscosity:** viscosity divided by fluid density.
-- **Density:** mass per unit volume.
-- **Reynolds number (Re):** flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.
-- **Prandtl number (Pr):** a fluid property that compares how fast motion spreads with how fast heat spreads.
-- **Rayleigh number (Ra):** a number that describes the strength of flow caused by temperature differences.
-- **Grashof number (Gr):** the Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.
-- **Buoyancy:** the force that makes lighter fluid rise through heavier fluid.
-- **Richardson number:** the Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.
-- **Péclet number (Pe):** the Reynolds number times the Prandtl number.
-- **Graetz number (Gz):** the Reynolds number times the Prandtl number times the tube diameter divided by tube length.
-- **Laminar flow:** smooth flow in layers.
-- **Turbulent flow:** flow with swirls and mixing.
+- **[Heat transfer](https://en.wikipedia.org/wiki/Heat_transfer):** the movement of heat from a warmer place to a cooler place.
+- **[Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient):** heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.
+- **[Conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity):** how readily a material carries heat through itself, measured in watts per metre per kelvin.
+- **[Conduction](https://en.wikipedia.org/wiki/Thermal_conduction):** heat movement through a material without bulk fluid movement.
+- **[Dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity):** a number with no unit, such as a ratio of two lengths in the same unit.
+- **[Nusselt number (Nu)](https://en.wikipedia.org/wiki/Nusselt_number):** the heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.
+- **[Viscosity](https://en.wikipedia.org/wiki/Viscosity):** a measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.
+- **[Kinematic viscosity](https://en.wikipedia.org/wiki/Viscosity):** viscosity divided by fluid density.
+- **[Density](https://en.wikipedia.org/wiki/Density):** mass per unit volume.
+- **[Reynolds number (Re)](https://en.wikipedia.org/wiki/Reynolds_number):** flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.
+- **[Prandtl number (Pr)](https://en.wikipedia.org/wiki/Prandtl_number):** a fluid property that compares how fast motion spreads with how fast heat spreads.
+- **[Rayleigh number (Ra)](https://en.wikipedia.org/wiki/Rayleigh_number):** a number that describes the strength of flow caused by temperature differences.
+- **[Grashof number (Gr)](https://en.wikipedia.org/wiki/Grashof_number):** the Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.
+- **[Buoyancy](https://en.wikipedia.org/wiki/Buoyancy):** the force that makes lighter fluid rise through heavier fluid.
+- **[Richardson number](https://en.wikipedia.org/wiki/Richardson_number):** the Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.
+- **[Péclet number (Pe)](https://en.wikipedia.org/wiki/P%C3%A9clet_number):** the Reynolds number times the Prandtl number.
+- **[Graetz number (Gz)](https://en.wikipedia.org/wiki/Graetz_number):** the Reynolds number times the Prandtl number times the tube diameter divided by tube length.
+- **[Laminar flow](https://en.wikipedia.org/wiki/Laminar_flow):** smooth flow in layers.
+- **[Turbulent flow](https://en.wikipedia.org/wiki/Turbulent_flow):** flow with swirls and mixing.
 - **Fully developed flow:** flow whose pattern across the tube has stopped changing along the tube.
-- **Natural convection:** heat transfer by flow that starts because temperature differences change the fluid density.
-- **Forced convection:** heat transfer by flow driven by a fan, pump, or other outside force.
+- **[Natural convection](https://en.wikipedia.org/wiki/Natural_convection):** heat transfer by flow that starts because temperature differences change the fluid density.
+- **[Forced convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer)):** heat transfer by flow driven by a fan, pump, or other outside force.
 - **Bulk fluid:** fluid away from the wall, described by its mean properties.
 - **Viscosity ratio:** viscosity at one location divided by viscosity at another location, in the order each function states.
-- **Darcy friction factor:** a number for pipe pressure loss that is four times the Fanning friction factor.
-- **Boundary layer:** a thin region next to a surface where fluid speed or temperature changes rapidly.
-- **Film temperature:** the mean of the wall temperature and the fluid temperature.
+- **[Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor):** a number for pipe pressure loss that is four times the Fanning friction factor.
+- **[Boundary layer](https://en.wikipedia.org/wiki/Boundary_layer):** a thin region next to a surface where fluid speed or temperature changes rapidly.
+- **[Film temperature](https://en.wikipedia.org/wiki/Film_temperature):** the mean of the wall temperature and the fluid temperature.
 - **Pitch:** the distance between the centres of adjacent tubes.
-- **Aspect ratio:** one shape dimension divided by another, in the order each function states.
-- **Hydraulic diameter:** four times the flow area divided by the wall perimeter touched by the fluid.
+- **[Aspect ratio](https://en.wikipedia.org/wiki/Aspect_ratio):** one shape dimension divided by another, in the order each function states.
+- **[Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter):** four times the flow area divided by the wall perimeter touched by the fluid.
 - **Local value:** a value at one position, rather than a mean over the whole surface.
 - **Validity range:** the input range for which a formula is intended.
 - **Range flag:** the name of the first input outside the validity range, which warns that the estimate needs further review.
 - **Estimate:** a result that holds a value and a range flag.
 - **Error:** an InvalidInput for a bad input, a NoValue for an unusable computed result, or an OutOfRange from `checked()` for a range flag.
+- **Fin:** a thin extra surface fixed to a wall to give heat more area to leave from; see [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)).
+- **Fin efficiency:** the heat a real fin gives up divided by the heat it would give up if the whole fin were at the base temperature.
+- **Kernel:** the routine that does the arithmetic for each lane of a batch call.
+- **Lane:** one set of inputs in a batch call.
+- **Heat flux:** heat flow per square metre of surface, in watts per square metre; see [heat flux](https://en.wikipedia.org/wiki/Heat_flux).
+- **Function map:** the list of function groups on this page, in the order of the sections below.
 
 The number types `f32` and `f64` store numbers with about 7 and 16 decimal digits of precision.
 All functions work with these two number types.
 Unless stated otherwise, every numeric input and result has no unit.
-A finite number is neither infinity nor NaN (a marker for an undefined number).
+A finite number is neither infinity nor [NaN](https://en.wikipedia.org/wiki/NaN) (a marker for an undefined number).
 The allowed input limits and the validity limits are different.
 An input outside a validity limit gives a range flag, if the formula can still give a value.
 Every function that returns an Estimate can fail with NoValue if its computed result is not finite and greater than zero. A function gives the same result on every platform.
+
+## How the parts fit together
+
+- Start from a flow type. Use the tube sections for flow inside a tube, the plate, cylinder, sphere and tube-bank sections for flow over a body, and the natural convection sections when temperature differences drive the flow.
+- Find the Reynolds and Prandtl numbers first. They are inputs to the forced convection functions. For a tube bank, `tube_bank_max_velocity_ratio` gives the speed for the Reynolds number that `zukauskas_tube_bank_nusselt` needs.
+- For rough flow in a tube, `dittus_boelter_nusselt` needs only `re`, `pr` and the heat flow direction. As an alternative, `petukhov_friction_factor` feeds its result as `fd` into `gnielinski_nusselt`, and `petukhov_nusselt` and `colburn_nusselt` give other estimates for the same case.
+- For smooth flow in a tube, `hausen_nusselt` and `sieder_tate_laminar_nusselt` are alternatives. The liquid metal functions replace the tube formulas when the Prandtl number is very low.
+- On a flat plate, the local functions give the value at one point and the average functions give the mean. `unheated_start_laminar_factor` and `unheated_start_turbulent_factor` give a factor that you multiply with the local value. `zukauskas_row_correction` does the same for a bank with fewer than 20 rows.
+- For natural convection, the Rayleigh number is the input. The Churchill and Chu functions cover walls, cylinders and spheres, the horizontal plate functions cover a hot top or a hot bottom face, and the enclosure and shell functions cover closed spaces.
+- When both flows act, `richardson_number` tells whether natural flow matters. `mixed_convection_nusselt` then combines a forced and a natural Nusselt number for assisting or opposing flow.
+- A batch function runs one function for many inputs and gives the same result as a single call. `batch_kernel` names the routine that runs it.
+- Every function that returns an Estimate gives a range flag. `in_range` tells whether the flag is empty, and `checked` turns a flag into an error.
+- The number operations section holds helper functions for `f32` and `f64`, and the fin section is separate: it needs no Reynolds number. `overall_surface_efficiency` takes a fin efficiency from a fin function and combines it with the base area.
+
 
 ## Forced convection in a tube, turbulent flow
 
