@@ -75,7 +75,7 @@ pub fn encode(kind: i32, input: Option<usize>) -> i32 {
     }
 }
 
-/// The text of a note, static. Position 0 to 7 are named; a later input has one text.
+/// The text of a note, static. Inputs 0 to 7 are named; a later input has one text.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_ht_conv_note_text(note: i32) -> *const c_char {
     const NEAR: [&CStr; 9] = [
@@ -100,17 +100,21 @@ pub extern "C" fn rm_ht_conv_note_text(note: i32) -> *const c_char {
         c"unavailable: input 6: value and std_dev are NaN",
         c"unavailable: input 7: value and std_dev are NaN",
     ];
-    if note < 0 {
-        return c"unknown note".as_ptr();
-    }
     let slot = usize::try_from(note >> 8).unwrap_or(usize::MAX);
-    let s: &'static CStr = match note & 255 {
-        0 if note == 0 => c"no report",
-        RM_HTCONV_NOTE_NEAR_LIMIT if slot < 9 => NEAR.get(slot).copied().unwrap_or(NEAR[0]),
-        RM_HTCONV_NOTE_NEAR_LIMIT => c"near_limit: a later input",
-        RM_HTCONV_NOTE_UNAVAILABLE if slot < 9 => NA[slot],
-        RM_HTCONV_NOTE_UNAVAILABLE => c"unavailable: a later input: value and std_dev are NaN",
-        _ => c"unknown note",
+    let s: &'static CStr = match note {
+        ..0 => c"unknown note",
+        0 => c"no report",
+        _ => match note & 255 {
+            RM_HTCONV_NOTE_NEAR_LIMIT => NEAR
+                .get(slot)
+                .copied()
+                .unwrap_or(c"near_limit: a later input"),
+            RM_HTCONV_NOTE_UNAVAILABLE => NA
+                .get(slot)
+                .copied()
+                .unwrap_or(c"unavailable: a later input: value and std_dev are NaN"),
+            _ => c"unknown note",
+        }
     };
     s.as_ptr()
 }
@@ -133,6 +137,16 @@ pub fn validate_inputs(values: &[f64], std_devs: &[f64]) -> Result<(), i32> {
     Ok(())
 }
 
+/// One entry of a row-major square matrix, NaN outside it.
+fn at(m: &[f64], n: usize, i: usize, j: usize) -> f64 {
+    m.get(i * n + j).copied().unwrap_or(f64::NAN)
+}
+
+/// True when `a` and `b` differ (also for NaN).
+fn differ(a: f64, b: f64) -> bool {
+    !matches!((a - b).abs().partial_cmp(&0.0), Some(core::cmp::Ordering::Equal))
+}
+
 /// Checks a row-major `n` by `n` correlation matrix (at most 8 by 8): diagonal 1, symmetric,
 /// entries in [-1, 1], positive semidefinite (Cholesky with a small tolerance).
 ///
@@ -144,33 +158,40 @@ pub fn validate_correlation(r: &[f64], n: usize) -> Result<(), i32> {
         return Err(RM_HTCONV_BAD_CORRELATION);
     }
     for i in 0..n {
-        if r[i * n + i] != 1.0 {
+        if differ(at(r, n, i, i), 1.0) {
             return Err(encode(RM_HTCONV_BAD_CORRELATION, Some(i)));
         }
         for j in 0..n {
-            let x = r[i * n + j];
-            if !x.is_finite() || x != r[j * n + i] || x.abs() > 1.0 {
+            let x = at(r, n, i, j);
+            if !x.is_finite() || differ(x, at(r, n, j, i)) || x.abs() > 1.0 {
                 return Err(encode(RM_HTCONV_BAD_CORRELATION, Some(i)));
             }
         }
     }
-    let mut l = [[0.0_f64; 8]; 8];
+    // Lower triangle `l` of the Cholesky factor, row-major with row length 8.
+    let mut l = [0.0_f64; 64];
     for j in 0..n {
-        let mut d = r[j * n + j];
+        let mut d = at(r, n, j, j);
         for k in 0..j {
-            d -= l[j][k] * l[j][k];
+            let x = at(&l, 8, j, k);
+            d -= x * x;
         }
         if d < -1e-12 {
             return Err(encode(RM_HTCONV_BAD_CORRELATION, Some(j)));
         }
-        l[j][j] = Float::sqrt(d.max(0.0));
+        let ljj = Float::sqrt(d.max(0.0));
+        if let Some(e) = l.get_mut(j * 8 + j) {
+            *e = ljj;
+        }
         for i in (j + 1)..n {
-            let mut s = r[i * n + j];
+            let mut s = at(r, n, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, 8, i, k) * at(&l, 8, j, k);
             }
-            if l[j][j] > 1e-9 {
-                l[i][j] = s / l[j][j];
+            if ljj > 1e-9 {
+                if let Some(e) = l.get_mut(i * 8 + j) {
+                    *e = s / ljj;
+                }
             } else if s.abs() > 1e-9 {
                 return Err(encode(RM_HTCONV_BAD_CORRELATION, Some(i)));
             }
@@ -187,15 +208,15 @@ pub fn validate_correlation(r: &[f64], n: usize) -> Result<(), i32> {
 pub fn propagate(g: &[f64], u: &[f64], r: Option<&[f64]>) -> f64 {
     let n = g.len();
     let mut s = 0.0;
-    for i in 0..n {
-        for j in 0..n {
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
             let rij = match r {
-                Some(m) => m[i * n + j],
+                Some(m) => at(m, n, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            if rij != 0.0 && u[i] != 0.0 && u[j] != 0.0 {
-                s += g[i] * g[j] * u[i] * u[j] * rij;
+            if rij.abs() > 0.0 && *ui > 0.0 && *uj > 0.0 {
+                s += gi * gj * ui * uj * rij;
             }
         }
     }
@@ -288,8 +309,8 @@ pub unsafe fn commit_f32(out: *mut RmMeasuredOutF32, value: f64, std_dev: f64, n
     // SAFETY: `out` is not null and the caller guarantees it is writable.
     unsafe {
         out.write(RmMeasuredOutF32 {
-            value: value as f32,
-            std_dev: std_dev as f32,
+            value: <f32 as Float>::from_f64(value),
+            std_dev: <f32 as Float>::from_f64(std_dev),
             note,
         });
     }
