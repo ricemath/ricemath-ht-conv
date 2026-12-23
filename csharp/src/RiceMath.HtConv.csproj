@@ -5,6 +5,7 @@
     <AssemblyName>RiceMath.HtConv</AssemblyName>
     <RootNamespace>RiceMath.HtConv</RootNamespace>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
