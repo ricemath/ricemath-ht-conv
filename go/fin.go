@@ -191,7 +191,7 @@ func finISeries(x float64, order int) float64 {
 	return sum * math.Exp(-x)
 }
 
-func finScaled(target float64) (float64, float64, float64, float64) {
+func finScaled(target float64) (scaledI0, scaledI1, scaledK0, scaledK1 float64) {
 	if target >= 32 {
 		return finAsymptotic(target, 0, true), finAsymptotic(target, 1, true), finAsymptotic(target, 0, false), finAsymptotic(target, 1, false)
 	}
