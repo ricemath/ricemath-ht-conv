@@ -465,6 +465,25 @@ dotnet format csharp/tests/RiceMath.HtConv.Tests.csproj --verify-no-changes --no
 RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" \
   dotnet target/csharp/RiceMath.HtConv.Tests/bin/Release/net10.0/RiceMath.HtConv.Tests.dll
 
+step "C#: NuGet package for this platform, metadata, and replay from the local package"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64; nuget_file=libricemath_ht_conv_capi.so ;;
+  Linux-aarch64|Linux-arm64) nuget_rid=linux-arm64; nuget_file=libricemath_ht_conv_capi.so ;;
+  Darwin-x86_64) nuget_rid=osx-x64; nuget_file=libricemath_ht_conv_capi.dylib ;;
+  Darwin-arm64) nuget_rid=osx-arm64; nuget_file=libricemath_ht_conv_capi.dylib ;;
+  *) fail "unsupported NuGet platform $(uname -s)-$(uname -m)" ;;
+esac
+rm -rf target/csharp-native target/csharp-pkg target/csharp-packages
+mkdir -p "target/csharp-native/runtimes/$nuget_rid/native" target/csharp-pkg
+cp "target/release/$nuget_file" "target/csharp-native/runtimes/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.HtConv.csproj -c Release --nologo -o target/csharp-pkg -p:NativeStage="$PWD/target/csharp-native"
+python3 -I csharp/check_nupkg.py target/csharp-pkg Cargo.toml "$nuget_rid" "$nuget_file"
+dotnet restore csharp/package-tests/RiceMath.HtConv.PackageTests.csproj --source "$PWD/target/csharp-pkg" --nologo
+dotnet build csharp/package-tests/RiceMath.HtConv.PackageTests.csproj --no-restore -c Release --nologo -warnaserror
+dotnet format csharp/package-tests/RiceMath.HtConv.PackageTests.csproj --verify-no-changes --no-restore
+env -u RICEMATH_HT_CONV_LIB \
+  dotnet target/csharp/RiceMath.HtConv.PackageTests/bin/Release/net10.0/RiceMath.HtConv.PackageTests.dll
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
