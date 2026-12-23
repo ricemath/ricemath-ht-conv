@@ -405,8 +405,9 @@ def kuehn(ra: Num, pr: Num) -> Num:
     return 2 / mpmath.log(1 + 2 / s)
 
 
-def bank(aligned: bool) -> Callable[..., Num]:
+def bank(layout: str) -> Callable[..., Num]:
     """Zukauskas tube bank for 20 rows or more."""
+    aligned = layout == "aligned"
 
     def f(re: Num, pr: Num, pw: Num, st: Num) -> Num:
         """Compute C Re^m Pr^0.36 (Pr/Prw)^0.25."""
@@ -426,8 +427,9 @@ def bank(aligned: bool) -> Callable[..., Num]:
     return f
 
 
-def velocity(aligned: bool) -> Callable[..., Num]:
+def velocity(layout: str) -> Callable[..., Num]:
     """V_max / V of a tube bank."""
+    aligned = layout == "aligned"
 
     def f(st: Num, sl: Num) -> Num:
         """Compute the ratio from the smaller gap."""
@@ -452,12 +454,12 @@ PART4: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("richardson_number", lambda gr, re: gr / (re * re), [[1e6, 1e3], [2e6, 700.0]]),
     ("popiel_churchill_vertical_cylinder_nusselt", popiel, [[1e8, 0.7, 5.0], [1e9, 7.0, 20.0]]),
     ("kuehn_goldstein_horizontal_cylinder_nusselt", kuehn, [[1e6, 0.7], [1e8, 7.0]]),
-    ("zukauskas_tube_bank_nusselt:aligned", bank(True),
+    ("zukauskas_tube_bank_nusselt:aligned", bank("aligned"),
      [[50.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.2], [5e5, 0.9, 0.9, 1.0]]),
-    ("zukauskas_tube_bank_nusselt:staggered", bank(False),
+    ("zukauskas_tube_bank_nusselt:staggered", bank("staggered"),
      [[500.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.5], [5e3, 5.0, 4.0, 2.5]]),
-    ("tube_bank_max_velocity_ratio:aligned", velocity(True), [[2.0, 2.0], [1.5, 1.1]]),
-    ("tube_bank_max_velocity_ratio:staggered", velocity(False), [[2.5, 2.0], [3.0, 1.0]]),
+    ("tube_bank_max_velocity_ratio:aligned", velocity("aligned"), [[2.0, 2.0], [1.5, 1.1]]),
+    ("tube_bank_max_velocity_ratio:staggered", velocity("staggered"), [[2.5, 2.0], [3.0, 1.0]]),
 ]
 CASES += PART4
 
