@@ -15,9 +15,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 from mpmath import cbrt, diff, exp, log1p, mp, mpf, sqrt, tanh
+from mpmath.ctx_mp_python import _mpf
 
-Seam = tuple[str, str, mp.mpf, str, Callable[[mp.mpf], mp.mpf], Callable[[mp.mpf], mp.mpf], str]
-SeamResult = tuple[str, str, mp.mpf, str, mp.mpf, mp.mpf, mp.mpf, mp.mpf, mp.mpf, mp.mpf, str, str]
+Seam = tuple[str, str, _mpf, str, Callable[[_mpf], _mpf], Callable[[_mpf], _mpf], str]
+SeamResult = tuple[str, str, _mpf, str, _mpf, _mpf, _mpf, _mpf, _mpf, _mpf, str, str]
 
 mp.dps = 50
 SRC = Path("src")
@@ -86,9 +87,9 @@ def seams() -> list[Seam]:
     def add(
         fn: str,
         var: str,
-        x0: int | mp.mpf,
+        x0: int | _mpf,
         *,
-        branches: tuple[Callable[[mp.mpf], mp.mpf], Callable[[mp.mpf], mp.mpf]],
+        branches: tuple[Callable[[_mpf], _mpf], Callable[[_mpf], _mpf]],
         site: tuple[str, str],
     ) -> None:
         left, right = branches
@@ -172,7 +173,7 @@ def seams() -> list[Seam]:
         "tube_bank_max_velocity_ratio",
         "longitudinal_pitch",
         sqrt(st**2 / 4 * 0 + (z("1.75") ** 2 - (st / 2) ** 2)),
-        branches=(lambda x: st / (2 * (sqrt(x * x + (st / 2) ** 2) - 1)), lambda _x: st / (st - 1)),
+        branches=(lambda x: st / (2 * (sqrt(x**2 + (st / 2) ** 2) - 1)), lambda _x: st / (st - 1)),
         site=("layout=staggered, st_over_d=2.5", "src/tube_bank.rs:320-328"),
     )
     add(
@@ -193,7 +194,7 @@ def seams() -> list[Seam]:
         site=("none", "src/enclosure.rs:99-100"),
     )
 
-    def g(ra: mp.mpf) -> mp.mpf:
+    def g(ra: _mpf) -> _mpf:
         return (pr / (z("0.2") + pr)) * ra
 
     add(
@@ -290,7 +291,7 @@ def analyse() -> list[SeamResult]:
     return rows
 
 
-def fmt(x: mp.mpf, digits: int = 8) -> str:
+def fmt(x: _mpf, digits: int = 8) -> str:
     """Format a high-precision value for the documentation table."""
     result = mp.nstr(x, digits)
     assert isinstance(result, str)
