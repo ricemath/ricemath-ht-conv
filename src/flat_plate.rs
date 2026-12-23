@@ -58,6 +58,7 @@
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
+use crate::uncertain::uncertain_smooth;
 
 /// The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`.
 ///
@@ -510,6 +511,91 @@ fn unheated_factor<T: Float>(r: T, p: f64, q: f64) -> Result<T, Error> {
         })
     }
 }
+
+uncertain_smooth!(
+    flat_plate_laminar_local_nusselt_u,
+    flat_plate_laminar_local_nusselt_propagate,
+    flat_plate_laminar_local_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    flat_plate_laminar_average_nusselt_u,
+    flat_plate_laminar_average_nusselt_propagate,
+    flat_plate_laminar_average_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    flat_plate_turbulent_local_nusselt_u,
+    flat_plate_turbulent_local_nusselt_propagate,
+    flat_plate_turbulent_local_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    flat_plate_mixed_average_nusselt_u,
+    flat_plate_mixed_average_nusselt_propagate,
+    flat_plate_mixed_average_nusselt,
+    3,
+    [re, pr, re_c]
+);
+uncertain_smooth!(
+    churchill_ozoe_flat_plate_local_nusselt_u,
+    churchill_ozoe_flat_plate_local_nusselt_propagate,
+    churchill_ozoe_flat_plate_local_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    flat_plate_laminar_heat_flux_local_nusselt_u,
+    flat_plate_laminar_heat_flux_local_nusselt_propagate,
+    flat_plate_laminar_heat_flux_local_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    flat_plate_turbulent_heat_flux_local_nusselt_u,
+    flat_plate_turbulent_heat_flux_local_nusselt_propagate,
+    flat_plate_turbulent_heat_flux_local_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    churchill_ozoe_heat_flux_local_nusselt_u,
+    churchill_ozoe_heat_flux_local_nusselt_propagate,
+    churchill_ozoe_heat_flux_local_nusselt,
+    2,
+    [re, pr]
+);
+
+/// The unheated-start factors as an `Estimate`, so that the shared engine can run them.
+fn unheated_estimate<T: Float>(factor: Result<T, Error>) -> Result<Estimate<T>, Error> {
+    factor.map(|value| Estimate {
+        value,
+        out_of_range: None,
+    })
+}
+fn unheated_start_laminar_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
+    unheated_estimate(unheated_start_laminar_factor(xi_over_x))
+}
+fn unheated_start_turbulent_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
+    unheated_estimate(unheated_start_turbulent_factor(xi_over_x))
+}
+uncertain_smooth!(
+    unheated_start_laminar_factor_u,
+    unheated_start_laminar_factor_propagate,
+    unheated_start_laminar_factor_estimate,
+    1,
+    [xi_over_x]
+);
+uncertain_smooth!(
+    unheated_start_turbulent_factor_u,
+    unheated_start_turbulent_factor_propagate,
+    unheated_start_turbulent_factor_estimate,
+    1,
+    [xi_over_x]
+);
 
 #[cfg(test)]
 mod mutation_tests {
