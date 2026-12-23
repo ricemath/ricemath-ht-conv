@@ -136,13 +136,22 @@ internal static class Program
                 else
                 {
                     double v = Num(row[numeric++]);
-                    args[i] = t == typeof(float) ? (float)v : v;
+                    args[i] = t == typeof(float) ? (object)(float)v : (object)v;
                 }
             }
 
             try
             {
-                object result = method.Invoke(null, args)!;
+                object result;
+                try
+                {
+                    result = method.Invoke(null, args)!;
+                }
+                catch (ArgumentException bad)
+                {
+                    throw new InvalidOperationException(method + " " + string.Join(",", args) + ": " + bad.Message);
+                }
+
                 Check(row[7] == "-", "expected error " + row[7] + " in " + row[0]);
                 double value = f32 ? ((EstimateF32)result).Value : ((Estimate)result).Value;
                 int range = f32 ? ((EstimateF32)result).OutOfRange : ((Estimate)result).OutOfRange;
