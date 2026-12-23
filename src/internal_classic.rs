@@ -27,6 +27,7 @@
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
+use crate::uncertain::uncertain_smooth;
 
 /// The Nusselt number of the Sieder-Tate correlation for turbulent tube flow,
 /// `0.027 Re^0.8 Pr^(1/3) (mu / mu_s)^0.14`.
@@ -268,3 +269,46 @@ pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     let nu = T::from_f64(7.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
     Range::new().within("pe", pe, 100.0, 1e4).value(nu)
 }
+
+uncertain_smooth!(
+    sieder_tate_turbulent_nusselt_u,
+    sieder_tate_turbulent_nusselt_propagate,
+    sieder_tate_turbulent_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    colburn_nusselt_u,
+    colburn_nusselt_propagate,
+    colburn_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    petukhov_nusselt_u,
+    petukhov_nusselt_propagate,
+    petukhov_nusselt,
+    3,
+    [re, pr, fd]
+);
+uncertain_smooth!(
+    seban_shimazaki_nusselt_u,
+    seban_shimazaki_nusselt_propagate,
+    seban_shimazaki_nusselt,
+    1,
+    [pe]
+);
+uncertain_smooth!(
+    skupinski_nusselt_u,
+    skupinski_nusselt_propagate,
+    skupinski_nusselt,
+    1,
+    [pe]
+);
+uncertain_smooth!(
+    lyon_nusselt_u,
+    lyon_nusselt_propagate,
+    lyon_nusselt,
+    1,
+    [pe]
+);

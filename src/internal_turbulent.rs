@@ -28,6 +28,9 @@ use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
 use crate::kinds::HeatFlow;
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, engine, seed, uncertain_smooth,
+};
 
 /// The Nusselt number of the Dittus-Boelter correlation, `0.023 Re^0.8 Pr^n`.
 ///
@@ -319,6 +322,105 @@ pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Es
     Err(Error::NoValue {
         reason: "Colebrook iteration did not converge",
     })
+}
+
+uncertain_smooth!(
+    gnielinski_nusselt_u,
+    gnielinski_nusselt_propagate,
+    gnielinski_nusselt,
+    3,
+    [re, pr, fd]
+);
+uncertain_smooth!(
+    petukhov_friction_factor_u,
+    petukhov_friction_factor_propagate,
+    petukhov_friction_factor,
+    1,
+    [re]
+);
+
+/// The shared work of the two Dittus-Boelter forms. The heat-flow direction is a choice of the
+/// caller and stays plain.
+fn dittus_boelter_run<T: Float>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    heat_flow: HeatFlow,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let est = dittus_boelter_nusselt(values[0], values[1], heat_flow)?;
+    let n = match heat_flow {
+        HeatFlow::ToFluid => 0.4_f64,
+        HeatFlow::FromFluid => 0.3_f64,
+    };
+    engine::<T, 2>(
+        est,
+        &["re", "pr"],
+        values,
+        std_devs,
+        correlation,
+        strict,
+        &|y: [f64; 2]| dittus_boelter_nusselt::<f64>(y[0], y[1], heat_flow),
+        &|x: &[f64; 2], _c: &[[f64; 2]; 2]| {
+            let [re, pr] = seed(x);
+            let nu = (<crate::uncertain::Dual<2>>::from_f64(0.023) * re.powf(Float::from_f64(0.8)))
+                * pr.powf(Float::from_f64(n));
+            Ok(crate::uncertain::Analysis::single(nu.g))
+        },
+    )
+}
+
+/// The same function for numbers with an uncertainty: one `Measured` for `re` and for `pr`,
+/// then the plain `heat_flow`. The value has the bits of the plain result.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` with the error of the plain call, or `BadStdDev`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt_u;
+/// use ricemath_ht_conv::{HeatFlow, Measured};
+/// let re = Measured::new(1e5_f64, 1e3).unwrap();
+/// let pr = Measured::new(4.0_f64, 0.1).unwrap();
+/// let nu = dittus_boelter_nusselt_u(re, pr, HeatFlow::ToFluid).unwrap();
+/// assert!(nu.std_dev > 0.0);
+/// ```
+pub fn dittus_boelter_nusselt_u<T: Float>(
+    re: Measured<T>,
+    pr: Measured<T>,
+    heat_flow: HeatFlow,
+) -> Result<Uncertain<T>, UncertainError> {
+    let values = [re.value(), pr.value()];
+    let sds = [re.std_dev(), pr.std_dev()];
+    dittus_boelter_run(&values, &sds, None, heat_flow, false).map(|p| p.output)
+}
+
+/// The lower-level form of [`dittus_boelter_nusselt_u`]: arrays of values and standard
+/// deviations, an optional correlation matrix, the plain `heat_flow`, and the full gradient.
+///
+/// # Errors
+///
+/// As [`dittus_boelter_nusselt_u`], and `BadCorrelation` for an invalid matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt_propagate;
+/// use ricemath_ht_conv::HeatFlow;
+/// let p = dittus_boelter_nusselt_propagate(&[1e5_f64, 4.0], &[0.0, 0.0], None, HeatFlow::ToFluid)
+///     .unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0);
+/// ```
+pub fn dittus_boelter_nusselt_propagate<T: Float>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    heat_flow: HeatFlow,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    dittus_boelter_run(values, std_devs, correlation, heat_flow, true)
 }
 
 #[cfg(test)]
