@@ -152,6 +152,14 @@ def check_names(
     return listed, errors
 
 
+def plain_name(name: str) -> str:
+    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name (else the name)."""
+    for suffix in ("_u_f32", "_propagate", "_u"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
 def main() -> None:
     """Check every spec; exit 1 on a fault."""
     fns, errors = module_functions()
@@ -174,7 +182,9 @@ def main() -> None:
         tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
         errors += check_status(where, top, listed, fns, tests)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner and plain_name(n) not in owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
