@@ -424,7 +424,7 @@ func goHasFunction(t *testing.T, rustName string) bool {
 		if strings.HasSuffix(file, "_test.go") {
 			continue
 		}
-		source, err := os.ReadFile(file)
+		source, err := fs.ReadFile(os.DirFS("."), file)
 		if err != nil {
 			t.Fatal(err)
 		}
