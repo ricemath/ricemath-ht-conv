@@ -218,7 +218,7 @@ fn mixed_convection_seam() {
     let u = mixed_convection_nusselt_u(m(1e-3, 1.0), m(50.0, 0.0), m(3.0, 0.0), true).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "nu_forced")));
     assert!(u.std_dev.is_finite());
-    let e = mixed_convection_nusselt_u(m(0.5, 1.0), m(5.0, 1.0), m(3.0, 0.0), false);
+    let e = mixed_convection_nusselt_u(m(0.01, 0.01), m(0.001, 0.0), m(3.0, 0.0), false);
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
     let u = mixed_convection_nusselt_u(m(50.0, 1.0), m(30.0, 1.0), m(3.0, 0.0), false).unwrap();
     assert!(u.warning.is_none() && u.std_dev > 0.0);
@@ -241,7 +241,7 @@ fn tube_bank_jumps() {
     let e = zukauskas_tube_bank_nusselt_u(ST, m(1e4, 0.0), m(0.7, 0.0), m(0.7, 0.0), m(1.99, 0.02));
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
     let u =
-        zukauskas_tube_bank_nusselt_u(ST, m(1e4, 10.0), m(0.7, 0.01), m(0.7, 0.0), m(1.5, 0.01))
+        zukauskas_tube_bank_nusselt_u(ST, m(1e4, 10.0), m(5.0, 0.01), m(5.0, 0.0), m(1.5, 0.01))
             .unwrap();
     assert!(u.warning.is_none() && u.std_dev > 0.0);
     // Exact inputs: the plain value with std_dev 0.
@@ -286,7 +286,7 @@ fn near_limit_names_the_input() {
     assert_eq!(w(u), Some((WarningKind::NearLimit, "pr")));
     let u = mixed_convection_nusselt_u(m(50.0, 1.0), m(30.0, 1.0), m(3.02, 0.02), true).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "exponent")));
-    let u = richardson_number_u(m(1.02e5, 100.0), m(1e3, 1.0)).unwrap();
+    let u = richardson_number_u(m(1.005e5, 100.0), m(1e3, 3.0)).unwrap();
     assert!(u.warning.is_some());
     let u = popiel_churchill_vertical_cylinder_nusselt_u(m(1e8, 1e5), m(0.011, 0.001), m(5.0, 0.1))
         .unwrap();
@@ -344,7 +344,7 @@ fn bad_inputs_and_plain_errors() {
     assert!(matches!(e, Err(UncertainError::BadCorrelation { .. })));
     let e = tube_bank_max_velocity_ratio_u(AL, m(0.5, 0.01), m(2.0, 0.01));
     assert!(matches!(e, Err(UncertainError::Plain(_))));
-    let e = tube_bank_max_velocity_ratio_u(ST, m(2.0, 0.0), m(0.1, 0.0));
+    let e = tube_bank_max_velocity_ratio_u(ST, m(1.2, 0.0), m(0.5, 0.0));
     assert!(matches!(e, Err(UncertainError::Plain(_))));
 }
 
@@ -359,7 +359,7 @@ fn colebrook_implicit_gradient_matches_the_plain_slope() {
         let (mut a, mut b) = (x, x);
         a[i] += h;
         b[i] -= h;
-        let fd = (colebrook_friction_factor(a[0], a[1]).unwrap().value
+        let fd: f64 = (colebrook_friction_factor(a[0], a[1]).unwrap().value
             - colebrook_friction_factor(b[0], b[1]).unwrap().value)
             / (2.0 * h);
         assert!((p.gradient[i] / fd - 1.0).abs() < 1e-6, "{i}");
