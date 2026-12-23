@@ -16,3 +16,5 @@ __pycache__/
 perl/blib/
 perl/Makefile
 perl/pm_to_blib
+r/src/*.o
+r/src/*.so
