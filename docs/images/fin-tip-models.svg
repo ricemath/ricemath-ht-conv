@@ -20,7 +20,7 @@
       <path d="M570 210 L570 252 M563 241 L570 252 L577 241 M705 210 L705 252 M698 241 L705 252 L712 241"/>
       <path d="M785 182 L845 182 M834 175 L845 182 L834 189"/>
     </g>
-    <text x="95" y="143">Side heat loss</text><text x="510" y="143">Side heat loss</text>
+    <text x="95" y="105">Side heat loss</text><text x="510" y="105">Side heat loss</text>
     <text x="306" y="233" font-size="14">No end loss</text>
     <text x="790" y="218" font-size="14">End loss</text>
     <text x="28" y="302" font-size="14">Brown blocks: warm bases. Arrows: heat leaving the fins. Illustration, not to scale.</text>
