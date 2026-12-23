@@ -15,7 +15,15 @@ fn text(note: i32) -> String {
 
 fn syntax(compiler: &str, std: &str, dir: &Path, file: &str) -> Result<(), String> {
     let out = Command::new(compiler)
-        .args([std, "-Wall", "-Werror", "-fsyntax-only", "-I", concat!(env!("CARGO_MANIFEST_DIR"), "/include"), "-I"])
+        .args([
+            std,
+            "-Wall",
+            "-Werror",
+            "-fsyntax-only",
+            "-I",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/include"),
+            "-I",
+        ])
         .arg(dir)
         .arg(dir.join(file))
         .output()
@@ -30,13 +38,26 @@ fn syntax(compiler: &str, std: &str, dir: &Path, file: &str) -> Result<(), Strin
 /// Scenario: Preserve the plain C ABI.
 #[test]
 fn plain_header_is_included_and_unchanged() {
-    let new = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_ht_conv_uncertain.h")).expect("header");
+    let new = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/include/ricemath_ht_conv_uncertain.h"
+    ))
+    .expect("header");
     assert!(new.contains("#include \"ricemath_htconv.h\""));
     let out = Command::new("git")
-        .args(["diff", "--quiet", "cfc2f6f6", "--", concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_htconv.h")])
+        .args([
+            "diff",
+            "--quiet",
+            "cfc2f6f6",
+            "--",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_htconv.h"),
+        ])
         .status()
         .expect("git");
-    assert!(out.success(), "plain header differs from the base commit cfc2f6f6");
+    assert!(
+        out.success(),
+        "plain header differs from the base commit cfc2f6f6"
+    );
 }
 
 /// Scenario: Verify frozen measured layouts.
@@ -178,17 +199,32 @@ fn seams_use_step_and_side_gradients() {
 /// Scenario: Respect shared guardrails; outputs are written once, on success.
 #[test]
 fn outputs_are_written_once_on_success() {
-    let mut o = RmMeasuredOut { value: -7.0, std_dev: -7.0, note: -7 };
+    let mut o = RmMeasuredOut {
+        value: -7.0,
+        std_dev: -7.0,
+        note: -7,
+    };
     // SAFETY: `o` is a valid writable value; null is handled.
     unsafe {
         assert_eq!(commit(core::ptr::null_mut(), 1.0, 2.0, 0), 4);
         assert_eq!(commit(&raw mut o, 1.0, 2.0, 257), 0);
     }
-    assert_eq!(o, RmMeasuredOut { value: 1.0, std_dev: 2.0, note: 257 });
+    assert_eq!(
+        o,
+        RmMeasuredOut {
+            value: 1.0,
+            std_dev: 2.0,
+            note: 257
+        }
+    );
     // SAFETY: as above.
     unsafe { assert_eq!(commit_unavailable(&raw mut o, Some(1)), 0) };
     assert!(o.value.is_nan() && o.std_dev.is_nan() && o.note == 2 + 512);
-    let mut f = RmMeasuredOutF32 { value: 0.0, std_dev: 0.0, note: 0 };
+    let mut f = RmMeasuredOutF32 {
+        value: 0.0,
+        std_dev: 0.0,
+        note: 0,
+    };
     // SAFETY: as above.
     unsafe { assert_eq!(commit_f32(&raw mut f, 1.5, 0.25, 1), 0) };
     assert_eq!((f.value, f.std_dev, f.note), (1.5, 0.25, 1));

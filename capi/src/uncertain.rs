@@ -249,7 +249,11 @@ pub fn classify_seam(step: f64, sides: &[&[f64]], u: &[f64], r: Option<&[f64]>) 
     for g in sides {
         largest = largest.max(propagate(g, u, r));
     }
-    if step.abs() <= 0.01 * largest { Seam::Corner } else { Seam::Jump }
+    if step.abs() <= 0.01 * largest {
+        Seam::Corner
+    } else {
+        Seam::Jump
+    }
 }
 
 /// Writes a successful double output once, after all checks. Returns the status.
@@ -300,5 +304,12 @@ pub unsafe fn commit_f32(out: *mut RmMeasuredOutF32, value: f64, std_dev: f64, n
 /// As `commit`.
 pub unsafe fn commit_unavailable(out: *mut RmMeasuredOut, input: Option<usize>) -> i32 {
     // SAFETY: the caller's guarantee passes through.
-    unsafe { commit(out, f64::NAN, f64::NAN, encode(RM_HTCONV_NOTE_UNAVAILABLE, input)) }
+    unsafe {
+        commit(
+            out,
+            f64::NAN,
+            f64::NAN,
+            encode(RM_HTCONV_NOTE_UNAVAILABLE, input),
+        )
+    }
 }
