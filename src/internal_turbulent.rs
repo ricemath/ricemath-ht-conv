@@ -364,9 +364,9 @@ fn dittus_boelter_run<T: Float>(
         &|y: [f64; 2]| dittus_boelter_nusselt::<f64>(y[0], y[1], heat_flow),
         &|x: &[f64; 2], _c: &[[f64; 2]; 2]| {
             let [re, pr] = seed(x);
-            let nu = (<crate::uncertain::Dual<2>>::from_f64(0.023) * re.powf(Float::from_f64(0.8)))
+            let nu = (<Dual<2>>::from_f64(0.023) * re.powf(Float::from_f64(0.8)))
                 * pr.powf(Float::from_f64(n));
-            Ok(crate::uncertain::Analysis::single(nu.g))
+            Ok(Analysis::single(nu.g))
         },
     )
 }

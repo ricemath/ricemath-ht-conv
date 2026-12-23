@@ -558,7 +558,6 @@ fn slope_reason(name: &str) -> &'static str {
         "nu_forced" => "no finite single slope with respect to nu_forced",
         "nu_natural" => "no finite single slope with respect to nu_natural",
         "exponent" => "no finite single slope with respect to exponent",
-        "pr_wall" => "no finite single slope with respect to pr_wall",
         "st_over_sl" => "no finite single slope with respect to st_over_sl",
         "st_over_d" => "no finite single slope with respect to st_over_d",
         "longitudinal_pitch" => "no finite single slope with respect to longitudinal_pitch",

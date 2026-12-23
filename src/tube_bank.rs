@@ -70,7 +70,7 @@ use crate::estimate::{Estimate, Range};
 use crate::float::Float;
 use crate::kinds::TubeLayout;
 use crate::uncertain::{
-    Analysis, Measured, Propagated, Uncertain, UncertainError, engine, near, seed,
+    Analysis, Dual, Measured, Propagated, Uncertain, UncertainError, engine, near, seed,
 };
 
 /// Row counts and factors of the Zukauskas correction (aligned). Pairs, not an indexed table.
@@ -537,8 +537,8 @@ fn velocity_analysis(
     cov: &[[f64; 2]; 2],
 ) -> Result<Analysis<2>, Error> {
     let [st, sl] = seed(x);
-    let one = <crate::uncertain::Dual<2> as Float>::ONE;
-    let c = <crate::uncertain::Dual<2> as Float>::from_f64;
+    let one = <Dual<2> as Float>::ONE;
+    let c = <Dual<2> as Float>::from_f64;
     let transverse_gap = st - one;
     if layout == TubeLayout::Aligned {
         return Ok(Analysis::single((st / transverse_gap).g));
