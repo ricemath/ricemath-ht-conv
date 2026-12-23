@@ -173,7 +173,10 @@ def seams() -> list[Seam]:
         "tube_bank_max_velocity_ratio",
         "longitudinal_pitch",
         sqrt(st**2 / 4 * 0 + (z("1.75") ** 2 - (st / 2) ** 2)),
-        branches=(lambda x: st / (2 * (sqrt(mpf(x) * x + (st / 2) ** 2) - 1)), lambda _x: st / (st - 1)),
+        branches=(
+            lambda x: st / (2 * (sqrt(mpf(x) * x + (st / 2) ** 2) - 1)),
+            lambda _x: st / (st - 1),
+        ),
         site=("layout=staggered, st_over_d=2.5", "src/tube_bank.rs:320-328"),
     )
     add(
