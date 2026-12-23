@@ -40,6 +40,7 @@
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
+use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 
 /// The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down).
 ///
@@ -130,3 +131,46 @@ pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
     let nu = T::from_f64(0.27) * ra.sqrt().sqrt();
     Range::new().within("ra", ra, 1e5, 1e10).value(nu)
 }
+
+/// The upper-hot formula for `ra <= 1e7` (side 0) or above (side 1).
+fn upper_side<T: Float>(ra: T, side: usize) -> T {
+    if side == 0 {
+        T::from_f64(0.54) * ra.sqrt().sqrt()
+    } else {
+        T::from_f64(0.15) * ra.cbrt()
+    }
+}
+
+/// A jump at `ra = 1e7`: near it both sides are candidates and the engine decides.
+fn upper_analysis(x: [f64; 1], cov: [[f64; 1]; 1]) -> Analysis<1> {
+    let first = usize::from(x[0] > 1e7);
+    let mut an = Analysis::empty();
+    let mut sides = [first == 0, first == 1];
+    if near(x[0], 1e7, libm::sqrt(cov[0][0])) {
+        sides = [true, true];
+        an.step = libm::fabs(upper_side(1e7_f64, 1) - upper_side(1e7_f64, 0));
+        an.seam = Some("ra");
+    }
+    for (side, on) in sides.iter().enumerate() {
+        if *on {
+            an.push(gradient_of(&x, |d| upper_side(d[0], side)));
+        }
+    }
+    an
+}
+
+uncertain_fn!(
+    horizontal_plate_upper_hot_nusselt_u,
+    horizontal_plate_upper_hot_nusselt_propagate,
+    horizontal_plate_upper_hot_nusselt,
+    1,
+    [ra],
+    |x, c| Ok(upper_analysis(*x, *c))
+);
+uncertain_smooth!(
+    horizontal_plate_lower_hot_nusselt_u,
+    horizontal_plate_lower_hot_nusselt_propagate,
+    horizontal_plate_lower_hot_nusselt,
+    1,
+    [ra]
+);

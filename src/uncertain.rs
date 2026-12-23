@@ -547,6 +547,10 @@ fn slope_reason(name: &str) -> &'static str {
         "h_over_l" => "no finite single slope with respect to h_over_l",
         "ml" => "no finite single slope with respect to ml",
         "tip_parameter" => "no finite single slope with respect to tip_parameter",
+        "inner_mr" => "no finite single slope with respect to inner_mr",
+        "outer_mr" => "no finite single slope with respect to outer_mr",
+        "xi_over_x" => "no finite single slope with respect to xi_over_x",
+        "re_c" => "no finite single slope with respect to re_c",
         "diameter_ratio" => "no finite single slope with respect to diameter_ratio",
         _ => "no finite single slope with respect to an input",
     }

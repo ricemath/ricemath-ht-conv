@@ -152,6 +152,6 @@ domain, so the plain function has no value on the other side:
 
 ## Not computed
 
-- The short-gap branch of `annular_fin_efficiency_convective_tip` (`delta < 0.01`, `src/fin.rs:377`) is a series form of the same Bessel formula. Its step was not calculated in this row; the formula of the series was not re-derived here. Treat it as an open seam.
+- The short-gap branch of `annular_fin_efficiency_*` (`delta < min(0.01, 0.01 outer_mr)`, `src/fin.rs`) is a series form of the same Bessel formula. The `_u` forms calculate the step at run time (rounding only, so a corner). At `inner_mr == outer_mr` the plain value is 1; the slope there is a one-sided limit that is not calculated, so an input with a standard deviation makes the output unavailable.
 - `dittus_boelter_nusselt` selects the exponent by `HeatFlow` (0.4 or 0.3, `src/internal_turbulent.rs:76`); this is a choice of the caller, not a seam of a real input.
 

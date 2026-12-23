@@ -4,6 +4,8 @@ import (
 	"errors"
 	"io/fs"
 	"math"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -223,6 +225,119 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if len(found) != 62 || len(ports) != 62 {
 		t.Errorf("Rust=%d Go=%d, want 62", len(found), len(ports))
 	}
+	checkPendingGo(t, src)
+}
+
+// pendingGo lists, by full name, each Rust `_u` and `_propagate` function that Go does not
+// have yet. The Go row for uncertain numbers empties it.
+func pendingGo() map[string]bool {
+	return map[string]bool{
+		"annular_fin_efficiency_adiabatic_tip_propagate":         true,
+		"annular_fin_efficiency_adiabatic_tip_u":                 true,
+		"annular_fin_efficiency_convective_tip_propagate":        true,
+		"annular_fin_efficiency_convective_tip_u":                true,
+		"catton_vertical_enclosure_nusselt_propagate":            true,
+		"catton_vertical_enclosure_nusselt_u":                    true,
+		"churchill_bernstein_cylinder_nusselt_propagate":         true,
+		"churchill_bernstein_cylinder_nusselt_u":                 true,
+		"churchill_ozoe_flat_plate_local_nusselt_propagate":      true,
+		"churchill_ozoe_flat_plate_local_nusselt_u":              true,
+		"churchill_ozoe_heat_flux_local_nusselt_propagate":       true,
+		"churchill_ozoe_heat_flux_local_nusselt_u":               true,
+		"concentric_cylinders_conductivity_ratio_propagate":      true,
+		"concentric_cylinders_conductivity_ratio_u":              true,
+		"concentric_spheres_conductivity_ratio_propagate":        true,
+		"concentric_spheres_conductivity_ratio_u":                true,
+		"corrected_fin_length_propagate":                         true,
+		"corrected_fin_length_u":                                 true,
+		"fand_cylinder_nusselt_propagate":                        true,
+		"fand_cylinder_nusselt_u":                                true,
+		"flat_plate_laminar_average_nusselt_propagate":           true,
+		"flat_plate_laminar_average_nusselt_u":                   true,
+		"flat_plate_laminar_heat_flux_local_nusselt_propagate":   true,
+		"flat_plate_laminar_heat_flux_local_nusselt_u":           true,
+		"flat_plate_laminar_local_nusselt_propagate":             true,
+		"flat_plate_laminar_local_nusselt_u":                     true,
+		"flat_plate_mixed_average_nusselt_propagate":             true,
+		"flat_plate_mixed_average_nusselt_u":                     true,
+		"flat_plate_turbulent_heat_flux_local_nusselt_propagate": true,
+		"flat_plate_turbulent_heat_flux_local_nusselt_u":         true,
+		"flat_plate_turbulent_local_nusselt_propagate":           true,
+		"flat_plate_turbulent_local_nusselt_u":                   true,
+		"globe_dropkin_horizontal_enclosure_nusselt_propagate":   true,
+		"globe_dropkin_horizontal_enclosure_nusselt_u":           true,
+		"hollands_horizontal_enclosure_nusselt_propagate":        true,
+		"hollands_horizontal_enclosure_nusselt_u":                true,
+		"horizontal_plate_lower_hot_nusselt_propagate":           true,
+		"horizontal_plate_lower_hot_nusselt_u":                   true,
+		"horizontal_plate_upper_hot_nusselt_propagate":           true,
+		"horizontal_plate_upper_hot_nusselt_u":                   true,
+		"macgregor_emery_vertical_enclosure_nusselt_propagate":   true,
+		"macgregor_emery_vertical_enclosure_nusselt_u":           true,
+		"overall_surface_efficiency_propagate":                   true,
+		"overall_surface_efficiency_u":                           true,
+		"perkins_leppert_cylinder_nusselt_propagate":             true,
+		"perkins_leppert_cylinder_nusselt_u":                     true,
+		"pin_fin_efficiency_adiabatic_tip_propagate":             true,
+		"pin_fin_efficiency_adiabatic_tip_u":                     true,
+		"pin_fin_efficiency_convective_tip_propagate":            true,
+		"pin_fin_efficiency_convective_tip_u":                    true,
+		"sanitjai_goldstein_cylinder_nusselt_propagate":          true,
+		"sanitjai_goldstein_cylinder_nusselt_u":                  true,
+		"straight_fin_efficiency_adiabatic_tip_propagate":        true,
+		"straight_fin_efficiency_adiabatic_tip_u":                true,
+		"straight_fin_efficiency_convective_tip_propagate":       true,
+		"straight_fin_efficiency_convective_tip_u":               true,
+		"unheated_start_laminar_factor_propagate":                true,
+		"unheated_start_laminar_factor_u":                        true,
+		"unheated_start_turbulent_factor_propagate":              true,
+		"unheated_start_turbulent_factor_u":                      true,
+		"whitaker_sphere_nusselt_propagate":                      true,
+		"whitaker_sphere_nusselt_u":                              true,
+		"zukauskas_cylinder_nusselt_propagate":                   true,
+		"zukauskas_cylinder_nusselt_u":                           true,
+	}
+}
+
+// Given the Rust modules, when the functions made by the `uncertain_smooth!` and
+// `uncertain_fn!` macros are listed, then each is in pendingGo or has a Go function, and
+// pendingGo names only a Rust function that Go still lacks.
+func checkPendingGo(t *testing.T, src fs.FS) {
+	t.Helper()
+	pending := pendingGo()
+	pattern := regexp.MustCompile(`(?m)^uncertain_(?:smooth|fn)!\(\s*([a-z0-9_]+),\s*([a-z0-9_]+),`)
+	generated := make(map[string]bool)
+	entries, err := fs.ReadDir(src, ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".rs") || entry.Name() == "uncertain.rs" {
+			continue
+		}
+		source, err := fs.ReadFile(src, entry.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
+		for _, match := range pattern.FindAllStringSubmatch(production, -1) {
+			generated[match[1]] = true
+			generated[match[2]] = true
+		}
+	}
+	for name := range generated {
+		if !pending[name] && tubeBankPublicPorts()[name] == nil {
+			t.Errorf("missing Go port for %s (add it to pendingGo only for the Go row to take out)", name)
+		}
+	}
+	for name := range pending {
+		if !generated[name] {
+			t.Errorf("pendingGo has no Rust function: %s", name)
+		}
+		if tubeBankPublicPorts()[name] != nil || goHasFunction(t, name) {
+			t.Errorf("pendingGo names a function that Go has: %s", name)
+		}
+	}
 }
 
 func tubeBankPublicPorts() map[string]any {
@@ -290,4 +405,32 @@ func tubeBankPublicPorts() map[string]any {
 		"annular_fin_efficiency_adiabatic_tip":         AnnularFinEfficiencyAdiabaticTip[float64],
 		"annular_fin_efficiency_convective_tip":        AnnularFinEfficiencyConvectiveTip[float64],
 	}
+}
+
+// goHasFunction reports whether a Go source file of the package declares the exported
+// function that matches the Rust name (snake case to camel case).
+func goHasFunction(t *testing.T, rustName string) bool {
+	t.Helper()
+	var camel strings.Builder
+	for _, part := range strings.Split(rustName, "_") {
+		camel.WriteString(strings.ToUpper(part[:1]) + part[1:])
+	}
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	declaration := regexp.MustCompile(`(?m)^func ` + camel.String() + `[\[(]`)
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		source, err := fs.ReadFile(os.DirFS("."), file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if declaration.Match(source) {
+			return true
+		}
+	}
+	return false
 }

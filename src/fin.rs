@@ -31,7 +31,7 @@
 
 use crate::error::check_input;
 use crate::estimate::Range;
-use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
+use crate::uncertain::{Analysis, Dual, gradient_of, near, seed, uncertain_fn, uncertain_smooth};
 use crate::{Error, Estimate, Float};
 
 fn tangent<T: Float>(ml: T) -> T {
@@ -394,22 +394,23 @@ pub fn annular_fin_efficiency_convective_tip<T: Float>(
 // z=-delta/xo, weighted Taylor terms t_j=a_j z^j obey
 // t_(j+2)=[delta²(t_j+z t_(j-1))-(j+1)² z t_(j+1)]/((j+2)(j+1)).
 // theta(xo)=1, theta'(xo)=-b; scale both by 1/b when b>1.
-fn annular_short(xo: f64, delta: f64, b: f64, area: f64) -> f64 {
-    if delta * delta == 0.0 && b == 0.0 {
-        return 1.0;
+fn annular_short<T: Float>(xo: T, delta: T, b: T, area: T) -> T {
+    if delta * delta == T::ZERO && b == T::ZERO {
+        return T::ONE;
     }
     let z = -delta / xo;
-    let mut previous = 0.0;
-    let mut current = if b > 1.0 { 1.0 / b } else { 1.0 };
-    let mut next = if b > 1.0 { delta } else { b * delta };
+    let mut previous = T::ZERO;
+    let mut current = if b > T::ONE { T::ONE / b } else { T::ONE };
+    let mut next = if b > T::ONE { delta } else { b * delta };
     let mut value = current + next;
     let mut weighted = next;
     for j in 0..40 {
-        let j = f64::from(j);
-        let term = (delta * delta * (current + z * previous) - (j + 1.0) * (j + 1.0) * z * next)
-            / ((j + 2.0) * (j + 1.0));
-        value += term;
-        weighted += (j + 2.0) * term;
+        let j = T::from_f64(f64::from(j));
+        let term = (delta * delta * (current + z * previous)
+            - (j + T::ONE) * (j + T::ONE) * z * next)
+            / ((j + T::TWO) * (j + T::ONE));
+        value = value + term;
+        weighted = weighted + (j + T::TWO) * term;
         previous = current;
         current = next;
         next = term;
@@ -474,4 +475,107 @@ uncertain_fn!(
     2,
     [ml, tip_parameter],
     |x, c| Ok(efficiency_analysis(x, c))
+);
+
+uncertain_smooth!(
+    corrected_fin_length_u,
+    corrected_fin_length_propagate,
+    corrected_fin_length,
+    2,
+    [length, area_over_perimeter]
+);
+uncertain_smooth!(
+    overall_surface_efficiency_u,
+    overall_surface_efficiency_propagate,
+    overall_surface_efficiency,
+    3,
+    [fin_efficiency, fin_area, total_area]
+);
+
+/// `dual` of the function `f` with value `v` and slope `d` at the point `x`.
+fn chain<const N: usize>(x: Dual<N>, v: f64, d: f64) -> Dual<N> {
+    let mut g = [0.0; N];
+    for (o, s) in g.iter_mut().zip(x.g) {
+        *o = if s == 0.0 { 0.0 } else { d * s };
+    }
+    Dual { v, g }
+}
+
+/// The scaled Bessel numbers `exp(-x) I0, exp(-x) I1, exp(x) K0, exp(x) K1` with their
+/// derivatives (`I0' = I1`, `I1' = I0 - I1/x`, `K0' = -K1`, `K1' = -K0 - K1/x`).
+fn scaled_dual<const N: usize>(x: Dual<N>) -> [Dual<N>; 4] {
+    let (i0, i1, k0, k1) = crate::bessel_mod::scaled(x.v);
+    [
+        chain(x, i0, i1 - i0),
+        chain(x, i1, i0 - i1 / x.v - i1),
+        chain(x, k0, k0 - k1),
+        chain(x, k1, k1 - k0 - k1 / x.v),
+    ]
+}
+
+/// One of the two forms of the annular efficiency, on derivative numbers.
+fn annular_branch<const N: usize>(xi: Dual<N>, xo: Dual<N>, b: Dual<N>, short: bool) -> Dual<N> {
+    let delta = xo - xi;
+    let half = Dual::<N>::HALF;
+    let area = delta * (half + half * (xo / xi)) + b * (xo / xi);
+    if short {
+        return annular_short(xo, delta, b, area);
+    }
+    let [i0, i1, k0, k1] = scaled_dual(xi);
+    let [i0o, i1o, k0o, k1o] = scaled_dual(xo);
+    let (c, d) = if b.v > 1.0 {
+        (k1o / b - k0o, i1o / b + i0o)
+    } else {
+        (k1o - b * k0o, i1o + b * i0o)
+    };
+    let decay = (Dual::<N>::from_f64(-2.0) * delta).exp();
+    ((d * k1 - c * i1 * decay) / (d * k0 + c * i0 * decay)) / area
+}
+
+/// The annular efficiency with 2 inputs (adiabatic rim) or 3 (convective rim). The short-gap
+/// series and the Bessel form meet at `delta = min(0.01, 0.01 outer_mr)`: both are the same
+/// function, so the step there is rounding only (a corner). At `delta = 0` the slope of the
+/// series form is a limit that is not calculated: the gradient is NaN, so an input with a
+/// standard deviation makes the output unavailable.
+fn annular_analysis<const N: usize>(x: &[f64; N], cov: &[[f64; N]; N]) -> Analysis<N> {
+    let (xi, xo) = (x[0], x[1]);
+    let delta = xo - xi;
+    if delta == 0.0 {
+        return Analysis::single([f64::NAN; N]);
+    }
+    let thr = if xo < 1.0 { 0.01 * xo } else { 0.01 };
+    let d = seed(x);
+    let b = d.get(2).copied().unwrap_or(Dual::<N>::ZERO);
+    let run = |short| annular_branch(d[0], d[1], b, short);
+    let first = delta < thr;
+    let mut an = Analysis::empty();
+    an.push(run(first).g);
+    let var = if xo < 1.0 {
+        0.99 * 0.99 * cov[1][1] + cov[0][0] - 2.0 * 0.99 * cov[0][1]
+    } else {
+        cov[0][0] + cov[1][1] - 2.0 * cov[0][1]
+    };
+    if near(delta, thr, libm::sqrt(var.max(0.0))) {
+        an.push(run(!first).g);
+        an.step = libm::fabs(run(true).v - run(false).v);
+        an.seam = Some("outer_mr");
+    }
+    an
+}
+
+uncertain_fn!(
+    annular_fin_efficiency_adiabatic_tip_u,
+    annular_fin_efficiency_adiabatic_tip_propagate,
+    annular_fin_efficiency_adiabatic_tip,
+    2,
+    [inner_mr, outer_mr],
+    |x, c| Ok(annular_analysis(x, c))
+);
+uncertain_fn!(
+    annular_fin_efficiency_convective_tip_u,
+    annular_fin_efficiency_convective_tip_propagate,
+    annular_fin_efficiency_convective_tip,
+    3,
+    [inner_mr, outer_mr, tip_parameter],
+    |x, c| Ok(annular_analysis(x, c))
 );
