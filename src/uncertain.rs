@@ -403,14 +403,6 @@ pub(crate) fn gradient_of<const N: usize>(
     f(seed(x)).g
 }
 
-/// The analysis of a function without a seam: the gradient of the plain function.
-pub(crate) fn smooth<const N: usize>(
-    x: &[f64; N],
-    f: impl Fn([Dual<N>; N]) -> Result<Estimate<Dual<N>>, Error>,
-) -> Result<Analysis<N>, Error> {
-    Ok(Analysis::single(f(seed(x))?.value.g))
-}
-
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
@@ -601,26 +593,80 @@ pub(crate) fn engine<T: Float, const N: usize>(
     })
 }
 
+/// The body of a `_u` and a `_propagate` function.
+macro_rules! uncertain_body {
+    ($plain:ident, $n:literal, [$($arg:ident),+], $analysis:expr, $values:expr, $sds:expr, $corr:expr, $strict:expr) => {{
+        let [$($arg),+] = *$values;
+        let est = $plain($($arg),+)?;
+        crate::uncertain::engine::<T, $n>(
+            est,
+            &[$(stringify!($arg)),+],
+            $values,
+            $sds,
+            $corr,
+            $strict,
+            &|y: [f64; $n]| {
+                let [$($arg),+] = y;
+                $plain::<f64>($($arg),+)
+            },
+            &$analysis,
+        )
+    }};
+}
+
 /// Makes `$u` and `$prop` for the plain function `$plain` with the inputs `$arg` (their
 /// names are the names in the warnings). `$analysis` is a closure from the nominal point and
-/// the covariance matrix to an [`Analysis`].
+/// the covariance matrix to an `Analysis`.
 macro_rules! uncertain_fn {
     ($u:ident, $prop:ident, $plain:ident, $n:literal, [$($arg:ident),+], $analysis:expr) => {
-        /// The same function for numbers with an uncertainty: one
-        /// [`Measured`](crate::uncertain::Measured) for each input, in the order of the plain
-        /// function. The value has the bits of the plain result.
+        /// The same function for numbers with an uncertainty: one `Measured` for each input,
+        /// in the order of the plain function. The value has the bits of the plain result.
         ///
         /// # Errors
         ///
-        /// [`UncertainError::Plain`](crate::uncertain::UncertainError) with the error of the
-        /// plain call, `BadStdDev`, or `Unavailable` at a jump or where an input with a
-        /// `std_dev` has no finite slope.
+        /// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or
+        /// `Unavailable` at a jump or where an input with a `std_dev` has no finite slope.
         pub fn $u<T: Float>(
             $($arg: crate::uncertain::Measured<T>),+
         ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
             let values = [$($arg.value()),+];
             let sds = [$($arg.std_dev()),+];
-            $prop_run(&values, &sds, None, false).map(|p| p.output)
+            let p: crate::uncertain::Propagated<T, $n> = uncertain_body!(
+                $plain, $n, [$($arg),+], $analysis, &values, &sds, None, false
+            )?;
+            Ok(p.output)
+        }
+
+        /// The lower-level form: arrays of values and standard deviations, an optional
+        /// correlation matrix (symmetric, diagonal 1, positive semidefinite), and the full
+        /// gradient of the output for each input, also of an exact input.
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and `BadCorrelation` for an invalid matrix. Here a non-finite
+        /// slope for any input, also an exact one, makes the output unavailable.
+        pub fn $prop<T: Float>(
+            values: &[T; $n],
+            std_devs: &[T; $n],
+            correlation: Option<&[[T; $n]; $n]>,
+        ) -> Result<crate::uncertain::Propagated<T, $n>, crate::uncertain::UncertainError> {
+            uncertain_body!(
+                $plain, $n, [$($arg),+], $analysis, values, std_devs, correlation, true
+            )
         }
     };
 }
+
+/// `uncertain_fn!` for a function whose derivatives come from running the plain code on
+/// derivative numbers, with no seam.
+macro_rules! uncertain_smooth {
+    ($u:ident, $prop:ident, $plain:ident, $n:literal, [$($arg:ident),+]) => {
+        uncertain_fn!($u, $prop, $plain, $n, [$($arg),+],
+            |x: &[f64; $n], _c: &[[f64; $n]; $n]| -> Result<crate::uncertain::Analysis<$n>, crate::error::Error> {
+                let [$($arg),+] = crate::uncertain::seed(x);
+                Ok(crate::uncertain::Analysis::single($plain($($arg),+)?.value.g))
+            });
+    };
+}
+
+pub(crate) use {uncertain_body, uncertain_fn, uncertain_smooth};
