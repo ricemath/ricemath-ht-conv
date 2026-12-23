@@ -140,7 +140,7 @@ def partial(f: Callable[..., Num], x: list[Num], i: int) -> Num:
 
     def g(t: Num) -> Num:
         """Restrict f to argument i."""
-        args = list(x)
+        args = x.copy()
         args[i] = t
         return f(*args)
 
