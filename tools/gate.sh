@@ -784,8 +784,10 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 step "R: ricemath.htconv calls the C library (.Call)"
 export RICEMATH_HT_CONV_ROOT="$PWD"
 cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
-mkdir -p target/r-lib
-R CMD INSTALL -l target/r-lib --no-multiarch --preclean r
+# R builds write into the package source directory; keep those outputs under target.
+mkdir -p target/r-lib target/r-package
+cp -R r/. target/r-package/
+R CMD INSTALL -l target/r-lib --no-multiarch --preclean target/r-package
 Rscript -e 'lib <- c("target/r-lib", .libPaths()); .libPaths(lib); testthat::test_dir("r/tests/testthat", package = "ricemath.htconv", load_package = "installed", stop_on_failure = TRUE)'
 
 step "Fortran and COBOL: generated bindings and reference tests"
