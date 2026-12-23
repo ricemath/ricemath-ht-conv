@@ -90,6 +90,35 @@ def check_functions(text: str, names: list[str]) -> list[str]:
     return faults
 
 
+def check_explanations(text: str) -> list[str]:
+    """Given function sections, require explanations and valid related-call links."""
+    faults = []
+    entries = sections(text)
+    anchors = {heading[4:] for heading in text.splitlines() if heading.startswith("### ")}
+    for name, _, body in entries:
+        for label, low, high in (("More detail", 2, 6), ("How it fits", 1, 3)):
+            matches = re.findall(r"\*\*" + label + r":\*\* ([^\n]+)", body)
+            if len(matches) != 1:
+                faults.append(f"{name}: expected one {label} paragraph")
+                continue
+            paragraph = matches[0]
+            # Strip links and code before counting sentence ends, including decimal points.
+            prose = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", paragraph)
+            prose = re.sub(r"`[^`]+`", "value", prose)
+            count = len(re.findall(r"[.!?](?:\s|$)", prose))
+            if not low <= count <= high:
+                faults.append(f"{name}: {label} needs {low} to {high} sentences")
+            if label == "More detail" and not re.search(r"\[[^]]+\]\(https://github.com/ricemath/ricemath-ht-conv/blob/main/src/", paragraph):
+                faults.append(f"{name}: link the implemented method")
+            if label == "How it fits":
+                links = re.findall(r"\]\(#([^)]*)\)", paragraph)
+                if not any(link in anchors and key(link) != name for link in links):
+                    faults.append(f"{name}: link another function")
+                if any(link not in anchors for link in links):
+                    faults.append(f"{name}: broken related-function link")
+    return faults
+
+
 def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) -> list[str]:
     """Check marked pages for omissions and changed canonical explanations."""
     if MARK not in text.splitlines():
@@ -128,6 +157,7 @@ def run(root: Path) -> list[str]:
             public.update(re.findall(r"(?m)^    fn (\w+).*;", source))
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     faults = check_functions(text, sorted(public))
+    faults += check_explanations(text)
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md")]
@@ -187,6 +217,22 @@ def self_test() -> None:
         errors = run(root)
         for fn in ("extra", "checked"):
             assert any(f"README.md: function {fn} missing" in error for error in errors), errors
+    explained = canonical.replace(PLAIN, PLAIN).replace(
+        "**Inputs:**", "**More detail:** The [method](https://github.com/ricemath/"
+        "ricemath-ht-conv/blob/main/src/sample.rs) adds lengths. Use matching units.\n\n"
+        "**How it fits:** Compare [extra](#extra).\n\n**Inputs:**"
+    ) + "\n### extra\n"
+    assert any("expected one More detail" in e for e in check_explanations(canonical))
+    assert not [e for e in check_explanations(explained) if e.startswith("rafterlength:")]
+    for before, after, fault in (
+        ("Use matching units.", "", "sentences"),
+        ("#extra", "#absent", "broken"),
+        ("#extra", "#rafter_length", "another function"),
+        ("**More detail:**", "Detail:", "More detail"),
+        ("**How it fits:**", "Related:", "How it fits"),
+        ("/src/", "/spec/", "implemented method"),
+    ):
+        assert any(fault in e for e in check_explanations(explained.replace(before, after)))
     print("check_pages self-test ok")
 
 
