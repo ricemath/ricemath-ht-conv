@@ -207,3 +207,44 @@ fn f32_forms_keep_the_plain_bits() {
     assert_eq!(u.value.to_bits(), fand_cylinder_nusselt(50.0_f32, 0.7_f32).unwrap().value.to_bits());
     assert!(u.std_dev > 0.0);
 }
+
+/// The derivatives agree with the mpmath values of `tools/oracle/uncertain_reference.py`.
+#[test]
+fn reference_derivatives_replay() {
+    let text = include_str!("data/uncertain_reference.tsv");
+    let mut rows = 0;
+    for line in text.lines().skip(1) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let x: Vec<f64> = c[1].split(',').map(|v| v.parse().unwrap()).collect();
+        let want: Vec<f64> = c[3].split(',').map(|v| v.parse().unwrap()).collect();
+        let value: f64 = c[2].parse().unwrap();
+        let sd = vec![0.0; x.len()];
+        let got = match (c[0], x.as_slice()) {
+            ("concentric_cylinders_conductivity_ratio", &[a, b, d]) => concentric_cylinders_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("concentric_spheres_conductivity_ratio", &[a, b, d]) => concentric_spheres_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("churchill_bernstein_cylinder_nusselt", &[a, b]) => churchill_bernstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("zukauskas_cylinder_nusselt", &[a, b, d]) => zukauskas_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("whitaker_sphere_nusselt", &[a, b, d]) => whitaker_sphere_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("fand_cylinder_nusselt", &[a, b]) => fand_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("perkins_leppert_cylinder_nusselt", &[a, b, d]) => perkins_leppert_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("sanitjai_goldstein_cylinder_nusselt", &[a, b]) => sanitjai_goldstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("hollands_horizontal_enclosure_nusselt", &[a]) => hollands_horizontal_enclosure_nusselt_propagate(&[a], &[0.0], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("globe_dropkin_horizontal_enclosure_nusselt", &[a, b]) => globe_dropkin_horizontal_enclosure_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("catton_vertical_enclosure_nusselt", &[a, b, d]) => catton_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("macgregor_emery_vertical_enclosure_nusselt", &[a, b, d]) => macgregor_emery_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("straight_fin_efficiency_adiabatic_tip", &[a]) => straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("pin_fin_efficiency_adiabatic_tip", &[a]) => pin_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("straight_fin_efficiency_convective_tip", &[a, b]) => straight_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("pin_fin_efficiency_convective_tip", &[a, b]) => pin_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            other => panic!("unknown row {other:?}"),
+        };
+        let _ = sd;
+        let (v, g) = got.unwrap();
+        assert!((v / value - 1.0).abs() < 1e-9, "{} value {v} vs {value}", c[0]);
+        for (a, b) in g.iter().zip(&want) {
+            assert!((a - b).abs() <= 1e-9 * b.abs().max(1e-300), "{} {line}: {a} vs {b}", c[0]);
+        }
+        rows += 1;
+    }
+    assert_eq!(rows, 32);
+}

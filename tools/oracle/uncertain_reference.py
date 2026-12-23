@@ -81,9 +81,9 @@ def macgregor(ra, pr, h):
 
 
 def fin(ml, tip):
-    # Efficiency of a straight fin with a convective tip; tip = h / (m k) (0 is adiabatic).
+    # spec/fin.yaml: eta = (tanh(ml) + b) / ((1 + b tanh(ml)) (ml + b)); b = 0 is adiabatic.
     t = mpmath.tanh(ml)
-    return (t + tip) / (ml * (1 + tip * t))
+    return (t + tip) / ((1 + tip * t) * (ml + tip))
 
 
 CASES = [
