@@ -26,13 +26,14 @@ fn fd<const N: usize>(
     g
 }
 
+type PlainFn<'a, const N: usize> = &'a dyn Fn([f64; N]) -> Result<Estimate<f64>, Error>;
+type PropFn<'a, const N: usize> =
+    &'a dyn Fn(&[f64; N], &[f64; N]) -> Result<ricemath_ht_conv::Propagated<f64, N>, UncertainError>;
+
 fn check<const N: usize>(
     name: &str,
-    f: &dyn Fn([f64; N]) -> Result<Estimate<f64>, Error>,
-    prop: &dyn Fn(
-        &[f64; N],
-        &[f64; N],
-    ) -> Result<ricemath_ht_conv::Propagated<f64, N>, UncertainError>,
+    f: PlainFn<'_, N>,
+    prop: PropFn<'_, N>,
     x: [f64; N],
 ) {
     let sd = x.map(|v| v * 1e-4);
@@ -58,6 +59,7 @@ fn check<const N: usize>(
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one table-driven test, split would repeat the setup")]
 fn gradients_match_differences_and_bits_equal_plain() {
     check(
         "cyl",
@@ -178,11 +180,12 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        let hi = u32::try_from(self.0 >> 32).unwrap_or(u32::MAX);
+        (f64::from(hi) + 0.5) / 4_294_967_296.0
     }
     fn next(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
@@ -198,8 +201,8 @@ fn mc_std(f: &dyn Fn(f64, f64) -> f64, x: [f64; 2], sd: [f64; 2], rho: f64) -> f
         s += v;
         s2 += v * v;
     }
-    let mean = s / n as f64;
-    (s2 / n as f64 - mean * mean).sqrt()
+    let mean = s / f64::from(n);
+    (s2 / f64::from(n) - mean * mean).sqrt()
 }
 
 #[test]
@@ -222,9 +225,11 @@ fn monte_carlo_with_correlated_inputs() {
     assert!((p0.output.std_dev - p.output.std_dev).abs() > 1e-3 * p0.output.std_dev);
 }
 
+type Scalar2<'a> = &'a dyn Fn(f64, f64) -> f64;
+
 #[test]
 fn monte_carlo_smooth_functions() {
-    let cases: [(&dyn Fn(f64, f64) -> f64, &dyn Fn(f64, f64) -> f64, [f64; 2]); 3] = [
+    let cases: [(Scalar2<'_>, Scalar2<'_>, [f64; 2]); 3] = [
         (
             &|a, b| fand_cylinder_nusselt(a, b).unwrap().value,
             &|a, b| {
@@ -281,8 +286,8 @@ fn corner_gives_warning_and_not_less_than_monte_carlo() {
             s += v;
             s2 += v * v;
         }
-        let mean = s / n as f64;
-        (s2 / n as f64 - mean * mean).sqrt()
+        let mean = s / f64::from(n);
+        (s2 / f64::from(n) - mean * mean).sqrt()
     };
     assert!(u.std_dev >= 0.99 * mc, "{} vs {mc}", u.std_dev);
     // Fin branch tip_parameter = ml.
@@ -364,6 +369,7 @@ fn f32_forms_keep_the_plain_bits() {
 
 /// The derivatives agree with the mpmath values of `tools/oracle/uncertain_reference.py`.
 #[test]
+#[expect(clippy::too_many_lines, reason = "one table-driven test, split would repeat the setup")]
 fn reference_derivatives_replay() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
