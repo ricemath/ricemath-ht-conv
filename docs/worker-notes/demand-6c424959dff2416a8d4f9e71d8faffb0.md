@@ -5,3 +5,5 @@ Restored the unrelated tracked R binary from the merged base; changed the gate t
 The gate has passed specs, public API documentation, page coverage, formatting and Rust clippy. The full gate and focused Go reference tests are still running; no further implementation changes are indicated.
 Focused Go tests passed: TestFinReferences, TestFinBoundaries, TestFinNonfinite, documentation coverage, and executable README examples. The full gate is running the Rust/runtime checks.
 Full-gate validation continues; the C workflow/archive regression tests have passed, and the staged R-install fix remains the only gate change.
+WebAssembly reference and documentation tests passed in the gate. Waiting for the broader Go checks and remaining language checks before assessing the final result.
+The first gate run stopped at staticcheck because its external cache is read-only in this sandbox. Rerunning the full gate with XDG_CACHE_HOME under target/cache; no source change is needed for this environment issue.
