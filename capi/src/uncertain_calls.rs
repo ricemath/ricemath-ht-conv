@@ -64,7 +64,7 @@ fn choice_fault(e: &Error, names: &[&str]) -> Fault {
     fault_of(e, names)
 }
 
-/// The note of an output: 0, or near_limit with the position of the named input.
+/// The note of an output: 0, or `near_limit` with the position of the named input.
 fn note_of<T>(u: &Uncertain<T>, names: &[&str]) -> i32 {
     match u.warning {
         None => 0,
@@ -193,9 +193,9 @@ unsafe fn read_arrays<T: Float, const N: usize>(
         return Err(null_fault("std_dev", &ARRAYS));
     }
     // SAFETY: not null; the caller guarantees `N` valid reads.
-    let values: [T; N] = core::array::from_fn(|i| unsafe { value.add(i).read() });
+    let values: [T; N] = core::array::from_fn(|i| unsafe { value.wrapping_add(i).read() });
     // SAFETY: as above.
-    let std_devs: [T; N] = core::array::from_fn(|i| unsafe { std_dev.add(i).read() });
+    let std_devs: [T; N] = core::array::from_fn(|i| unsafe { std_dev.wrapping_add(i).read() });
     for (s, name) in std_devs.iter().zip(input_names) {
         if !sd_ok(*s) {
             return Err(std_dev_fault(name, names));
@@ -206,7 +206,8 @@ unsafe fn read_arrays<T: Float, const N: usize>(
     } else {
         // SAFETY: not null; the caller guarantees `N * N` valid reads, row-major.
         Some(core::array::from_fn(|i| {
-            core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })
+            // SAFETY: `i * N + j` is below `N * N`; the caller guarantees valid reads.
+            core::array::from_fn(|j| unsafe { corr.wrapping_add(i * N + j).read() })
         }))
     };
     Ok(Arrays {
@@ -256,15 +257,16 @@ unsafe fn write_propagated<T: Float, const N: usize>(
     out_note: *mut i32,
     out_grad: *mut T,
 ) {
-    // SAFETY: the pointers are not null and the caller guarantees writable memory.
-    unsafe {
-        out_value.write(p.output.value);
-        out_std_dev.write(p.output.std_dev);
-        out_note.write(note);
-        if !out_grad.is_null() {
-            for (i, g) in p.gradient.iter().enumerate() {
-                out_grad.add(i).write(*g);
-            }
+    // SAFETY: `out_value` is not null; the caller guarantees one valid write.
+    unsafe { out_value.write(p.output.value) };
+    // SAFETY: `out_std_dev` is not null; the caller guarantees one valid write.
+    unsafe { out_std_dev.write(p.output.std_dev) };
+    // SAFETY: `out_note` is not null; the caller guarantees one valid write.
+    unsafe { out_note.write(note) };
+    if !out_grad.is_null() {
+        for (i, g) in p.gradient.iter().enumerate() {
+            // SAFETY: `out_grad` is valid for `N` writes and `i < N`.
+            unsafe { out_grad.wrapping_add(i).write(*g) };
         }
     }
 }
@@ -283,7 +285,6 @@ macro_rules! ux {
         /// Each pointer is null or valid for one read; `out` is null or valid for one write;
         /// `detail` is null or valid for one write and does not overlap another argument.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature follows the plain one")]
         pub unsafe extern "C" fn $nu(
             $($pre: i32,)* $($a: *const $m,)+ $($post: i32,)* out: *mut $mo,
             detail: *mut RmHtconvErrorDetail,
@@ -320,7 +321,6 @@ macro_rules! ux {
         /// for its square, `out_grad` is null or valid for one entry for each input, the other
         /// outputs are valid for one write, and `detail` is null or valid for one write.
         #[unsafe(no_mangle)]
-        #[expect(clippy::too_many_arguments, reason = "the C signature is fixed by the call form")]
         pub unsafe extern "C" fn $np(
             $($pre: i32,)* value: *const $t, std_dev: *const $t, corr: *const $t,
             out_value: *mut $t, out_std_dev: *mut $t, out_note: *mut i32, out_grad: *mut $t,

@@ -2,9 +2,10 @@
 //! on `tests/data/uncertain_reference.tsv`, then every in-scope function passes both call forms
 //! in both precisions: coverage, reference replay, linked and exact inputs, errors with
 //! unchanged outputs, near-limit notes, corners and four concurrent threads.
+use core::time::Duration;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
