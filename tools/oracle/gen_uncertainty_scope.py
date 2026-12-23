@@ -37,7 +37,7 @@ OUT_OF_SCOPE = {
 
 
 def public_functions() -> list[tuple[str, str, int, str]]:
-    "Top-level `pub fn` items of src/*.rs: list of (module, name, line, block text)."
+    """Top-level `pub fn` items of src/*.rs: list of (module, name, line, block text)."""
     found = []
     for path in sorted(SRC.glob("*.rs")):
         lines = path.read_text().split("\n")
@@ -60,10 +60,8 @@ def limits(block: str) -> tuple[list[str], list[str]]:
     """Extract validity ranges and domain checks from a function block."""
     parts = []
     for m in re.finditer(
-        (
-            r'\\.(within|at_least|at_most)\\(\\s*"(\\w+)",\\s*[\\w '
-            r".*()]+?,\\s*([^,\\n]+?)(?:,\\s*([^,\\n]+?))?\\s*,?\\s*\\)"
-        ),
+        r'\.(within|at_least|at_most)\(\s*"(\w+)",\s*[\w .*()]+?,\s*'
+        r"([^,\n]+?)(?:,\s*([^,\n]+?))?\s*,?\s*\)",
         block,
     ):
         kind, name, a, b = m.groups()
@@ -298,7 +296,7 @@ def fmt(x: mpf, digits: int = 8) -> str:
 
 
 def main() -> None:
-    "Write the scope table and seam calculations to the documentation page."
+    """Write the scope table and seam calculations to the documentation page."""
     funcs = public_functions()
     seam_rows = analyse()
     seamed = {r[0] for r in seam_rows}
