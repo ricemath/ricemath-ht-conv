@@ -58,6 +58,7 @@ use crate::float::Float;
 ///
 /// - [`crate::colburn_nusselt`]: turbulent form without a viscosity ratio.
 /// - [`crate::sieder_tate_laminar_nusselt`]: thermal entry flow in the laminar regime.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn sieder_tate_turbulent_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -103,6 +104,7 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
 ///
 /// - [`sieder_tate_turbulent_nusselt`]: includes the viscosity ratio.
 /// - [`crate::dittus_boelter_nusselt`]: selects a Prandtl exponent by heat-flow direction.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -146,6 +148,7 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
 ///
 /// - [`crate::petukhov_friction_factor`]: smooth-tube Darcy factor for `fd`.
 /// - [`crate::gnielinski_nusselt`]: another friction-factor-based Nusselt correlation.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -191,6 +194,7 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 ///
 /// - [`skupinski_nusselt`]: constant-heat-flux correlation.
 /// - [`lyon_nusselt`]: another constant-heat-flux correlation.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(5.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
@@ -224,6 +228,7 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 ///
 /// - [`lyon_nusselt`]: another constant-heat-flux correlation.
 /// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(4.82) + (T::from_f64(0.0185) * pe.powf(T::from_f64(0.827)));
@@ -257,6 +262,7 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 ///
 /// - [`skupinski_nusselt`]: another constant-heat-flux correlation.
 /// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(7.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));

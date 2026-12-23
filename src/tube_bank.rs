@@ -131,6 +131,7 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// - [`zukauskas_row_correction`]: multiplier for banks with fewer than 20 rows.
 /// - [`tube_bank_max_velocity_ratio`]: converts approach velocity to the velocity used in `re`.
 /// - [`crate::zukauskas_cylinder_nusselt`]: single cylinder instead of a tube bank.
+/// - Reading aid, not a source: [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger) on English Wikipedia.
 pub fn zukauskas_tube_bank_nusselt<T: Float>(
     layout: TubeLayout,
     re: T,
@@ -210,6 +211,7 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
 ///
 /// - [`zukauskas_tube_bank_nusselt`]: uncorrected Nusselt number for at least 20 rows.
 /// - [`tube_bank_max_velocity_ratio`]: geometry helper for the bank Reynolds number.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn zukauskas_row_correction<T: Float>(
     layout: TubeLayout,
     rows: u32,
@@ -279,6 +281,7 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 ///
 /// - [`zukauskas_tube_bank_nusselt`]: uses Reynolds number based on the largest bank velocity.
 /// - [`zukauskas_row_correction`]: corrects the Nusselt number for a finite row count.
+/// - Reading aid, not a source: [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger) on English Wikipedia.
 pub fn tube_bank_max_velocity_ratio<T: Float>(
     layout: TubeLayout,
     st_over_d: T,

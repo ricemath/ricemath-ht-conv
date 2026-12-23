@@ -63,6 +63,7 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 ///
 /// - [`churchill_chu_vertical_plate_laminar_nusselt`]: laminar plate form with a lower `ra` limit.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`]: horizontal cylinder geometry.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
@@ -103,6 +104,7 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 ///
 /// - [`churchill_chu_vertical_plate_nusselt`]: covers laminar and turbulent plate flow.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`]: horizontal cylinder geometry.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -145,6 +147,7 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 ///
 /// - [`crate::churchill_bernstein_cylinder_nusselt`]: forced cross flow over a cylinder.
 /// - [`churchill_sphere_natural_nusselt`]: natural convection on a sphere.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -188,6 +191,7 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 ///
 /// - [`crate::whitaker_sphere_nusselt`]: forced convection on a sphere.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`]: natural convection on a horizontal cylinder.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
@@ -228,6 +232,7 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// # See also
 ///
 /// - [`richardson_number`]: the ratio that tells when to use a mixed correlation.
+/// - Reading aid, not a source: [convection](https://en.wikipedia.org/wiki/Convection) on English Wikipedia.
 pub fn mixed_convection_nusselt<T: Float>(
     nu_forced: T,
     nu_natural: T,
@@ -286,6 +291,7 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// # See also
 ///
 /// - [`mixed_convection_nusselt`]: combines forced and natural Nusselt numbers.
+/// - Reading aid, not a source: [Richardson number](https://en.wikipedia.org/wiki/Richardson_number) on English Wikipedia.
 pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
     richardson_lane(gr, re, gr / (re * re))
 }
@@ -325,6 +331,7 @@ pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<
 /// # See also
 ///
 /// [`churchill_chu_vertical_plate_nusselt`]: the plate value used by the correction.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -375,6 +382,7 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 /// # See also
 ///
 /// [`churchill_chu_horizontal_cylinder_nusselt`]: another horizontal-cylinder form.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,

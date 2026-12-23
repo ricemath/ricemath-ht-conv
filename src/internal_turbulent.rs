@@ -62,6 +62,7 @@ use crate::kinds::HeatFlow;
 ///
 /// - [`gnielinski_nusselt`]: uses a Darcy friction factor and extends to lower `re`.
 /// - [`crate::sieder_tate_turbulent_nusselt`]: includes bulk-to-wall viscosity effects.
+/// - Reading aid, not a source: [Dittus–Boelter equation](https://en.wikipedia.org/wiki/Dittus–Boelter_equation) on English Wikipedia.
 pub fn dittus_boelter_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -118,6 +119,7 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// - [`petukhov_friction_factor`]: smooth-tube Darcy factor for `fd`.
 /// - [`crate::petukhov_nusselt`]: different numerator and denominator using the same inputs.
 /// - [`dittus_boelter_nusselt`]: needs no friction factor.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -169,6 +171,7 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 ///
 /// - [`gnielinski_nusselt`]: converts `re`, `pr`, and a Darcy factor to a Nusselt number.
 /// - [`crate::petukhov_nusselt`]: another Nusselt correlation using a Darcy factor.
+/// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
 pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     let b = T::from_f64(0.790) * re.ln() - T::from_f64(1.64);
@@ -207,6 +210,7 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 ///
 /// - [`colebrook_friction_factor`]: implicit equation this approximates.
 /// - [`swamee_jain_friction_factor`]: another explicit approximation.
+/// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
 pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
@@ -247,6 +251,7 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 ///
 /// - [`colebrook_friction_factor`]: implicit equation this approximates.
 /// - [`haaland_friction_factor`]: another explicit approximation.
+/// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
 pub fn swamee_jain_friction_factor<T: Float>(
     re: T,
     rel_roughness: T,
@@ -290,6 +295,7 @@ pub fn swamee_jain_friction_factor<T: Float>(
 ///
 /// - [`haaland_friction_factor`]: explicit approximation of the same factor.
 /// - [`swamee_jain_friction_factor`]: another explicit approximation.
+/// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
 pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;

@@ -88,6 +88,7 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 /// - [`concentric_spheres_conductivity_ratio`]: the same ratio for concentric spheres.
 /// - [`catton_vertical_enclosure_nusselt`](crate::catton_vertical_enclosure_nusselt):
 ///   natural convection in a plane vertical cavity.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn concentric_cylinders_conductivity_ratio<T: Float>(
     ra: T,
     pr: T,
@@ -150,6 +151,7 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 /// - [`concentric_cylinders_conductivity_ratio`]: the same ratio for concentric cylinders.
 /// - [`churchill_sphere_natural_nusselt`](crate::churchill_sphere_natural_nusselt):
 ///   natural convection from a single sphere in open fluid.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn concentric_spheres_conductivity_ratio<T: Float>(
     ra: T,
     pr: T,

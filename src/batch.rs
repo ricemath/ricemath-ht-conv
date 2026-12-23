@@ -34,6 +34,7 @@ use crate::{Error, Estimate, Float};
 /// # See also
 ///
 /// - [`BatchError`]: the error of a wrong slice length.
+/// - Reading aid, not a source: [convection](https://en.wikipedia.org/wiki/Convection) on English Wikipedia.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -92,6 +93,7 @@ fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
 /// # See also
 ///
 /// - [`crate::flat_plate_laminar_local_nusselt`]: the scalar function.
+/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
 pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
     re: &[T],
     pr: &[T],
@@ -127,6 +129,7 @@ pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
 /// # See also
 ///
 /// - [`crate::natural_external::richardson_number`]: the scalar function.
+/// - Reading aid, not a source: [Richardson number](https://en.wikipedia.org/wiki/Richardson_number) on English Wikipedia.
 pub fn richardson_number_batch<T: Float>(
     gr: &[T],
     re: &[T],
@@ -161,6 +164,7 @@ pub fn richardson_number_batch<T: Float>(
 /// # See also
 ///
 /// - [`crate::petukhov_nusselt`]: the scalar function.
+/// - Reading aid, not a source: [convection](https://en.wikipedia.org/wiki/Convection) on English Wikipedia.
 pub fn petukhov_nusselt_batch<T: Float>(
     re: &[T],
     pr: &[T],
