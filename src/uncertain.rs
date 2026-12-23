@@ -12,6 +12,18 @@
 //! the validity range, or when the nominal point is within 2 standard deviations of a seam of
 //! the formula whose step is small (a corner). At a jump the output is unavailable.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::needless_range_loop,
+    clippy::unnecessary_wraps,
+    clippy::trivially_copy_pass_by_ref,
+    clippy::float_cmp,
+    clippy::type_complexity,
+    clippy::too_many_lines,
+    clippy::similar_names,
+    reason = "fixed-size arrays indexed by the input number; exact zero is the exact-input test"
+)]
+
 use core::cmp::Ordering;
 use core::fmt;
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -576,10 +588,6 @@ fn limit_warning<const N: usize>(
 
 /// The shared work of every `_u` and `_propagate` function. `strict` is the `_propagate`
 /// rule: every derivative must be finite, also of an exact input.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one shared engine for every function; the arguments are the parts of one call"
-)]
 pub(crate) fn engine<T: Float, const N: usize>(
     est: Estimate<T>,
     names: &[&'static str; N],
