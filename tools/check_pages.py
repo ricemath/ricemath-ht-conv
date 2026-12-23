@@ -122,27 +122,12 @@ def check_explanations(text: str) -> list[str]:
     return faults
 
 
-def check_svg(data: bytes, name: str) -> list[str]:
-    """Given a drawing, reject active content and require accessible text."""
+def check_svg_nodes(root: ET.Element, name: str) -> list[str]:
+    """Reject active SVG elements, references, and unreadably small text sizes."""
     faults = []
-    if len(data) > 40 * 1024:
-        faults.append(f"{name}: SVG exceeds 40 KB")
-    if re.search(rb"<!DOCTYPE|<!ENTITY|<\?xml-stylesheet", data, re.I):
-        return [f"{name}: SVG declarations or stylesheets are forbidden"]
-    try:
-        root = ET.fromstring(data)
-    except ET.ParseError:
-        return [f"{name}: invalid SVG XML"]
-    ns = "{http://www.w3.org/2000/svg}"
-    if root.tag != ns + "svg":
-        faults.append(f"{name}: expected SVG root")
-    for label in ("title", "desc"):
-        node = root.find(ns + label)
-        if node is None or not (node.text or "").strip():
-            faults.append(f"{name}: missing {label}")
     permitted = {"svg", "title", "desc", "rect", "g", "text", "path", "circle", "line"}
     for node in root.iter():
-        tag = node.tag.removeprefix(ns)
+        tag = node.tag.removeprefix("{http://www.w3.org/2000/svg}")
         if tag not in permitted:
             faults.append(f"{name}: forbidden SVG element {tag}")
         for attribute, value in node.attrib.items():
@@ -152,6 +137,32 @@ def check_svg(data: bytes, name: str) -> list[str]:
             if local == "font-size" and not re.fullmatch(r"(?:1[2-9]|[2-9]\d)(?:px)?", value):
                 faults.append(f"{name}: text size must be at least 12 px")
     return faults
+
+
+def check_svg(data: bytes, name: str) -> list[str]:
+    """Given a drawing, reject active content and require accessible text."""
+    faults = []
+    if len(data) > 40 * 1024:
+        faults.append(f"{name}: SVG exceeds 40 KB")
+    if re.search(rb"<!DOCTYPE|<!ENTITY|<\?xml-stylesheet", data, re.IGNORECASE):
+        return [f"{name}: SVG declarations or stylesheets are forbidden"]
+    if b"\0" in data:
+        return [f"{name}: expected UTF-8 SVG without null bytes"]
+    try:
+        # Reject declarations before feeding UTF-8 text to the standard-library parser.
+        parser = ET.XMLParser()
+        parser.feed(data.decode("utf-8"))
+        root = parser.close()
+    except (ET.ParseError, UnicodeDecodeError):
+        return [f"{name}: invalid SVG XML"]
+    ns = "{http://www.w3.org/2000/svg}"
+    if root.tag != ns + "svg":
+        faults.append(f"{name}: expected SVG root")
+    for label in ("title", "desc"):
+        node = root.find(ns + label)
+        if node is None or not (node.text or "").strip():
+            faults.append(f"{name}: missing {label}")
+    return faults + check_svg_nodes(root, name)
 
 
 def check_drawings(root: Path, text: str) -> list[str]:
