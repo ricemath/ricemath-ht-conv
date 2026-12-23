@@ -142,7 +142,7 @@ fn upper_side<T: Float>(ra: T, side: usize) -> T {
 }
 
 /// A jump at `ra = 1e7`: near it both sides are candidates and the engine decides.
-fn upper_analysis(x: &[f64; 1], cov: &[[f64; 1]; 1]) -> Analysis<1> {
+fn upper_analysis(x: [f64; 1], cov: [[f64; 1]; 1]) -> Analysis<1> {
     let first = usize::from(x[0] > 1e7);
     let mut an = Analysis::empty();
     let mut sides = [first == 0, first == 1];
@@ -153,7 +153,7 @@ fn upper_analysis(x: &[f64; 1], cov: &[[f64; 1]; 1]) -> Analysis<1> {
     }
     for (side, on) in sides.iter().enumerate() {
         if *on {
-            an.push(gradient_of(x, |d| upper_side(d[0], side)));
+            an.push(gradient_of(&x, |d| upper_side(d[0], side)));
         }
     }
     an
@@ -165,7 +165,7 @@ uncertain_fn!(
     horizontal_plate_upper_hot_nusselt,
     1,
     [ra],
-    |x, c| Ok(upper_analysis(x, c))
+    |x, c| Ok(upper_analysis(*x, *c))
 );
 uncertain_smooth!(
     horizontal_plate_lower_hot_nusselt_u,

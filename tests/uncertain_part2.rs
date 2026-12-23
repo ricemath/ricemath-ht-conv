@@ -37,11 +37,11 @@ fn run_one<const N: usize>(plain: Plain, prop: Prop<'_, N>, a: [f64; N]) -> Run 
     }
 }
 
-fn est(value: f64) -> Plain {
-    Ok(Estimate {
+fn est(value: f64) -> Estimate<f64> {
+    Estimate {
         value,
         out_of_range: None,
-    })
+    }
 }
 
 macro_rules! table {
@@ -71,8 +71,8 @@ table! {
     "flat_plate_laminar_heat_flux_local_nusselt", 2, |a| flat_plate_laminar_heat_flux_local_nusselt(a[0], a[1]), flat_plate_laminar_heat_flux_local_nusselt_propagate;
     "flat_plate_turbulent_heat_flux_local_nusselt", 2, |a| flat_plate_turbulent_heat_flux_local_nusselt(a[0], a[1]), flat_plate_turbulent_heat_flux_local_nusselt_propagate;
     "churchill_ozoe_heat_flux_local_nusselt", 2, |a| churchill_ozoe_heat_flux_local_nusselt(a[0], a[1]), churchill_ozoe_heat_flux_local_nusselt_propagate;
-    "unheated_start_laminar_factor", 1, |a| unheated_start_laminar_factor(a[0]).and_then(est), unheated_start_laminar_factor_propagate;
-    "unheated_start_turbulent_factor", 1, |a| unheated_start_turbulent_factor(a[0]).and_then(est), unheated_start_turbulent_factor_propagate;
+    "unheated_start_laminar_factor", 1, |a| unheated_start_laminar_factor(a[0]).map(est), unheated_start_laminar_factor_propagate;
+    "unheated_start_turbulent_factor", 1, |a| unheated_start_turbulent_factor(a[0]).map(est), unheated_start_turbulent_factor_propagate;
     "horizontal_plate_upper_hot_nusselt", 1, |a| horizontal_plate_upper_hot_nusselt(a[0]), horizontal_plate_upper_hot_nusselt_propagate;
     "horizontal_plate_lower_hot_nusselt", 1, |a| horizontal_plate_lower_hot_nusselt(a[0]), horizontal_plate_lower_hot_nusselt_propagate;
 }
@@ -129,11 +129,11 @@ fn reference_replay_bits_and_exact() {
 struct Normal(u64);
 impl Normal {
     fn uniform(&mut self) -> f64 {
-        self.0 = self
-            .0
-            .wrapping_mul(6_364_136_223_846_793_005)
-            .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        let hi = u32::try_from(self.0 >> 32).unwrap_or(u32::MAX);
+        (f64::from(hi) + 0.5) / 4_294_967_296.0
     }
     fn next(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -228,7 +228,7 @@ fn annular_corner_warns_and_covers_monte_carlo() {
     assert_eq!((exact.value, exact.std_dev), (1.0, 0.0));
 }
 
-/// The McAdams seam at `ra = 1e7` is a jump: the only output is unavailable.
+/// The `McAdams` seam at `ra = 1e7` is a jump: the only output is unavailable.
 #[test]
 fn horizontal_plate_jump_is_unavailable() {
     let e = horizontal_plate_upper_hot_nusselt_u(m(1e7, 1e5));
@@ -236,12 +236,8 @@ fn horizontal_plate_jump_is_unavailable() {
     let e = horizontal_plate_upper_hot_nusselt_u(m(1.0001e7, 1e4));
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
     assert!(horizontal_plate_upper_hot_nusselt_u(m(2e7, 1e4)).is_ok());
-    assert!(
-        horizontal_plate_upper_hot_nusselt_u(m(1e7, 0.0))
-            .unwrap()
-            .std_dev
-            == 0.0
-    );
+    let exact = horizontal_plate_upper_hot_nusselt_u(m(1e7, 0.0)).unwrap();
+    assert_eq!(exact.std_dev, 0.0);
     let low = horizontal_plate_upper_hot_nusselt_u(m(5e6, 1e4)).unwrap();
     assert!(low.std_dev > 0.0 && low.warning.is_none());
 }
