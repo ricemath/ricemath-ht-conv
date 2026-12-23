@@ -43,12 +43,13 @@ _ARGS += (
     ";inner_mr outer_mr"
     ";inner_mr outer_mr tip_parameter"
 )
+_ARGS += ";nu_forced nu_natural exponent assisting;gr re;ra pr l_over_d;ra pr"
 FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
-    types = {"heat_flow": HeatFlow | int, "layout": TubeLayout | int, "rows": int}
+    types = {"heat_flow": HeatFlow | int, "layout": TubeLayout | int, "rows": int, "assisting": bool | int}
     annotations = {p: types.get(p, float) for p in parameters}
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(

@@ -145,6 +145,10 @@ Words used in the sections:
 | [`overall_surface_efficiency`](#overall_surface_efficiency) | Fin efficiency and surface helpers |
 | [`annular_fin_efficiency_adiabatic_tip`](#annular_fin_efficiency_adiabatic_tip) | Fin efficiency and surface helpers |
 | [`annular_fin_efficiency_convective_tip`](#annular_fin_efficiency_convective_tip) | Fin efficiency and surface helpers |
+| [`mixed_convection_nusselt`](#mixed_convection_nusselt) | Mixed convection and natural convection on cylinders |
+| [`richardson_number`](#richardson_number) | Mixed convection and natural convection on cylinders |
+| [`popiel_churchill_vertical_cylinder_nusselt`](#popiel_churchill_vertical_cylinder_nusselt) | Mixed convection and natural convection on cylinders |
+| [`kuehn_goldstein_horizontal_cylinder_nusselt`](#kuehn_goldstein_horizontal_cylinder_nusselt) | Mixed convection and natural convection on cylinders |
 
 #### Turbulent flow in a tube
 
@@ -1320,9 +1324,158 @@ Estimate(value=2.0, out_of_range=None)
 
 - **Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
 
+### `mixed_convection_nusselt`
+
+- **In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
+
+- **Call:** `mixed_convection_nusselt(nu_forced: float, nu_natural: float, exponent: float, assisting: bool | int) -> Estimate`. The `mixed_convection_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nu_forced` | `float` | none | Nusselt number of the forced flow alone. | Must be finite and 0 or more. |
+  | `nu_natural` | `float` | none | Nusselt number of natural convection alone. | Must be finite and 0 or more. |
+  | `exponent` | `float` | none | Blending exponent, for example 3. | Must be finite. Good range: 3 to 4. |
+  | `assisting` | `bool` or `int` | none | 1 or `True` when the two flows run the same way; 0 or `False` when they oppose. | Must be 0 or 1. |
+
+- **Result:** An `Estimate` with the number. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limit. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): opposing flow gives no positive Nusselt number. Use assisting flow or change the inputs.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.mixed_convection_nusselt(4.0, 2.0, 3.0, True)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=4.160167646103808, out_of_range=None)
+```
+
+- **Method:** Blends the forced and natural Nusselt numbers with a power law. For opposing flow it subtracts the natural part.
+
+### `richardson_number`
+
+- **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
+- **Call:** `richardson_number(gr: float, re: float) -> Estimate`. The `richardson_number_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gr` | `float` | none | Grashof number. | Must be finite and 0 or more. |
+  | `re` | `float` | none | Reynolds number. | Must be finite and not 0. |
+
+- **Result:** An `Estimate` with the number. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limit. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is 0, so it is not greater than 0. Use a `gr` above 0.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.richardson_number(1.0, 1.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=1.0, out_of_range=None)
+```
+
+- **Method:** Divides the Grashof number by the square of the Reynolds number. The good range is 0.1 to 10.
+
+### `popiel_churchill_vertical_cylinder_nusselt`
+
+- **In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
+- **Call:** `popiel_churchill_vertical_cylinder_nusselt(ra: float, pr: float, l_over_d: float) -> Estimate`. The `popiel_churchill_vertical_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ra` | `float` | none | Rayleigh number, based on the cylinder height. | Must be finite and greater than 0. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. |
+  | `l_over_d` | `float` | none | Height divided by diameter. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the number. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limit. Correct the input that `error.name` names.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.popiel_churchill_vertical_cylinder_nusselt(1.0e7, 0.7, 10.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=39.64414228876314, out_of_range=None)
+```
+
+- **Method:** Starts with the Churchill and Chu vertical plate result and adds the Popiel curvature term for a thin cylinder.
+
+### `kuehn_goldstein_horizontal_cylinder_nusselt`
+
+- **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
+- **Call:** `kuehn_goldstein_horizontal_cylinder_nusselt(ra: float, pr: float) -> Estimate`. The `kuehn_goldstein_horizontal_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ra` | `float` | none | Rayleigh number, based on the diameter. | Must be finite and greater than 0. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the number. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limit. Correct the input that `error.name` names.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.kuehn_goldstein_horizontal_cylinder_nusselt(1.0e7, 0.7)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=24.07319150441118, out_of_range=None)
+```
+
+- **Method:** Uses the Kuehn and Goldstein formula for a horizontal cylinder.
+
 The Rust library has more functions than this package. The package has the 31 functions above.
 
-Not in this language: abs, cbrt, checked, churchill_ozoe_heat_flux_local_nusselt, colebrook_friction_factor, exp, exp_m1, fand_cylinder_nusselt, flat_plate_laminar_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt, from_f64, haaland_friction_factor, in_range, is_finite, is_nan, kuehn_goldstein_horizontal_cylinder_nusselt, ln, ln_1p, lyon_nusselt, mixed_convection_nusselt, perkins_leppert_cylinder_nusselt, popiel_churchill_vertical_cylinder_nusselt, powf, rectangular_hydraulic_diameter, richardson_number, sanitjai_goldstein_cylinder_nusselt, seban_shimazaki_nusselt, shah_entry_mean_nusselt_t, shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t, skupinski_nusselt, sqrt, swamee_jain_friction_factor, to_f64, unheated_start_laminar_factor, unheated_start_turbulent_factor, vdi_laminar_mean_nusselt_t, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev
+Not in this language: abs, cbrt, checked, churchill_ozoe_heat_flux_local_nusselt, colebrook_friction_factor, exp, exp_m1, fand_cylinder_nusselt, flat_plate_laminar_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt, from_f64, haaland_friction_factor, in_range, is_finite, is_nan, ln, ln_1p, lyon_nusselt, perkins_leppert_cylinder_nusselt, powf, rectangular_hydraulic_diameter, sanitjai_goldstein_cylinder_nusselt, seban_shimazaki_nusselt, shah_entry_mean_nusselt_t, shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t, skupinski_nusselt, sqrt, swamee_jain_friction_factor, to_f64, unheated_start_laminar_factor, unheated_start_turbulent_factor, vdi_laminar_mean_nusselt_t, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev
 
 The batch functions are in the Rust library only.
 

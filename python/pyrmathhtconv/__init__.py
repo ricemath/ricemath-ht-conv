@@ -72,6 +72,10 @@ FUNCTIONS += (
     "overall_surface_efficiency",
     "annular_fin_efficiency_adiabatic_tip",
     "annular_fin_efficiency_convective_tip",
+    "mixed_convection_nusselt",
+    "richardson_number",
+    "popiel_churchill_vertical_cylinder_nusselt",
+    "kuehn_goldstein_horizontal_cylinder_nusselt",
 )
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.

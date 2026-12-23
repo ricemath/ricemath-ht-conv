@@ -743,6 +743,74 @@ reals!(
     tip_parameter
 );
 
+// Natural and mixed convection additions (module natural_external).
+reals!(
+    richardson_number,
+    richardson_number_f32,
+    ricemath_ht_conv::natural_external::richardson_number,
+    gr,
+    re
+);
+reals!(
+    popiel_churchill_vertical_cylinder_nusselt,
+    popiel_churchill_vertical_cylinder_nusselt_f32,
+    ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt,
+    ra,
+    pr,
+    l_over_d
+);
+reals!(
+    kuehn_goldstein_horizontal_cylinder_nusselt,
+    kuehn_goldstein_horizontal_cylinder_nusselt_f32,
+    ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt,
+    ra,
+    pr
+);
+
+/// The assisting flag of a C code: 1 assists, 0 opposes.
+fn assisting_of(code: i32) -> Result<bool, Error> {
+    match code {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(Error::InvalidInput {
+            name: "assisting",
+            reason: "must be 0 (opposing) or 1 (assisting)",
+        }),
+    }
+}
+
+/// The f64 and f32 functions of mixed convection (three reals and an assisting code).
+macro_rules! mixed {
+    ($($name:ident: $t:ty),+) => {$(
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            nu_forced: &Bound<'py, PyAny>,
+            nu_natural: &Bound<'py, PyAny>,
+            exponent: &Bound<'py, PyAny>,
+            assisting: &Bound<'py, PyAny>,
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = ["nu_forced", "nu_natural", "exponent", "assisting"];
+            let nu_forced = <$t as Real>::of(m, 1, nu_forced)?;
+            let nu_natural = <$t as Real>::of(m, 2, nu_natural)?;
+            let exponent = <$t as Real>::of(m, 3, exponent)?;
+            let assisting = code(m, 4, assisting)?;
+            let result = m.py().detach(|| {
+                ricemath_ht_conv::natural_external::mixed_convection_nusselt::<$t>(
+                    nu_forced,
+                    nu_natural,
+                    exponent,
+                    assisting_of(assisting)?,
+                )
+            });
+            finish(m, &names, result)
+        }
+    )+};
+}
+mixed!(mixed_convection_nusselt: f64, mixed_convection_nusselt_f32: f32);
+
 /// Adds the functions to the module.
 macro_rules! add_functions {
     ($m:expr, $($f:ident),+ $(,)?) => {
@@ -840,7 +908,15 @@ fn add_fin_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
         annular_fin_efficiency_adiabatic_tip,
         annular_fin_efficiency_adiabatic_tip_f32,
         annular_fin_efficiency_convective_tip,
-        annular_fin_efficiency_convective_tip_f32
+        annular_fin_efficiency_convective_tip_f32,
+        mixed_convection_nusselt,
+        mixed_convection_nusselt_f32,
+        richardson_number,
+        richardson_number_f32,
+        popiel_churchill_vertical_cylinder_nusselt,
+        popiel_churchill_vertical_cylinder_nusselt_f32,
+        kuehn_goldstein_horizontal_cylinder_nusselt,
+        kuehn_goldstein_horizontal_cylinder_nusselt_f32
     );
     Ok(())
 }
