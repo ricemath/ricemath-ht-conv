@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" />
   </ItemGroup>
 
 </Project>

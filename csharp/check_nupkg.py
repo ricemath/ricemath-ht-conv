@@ -34,7 +34,8 @@ def main(argv):
     expected = {"id": "RiceMath.HtConv", "version": version, "license": "MIT OR Apache-2.0",
                 "readme": "README.md", "projectUrl": "https://ricemath.com"}
     for tag, value in expected.items():
-        if field(tag) != value:
+        # NuGet writes the project url with a closing slash.
+        if (field(tag) or "").rstrip("/") != value.rstrip("/"):
             faults.append(f"nuspec {tag} is {field(tag)!r}, expected {value!r}")
     if not field("description"):
         faults.append("nuspec description is empty")
