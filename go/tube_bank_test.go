@@ -364,7 +364,7 @@ func checkPendingGo(t *testing.T, src fs.FS) {
 	t.Helper()
 	pending := pendingGo()
 	pattern := regexp.MustCompile(`(?m)^uncertain_(?:smooth|fn)!\(\s*([a-z0-9_]+),\s*([a-z0-9_]+),`)
-	explicit := regexp.MustCompile(`(?m)^[a-z_]+_forms!\(\s*([a-z0-9_]+),\s*([a-z0-9_]+)\);`)
+	explicit := regexp.MustCompile(`(?m)^[a-z_]+_forms!\(\s*([a-z0-9_]+),\s*([a-z0-9_]+),?\s*\);`)
 	generated := make(map[string]bool)
 	entries, err := fs.ReadDir(src, ".")
 	if err != nil {
