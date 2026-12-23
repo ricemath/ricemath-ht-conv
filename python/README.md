@@ -1326,7 +1326,7 @@ Estimate(value=2.0, out_of_range=None)
 
 ### `mixed_convection_nusselt`
 
-- **In plain words:** Tells you the Nusselt number when forced flow and natural convection act together on the same surface. Use it when both effects matter.
+- **In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
 
 - **Call:** `mixed_convection_nusselt(nu_forced: float, nu_natural: float, exponent: float, assisting: bool | int) -> Estimate`. The `mixed_convection_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1365,7 +1365,7 @@ Estimate(value=4.160167646103808, out_of_range=None)
 
 ### `richardson_number`
 
-- **In plain words:** Tells you which effect wins: natural convection (large number) or forced flow (small number).
+- **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
 
 - **Call:** `richardson_number(gr: float, re: float) -> Estimate`. The `richardson_number_f32` function has the same arguments and calculates in binary32.
 
@@ -1402,7 +1402,7 @@ Estimate(value=1.0, out_of_range=None)
 
 ### `popiel_churchill_vertical_cylinder_nusselt`
 
-- **In plain words:** Tells you how well heat moves between a vertical cylinder and the still fluid around it. Use it for a tall pipe or rod.
+- **In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
 
 - **Call:** `popiel_churchill_vertical_cylinder_nusselt(ra: float, pr: float, l_over_d: float) -> Estimate`. The `popiel_churchill_vertical_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1439,7 +1439,7 @@ Estimate(value=39.64414228876314, out_of_range=None)
 
 ### `kuehn_goldstein_horizontal_cylinder_nusselt`
 
-- **In plain words:** Tells you how well heat moves between a horizontal cylinder and the still fluid around it. It is a second formula to compare with Churchill and Chu.
+- **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
 
 - **Call:** `kuehn_goldstein_horizontal_cylinder_nusselt(ra: float, pr: float) -> Estimate`. The `kuehn_goldstein_horizontal_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
 
