@@ -440,94 +440,102 @@ fn bank_run<T: Float>(
     )
 }
 
-/// The same function for numbers with an uncertainty: the plain `layout`, then one `Measured`
-/// for `re`, `pr`, `pr_wall` and `st_over_sl`. The value has the bits of the plain result.
-///
-/// # Usage
-///
-/// Use when the inputs are measured. Where the coefficient changes (`re` at 100, 1000 and 2e5,
-/// and `st_over_sl` at 2 for a staggered bank) within 2 standard deviations, the result has
-/// the warning `near_limit` if the step is small, and the output is unavailable if the step is
-/// larger than 0.01 of the standard deviation.
-///
-/// # Errors
-///
-/// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or `Unavailable`.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt_u;
-/// use ricemath_ht_conv::{Measured, TubeLayout};
-/// let re = Measured::new(1e4_f64, 100.0).unwrap();
-/// let pr = Measured::new(0.7_f64, 0.01).unwrap();
-/// let pw = Measured::exact(0.7_f64);
-/// let st = Measured::exact(1.5_f64);
-/// let nu = zukauskas_tube_bank_nusselt_u(TubeLayout::Aligned, re, pr, pw, st).unwrap();
-/// assert!(nu.std_dev > 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`zukauskas_tube_bank_nusselt`]: the plain call.
-/// - [`zukauskas_tube_bank_nusselt_propagate`]: the lower-level form with the gradient.
-pub fn zukauskas_tube_bank_nusselt_u<T: Float>(
-    layout: TubeLayout,
-    re: Measured<T>,
-    pr: Measured<T>,
-    pr_wall: Measured<T>,
-    st_over_sl: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
-    let values = [re.value(), pr.value(), pr_wall.value(), st_over_sl.value()];
-    let sds = [
-        re.std_dev(),
-        pr.std_dev(),
-        pr_wall.std_dev(),
-        st_over_sl.std_dev(),
-    ];
-    bank_run(layout, &values, &sds, None, false).map(|p| p.output)
-}
+macro_rules! bank_forms {
+    ($u:ident, $propagate:ident) => {
+    /// The same function for numbers with an uncertainty: the plain `layout`, then one `Measured`
+    /// for `re`, `pr`, `pr_wall` and `st_over_sl`. The value has the bits of the plain result.
+    ///
+    /// # Usage
+    ///
+    /// Use when the inputs are measured. Where the coefficient changes (`re` at 100, 1000 and 2e5,
+    /// and `st_over_sl` at 2 for a staggered bank) within 2 standard deviations, the result has
+    /// the warning `near_limit` if the step is small, and the output is unavailable if the step is
+    /// larger than 0.01 of the standard deviation.
+    ///
+    /// # Errors
+    ///
+    /// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or `Unavailable`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt_u;
+    /// use ricemath_ht_conv::{Measured, TubeLayout};
+    /// let re = Measured::new(1e4_f64, 100.0).unwrap();
+    /// let pr = Measured::new(0.7_f64, 0.01).unwrap();
+    /// let pw = Measured::exact(0.7_f64);
+    /// let st = Measured::exact(1.5_f64);
+    /// let nu = zukauskas_tube_bank_nusselt_u(TubeLayout::Aligned, re, pr, pw, st).unwrap();
+    /// assert!(nu.std_dev > 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`zukauskas_tube_bank_nusselt`]: the plain call.
+    /// - [`zukauskas_tube_bank_nusselt_propagate`]: the lower-level form with the gradient.
+    pub fn $u<T: Float>(
+        layout: TubeLayout,
+        re: Measured<T>,
+        pr: Measured<T>,
+        pr_wall: Measured<T>,
+        st_over_sl: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        let values = [re.value(), pr.value(), pr_wall.value(), st_over_sl.value()];
+        let sds = [
+            re.std_dev(),
+            pr.std_dev(),
+            pr_wall.std_dev(),
+            st_over_sl.std_dev(),
+        ];
+        bank_run(layout, &values, &sds, None, false).map(|p| p.output)
+    }
 
-/// The lower-level form of [`zukauskas_tube_bank_nusselt_u`]: the plain `layout`, arrays of
-/// values and standard deviations, an optional correlation matrix, and the full gradient.
-///
-/// # Usage
-///
-/// Use for arrays, linked inputs (symmetric matrix, diagonal 1, positive semidefinite), or the
-/// partial derivatives of all four inputs.
-///
-/// # Errors
-///
-/// As [`zukauskas_tube_bank_nusselt_u`], and `BadCorrelation` for an invalid matrix.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt_propagate;
-/// use ricemath_ht_conv::TubeLayout;
-/// let p = zukauskas_tube_bank_nusselt_propagate(
-///     TubeLayout::Aligned,
-///     &[1e4_f64, 0.7, 0.7, 1.5],
-///     &[0.0; 4],
-///     None,
-/// )
-/// .unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
-/// assert!(p.gradient[0] > 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`zukauskas_tube_bank_nusselt_u`]: one `Measured` for each input.
-/// - [`zukauskas_tube_bank_nusselt`]: the plain call.
-pub fn zukauskas_tube_bank_nusselt_propagate<T: Float>(
-    layout: TubeLayout,
-    values: &[T; 4],
-    std_devs: &[T; 4],
-    correlation: Option<&[[T; 4]; 4]>,
-) -> Result<Propagated<T, 4>, UncertainError> {
-    bank_run(layout, values, std_devs, correlation, true)
+    /// The lower-level form of [`zukauskas_tube_bank_nusselt_u`]: the plain `layout`, arrays of
+    /// values and standard deviations, an optional correlation matrix, and the full gradient.
+    ///
+    /// # Usage
+    ///
+    /// Use for arrays, linked inputs (symmetric matrix, diagonal 1, positive semidefinite), or the
+    /// partial derivatives of all four inputs.
+    ///
+    /// # Errors
+    ///
+    /// As [`zukauskas_tube_bank_nusselt_u`], and `BadCorrelation` for an invalid matrix.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_ht_conv::tube_bank::zukauskas_tube_bank_nusselt_propagate;
+    /// use ricemath_ht_conv::TubeLayout;
+    /// let p = zukauskas_tube_bank_nusselt_propagate(
+    ///     TubeLayout::Aligned,
+    ///     &[1e4_f64, 0.7, 0.7, 1.5],
+    ///     &[0.0; 4],
+    ///     None,
+    /// )
+    /// .unwrap();
+    /// assert_eq!(p.output.std_dev, 0.0);
+    /// assert!(p.gradient[0] > 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`zukauskas_tube_bank_nusselt_u`]: one `Measured` for each input.
+    /// - [`zukauskas_tube_bank_nusselt`]: the plain call.
+    pub fn $propagate<T: Float>(
+        layout: TubeLayout,
+        values: &[T; 4],
+        std_devs: &[T; 4],
+        correlation: Option<&[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        bank_run(layout, values, std_devs, correlation, true)
+    }
+    };
 }
+bank_forms!(
+    zukauskas_tube_bank_nusselt_u,
+    zukauskas_tube_bank_nusselt_propagate
+);
 
 /// The gradients of `V_max / V`. A staggered bank takes the smaller gap of two, so the seam
 /// (the two gaps are equal) joins two forms with the same value: a corner of step 0.
@@ -594,79 +602,87 @@ fn velocity_run<T: Float>(
     )
 }
 
-/// The same function for numbers with an uncertainty: the plain `layout`, then one `Measured`
-/// for `st_over_d` and `longitudinal_pitch`. The value has the bits of the plain result.
-///
-/// # Usage
-///
-/// Use when the pitch ratios are measured. A staggered bank changes form where the diagonal
-/// gap equals the transverse gap; within 2 standard deviations the result has the warning
-/// `near_limit` (a corner, the step is 0). `st_over_d` near 1 is also flagged.
-///
-/// # Errors
-///
-/// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or `Unavailable`.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio_u;
-/// use ricemath_ht_conv::{Measured, TubeLayout};
-/// let st = Measured::new(2.0_f64, 0.01).unwrap();
-/// let sl = Measured::new(2.0_f64, 0.01).unwrap();
-/// let r = tube_bank_max_velocity_ratio_u(TubeLayout::Aligned, st, sl).unwrap();
-/// assert!(r.std_dev > 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`tube_bank_max_velocity_ratio`]: the plain call.
-/// - [`tube_bank_max_velocity_ratio_propagate`]: the lower-level form with the gradient.
-pub fn tube_bank_max_velocity_ratio_u<T: Float>(
-    layout: TubeLayout,
-    st_over_d: Measured<T>,
-    longitudinal_pitch: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
-    let values = [st_over_d.value(), longitudinal_pitch.value()];
-    let sds = [st_over_d.std_dev(), longitudinal_pitch.std_dev()];
-    velocity_run(layout, &values, &sds, None, false).map(|p| p.output)
-}
+macro_rules! velocity_forms {
+    ($u:ident, $propagate:ident) => {
+        /// The same function for numbers with an uncertainty: the plain `layout`, then one `Measured`
+        /// for `st_over_d` and `longitudinal_pitch`. The value has the bits of the plain result.
+        ///
+        /// # Usage
+        ///
+        /// Use when the pitch ratios are measured. A staggered bank changes form where the diagonal
+        /// gap equals the transverse gap; within 2 standard deviations the result has the warning
+        /// `near_limit` (a corner, the step is 0). `st_over_d` near 1 is also flagged.
+        ///
+        /// # Errors
+        ///
+        /// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or `Unavailable`.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio_u;
+        /// use ricemath_ht_conv::{Measured, TubeLayout};
+        /// let st = Measured::new(2.0_f64, 0.01).unwrap();
+        /// let sl = Measured::new(2.0_f64, 0.01).unwrap();
+        /// let r = tube_bank_max_velocity_ratio_u(TubeLayout::Aligned, st, sl).unwrap();
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// - [`tube_bank_max_velocity_ratio`]: the plain call.
+        /// - [`tube_bank_max_velocity_ratio_propagate`]: the lower-level form with the gradient.
+        pub fn $u<T: Float>(
+            layout: TubeLayout,
+            st_over_d: Measured<T>,
+            longitudinal_pitch: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let values = [st_over_d.value(), longitudinal_pitch.value()];
+            let sds = [st_over_d.std_dev(), longitudinal_pitch.std_dev()];
+            velocity_run(layout, &values, &sds, None, false).map(|p| p.output)
+        }
 
-/// The lower-level form of [`tube_bank_max_velocity_ratio_u`]: the plain `layout`, arrays of
-/// values and standard deviations, an optional correlation matrix, and the full gradient.
-///
-/// # Usage
-///
-/// Use for arrays, linked inputs (symmetric matrix, diagonal 1, positive semidefinite), or the
-/// partial derivatives of both inputs.
-///
-/// # Errors
-///
-/// As [`tube_bank_max_velocity_ratio_u`], and `BadCorrelation` for an invalid matrix.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio_propagate;
-/// use ricemath_ht_conv::TubeLayout;
-/// let p = tube_bank_max_velocity_ratio_propagate(TubeLayout::Aligned, &[2.0_f64, 2.0], &[0.0; 2], None)
-///     .unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
-/// assert!(p.gradient[0] < 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`tube_bank_max_velocity_ratio_u`]: one `Measured` for each input.
-/// - [`tube_bank_max_velocity_ratio`]: the plain call.
-pub fn tube_bank_max_velocity_ratio_propagate<T: Float>(
-    layout: TubeLayout,
-    values: &[T; 2],
-    std_devs: &[T; 2],
-    correlation: Option<&[[T; 2]; 2]>,
-) -> Result<Propagated<T, 2>, UncertainError> {
-    velocity_run(layout, values, std_devs, correlation, true)
+        /// The lower-level form of [`tube_bank_max_velocity_ratio_u`]: the plain `layout`, arrays of
+        /// values and standard deviations, an optional correlation matrix, and the full gradient.
+        ///
+        /// # Usage
+        ///
+        /// Use for arrays, linked inputs (symmetric matrix, diagonal 1, positive semidefinite), or the
+        /// partial derivatives of both inputs.
+        ///
+        /// # Errors
+        ///
+        /// As [`tube_bank_max_velocity_ratio_u`], and `BadCorrelation` for an invalid matrix.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_conv::tube_bank::tube_bank_max_velocity_ratio_propagate;
+        /// use ricemath_ht_conv::TubeLayout;
+        /// let p = tube_bank_max_velocity_ratio_propagate(TubeLayout::Aligned, &[2.0_f64, 2.0], &[0.0; 2], None)
+        ///     .unwrap();
+        /// assert_eq!(p.output.std_dev, 0.0);
+        /// assert!(p.gradient[0] < 0.0);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// - [`tube_bank_max_velocity_ratio_u`]: one `Measured` for each input.
+        /// - [`tube_bank_max_velocity_ratio`]: the plain call.
+        pub fn $propagate<T: Float>(
+            layout: TubeLayout,
+            values: &[T; 2],
+            std_devs: &[T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+        ) -> Result<Propagated<T, 2>, UncertainError> {
+            velocity_run(layout, values, std_devs, correlation, true)
+        }
+    };
 }
+velocity_forms!(
+    tube_bank_max_velocity_ratio_u,
+    tube_bank_max_velocity_ratio_propagate
+);
 
 #[cfg(test)]
 mod tests {

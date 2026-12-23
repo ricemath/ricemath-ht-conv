@@ -169,12 +169,20 @@ fn monte_carlo_five_functions() {
 
     let (x, sd) = ([1e8, 0.7], [1e6, 0.01]);
     let p = churchill_chu_vertical_plate_nusselt_propagate(&x, &sd, None).unwrap();
-    let f = |a: &[f64]| churchill_chu_vertical_plate_nusselt(a[0], a[1]).unwrap().value;
+    let f = |a: &[f64]| {
+        churchill_chu_vertical_plate_nusselt(a[0], a[1])
+            .unwrap()
+            .value
+    };
     assert!(close(p.output.std_dev, mc_std(&f, &x, &sd, 0.0)));
 
     let (x, sd) = ([50.0, 30.0, 3.0], [1.0, 1.0, 0.05]);
     let p = mixed_convection_nusselt_propagate(&x, &sd, None, true).unwrap();
-    let f = |a: &[f64]| mixed_convection_nusselt(a[0], a[1], a[2], true).unwrap().value;
+    let f = |a: &[f64]| {
+        mixed_convection_nusselt(a[0], a[1], a[2], true)
+            .unwrap()
+            .value
+    };
     assert!(close(p.output.std_dev, mc_std(&f, &x, &sd, 0.0)));
 
     let (x, sd) = ([1e4, 5.0, 4.0, 1.2], [100.0, 0.1, 0.1, 0.01]);
@@ -205,7 +213,11 @@ fn velocity_ratio_corner() {
     let r = [[1.0, -0.9], [-0.9, 1.0]];
     let p = tube_bank_max_velocity_ratio_propagate(ST, &[st, sl], &[0.02, 0.02], Some(&r)).unwrap();
     let mc = mc_std(&f, &[st, sl], &[0.02, 0.02], -0.9);
-    assert!(p.output.std_dev >= 0.99 * mc, "{} vs {mc}", p.output.std_dev);
+    assert!(
+        p.output.std_dev >= 0.99 * mc,
+        "{} vs {mc}",
+        p.output.std_dev
+    );
     // Away from the seam: no warning.
     let far = tube_bank_max_velocity_ratio_u(ST, m(2.5, 0.01), m(2.0, 0.01)).unwrap();
     assert!(far.warning.is_none() && far.std_dev > 0.0);
@@ -228,7 +240,13 @@ fn mixed_convection_seam() {
 /// normal away from them. A function with one output gives an error.
 #[test]
 fn tube_bank_jumps() {
-    for (layout, re) in [(AL, 1000.0), (ST, 1000.0), (ST, 100.0), (AL, 100.0), (ST, 2e5)] {
+    for (layout, re) in [
+        (AL, 1000.0),
+        (ST, 1000.0),
+        (ST, 100.0),
+        (AL, 100.0),
+        (ST, 2e5),
+    ] {
         let e = zukauskas_tube_bank_nusselt_u(
             layout,
             m(re + 1.0, 5.0),
@@ -245,8 +263,9 @@ fn tube_bank_jumps() {
             .unwrap();
     assert!(u.warning.is_none() && u.std_dev > 0.0);
     // Exact inputs: the plain value with std_dev 0.
-    let u = zukauskas_tube_bank_nusselt_u(ST, m(1000.0, 0.0), m(0.7, 0.0), m(0.7, 0.0), m(1.5, 0.0))
-        .unwrap();
+    let u =
+        zukauskas_tube_bank_nusselt_u(ST, m(1000.0, 0.0), m(0.7, 0.0), m(0.7, 0.0), m(1.5, 0.0))
+            .unwrap();
     assert_eq!(u.std_dev, 0.0);
     // Linked inputs that make re and pr move together still see the seam in re.
     let r = [

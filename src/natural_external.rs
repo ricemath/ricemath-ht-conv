@@ -26,8 +26,7 @@ use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
 use crate::uncertain::{
-    Analysis, Measured, Propagated, Uncertain, UncertainError, engine, near, seed,
-    uncertain_smooth,
+    Analysis, Measured, Propagated, Uncertain, UncertainError, engine, near, seed, uncertain_smooth,
 };
 
 // `(1 + (a / Pr)^(9/16))^e`. `0.5625` is `9/16`. The exponent is the `f64` quotient
@@ -510,78 +509,90 @@ fn mixed_run<T: Float>(
     )
 }
 
-/// The same function for numbers with an uncertainty: one `Measured` for `nu_forced`,
-/// `nu_natural` and `exponent`, then the plain `assisting` flag. The value has the bits of the
-/// plain result.
-///
-/// # Usage
-///
-/// Use when the Nusselt numbers are measured. At `nu_forced` within 2 standard deviations of 0
-/// the formula changes: the result has the warning `near_limit` (a corner), and for opposing
-/// flow, which has no value on the other side, the output is unavailable.
-///
-/// # Errors
-///
-/// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or `Unavailable`.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::natural_external::mixed_convection_nusselt_u;
-/// use ricemath_ht_conv::Measured;
-/// let nf = Measured::new(50.0_f64, 1.0).unwrap();
-/// let nn = Measured::new(30.0_f64, 1.0).unwrap();
-/// let ex = Measured::exact(3.0_f64);
-/// let nu = mixed_convection_nusselt_u(nf, nn, ex, true).unwrap();
-/// assert!(nu.std_dev > 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`mixed_convection_nusselt`]: the plain call.
-/// - [`mixed_convection_nusselt_propagate`]: the lower-level form with the gradient.
-pub fn mixed_convection_nusselt_u<T: Float>(
-    nu_forced: Measured<T>,
-    nu_natural: Measured<T>,
-    exponent: Measured<T>,
-    assisting: bool,
-) -> Result<Uncertain<T>, UncertainError> {
-    let values = [nu_forced.value(), nu_natural.value(), exponent.value()];
-    let sds = [nu_forced.std_dev(), nu_natural.std_dev(), exponent.std_dev()];
-    mixed_run(&values, &sds, None, assisting, false).map(|p| p.output)
-}
+macro_rules! mixed_forms {
+    ($u:ident, $propagate:ident) => {
+        /// The same function for numbers with an uncertainty: one `Measured` for `nu_forced`,
+        /// `nu_natural` and `exponent`, then the plain `assisting` flag. The value has the bits of the
+        /// plain result.
+        ///
+        /// # Usage
+        ///
+        /// Use when the Nusselt numbers are measured. At `nu_forced` within 2 standard deviations of 0
+        /// the formula changes: the result has the warning `near_limit` (a corner), and for opposing
+        /// flow, which has no value on the other side, the output is unavailable.
+        ///
+        /// # Errors
+        ///
+        /// `UncertainError::Plain` with the error of the plain call, `BadStdDev`, or `Unavailable`.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_conv::natural_external::mixed_convection_nusselt_u;
+        /// use ricemath_ht_conv::Measured;
+        /// let nf = Measured::new(50.0_f64, 1.0).unwrap();
+        /// let nn = Measured::new(30.0_f64, 1.0).unwrap();
+        /// let ex = Measured::exact(3.0_f64);
+        /// let nu = mixed_convection_nusselt_u(nf, nn, ex, true).unwrap();
+        /// assert!(nu.std_dev > 0.0);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// - [`mixed_convection_nusselt`]: the plain call.
+        /// - [`mixed_convection_nusselt_propagate`]: the lower-level form with the gradient.
+        pub fn $u<T: Float>(
+            nu_forced: Measured<T>,
+            nu_natural: Measured<T>,
+            exponent: Measured<T>,
+            assisting: bool,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let values = [nu_forced.value(), nu_natural.value(), exponent.value()];
+            let sds = [
+                nu_forced.std_dev(),
+                nu_natural.std_dev(),
+                exponent.std_dev(),
+            ];
+            mixed_run(&values, &sds, None, assisting, false).map(|p| p.output)
+        }
 
-/// The lower-level form of [`mixed_convection_nusselt_u`]: arrays of values and standard
-/// deviations, an optional correlation matrix, the plain `assisting` flag, and the full gradient.
-///
-/// # Usage
-///
-/// Use for arrays, linked inputs (symmetric matrix, diagonal 1, positive semidefinite), or the
-/// partial derivatives of all three inputs.
-///
-/// # Errors
-///
-/// As [`mixed_convection_nusselt_u`], and `BadCorrelation` for an invalid matrix.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::natural_external::mixed_convection_nusselt_propagate;
-/// let p = mixed_convection_nusselt_propagate(&[50.0_f64, 30.0, 3.0], &[0.0; 3], None, true)
-///     .unwrap();
-/// assert_eq!(p.output.std_dev, 0.0);
-/// assert!(p.gradient[0] > 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`mixed_convection_nusselt_u`]: one `Measured` for each input.
-/// - [`mixed_convection_nusselt`]: the plain call.
-pub fn mixed_convection_nusselt_propagate<T: Float>(
-    values: &[T; 3],
-    std_devs: &[T; 3],
-    correlation: Option<&[[T; 3]; 3]>,
-    assisting: bool,
-) -> Result<Propagated<T, 3>, UncertainError> {
-    mixed_run(values, std_devs, correlation, assisting, true)
+        /// The lower-level form of [`mixed_convection_nusselt_u`]: arrays of values and standard
+        /// deviations, an optional correlation matrix, the plain `assisting` flag, and the full gradient.
+        ///
+        /// # Usage
+        ///
+        /// Use for arrays, linked inputs (symmetric matrix, diagonal 1, positive semidefinite), or the
+        /// partial derivatives of all three inputs.
+        ///
+        /// # Errors
+        ///
+        /// As [`mixed_convection_nusselt_u`], and `BadCorrelation` for an invalid matrix.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_ht_conv::natural_external::mixed_convection_nusselt_propagate;
+        /// let p = mixed_convection_nusselt_propagate(&[50.0_f64, 30.0, 3.0], &[0.0; 3], None, true)
+        ///     .unwrap();
+        /// assert_eq!(p.output.std_dev, 0.0);
+        /// assert!(p.gradient[0] > 0.0);
+        /// ```
+        ///
+        /// # See also
+        ///
+        /// - [`mixed_convection_nusselt_u`]: one `Measured` for each input.
+        /// - [`mixed_convection_nusselt`]: the plain call.
+        pub fn $propagate<T: Float>(
+            values: &[T; 3],
+            std_devs: &[T; 3],
+            correlation: Option<&[[T; 3]; 3]>,
+            assisting: bool,
+        ) -> Result<Propagated<T, 3>, UncertainError> {
+            mixed_run(values, std_devs, correlation, assisting, true)
+        }
+    };
 }
+mixed_forms!(
+    mixed_convection_nusselt_u,
+    mixed_convection_nusselt_propagate
+);
