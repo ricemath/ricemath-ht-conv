@@ -104,8 +104,8 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
   let unbound = 0;
   for (const folder of ["fixtures", "data"]) {
     const base = new URL(`../../tests/${folder}/`, import.meta.url);
-    for (const file of (await readdir(base)).filter((name: string): boolean =>
-      name.endsWith(".tsv") && name !== "uncertain_reference.tsv",
+    for (const file of (await readdir(base)).filter(
+      (name: string): boolean => name.endsWith(".tsv") && name !== "uncertain_reference.tsv",
     )) {
       for (const [name, id, ...args] of await replayFixtures(new URL(file, base))) {
         assert.ok(name && id);
