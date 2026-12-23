@@ -14,6 +14,7 @@ extern crate std;
 use core::ffi::{CStr, c_char};
 
 pub mod uncertain;
+pub mod uncertain_calls;
 
 use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
 
