@@ -1,8 +1,9 @@
 """Reference derivatives for the `_u` functions, computed at 50 digits with mpmath.
 
-Each formula is written from the correlation in `spec/` and the module docs, not from the
-Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per function and point:
-function, inputs, value, partial derivatives (all comma separated, 17 significant digits).
+Each formula is written from the correlation in `spec/` and the module docs, not from
+the Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per function
+and point: function, inputs, value, partial derivatives (all comma separated,
+17 significant digits).
 Run: python3 -I tools/oracle/uncertain_reference.py
 """
 
