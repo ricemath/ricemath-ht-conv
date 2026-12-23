@@ -1,6 +1,7 @@
 """Check canonical function text and marked user pages with the standard library."""
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -108,7 +109,9 @@ def check_explanations(text: str) -> list[str]:
             count = len(re.findall(r"[.!?](?:\s|$)", prose))
             if not low <= count <= high:
                 faults.append(f"{name}: {label} needs {low} to {high} sentences")
-            if label == "More detail" and not re.search(r"\[[^]]+\]\(https://github.com/ricemath/ricemath-ht-conv/blob/main/src/", paragraph):
+            method_link = (r"\[[^]]+\]\(https://github.com/ricemath/"
+                           r"ricemath-ht-conv/blob/main/src/")
+            if label == "More detail" and not re.search(method_link, paragraph):
                 faults.append(f"{name}: link the implemented method")
             if label == "How it fits":
                 links = re.findall(r"\]\(#([^)]*)\)", paragraph)
@@ -116,6 +119,54 @@ def check_explanations(text: str) -> list[str]:
                     faults.append(f"{name}: link another function")
                 if any(link not in anchors for link in links):
                     faults.append(f"{name}: broken related-function link")
+    return faults
+
+
+def check_svg(data: bytes, name: str) -> list[str]:
+    """Given a drawing, reject active content and require accessible text."""
+    faults = []
+    if len(data) > 40 * 1024:
+        faults.append(f"{name}: SVG exceeds 40 KB")
+    if re.search(rb"<!DOCTYPE|<!ENTITY|<\?xml-stylesheet", data, re.I):
+        return [f"{name}: SVG declarations or stylesheets are forbidden"]
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError:
+        return [f"{name}: invalid SVG XML"]
+    ns = "{http://www.w3.org/2000/svg}"
+    if root.tag != ns + "svg":
+        faults.append(f"{name}: expected SVG root")
+    for label in ("title", "desc"):
+        node = root.find(ns + label)
+        if node is None or not (node.text or "").strip():
+            faults.append(f"{name}: missing {label}")
+    permitted = {"svg", "title", "desc", "rect", "g", "text", "path", "circle", "line"}
+    for node in root.iter():
+        tag = node.tag.removeprefix(ns)
+        if tag not in permitted:
+            faults.append(f"{name}: forbidden SVG element {tag}")
+        for attribute, value in node.attrib.items():
+            local = attribute.rsplit("}", 1)[-1].lower()
+            if local.startswith("on") or local in ("href", "style") or "url(" in value.lower():
+                faults.append(f"{name}: active or referenced SVG content")
+            if local == "font-size" and not re.fullmatch(r"(?:1[2-9]|[2-9]\d)(?:px)?", value):
+                faults.append(f"{name}: text size must be at least 12 px")
+    return faults
+
+
+def check_drawings(root: Path, text: str) -> list[str]:
+    """Given a page, require safe drawings with descriptive relative embeds."""
+    faults = []
+    drawings = sorted((root / "docs/images").glob("*.svg"))
+    if not 1 <= len(drawings) <= 4:
+        faults.append("docs/images: expected 1 to 4 SVG drawings")
+    for drawing in drawings:
+        name = str(drawing.relative_to(root))
+        faults += check_svg(drawing.read_bytes(), name)
+        reference = re.search(r"!\[([^]]+)\]\(\.\./images/" +
+                              re.escape(drawing.name) + r"\)", text)
+        if reference is None or len(reference[1].split()) < 6:
+            faults.append(f"{name}: descriptive Markdown image required")
     return faults
 
 
@@ -158,6 +209,7 @@ def run(root: Path) -> list[str]:
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     faults = check_functions(text, sorted(public))
     faults += check_explanations(text)
+    faults += check_drawings(root, text)
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md")]
@@ -217,7 +269,7 @@ def self_test() -> None:
         errors = run(root)
         for fn in ("extra", "checked"):
             assert any(f"README.md: function {fn} missing" in error for error in errors), errors
-    explained = canonical.replace(PLAIN, PLAIN).replace(
+    explained = canonical.replace(
         "**Inputs:**", "**More detail:** The [method](https://github.com/ricemath/"
         "ricemath-ht-conv/blob/main/src/sample.rs) adds lengths. Use matching units.\n\n"
         "**How it fits:** Compare [extra](#extra).\n\n**Inputs:**"
@@ -233,6 +285,23 @@ def self_test() -> None:
         ("/src/", "/spec/", "implemented method"),
     ):
         assert any(fault in e for e in check_explanations(explained.replace(before, after)))
+    svg = (b'<svg xmlns="http://www.w3.org/2000/svg"><title>Fin</title>'
+           b'<desc>Two tip assumptions.</desc><g font-size="14">'
+           b'<text x="0" y="14">Heat leaves here</text></g></svg>')
+    assert not check_svg(svg, "fin.svg")
+    for damaged in (
+        svg.replace(b"<title>Fin</title>", b""),
+        svg.replace(b"<desc>Two tip assumptions.</desc>", b""),
+        svg.replace(b"<g ", b'<g onclick="go()" '),
+        svg.replace(b"<g ", b'<g href="https://example.org" '),
+        svg.replace(b'font-size="14"', b'font-size="11"'),
+        svg.replace(b"</svg>", b"<script>go()</script></svg>"),
+        svg.replace(b"</svg>", b"<style>@font-face{}</style></svg>"),
+        b"<!DOCTYPE svg>" + svg,
+        b"<!ENTITY x 'text'>" + svg,
+        b"invalid", svg + b" " * (40 * 1024),
+    ):
+        assert check_svg(damaged, "fin.svg")
     print("check_pages self-test ok")
 
 
