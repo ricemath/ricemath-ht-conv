@@ -400,6 +400,18 @@ fn reference_derivatives_replay() {
             "rectangular_",
             "dittus_",
             "gnielinski_",
+            // Part 4 rows, replayed by tests/uncertain_part4.rs.
+            "haaland_",
+            "swamee_",
+            "colebrook_",
+            "churchill_chu",
+            "churchill_sphere",
+            "mixed_",
+            "richardson_",
+            "popiel_",
+            "kuehn_",
+            "zukauskas_tube",
+            "tube_bank_",
         ]
         .iter()
         .any(|p| c[0].starts_with(p))
