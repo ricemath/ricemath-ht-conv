@@ -129,7 +129,13 @@ fn nuget_workflow_publishes_only_on_a_version_tag_from_the_nuget_environment() {
     assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
     assert!(publish.contains("--skip-duplicate"));
     assert!(publish.contains("NUGET_API_KEY is not set"));
-    for platform in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+    for platform in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
         assert!(workflow.contains(&format!("rid: {platform}")), "{platform}");
     }
     assert!(!workflow.contains("uses: ricemath/"));
