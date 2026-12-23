@@ -6,6 +6,7 @@ function, inputs, value, partial derivatives (all comma separated, 17 significan
 Run: python3 -I tools/oracle/uncertain_reference.py
 """
 
+import operator
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -187,7 +188,7 @@ CASES = [
     ("pin_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[0.7], [2.0]]),
     ("straight_fin_efficiency_convective_tip", fin, [[1.3, 0.2], [0.7, 3.0]]),
     ("pin_fin_efficiency_convective_tip", fin, [[0.7, 1.0], [2.0, 0.5]]),
-    ("corrected_fin_length", lambda a, b: a + b, [[0.05, 0.002], [0.3, 0.01]]),
+    ("corrected_fin_length", operator.add, [[0.05, 0.002], [0.3, 0.01]]),
     ("overall_surface_efficiency", overall, [[0.8, 0.75, 1.0], [0.5, 0.3, 2.0]]),
     ("annular_fin_efficiency_adiabatic_tip", lambda a, b: annular(a, b, mpf(0)),
      [[1.0, 2.0], [0.5, 1.2]]),
