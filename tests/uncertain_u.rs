@@ -379,9 +379,17 @@ fn reference_derivatives_replay() {
     let mut rows = 0;
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
-        if ["annular_", "corrected_", "overall_", "flat_plate_", "churchill_ozoe", "unheated_", "horizontal_plate"]
-            .iter()
-            .any(|p| c[0].starts_with(p))
+        if [
+            "annular_",
+            "corrected_",
+            "overall_",
+            "flat_plate_",
+            "churchill_ozoe",
+            "unheated_",
+            "horizontal_plate",
+        ]
+        .iter()
+        .any(|p| c[0].starts_with(p))
         {
             continue; // replayed by tests/uncertain_part2.rs
         }

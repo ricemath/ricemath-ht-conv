@@ -406,7 +406,8 @@ fn annular_short<T: Float>(xo: T, delta: T, b: T, area: T) -> T {
     let mut weighted = next;
     for j in 0..40 {
         let j = T::from_f64(f64::from(j));
-        let term = (delta * delta * (current + z * previous) - (j + T::ONE) * (j + T::ONE) * z * next)
+        let term = (delta * delta * (current + z * previous)
+            - (j + T::ONE) * (j + T::ONE) * z * next)
             / ((j + T::TWO) * (j + T::ONE));
         value = value + term;
         weighted = weighted + (j + T::TWO) * term;

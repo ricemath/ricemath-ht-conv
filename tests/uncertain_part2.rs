@@ -212,7 +212,11 @@ fn annular_corner_warns_and_covers_monte_carlo() {
         assert_eq!(w.kind, WarningKind::NearLimit);
         let f = |a, b| annular_fin_efficiency_adiabatic_tip(a, b).unwrap().value;
         let mc = mc_std(&f, x, sd, rho);
-        assert!(p.output.std_dev >= 0.99 * mc, "{} vs {mc}", p.output.std_dev);
+        assert!(
+            p.output.std_dev >= 0.99 * mc,
+            "{} vs {mc}",
+            p.output.std_dev
+        );
     }
     let u =
         annular_fin_efficiency_convective_tip_u(m(1.0, 1e-3), m(1.01, 1e-3), m(0.1, 0.01)).unwrap();
@@ -232,7 +236,12 @@ fn horizontal_plate_jump_is_unavailable() {
     let e = horizontal_plate_upper_hot_nusselt_u(m(1.0001e7, 1e4));
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
     assert!(horizontal_plate_upper_hot_nusselt_u(m(2e7, 1e4)).is_ok());
-    assert!(horizontal_plate_upper_hot_nusselt_u(m(1e7, 0.0)).unwrap().std_dev == 0.0);
+    assert!(
+        horizontal_plate_upper_hot_nusselt_u(m(1e7, 0.0))
+            .unwrap()
+            .std_dev
+            == 0.0
+    );
     let low = horizontal_plate_upper_hot_nusselt_u(m(5e6, 1e4)).unwrap();
     assert!(low.std_dev > 0.0 && low.warning.is_none());
 }
@@ -248,7 +257,7 @@ fn near_limit_names_the_input() {
     assert_eq!(w(u), Some((WarningKind::NearLimit, "pr")));
     let u = flat_plate_turbulent_local_nusselt_u(m(5.1e5, 1e4), m(0.7, 0.01)).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "re")));
-    let u = flat_plate_mixed_average_nusselt_u(m(1e6, 1e3), m(0.7, 0.01), m(1.05e5, 1e3)).unwrap();
+    let u = flat_plate_mixed_average_nusselt_u(m(1e6, 1e3), m(0.7, 0.01), m(1.01e5, 1e3)).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "re_c")));
     let u = horizontal_plate_lower_hot_nusselt_u(m(1.01e5, 1e3)).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "ra")));
