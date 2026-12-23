@@ -11,6 +11,7 @@ mod private {
     pub trait Sealed {}
     impl Sealed for f32 {}
     impl Sealed for f64 {}
+    impl<const N: usize> Sealed for crate::uncertain::Dual<N> {}
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.

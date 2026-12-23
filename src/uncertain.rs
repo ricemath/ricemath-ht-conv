@@ -387,12 +387,25 @@ impl<const N: usize> Analysis<N> {
             seam: None,
         }
     }
+    pub(crate) fn empty() -> Self {
+        Self {
+            grads: [[0.0; N]; 8],
+            count: 0,
+            step: 0.0,
+            seam: None,
+        }
+    }
     pub(crate) fn push(&mut self, g: [f64; N]) {
         if self.count < 8 {
             self.grads[self.count] = g;
             self.count += 1;
         }
     }
+}
+
+/// True when `x` is within 2 standard deviations (`sd` > 0) of the seam `at`.
+pub(crate) fn near(x: f64, at: f64, sd: f64) -> bool {
+    sd > 0.0 && libm::fabs(x - at) <= 2.0 * sd
 }
 
 /// The gradient of `f` at `x`.
@@ -631,7 +644,7 @@ macro_rules! uncertain_fn {
         ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
             let values = [$($arg.value()),+];
             let sds = [$($arg.std_dev()),+];
-            let p: crate::uncertain::Propagated<T, $n> = uncertain_body!(
+            let p: crate::uncertain::Propagated<T, $n> = $crate::uncertain::uncertain_body!(
                 $plain, $n, [$($arg),+], $analysis, &values, &sds, None, false
             )?;
             Ok(p.output)
@@ -650,7 +663,7 @@ macro_rules! uncertain_fn {
             std_devs: &[T; $n],
             correlation: Option<&[[T; $n]; $n]>,
         ) -> Result<crate::uncertain::Propagated<T, $n>, crate::uncertain::UncertainError> {
-            uncertain_body!(
+            $crate::uncertain::uncertain_body!(
                 $plain, $n, [$($arg),+], $analysis, values, std_devs, correlation, true
             )
         }
@@ -661,7 +674,7 @@ macro_rules! uncertain_fn {
 /// derivative numbers, with no seam.
 macro_rules! uncertain_smooth {
     ($u:ident, $prop:ident, $plain:ident, $n:literal, [$($arg:ident),+]) => {
-        uncertain_fn!($u, $prop, $plain, $n, [$($arg),+],
+        $crate::uncertain::uncertain_fn!($u, $prop, $plain, $n, [$($arg),+],
             |x: &[f64; $n], _c: &[[f64; $n]; $n]| -> Result<crate::uncertain::Analysis<$n>, crate::error::Error> {
                 let [$($arg),+] = crate::uncertain::seed(x);
                 Ok(crate::uncertain::Analysis::single($plain($($arg),+)?.value.g))

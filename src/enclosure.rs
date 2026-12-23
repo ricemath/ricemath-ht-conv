@@ -53,6 +53,7 @@
 
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
+use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 use crate::float::Float;
 
 /// Hollands' horizontal air-layer Nusselt number,
@@ -258,3 +259,80 @@ pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
         .within("h_over_l", h_over_l, 10.0, 40.0)
         .value(nu)
 }
+
+
+uncertain_smooth!(globe_dropkin_horizontal_enclosure_nusselt_u, globe_dropkin_horizontal_enclosure_nusselt_propagate, globe_dropkin_horizontal_enclosure_nusselt, 2, [ra, pr]);
+uncertain_smooth!(macgregor_emery_vertical_enclosure_nusselt_u, macgregor_emery_vertical_enclosure_nusselt_propagate, macgregor_emery_vertical_enclosure_nusselt, 3, [ra, pr, h_over_l]);
+
+/// The Hollands formula with the terms `t1` and `t2` switched on or off.
+fn hollands_side<T: Float>(ra: T, on1: bool, on2: bool) -> T {
+    let t1 = if on1 { T::ONE - T::from_f64(1708.0) / ra } else { T::ZERO };
+    let t2 = if on2 { (ra / T::from_f64(5830.0)).cbrt() - T::ONE } else { T::ZERO };
+    (T::ONE + T::from_f64(1.44) * t1) + t2
+}
+
+fn hollands_analysis(x: &[f64; 1], cov: &[[f64; 1]; 1]) -> Result<Analysis<1>, Error> {
+    let ra = x[0];
+    let sd = libm::sqrt(cov[0][0]);
+    let on1 = ra > 1708.0;
+    let on2 = libm::cbrt(ra / 5830.0) - 1.0 > 0.0;
+    let mut set1 = [on1, on1];
+    let mut set2 = [on2, on2];
+    let mut an = Analysis::empty();
+    if near(ra, 1708.0, sd) {
+        set1 = [false, true];
+        let s = hollands_side(1708.0, true, on2) - hollands_side(1708.0, false, on2);
+        an.step = an.step.max(libm::fabs(s));
+        an.seam = Some("ra");
+    }
+    if near(ra, 5830.0, sd) {
+        set2 = [false, true];
+        let s = hollands_side(5830.0, on1, true) - hollands_side(5830.0, on1, false);
+        an.step = an.step.max(libm::fabs(s));
+        an.seam = Some("ra");
+    }
+    for (i, a) in set1.iter().enumerate() {
+        for (j, b) in set2.iter().enumerate() {
+            if i == 0 || set1[0] != set1[1] || j == 0 || set2[0] != set2[1] {
+                if i == 1 && set1[0] == set1[1] || j == 1 && set2[0] == set2[1] {
+                    continue;
+                }
+                an.push(gradient_of(x, |d| hollands_side(d[0], *a, *b)));
+            }
+        }
+    }
+    Ok(an)
+}
+
+uncertain_fn!(hollands_horizontal_enclosure_nusselt_u, hollands_horizontal_enclosure_nusselt_propagate, hollands_horizontal_enclosure_nusselt, 1, [ra], hollands_analysis);
+
+/// The Catton formula for `h_over_l < 2` (side 0) or `>= 2` (side 1).
+fn catton_side<T: Float>(ra: T, pr: T, h_over_l: T, side: usize) -> T {
+    let g = (pr / (T::from_f64(0.2) + pr)) * ra;
+    if side == 0 {
+        T::from_f64(0.18) * g.powf(T::from_f64(0.29))
+    } else {
+        (T::from_f64(0.22) * g.powf(T::from_f64(0.28))) / h_over_l.sqrt().sqrt()
+    }
+}
+
+fn catton_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, Error> {
+    let [ra, pr, h] = *x;
+    let side0 = usize::from(h >= 2.0);
+    let mut an = Analysis::empty();
+    let mut sides = [side0 == 0, side0 == 1];
+    if near(h, 2.0, libm::sqrt(cov[2][2])) {
+        sides = [true, true];
+        let s = catton_side(ra, pr, 2.0, 1) - catton_side(ra, pr, 2.0, 0);
+        an.step = libm::fabs(s);
+        an.seam = Some("h_over_l");
+    }
+    for (side, on) in sides.iter().enumerate() {
+        if *on {
+            an.push(gradient_of(x, |d| catton_side(d[0], d[1], d[2], side)));
+        }
+    }
+    Ok(an)
+}
+
+uncertain_fn!(catton_vertical_enclosure_nusselt_u, catton_vertical_enclosure_nusselt_propagate, catton_vertical_enclosure_nusselt, 3, [ra, pr, h_over_l], catton_analysis);

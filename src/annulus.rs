@@ -27,6 +27,7 @@
 
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
+use crate::uncertain::uncertain_smooth;
 use crate::float::Float;
 
 /// Rejects a diameter ratio that is not finite and greater than 1.
@@ -170,3 +171,7 @@ pub fn concentric_spheres_conductivity_ratio<T: Float>(
     let ra_s = (x / ((r2 * r2) * ((s2 * s2) * s))) * ra;
     Range::new().within("ra", ra_s, 1e2, 1e4).value(nu)
 }
+
+
+uncertain_smooth!(concentric_cylinders_conductivity_ratio_u, concentric_cylinders_conductivity_ratio_propagate, concentric_cylinders_conductivity_ratio, 3, [ra, pr, diameter_ratio]);
+uncertain_smooth!(concentric_spheres_conductivity_ratio_u, concentric_spheres_conductivity_ratio_propagate, concentric_spheres_conductivity_ratio, 3, [ra, pr, diameter_ratio]);
