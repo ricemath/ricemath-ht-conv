@@ -224,7 +224,7 @@ fn velocity_ratio_corner() {
 }
 
 /// The corner of `mixed_convection_nusselt` at `nu_forced = 0` (the step is below rounding of
-/// the std_dev) gives the warning; opposing flow has no value on the other side.
+/// the `std_dev`) gives the warning; opposing flow has no value on the other side.
 #[test]
 fn mixed_convection_seam() {
     let u = mixed_convection_nusselt_u(m(1e-3, 1.0), m(50.0, 0.0), m(3.0, 0.0), true).unwrap();
