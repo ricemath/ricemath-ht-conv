@@ -373,6 +373,13 @@ fn dittus_boelter_run<T: Float>(
 /// The same function for numbers with an uncertainty: one `Measured` for `re` and for `pr`,
 /// then the plain `heat_flow`. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use when `re` and `pr` are measured numbers with a standard deviation; the plain
+/// [`dittus_boelter_nusselt`] stays the call for exact inputs. `heat_flow` is a choice of the
+/// caller, not a measured number. A warning `near_limit` names the input whose range of
+/// validity is within 2 standard deviations.
+///
 /// # Errors
 ///
 /// `UncertainError::Plain` with the error of the plain call, or `BadStdDev`.
@@ -387,6 +394,11 @@ fn dittus_boelter_run<T: Float>(
 /// let nu = dittus_boelter_nusselt_u(re, pr, HeatFlow::ToFluid).unwrap();
 /// assert!(nu.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`dittus_boelter_nusselt`]: the plain call.
+/// - [`dittus_boelter_nusselt_propagate`]: the lower-level form with the gradient.
 pub fn dittus_boelter_nusselt_u<T: Float>(
     re: Measured<T>,
     pr: Measured<T>,
@@ -399,6 +411,11 @@ pub fn dittus_boelter_nusselt_u<T: Float>(
 
 /// The lower-level form of [`dittus_boelter_nusselt_u`]: arrays of values and standard
 /// deviations, an optional correlation matrix, the plain `heat_flow`, and the full gradient.
+///
+/// # Usage
+///
+/// Use for arrays of values and standard deviations, linked inputs (a symmetric correlation
+/// matrix with diagonal 1, positive semidefinite), or the partial derivatives of both inputs.
 ///
 /// # Errors
 ///
@@ -414,6 +431,11 @@ pub fn dittus_boelter_nusselt_u<T: Float>(
 /// assert_eq!(p.output.std_dev, 0.0);
 /// assert!(p.gradient[0] > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`dittus_boelter_nusselt_u`]: one `Measured` for each input.
+/// - [`dittus_boelter_nusselt`]: the plain call.
 pub fn dittus_boelter_nusselt_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],
