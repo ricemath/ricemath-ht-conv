@@ -323,7 +323,8 @@ mod tests {
         for (line, name) in exports.iter().zip(FUNCTION_NAMES) {
             assert!(line.contains(&format!(", rm_htconv_{},", name.to_str().unwrap())));
         }
-        assert_eq!(kind_name(100), c"bad_call".as_ptr());
+        // SAFETY: kind_name returns a static NUL-terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         assert_eq!(range_name(1), Some(c"re"));
         // SAFETY: the C API returns a static NUL-terminated version string.
         assert_eq!(unsafe { CStr::from_ptr(capi::rm_htconv_version()) }.to_str().unwrap(), ricemath_ht_conv::VERSION);
