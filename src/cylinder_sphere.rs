@@ -54,6 +54,7 @@
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
+use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 
 /// The mean Churchill-Bernstein cylinder Nusselt number,
 /// `0.3 + 0.62 Re^(1/2) Pr^(1/3) / (1 + (0.4/Pr)^(2/3))^(1/4)`
@@ -317,3 +318,103 @@ pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Est
         .within("pr", pr, 0.7, 176.0)
         .value(nu)
 }
+
+uncertain_smooth!(
+    churchill_bernstein_cylinder_nusselt_u,
+    churchill_bernstein_cylinder_nusselt_propagate,
+    churchill_bernstein_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    whitaker_sphere_nusselt_u,
+    whitaker_sphere_nusselt_propagate,
+    whitaker_sphere_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    fand_cylinder_nusselt_u,
+    fand_cylinder_nusselt_propagate,
+    fand_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    perkins_leppert_cylinder_nusselt_u,
+    perkins_leppert_cylinder_nusselt_propagate,
+    perkins_leppert_cylinder_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    sanitjai_goldstein_cylinder_nusselt_u,
+    sanitjai_goldstein_cylinder_nusselt_propagate,
+    sanitjai_goldstein_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+
+/// The Zukauskas formula on one side of each seam: `re_side` 0 to 3 (the table row) and
+/// `n_side` 0 (`pr <= 10`) or 1.
+fn zukauskas_side<T: Float>(re: T, pr: T, pr_wall: T, re_side: usize, n_side: usize) -> T {
+    let (c, m) = match re_side {
+        0 => (0.75, 0.4),
+        1 => (0.51, 0.5),
+        2 => (0.26, 0.6),
+        _ => (0.076, 0.7),
+    };
+    let n = T::from_f64(if n_side == 0 { 0.37 } else { 0.36 });
+    ((T::from_f64(c) * re.powf(T::from_f64(m))) * pr.powf(n)) * (pr / pr_wall).sqrt().sqrt()
+}
+
+const ZUKAUSKAS_RE_SEAMS: [f64; 3] = [40.0, 1000.0, 2e5];
+
+fn zukauskas_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
+    let [re, pr, pw] = *x;
+    let re0 = ZUKAUSKAS_RE_SEAMS.iter().filter(|a| re >= **a).count();
+    let n0 = usize::from(pr > 10.0);
+    let (sre, spr) = (libm::sqrt(cov[0][0]), libm::sqrt(cov[1][1]));
+    let mut re_set = [false; 4];
+    let mut n_set = [false; 2];
+    if let Some(slot) = re_set.get_mut(re0) {
+        *slot = true;
+    }
+    if let Some(slot) = n_set.get_mut(n0) {
+        *slot = true;
+    }
+    let mut an = Analysis::empty();
+    for (k, at) in ZUKAUSKAS_RE_SEAMS.iter().enumerate() {
+        if near(re, *at, sre) {
+            for slot in re_set.iter_mut().skip(k).take(2) {
+                *slot = true;
+            }
+            let s = zukauskas_side(*at, pr, pw, k + 1, n0) - zukauskas_side(*at, pr, pw, k, n0);
+            an.step = an.step.max(libm::fabs(s));
+            an.seam = Some("re");
+        }
+    }
+    if near(pr, 10.0, spr) {
+        n_set = [true, true];
+        let s = zukauskas_side(re, 10.0, pw, re0, 1) - zukauskas_side(re, 10.0, pw, re0, 0);
+        an.step = an.step.max(libm::fabs(s));
+        an.seam = Some("pr");
+    }
+    for (r, r_on) in re_set.iter().enumerate() {
+        for (n, n_on) in n_set.iter().enumerate() {
+            if *r_on && *n_on {
+                an.push(gradient_of(x, |d| zukauskas_side(d[0], d[1], d[2], r, n)));
+            }
+        }
+    }
+    an
+}
+
+uncertain_fn!(
+    zukauskas_cylinder_nusselt_u,
+    zukauskas_cylinder_nusselt_propagate,
+    zukauskas_cylinder_nusselt,
+    3,
+    [re, pr, pr_wall],
+    |x, c| Ok(zukauskas_analysis(x, c))
+);

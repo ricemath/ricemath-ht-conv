@@ -48,6 +48,8 @@ mod kinds;
 )]
 mod simd;
 
+pub mod uncertain;
+
 pub mod annulus;
 pub mod cylinder_sphere;
 pub mod enclosure;
@@ -68,6 +70,9 @@ pub use error::Error;
 pub use estimate::Estimate;
 pub use float::Float;
 pub use kinds::{HeatFlow, TubeLayout};
+pub use uncertain::{
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
 
 // Root-level re-exports of all functions of all function modules. Every function name is
 // unique in the crate, so the names do not conflict.

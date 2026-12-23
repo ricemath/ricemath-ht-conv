@@ -1767,6 +1767,85 @@ assert!(value.in_range());
 ```
 
 
+## Numbers with an uncertainty
+
+Each function with the ending `_u` takes one measured number for each input, in the order of the plain function, and gives the value with its spread. The value has the same bits as the plain result. A warning `near_limit` names the input when the value plus or minus two spreads leaves the range of the correlation, or lies near a place where the formula changes by a small step. Where the formula changes by a large step (a jump), `zukauskas_cylinder_nusselt_u` (at `re` of 40, 1000 and 2e5 and `pr` of 10) and `catton_vertical_enclosure_nusselt_u` (at `h_over_l` of 2) give an error that says the output is unavailable. The ending `_propagate` takes arrays of values and spreads, an optional correlation matrix, and gives the full gradient too.
+
+The `_u` forms are in the modules of the plain functions: `concentric_cylinders_conductivity_ratio_u`, `concentric_spheres_conductivity_ratio_u`, `churchill_bernstein_cylinder_nusselt_u`, `zukauskas_cylinder_nusselt_u`, `whitaker_sphere_nusselt_u`, `fand_cylinder_nusselt_u`, `perkins_leppert_cylinder_nusselt_u`, `sanitjai_goldstein_cylinder_nusselt_u`, `hollands_horizontal_enclosure_nusselt_u`, `globe_dropkin_horizontal_enclosure_nusselt_u`, `catton_vertical_enclosure_nusselt_u`, `macgregor_emery_vertical_enclosure_nusselt_u`, `straight_fin_efficiency_adiabatic_tip_u`, `straight_fin_efficiency_convective_tip_u`, `pin_fin_efficiency_adiabatic_tip_u` and `pin_fin_efficiency_convective_tip_u`. Corners that give a warning: `hollands_horizontal_enclosure_nusselt_u` at `ra` of 1708 and 5830, and the fin forms where `tip_parameter` equals `ml`.
+
+### new
+
+**In plain words:** Makes a measured number from a value and its standard deviation. The standard deviation says how far the value may be off.
+
+**More detail:** A measured number is one value with one spread. The spread must be zero or greater. The [new method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L54) refuses a spread that is negative, infinite or not a number.
+
+**How it fits:** Use [exact](#exact) for a number with no spread.
+
+**Inputs:**
+
+- `value`: the number, in the unit of the input it is used for.
+- `std_dev`: the spread, in the same unit, zero or greater.
+
+**Result:** A measured number.
+
+**It fails when:** The spread is negative, infinite or not a number; the error names std_dev.
+
+**Method:** Stores the two numbers and checks the spread.
+
+### exact
+
+**In plain words:** Makes a measured number that has no spread. Use it for an input that you know exactly.
+
+**More detail:** An exact input adds nothing to the spread of the result. Its derivative is still in the full gradient. The [exact method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L79) stores a spread of zero.
+
+**How it fits:** Use [new](#new) when the input has a spread.
+
+**Inputs:**
+
+- `value`: the number, in the unit of the input it is used for.
+
+**Result:** A measured number with a spread of zero.
+
+**It fails when:** It returns no error.
+
+**Method:** Stores the value and a spread of zero.
+
+### value
+
+**In plain words:** Reads the number from a measured number.
+
+**More detail:** The value of an uncertain result has the same bits as the plain result. This method reads the stored number. The [value method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L103) changes nothing.
+
+**How it fits:** Use [std_dev](#std_dev) to read the spread.
+
+**Inputs:**
+
+- `self`: a measured number.
+
+**Result:** The value.
+
+**It fails when:** It returns no error.
+
+**Method:** Returns the stored value.
+
+### std_dev
+
+**In plain words:** Reads the spread from a measured number.
+
+**More detail:** The spread has the unit of the value. For a temperature it is a difference. The [std dev method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L124) reads the stored spread.
+
+**How it fits:** Use [value](#value) to read the number.
+
+**Inputs:**
+
+- `self`: a measured number.
+
+**Result:** The spread.
+
+**It fails when:** It returns no error.
+
+**Method:** Returns the stored spread.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

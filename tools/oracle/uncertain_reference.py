@@ -1,0 +1,172 @@
+"""Reference derivatives for the `_u` functions, computed at 50 digits with mpmath.
+
+Each formula is written from the correlation in `spec/` and the module docs, not from the
+Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per function and point:
+function, inputs, value, partial derivatives (all comma separated, 17 significant digits).
+Run: python3 -I tools/oracle/uncertain_reference.py
+"""
+
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import mpmath
+from mpmath import mpf
+
+Num = Any
+
+
+def q(pr: Num) -> Num:
+    """Compute reference formula q."""
+    return (pr / (mpf("0.861") + pr)) ** mpf("0.25")
+
+
+def cyl(ra: Num, pr: Num, r: Num) -> Num:
+    """Compute reference formula cyl."""
+    x = (r - 1) / 2
+    s = 1 + r ** mpf("-0.6")
+    num = mpf("0.386") * q(pr) * mpmath.log(r) * ra ** mpf("0.25")
+    return num / (x ** mpf("0.75") * s ** mpf("1.25"))
+
+
+def sph(ra: Num, pr: Num, r: Num) -> Num:
+    """Compute reference formula sph."""
+    x = (r - 1) / 2
+    s = 1 + r ** mpf("-1.4")
+    return mpf("0.74") * q(pr) * (x * ra) ** mpf("0.25") / (r * s ** mpf("1.25"))
+
+
+def churchill_bernstein(re: Num, pr: Num) -> Num:
+    """Compute reference formula churchill_bernstein."""
+    w = (mpf("0.4") / pr) ** (mpf(1) / 3)
+    a = mpf("0.62") * mpmath.sqrt(re) * pr ** (mpf(1) / 3)
+    tail = (1 + (re / 282000) ** mpf("0.625")) ** mpf("0.8")
+    return mpf("0.3") + a / (1 + w * w) ** mpf("0.25") * tail
+
+
+def zukauskas(re: Num, pr: Num, pw: Num) -> Num:
+    """Compute reference formula zukauskas."""
+    table = [(0.75, 0.4), (0.51, 0.5), (0.26, 0.6), (0.076, 0.7)]
+    c, m = table[sum(re >= a for a in (40, 1000, 200000))]
+    n = mpf("0.37") if pr <= 10 else mpf("0.36")
+    return mpf(c) * re ** mpf(m) * pr**n * (pr / pw) ** mpf("0.25")
+
+
+def whitaker(re: Num, pr: Num, vr: Num) -> Num:
+    """Compute reference formula whitaker."""
+    body = mpf("0.4") * mpmath.sqrt(re) + mpf("0.06") * re ** (mpf(2) / 3)
+    return 2 + body * pr ** mpf("0.4") * vr ** mpf("0.25")
+
+
+def fand(re: Num, pr: Num) -> Num:
+    """Compute reference formula fand."""
+    return (
+        mpf("0.35") + mpf("0.34") * mpmath.sqrt(re) + mpf("0.15") * re ** mpf("0.58")
+    ) * pr ** mpf("0.3")
+
+
+def perkins(re: Num, pr: Num, vr: Num) -> Num:
+    """Compute reference formula perkins."""
+    body = mpf("0.31") * mpmath.sqrt(re) + mpf("0.11") * re ** mpf("0.67")
+    return body * pr ** mpf("0.4") * vr ** mpf("0.25")
+
+
+def sanitjai(re: Num, pr: Num) -> Num:
+    """Compute reference formula sanitjai."""
+    blend = mpf("6.5") ** -5 * mpmath.exp(-re / 1000) + (mpf("0.031") * re ** mpf("0.8")) ** -5
+    first = mpf("0.446") * mpmath.sqrt(re) * pr ** mpf("0.35")
+    return first + mpf("0.528") * blend ** mpf("-0.2") * pr ** mpf("0.42")
+
+
+def hollands(ra: Num) -> Num:
+    """Compute reference formula hollands."""
+    t1 = 1 - 1708 / ra if ra > 1708 else mpf(0)
+    t2 = max((ra / 5830) ** (mpf(1) / 3) - 1, mpf(0))
+    return 1 + mpf("1.44") * t1 + t2
+
+
+def globe(ra: Num, pr: Num) -> Num:
+    """Compute reference formula globe."""
+    return mpf("0.069") * ra ** (mpf(1) / 3) * pr ** mpf("0.074")
+
+
+def catton(ra: Num, pr: Num, h: Num) -> Num:
+    """Compute reference formula catton."""
+    g = pr / (mpf("0.2") + pr) * ra
+    if h < 2:
+        return mpf("0.18") * g ** mpf("0.29")
+    return mpf("0.22") * g ** mpf("0.28") / h ** mpf("0.25")
+
+
+def macgregor(ra: Num, pr: Num, h: Num) -> Num:
+    """Compute reference formula macgregor."""
+    return mpf("0.42") * ra ** mpf("0.25") * pr ** mpf("0.012") / h ** mpf("0.3")
+
+
+def fin(ml: Num, tip: Num) -> Num:
+    """Compute reference formula fin."""
+    # spec/fin.yaml: eta = (tanh(ml) + b) / ((1 + b tanh(ml)) (ml + b)); b = 0 is adiabatic.
+    t = mpmath.tanh(ml)
+    return (t + tip) / ((1 + tip * t) * (ml + tip))
+
+
+CASES = [
+    ("concentric_cylinders_conductivity_ratio", cyl, [[1e5, 0.7, 2.0], [3e4, 5.0, 1.5]]),
+    ("concentric_spheres_conductivity_ratio", sph, [[1e4, 0.7, 2.0], [3e3, 5.0, 1.5]]),
+    ("churchill_bernstein_cylinder_nusselt", churchill_bernstein, [[5e3, 0.7], [100.0, 5.0]]),
+    ("zukauskas_cylinder_nusselt", zukauskas, [[5e3, 0.7, 0.9], [20.0, 12.0, 11.0]]),
+    ("whitaker_sphere_nusselt", whitaker, [[5e3, 0.9, 1.5], [100.0, 5.0, 2.0]]),
+    ("fand_cylinder_nusselt", fand, [[50.0, 0.7], [1e4, 5.0]]),
+    ("perkins_leppert_cylinder_nusselt", perkins, [[5e3, 2.0, 1.2], [5e4, 5.0, 2.0]]),
+    ("sanitjai_goldstein_cylinder_nusselt", sanitjai, [[5e3, 2.0], [4e4, 10.0]]),
+    ("hollands_horizontal_enclosure_nusselt", hollands, [[1e4], [3000.0]]),
+    ("globe_dropkin_horizontal_enclosure_nusselt", globe, [[1e6, 0.7], [1e8, 5.0]]),
+    ("catton_vertical_enclosure_nusselt", catton, [[1e5, 0.7, 1.2], [1e5, 0.7, 4.0]]),
+    (
+        "macgregor_emery_vertical_enclosure_nusselt",
+        macgregor,
+        [[1e5, 5.0, 20.0], [1e6, 50.0, 30.0]],
+    ),
+    ("straight_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[1.3], [0.4]]),
+    ("pin_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[0.7], [2.0]]),
+    ("straight_fin_efficiency_convective_tip", fin, [[1.3, 0.2], [0.7, 3.0]]),
+    ("pin_fin_efficiency_convective_tip", fin, [[0.7, 1.0], [2.0, 0.5]]),
+]
+
+
+def partial(f: Callable[..., Num], x: list[Num], i: int) -> Num:
+    """Return the derivative of f with respect to argument i at x."""
+
+    def g(t: Num) -> Num:
+        """Restrict f to argument i."""
+        args = x.copy()
+        args[i] = t
+        return f(*args)
+
+    return mpmath.diff(g, x[i])
+
+
+def main(out: str) -> None:
+    """Write the reference table to out."""
+    with mpmath.workdps(50):
+        rows = _rows()
+    Path(out).write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+def _rows() -> list[str]:
+    """Build the table rows."""
+    rows = ["function\tinputs\tvalue\tgradient"]
+    for name, f, points in CASES:
+        for p in points:
+            x = [mpf(v) for v in p]
+            value = f(*x)
+            grad = [partial(f, x, i) for i in range(len(x))]
+            inputs = ",".join(repr(v) for v in p)
+            gtxt = ",".join(str(mpmath.nstr(g, 17)) for g in grad)
+            rows.append("\t".join([name, inputs, str(mpmath.nstr(value, 17)), gtxt]))
+    return rows
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv")
