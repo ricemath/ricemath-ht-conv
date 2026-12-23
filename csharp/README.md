@@ -996,7 +996,7 @@ Where the library has a single precision form, call the same method with `float`
 
 ## Other public operations
 
-Not in this language: new, exact, value, std_dev
+Not in this language: new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
 These Rust helpers build or read an uncertain number. The C# binding has no matching function.
 
