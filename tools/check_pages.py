@@ -150,9 +150,10 @@ def check_svg(data: bytes, name: str) -> list[str]:
         return [f"{name}: expected UTF-8 SVG without null bytes"]
     try:
         # Reject declarations before feeding UTF-8 text to the standard-library parser.
-        parser = ET.XMLParser()
+        parser = ET.XMLPullParser(events=("start",))
         parser.feed(data.decode("utf-8"))
-        root = parser.close()
+        parser.close()
+        root = next(parser.read_events())[1]
     except (ET.ParseError, UnicodeDecodeError):
         return [f"{name}: invalid SVG XML"]
     ns = "{http://www.w3.org/2000/svg}"
