@@ -222,7 +222,14 @@ fn check_outputs<T>(
     out_std_dev: *mut T,
     out_note: *mut i32,
 ) -> Result<(), Fault> {
-    const NAMES: [&str; 6] = ["value", "std_dev", "corr", "out_value", "out_std_dev", "out_note"];
+    const NAMES: [&str; 6] = [
+        "value",
+        "std_dev",
+        "corr",
+        "out_value",
+        "out_std_dev",
+        "out_note",
+    ];
     if out_value.is_null() {
         return Err(null_fault("out_value", &NAMES));
     }

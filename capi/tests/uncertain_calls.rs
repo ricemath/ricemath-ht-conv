@@ -18,7 +18,13 @@ fn root() -> PathBuf {
 fn c99_uncertainty_calls_pass() {
     let start = Instant::now();
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--release", "-p", "ricemath-ht-conv-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--release",
+            "-p",
+            "ricemath-ht-conv-capi",
+        ])
         .current_dir(root())
         .status()
         .expect("cargo runs");
@@ -27,7 +33,15 @@ fn c99_uncertainty_calls_pass() {
     std::fs::create_dir_all(&dir).expect("dir");
     let exe = dir.join("uncertain_calls_test");
     let cc = Command::new("cc")
-        .args(["-std=c99", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .args([
+            "-std=c99",
+            "-D_POSIX_C_SOURCE=200809L",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+        ])
         .arg(root().join("capi/include"))
         .arg("-I")
         .arg(root().join("capi/tests"))
@@ -37,7 +51,11 @@ fn c99_uncertainty_calls_pass() {
         .arg(&exe)
         .output()
         .expect("cc runs");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&exe)
         .arg(root().join("tests/data/uncertain_reference.tsv"))
         .output()
@@ -46,7 +64,10 @@ fn c99_uncertainty_calls_pass() {
     let shown: Vec<&str> = text.lines().take(40).collect();
     assert!(run.status.success(), "{}", shown.join("\n"));
     assert!(text.starts_with("ok "), "{text}");
-    assert!(start.elapsed() < Duration::from_secs(60), "under one minute");
+    assert!(
+        start.elapsed() < Duration::from_secs(60),
+        "under one minute"
+    );
 }
 
 /// Guardrail: the generated files are current (run `python3 -I tools/gen_capi_uncertain.py`).
