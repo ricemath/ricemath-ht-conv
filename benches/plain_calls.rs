@@ -43,10 +43,10 @@ fn report<T: Float>(kind: &str, out: &mut impl Write) -> std::io::Result<()> {
     });
     writeln!(
         out,
-        "| `flat_plate_laminar_local_nusselt` | {kind} | {flat:.3} |"
+        "| flat_plate_laminar_local_nusselt | {kind} | {flat:.3} |"
     )?;
-    writeln!(out, "| `dittus_boelter_nusselt` | {kind} | {dittus:.3} |")?;
-    writeln!(out, "| `gnielinski_nusselt` | {kind} | {gnielinski:.3} |")?;
+    writeln!(out, "| dittus_boelter_nusselt | {kind} | {dittus:.3} |")?;
+    writeln!(out, "| gnielinski_nusselt | {kind} | {gnielinski:.3} |")?;
     assert!(flat > 0.0 && dittus > 0.0 && gnielinski > 0.0);
     Ok(())
 }
@@ -69,7 +69,7 @@ fn benchmark_document_has_plain_call_table() -> Result<(), Box<dyn core::error::
         "gnielinski_nusselt",
     ] {
         for kind in ["f32", "f64"] {
-            let prefix = format!("| `{function}` | {kind} | ");
+            let prefix = format!("| {function} | {kind} | ");
             let row = doc
                 .lines()
                 .find(|l| l.starts_with(&prefix))
