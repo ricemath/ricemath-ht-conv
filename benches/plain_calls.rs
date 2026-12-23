@@ -8,6 +8,7 @@ use std::io::{Write, stdout};
 use std::time::Instant;
 
 const CALLS: usize = 200_000;
+const CALLS_F64: f64 = 200_000.0;
 const SAMPLES: usize = 5;
 
 /// Median ns per call over `SAMPLES` samples of `CALLS` calls. The inputs change on each call so
@@ -24,7 +25,7 @@ fn time_per_call<T: Float>(call: impl Fn(T, T) -> T) -> f64 {
             sum += call(black_box(re), black_box(pr)).to_f64();
         }
         black_box(sum);
-        *sample = start.elapsed().as_secs_f64() * 1.0e9 / CALLS as f64;
+        *sample = start.elapsed().as_secs_f64() * 1.0e9 / CALLS_F64;
     }
     samples.sort_by(f64::total_cmp);
     samples.get(SAMPLES / 2).copied().unwrap_or(f64::NAN)
