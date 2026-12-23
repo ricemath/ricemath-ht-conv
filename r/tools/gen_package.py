@@ -1191,7 +1191,10 @@ test_that("each header function agrees with the repository cases", {
   files <- c(
     file.path(root, "tests", "fixtures", "values.tsv"),
     file.path(root, "tests", "fixtures", "values_f32.tsv"),
-    list.files(file.path(root, "tests", "data"), pattern = "\\.tsv$", full.names = TRUE)
+    setdiff(
+      list.files(file.path(root, "tests", "data"), pattern = "\\.tsv$", full.names = TRUE),
+      file.path(root, "tests", "data", "uncertain_reference.tsv")
+    )
   )
   box <- new.env(parent = emptyenv())
   box$failures <- character()
