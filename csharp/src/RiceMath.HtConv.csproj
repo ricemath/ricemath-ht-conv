@@ -10,8 +10,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
-    <BaseOutputPath>../../target/csharp/src/bin/</BaseOutputPath>
-    <BaseIntermediateOutputPath>../../target/csharp/src/obj/</BaseIntermediateOutputPath>
   </PropertyGroup>
 
 </Project>
