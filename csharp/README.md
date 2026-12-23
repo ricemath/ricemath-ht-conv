@@ -994,6 +994,12 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
+## Other public operations
+
+Not in this language: new, exact, value, std_dev
+
+These Rust helpers build or read an uncertain number. The C# binding has no matching function.
+
 ## Release notes
 
 - First release of the C# binding. It covers every function of the C library except the two named above.
