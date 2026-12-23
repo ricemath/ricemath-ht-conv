@@ -184,8 +184,8 @@ pub struct Propagated<T, const N: usize> {
 /// A value with its partial derivatives for `N` inputs.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Dual<const N: usize> {
-    v: f64,
-    g: [f64; N],
+    pub(crate) v: f64,
+    pub(crate) g: [f64; N],
 }
 
 /// `a * g`, with 0 for a zero `g` (an exact constant has a zero derivative, also when `a` is
