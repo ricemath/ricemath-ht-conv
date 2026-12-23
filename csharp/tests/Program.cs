@@ -17,6 +17,7 @@ internal static class Program
     private static int Main()
     {
         int failures = 0;
+#if !PACKAGE_REPLAY
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_HT_CONV_LIB")))
         {
             string built = Path.Combine(Root, "target", "release", "libricemath_ht_conv_capi.so");
@@ -25,6 +26,7 @@ internal static class Program
                 Environment.SetEnvironmentVariable("RICEMATH_HT_CONV_LIB", built);
             }
         }
+#endif
 
         foreach ((string name, Action test) in new (string, Action)[]
         {
