@@ -11,7 +11,7 @@ from pathlib import Path
 import mpmath
 from mpmath import mpf
 
-mp.mp.dps = 50
+mpmath.mp.dps = 50
 
 
 def q(pr):

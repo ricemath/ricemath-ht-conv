@@ -442,7 +442,7 @@ fn efficiency_form<T: Float>(ml: T, tip: T, form: usize) -> T {
     }
 }
 
-fn efficiency_analysis(x: &[f64; 2], cov: &[[f64; 2]; 2]) -> Result<Analysis<2>, Error> {
+fn efficiency_analysis(x: &[f64; 2], cov: &[[f64; 2]; 2]) -> Analysis<2> {
     // At `ml = 0` the plain call returns 1; the slope is the limit from the right.
     let ml = if x[0] == 0.0 { 1e-300 } else { x[0] };
     let tip = x[1];
@@ -456,7 +456,7 @@ fn efficiency_analysis(x: &[f64; 2], cov: &[[f64; 2]; 2]) -> Result<Analysis<2>,
         an.step = libm::fabs(efficiency_form(ml, tip, 0) - efficiency_form(ml, tip, 1));
         an.seam = Some("tip_parameter");
     }
-    Ok(an)
+    an
 }
 
 uncertain_fn!(
@@ -465,7 +465,7 @@ uncertain_fn!(
     straight_fin_efficiency_convective_tip,
     2,
     [ml, tip_parameter],
-    efficiency_analysis
+    |x, c| Ok(efficiency_analysis(x, c))
 );
 uncertain_fn!(
     pin_fin_efficiency_convective_tip_u,
@@ -473,5 +473,5 @@ uncertain_fn!(
     pin_fin_efficiency_convective_tip,
     2,
     [ml, tip_parameter],
-    efficiency_analysis
+    |x, c| Ok(efficiency_analysis(x, c))
 );

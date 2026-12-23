@@ -15,12 +15,9 @@
 #![expect(
     clippy::indexing_slicing,
     clippy::needless_range_loop,
-    clippy::unnecessary_wraps,
-    clippy::trivially_copy_pass_by_ref,
     clippy::float_cmp,
     clippy::type_complexity,
     clippy::too_many_lines,
-    clippy::similar_names,
     reason = "fixed-size arrays indexed by the input number; exact zero is the exact-input test"
 )]
 
@@ -222,7 +219,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {

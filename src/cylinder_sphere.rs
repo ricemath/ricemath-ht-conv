@@ -370,20 +370,25 @@ fn zukauskas_side<T: Float>(re: T, pr: T, pr_wall: T, re_side: usize, n_side: us
 
 const ZUKAUSKAS_RE_SEAMS: [f64; 3] = [40.0, 1000.0, 2e5];
 
-fn zukauskas_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, Error> {
+fn zukauskas_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
     let [re, pr, pw] = *x;
     let re0 = ZUKAUSKAS_RE_SEAMS.iter().filter(|a| re >= **a).count();
     let n0 = usize::from(pr > 10.0);
     let (sre, spr) = (libm::sqrt(cov[0][0]), libm::sqrt(cov[1][1]));
     let mut re_set = [false; 4];
     let mut n_set = [false; 2];
-    re_set[re0] = true;
-    n_set[n0] = true;
+    if let Some(slot) = re_set.get_mut(re0) {
+        *slot = true;
+    }
+    if let Some(slot) = n_set.get_mut(n0) {
+        *slot = true;
+    }
     let mut an = Analysis::empty();
     for (k, at) in ZUKAUSKAS_RE_SEAMS.iter().enumerate() {
         if near(re, *at, sre) {
-            re_set[k] = true;
-            re_set[k + 1] = true;
+            for slot in re_set.iter_mut().skip(k).take(2) {
+                *slot = true;
+            }
             let s = zukauskas_side(*at, pr, pw, k + 1, n0) - zukauskas_side(*at, pr, pw, k, n0);
             an.step = an.step.max(libm::fabs(s));
             an.seam = Some("re");
@@ -402,7 +407,7 @@ fn zukauskas_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, 
             }
         }
     }
-    Ok(an)
+    an
 }
 
 uncertain_fn!(
@@ -411,5 +416,5 @@ uncertain_fn!(
     zukauskas_cylinder_nusselt,
     3,
     [re, pr, pr_wall],
-    zukauskas_analysis
+    |x, c| Ok(zukauskas_analysis(x, c))
 );

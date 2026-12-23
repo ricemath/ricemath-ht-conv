@@ -290,7 +290,7 @@ fn hollands_side<T: Float>(ra: T, on1: bool, on2: bool) -> T {
     (T::ONE + T::from_f64(1.44) * t1) + t2
 }
 
-fn hollands_analysis(x: &[f64; 1], cov: &[[f64; 1]; 1]) -> Result<Analysis<1>, Error> {
+fn hollands_analysis(x: [f64; 1], cov: [[f64; 1]; 1]) -> Analysis<1> {
     let ra = x[0];
     let sd = libm::sqrt(cov[0][0]);
     let on1 = ra > 1708.0;
@@ -312,10 +312,10 @@ fn hollands_analysis(x: &[f64; 1], cov: &[[f64; 1]; 1]) -> Result<Analysis<1>, E
     }
     for a in opts1.iter().flatten() {
         for b in opts2.iter().flatten() {
-            an.push(gradient_of(x, |d| hollands_side(d[0], *a, *b)));
+            an.push(gradient_of(&x, |d| hollands_side(d[0], *a, *b)));
         }
     }
-    Ok(an)
+    an
 }
 
 uncertain_fn!(
@@ -324,7 +324,7 @@ uncertain_fn!(
     hollands_horizontal_enclosure_nusselt,
     1,
     [ra],
-    hollands_analysis
+    |x, c| Ok(hollands_analysis(*x, *c))
 );
 
 /// The Catton formula for `h_over_l < 2` (side 0) or `>= 2` (side 1).
@@ -337,11 +337,11 @@ fn catton_side<T: Float>(ra: T, pr: T, h_over_l: T, side: usize) -> T {
     }
 }
 
-fn catton_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, Error> {
+fn catton_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
     let [ra, pr, h] = *x;
-    let side0 = usize::from(h >= 2.0);
+    let first = usize::from(h >= 2.0);
     let mut an = Analysis::empty();
-    let mut sides = [side0 == 0, side0 == 1];
+    let mut sides = [first == 0, first == 1];
     if near(h, 2.0, libm::sqrt(cov[2][2])) {
         sides = [true, true];
         let s = catton_side(ra, pr, 2.0, 1) - catton_side(ra, pr, 2.0, 0);
@@ -353,7 +353,7 @@ fn catton_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, Err
             an.push(gradient_of(x, |d| catton_side(d[0], d[1], d[2], side)));
         }
     }
-    Ok(an)
+    an
 }
 
 uncertain_fn!(
@@ -362,5 +362,5 @@ uncertain_fn!(
     catton_vertical_enclosure_nusselt,
     3,
     [ra, pr, h_over_l],
-    catton_analysis
+    |x, c| Ok(catton_analysis(x, c))
 );
