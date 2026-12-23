@@ -456,6 +456,15 @@ mkdir -p "target/java-native/native/linux-$java_arch"
 cp target/release/libricemath_ht_conv_capi.so "target/java-native/native/linux-$java_arch/"
 bash java/package.sh
 
+step "C#: required tool, build without a package source, format check, replay tests"
+require_tool dotnet
+mkdir -p target/csharp
+dotnet restore csharp/tests/RiceMath.HtConv.Tests.csproj --source "$PWD/target/csharp" --nologo
+dotnet build csharp/tests/RiceMath.HtConv.Tests.csproj --no-restore -c Release --nologo -warnaserror
+dotnet format csharp/tests/RiceMath.HtConv.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" \
+  dotnet target/csharp/RiceMath.HtConv.Tests/bin/Release/net10.0/RiceMath.HtConv.Tests.dll
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
