@@ -439,7 +439,7 @@ macro_rules! dittus_boelter_forms {
         ///
         /// - [`dittus_boelter_nusselt_u`]: one `Measured` for each input.
         /// - [`dittus_boelter_nusselt`]: the plain call.
-        pub fn dittus_boelter_nusselt_propagate<T: Float>(
+        pub fn $propagate<T: Float>(
             values: &[T; 2],
             std_devs: &[T; 2],
             correlation: Option<&[[T; 2]; 2]>,
@@ -449,7 +449,7 @@ macro_rules! dittus_boelter_forms {
         }
     };
 }
-dittus_boelter_forms!();
+dittus_boelter_forms!(dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate);
 
 #[cfg(test)]
 mod tests {
