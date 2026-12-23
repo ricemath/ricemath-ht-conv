@@ -1,0 +1,121 @@
+"""Reference derivatives for the `_u` functions, computed at 50 digits with mpmath.
+
+Each formula is written from the correlation in `spec/` and the module docs, not from the
+Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per function and point:
+function, inputs, value, partial derivatives (all comma separated, 17 significant digits).
+Run: python3 -I tools/oracle/uncertain_reference.py
+"""
+import sys
+from pathlib import Path
+
+import mpmath
+from mpmath import mp, mpf
+
+mp.dps = 50
+
+
+def q(pr):
+    return (pr / (mpf("0.861") + pr)) ** mpf("0.25")
+
+
+def cyl(ra, pr, r):
+    x = (r - 1) / 2
+    s = 1 + r ** mpf("-0.6")
+    return mpf("0.386") * q(pr) * mpmath.log(r) * ra ** mpf("0.25") / (x ** mpf("0.75") * s ** mpf("1.25"))
+
+
+def sph(ra, pr, r):
+    x = (r - 1) / 2
+    s = 1 + r ** mpf("-1.4")
+    return mpf("0.74") * q(pr) * (x * ra) ** mpf("0.25") / (r * s ** mpf("1.25"))
+
+
+def churchill_bernstein(re, pr):
+    w = (mpf("0.4") / pr) ** (mpf(1) / 3)
+    a = mpf("0.62") * mpmath.sqrt(re) * pr ** (mpf(1) / 3)
+    return mpf("0.3") + a / (1 + w * w) ** mpf("0.25") * (1 + (re / 282000) ** mpf("0.625")) ** mpf("0.8")
+
+
+def zukauskas(re, pr, pw):
+    c, m = [(0.75, 0.4), (0.51, 0.5), (0.26, 0.6), (0.076, 0.7)][sum(re >= a for a in (40, 1000, 200000))]
+    n = mpf("0.37") if pr <= 10 else mpf("0.36")
+    return mpf(c) * re ** mpf(m) * pr ** n * (pr / pw) ** mpf("0.25")
+
+
+def whitaker(re, pr, vr):
+    return 2 + (mpf("0.4") * mpmath.sqrt(re) + mpf("0.06") * re ** (mpf(2) / 3)) * pr ** mpf("0.4") * vr ** mpf("0.25")
+
+
+def fand(re, pr):
+    return (mpf("0.35") + mpf("0.34") * mpmath.sqrt(re) + mpf("0.15") * re ** mpf("0.58")) * pr ** mpf("0.3")
+
+
+def perkins(re, pr, vr):
+    return (mpf("0.31") * mpmath.sqrt(re) + mpf("0.11") * re ** mpf("0.67")) * pr ** mpf("0.4") * vr ** mpf("0.25")
+
+
+def sanitjai(re, pr):
+    blend = mpf("6.5") ** -5 * mpmath.exp(-re / 1000) + (mpf("0.031") * re ** mpf("0.8")) ** -5
+    return mpf("0.446") * mpmath.sqrt(re) * pr ** mpf("0.35") + mpf("0.528") * blend ** mpf("-0.2") * pr ** mpf("0.42")
+
+
+def hollands(ra):
+    t1 = 1 - 1708 / ra if ra > 1708 else mpf(0)
+    t2 = max((ra / 5830) ** (mpf(1) / 3) - 1, mpf(0))
+    return 1 + mpf("1.44") * t1 + t2
+
+
+def globe(ra, pr):
+    return mpf("0.069") * ra ** (mpf(1) / 3) * pr ** mpf("0.074")
+
+
+def catton(ra, pr, h):
+    g = pr / (mpf("0.2") + pr) * ra
+    if h < 2:
+        return mpf("0.18") * g ** mpf("0.29")
+    return mpf("0.22") * g ** mpf("0.28") / h ** mpf("0.25")
+
+
+def macgregor(ra, pr, h):
+    return mpf("0.42") * ra ** mpf("0.25") * pr ** mpf("0.012") / h ** mpf("0.3")
+
+
+def fin(ml, tip):
+    # Efficiency of a straight fin with a convective tip; tip = h / (m k) (0 is adiabatic).
+    t = mpmath.tanh(ml)
+    return (t + tip) / (ml * (1 + tip * t))
+
+
+CASES = [
+    ("concentric_cylinders_conductivity_ratio", cyl, [[1e5, 0.7, 2.0], [3e4, 5.0, 1.5]]),
+    ("concentric_spheres_conductivity_ratio", sph, [[1e4, 0.7, 2.0], [3e3, 5.0, 1.5]]),
+    ("churchill_bernstein_cylinder_nusselt", churchill_bernstein, [[5e3, 0.7], [100.0, 5.0]]),
+    ("zukauskas_cylinder_nusselt", zukauskas, [[5e3, 0.7, 0.9], [20.0, 12.0, 11.0]]),
+    ("whitaker_sphere_nusselt", whitaker, [[5e3, 0.9, 1.5], [100.0, 5.0, 2.0]]),
+    ("fand_cylinder_nusselt", fand, [[50.0, 0.7], [1e4, 5.0]]),
+    ("perkins_leppert_cylinder_nusselt", perkins, [[5e3, 2.0, 1.2], [5e4, 5.0, 2.0]]),
+    ("sanitjai_goldstein_cylinder_nusselt", sanitjai, [[5e3, 2.0], [4e4, 10.0]]),
+    ("hollands_horizontal_enclosure_nusselt", hollands, [[1e4], [3000.0]]),
+    ("globe_dropkin_horizontal_enclosure_nusselt", globe, [[1e6, 0.7], [1e8, 5.0]]),
+    ("catton_vertical_enclosure_nusselt", catton, [[1e5, 0.7, 1.2], [1e5, 0.7, 4.0]]),
+    ("macgregor_emery_vertical_enclosure_nusselt", macgregor, [[1e5, 5.0, 20.0], [1e6, 50.0, 30.0]]),
+    ("straight_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[1.3], [0.4]]),
+    ("pin_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[0.7], [2.0]]),
+    ("straight_fin_efficiency_convective_tip", fin, [[1.3, 0.2], [0.7, 3.0]]),
+    ("pin_fin_efficiency_convective_tip", fin, [[0.7, 1.0], [2.0, 0.5]]),
+]
+
+
+def main(out):
+    rows = ["function\tinputs\tvalue\tgradient"]
+    for name, f, points in CASES:
+        for p in points:
+            x = [mpf(v) for v in p]
+            value = f(*x)
+            grad = [mpmath.diff(lambda t, i=i: f(*[t if j == i else x[j] for j in range(len(x))]), x[i]) for i in range(len(x))]
+            rows.append("\t".join([name, ",".join(repr(v) for v in p), mpmath.nstr(value, 17), ",".join(mpmath.nstr(g, 17) for g in grad)]))
+    Path(out).write_text("\n".join(rows) + "\n")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv")

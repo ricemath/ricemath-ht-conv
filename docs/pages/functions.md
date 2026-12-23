@@ -1777,7 +1777,7 @@ The `_u` forms are in the modules of the plain functions: `concentric_cylinders_
 
 **In plain words:** Makes a measured number from a value and its standard deviation. The standard deviation says how far the value may be off.
 
-**More detail:** A measured number is one value with one spread. The `new` method refuses a spread that is negative, infinite or not a number.
+**More detail:** A measured number is one value with one spread. The spread must be zero or greater. The [new method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L54) refuses a spread that is negative, infinite or not a number.
 
 **How it fits:** Use [exact](#exact) for a number with no spread.
 
@@ -1796,7 +1796,7 @@ The `_u` forms are in the modules of the plain functions: `concentric_cylinders_
 
 **In plain words:** Makes a measured number that has no spread. Use it for an input that you know exactly.
 
-**More detail:** An exact input adds nothing to the spread of the result.
+**More detail:** An exact input adds nothing to the spread of the result. Its derivative is still in the full gradient. The [exact method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L79) stores a spread of zero.
 
 **How it fits:** Use [new](#new) when the input has a spread.
 
@@ -1814,7 +1814,7 @@ The `_u` forms are in the modules of the plain functions: `concentric_cylinders_
 
 **In plain words:** Reads the number from a measured number.
 
-**More detail:** The value of an uncertain result has the same bits as the plain result.
+**More detail:** The value of an uncertain result has the same bits as the plain result. This method reads the stored number. The [value method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L103) changes nothing.
 
 **How it fits:** Use [std_dev](#std_dev) to read the spread.
 
@@ -1832,7 +1832,7 @@ The `_u` forms are in the modules of the plain functions: `concentric_cylinders_
 
 **In plain words:** Reads the spread from a measured number.
 
-**More detail:** The spread has the unit of the value; for a temperature it is a difference.
+**More detail:** The spread has the unit of the value. For a temperature it is a difference. The [std dev method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/uncertain.rs#L124) reads the stored spread.
 
 **How it fits:** Use [value](#value) to read the number.
 
