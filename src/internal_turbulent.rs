@@ -372,7 +372,7 @@ fn dittus_boelter_run<T: Float>(
 
 /// The two public forms of the Dittus-Boelter correlation for numbers with an uncertainty.
 macro_rules! dittus_boelter_forms {
-    () => {
+    ($u:ident, $propagate:ident) => {
         /// The same function for numbers with an uncertainty: one `Measured` for `re` and for `pr`,
         /// then the plain `heat_flow`. The value has the bits of the plain result.
         ///
@@ -402,7 +402,7 @@ macro_rules! dittus_boelter_forms {
         ///
         /// - [`dittus_boelter_nusselt`]: the plain call.
         /// - [`dittus_boelter_nusselt_propagate`]: the lower-level form with the gradient.
-        pub fn dittus_boelter_nusselt_u<T: Float>(
+        pub fn $u<T: Float>(
             re: Measured<T>,
             pr: Measured<T>,
             heat_flow: HeatFlow,
