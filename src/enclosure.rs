@@ -53,8 +53,8 @@
 
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
-use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 use crate::float::Float;
+use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 
 /// Hollands' horizontal air-layer Nusselt number,
 /// `1 + 1.44 [1 - 1708/Ra]+ + [(Ra/5830)^(1/3) - 1]+`, where `[x]+ = max(x, 0)`.
@@ -260,14 +260,33 @@ pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
         .value(nu)
 }
 
-
-uncertain_smooth!(globe_dropkin_horizontal_enclosure_nusselt_u, globe_dropkin_horizontal_enclosure_nusselt_propagate, globe_dropkin_horizontal_enclosure_nusselt, 2, [ra, pr]);
-uncertain_smooth!(macgregor_emery_vertical_enclosure_nusselt_u, macgregor_emery_vertical_enclosure_nusselt_propagate, macgregor_emery_vertical_enclosure_nusselt, 3, [ra, pr, h_over_l]);
+uncertain_smooth!(
+    globe_dropkin_horizontal_enclosure_nusselt_u,
+    globe_dropkin_horizontal_enclosure_nusselt_propagate,
+    globe_dropkin_horizontal_enclosure_nusselt,
+    2,
+    [ra, pr]
+);
+uncertain_smooth!(
+    macgregor_emery_vertical_enclosure_nusselt_u,
+    macgregor_emery_vertical_enclosure_nusselt_propagate,
+    macgregor_emery_vertical_enclosure_nusselt,
+    3,
+    [ra, pr, h_over_l]
+);
 
 /// The Hollands formula with the terms `t1` and `t2` switched on or off.
 fn hollands_side<T: Float>(ra: T, on1: bool, on2: bool) -> T {
-    let t1 = if on1 { T::ONE - T::from_f64(1708.0) / ra } else { T::ZERO };
-    let t2 = if on2 { (ra / T::from_f64(5830.0)).cbrt() - T::ONE } else { T::ZERO };
+    let t1 = if on1 {
+        T::ONE - T::from_f64(1708.0) / ra
+    } else {
+        T::ZERO
+    };
+    let t2 = if on2 {
+        (ra / T::from_f64(5830.0)).cbrt() - T::ONE
+    } else {
+        T::ZERO
+    };
     (T::ONE + T::from_f64(1.44) * t1) + t2
 }
 
@@ -299,7 +318,14 @@ fn hollands_analysis(x: &[f64; 1], cov: &[[f64; 1]; 1]) -> Result<Analysis<1>, E
     Ok(an)
 }
 
-uncertain_fn!(hollands_horizontal_enclosure_nusselt_u, hollands_horizontal_enclosure_nusselt_propagate, hollands_horizontal_enclosure_nusselt, 1, [ra], hollands_analysis);
+uncertain_fn!(
+    hollands_horizontal_enclosure_nusselt_u,
+    hollands_horizontal_enclosure_nusselt_propagate,
+    hollands_horizontal_enclosure_nusselt,
+    1,
+    [ra],
+    hollands_analysis
+);
 
 /// The Catton formula for `h_over_l < 2` (side 0) or `>= 2` (side 1).
 fn catton_side<T: Float>(ra: T, pr: T, h_over_l: T, side: usize) -> T {
@@ -330,4 +356,11 @@ fn catton_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, Err
     Ok(an)
 }
 
-uncertain_fn!(catton_vertical_enclosure_nusselt_u, catton_vertical_enclosure_nusselt_propagate, catton_vertical_enclosure_nusselt, 3, [ra, pr, h_over_l], catton_analysis);
+uncertain_fn!(
+    catton_vertical_enclosure_nusselt_u,
+    catton_vertical_enclosure_nusselt_propagate,
+    catton_vertical_enclosure_nusselt,
+    3,
+    [ra, pr, h_over_l],
+    catton_analysis
+);

@@ -551,7 +551,12 @@ fn limit_warning<const N: usize>(
     est_flag: Option<&'static str>,
     plain: &dyn Fn([f64; N]) -> Result<Estimate<f64>, Error>,
 ) -> Option<Warning> {
-    let near = |input| Some(Warning { kind: WarningKind::NearLimit, input });
+    let near = |input| {
+        Some(Warning {
+            kind: WarningKind::NearLimit,
+            input,
+        })
+    };
     if let Some(name) = est_flag {
         return near(name);
     }

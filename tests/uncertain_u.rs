@@ -29,16 +29,28 @@ fn fd<const N: usize>(
 fn check<const N: usize>(
     name: &str,
     f: &dyn Fn([f64; N]) -> Result<Estimate<f64>, Error>,
-    prop: &dyn Fn(&[f64; N], &[f64; N]) -> Result<ricemath_ht_conv::Propagated<f64, N>, UncertainError>,
+    prop: &dyn Fn(
+        &[f64; N],
+        &[f64; N],
+    ) -> Result<ricemath_ht_conv::Propagated<f64, N>, UncertainError>,
     x: [f64; N],
 ) {
     let sd = x.map(|v| v * 1e-4);
     let p = prop(&x, &sd).unwrap();
-    assert_eq!(p.output.value.to_bits(), f(x).unwrap().value.to_bits(), "{name} bits");
+    assert_eq!(
+        p.output.value.to_bits(),
+        f(x).unwrap().value.to_bits(),
+        "{name} bits"
+    );
     let g = fd(f, x);
     for i in 0..N {
         let tol = 1e-5 * g[i].abs().max(1e-12);
-        assert!((p.gradient[i] - g[i]).abs() <= tol, "{name} d/dx{i}: {} vs {}", p.gradient[i], g[i]);
+        assert!(
+            (p.gradient[i] - g[i]).abs() <= tol,
+            "{name} d/dx{i}: {} vs {}",
+            p.gradient[i],
+            g[i]
+        );
     }
     let zero = prop(&x, &[0.0; N]).unwrap();
     assert_eq!(zero.output.std_dev, 0.0, "{name} exact");
@@ -47,25 +59,115 @@ fn check<const N: usize>(
 
 #[test]
 fn gradients_match_differences_and_bits_equal_plain() {
-    check("cyl", &|[a, b, c]| concentric_cylinders_conductivity_ratio(a, b, c), &|v, s| concentric_cylinders_conductivity_ratio_propagate(v, s, None), [1e5, 0.7, 2.0]);
-    check("sph", &|[a, b, c]| concentric_spheres_conductivity_ratio(a, b, c), &|v, s| concentric_spheres_conductivity_ratio_propagate(v, s, None), [1e5, 0.7, 2.0]);
-    check("cb", &|[a, b]| churchill_bernstein_cylinder_nusselt(a, b), &|v, s| churchill_bernstein_cylinder_nusselt_propagate(v, s, None), [5e3, 0.7]);
-    check("zuk", &|[a, b, c]| zukauskas_cylinder_nusselt(a, b, c), &|v, s| zukauskas_cylinder_nusselt_propagate(v, s, None), [5e3, 0.7, 0.9]);
-    check("whit", &|[a, b, c]| whitaker_sphere_nusselt(a, b, c), &|v, s| whitaker_sphere_nusselt_propagate(v, s, None), [5e3, 0.9, 1.5]);
-    check("fand", &|[a, b]| fand_cylinder_nusselt(a, b), &|v, s| fand_cylinder_nusselt_propagate(v, s, None), [50.0, 0.7]);
-    check("perk", &|[a, b, c]| perkins_leppert_cylinder_nusselt(a, b, c), &|v, s| perkins_leppert_cylinder_nusselt_propagate(v, s, None), [5e3, 2.0, 1.2]);
-    check("san", &|[a, b]| sanitjai_goldstein_cylinder_nusselt(a, b), &|v, s| sanitjai_goldstein_cylinder_nusselt_propagate(v, s, None), [5e3, 2.0]);
-    check("holl", &|[a]| hollands_horizontal_enclosure_nusselt(a), &|v, s| hollands_horizontal_enclosure_nusselt_propagate(v, s, None), [1e4]);
-    check("holl_lo", &|[a]| hollands_horizontal_enclosure_nusselt(a), &|v, s| hollands_horizontal_enclosure_nusselt_propagate(v, s, None), [3000.0]);
-    check("globe", &|[a, b]| globe_dropkin_horizontal_enclosure_nusselt(a, b), &|v, s| globe_dropkin_horizontal_enclosure_nusselt_propagate(v, s, None), [1e6, 0.7]);
-    check("catt_lo", &|[a, b, c]| catton_vertical_enclosure_nusselt(a, b, c), &|v, s| catton_vertical_enclosure_nusselt_propagate(v, s, None), [1e5, 0.7, 1.2]);
-    check("catt_hi", &|[a, b, c]| catton_vertical_enclosure_nusselt(a, b, c), &|v, s| catton_vertical_enclosure_nusselt_propagate(v, s, None), [1e5, 0.7, 4.0]);
-    check("mac", &|[a, b, c]| macgregor_emery_vertical_enclosure_nusselt(a, b, c), &|v, s| macgregor_emery_vertical_enclosure_nusselt_propagate(v, s, None), [1e5, 5.0, 20.0]);
-    check("sfa", &|[a]| straight_fin_efficiency_adiabatic_tip(a), &|v, s| straight_fin_efficiency_adiabatic_tip_propagate(v, s, None), [1.3]);
-    check("pfa", &|[a]| pin_fin_efficiency_adiabatic_tip(a), &|v, s| pin_fin_efficiency_adiabatic_tip_propagate(v, s, None), [0.7]);
+    check(
+        "cyl",
+        &|[a, b, c]| concentric_cylinders_conductivity_ratio(a, b, c),
+        &|v, s| concentric_cylinders_conductivity_ratio_propagate(v, s, None),
+        [1e5, 0.7, 2.0],
+    );
+    check(
+        "sph",
+        &|[a, b, c]| concentric_spheres_conductivity_ratio(a, b, c),
+        &|v, s| concentric_spheres_conductivity_ratio_propagate(v, s, None),
+        [1e5, 0.7, 2.0],
+    );
+    check(
+        "cb",
+        &|[a, b]| churchill_bernstein_cylinder_nusselt(a, b),
+        &|v, s| churchill_bernstein_cylinder_nusselt_propagate(v, s, None),
+        [5e3, 0.7],
+    );
+    check(
+        "zuk",
+        &|[a, b, c]| zukauskas_cylinder_nusselt(a, b, c),
+        &|v, s| zukauskas_cylinder_nusselt_propagate(v, s, None),
+        [5e3, 0.7, 0.9],
+    );
+    check(
+        "whit",
+        &|[a, b, c]| whitaker_sphere_nusselt(a, b, c),
+        &|v, s| whitaker_sphere_nusselt_propagate(v, s, None),
+        [5e3, 0.9, 1.5],
+    );
+    check(
+        "fand",
+        &|[a, b]| fand_cylinder_nusselt(a, b),
+        &|v, s| fand_cylinder_nusselt_propagate(v, s, None),
+        [50.0, 0.7],
+    );
+    check(
+        "perk",
+        &|[a, b, c]| perkins_leppert_cylinder_nusselt(a, b, c),
+        &|v, s| perkins_leppert_cylinder_nusselt_propagate(v, s, None),
+        [5e3, 2.0, 1.2],
+    );
+    check(
+        "san",
+        &|[a, b]| sanitjai_goldstein_cylinder_nusselt(a, b),
+        &|v, s| sanitjai_goldstein_cylinder_nusselt_propagate(v, s, None),
+        [5e3, 2.0],
+    );
+    check(
+        "holl",
+        &|[a]| hollands_horizontal_enclosure_nusselt(a),
+        &|v, s| hollands_horizontal_enclosure_nusselt_propagate(v, s, None),
+        [1e4],
+    );
+    check(
+        "holl_lo",
+        &|[a]| hollands_horizontal_enclosure_nusselt(a),
+        &|v, s| hollands_horizontal_enclosure_nusselt_propagate(v, s, None),
+        [3000.0],
+    );
+    check(
+        "globe",
+        &|[a, b]| globe_dropkin_horizontal_enclosure_nusselt(a, b),
+        &|v, s| globe_dropkin_horizontal_enclosure_nusselt_propagate(v, s, None),
+        [1e6, 0.7],
+    );
+    check(
+        "catt_lo",
+        &|[a, b, c]| catton_vertical_enclosure_nusselt(a, b, c),
+        &|v, s| catton_vertical_enclosure_nusselt_propagate(v, s, None),
+        [1e5, 0.7, 1.2],
+    );
+    check(
+        "catt_hi",
+        &|[a, b, c]| catton_vertical_enclosure_nusselt(a, b, c),
+        &|v, s| catton_vertical_enclosure_nusselt_propagate(v, s, None),
+        [1e5, 0.7, 4.0],
+    );
+    check(
+        "mac",
+        &|[a, b, c]| macgregor_emery_vertical_enclosure_nusselt(a, b, c),
+        &|v, s| macgregor_emery_vertical_enclosure_nusselt_propagate(v, s, None),
+        [1e5, 5.0, 20.0],
+    );
+    check(
+        "sfa",
+        &|[a]| straight_fin_efficiency_adiabatic_tip(a),
+        &|v, s| straight_fin_efficiency_adiabatic_tip_propagate(v, s, None),
+        [1.3],
+    );
+    check(
+        "pfa",
+        &|[a]| pin_fin_efficiency_adiabatic_tip(a),
+        &|v, s| pin_fin_efficiency_adiabatic_tip_propagate(v, s, None),
+        [0.7],
+    );
     for tip in [0.2, 1.0, 3.0] {
-        check("sfc", &|[a, b]| straight_fin_efficiency_convective_tip(a, b), &|v, s| straight_fin_efficiency_convective_tip_propagate(v, s, None), [1.3, tip]);
-        check("pfc", &|[a, b]| pin_fin_efficiency_convective_tip(a, b), &|v, s| pin_fin_efficiency_convective_tip_propagate(v, s, None), [0.7, tip]);
+        check(
+            "sfc",
+            &|[a, b]| straight_fin_efficiency_convective_tip(a, b),
+            &|v, s| straight_fin_efficiency_convective_tip_propagate(v, s, None),
+            [1.3, tip],
+        );
+        check(
+            "pfc",
+            &|[a, b]| pin_fin_efficiency_convective_tip(a, b),
+            &|v, s| pin_fin_efficiency_convective_tip_propagate(v, s, None),
+            [0.7, tip],
+        );
     }
 }
 
@@ -105,8 +207,17 @@ fn monte_carlo_with_correlated_inputs() {
     let (x, sd, rho) = ([5e3, 2.0], [100.0, 0.1], 0.8);
     let r = [[1.0, rho], [rho, 1.0]];
     let p = sanitjai_goldstein_cylinder_nusselt_propagate(&x, &sd, Some(&r)).unwrap();
-    let mc = mc_std(&|a, b| sanitjai_goldstein_cylinder_nusselt(a, b).unwrap().value, x, sd, rho);
-    assert!((p.output.std_dev / mc - 1.0).abs() < 0.02, "{} vs {mc}", p.output.std_dev);
+    let mc = mc_std(
+        &|a, b| sanitjai_goldstein_cylinder_nusselt(a, b).unwrap().value,
+        x,
+        sd,
+        rho,
+    );
+    assert!(
+        (p.output.std_dev / mc - 1.0).abs() < 0.02,
+        "{} vs {mc}",
+        p.output.std_dev
+    );
     let p0 = sanitjai_goldstein_cylinder_nusselt_propagate(&x, &sd, None).unwrap();
     assert!((p0.output.std_dev - p.output.std_dev).abs() > 1e-3 * p0.output.std_dev);
 }
@@ -116,17 +227,33 @@ fn monte_carlo_smooth_functions() {
     let cases: [(&dyn Fn(f64, f64) -> f64, &dyn Fn(f64, f64) -> f64, [f64; 2]); 3] = [
         (
             &|a, b| fand_cylinder_nusselt(a, b).unwrap().value,
-            &|a, b| fand_cylinder_nusselt_u(m(a, 2.0), m(b, 0.02)).unwrap().std_dev,
+            &|a, b| {
+                fand_cylinder_nusselt_u(m(a, 2.0), m(b, 0.02))
+                    .unwrap()
+                    .std_dev
+            },
             [50.0, 0.7],
         ),
         (
             &|a, b| churchill_bernstein_cylinder_nusselt(a, b).unwrap().value,
-            &|a, b| churchill_bernstein_cylinder_nusselt_u(m(a, 100.0), m(b, 0.02)).unwrap().std_dev,
+            &|a, b| {
+                churchill_bernstein_cylinder_nusselt_u(m(a, 100.0), m(b, 0.02))
+                    .unwrap()
+                    .std_dev
+            },
             [5e3, 0.7],
         ),
         (
-            &|a, b| globe_dropkin_horizontal_enclosure_nusselt(a, b).unwrap().value,
-            &|a, b| globe_dropkin_horizontal_enclosure_nusselt_u(m(a, 1e4), m(b, 0.02)).unwrap().std_dev,
+            &|a, b| {
+                globe_dropkin_horizontal_enclosure_nusselt(a, b)
+                    .unwrap()
+                    .value
+            },
+            &|a, b| {
+                globe_dropkin_horizontal_enclosure_nusselt_u(m(a, 1e4), m(b, 0.02))
+                    .unwrap()
+                    .std_dev
+            },
             [1e6, 0.7],
         ),
     ];
@@ -148,7 +275,9 @@ fn corner_gives_warning_and_not_less_than_monte_carlo() {
         let (mut s, mut s2) = (0.0, 0.0);
         let n = 100_000;
         for _ in 0..n {
-            let v = hollands_horizontal_enclosure_nusselt(1700.0 + 200.0 * rng.next()).unwrap().value;
+            let v = hollands_horizontal_enclosure_nusselt(1700.0 + 200.0 * rng.next())
+                .unwrap()
+                .value;
             s += v;
             s2 += v * v;
         }
@@ -169,7 +298,12 @@ fn jump_is_unavailable() {
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
     // Far from the seam it works, and with exact inputs there is no jump.
     assert!(zukauskas_cylinder_nusselt_u(m(5000.0, 50.0), m(0.7, 0.01), m(0.7, 0.01)).is_ok());
-    assert_eq!(zukauskas_cylinder_nusselt_u(m(1000.0, 0.0), m(0.7, 0.0), m(0.7, 0.0)).unwrap().std_dev, 0.0);
+    assert_eq!(
+        zukauskas_cylinder_nusselt_u(m(1000.0, 0.0), m(0.7, 0.0), m(0.7, 0.0))
+            .unwrap()
+            .std_dev,
+        0.0
+    );
 }
 
 #[test]
@@ -181,17 +315,27 @@ fn near_limit_names_the_input() {
     assert!(u.warning.is_none());
     assert!(u.to_string().contains("+/-"));
     // Nominal value outside the domain is an error, as in the plain call.
-    assert!(matches!(fand_cylinder_nusselt_u(m(-1.0, 0.1), m(0.7, 0.0)), Err(UncertainError::Plain(_))));
+    assert!(matches!(
+        fand_cylinder_nusselt_u(m(-1.0, 0.1), m(0.7, 0.0)),
+        Err(UncertainError::Plain(_))
+    ));
 }
 
 #[test]
 fn bad_inputs() {
-    assert_eq!(Measured::new(1.0, -1.0), Err(UncertainError::BadStdDev { input: "" }));
+    assert_eq!(
+        Measured::new(1.0, -1.0),
+        Err(UncertainError::BadStdDev { input: "" })
+    );
     assert!(Measured::new(1.0, f64::NAN).is_err());
     assert_eq!(Measured::<f64>::exact(2.0).std_dev(), 0.0);
     let x = [50.0, 0.7];
     let sd = [1.0, 0.1];
-    for r in [[[1.0, 0.5], [0.4, 1.0]], [[1.0, 0.5], [0.5, 0.9]], [[1.0, 1.5], [1.5, 1.0]]] {
+    for r in [
+        [[1.0, 0.5], [0.4, 1.0]],
+        [[1.0, 0.5], [0.5, 0.9]],
+        [[1.0, 1.5], [1.5, 1.0]],
+    ] {
         assert!(matches!(
             fand_cylinder_nusselt_propagate(&x, &sd, Some(&r)),
             Err(UncertainError::BadCorrelation { .. })
@@ -203,8 +347,18 @@ fn bad_inputs() {
 
 #[test]
 fn f32_forms_keep_the_plain_bits() {
-    let u = fand_cylinder_nusselt_u(Measured::new(50.0_f32, 1.0).unwrap(), Measured::exact(0.7_f32)).unwrap();
-    assert_eq!(u.value.to_bits(), fand_cylinder_nusselt(50.0_f32, 0.7_f32).unwrap().value.to_bits());
+    let u = fand_cylinder_nusselt_u(
+        Measured::new(50.0_f32, 1.0).unwrap(),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(
+        u.value.to_bits(),
+        fand_cylinder_nusselt(50.0_f32, 0.7_f32)
+            .unwrap()
+            .value
+            .to_bits()
+    );
     assert!(u.std_dev > 0.0);
 }
 
@@ -220,29 +374,85 @@ fn reference_derivatives_replay() {
         let value: f64 = c[2].parse().unwrap();
         let sd = vec![0.0; x.len()];
         let got = match (c[0], x.as_slice()) {
-            ("concentric_cylinders_conductivity_ratio", &[a, b, d]) => concentric_cylinders_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("concentric_spheres_conductivity_ratio", &[a, b, d]) => concentric_spheres_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("churchill_bernstein_cylinder_nusselt", &[a, b]) => churchill_bernstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("zukauskas_cylinder_nusselt", &[a, b, d]) => zukauskas_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("whitaker_sphere_nusselt", &[a, b, d]) => whitaker_sphere_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("fand_cylinder_nusselt", &[a, b]) => fand_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("perkins_leppert_cylinder_nusselt", &[a, b, d]) => perkins_leppert_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("sanitjai_goldstein_cylinder_nusselt", &[a, b]) => sanitjai_goldstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("hollands_horizontal_enclosure_nusselt", &[a]) => hollands_horizontal_enclosure_nusselt_propagate(&[a], &[0.0], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("globe_dropkin_horizontal_enclosure_nusselt", &[a, b]) => globe_dropkin_horizontal_enclosure_nusselt_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("catton_vertical_enclosure_nusselt", &[a, b, d]) => catton_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("macgregor_emery_vertical_enclosure_nusselt", &[a, b, d]) => macgregor_emery_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("straight_fin_efficiency_adiabatic_tip", &[a]) => straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("pin_fin_efficiency_adiabatic_tip", &[a]) => pin_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("straight_fin_efficiency_convective_tip", &[a, b]) => straight_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
-            ("pin_fin_efficiency_convective_tip", &[a, b]) => pin_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None).map(|p| (p.output.value, p.gradient.to_vec())),
+            ("concentric_cylinders_conductivity_ratio", &[a, b, d]) => {
+                concentric_cylinders_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("concentric_spheres_conductivity_ratio", &[a, b, d]) => {
+                concentric_spheres_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("churchill_bernstein_cylinder_nusselt", &[a, b]) => {
+                churchill_bernstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("zukauskas_cylinder_nusselt", &[a, b, d]) => {
+                zukauskas_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("whitaker_sphere_nusselt", &[a, b, d]) => {
+                whitaker_sphere_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("fand_cylinder_nusselt", &[a, b]) => {
+                fand_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("perkins_leppert_cylinder_nusselt", &[a, b, d]) => {
+                perkins_leppert_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("sanitjai_goldstein_cylinder_nusselt", &[a, b]) => {
+                sanitjai_goldstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("hollands_horizontal_enclosure_nusselt", &[a]) => {
+                hollands_horizontal_enclosure_nusselt_propagate(&[a], &[0.0], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("globe_dropkin_horizontal_enclosure_nusselt", &[a, b]) => {
+                globe_dropkin_horizontal_enclosure_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("catton_vertical_enclosure_nusselt", &[a, b, d]) => {
+                catton_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("macgregor_emery_vertical_enclosure_nusselt", &[a, b, d]) => {
+                macgregor_emery_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("straight_fin_efficiency_adiabatic_tip", &[a]) => {
+                straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("pin_fin_efficiency_adiabatic_tip", &[a]) => {
+                pin_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("straight_fin_efficiency_convective_tip", &[a, b]) => {
+                straight_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
+            ("pin_fin_efficiency_convective_tip", &[a, b]) => {
+                pin_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
+                    .map(|p| (p.output.value, p.gradient.to_vec()))
+            }
             other => panic!("unknown row {other:?}"),
         };
         let _ = sd;
         let (v, g) = got.unwrap();
-        assert!((v / value - 1.0).abs() < 1e-9, "{} value {v} vs {value}", c[0]);
+        assert!(
+            (v / value - 1.0).abs() < 1e-9,
+            "{} value {v} vs {value}",
+            c[0]
+        );
         for (a, b) in g.iter().zip(&want) {
-            assert!((a - b).abs() <= 1e-9 * b.abs().max(1e-300), "{} {line}: {a} vs {b}", c[0]);
+            assert!(
+                (a - b).abs() <= 1e-9 * b.abs().max(1e-300),
+                "{} {line}: {a} vs {b}",
+                c[0]
+            );
         }
         rows += 1;
     }

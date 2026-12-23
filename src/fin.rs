@@ -29,9 +29,9 @@
 //! remains. A local convergent Taylor series avoids cancellation at short
 //! lengths. Scaled Bessel derivations are in the crate-private module.
 
-use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 use crate::error::check_input;
 use crate::estimate::Range;
+use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 use crate::{Error, Estimate, Float};
 
 fn tangent<T: Float>(ml: T) -> T {
@@ -417,9 +417,20 @@ fn annular_short(xo: f64, delta: f64, b: f64, area: f64) -> f64 {
     (weighted / (delta * area)) / value
 }
 
-
-uncertain_smooth!(straight_fin_efficiency_adiabatic_tip_u, straight_fin_efficiency_adiabatic_tip_propagate, straight_fin_efficiency_adiabatic_tip, 1, [ml]);
-uncertain_smooth!(pin_fin_efficiency_adiabatic_tip_u, pin_fin_efficiency_adiabatic_tip_propagate, pin_fin_efficiency_adiabatic_tip, 1, [ml]);
+uncertain_smooth!(
+    straight_fin_efficiency_adiabatic_tip_u,
+    straight_fin_efficiency_adiabatic_tip_propagate,
+    straight_fin_efficiency_adiabatic_tip,
+    1,
+    [ml]
+);
+uncertain_smooth!(
+    pin_fin_efficiency_adiabatic_tip_u,
+    pin_fin_efficiency_adiabatic_tip_propagate,
+    pin_fin_efficiency_adiabatic_tip,
+    1,
+    [ml]
+);
 
 /// The two algebraic forms of the efficiency: `form` 0 for `tip_parameter >= ml`, 1 else.
 fn efficiency_form<T: Float>(ml: T, tip: T, form: usize) -> T {
@@ -448,5 +459,19 @@ fn efficiency_analysis(x: &[f64; 2], cov: &[[f64; 2]; 2]) -> Result<Analysis<2>,
     Ok(an)
 }
 
-uncertain_fn!(straight_fin_efficiency_convective_tip_u, straight_fin_efficiency_convective_tip_propagate, straight_fin_efficiency_convective_tip, 2, [ml, tip_parameter], efficiency_analysis);
-uncertain_fn!(pin_fin_efficiency_convective_tip_u, pin_fin_efficiency_convective_tip_propagate, pin_fin_efficiency_convective_tip, 2, [ml, tip_parameter], efficiency_analysis);
+uncertain_fn!(
+    straight_fin_efficiency_convective_tip_u,
+    straight_fin_efficiency_convective_tip_propagate,
+    straight_fin_efficiency_convective_tip,
+    2,
+    [ml, tip_parameter],
+    efficiency_analysis
+);
+uncertain_fn!(
+    pin_fin_efficiency_convective_tip_u,
+    pin_fin_efficiency_convective_tip_propagate,
+    pin_fin_efficiency_convective_tip,
+    2,
+    [ml, tip_parameter],
+    efficiency_analysis
+);

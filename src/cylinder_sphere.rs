@@ -53,8 +53,8 @@
 
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
-use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 use crate::float::Float;
+use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smooth};
 
 /// The mean Churchill-Bernstein cylinder Nusselt number,
 /// `0.3 + 0.62 Re^(1/2) Pr^(1/3) / (1 + (0.4/Pr)^(2/3))^(1/4)`
@@ -319,12 +319,41 @@ pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Est
         .value(nu)
 }
 
-
-uncertain_smooth!(churchill_bernstein_cylinder_nusselt_u, churchill_bernstein_cylinder_nusselt_propagate, churchill_bernstein_cylinder_nusselt, 2, [re, pr]);
-uncertain_smooth!(whitaker_sphere_nusselt_u, whitaker_sphere_nusselt_propagate, whitaker_sphere_nusselt, 3, [re, pr, viscosity_ratio]);
-uncertain_smooth!(fand_cylinder_nusselt_u, fand_cylinder_nusselt_propagate, fand_cylinder_nusselt, 2, [re, pr]);
-uncertain_smooth!(perkins_leppert_cylinder_nusselt_u, perkins_leppert_cylinder_nusselt_propagate, perkins_leppert_cylinder_nusselt, 3, [re, pr, viscosity_ratio]);
-uncertain_smooth!(sanitjai_goldstein_cylinder_nusselt_u, sanitjai_goldstein_cylinder_nusselt_propagate, sanitjai_goldstein_cylinder_nusselt, 2, [re, pr]);
+uncertain_smooth!(
+    churchill_bernstein_cylinder_nusselt_u,
+    churchill_bernstein_cylinder_nusselt_propagate,
+    churchill_bernstein_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    whitaker_sphere_nusselt_u,
+    whitaker_sphere_nusselt_propagate,
+    whitaker_sphere_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    fand_cylinder_nusselt_u,
+    fand_cylinder_nusselt_propagate,
+    fand_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    perkins_leppert_cylinder_nusselt_u,
+    perkins_leppert_cylinder_nusselt_propagate,
+    perkins_leppert_cylinder_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    sanitjai_goldstein_cylinder_nusselt_u,
+    sanitjai_goldstein_cylinder_nusselt_propagate,
+    sanitjai_goldstein_cylinder_nusselt,
+    2,
+    [re, pr]
+);
 
 /// The Zukauskas formula on one side of each seam: `re_side` 0 to 3 (the table row) and
 /// `n_side` 0 (`pr <= 10`) or 1.
@@ -376,4 +405,11 @@ fn zukauskas_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Result<Analysis<3>, 
     Ok(an)
 }
 
-uncertain_fn!(zukauskas_cylinder_nusselt_u, zukauskas_cylinder_nusselt_propagate, zukauskas_cylinder_nusselt, 3, [re, pr, pr_wall], zukauskas_analysis);
+uncertain_fn!(
+    zukauskas_cylinder_nusselt_u,
+    zukauskas_cylinder_nusselt_propagate,
+    zukauskas_cylinder_nusselt,
+    3,
+    [re, pr, pr_wall],
+    zukauskas_analysis
+);
