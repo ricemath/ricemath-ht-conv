@@ -228,7 +228,6 @@ static void errors(void) {
         rm_measured re = { 1e5, 1.0 }, pr = { 1.0, 0.0 };
         rm_measured_out r; rm_htconv_error_detail d;
         double v[2] = { 1e5, 1.0 }, s2[2] = { 1.0, 0.0 }, ov = 7, os = 7, g[2] = { 7, 7 }; int32_t note = 7;
-        double r0[3];
         memset(&r, 0x5A, sizeof r);
         CHECK((rm_ht_conv_colburn_nusselt_u(NULL, &pr, &r, &d) & 255) == 4 && d.code == 4, "null input");
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, &pr, NULL, &d) & 255) == 4, "null out");
@@ -244,7 +243,6 @@ static void errors(void) {
         CHECK((rm_ht_conv_colburn_nusselt_propagate(v, s2, NULL, &ov, NULL, &note, g, &d) & 255) == 4, "null out_std_dev");
         CHECK((rm_ht_conv_colburn_nusselt_propagate(v, s2, NULL, &ov, &os, NULL, g, &d) & 255) == 4, "null out_note");
         CHECK(ov == 7 && os == 7 && note == 7 && g[0] == 7 && g[1] == 7, "outputs unchanged on NULL");
-        r0[0] = 0;
         CHECK((rm_ht_conv_colburn_nusselt_propagate(v, s2, NULL, &ov, &os, &note, NULL, NULL) & 255) == 0, "NULL out_grad and detail");
     }
     {   /* a jump leaves no valid output */
