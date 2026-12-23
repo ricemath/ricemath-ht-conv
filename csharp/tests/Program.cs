@@ -17,6 +17,15 @@ internal static class Program
     private static int Main()
     {
         int failures = 0;
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_HT_CONV_LIB")))
+        {
+            string built = Path.Combine(Root, "target", "release", "libricemath_ht_conv_capi.so");
+            if (File.Exists(built))
+            {
+                Environment.SetEnvironmentVariable("RICEMATH_HT_CONV_LIB", built);
+            }
+        }
+
         foreach ((string name, Action test) in new (string, Action)[]
         {
             ("header coverage", Coverage),
@@ -127,7 +136,7 @@ internal static class Program
                 else
                 {
                     double v = Num(row[numeric++]);
-                    args[i] = f32 ? (float)v : v;
+                    args[i] = t == typeof(float) ? (float)v : v;
                 }
             }
 
