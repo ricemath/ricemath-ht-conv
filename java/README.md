@@ -9,25 +9,39 @@ Most inputs and results have no unit. Geometry inputs use the same length unit t
 
 ## Install
 
-Use JDK 22 or later. No third-party Java package is needed.
-Build the C library and compile the Java package from the downloaded source:
+Use JDK 22 or later. Add one dependency; the jar includes the C library.
 
-```sh
-cargo build --offline --locked --release -j 2 -p ricemath-ht-conv-capi
-mkdir -p target/java
-javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/htconv/*.java
-jar --create --file target/ricemath-htconv.jar -C target/java com/ricemath/htconv
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-ht-conv</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Add this jar to your class path. Set `ricemath.ht-conv.lib` to the full path of your C library.
-On Linux the file is `libricemath_ht_conv_capi.so`; on macOS it is
-`libricemath_ht_conv_capi.dylib`; on Windows it is `ricemath_ht_conv_capi.dll`.
-Enable native access when you run your program.
+Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-ht-conv:0.1.2")
+```
+
+Bundled platforms: Linux x86_64 and aarch64 (glibc), macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not bundled.
+Enable native access with `--enable-native-access=ALL-UNNAMED` when running your program.
 
 The loader tries the system property `ricemath.ht-conv.lib`, then the environment variable
-`RICEMATH_HT_CONV_LIB`, then `/native/<library file name>` inside the jar, then the system
-library path. If a choice fails, it tries the next choice. A missing library gives an
-`UnsatisfiedLinkError` that names the property and the expected file.
+`RICEMATH_HT_CONV_LIB`, then `/native/<os>-<arch>/<library file name>` inside the jar,
+then the system library path. It extracts the bundled file to a private process temporary
+folder and closes and removes it at normal process shutdown. If a choice fails, it tries
+the next choice. A missing library gives an `UnsatisfiedLinkError` naming the platform
+and `ricemath.ht-conv.lib` property. Use that property to supply a library on other platforms.
+On Linux the file is `libricemath_ht_conv_capi.so`; on macOS it is
+`libricemath_ht_conv_capi.dylib`; on Windows it is `ricemath_ht_conv_capi.dll`.
+
+To build and test a jar for the current Linux platform offline, run `tools/gate.sh`.
+It writes `target/ricemath-ht-conv.jar`, with source and javadoc jars alongside it.
 
 ## Example
 
@@ -56,10 +70,9 @@ public class Example {
 Compile and run it on Linux:
 
 ```sh
-javac --release 22 -cp target/ricemath-htconv.jar Example.java
+javac --release 22 -cp target/ricemath-ht-conv.jar Example.java
 java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" \
-  -cp target/ricemath-htconv.jar:. Example
+  -cp target/ricemath-ht-conv.jar:. Example
 ```
 
 Output:

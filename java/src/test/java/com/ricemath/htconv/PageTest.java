@@ -52,15 +52,33 @@ public final class PageTest {
                 Files.copy(file, archive);
                 archive.closeEntry();
             }
-            archive.putNextEntry(new JarEntry("native/" + System.mapLibraryName("ricemath_ht_conv_capi")));
+            archive.putNextEntry(new JarEntry("native/" + platform() + "/" + System.mapLibraryName("ricemath_ht_conv_capi")));
             Files.copy(Path.of(nativeFile), archive);
             archive.closeEntry();
         }
-        checkVersion(run(jar.toAbsolutePath().toString(), List.of("-Djava.library.path=/missing"), null, probe, true), version);
+        Path temporary = Path.of("target/java-loader-temp").toAbsolutePath();
+        Files.createDirectories(temporary);
+        checkVersion(run(jar.toAbsolutePath().toString(), List.of("-Djava.library.path=/missing",
+            "-Djava.io.tmpdir=" + temporary, "-Dricemath.loader.check-temp=true"), null, probe, true), version);
+        try (var files = Files.list(temporary)) {
+            if (files.findAny().isPresent()) throw new AssertionError("extracted library was not cleaned up");
+        }
+        String unsupported = run(jar.toAbsolutePath().toString(),
+            List.of("-Dos.arch=unsupported-cpu", "-Djava.library.path=/missing"), null, probe, false);
+        if (!unsupported.contains("unsupported-cpu") || !unsupported.contains("ricemath.ht-conv.lib"))
+            throw new AssertionError("unsupported platform diagnostic: " + unsupported);
         String missing = run(classes, List.of("-Dricemath.ht-conv.lib=/missing/library", "-Djava.library.path=/missing"), null, probe, false);
         if (!missing.contains("ricemath.ht-conv.lib") || !missing.contains(System.mapLibraryName("ricemath_ht_conv_capi")))
             throw new AssertionError("loader error lacks instructions: " + missing);
         System.out.println("Java page example, function documentation and loader routes: PASS");
+    }
+
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
+        String arch = System.getProperty("os.arch");
+        arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+        return os + "-" + arch;
     }
 
     private static void checkVersion(String output, String expected) {
@@ -77,6 +95,7 @@ public final class PageTest {
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_HT_CONV_LIB");
         builder.environment().remove("LD_LIBRARY_PATH");
+        builder.environment().remove("DYLD_LIBRARY_PATH");
         builder.environment().remove("JAVA_TOOL_OPTIONS");
         builder.environment().remove("JDK_JAVA_OPTIONS");
         if (environment != null) builder.environment().put("RICEMATH_HT_CONV_LIB", environment);

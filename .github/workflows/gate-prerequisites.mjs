@@ -680,3 +680,119 @@ test("setup fetches every Cargo.lock of the repository", () => {
     assert.ok(setup.includes(expected), `setup does not fetch ${lock}`);
   }
 });
+
+test("Maven jar workflow publishes only pushed v tags after every native replay", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
+  assert.match(workflow, /on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/);
+  const publish = workflow.slice(workflow.indexOf("\n  publish:\n"));
+  assert.match(publish, /needs: replay/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /Missing required Maven Central secret/);
+  assert.match(publish, /Version already on Maven Central; skipping publish/);
+  assert.match(publish, /if error.code != 404:\n\s+raise/);
+  assert.match(publish, /mvn .* -Pcentral -DskipTests deploy/);
+  assert.equal((workflow.match(/\bdeploy\b/g) ?? []).length, 1);
+  assert.match(publish, /if: steps.version.outputs.needed == 'true'/);
+  assert.doesNotMatch(workflow, /uses:.*\.github\/workflows\/|uses: ricemath\//);
+  const c = readFileSync(join(repo, ".github/workflows/c-release.yml"), "utf8");
+  const pairs = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(pairs(workflow), pairs(c));
+  const replay = workflow.slice(workflow.indexOf("\n  replay:\n"), workflow.indexOf("\n  publish:\n"));
+  for (const [, runner] of pairs(c)) assert.ok(replay.includes(runner), runner);
+  assert.match(replay, /name: java-jar/);
+  assert.match(replay, /-Djava.library.path=/);
+  assert.match(replay, /env -u RICEMATH_HT_CONV_LIB/);
+  assert.match(replay, /com.ricemath.htconv.BindingTest/);
+  const assembly = workflow.slice(workflow.indexOf("\n  assemble:\n"), workflow.indexOf("\n  replay:\n"));
+  assert.match(assembly, /pattern: java-native-\*/);
+  assert.match(assembly, /merge-multiple: true/);
+  assert.match(assembly, /bash java\/package.sh/);
+});
+
+test("Maven Central preflight skips existing versions and rejects server failures", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
+  const script = workflow.match(/          python - <<'PY'\n([\s\S]*?)          PY/)[1].replace(/^          /gm, "");
+  const version = readFileSync(join(repo, "Cargo.toml"), "utf8").match(/^version = "([^"]+)"/m)[1];
+  for (const [status, tag, success, needed] of [[200, `v${version}`, true, "false"], [404, `v${version}`, true, "true"], [500, `v${version}`, false], [200, "v999", false]]) {
+    const fake = `
+import io, os, urllib.request, urllib.error
+os.environ['TAG'] = '${tag}'
+class Output(io.StringIO):
+    def close(self):
+        print('OUTPUT:' + self.getvalue())
+output = Output()
+import builtins
+original_open = builtins.open
+builtins.open = lambda path, *args, **kwargs: output if path == '__output__' else original_open(path, *args, **kwargs)
+os.environ['GITHUB_OUTPUT'] = '__output__'
+def response(url, **kwargs):
+    if ${status} != 200:
+        raise urllib.error.HTTPError(url, ${status}, 'test', {}, None)
+    return io.BytesIO(b'')
+urllib.request.urlopen = response
+`;
+    const result = spawnSync("python3", ["-c", fake + script], { cwd: repo, encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status === 0, success, result.stderr);
+    if (success) assert.ok(result.stdout.includes(`needed=${needed}`), result.stdout);
+  }
+});
+
+test("Maven publishing stops with the missing secret name without exposing values", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/maven.yml"), "utf8");
+  const script = workflow.match(/          for key in CENTRAL_USERNAME[\s\S]*?          done/)[0].replace(/^          /gm, "");
+  const keys = ["CENTRAL_USERNAME", "CENTRAL_PASSWORD", "MAVEN_GPG_KEY", "MAVEN_GPG_PASSPHRASE"];
+  for (const missing of [...keys, null]) {
+    const env = Object.fromEntries(keys.map((key) => [key, key === missing ? "" : "test-placeholder"]));
+    const result = spawnSync("bash", ["-c", script], { env, encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status, missing === null ? 0 : 1, result.stderr);
+    if (missing !== null) assert.ok(result.stdout.includes(`Missing required Maven Central secret: ${missing}`));
+    assert.ok(!result.stdout.includes("test-placeholder"));
+  }
+});
+
+test("CI JDK installer selects all runner platforms and verifies the download checksum offline", () => {
+  const source = readFileSync(join(repo, "java/ci-jdk.py"), "utf8");
+  for (const [system, machine, expectedOS, expectedArch] of [
+    ["Linux", "x86_64", "linux", "x64"],
+    ["Linux", "aarch64", "linux", "aarch64"],
+    ["Darwin", "x86_64", "mac", "x64"],
+    ["Darwin", "arm64", "mac", "aarch64"],
+    ["Windows", "AMD64", "windows", "x64"],
+  ]) {
+    const stub = `
+import hashlib, io, json, os, pathlib, platform, tempfile, urllib.request, zipfile, tarfile
+platform.system = lambda: '${system}'
+platform.machine = lambda: '${machine}'
+temporary_context = tempfile.TemporaryDirectory()
+os.environ['RUNNER_TEMP'] = temporary_context.name
+os.environ['GITHUB_ENV'] = temporary_context.name + '/env'
+os.environ['GITHUB_PATH'] = temporary_context.name + '/path'
+def response(url, **kwargs):
+    if 'assets/latest' in url:
+        assert 'os=${expectedOS}' in url and 'architecture=${expectedArch}' in url
+        return io.BytesIO(json.dumps([{'binary': {'package': {'name': 'jdk-22.zip', 'link': 'https://example.invalid/jdk', 'checksum': hashlib.sha256(b'archive').hexdigest()}}}]).encode())
+    return io.BytesIO(b'archive')
+urllib.request.urlopen = response
+class Archive:
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+    def extractall(self, path, **kwargs):
+        home = pathlib.Path(path) / 'jdk-22'
+        if '${system}' == 'Darwin': home = home / 'Contents' / 'Home'
+        (home / 'bin').mkdir(parents=True)
+zipfile.ZipFile = lambda *args, **kwargs: Archive()
+tarfile.open = lambda *args, **kwargs: Archive()
+`;
+    const check = `
+assert 'JAVA_HOME=' in pathlib.Path(os.environ['GITHUB_ENV']).read_text()
+assert pathlib.Path(os.environ['GITHUB_PATH']).read_text().strip().endswith('/bin')
+`;
+    const result = spawnSync("python3", ["-c", stub + "\n" + source + check], { cwd: repo, encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status, 0, result.stderr);
+    const broken = stub.replace("hashlib.sha256(b'archive').hexdigest()", "'0' * 64");
+    const mismatch = spawnSync("python3", ["-c", broken + "\n" + source], { cwd: repo, encoding: "utf8", timeout: 2000 });
+    assert.notEqual(mismatch.status, 0);
+    assert.match(mismatch.stderr, /JDK archive checksum mismatch/);
+  }
+});
