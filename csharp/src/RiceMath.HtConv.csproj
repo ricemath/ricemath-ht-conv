@@ -10,6 +10,28 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/csharp-native</NativeStage>
   </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <PackageId>RiceMath.HtConv</PackageId>
+    <Authors>RiceMath</Authors>
+    <Description>Nusselt number correlations for forced and natural convection (Dittus-Boelter, Gnielinski, Churchill-Chu, Zukauskas, Whitaker, Hollands), with validity ranges. The package holds the native C library for each supported platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-ht-conv</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>heat-transfer;nusselt;convection;engineering</PackageTags>
+    <IncludeSymbols>false</IncludeSymbols>
+    <NoWarn>$(NoWarn);NU5100</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 
 </Project>

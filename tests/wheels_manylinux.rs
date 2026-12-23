@@ -116,3 +116,27 @@ fn wheels_replay_this_library_and_preserve_trusted_publishing() {
         assert!(publish.contains(required), "missing {required}");
     }
 }
+
+#[test]
+fn nuget_workflow_publishes_only_on_a_version_tag_from_the_nuget_environment() {
+    // Given nuget.yml, when read, then only a v* tag publishes, from the nuget environment, with pinned actions.
+    let workflow = read(".github/workflows/nuget.yml");
+    assert!(workflow.contains("tags: ['v*']"));
+    assert!(workflow.contains("environment: nuget"));
+    assert_eq!(workflow.matches("dotnet nuget push").count(), 1);
+    let (before, publish) = workflow.split_once("  publish:").unwrap();
+    assert!(!before.contains("nuget push"));
+    assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
+    assert!(publish.contains("--skip-duplicate"));
+    assert!(publish.contains("NUGET_API_KEY is not set"));
+    for platform in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
+        assert!(workflow.contains(&format!("rid: {platform}")), "{platform}");
+    }
+    assert!(!workflow.contains("uses: ricemath/"));
+}
