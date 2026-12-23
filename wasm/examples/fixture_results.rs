@@ -83,6 +83,14 @@ table! {
     (natural_external, richardson_number, [gr: float, re: float]),
     (natural_external, popiel_churchill_vertical_cylinder_nusselt, [ra: float, pr: float, l_over_d: float]),
     (natural_external, kuehn_goldstein_horizontal_cylinder_nusselt, [ra: float, pr: float]),
+    (fin, straight_fin_efficiency_adiabatic_tip, [ml: float]),
+    (fin, straight_fin_efficiency_convective_tip, [ml: float, tip_parameter: float]),
+    (fin, pin_fin_efficiency_adiabatic_tip, [ml: float]),
+    (fin, pin_fin_efficiency_convective_tip, [ml: float, tip_parameter: float]),
+    (fin, corrected_fin_length, [length: float, area_over_perimeter: float]),
+    (fin, overall_surface_efficiency, [fin_efficiency: float, fin_area: float, total_area: float]),
+    (fin, annular_fin_efficiency_adiabatic_tip, [inner_mr: float, outer_mr: float]),
+    (fin, annular_fin_efficiency_convective_tip, [inner_mr: float, outer_mr: float, tip_parameter: float]),
 }
 #[rustfmt::skip]
 fn detail() -> RmHtconvErrorDetail {

@@ -196,7 +196,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)[<(]`)
 	for _, module := range []string{
 		"annulus", "cylinder_sphere", "enclosure", "flat_plate", "horizontal_plate",
-		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank",
+		"internal_classic", "internal_laminar", "internal_turbulent", "natural_external", "tube_bank", "fin",
 	} {
 		source, err := fs.ReadFile(src, module+".rs")
 		if err != nil {
@@ -220,8 +220,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Errorf("Go map entry has no Rust function: %s", name)
 		}
 	}
-	if len(found) != 54 || len(ports) != 54 {
-		t.Errorf("Rust=%d Go=%d, want 54", len(found), len(ports))
+	if len(found) != 62 || len(ports) != 62 {
+		t.Errorf("Rust=%d Go=%d, want 62", len(found), len(ports))
 	}
 }
 
@@ -281,5 +281,13 @@ func tubeBankPublicPorts() map[string]any {
 		"zukauskas_tube_bank_nusselt":                  ZukauskasTubeBankNusselt[float64],
 		"zukauskas_row_correction":                     ZukauskasRowCorrection[float64],
 		"tube_bank_max_velocity_ratio":                 TubeBankMaxVelocityRatio[float64],
+		"straight_fin_efficiency_adiabatic_tip":        StraightFinEfficiencyAdiabaticTip[float64],
+		"straight_fin_efficiency_convective_tip":       StraightFinEfficiencyConvectiveTip[float64],
+		"pin_fin_efficiency_adiabatic_tip":             PinFinEfficiencyAdiabaticTip[float64],
+		"pin_fin_efficiency_convective_tip":            PinFinEfficiencyConvectiveTip[float64],
+		"corrected_fin_length":                         CorrectedFinLength[float64],
+		"overall_surface_efficiency":                   OverallSurfaceEfficiency[float64],
+		"annular_fin_efficiency_adiabatic_tip":         AnnularFinEfficiencyAdiabaticTip[float64],
+		"annular_fin_efficiency_convective_tip":        AnnularFinEfficiencyConvectiveTip[float64],
 	}
 }

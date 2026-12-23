@@ -4,6 +4,8 @@
 
 This file lists what is new for a user in each release.
 
+
+- Added all eight fin functions to Go, Ada, WebAssembly/JavaScript and the Excel add-in.
 ## 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

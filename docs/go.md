@@ -1,6 +1,6 @@
 # Pure Go package
 
-`htconv` in `go/` ports all 54 public Rust functions with the standard library only. Nothing is published.
+`htconv` in `go/` ports all 62 public Rust functions with the standard library only. Nothing is published.
 
 ## Status
 
@@ -116,6 +116,206 @@ Inputs and outputs are dimensionless groups, Nusselt numbers, Darcy friction fac
 | `Error::OutOfRange { name }` | `OutOfRangeError { Name }`, `ErrOutOfRange` | Applicability failure from Checked |
 
 `HeatFlow.String` and `TubeLayout.String` give fixture spellings (`to_fluid`, `from_fluid`, `aligned`, `staggered`). `Version` names the corresponding crate version.
+
+### `StraightFinEfficiencyAdiabaticTip`
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+**Call:** `htconv.StraightFinEfficiencyAdiabaticTip(1.0)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```go
+value, err := htconv.StraightFinEfficiencyAdiabaticTip(1.0)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.761594155956 <nil>
+```
+
+### `StraightFinEfficiencyConvectiveTip`
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
+
+**Call:** `htconv.StraightFinEfficiencyConvectiveTip(1.0, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```go
+value, err := htconv.StraightFinEfficiencyConvectiveTip(1.0, 0.125)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.719580186121 <nil>
+```
+
+### `PinFinEfficiencyAdiabaticTip`
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+**Call:** `htconv.PinFinEfficiencyAdiabaticTip(1.0)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```go
+value, err := htconv.PinFinEfficiencyAdiabaticTip(1.0)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.761594155956 <nil>
+```
+
+### `PinFinEfficiencyConvectiveTip`
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
+
+**Call:** `htconv.PinFinEfficiencyConvectiveTip(1.0, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```go
+value, err := htconv.PinFinEfficiencyConvectiveTip(1.0, 0.125)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.719580186121 <nil>
+```
+
+### `CorrectedFinLength`
+
+**In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+**Call:** `htconv.CorrectedFinLength(0.02, 0.001)`
+
+**Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m).
+
+**Result:** Corrected length in the input length unit, including zero.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
+
+**Example:**
+
+```go
+value, err := htconv.CorrectedFinLength(0.02, 0.001)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.021 <nil>
+```
+
+### `OverallSurfaceEfficiency`
+
+**In plain words:** Tells how well a base surface and all its fins transfer heat together.
+
+**Call:** `htconv.OverallSurfaceEfficiency(0.8, 0.75, 1.0)`
+
+**Inputs:** Finite fin efficiency in [0,1], total fin area >= 0 and total exposed area > 0 in the same area unit (for example m²). Fin area must not exceed total area. All surfaces use the same film coefficient.
+
+**Result:** Dimensionless surface efficiency in [0,1].
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add the heat rates of the exposed base and all fins: 1 - (fin_area/total_area)(1 - fin_efficiency).
+
+**Example:**
+
+```go
+value, err := htconv.OverallSurfaceEfficiency(0.8, 0.75, 1.0)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.85 <nil>
+```
+
+### `AnnularFinEfficiencyAdiabaticTip`
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `htconv.AnnularFinEfficiencyAdiabaticTip(1.0, 2.0)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+```go
+value, err := htconv.AnnularFinEfficiencyAdiabaticTip(1.0, 2.0)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.691539772136 <nil>
+```
+
+### `AnnularFinEfficiencyConvectiveTip`
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `htconv.AnnularFinEfficiencyConvectiveTip(1.0, 2.0, 0.125)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+```go
+value, err := htconv.AnnularFinEfficiencyConvectiveTip(1.0, 2.0, 0.125)
+fmt.Printf("%.12g %v\n", value.Value, err)
+```
+
+```text
+0.63720477601 <nil>
+```
 
 ## Errors
 

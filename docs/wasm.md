@@ -233,3 +233,204 @@ colburn_extrapolation 5.12972223325868 1 re
 dittus_boelter_f32 199.419 0
 colburn_error 257 1 invalid_input re
 ```
+
+### `straightFinEfficiencyAdiabaticTip`
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+**Call:** `htconv.f64.straightFinEfficiencyAdiabaticTip(1)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```js
+const value = htconv.f64.straightFinEfficiencyAdiabaticTip(1);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.761594155956
+```
+
+### `straightFinEfficiencyConvectiveTip`
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
+
+**Call:** `htconv.f64.straightFinEfficiencyConvectiveTip(1, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```js
+const value = htconv.f64.straightFinEfficiencyConvectiveTip(1, 0.125);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.719580186121
+```
+
+### `pinFinEfficiencyAdiabaticTip`
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+**Call:** `htconv.f64.pinFinEfficiencyAdiabaticTip(1)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```js
+const value = htconv.f64.pinFinEfficiencyAdiabaticTip(1);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.761594155956
+```
+
+### `pinFinEfficiencyConvectiveTip`
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
+
+**Call:** `htconv.f64.pinFinEfficiencyConvectiveTip(1, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+```js
+const value = htconv.f64.pinFinEfficiencyConvectiveTip(1, 0.125);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.719580186121
+```
+
+### `correctedFinLength`
+
+**In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+**Call:** `htconv.f64.correctedFinLength(0.02, 0.001)`
+
+**Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m).
+
+**Result:** Corrected length in the input length unit, including zero.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
+
+**Example:**
+
+```js
+const value = htconv.f64.correctedFinLength(0.02, 0.001);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.0210000000000
+```
+
+### `overallSurfaceEfficiency`
+
+**In plain words:** Tells how well a base surface and all its fins transfer heat together.
+
+**Call:** `htconv.f64.overallSurfaceEfficiency(0.8, 0.75, 1)`
+
+**Inputs:** Finite fin efficiency in [0,1], total fin area >= 0 and total exposed area > 0 in the same area unit (for example m²). Fin area must not exceed total area. All surfaces use the same film coefficient.
+
+**Result:** Dimensionless surface efficiency in [0,1].
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add the heat rates of the exposed base and all fins: 1 - (fin_area/total_area)(1 - fin_efficiency).
+
+**Example:**
+
+```js
+const value = htconv.f64.overallSurfaceEfficiency(0.8, 0.75, 1);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.850000000000
+```
+
+### `annularFinEfficiencyAdiabaticTip`
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `htconv.f64.annularFinEfficiencyAdiabaticTip(1, 2)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+```js
+const value = htconv.f64.annularFinEfficiencyAdiabaticTip(1, 2);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.691539772136
+```
+
+### `annularFinEfficiencyConvectiveTip`
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `htconv.f64.annularFinEfficiencyConvectiveTip(1, 2, 0.125)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+```js
+const value = htconv.f64.annularFinEfficiencyConvectiveTip(1, 2, 0.125);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.637204776010
+```
+

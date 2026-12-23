@@ -30,6 +30,190 @@ Each function returns a variant record. `Kind` is `Success`, `Invalid_Input`, `N
 
 Three functions return `Scalar_Result` instead of `Estimate_Result`: `Rectangular_Hydraulic_Diameter`, `Unheated_Start_Laminar_Factor` and `Unheated_Start_Turbulent_Factor`. They have no range flag. `Zukauskas_Row_Correction` takes the row count as a `Natural`. Tube-bank functions take a `Tube_Layout` (`Aligned` or `Staggered`). `Dittus_Boelter_Nusselt` takes a `Heat_Flow` (`To_Fluid` or `From_Fluid`).
 
+### Straight_Fin_Efficiency_Adiabatic_Tip
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+**Call:** `F.Straight_Fin_Efficiency_Adiabatic_Tip (1.0)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Straight_Fin_Efficiency_Adiabatic_Tip (1.0);
+--  Value.Value.Value = 0.761594155956 (rounded to 12 significant digits).
+```
+
+### Straight_Fin_Efficiency_Convective_Tip
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
+
+**Call:** `F.Straight_Fin_Efficiency_Convective_Tip (1.0, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Straight_Fin_Efficiency_Convective_Tip (1.0, 0.125);
+--  Value.Value.Value = 0.719580186121 (rounded to 12 significant digits).
+```
+
+### Pin_Fin_Efficiency_Adiabatic_Tip
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+**Call:** `F.Pin_Fin_Efficiency_Adiabatic_Tip (1.0)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Pin_Fin_Efficiency_Adiabatic_Tip (1.0);
+--  Value.Value.Value = 0.761594155956 (rounded to 12 significant digits).
+```
+
+### Pin_Fin_Efficiency_Convective_Tip
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
+
+**Call:** `F.Pin_Fin_Efficiency_Convective_Tip (1.0, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Pin_Fin_Efficiency_Convective_Tip (1.0, 0.125);
+--  Value.Value.Value = 0.719580186121 (rounded to 12 significant digits).
+```
+
+### Corrected_Fin_Length
+
+**In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+**Call:** `F.Corrected_Fin_Length (0.02, 0.001)`
+
+**Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m).
+
+**Result:** Corrected length in the input length unit, including zero.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Corrected_Fin_Length (0.02, 0.001);
+--  Value.Value.Value = 0.0210000000000 (rounded to 12 significant digits).
+```
+
+### Overall_Surface_Efficiency
+
+**In plain words:** Tells how well a base surface and all its fins transfer heat together.
+
+**Call:** `F.Overall_Surface_Efficiency (0.8, 0.75, 1.0)`
+
+**Inputs:** Finite fin efficiency in [0,1], total fin area >= 0 and total exposed area > 0 in the same area unit (for example m²). Fin area must not exceed total area. All surfaces use the same film coefficient.
+
+**Result:** Dimensionless surface efficiency in [0,1].
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add the heat rates of the exposed base and all fins: 1 - (fin_area/total_area)(1 - fin_efficiency).
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Overall_Surface_Efficiency (0.8, 0.75, 1.0);
+--  Value.Value.Value = 0.850000000000 (rounded to 12 significant digits).
+```
+
+### Annular_Fin_Efficiency_Adiabatic_Tip
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `F.Annular_Fin_Efficiency_Adiabatic_Tip (1.0, 2.0)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Annular_Fin_Efficiency_Adiabatic_Tip (1.0, 2.0);
+--  Value.Value.Value = 0.691539772136 (rounded to 12 significant digits).
+```
+
+### Annular_Fin_Efficiency_Convective_Tip
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `F.Annular_Fin_Efficiency_Convective_Tip (1.0, 2.0, 0.125)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+Instantiate `package F is new Ricemath_Ht_Conv.Fin (Double);` for double precision.
+
+```ada
+Value := F.Annular_Fin_Efficiency_Convective_Tip (1.0, 2.0, 0.125);
+--  Value.Value.Value = 0.637204776010 (rounded to 12 significant digits).
+```
+
 ## Errors
 
 Invalid inputs fail first, in argument order, with `Invalid_Input`. A valid input that gives no finite positive result gives `No_Value`. A result outside the validity range is still a value; its `Out_Of_Range` text names the first failed input. `Display (Fault)` gives the text of an error, for example `invalid input re: must be finite and greater than 0`.

@@ -93,6 +93,14 @@ const members = [
     ["richardsonNumber", "richardson_number", 2],
     ["popielChurchillVerticalCylinderNusselt", "popiel_churchill_vertical_cylinder_nusselt", 3],
     ["kuehnGoldsteinHorizontalCylinderNusselt", "kuehn_goldstein_horizontal_cylinder_nusselt", 2],
+    ["straightFinEfficiencyAdiabaticTip", "straight_fin_efficiency_adiabatic_tip", 1],
+    ["straightFinEfficiencyConvectiveTip", "straight_fin_efficiency_convective_tip", 2],
+    ["pinFinEfficiencyAdiabaticTip", "pin_fin_efficiency_adiabatic_tip", 1],
+    ["pinFinEfficiencyConvectiveTip", "pin_fin_efficiency_convective_tip", 2],
+    ["correctedFinLength", "corrected_fin_length", 2],
+    ["overallSurfaceEfficiency", "overall_surface_efficiency", 3],
+    ["annularFinEfficiencyAdiabaticTip", "annular_fin_efficiency_adiabatic_tip", 2],
+    ["annularFinEfficiencyConvectiveTip", "annular_fin_efficiency_convective_tip", 3],
 ];
 
 /** Decode a NUL-terminated string using the current memory buffer.

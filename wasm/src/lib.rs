@@ -38,7 +38,7 @@ fn argument<T: Argument>(value: f64, detail: &mut RmHtconvErrorDetail) -> Result
 macro_rules! table {
     ($(($number:literal, $name:literal, $wide:ident, $single:ident, [$($a:ident: $kind:ident),+])),+ $(,)?) => {
         /// Function names in numbered C-export order, without the C prefix.
-        pub const FUNCTION_NAMES: [&CStr; 54] = [$($name),+];
+        pub const FUNCTION_NAMES: [&CStr; 62] = [$($name),+];
         dispatch!(call_f64, f64, $($number, $wide, [$($a: $kind),+]);+);
         dispatch!(call_f32, f32, $($number, $single, [$($a: $kind),+]);+);
     };
@@ -121,6 +121,14 @@ table! {
     (51, c"richardson_number", rm_htconv_richardson_number, rm_htconv_richardson_number_f32, [gr: float, re: float]),
     (52, c"popiel_churchill_vertical_cylinder_nusselt", rm_htconv_popiel_churchill_vertical_cylinder_nusselt, rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32, [ra: float, pr: float, l_over_d: float]),
     (53, c"kuehn_goldstein_horizontal_cylinder_nusselt", rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt, rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32, [ra: float, pr: float]),
+    (54, c"straight_fin_efficiency_adiabatic_tip", rm_htconv_straight_fin_efficiency_adiabatic_tip, rm_htconv_straight_fin_efficiency_adiabatic_tip_f32, [ml: float]),
+    (55, c"straight_fin_efficiency_convective_tip", rm_htconv_straight_fin_efficiency_convective_tip, rm_htconv_straight_fin_efficiency_convective_tip_f32, [ml: float, tip_parameter: float]),
+    (56, c"pin_fin_efficiency_adiabatic_tip", rm_htconv_pin_fin_efficiency_adiabatic_tip, rm_htconv_pin_fin_efficiency_adiabatic_tip_f32, [ml: float]),
+    (57, c"pin_fin_efficiency_convective_tip", rm_htconv_pin_fin_efficiency_convective_tip, rm_htconv_pin_fin_efficiency_convective_tip_f32, [ml: float, tip_parameter: float]),
+    (58, c"corrected_fin_length", rm_htconv_corrected_fin_length, rm_htconv_corrected_fin_length_f32, [length: float, area_over_perimeter: float]),
+    (59, c"overall_surface_efficiency", rm_htconv_overall_surface_efficiency, rm_htconv_overall_surface_efficiency_f32, [fin_efficiency: float, fin_area: float, total_area: float]),
+    (60, c"annular_fin_efficiency_adiabatic_tip", rm_htconv_annular_fin_efficiency_adiabatic_tip, rm_htconv_annular_fin_efficiency_adiabatic_tip_f32, [inner_mr: float, outer_mr: float]),
+    (61, c"annular_fin_efficiency_convective_tip", rm_htconv_annular_fin_efficiency_convective_tip, rm_htconv_annular_fin_efficiency_convective_tip_f32, [inner_mr: float, outer_mr: float, tip_parameter: float]),
 }
 #[derive(Debug)]
 struct State {
@@ -184,7 +192,7 @@ exports! {
     "Returns the result list byte address.", rm_htconv_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.results.as_ptr()));
     "Returns the result count (two on success, zero on error).", rm_htconv_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0));
     "Returns the last call detail byte address.", rm_htconv_wasm_detail_ptr() -> u32, STATE.with_borrow(|s| address(&raw const s.detail));
-    "Returns the number of numbered functions.", rm_htconv_wasm_function_count() -> u32, 54;
+    "Returns the number of numbered functions.", rm_htconv_wasm_function_count() -> u32, 62;
     "Returns a static C function-name address, or zero for an unknown number.", rm_htconv_wasm_function_name(function: u32) -> u32, usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |s| address(s.as_ptr()));
     "Returns a static C error-kind name address.", rm_htconv_wasm_kind_name(code: i32) -> u32, address(kind_name(code));
     "Returns a static C range-name address, or zero for an unknown code.", rm_htconv_wasm_range_name(code: i32) -> u32, range_name(code).map_or(0, |s| address(s.as_ptr()));
@@ -320,8 +328,8 @@ mod tests {
         assert_eq!(range_name(1), Some(c"re"));
         // SAFETY: the C API returns a static NUL-terminated version string.
         assert_eq!(unsafe { CStr::from_ptr(capi::rm_htconv_version()) }.to_str().unwrap(), ricemath_ht_conv::VERSION);
-        assert_eq!(rm_htconv_wasm_function_count(), 54);
-        assert_eq!(rm_htconv_wasm_function_name(54), 0);
+        assert_eq!(rm_htconv_wasm_function_count(), 62);
+        assert_eq!(rm_htconv_wasm_function_name(62), 0);
         assert_eq!(rm_htconv_wasm_range_name(10), 0);
     }
 }
