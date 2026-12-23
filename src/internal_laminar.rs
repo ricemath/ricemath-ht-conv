@@ -448,10 +448,10 @@ fn shah_entry_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
     let gz = (d[0] * d[1]) * d[2];
     let sd = {
         let mut s = 0.0;
-        for i in 0..3 {
-            for j in 0..3 {
-                if gz.g[i].is_finite() && gz.g[j].is_finite() {
-                    s += gz.g[i] * gz.g[j] * cov[i][j];
+        for (gi, row) in gz.g.iter().zip(cov.iter()) {
+            for (gj, cij) in gz.g.iter().zip(row.iter()) {
+                if gi.is_finite() && gj.is_finite() {
+                    s += gi * gj * cij;
                 }
             }
         }
@@ -466,15 +466,19 @@ fn shah_entry_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
         2
     };
     let mut used = [false; 3];
-    used[own] = true;
+    if let Some(u) = used.get_mut(own) {
+        *u = true;
+    }
     let mut an = Analysis::empty();
     an.push(shah_branch(gz, own).g);
     for (at, lo, hi) in seams {
         if near(gz.v, at, sd) {
             for b in [lo, hi] {
-                if !used[b] {
-                    used[b] = true;
-                    an.push(shah_branch(gz, b).g);
+                if let Some(u) = used.get_mut(b) {
+                    if !*u {
+                        *u = true;
+                        an.push(shah_branch(gz, b).g);
+                    }
                 }
             }
             let step = libm::fabs(shah_branch(at, lo) - shah_branch(at, hi));
