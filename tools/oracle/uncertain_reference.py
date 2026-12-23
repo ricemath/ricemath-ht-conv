@@ -5,6 +5,7 @@ Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per functi
 function, inputs, value, partial derivatives (all comma separated, 17 significant digits).
 Run: python3 -I tools/oracle/uncertain_reference.py
 """
+
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -17,12 +18,12 @@ Num = Any
 
 
 def q(pr: Num) -> Num:
-    """Reference formula q."""
+    """Compute reference formula q."""
     return (pr / (mpf("0.861") + pr)) ** mpf("0.25")
 
 
 def cyl(ra: Num, pr: Num, r: Num) -> Num:
-    """Reference formula cyl."""
+    """Compute reference formula cyl."""
     x = (r - 1) / 2
     s = 1 + r ** mpf("-0.6")
     num = mpf("0.386") * q(pr) * mpmath.log(r) * ra ** mpf("0.25")
@@ -30,14 +31,14 @@ def cyl(ra: Num, pr: Num, r: Num) -> Num:
 
 
 def sph(ra: Num, pr: Num, r: Num) -> Num:
-    """Reference formula sph."""
+    """Compute reference formula sph."""
     x = (r - 1) / 2
     s = 1 + r ** mpf("-1.4")
     return mpf("0.74") * q(pr) * (x * ra) ** mpf("0.25") / (r * s ** mpf("1.25"))
 
 
 def churchill_bernstein(re: Num, pr: Num) -> Num:
-    """Reference formula churchill_bernstein."""
+    """Compute reference formula churchill_bernstein."""
     w = (mpf("0.4") / pr) ** (mpf(1) / 3)
     a = mpf("0.62") * mpmath.sqrt(re) * pr ** (mpf(1) / 3)
     tail = (1 + (re / 282000) ** mpf("0.625")) ** mpf("0.8")
@@ -45,51 +46,53 @@ def churchill_bernstein(re: Num, pr: Num) -> Num:
 
 
 def zukauskas(re: Num, pr: Num, pw: Num) -> Num:
-    """Reference formula zukauskas."""
+    """Compute reference formula zukauskas."""
     table = [(0.75, 0.4), (0.51, 0.5), (0.26, 0.6), (0.076, 0.7)]
     c, m = table[sum(re >= a for a in (40, 1000, 200000))]
     n = mpf("0.37") if pr <= 10 else mpf("0.36")
-    return mpf(c) * re ** mpf(m) * pr ** n * (pr / pw) ** mpf("0.25")
+    return mpf(c) * re ** mpf(m) * pr**n * (pr / pw) ** mpf("0.25")
 
 
 def whitaker(re: Num, pr: Num, vr: Num) -> Num:
-    """Reference formula whitaker."""
+    """Compute reference formula whitaker."""
     body = mpf("0.4") * mpmath.sqrt(re) + mpf("0.06") * re ** (mpf(2) / 3)
     return 2 + body * pr ** mpf("0.4") * vr ** mpf("0.25")
 
 
 def fand(re: Num, pr: Num) -> Num:
-    """Reference formula fand."""
-    return (mpf("0.35") + mpf("0.34") * mpmath.sqrt(re) + mpf("0.15") * re ** mpf("0.58")) * pr ** mpf("0.3")
+    """Compute reference formula fand."""
+    return (
+        mpf("0.35") + mpf("0.34") * mpmath.sqrt(re) + mpf("0.15") * re ** mpf("0.58")
+    ) * pr ** mpf("0.3")
 
 
 def perkins(re: Num, pr: Num, vr: Num) -> Num:
-    """Reference formula perkins."""
+    """Compute reference formula perkins."""
     body = mpf("0.31") * mpmath.sqrt(re) + mpf("0.11") * re ** mpf("0.67")
     return body * pr ** mpf("0.4") * vr ** mpf("0.25")
 
 
 def sanitjai(re: Num, pr: Num) -> Num:
-    """Reference formula sanitjai."""
+    """Compute reference formula sanitjai."""
     blend = mpf("6.5") ** -5 * mpmath.exp(-re / 1000) + (mpf("0.031") * re ** mpf("0.8")) ** -5
     first = mpf("0.446") * mpmath.sqrt(re) * pr ** mpf("0.35")
     return first + mpf("0.528") * blend ** mpf("-0.2") * pr ** mpf("0.42")
 
 
 def hollands(ra: Num) -> Num:
-    """Reference formula hollands."""
+    """Compute reference formula hollands."""
     t1 = 1 - 1708 / ra if ra > 1708 else mpf(0)
     t2 = max((ra / 5830) ** (mpf(1) / 3) - 1, mpf(0))
     return 1 + mpf("1.44") * t1 + t2
 
 
 def globe(ra: Num, pr: Num) -> Num:
-    """Reference formula globe."""
+    """Compute reference formula globe."""
     return mpf("0.069") * ra ** (mpf(1) / 3) * pr ** mpf("0.074")
 
 
 def catton(ra: Num, pr: Num, h: Num) -> Num:
-    """Reference formula catton."""
+    """Compute reference formula catton."""
     g = pr / (mpf("0.2") + pr) * ra
     if h < 2:
         return mpf("0.18") * g ** mpf("0.29")
@@ -97,12 +100,12 @@ def catton(ra: Num, pr: Num, h: Num) -> Num:
 
 
 def macgregor(ra: Num, pr: Num, h: Num) -> Num:
-    """Reference formula macgregor."""
+    """Compute reference formula macgregor."""
     return mpf("0.42") * ra ** mpf("0.25") * pr ** mpf("0.012") / h ** mpf("0.3")
 
 
 def fin(ml: Num, tip: Num) -> Num:
-    """Reference formula fin."""
+    """Compute reference formula fin."""
     # spec/fin.yaml: eta = (tanh(ml) + b) / ((1 + b tanh(ml)) (ml + b)); b = 0 is adiabatic.
     t = mpmath.tanh(ml)
     return (t + tip) / ((1 + tip * t) * (ml + tip))
@@ -120,7 +123,11 @@ CASES = [
     ("hollands_horizontal_enclosure_nusselt", hollands, [[1e4], [3000.0]]),
     ("globe_dropkin_horizontal_enclosure_nusselt", globe, [[1e6, 0.7], [1e8, 5.0]]),
     ("catton_vertical_enclosure_nusselt", catton, [[1e5, 0.7, 1.2], [1e5, 0.7, 4.0]]),
-    ("macgregor_emery_vertical_enclosure_nusselt", macgregor, [[1e5, 5.0, 20.0], [1e6, 50.0, 30.0]]),
+    (
+        "macgregor_emery_vertical_enclosure_nusselt",
+        macgregor,
+        [[1e5, 5.0, 20.0], [1e6, 50.0, 30.0]],
+    ),
     ("straight_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[1.3], [0.4]]),
     ("pin_fin_efficiency_adiabatic_tip", lambda ml: fin(ml, mpf(0)), [[0.7], [2.0]]),
     ("straight_fin_efficiency_convective_tip", fin, [[1.3, 0.2], [0.7, 3.0]]),
@@ -129,10 +136,10 @@ CASES = [
 
 
 def partial(f: Callable[..., Num], x: list[Num], i: int) -> Num:
-    """Derivative of f with respect to argument i at x."""
+    """Return the derivative of f with respect to argument i at x."""
 
     def g(t: Num) -> Num:
-    """Reference formula g."""
+        """Restrict f to argument i."""
         args = list(x)
         args[i] = t
         return f(*args)
