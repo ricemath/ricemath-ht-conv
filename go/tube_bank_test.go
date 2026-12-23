@@ -326,6 +326,34 @@ func pendingGo() map[string]bool { //nolint:funlen // one literal list of full n
 		"whitaker_sphere_nusselt_u":                              true,
 		"zukauskas_cylinder_nusselt_propagate":                   true,
 		"zukauskas_cylinder_nusselt_u":                           true,
+		"dittus_boelter_nusselt_propagate":                       true,
+		"dittus_boelter_nusselt_u":                               true,
+		"haaland_friction_factor_propagate":                      true,
+		"haaland_friction_factor_u":                              true,
+		"swamee_jain_friction_factor_propagate":                  true,
+		"swamee_jain_friction_factor_u":                          true,
+		"colebrook_friction_factor_propagate":                    true,
+		"colebrook_friction_factor_u":                            true,
+		"churchill_chu_vertical_plate_nusselt_propagate":         true,
+		"churchill_chu_vertical_plate_nusselt_u":                 true,
+		"churchill_chu_vertical_plate_laminar_nusselt_propagate": true,
+		"churchill_chu_vertical_plate_laminar_nusselt_u":         true,
+		"churchill_chu_horizontal_cylinder_nusselt_propagate":    true,
+		"churchill_chu_horizontal_cylinder_nusselt_u":            true,
+		"churchill_sphere_natural_nusselt_propagate":             true,
+		"churchill_sphere_natural_nusselt_u":                     true,
+		"mixed_convection_nusselt_propagate":                     true,
+		"mixed_convection_nusselt_u":                             true,
+		"richardson_number_propagate":                            true,
+		"richardson_number_u":                                    true,
+		"popiel_churchill_vertical_cylinder_nusselt_propagate":   true,
+		"popiel_churchill_vertical_cylinder_nusselt_u":           true,
+		"kuehn_goldstein_horizontal_cylinder_nusselt_propagate":  true,
+		"kuehn_goldstein_horizontal_cylinder_nusselt_u":          true,
+		"zukauskas_tube_bank_nusselt_propagate":                  true,
+		"zukauskas_tube_bank_nusselt_u":                          true,
+		"tube_bank_max_velocity_ratio_propagate":                 true,
+		"tube_bank_max_velocity_ratio_u":                         true,
 	}
 }
 
@@ -336,6 +364,7 @@ func checkPendingGo(t *testing.T, src fs.FS) {
 	t.Helper()
 	pending := pendingGo()
 	pattern := regexp.MustCompile(`(?m)^uncertain_(?:smooth|fn)!\(\s*([a-z0-9_]+),\s*([a-z0-9_]+),`)
+	explicit := regexp.MustCompile(`(?m)^[a-z_]+_forms!\(\s*([a-z0-9_]+),\s*([a-z0-9_]+),?\s*\);`)
 	generated := make(map[string]bool)
 	entries, err := fs.ReadDir(src, ".")
 	if err != nil {
@@ -351,6 +380,10 @@ func checkPendingGo(t *testing.T, src fs.FS) {
 		}
 		production, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(production, -1) {
+			generated[match[1]] = true
+			generated[match[2]] = true
+		}
+		for _, match := range explicit.FindAllStringSubmatch(production, -1) {
 			generated[match[1]] = true
 			generated[match[2]] = true
 		}
