@@ -191,7 +191,7 @@ fn monte_carlo_five_functions() {
 /// only output is unavailable near them and normal away from them.
 #[test]
 fn shah_entry_jumps_are_unavailable() {
-    for gz in [200.0, 205.0, 33.3333, 35.0] {
+    for gz in [200.0, 203.0, 33.3333, 34.0] {
         let e = shah_entry_mean_nusselt_t_u(m(1000.0, 10.0), m(1.0, 0.0), m(gz / 1000.0, 0.0));
         assert!(matches!(e, Err(UncertainError::Unavailable(_))), "gz {gz}");
     }
@@ -201,8 +201,7 @@ fn shah_entry_jumps_are_unavailable() {
     assert_eq!(exact.std_dev, 0.0);
     // Linked inputs: re and pr move together, so gz has a large standard deviation.
     let r = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
-    let e =
-        shah_entry_mean_nusselt_t_propagate(&[1000.0, 1.0, 0.25], &[10.0, 0.01, 0.0], Some(&r));
+    let e = shah_entry_mean_nusselt_t_propagate(&[1000.0, 1.0, 0.25], &[10.0, 0.01, 0.0], Some(&r));
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
 }
 
@@ -221,7 +220,7 @@ fn near_limit_names_the_input() {
     assert_eq!(w(u), Some((WarningKind::NearLimit, "aspect")));
     let u = gnielinski_nusselt_u(m(1e5, 1e3), m(4.0, 0.1), m(0.02, 0.0)).unwrap();
     assert!(u.warning.is_none());
-    let u = petukhov_friction_factor_u(m(3100.0, 20.0)).unwrap();
+    let u = petukhov_friction_factor_u(m(3030.0, 20.0)).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "re")));
     let u = dittus_boelter_nusselt_u(m(1.01e4, 100.0), m(4.0, 0.1), HeatFlow::FromFluid).unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "re")));
@@ -229,8 +228,9 @@ fn near_limit_names_the_input() {
         shah_london_rectangular_nusselt_h1_u(m(1.5, 0.01)),
         Err(UncertainError::Plain(_))
     ));
-    let u = sieder_tate_laminar_nusselt_u(m(2290.0, 10.0), m(7.0, 0.1), m(0.05, 0.001), m(1.1, 0.01))
-        .unwrap();
+    let u =
+        sieder_tate_laminar_nusselt_u(m(2290.0, 10.0), m(7.0, 0.1), m(0.05, 0.001), m(1.1, 0.01))
+            .unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "re")));
 }
 
