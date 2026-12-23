@@ -9,10 +9,20 @@ Most inputs and results have no unit. Geometry inputs use the same length unit t
 
 ## Install
 
-Use .NET 10 or later. The assembly is `RiceMath.HtConv`. It needs no other package.
-It calls the C library `ricemath_ht_conv_capi` through source-generated P/Invoke.
+Use .NET 10 or later. The package is `RiceMath.HtConv`. It needs no other package and no
+separate C library: the package holds the C library `ricemath_ht_conv_capi` for each platform.
+The assembly calls it through source-generated P/Invoke.
 
-Add the project to your solution and reference it:
+```
+dotnet add package RiceMath.HtConv
+```
+
+Platforms in the package (folder `runtimes/<rid>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`,
+`osx-arm64` and `win-x64`. The package has no library for `win-arm64`, because no release workflow
+builds that platform. On a platform that the package does not cover, set `RICEMATH_HT_CONV_LIB`
+or put the C library on the system search path.
+
+To build from a clone instead, add the project to your solution and reference it:
 
 ```
 dotnet add reference csharp/src/RiceMath.HtConv.csproj
