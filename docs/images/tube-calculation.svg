@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+  <title id="title">From smooth-tube inputs to a checked estimate</title>
+  <desc id="desc">Reynolds and Prandtl numbers feed either Dittus-Boelter directly or Gnielinski with a Petukhov friction factor. Both yield a Nusselt estimate whose range flag can be inspected or checked. Illustration, not to scale.</desc>
+  <rect width="900" height="360" rx="12" fill="#fff"/>
+  <g font-family="sans-serif" font-size="18" fill="#172b4d">
+    <text x="28" y="35" font-size="22">A smooth-tube calculation</text>
+    <g stroke="#334e68" stroke-width="2" fill="#eef4fa">
+      <rect x="25" y="125" width="180" height="80" rx="8"/>
+      <rect x="285" y="55" width="230" height="65" rx="8"/>
+      <rect x="285" y="150" width="230" height="65" rx="8"/>
+      <rect x="285" y="250" width="230" height="65" rx="8"/>
+      <rect x="610" y="125" width="260" height="80" rx="8"/>
+    </g>
+    <text x="45" y="156">Reynolds number</text><text x="45" y="184">Prandtl number</text>
+    <text x="308" y="84">Dittus-Boelter</text><text x="308" y="108">Heat-flow direction</text>
+    <text x="308" y="178">Petukhov friction</text><text x="308" y="202">Reynolds input only</text>
+    <text x="308" y="280">Gnielinski</text><text x="308" y="304">Uses friction factor</text>
+    <text x="632" y="154">Nusselt estimate</text><text x="632" y="184">in_range() or checked()</text>
+    <g fill="none" stroke="#334e68" stroke-width="3" stroke-linejoin="round">
+      <path d="M205 145 L245 145 L245 88 L277 88 M266 81 L277 88 L266 95"/>
+      <path d="M205 165 L277 182 M265 172 L277 182 L262 186"/>
+      <path d="M205 190 L245 190 L245 282 L277 282 M266 275 L277 282 L266 289"/>
+      <path d="M400 215 L400 242 M393 231 L400 242 L407 231"/>
+      <path d="M515 88 L565 88 L565 145 L602 145 M591 138 L602 145 L591 152"/>
+      <path d="M515 282 L565 282 L565 185 L602 185 M591 178 L602 185 L591 192"/>
+    </g>
+    <text x="28" y="344" font-size="14">Arrows show data flow. Illustration, not to scale.</text>
+  </g>
+</svg>

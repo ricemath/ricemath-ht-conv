@@ -4,13 +4,13 @@
 
 ## In plain words
 
-This library tells you how well heat passes from a surface into a fluid, or the other way. A fluid is a gas or a liquid, such as air or water. The library gives an estimate from a formula that engineers published after experiments.
+This library tells you how well heat passes from a surface into a fluid, or the other way. A fluid is a gas or a liquid, such as air or water. The library gives an <abbr title="A result that holds a value and a range flag.">estimate</abbr> from a formula that engineers published after experiments.
 
 **What you can do with it:**
 
 - Estimate how well hot water warms a pipe wall with [`dittus_boelter_nusselt`](#dittus_boelter_nusselt).
 - Find the friction factor of a smooth tube with [`petukhov_friction_factor`](#petukhov_friction_factor).
-- Estimate heat transfer for air across a bank of tubes with [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt).
+- Estimate <abbr title="The movement of heat from a warmer place to a cooler place.">heat transfer</abbr> for air across a bank of tubes with [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt).
 - Estimate heat transfer on a tall hot wall in still air with [`churchill_chu_vertical_plate_nusselt`](#churchill_chu_vertical_plate_nusselt).
 - Decide whether natural flow matters beside a forced flow with [`richardson_number`](#richardson_number).
 - Check whether an answer is inside the formula's stated range with [`in_range`](#in_range).
@@ -23,64 +23,102 @@ This library tells you how well heat passes from a surface into a fluid, or the 
 
 **Main topics:**
 
-- [Convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer) "Heat carried by a moving fluid."): heat moves with a flowing gas or liquid, and most functions here cover it.
-- [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number "The heat transfer coefficient times a length, divided by the fluid conductivity."): this is the result of most functions, and it shows how much better flow moves heat than still fluid would.
-- [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number "Flow speed times a length, divided by kinematic viscosity; it describes the flow pattern.") and [Prandtl number](https://en.wikipedia.org/wiki/Prandtl_number "A fluid property that compares how fast motion spreads with how fast heat spreads."): these two inputs describe the flow and the fluid.
-- [Natural convection](https://en.wikipedia.org/wiki/Natural_convection "Flow that starts because temperature differences change fluid density."): warm fluid rises by itself, and the library has formulas for walls, cylinders, spheres and closed boxes.
-- [Fin](https://en.wikipedia.org/wiki/Fin_(extended_surface) "A thin extra surface that gives heat more area to leave from.") efficiency: these functions tell how well a fin passes heat compared with an ideal fin.
+- <abbr title="Heat carried by a moving fluid.">Convection</abbr>: heat moves with a flowing gas or liquid, and most functions here cover it.
+- <abbr title="The heat transfer coefficient times a length, divided by the fluid conductivity.">Nusselt number</abbr>: this is the result of most functions, and it shows how much better flow moves heat than still fluid would.
+- <abbr title="Flow speed times a length, divided by kinematic viscosity; it describes the flow pattern.">Reynolds number</abbr> and <abbr title="A fluid property that compares how fast motion spreads with how fast heat spreads.">Prandtl number</abbr>: these two inputs describe the flow and the fluid.
+- <abbr title="Flow that starts because temperature differences change fluid density.">Natural convection</abbr>: warm fluid rises by itself, and the library has formulas for walls, cylinders, spheres and closed boxes.
+- <abbr title="A thin extra surface that gives heat more area to leave from.">Fin</abbr> efficiency: these functions tell how well a <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin</abbr> passes heat compared with an ideal <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin</abbr>.
 
-**A worked example.** Warm water flows in a smooth tube with a Reynolds number of 20 000 and a Prandtl number of 5. The wall heats the fluid. Call `dittus_boelter_nusselt(20000.0, 5.0, HeatFlow::ToFluid)`. The function multiplies 0.023, 20 000 to the power 0.8 and 5 to the power 0.4. The Nusselt number is about 120.8. Both inputs are inside the good range, so the range flag is empty.
+**A worked example.** Warm water flows in a smooth tube with a <abbr title="Flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.">Reynolds number</abbr> of 20 000 and a <abbr title="A fluid property that compares how fast motion spreads with how fast heat spreads.">Prandtl number</abbr> of 5. The wall heats the fluid. Call `dittus_boelter_nusselt(20000.0, 5.0, HeatFlow::ToFluid)`. The function multiplies 0.023, 20 000 to the power 0.8 and 5 to the power 0.4. The <abbr title="The heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.">Nusselt number</abbr> is about 120.8. Both inputs are inside the good range, so the <abbr title="The name of the first input outside the validity range, which warns that the estimate needs further review.">range flag</abbr> is empty.
 
 Each result is an Estimate. It holds a value and a range flag. The range flag names the first input outside the formula's stated range.
 
 ## Words to know
 
-- **[Heat transfer](https://en.wikipedia.org/wiki/Heat_transfer):** the movement of heat from a warmer place to a cooler place.
-- **[Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient):** heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.
-- **[Conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity):** how readily a material carries heat through itself, measured in watts per metre per kelvin.
-- **[Conduction](https://en.wikipedia.org/wiki/Thermal_conduction):** heat movement through a material without bulk fluid movement.
-- **[Dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity):** a number with no unit, such as a ratio of two lengths in the same unit.
-- **[Nusselt number (Nu)](https://en.wikipedia.org/wiki/Nusselt_number):** the heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.
-- **[Viscosity](https://en.wikipedia.org/wiki/Viscosity):** a measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.
-- **[Kinematic viscosity](https://en.wikipedia.org/wiki/Viscosity):** viscosity divided by fluid density.
-- **[Density](https://en.wikipedia.org/wiki/Density):** mass per unit volume.
-- **[Reynolds number (Re)](https://en.wikipedia.org/wiki/Reynolds_number):** flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.
-- **[Prandtl number (Pr)](https://en.wikipedia.org/wiki/Prandtl_number):** a fluid property that compares how fast motion spreads with how fast heat spreads.
-- **[Rayleigh number (Ra)](https://en.wikipedia.org/wiki/Rayleigh_number):** a number that describes the strength of flow caused by temperature differences.
-- **[Grashof number (Gr)](https://en.wikipedia.org/wiki/Grashof_number):** the Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.
-- **[Buoyancy](https://en.wikipedia.org/wiki/Buoyancy):** the force that makes lighter fluid rise through heavier fluid.
-- **[Richardson number](https://en.wikipedia.org/wiki/Richardson_number):** the Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.
-- **[Péclet number (Pe)](https://en.wikipedia.org/wiki/P%C3%A9clet_number):** the Reynolds number times the Prandtl number.
-- **[Graetz number (Gz)](https://en.wikipedia.org/wiki/Graetz_number):** the Reynolds number times the Prandtl number times the tube diameter divided by tube length.
-- **[Laminar flow](https://en.wikipedia.org/wiki/Laminar_flow):** smooth flow in layers.
-- **[Turbulent flow](https://en.wikipedia.org/wiki/Turbulent_flow):** flow with swirls and mixing.
-- **Fully developed flow:** flow whose pattern across the tube has stopped changing along the tube.
-- **[Natural convection](https://en.wikipedia.org/wiki/Natural_convection):** heat transfer by flow that starts because temperature differences change the fluid density.
-- **[Forced convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer)):** heat transfer by flow driven by a fan, pump, or other outside force.
-- **Bulk fluid:** fluid away from the wall, described by its mean properties.
-- **Viscosity ratio:** viscosity at one location divided by viscosity at another location, in the order each function states.
-- **[Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor):** a number for pipe pressure loss that is four times the Fanning friction factor.
-- **[Boundary layer](https://en.wikipedia.org/wiki/Boundary_layer):** a thin region next to a surface where fluid speed or temperature changes rapidly.
-- **[Film temperature](https://en.wikipedia.org/wiki/Film_temperature):** the mean of the wall temperature and the fluid temperature.
-- **Pitch:** the distance between the centres of adjacent tubes.
-- **[Aspect ratio](https://en.wikipedia.org/wiki/Aspect_ratio):** one shape dimension divided by another, in the order each function states.
-- **[Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter):** four times the flow area divided by the wall perimeter touched by the fluid.
-- **Local value:** a value at one position, rather than a mean over the whole surface.
-- **Validity range:** the input range for which a formula is intended.
-- **Range flag:** the name of the first input outside the validity range, which warns that the estimate needs further review.
-- **Estimate:** a result that holds a value and a range flag.
-- **Error:** an InvalidInput for a bad input, a NoValue for an unusable computed result, or an OutOfRange from `checked()` for a range flag.
-- **Fin:** a thin extra surface fixed to a wall to give heat more area to leave from; see [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)).
-- **Fin efficiency:** the heat a real fin gives up divided by the heat it would give up if the whole fin were at the base temperature.
-- **Kernel:** the routine that does the arithmetic for each lane of a batch call.
-- **Lane:** one set of inputs in a batch call.
-- **Heat flux:** heat flow per square metre of surface, in watts per square metre; see [heat flux](https://en.wikipedia.org/wiki/Heat_flux).
-- **Function map:** the list of function groups on this page, in the order of the sections below.
+- **<abbr title="The movement of heat from a warmer place to a cooler place.">Heat transfer</abbr>:** the movement of heat from a warmer place to a cooler place.
+- **<abbr title="Heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.">Heat transfer coefficient</abbr>:** heat transferred per square metre per degree of temperature difference, measured in watts per square metre per kelvin.
+- **<abbr title="How readily a material carries heat through itself, measured in watts per metre per kelvin.">Conductivity</abbr>:** how readily a material carries heat through itself, measured in watts per metre per kelvin.
+- **<abbr title="Heat movement through a material without bulk fluid movement.">Conduction</abbr>:** heat movement through a material without bulk fluid movement.
+- **<abbr title="A number with no unit, such as a ratio of two lengths in the same unit.">Dimensionless</abbr>:** a number with no unit, such as a ratio of two lengths in the same unit.
+- **<abbr title="The heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.">Nusselt number (Nu)</abbr>:** the heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.
+- **<abbr title="A measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.">Viscosity</abbr>:** a measure of how strongly a fluid resists sliding flow, which is high for honey and low for water.
+- **<abbr title="Viscosity divided by fluid density.">Kinematic viscosity</abbr>:** viscosity divided by fluid density.
+- **<abbr title="Mass per unit volume.">Density</abbr>:** mass per unit volume.
+- **<abbr title="Flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.">Reynolds number (Re)</abbr>:** flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.
+- **<abbr title="A fluid property that compares how fast motion spreads with how fast heat spreads.">Prandtl number (Pr)</abbr>:** a fluid property that compares how fast motion spreads with how fast heat spreads.
+- **<abbr title="A number that describes the strength of flow caused by temperature differences.">Rayleigh number (Ra)</abbr>:** a number that describes the strength of flow caused by temperature differences.
+- **<abbr title="The Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.">Grashof number (Gr)</abbr>:** the Rayleigh number divided by the Prandtl number, used to compare buoyancy with resistance from viscosity.
+- **<abbr title="The force that makes lighter fluid rise through heavier fluid.">Buoyancy</abbr>:** the force that makes lighter fluid rise through heavier fluid.
+- **<abbr title="The Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.">Richardson number</abbr>:** the Grashof number divided by the square of the Reynolds number, used to compare natural flow with forced flow.
+- **<abbr title="The Reynolds number times the Prandtl number.">Péclet number (Pe)</abbr>:** the Reynolds number times the Prandtl number.
+- **<abbr title="The Reynolds number times the Prandtl number times the tube diameter divided by tube length.">Graetz number (Gz)</abbr>:** the Reynolds number times the Prandtl number times the tube diameter divided by tube length.
+- **<abbr title="Smooth flow in layers.">Laminar flow</abbr>:** smooth flow in layers.
+- **<abbr title="Flow with swirls and mixing.">Turbulent flow</abbr>:** flow with swirls and mixing.
+- **<abbr title="Flow whose pattern across the tube has stopped changing along the tube.">Fully developed flow</abbr>:** flow whose pattern across the tube has stopped changing along the tube.
+- **<abbr title="Heat transfer by flow that starts because temperature differences change the fluid density.">Natural convection</abbr>:** heat transfer by flow that starts because temperature differences change the fluid density.
+- **<abbr title="Heat transfer by flow driven by a fan, pump, or other outside force.">Forced convection</abbr>:** heat transfer by flow driven by a fan, pump, or other outside force.
+- **<abbr title="Fluid away from the wall, described by its mean properties.">Bulk fluid</abbr>:** fluid away from the wall, described by its mean properties.
+- **<abbr title="Viscosity at one location divided by viscosity at another location, in the order each function states.">Viscosity ratio</abbr>:** viscosity at one location divided by viscosity at another location, in the order each function states.
+- **<abbr title="A number for pipe pressure loss that is four times the Fanning friction factor.">Darcy friction factor</abbr>:** a number for pipe pressure loss that is four times the Fanning friction factor.
+- **<abbr title="A thin region next to a surface where fluid speed or temperature changes rapidly.">Boundary layer</abbr>:** a thin region next to a surface where fluid speed or temperature changes rapidly.
+- **<abbr title="The mean of the wall temperature and the fluid temperature.">Film temperature</abbr>:** the mean of the wall temperature and the fluid temperature.
+- **<abbr title="The distance between the centres of adjacent tubes.">Pitch</abbr>:** the distance between the centres of adjacent tubes.
+- **<abbr title="One shape dimension divided by another, in the order each function states.">Aspect ratio</abbr>:** one shape dimension divided by another, in the order each function states.
+- **<abbr title="Four times the flow area divided by the wall perimeter touched by the fluid.">Hydraulic diameter</abbr>:** four times the flow area divided by the wall perimeter touched by the fluid.
+- **<abbr title="A value at one position, rather than a mean over the whole surface.">Local value</abbr>:** a value at one position, rather than a mean over the whole surface.
+- **<abbr title="The input range for which a formula is intended.">Validity range</abbr>:** the input range for which a formula is intended.
+- **<abbr title="The name of the first input outside the validity range, which warns that the estimate needs further review.">Range flag</abbr>:** the name of the first input outside the validity range, which warns that the estimate needs further review.
+- **<abbr title="A result that holds a value and a range flag.">Estimate</abbr>:** a result that holds a value and a range flag.
+- **<abbr title="An InvalidInput for a bad input, a NoValue for an unusable computed result, or an OutOfRange from `checked()` for a range flag.">Error</abbr>:** an InvalidInput for a bad input, a NoValue for an unusable computed result, or an OutOfRange from `checked()` for a range flag.
+- **<abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">Fin</abbr>:** a thin extra surface fixed to a wall to give heat more area to leave from; see <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin (extended surface)</abbr>.
+- **<abbr title="The heat a real fin gives up divided by the heat it would give up if the whole fin were at the base temperature.">Fin efficiency</abbr>:** the heat a real fin gives up divided by the heat it would give up if the whole fin were at the base temperature.
+- **<abbr title="The routine that does the arithmetic for each lane of a batch call.">Kernel</abbr>:** the routine that does the arithmetic for each lane of a batch call.
+- **<abbr title="One set of inputs in a batch call.">Lane</abbr>:** one set of inputs in a batch call.
+- **<abbr title="Heat flow per square metre of surface, in watts per square metre.">Heat flux</abbr>:** heat flow per square metre of surface, in watts per square metre; see <abbr title="Heat flow per square metre of surface, in watts per square metre.">heat flux</abbr>.
+- **<abbr title="The list of function groups on this page, in the order of the sections below.">Function map</abbr>:** the list of function groups on this page, in the order of the sections below.
+
+- **<abbr title="A fin end assumed to lose no heat.">Adiabatic tip</abbr>:** A fin end assumed to lose no heat.
+- **<abbr title="A fin end that transfers heat to the surrounding fluid.">Convective tip</abbr>:** A fin end that transfers heat to the surrounding fluid.
+- **<abbr title="Held at the same temperature over the stated surface.">Isothermal</abbr>:** Held at the same temperature over the stated surface.
+- **<abbr title="The boundary length of a flow cross section that touches the fluid.">Wetted perimeter</abbr>:** The boundary length of a flow cross section that touches the fluid.
+- **<abbr title="An equation in which the unknown also occurs inside the expression being solved.">Implicit equation</abbr>:** An equation in which the unknown also occurs inside the expression being solved.
+- **<abbr title="A formula that gives the answer directly from known inputs.">Explicit formula</abbr>:** A formula that gives the answer directly from known inputs.
+- **<abbr title="Repeated corrections that use the slope of an equation to approach its solution.">Newton steps</abbr>:** Repeated corrections that use the slope of an equation to approach its solution.
+- **<abbr title="A sum of constant multiples of whole-number powers of an input.">Polynomial</abbr>:** A sum of constant multiples of whole-number powers of an input.
+- **<abbr title="Functions that describe certain radial heat-spreading equations, including the ring-fin equation.">Modified Bessel functions</abbr>:** Functions that describe certain radial heat-spreading equations, including the ring-fin equation.
+- **<abbr title="A function with a fixed base raised to a changing power.">Exponential</abbr>:** A function with a fixed base raised to a changing power.
+- **<abbr title="The power of e that gives a positive input.">Natural logarithm</abbr>:** The power of e that gives a positive input.
+- **<abbr title="A result or intermediate value too large for the chosen number type.">Overflow</abbr>:** A result or intermediate value too large for the chosen number type.
+- **<abbr title="Replacing an exact number by a nearby value that the number type can store.">Rounding</abbr>:** Replacing an exact number by a nearby value that the number type can store.
+- **<abbr title="How many digits a number type can retain.">Precision</abbr>:** How many digits a number type can retain.
+- **<abbr title="A formula fitted to measurements or other reference results.">Correlation</abbr>:** A formula fitted to measurements or other reference results.
+- **<abbr title="The change from laminar flow to turbulent flow.">Transition</abbr>:** The change from laminar flow to turbulent flow.
+- **<abbr title="The geometry length used consistently in a flow or heat-transfer number.">Characteristic length</abbr>:** The geometry length used consistently in a flow or heat-transfer number.
+- **<abbr title="The conductivity that would give the same heat rate through the same gap by conduction alone.">Effective conductivity</abbr>:** The conductivity that would give the same heat rate through the same gap by conduction alone.
+- **<abbr title="Flow across the axis of a cylinder or tube bank.">Cross flow</abbr>:** Flow across the axis of a cylinder or tube bank.
+- **<abbr title="Shaped like a ring.">Annular</abbr>:** Shaped like a ring.
+- **<abbr title="Along the length of a tube or fin.">Axial</abbr>:** Along the length of a tube or fin.
+- **<abbr title="Toward or away from a centre or axis.">Radial</abbr>:** Toward or away from a centre or axis.
+- **<abbr title="Based on observed results.">Empirical</abbr>:** Based on observed results.
+- **<abbr title="The allowed numerical difference in a comparison.">Tolerance</abbr>:** The allowed numerical difference in a comparison.
+- **<abbr title="Heat transferred per unit time, measured in watts.">Heat rate</abbr>:** Heat transferred per unit time, measured in watts.
+- **<abbr title="The total length around a shape.">Perimeter</abbr>:** The total length around a shape.
+- **<abbr title="The reciprocal of a number, formed by dividing one by it.">Inverse</abbr>:** The reciprocal of a number, formed by dividing one by it.
+- **<abbr title="A rule that multiplies a constant by a fixed power of an input.">Power law</abbr>:** A rule that multiplies a constant by a fixed power of an input.
+- **<abbr title="The entrance region over which a flow or temperature pattern develops.">Entry length</abbr>:** The entrance region over which a flow or temperature pattern develops.
+- **<abbr title="A fin cross section whose shape and area stay the same along its length.">Constant section</abbr>:** A fin cross section whose shape and area stay the same along its length.
+- **<abbr title="The way temperature varies across or along a region.">Temperature profile</abbr>:** The way temperature varies across or along a region.
+- **<abbr title="The way fluid speed varies across a flow passage.">Velocity profile</abbr>:** The way fluid speed varies across a flow passage.
+- **<abbr title="The transfer of thermal energy between regions.">Heat flow</abbr>:** The transfer of thermal energy between regions.
+- **<abbr title="A gas or liquid.">Fluid</abbr>:** A gas or liquid.
+- **<abbr title="A routine that evaluates one set of inputs at a time.">Scalar</abbr>:** A routine that evaluates one set of inputs at a time.
+- **<abbr title="The mathematical library used for powers, roots and other mathematical functions.">libm</abbr>:** The mathematical library used for powers, roots and other mathematical functions.
+- **<abbr title="A function used to describe how temperature falls along a straight fin.">Hyperbolic tangent</abbr>:** A function used to describe how temperature falls along a straight fin.
 
 The number types `f32` and `f64` store numbers with about 7 and 16 decimal digits of precision.
 All functions work with these two number types.
 Unless stated otherwise, every numeric input and result has no unit.
-A finite number is neither infinity nor [NaN](https://en.wikipedia.org/wiki/NaN) (a marker for an undefined number).
+A finite number is neither infinity nor <abbr title="A marker for an undefined number.">NaN</abbr> (a marker for an undefined number).
 The allowed input limits and the validity limits are different.
 An input outside a validity limit gives a range flag, if the formula can still give a value.
 Every function that returns an Estimate can fail with NoValue if its computed result is not finite and greater than zero. A function gives the same result on every platform.
@@ -98,6 +136,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 - Every function that returns an Estimate gives a range flag. `in_range` tells whether the flag is empty, and `checked` turns a flag into an error.
 - The number operations section holds helper functions for `f32` and `f64`, and the fin section is separate: it needs no Reynolds number. `overall_surface_efficiency` takes a fin efficiency from a fin function and combines it with the base area.
 
+
+![A smooth-tube calculation: Reynolds and Prandtl inputs feed a heat-transfer formula, optionally using a friction factor, followed by a range check.](../images/tube-calculation.svg)
+
+The arrows show input and result relationships; illustration, not to scale. Read the path as: flow inputs, friction factor when needed, Nusselt estimate, range check.
 
 ## Forced convection in a tube, turbulent flow
 
@@ -1530,11 +1572,15 @@ The number e is the base of natural logarithms, about 2.71828.
 **Method:** Uses the number type test for a finite value.
 ## Fin efficiencies
 
+![Two straight fins lose heat from their sides; the insulated-tip model has no end heat loss, while the convective-tip model also loses heat from the end.](../images/fin-tip-models.svg)
+
+The arrows compare tip assumptions; illustration, not to scale. Both models let heat leave the sides. Only the convective-tip model includes heat leaving the end.
+
 ### straight_fin_efficiency_adiabatic_tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
 
-**More detail:** The temperature falls along a fin, so its heat loss is smaller than if the entire fin stayed at the base temperature. The [straight fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L87) the one-dimensional constant-section fin equation.
+**More detail:** The temperature falls along a fin, so its heat loss is smaller than if the entire fin stayed at the base temperature. The [straight fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L87) solves the one-dimensional constant-section fin equation.
 
 **How it fits:** Pass the efficiency to [overall_surface_efficiency](#overall_surface_efficiency) using the matching fin area.
 
@@ -1555,7 +1601,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
-**More detail:** The model includes heat leaving the tip as well as the sides, with each area weighted by its own heat transfer coefficient. The [straight fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L119) the one-dimensional constant-section fin equation.
+**More detail:** The model includes heat leaving the tip as well as the sides, with each area weighted by its own heat transfer coefficient. The [straight fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L119) solves the one-dimensional constant-section fin equation.
 
 **How it fits:** Compare [straight_fin_efficiency_adiabatic_tip](#straight_fin_efficiency_adiabatic_tip) when tip heat loss is neglected.
 
@@ -1576,7 +1622,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
 
-**More detail:** The pin uses the same axial fin equation as a straight fin, but its circular section changes how you form the length parameter. The [pin fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L151) the one-dimensional constant-section fin equation.
+**More detail:** The pin uses the same axial fin equation as a straight fin, but its circular section changes how you form the length parameter. The [pin fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L151) solves the one-dimensional constant-section fin equation.
 
 **How it fits:** Compare [pin_fin_efficiency_convective_tip](#pin_fin_efficiency_convective_tip) if the circular tip also loses heat.
 
@@ -1597,7 +1643,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
-**More detail:** The tip parameter describes heat loss from the circular end, and the denominator includes both side and tip heat rates. The [pin fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L181) the one-dimensional constant-section fin equation.
+**More detail:** The tip parameter describes heat loss from the circular end, and the denominator includes both side and tip heat rates. The [pin fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L181) solves the one-dimensional constant-section fin equation.
 
 **How it fits:** Use [overall_surface_efficiency](#overall_surface_efficiency) to combine identical pins with the exposed base when all film coefficients match.
 
@@ -1618,7 +1664,7 @@ assert!(value.in_range());
 
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
 
-**More detail:** Adding an equivalent length replaces tip heat loss by extra side area, which approximates a tip with the same heat transfer coefficient as the sides. The [corrected fin length method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L215) add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
+**More detail:** Adding an equivalent length replaces tip heat loss by extra side area, which approximates a tip with the same heat transfer coefficient as the sides. The [corrected fin length method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L215) adds tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
 
 **How it fits:** Use the corrected length in [straight_fin_efficiency_adiabatic_tip](#straight_fin_efficiency_adiabatic_tip), rather than adding it to an exact tip model.
 
@@ -1660,7 +1706,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
-**More detail:** Heat spreads radially through a ring, so its available conducting area changes with radius instead of staying constant. The [annular fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L313) the radial fin equation with modified Bessel functions.
+**More detail:** Heat spreads radially through a ring, so its available conducting area changes with radius instead of staying constant. The [annular fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L313) solves the radial fin equation with modified Bessel functions.
 
 **How it fits:** Compare [annular_fin_efficiency_convective_tip](#annular_fin_efficiency_convective_tip) if heat also leaves the outer rim.
 
@@ -1681,7 +1727,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
-**More detail:** The model combines heat leaving both flat faces and the outer rim, weighted by their heat transfer coefficients. The [annular fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L347) the radial fin equation with modified Bessel functions.
+**More detail:** The model combines heat leaving both flat faces and the outer rim, weighted by their heat transfer coefficients. The [annular fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L347) solves the radial fin equation with modified Bessel functions.
 
 **How it fits:** Use [annular_fin_efficiency_adiabatic_tip](#annular_fin_efficiency_adiabatic_tip) when the outer rim is insulated.
 
