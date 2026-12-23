@@ -28,14 +28,12 @@ fn fd<const N: usize>(
 
 type PlainFn<'a, const N: usize> = &'a dyn Fn([f64; N]) -> Result<Estimate<f64>, Error>;
 type PropFn<'a, const N: usize> =
-    &'a dyn Fn(&[f64; N], &[f64; N]) -> Result<ricemath_ht_conv::Propagated<f64, N>, UncertainError>;
+    &'a dyn Fn(
+        &[f64; N],
+        &[f64; N],
+    ) -> Result<ricemath_ht_conv::Propagated<f64, N>, UncertainError>;
 
-fn check<const N: usize>(
-    name: &str,
-    f: PlainFn<'_, N>,
-    prop: PropFn<'_, N>,
-    x: [f64; N],
-) {
+fn check<const N: usize>(name: &str, f: PlainFn<'_, N>, prop: PropFn<'_, N>, x: [f64; N]) {
     let sd = x.map(|v| v * 1e-4);
     let p = prop(&x, &sd).unwrap();
     assert_eq!(
@@ -59,7 +57,10 @@ fn check<const N: usize>(
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "one table-driven test, split would repeat the setup")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table-driven test, split would repeat the setup"
+)]
 fn gradients_match_differences_and_bits_equal_plain() {
     check(
         "cyl",
@@ -369,7 +370,10 @@ fn f32_forms_keep_the_plain_bits() {
 
 /// The derivatives agree with the mpmath values of `tools/oracle/uncertain_reference.py`.
 #[test]
-#[expect(clippy::too_many_lines, reason = "one table-driven test, split would repeat the setup")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table-driven test, split would repeat the setup"
+)]
 fn reference_derivatives_replay() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
