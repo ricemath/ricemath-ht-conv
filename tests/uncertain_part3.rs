@@ -201,7 +201,7 @@ fn shah_entry_jumps_are_unavailable() {
     assert_eq!(exact.std_dev, 0.0);
     // Linked inputs: re and pr move together, so gz has a large standard deviation.
     let r = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
-    let e = shah_entry_mean_nusselt_t_propagate(&[1000.0, 1.0, 0.25], &[10.0, 0.01, 0.0], Some(&r));
+    let e = shah_entry_mean_nusselt_t_propagate(&[1000.0, 1.0, 0.205], &[10.0, 0.01, 0.0], Some(&r));
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
 }
 
