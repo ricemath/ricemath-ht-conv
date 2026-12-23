@@ -11,8 +11,6 @@ from pathlib import Path
 import mpmath
 from mpmath import mpf
 
-mpmath.mp.dps = 50
-
 
 def q(pr):
     return (pr / (mpf("0.861") + pr)) ** mpf("0.25")
@@ -118,6 +116,12 @@ def partial(f, x, i):
 
 
 def main(out):
+    with mpmath.workdps(50):
+        rows = _rows()
+    Path(out).write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+def _rows():
     rows = ["function\tinputs\tvalue\tgradient"]
     for name, f, points in CASES:
         for p in points:
@@ -127,7 +131,7 @@ def main(out):
             inputs = ",".join(repr(v) for v in p)
             gtxt = ",".join(str(mpmath.nstr(g, 17)) for g in grad)
             rows.append("\t".join([name, inputs, str(mpmath.nstr(value, 17)), gtxt]))
-    Path(out).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return rows
 
 
 if __name__ == "__main__":
