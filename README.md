@@ -3180,6 +3180,26 @@ Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricem
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
 
+## Numbers with an uncertainty (Rust)
+
+Units, limits, errors, and examples: [Numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#numbers-with-an-uncertainty).
+
+### new
+
+**In plain words:** Makes a measured number from a value and its standard deviation. The standard deviation says how far the value may be off.
+
+### exact
+
+**In plain words:** Makes a measured number that has no spread. Use it for an input that you know exactly.
+
+### value
+
+**In plain words:** Reads the number from a measured number.
+
+### std_dev
+
+**In plain words:** Reads the spread from a measured number.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
