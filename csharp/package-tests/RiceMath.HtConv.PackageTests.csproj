@@ -9,11 +9,14 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
     <RootNamespace>RiceMath.HtConv.Tests</RootNamespace>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <CargoVersion>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</CargoVersion>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp-packages</RestorePackagesPath>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
-    <PackageReference Include="RiceMath.HtConv" Version="$(PackageVersion)" />
+    <PackageReference Include="RiceMath.HtConv" Version="$(CargoVersion)" />
   </ItemGroup>
 
 </Project>

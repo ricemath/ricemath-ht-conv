@@ -17,7 +17,13 @@ internal static class Program
     private static int Main()
     {
         int failures = 0;
-#if !PACKAGE_REPLAY
+#if PACKAGE_REPLAY
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_HT_CONV_LIB")))
+        {
+            Console.WriteLine("FAIL package replay: RICEMATH_HT_CONV_LIB must not be set");
+            return 1;
+        }
+#else
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_HT_CONV_LIB")))
         {
             string built = Path.Combine(Root, "target", "release", "libricemath_ht_conv_capi.so");
