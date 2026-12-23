@@ -48,10 +48,6 @@ def public_functions():
 
 def limits(block):
     parts = []
-    for kind, name, lo, hi in re.findall(
-        r'\.(within|at_least|at_most)\(\s*"(\w+)",\s*[^,]+,\s*([^,)]+?)(?:,\s*([^,)]+?))?\s*,?\s*\)', block
-    ):
-        pass
     for m in re.finditer(r'\.(within|at_least|at_most)\(\s*"(\w+)",\s*[\w .*()]+?,\s*([^,\n]+?)(?:,\s*([^,\n]+?))?\s*,?\s*\)', block):
         kind, name, a, b = m.groups()
         if kind == "within":
@@ -84,7 +80,7 @@ def seams():
             lambda x, c=cl, m=ml: c * x**m * pr ** z("0.37"),
             lambda x, c=cr, m=mr: c * x**m * pr ** z("0.37"), "src/cylinder_sphere.rs:154-163")
     add("zukauskas_cylinder_nusselt", "pr", 10, "re=1e4, pr_wall=pr",
-        lambda x: z("0.26") * z(10) ** 4 ** 0 * z(10000) ** z("0.6") * x ** z("0.37"),
+        lambda x: z("0.26") * z(10000) ** z("0.6") * x ** z("0.37"),
         lambda x: z("0.26") * z(10000) ** z("0.6") * x ** z("0.36"), "src/cylinder_sphere.rs:164")
     # tube bank, st_over_sl = 1.5, pr = pr_wall = 0.7
     s = z("1.5")
@@ -135,7 +131,7 @@ def seams():
         lambda b: ((tanh(z("1.2")) / z("1.2") + b / z("1.2")) / (1 + b / z("1.2"))) / (1 + b * tanh(z("1.2"))),
         lambda b: ((1 + tanh(z("1.2")) / b) / (1 + z("1.2") / b)) / (1 + b * tanh(z("1.2"))),
         "src/fin.rs:50-55")
-    add("straight_fin_efficiency_convective_tip", "ml", 0, "tip_parameter=0 (right side is the returned value 1; left side is the limit tanh(ml)/ml)",
+    add("straight_fin_efficiency_convective_tip", "ml", z("1e-30"), "tip_parameter=0 (right side is the returned value 1 at ml=0; left side tanh(ml)/ml is evaluated at 1e-30)",
         lambda x: tanh(x) / x, lambda x: z(1), "src/fin.rs:44-46")
     return out
 
@@ -249,7 +245,6 @@ def main():
     w("")
     w("- The short-gap branch of `annular_fin_efficiency_convective_tip` (`delta < 0.01`, `src/fin.rs:377`) is a series form of the same Bessel formula. Its step was not calculated in this row; the formula of the series was not re-derived here. Treat it as an open seam.")
     w("- `dittus_boelter_nusselt` selects the exponent by `HeatFlow` (0.4 or 0.3, `src/internal_turbulent.rs:76`); this is a choice of the caller, not a seam of a real input.")
-    w("- Seams in the helpers of `zukauskas_tube_bank_nusselt` for `pr` (none) and `pr_wall` (none): the exponent of `pr` is fixed at 0.36 in the bank function.")
     w("")
     OUT.write_text("\n".join(lines) + "\n")
 
