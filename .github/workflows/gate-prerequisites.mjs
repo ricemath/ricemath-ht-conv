@@ -625,7 +625,7 @@ process.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.sl
 });
 
 // Programs that the runner image ubuntu-24.04 has already.
-const imageTools = new Set("c++ cargo cc g++ gcc go node perl prove python3 rustup".split(" "));
+const imageTools = new Set("c++ cargo cc dotnet g++ gcc go node perl prove python3 rustup".split(" "));
 // Setup text that installs each program that the image lacks.
 const installedBy = {
   "clang-tidy": "clang-tidy",
