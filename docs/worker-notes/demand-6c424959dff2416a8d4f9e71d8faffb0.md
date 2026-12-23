@@ -10,3 +10,5 @@ The first gate run stopped at staticcheck because its external cache is read-onl
 The rerun passes the Rust and C tests with a writable cache. Confirmed the merged-base diff no longer contains r/src/ricemath.htconv.so; all implementation and test files are retained.
 The cache-adjusted gate has passed Rust, no_std, C header generation and fin reference tests, and has reached the language bindings. No test or implementation was removed to address the scope finding.
 Staticcheck and golangci-lint now pass with zero issues; WebAssembly type, bit-replay, fin-reference and example checks pass. The full gate continues through Go race and portability checks.
+Go race tests passed. A byte comparison found the R source binary changed again before the staged R step; investigating the additional build route before final cleanup.
+Direct cmp confirms the R binary still equals the merged base. The previous Python comparison used truncated subprocess capture (12288 bytes versus the 5967528-byte file), so it was a false alarm. Ada build, AUnit runner and proof checks pass; gnatcheck is unavailable and skipped by the existing gate.
