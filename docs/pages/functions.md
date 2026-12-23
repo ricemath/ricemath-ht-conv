@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library tells you how well heat passes from a surface into a fluid, or the other way. A fluid is a gas or a liquid, such as air or water. The library gives an <abbr title="A result that holds a value and a range flag.">estimate</abbr> from a formula that engineers published after experiments.
+This library tells you how well heat passes from a surface into a <abbr title="A gas or liquid.">fluid</abbr>, or the other way. A fluid is a gas or a liquid, such as air or water. The library gives an <abbr title="A result that holds a value and a range flag.">estimate</abbr> from a formula that engineers published after experiments.
 
 **What you can do with it:**
 

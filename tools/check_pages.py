@@ -182,6 +182,27 @@ def check_drawings(root: Path, text: str) -> list[str]:
     return faults
 
 
+def check_terms(text: str) -> list[str]:
+    """Given glossary terms used in the overview, require hover definitions there."""
+    faults = []
+    overview, _, glossary = text.partition("## Words to know")
+    glossary = glossary.partition("## How the parts fit together")[0]
+    definition = r'<abbr title="([^"]+)">([^<]+)</abbr>'
+    terms = re.findall(r"^- \*\*" + definition, glossary, re.MULTILINE)
+    hovers = {term.casefold() for _, term in re.findall(definition, overview)}
+    visible = re.sub(r"<[^>]+>|`[^`]+`|https://[^ )]+", "", overview).casefold()
+    for _, glossary_term in terms:
+        term = re.sub(r" \([^)]*\)$", "", glossary_term).casefold()
+        if re.search(r"\b" + re.escape(term) + r"\b", visible) and term not in hovers:
+            faults.append(f"functions.md: overview term {term} needs a hover definition")
+    faults.extend(
+        "functions.md: incomplete hover definition"
+        for match in re.finditer(r"<abbr\b([^>]*)>(.*?)</abbr>", text)
+        if not re.fullmatch(r' title="[^"]+"', match[1]) or not match[2].strip()
+    )
+    return faults
+
+
 def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) -> list[str]:
     """Check marked pages for omissions and changed canonical explanations."""
     if MARK not in text.splitlines():
@@ -222,6 +243,7 @@ def run(root: Path) -> list[str]:
     faults = check_functions(text, sorted(public))
     faults += check_explanations(text)
     faults += check_drawings(root, text)
+    faults += check_terms(text)
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md")]
@@ -314,6 +336,13 @@ def self_test() -> None:
         b"invalid", svg + b" " * (40 * 1024),
     ):
         assert check_svg(damaged, "fin.svg")
+    terminology = ('An <abbr title="A thin extra surface.">Fin</abbr> loses heat.\n'
+                   '## Words to know\n'
+                   '- **<abbr title="A thin extra surface.">Fin</abbr>:** A surface.\n')
+    assert not check_terms(terminology)
+    assert check_terms(terminology.replace(
+        'An <abbr title="A thin extra surface.">Fin</abbr>', "A Fin"))
+    assert check_terms(terminology.replace('title="A thin extra surface."', 'title=""'))
     print("check_pages self-test ok")
 
 
