@@ -105,6 +105,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves between a smooth round tube and the fluid inside it, when the flow is rough and fully developed. Use it for a quick estimate. It needs only the flow and the fluid, not the friction in the tube.
 
+**More detail:** Heating and cooling use different powers of the Prandtl number because the fluid responds differently to the direction of heat flow. The [Dittus-Boelter method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_turbulent.rs#L65) multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling). The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [gnielinski_nusselt](#gnielinski_nusselt) when you have a Darcy friction factor instead.
+
 **Inputs:**
 
 - `re`: Reynolds number of the flow, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more.
@@ -120,6 +124,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### gnielinski_nusselt
 
 **In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
+
+**More detail:** The friction factor connects resistance to flow with heat transfer, while subtracting from the Reynolds number changes the prediction near the lower flow limit. The [Gnielinski method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_turbulent.rs#L121) uses the Gnielinski formula, which is built from the friction factor, the Reynolds number minus 1 000, and the Prandtl number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Get the smooth-tube friction input from [petukhov_friction_factor](#petukhov_friction_factor).
 
 **Inputs:**
 
@@ -137,6 +145,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
 
+**More detail:** This result measures flow resistance rather than heat transfer; the logarithm makes its change with flow speed gradual. The [Petukhov method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_turbulent.rs#L172) uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `re`, minus 1.64). The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Pass its value as `fd` to [gnielinski_nusselt](#gnielinski_nusselt) or [petukhov_nusselt](#petukhov_nusselt).
+
 **Inputs:**
 
 - `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 3 000 to 5 000 000.
@@ -150,6 +162,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### sieder_tate_turbulent_nusselt
 
 **In plain words:** Tells you how well heat moves in a tube with rough flow when the fluid is much thicker at the wall than in the middle. Use it for oils and other fluids whose thickness changes a lot with temperature.
+
+**More detail:** The viscosity ratio corrects a turbulent tube estimate for a fluid whose resistance to flow changes between the main stream and the wall. The [sieder tate turbulent method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_classic.rs#L61) multiplies 0.027, the Reynolds number to the power 0.8, the Prandtl number to the power one third and the viscosity ratio to the power 0.14. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [colburn_nusselt](#colburn_nusselt) when a wall-viscosity correction is unnecessary.
 
 **Inputs:**
 
@@ -167,6 +183,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids.
 
+**More detail:** A power of flow speed and a power of the fluid property number set the estimate, without a separate wall correction. The [Colburn method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_classic.rs#L106) multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power one third. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [sieder_tate_turbulent_nusselt](#sieder_tate_turbulent_nusselt) when wall and bulk viscosities differ.
+
 **Inputs:**
 
 - `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 10 000 or more.
@@ -181,6 +201,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### petukhov_nusselt
 
 **In plain words:** Tells you how well heat moves in a smooth tube over a very wide range of flows, when you know the friction factor. Use it when the Reynolds number is large or the Prandtl number is far from 1.
+
+**More detail:** The numerator represents transport driven by flow, and the denominator adjusts how momentum and heat spread differently through the fluid. The [Petukhov method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_classic.rs#L149) uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Obtain `fd` from [petukhov_friction_factor](#petukhov_friction_factor), then compare [gnielinski_nusselt](#gnielinski_nusselt) within their shared ranges.
 
 **Inputs:**
 
@@ -200,6 +224,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves in a tube with smooth flow, when the fluid is still warming up along the first part of the tube. Use it for short tubes with slow flow.
 
+**More detail:** Heat transfer is stronger near the entrance because the temperature pattern is still forming, and the entry contribution fades as the tube becomes long. The [Hausen method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L84) adds an entry-length term to the long-tube value 3.66, as in the Hausen formula. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [vdi_laminar_mean_nusselt_t](#vdi_laminar_mean_nusselt_t) when the speed pattern is also developing.
+
 **Inputs:**
 
 - `re`: Reynolds number, based on the inner diameter. Must be finite and greater than 0. Good range: 2 300 or less.
@@ -215,6 +243,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### sieder_tate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes.
+
+**More detail:** The diameter-to-length ratio measures the importance of the entrance, while the viscosity ratio accounts for the wall temperature changing fluid properties. The [sieder tate laminar method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L127) multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [hausen_nusselt](#hausen_nusselt) when a finite long-tube limit matters.
 
 **Inputs:**
 
@@ -235,6 +267,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the air or liquid flows over it in smooth layers. Use it for a spot, not for the whole plate.
 
+**More detail:** The distance from the front edge determines the Reynolds number and the heat transfer at the chosen point, rather than a mean over the plate. The [flat plate laminar local method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L96) multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [flat_plate_laminar_average_nusselt](#flat_plate_laminar_average_nusselt) for the whole surface.
+
 **Inputs:**
 
 - `re`: Reynolds number at the spot, based on the distance from the front edge of the plate. Must be finite and greater than 0. Good range: 500 000 or less.
@@ -249,6 +285,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### flat_plate_laminar_average_nusselt
 
 **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
+
+**More detail:** The mean includes the stronger heat transfer near the front edge and is twice the local Nusselt form at the same end position. The [flat plate laminar average method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L139) multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [flat_plate_laminar_local_nusselt](#flat_plate_laminar_local_nusselt) for the value at one point.
 
 **Inputs:**
 
@@ -265,6 +305,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
 
+**More detail:** Mixing near the wall changes the power of the Reynolds number, so this local estimate responds more strongly to flow speed than the laminar form. The [flat plate turbulent local method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L182) multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [flat_plate_mixed_average_nusselt](#flat_plate_mixed_average_nusselt) for a plate with a laminar entrance and a turbulent later part.
+
 **Inputs:**
 
 - `re`: Reynolds number at the spot, based on the distance from the front edge. Must be finite and greater than 0. Good range: 500 000 to 100 000 000.
@@ -279,6 +323,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### flat_plate_mixed_average_nusselt
 
 **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates.
+
+**More detail:** The mean joins contributions from the smooth entrance and the later mixing region, using the chosen transition point. The [flat plate mixed average method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L230) joins the smooth part and the rough part of the plate with one formula for the mean. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [flat_plate_laminar_average_nusselt](#flat_plate_laminar_average_nusselt) if flow stays laminar across the entire plate.
 
 **Inputs:**
 
@@ -295,6 +343,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### churchill_ozoe_flat_plate_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
+
+**More detail:** A correction in the denominator extends the local laminar formula to fluids in which heat spreads much faster than motion. The [churchill ozoe flat plate local method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L283) uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [flat_plate_laminar_local_nusselt](#flat_plate_laminar_local_nusselt) within its narrower Prandtl range.
 
 **Inputs:**
 
@@ -313,6 +365,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire, a pipe in the wind or a pin in a stream.
 
+**More detail:** Several flow contributions join in one curve, so the cylinder estimate does not need a table lookup for each Reynolds interval. The [churchill bernstein cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/cylinder_sphere.rs#L94) uses the Churchill and Bernstein formula, which fits all flow speeds with one curve. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [zukauskas_cylinder_nusselt](#zukauskas_cylinder_nusselt) when you need a wall-property correction.
+
 **Inputs:**
 
 - `re`: Reynolds number, based on the cylinder diameter. Must be finite and greater than 0.
@@ -327,6 +383,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### zukauskas_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences.
+
+**More detail:** Different Reynolds intervals choose different constants and powers, while a wall Prandtl ratio adjusts for temperature-dependent properties. The [zukauskas cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/cylinder_sphere.rs#L144) multiplies a constant, a power of the Reynolds number and a power of the Prandtl number, taken from a table for the flow range, and a factor for `pr` over `pr_wall`. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [churchill_bernstein_cylinder_nusselt](#churchill_bernstein_cylinder_nusselt) as an alternative without a wall-Prandtl input.
 
 **Inputs:**
 
@@ -343,6 +403,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### whitaker_sphere_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream.
+
+**More detail:** The still-fluid contribution is joined by two flow terms, and the viscosity ratio adjusts for the difference between stream and wall conditions. The [whitaker sphere method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/cylinder_sphere.rs#L206) uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [churchill_sphere_natural_nusselt](#churchill_sphere_natural_nusselt) for a sphere when temperature differences drive the flow.
 
 **Inputs:**
 
@@ -362,6 +426,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves in a bank of tubes with a fluid that flows across them. Use it for a heat exchanger with 20 rows or more.
 
+**More detail:** The arrangement of the tubes selects the constants, and the Reynolds number must use the fastest flow between the tubes. The [zukauskas tube bank method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/tube_bank.rs#L134) multiplies a constant and a power of the Reynolds number, taken from a table for the layout, by a power of the Prandtl number and a factor for `pr` over `pr_wall`. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** First use [tube_bank_max_velocity_ratio](#tube_bank_max_velocity_ratio) for the gap speed, then apply [zukauskas_row_correction](#zukauskas_row_correction) for a short bank.
+
 **Inputs:**
 
 - `layout`: `TubeLayout::Aligned` (tubes in straight lines) or `TubeLayout::Staggered` (tubes in a zigzag).
@@ -380,6 +448,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of `zukauskas_tube_bank_nusselt` by this factor.
 
+**More detail:** Upstream rows change the flow seen by downstream rows, so a short bank needs a multiplier below the long-bank value. The [zukauskas row correction method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/tube_bank.rs#L213) reads the factor from a table of row counts and interpolates in a straight line between the table points.
+
+**How it fits:** Multiply this factor by the result of [zukauskas_tube_bank_nusselt](#zukauskas_tube_bank_nusselt).
+
 **Inputs:**
 
 - `layout`: `TubeLayout::Aligned` or `TubeLayout::Staggered`.
@@ -394,6 +466,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### tube_bank_max_velocity_ratio
 
 **In plain words:** Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of `zukauskas_tube_bank_nusselt`.
+
+**More detail:** Fluid accelerates through the free space between tubes, and the narrowest path controls the speed ratio. The [tube bank max velocity ratio method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/tube_bank.rs#L282) divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
+
+**How it fits:** Multiply the approach speed by this ratio before forming `re` for [zukauskas_tube_bank_nusselt](#zukauskas_tube_bank_nusselt).
 
 **Inputs:**
 
@@ -413,6 +489,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves between a tall wall and the still air or liquid next to it. Use it for a hot or cold wall, from a smooth to a rough flow.
 
+**More detail:** The Rayleigh number measures how strongly temperature differences drive flow up or down a wall, and the formula joins low and high flow strengths. The [churchill chu vertical plate method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L66) uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [churchill_chu_vertical_plate_laminar_nusselt](#churchill_chu_vertical_plate_laminar_nusselt) when the wall flow stays laminar.
+
 **Inputs:**
 
 - `ra`: Rayleigh number, based on the plate height and the film temperature. Must be finite and 0 or more. Good range: 1 000 000 000 000 (10^12) or less.
@@ -427,6 +507,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### churchill_chu_vertical_plate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
+
+**More detail:** The fourth-root flow term adds heat transfer above the zero-Rayleigh limit, with a Prandtl correction for fluid properties. The [churchill chu vertical plate laminar method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L106) uses the laminar form of the Churchill and Chu formula. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [churchill_chu_vertical_plate_nusselt](#churchill_chu_vertical_plate_nusselt) for the form that also covers turbulent flow.
 
 **Inputs:**
 
@@ -443,6 +527,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves between a horizontal rod or pipe and the still fluid around it. Use it for a hot pipe in a room.
 
+**More detail:** The formula adds a flow contribution to a low-Rayleigh contribution and squares their sum for a horizontal curved surface. The [churchill chu horizontal cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L148) uses the Churchill and Chu formula for a horizontal cylinder. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [churchill_bernstein_cylinder_nusselt](#churchill_bernstein_cylinder_nusselt) when an outside stream drives the flow instead.
+
 **Inputs:**
 
 - `ra`: Rayleigh number, based on the cylinder diameter and the film temperature. Must be finite and 0 or more. Good range: 10^12 or less.
@@ -457,6 +545,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### churchill_sphere_natural_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
+
+**More detail:** The formula adds a buoyancy contribution to the sphere's still-fluid value, using the diameter as its length scale. The [churchill sphere natural method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L191) uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [whitaker_sphere_nusselt](#whitaker_sphere_nusselt) when a moving stream passes the sphere.
 
 **Inputs:**
 
@@ -475,6 +567,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces up or the cold side faces down. Use it for a hot table top or a cold ceiling plate.
 
+**More detail:** A hot upper face lets warm fluid rise away, and the formula switches powers when the Rayleigh number crosses its transition. The [horizontal plate upper hot method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/horizontal_plate.rs#L80) uses power laws of the Rayleigh number, one for the smooth range and one for the rough range. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [horizontal_plate_lower_hot_nusselt](#horizontal_plate_lower_hot_nusselt) for the reversed hot-face orientation.
+
 **Inputs:**
 
 - `ra`: Rayleigh number, based on the plate area divided by the plate perimeter. Must be finite and 0 or more. Good range: 10 000 to 10^11.
@@ -488,6 +584,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### horizontal_plate_lower_hot_nusselt
 
 **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
+
+**More detail:** Warm fluid remains near a hot downward face, so this estimate uses a smaller coefficient than the hot-up form. The [horizontal plate lower hot method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/horizontal_plate.rs#L126) multiplies 0.27 and the fourth root of the Rayleigh number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [horizontal_plate_upper_hot_nusselt](#horizontal_plate_upper_hot_nusselt) when warm fluid can rise freely from the surface.
 
 **Inputs:**
 
@@ -505,6 +605,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat crosses a flat air layer between two horizontal plates, when the lower plate is hot. Use it for a double window that lies flat or for a solar collector.
 
+**More detail:** The formula starts with conduction across the gap and adds flow terms only once their thresholds are reached. The [hollands horizontal enclosure method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/enclosure.rs#L92) uses the Hollands formula, a sum of terms in the Rayleigh number. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [globe_dropkin_horizontal_enclosure_nusselt](#globe_dropkin_horizontal_enclosure_nusselt) for stronger flow in a heated layer.
+
 **Inputs:**
 
 - `ra`: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: 100 000 or less. Below about 1 708 the result is 1 (heat moves only by conduction).
@@ -518,6 +622,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### globe_dropkin_horizontal_enclosure_nusselt
 
 **In plain words:** Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers.
+
+**More detail:** The cube root of the Rayleigh number sets most of the variation, while a small Prandtl power accounts for the fluid. The [globe dropkin horizontal enclosure method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/enclosure.rs#L139) multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Use [hollands_horizontal_enclosure_nusselt](#hollands_horizontal_enclosure_nusselt) when the layer is near the onset of circulation.
 
 **Inputs:**
 
@@ -534,6 +642,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 
 **In plain words:** Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity.
 
+**More detail:** The larger of two flow estimates sets the result, with a conduction floor and a correction for the height-to-gap ratio. The [catton vertical enclosure method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/enclosure.rs#L186) uses the Catton formula, which joins a low-flow and a high-flow form. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [macgregor_emery_vertical_enclosure_nusselt](#macgregor_emery_vertical_enclosure_nusselt) for a tall narrow cavity.
+
 **Inputs:**
 
 - `ra`: Rayleigh number, based on the gap between the plates. Must be finite and 0 or more. Good range: `ra` at most 10^10 and `ra * pr / (0.2 + pr)` at least 1 000.
@@ -549,6 +661,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### macgregor_emery_vertical_enclosure_nusselt
 
 **In plain words:** Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap.
+
+**More detail:** The height-to-gap ratio changes how easily circulation carries heat between the two upright walls. The [macgregor emery vertical enclosure method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/enclosure.rs#L241) multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap. The good ranges below describe intended use; an input outside them can still produce a flagged estimate.
+
+**How it fits:** Compare [catton_vertical_enclosure_nusselt](#catton_vertical_enclosure_nusselt) when the enclosure has a smaller height-to-gap ratio.
 
 **Inputs:**
 
@@ -567,6 +683,10 @@ Every function that returns an Estimate can fail with NoValue if its computed re
 ### concentric_cylinders_conductivity_ratio
 
 **In plain words:** Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity.
+
+**More detail:** The diameter ratio changes the effective Rayleigh number to account for a curved gap, and the answer multiplies fluid conductivity rather than giving a Nusselt number. The [concentric cylinders conductivity ratio method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/annulus.rs#L91) uses the Raithby-Hollands cylinder formula with an effective Rayleigh number.
+
+**How it fits:** Use [concentric_spheres_conductivity_ratio](#concentric_spheres_conductivity_ratio) for nested spheres instead of cylinders.
 
 **Inputs:**
 
@@ -587,6 +707,10 @@ The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
 ### concentric_spheres_conductivity_ratio
 
 **In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
+
+**More detail:** The geometry changes the effective Rayleigh number because heat spreads through spherical layers, and the result is relative to conduction through the same gap. The [concentric spheres conductivity ratio method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/annulus.rs#L153) uses the Raithby-Hollands sphere formula with an effective Rayleigh number.
+
+**How it fits:** Compare [concentric_cylinders_conductivity_ratio](#concentric_cylinders_conductivity_ratio) for a gap between long pipes.
 
 **Inputs:**
 
@@ -612,6 +736,10 @@ These functions are available through their module paths, such as `internal_turb
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
 
+**More detail:** Roughness and Reynolds number enter a direct formula, so the friction estimate needs no repeated solving steps. The [haaland friction factor method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_turbulent.rs#L210) uses the explicit Haaland formula.
+
+**How it fits:** Compare [colebrook_friction_factor](#colebrook_friction_factor) when you want to solve the implicit rough-pipe equation.
+
 **Inputs:**
 
 - `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8.
@@ -626,6 +754,10 @@ These functions are available through their module paths, such as `internal_turb
 ### swamee_jain_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+**More detail:** This direct rough-pipe estimate combines the roughness contribution and the flow contribution inside a logarithm. The [swamee jain friction factor method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_turbulent.rs#L250) uses the explicit Swamee-Jain formula.
+
+**How it fits:** Compare [haaland_friction_factor](#haaland_friction_factor), another explicit approximation to [colebrook_friction_factor](#colebrook_friction_factor).
 
 **Inputs:**
 
@@ -642,6 +774,10 @@ These functions are available through their module paths, such as `internal_turb
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
 
+**More detail:** The unknown friction factor also occurs inside the equation, so repeated corrections are needed to find a consistent answer. The [colebrook friction factor method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_turbulent.rs#L293) solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
+
+**How it fits:** Use [haaland_friction_factor](#haaland_friction_factor) for a direct estimate, which also supplies this solver's starting value.
+
 **Inputs:**
 
 - `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity range: 4 000 to 10^8.
@@ -656,6 +792,10 @@ These functions are available through their module paths, such as `internal_turb
 ### vdi_laminar_mean_nusselt_t
 
 **In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
+
+**More detail:** Several entry contributions combine to describe a tube in which both speed and temperature patterns are forming. The [vdi laminar mean t method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L176) uses the VDI entry formula for a wall at a fixed temperature.
+
+**How it fits:** Compare [hausen_nusselt](#hausen_nusselt) after the velocity pattern has settled.
 
 **Inputs:**
 
@@ -673,6 +813,10 @@ These functions are available through their module paths, such as `internal_turb
 
 **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
 
+**More detail:** The inverse Graetz number chooses among entrance and long-tube expressions, and the pieces have small jumps at their joins. The [shah entry mean t method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L223) uses the three Shah entry formulas, selected by the inverse of the Graetz number.
+
+**How it fits:** Compare [vdi_laminar_mean_nusselt_t](#vdi_laminar_mean_nusselt_t) if the velocity pattern is also developing.
+
 **Inputs:**
 
 - `re`: Reynolds number on the inner diameter; finite and greater than zero. Validity limit: at most 2 300.
@@ -689,6 +833,10 @@ These functions are available through their module paths, such as `internal_turb
 
 **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
 
+**More detail:** The ratio of the short side to the long side determines the fully developed heat transfer for a wall held at one temperature. The [shah london rectangular t method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L269) uses the Shah-London polynomial for this wall condition.
+
+**How it fits:** Use [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter) for the length scale, or [shah_london_rectangular_nusselt_h1](#shah_london_rectangular_nusselt_h1) for the other wall condition.
+
 **Inputs:**
 
 - `aspect`: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates.
@@ -703,6 +851,10 @@ These functions are available through their module paths, such as `internal_turb
 
 **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
 
+**More detail:** The duct shape sets the heat transfer when heat input along the duct is constant and each wall cross section has one temperature. The [shah london rectangular h1 method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L312) uses the Shah-London polynomial for this wall condition.
+
+**How it fits:** Compare [shah_london_rectangular_nusselt_t](#shah_london_rectangular_nusselt_t) when the wall temperature stays fixed along the duct.
+
 **Inputs:**
 
 - `aspect`: shorter side divided by longer side; finite and from 0 to 1, inclusive. Zero is the limit for two very wide plates.
@@ -716,6 +868,10 @@ These functions are available through their module paths, such as `internal_turb
 ### rectangular_hydraulic_diameter
 
 **In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
+
+**More detail:** The flow area and wetted perimeter define an equivalent length for a noncircular passage, using the same length unit as its sides. The [rectangular hydraulic diameter method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_laminar.rs#L357) divides twice the width times the height by their sum.
+
+**How it fits:** Use this length to interpret the Nusselt number from [shah_london_rectangular_nusselt_t](#shah_london_rectangular_nusselt_t).
 
 **Inputs:**
 
@@ -737,6 +893,10 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
 
+**More detail:** The Péclet number combines flow strength and heat spreading, which is useful when liquid metals have very small Prandtl numbers. The [seban shimazaki method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_classic.rs#L194) uses the Seban-Shimazaki formula, 5 plus 0.025 times Pe to the power 0.8.
+
+**How it fits:** Compare [skupinski_nusselt](#skupinski_nusselt) for a tube with fixed heat input per unit area.
+
 **Inputs:**
 
 - `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
@@ -751,6 +911,10 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
 
+**More detail:** The Péclet power adds a flow contribution to a constant term for a liquid metal under uniform wall heat input. The [skupinski method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_classic.rs#L227) uses the Skupinski formula, 4.82 plus 0.0185 times Pe to the power 0.827.
+
+**How it fits:** Compare [lyon_nusselt](#lyon_nusselt) for the same wall condition within their respective ranges.
+
 **Inputs:**
 
 - `pe`: Péclet number on the inner diameter; finite and at least zero. Validity range: 100 to 10 000.
@@ -764,6 +928,10 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 ### lyon_nusselt
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+**More detail:** A constant term and a Péclet power describe heat transfer for a fluid that conducts heat quickly compared with the spread of motion. The [lyon method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/internal_classic.rs#L260) uses the Lyon formula, 7 plus 0.025 times Pe to the power 0.8.
+
+**How it fits:** Compare [seban_shimazaki_nusselt](#seban_shimazaki_nusselt) when the wall has a fixed temperature.
 
 **Inputs:**
 
@@ -783,6 +951,10 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
 
+**More detail:** Holding heat input per area fixed changes the coefficient from the fixed-temperature plate form, even at the same Reynolds and Prandtl numbers. The [flat plate laminar heat flux local method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L326) multiplies 0.453 by the square root of Re and the cube root of Pr.
+
+**How it fits:** Compare [flat_plate_laminar_local_nusselt](#flat_plate_laminar_local_nusselt) for a wall at fixed temperature.
+
 **Inputs:**
 
 - `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
@@ -798,6 +970,10 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 ### flat_plate_turbulent_heat_flux_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
+
+**More detail:** This local turbulent estimate uses the fixed-heat-input coefficient rather than the fixed-temperature coefficient. The [flat plate turbulent heat flux local method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L370) multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
+
+**How it fits:** Use [flat_plate_laminar_heat_flux_local_nusselt](#flat_plate_laminar_heat_flux_local_nusselt) before transition to turbulent flow.
 
 **Inputs:**
 
@@ -815,6 +991,10 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
 
+**More detail:** A Prandtl-dependent denominator joins low and high Prandtl behavior for an evenly heated plate. The [churchill ozoe heat flux local method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L413) uses the Churchill-Ozoe formula for a fixed heat flux.
+
+**How it fits:** Compare [flat_plate_laminar_heat_flux_local_nusselt](#flat_plate_laminar_heat_flux_local_nusselt) within its narrower Prandtl range.
+
 **Inputs:**
 
 - `re`: Reynolds number on the distance from the front edge to the spot; finite and greater than zero.
@@ -831,6 +1011,10 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
 
+**More detail:** Heating starts with a thinner temperature layer than it would have had from the front edge, so this factor raises the local estimate. The [unheated start laminar factor method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L452) uses the laminar unheated-start power correction.
+
+**How it fits:** Multiply it by [flat_plate_laminar_local_nusselt](#flat_plate_laminar_local_nusselt) for the corresponding laminar wall condition.
+
 **Inputs:**
 
 - `xi_over_x`: unheated length divided by distance from the front edge to the spot; finite, at least zero, and less than 1. Both lengths use the same unit.
@@ -844,6 +1028,10 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 ### unheated_start_turbulent_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+**More detail:** The unheated length changes the thermal development downstream, and the correction grows as the chosen point approaches the start of heating. The [unheated start turbulent factor method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/flat_plate.rs#L481) uses the turbulent unheated-start power correction.
+
+**How it fits:** Use this multiplier with [flat_plate_turbulent_local_nusselt](#flat_plate_turbulent_local_nusselt) for turbulent flow.
 
 **Inputs:**
 
@@ -863,6 +1051,10 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
 
+**More detail:** Two Reynolds powers describe the flow contribution around a cylinder, with a Prandtl power for the fluid. The [fand cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/cylinder_sphere.rs#L241) uses the Fand cylinder formula.
+
+**How it fits:** Compare [churchill_bernstein_cylinder_nusselt](#churchill_bernstein_cylinder_nusselt) within the ranges of both methods.
+
 **Inputs:**
 
 - `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 0.1 to 100 000.
@@ -877,6 +1069,10 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 ### perkins_leppert_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
+
+**More detail:** A sum of Reynolds powers describes the flow, and a viscosity ratio corrects for the difference between the main stream and the wall. The [perkins leppert cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/cylinder_sphere.rs#L268) uses the Perkins-Leppert formula with the free-stream to wall viscosity ratio.
+
+**How it fits:** Compare [zukauskas_cylinder_nusselt](#zukauskas_cylinder_nusselt), which uses wall Prandtl number instead of a viscosity ratio.
 
 **Inputs:**
 
@@ -894,6 +1090,10 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
 
+**More detail:** The formula combines flow contributions while evaluating its exponential term in a form that avoids unnecessarily large intermediate values. The [sanitjai goldstein cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/cylinder_sphere.rs#L302) uses the Sanitjai-Goldstein formula with a stable exponential term.
+
+**How it fits:** Compare [fand_cylinder_nusselt](#fand_cylinder_nusselt) for another cross-flow cylinder estimate.
+
 **Inputs:**
 
 - `re`: Reynolds number on the cylinder diameter; finite and greater than zero. Validity range: 2 000 to 90 000.
@@ -908,6 +1108,10 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 ### popiel_churchill_vertical_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
+**More detail:** Curvature raises the vertical-plate estimate through a factor that depends on the height-to-diameter ratio and the fluid properties. The [popiel churchill vertical cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L328) multiplies the Churchill-Chu vertical plate value by the Popiel-Churchill curvature correction.
+
+**How it fits:** The base calculation is [churchill_chu_vertical_plate_nusselt](#churchill_chu_vertical_plate_nusselt).
 
 **Inputs:**
 
@@ -924,6 +1128,10 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 ### kuehn_goldstein_horizontal_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
+**More detail:** A scaled sum joins two flow contributions before a logarithm gives the result, avoiding overflow from large intermediate powers. The [kuehn goldstein horizontal cylinder method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L378) uses the Kuehn-Goldstein formula with a scaled power sum to avoid overflow.
+
+**How it fits:** Compare [churchill_chu_horizontal_cylinder_nusselt](#churchill_chu_horizontal_cylinder_nusselt) for the same orientation.
 
 **Inputs:**
 
@@ -944,6 +1152,10 @@ These functions are in `natural_external`.
 
 **In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
 
+**More detail:** Flow in the same direction adds the two powered heat-transfer estimates, while opposing flow subtracts them before taking the root. The [mixed convection method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L231) combines the Nusselt numbers with a power sum for assisting flow or a power difference for opposing flow.
+
+**How it fits:** Use [richardson_number](#richardson_number) first to judge whether both causes of flow matter.
+
 **Inputs:**
 
 - `nu_forced`: Nusselt number from forced flow; finite and at least zero.
@@ -960,6 +1172,10 @@ These functions are in `natural_external`.
 ### richardson_number
 
 **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
+**More detail:** Dividing buoyancy strength by the square of forced-flow strength shows whether the two effects are comparable. The [richardson number method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/natural_external.rs#L289) divides the Grashof number by the square of the Reynolds number.
+
+**How it fits:** Use it to decide whether to call [mixed_convection_nusselt](#mixed_convection_nusselt).
 
 **Inputs:**
 
@@ -980,6 +1196,10 @@ These functions are in the Rust library only.
 
 **In plain words:** Tells you which kernel runs the batch lanes. Today the answer is scalar.
 
+**More detail:** The returned name describes the arithmetic routine, not a heat-transfer value or a measurement of execution speed. The [batch kernel method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/batch.rs#L38) returns a fixed name.
+
+**How it fits:** Use [flat_plate_laminar_local_nusselt_batch](#flat_plate_laminar_local_nusselt_batch) to run many independent input sets.
+
 **Inputs:** None.
 
 **Result:** The text `scalar`.
@@ -991,6 +1211,10 @@ These functions are in the Rust library only.
 ### flat_plate_laminar_local_nusselt_batch
 
 **In plain words:** Runs the laminar flat plate local Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+**More detail:** Each matching pair of inputs forms one lane, and each lane keeps its own value or error. The [flat plate laminar local batch method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/batch.rs#L95) calls the single function for each lane, in chunks of 64 lanes.
+
+**How it fits:** Its single-input counterpart is [flat_plate_laminar_local_nusselt](#flat_plate_laminar_local_nusselt).
 
 **Inputs:**
 
@@ -1007,6 +1231,10 @@ These functions are in the Rust library only.
 
 **In plain words:** Runs the Richardson number for many inputs in one call. Each result is the same as the single call.
 
+**More detail:** Each pair of Grashof and Reynolds inputs is evaluated independently, preserving the single-call range warning or error. The [richardson number batch method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/batch.rs#L130) calls the single function for each lane, in chunks of 64 lanes.
+
+**How it fits:** Use [richardson_number](#richardson_number) for one pair of inputs.
+
 **Inputs:**
 
 - One slice for each input of the single function, all of the same length.
@@ -1021,6 +1249,10 @@ These functions are in the Rust library only.
 ### petukhov_nusselt_batch
 
 **In plain words:** Runs the Petukhov Nusselt number for many inputs in one call. Each result is the same as the single call.
+
+**More detail:** Each lane combines its Reynolds number, Prandtl number and friction factor without sharing a result with other lanes. The [petukhov batch method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/batch.rs#L164) calls the single function for each lane, in chunks of 64 lanes.
+
+**How it fits:** Use [petukhov_nusselt](#petukhov_nusselt) for a single estimate.
 
 **Inputs:**
 
@@ -1041,6 +1273,10 @@ These methods belong to `Estimate`.
 
 **In plain words:** Tells you whether the formula was used within its stated input range. Use it before you rely on an estimate.
 
+**More detail:** This is a test of the stored warning, so it does not recompute the formula or establish how accurate the physical model is. The [in range method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/estimate.rs#L50) checks whether `out_of_range` is absent.
+
+**How it fits:** Use [checked](#checked) when an out-of-range result must become an error.
+
 **Inputs:**
 
 - `self`: a reference to an Estimate; no unit or numeric restriction.
@@ -1054,6 +1290,10 @@ These methods belong to `Estimate`.
 ### checked
 
 **In plain words:** Gives you the value only when the estimate has no range warning. Use it when your program must stop on a value outside the stated range.
+
+**More detail:** The range warning becomes an error carrying the input name, while an unflagged estimate yields its stored number. The [checked method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/estimate.rs#L84) reads the range flag and returns either the stored value or an error.
+
+**How it fits:** Use [in_range](#in_range) when you want to inspect the warning without consuming the estimate.
 
 **Inputs:**
 
@@ -1076,6 +1316,10 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **In plain words:** Converts a number to the number type your calculation uses. Use it to give the same constant to code that supports either number type.
 
+**More detail:** Choosing the narrower type can lose digits because fewer distinct numbers can be represented. The [from f64 method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L51) uses a numeric conversion to f32 or keeps the f64 value.
+
+**How it fits:** Use [to_f64](#to_f64) to widen a stored value again, although widening cannot recover lost digits.
+
 **Inputs:**
 
 - `v`: any f64 number, including infinity and NaN; its unit is kept.
@@ -1089,6 +1333,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### to_f64
 
 **In plain words:** Converts a number to the wider number type. Use it to read either supported number type as f64.
+
+**More detail:** Every stored f32 value has an exact f64 representation, so widening does not introduce a new rounding error. The [to f64 method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L53) widens f32 exactly or keeps f64.
+
+**How it fits:** Compare [from_f64](#from_f64), whose conversion to f32 can lose precision.
 
 **Inputs:**
 
@@ -1104,6 +1352,10 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **In plain words:** Gives the size of a number without its sign. Use it to compare how far a difference is from zero.
 
+**More detail:** Removing a sign gives distance from zero, which is useful for comparing a numerical error with a tolerance. The [absolute-value method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L56) uses the libm absolute value function.
+
+**How it fits:** Use [is_finite](#is_finite) to check that the magnitude is a usable finite number.
+
 **Inputs:**
 
 - `self`: any number; its unit is kept.
@@ -1117,6 +1369,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### sqrt
 
 **In plain words:** Finds the number which gives your input when multiplied by itself. Use it when a calculation needs a square root.
+
+**More detail:** The result reverses squaring on nonnegative real inputs, while a negative real input has no real square root. The [square-root method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L59) uses the libm square root function.
+
+**How it fits:** Use [cbrt](#cbrt) when the formula needs a real root that also accepts negative values.
 
 **Inputs:**
 
@@ -1132,6 +1388,10 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **In plain words:** Finds the number which gives your input when multiplied by itself three times. Use it when a calculation needs a cube root.
 
+**More detail:** The cube root keeps the sign of the input, unlike a square root, which has no real value for a negative input. The [cube-root method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L62) uses the libm cube root function.
+
+**How it fits:** Compare [sqrt](#sqrt) for second roots and [powf](#powf) for general powers.
+
 **Inputs:**
 
 - `self`: any number; use no unit or account for the cube root of its unit.
@@ -1145,6 +1405,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### powf
 
 **In plain words:** Raises a number to a chosen power. Use it when a formula calls for a power that is not a whole number.
+
+**More detail:** A fractional power can describe a root or an empirical scaling law, but a negative base may have no real result. The [powf method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L65) uses the libm power function.
+
+**How it fits:** Use [sqrt](#sqrt) or [cbrt](#cbrt) when the required root has a dedicated operation.
 
 **Inputs:**
 
@@ -1161,6 +1425,10 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **In plain words:** Finds how much a quantity grows under a natural exponential rule. Use it for formulas that describe growth or decay.
 
+**More detail:** The exponential turns addition in its input into multiplication in its output and can overflow for large positive inputs. The [exp method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L68) uses the libm exponential function.
+
+**How it fits:** Use [exp_m1](#exp_m1) when you need only the small change from one.
+
 **Inputs:**
 
 - `self`: any number with no unit.
@@ -1174,6 +1442,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### exp_m1
 
 **In plain words:** Finds the change from one in an exponential value. Use it when the input is close to zero and small changes matter.
+
+**More detail:** Subtracting one after an ordinary exponential can erase a small result, so this operation computes that difference directly. The [exp m1 method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L71) uses libm expm1 to retain accuracy near zero.
+
+**How it fits:** Compare [exp](#exp) for the full exponential value.
 
 **Inputs:**
 
@@ -1189,6 +1461,10 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **In plain words:** Finds the natural logarithm of a number. This is the power of e that would give that number.
 
+**More detail:** The natural logarithm reverses the exponential for positive inputs and turns multiplication into addition. The [ln method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L74) uses the libm natural logarithm function.
+
+**How it fits:** Use [ln_1p](#ln_1p) when the argument would be formed by adding a small value to one.
+
 **Inputs:**
 
 - `self`: a positive number with no unit.
@@ -1202,6 +1478,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### ln_1p
 
 **In plain words:** Finds the natural logarithm after adding one to a number. Use it when the input is close to zero and adding one would lose detail.
+
+**More detail:** Adding a very small value to one can round away that value before an ordinary logarithm sees it. The [ln 1p method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L77) uses libm log1p to retain accuracy near zero.
+
+**How it fits:** Compare [ln](#ln) for an argument that is already available directly.
 
 **Inputs:**
 
@@ -1217,6 +1497,10 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **In plain words:** Tells you whether a number is the undefined-number marker. Use it to detect an undefined calculation.
 
+**More detail:** An undefined-number marker propagates through many calculations, and this test detects the marker without treating infinity as undefined. The [is nan method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L79) uses the number type test for NaN.
+
+**How it fits:** Use [is_finite](#is_finite) to reject both infinity and NaN.
+
 **Inputs:**
 
 - `self`: any number; no unit restriction.
@@ -1230,6 +1514,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### is_finite
 
 **In plain words:** Tells you whether a number has a finite value. Use it to reject infinity and undefined results.
+
+**More detail:** A finite-value check rejects both infinity and undefined-number markers before a physical formula uses them. The [is finite method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/float.rs#L81) uses the number type test for a finite value.
+
+**How it fits:** Use [is_nan](#is_nan) when you need to distinguish an undefined value from infinity.
 
 **Inputs:**
 
@@ -1245,6 +1533,10 @@ The number e is the base of natural logarithms, about 2.71828.
 ### straight_fin_efficiency_adiabatic_tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+**More detail:** The temperature falls along a fin, so its heat loss is smaller than if the entire fin stayed at the base temperature. The [straight fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L87) the one-dimensional constant-section fin equation.
+
+**How it fits:** Pass the efficiency to [overall_surface_efficiency](#overall_surface_efficiency) using the matching fin area.
 
 **Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
 
@@ -1263,6 +1555,10 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
+**More detail:** The model includes heat leaving the tip as well as the sides, with each area weighted by its own heat transfer coefficient. The [straight fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L119) the one-dimensional constant-section fin equation.
+
+**How it fits:** Compare [straight_fin_efficiency_adiabatic_tip](#straight_fin_efficiency_adiabatic_tip) when tip heat loss is neglected.
+
 **Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
 
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
@@ -1279,6 +1575,10 @@ assert!(value.in_range());
 ### pin_fin_efficiency_adiabatic_tip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+**More detail:** The pin uses the same axial fin equation as a straight fin, but its circular section changes how you form the length parameter. The [pin fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L151) the one-dimensional constant-section fin equation.
+
+**How it fits:** Compare [pin_fin_efficiency_convective_tip](#pin_fin_efficiency_convective_tip) if the circular tip also loses heat.
 
 **Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
 
@@ -1297,6 +1597,10 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
+**More detail:** The tip parameter describes heat loss from the circular end, and the denominator includes both side and tip heat rates. The [pin fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L181) the one-dimensional constant-section fin equation.
+
+**How it fits:** Use [overall_surface_efficiency](#overall_surface_efficiency) to combine identical pins with the exposed base when all film coefficients match.
+
 **Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
 
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
@@ -1313,6 +1617,10 @@ assert!(value.in_range());
 ### corrected_fin_length
 
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+**More detail:** Adding an equivalent length replaces tip heat loss by extra side area, which approximates a tip with the same heat transfer coefficient as the sides. The [corrected fin length method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L215) add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
+
+**How it fits:** Use the corrected length in [straight_fin_efficiency_adiabatic_tip](#straight_fin_efficiency_adiabatic_tip), rather than adding it to an exact tip model.
 
 **Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m).
 
@@ -1331,6 +1639,10 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
 
+**More detail:** The exposed base contributes at full efficiency and the fins contribute at their own efficiency, with weights set by their areas. The [overall surface efficiency method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L264) add the heat rates of the exposed base and all fins: 1 - (fin_area/total_area)(1 - fin_efficiency).
+
+**How it fits:** Supply a compatible result from [straight_fin_efficiency_convective_tip](#straight_fin_efficiency_convective_tip) or another fin function.
+
 **Inputs:** Finite fin efficiency in [0,1], total fin area >= 0 and total exposed area > 0 in the same area unit (for example m²). Fin area must not exceed total area. All surfaces use the same film coefficient.
 
 **Result:** Dimensionless surface efficiency in [0,1].
@@ -1348,6 +1660,10 @@ assert!(value.in_range());
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
+**More detail:** Heat spreads radially through a ring, so its available conducting area changes with radius instead of staying constant. The [annular fin efficiency adiabatic tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L313) the radial fin equation with modified Bessel functions.
+
+**How it fits:** Compare [annular_fin_efficiency_convective_tip](#annular_fin_efficiency_convective_tip) if heat also leaves the outer rim.
+
 **Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive.
 
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
@@ -1364,6 +1680,10 @@ assert!(value.in_range());
 ### annular_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**More detail:** The model combines heat leaving both flat faces and the outer rim, weighted by their heat transfer coefficients. The [annular fin efficiency convective tip method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/fin.rs#L347) the radial fin equation with modified Bessel functions.
+
+**How it fits:** Use [annular_fin_efficiency_adiabatic_tip](#annular_fin_efficiency_adiabatic_tip) when the outer rim is insulated.
 
 **Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
 
