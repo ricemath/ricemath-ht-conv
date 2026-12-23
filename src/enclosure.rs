@@ -89,6 +89,7 @@ use crate::float::Float;
 ///
 /// - [`globe_dropkin_horizontal_enclosure_nusselt`]: higher `ra`, with a `pr` input.
 /// - [`catton_vertical_enclosure_nusselt`]: a vertical cavity instead of a horizontal layer.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let t1 = if ra > T::from_f64(1708.0) {
@@ -136,6 +137,7 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 /// - [`hollands_horizontal_enclosure_nusselt`]: air layers at lower `ra`.
 /// - [`horizontal_plate_upper_hot_nusselt`](crate::horizontal_plate_upper_hot_nusselt):
 ///   a single plate in open fluid instead of an enclosed layer.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -183,6 +185,7 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 /// - [`hollands_horizontal_enclosure_nusselt`]: a horizontal air layer.
 /// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
 ///   a single vertical plate in open fluid.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn catton_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -238,6 +241,7 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 ///
 /// - [`catton_vertical_enclosure_nusselt`]: cavities of lower aspect ratio.
 /// - [`globe_dropkin_horizontal_enclosure_nusselt`]: a horizontal layer heated from below.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,

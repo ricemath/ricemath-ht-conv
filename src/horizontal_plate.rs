@@ -77,6 +77,7 @@ use crate::float::Float;
 /// - [`horizontal_plate_lower_hot_nusselt`]: hot surface down or cold surface up.
 /// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
 ///   a vertical plate.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let nu = if ra <= T::from_f64(1e7) {
@@ -123,6 +124,7 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 /// - [`horizontal_plate_upper_hot_nusselt`]: hot surface up or cold surface down.
 /// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
 ///   a vertical plate.
+/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
 pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let nu = T::from_f64(0.27) * ra.sqrt().sqrt();

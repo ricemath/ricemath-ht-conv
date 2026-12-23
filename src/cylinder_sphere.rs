@@ -91,6 +91,7 @@ use crate::float::Float;
 /// - [`whitaker_sphere_nusselt`]: forced flow over a sphere.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`](crate::churchill_chu_horizontal_cylinder_nusselt):
 ///   natural convection from a horizontal cylinder.
+/// - Reading aid, not a source: [Churchill–Bernstein equation](https://en.wikipedia.org/wiki/Churchill–Bernstein_equation) on English Wikipedia.
 pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -141,6 +142,7 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
 /// - [`churchill_bernstein_cylinder_nusselt`]: one smooth form, no wall property.
 /// - [`zukauskas_tube_bank_nusselt`](crate::zukauskas_tube_bank_nusselt): a bank of tubes.
 /// - [`whitaker_sphere_nusselt`]: forced flow over a sphere.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn zukauskas_cylinder_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -203,6 +205,7 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
 /// - [`churchill_bernstein_cylinder_nusselt`]: forced cross flow over a cylinder.
 /// - [`churchill_sphere_natural_nusselt`](crate::churchill_sphere_natural_nusselt):
 ///   a sphere in natural convection.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn whitaker_sphere_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -238,6 +241,7 @@ pub fn whitaker_sphere_nusselt<T: Float>(
 /// ```
 /// # See also
 /// [`perkins_leppert_cylinder_nusselt`] for a viscosity correction.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -265,6 +269,7 @@ pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Erro
 /// ```
 /// # See also
 /// [`whitaker_sphere_nusselt`] uses the same viscosity ratio for a sphere.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn perkins_leppert_cylinder_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -299,6 +304,7 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(
 /// ```
 /// # See also
 /// [`fand_cylinder_nusselt`] for another cylinder cross-flow form.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;

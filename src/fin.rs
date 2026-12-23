@@ -84,6 +84,7 @@ fn efficiency<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error> {
 /// # See also
 ///
 /// [`straight_fin_efficiency_convective_tip`], [`corrected_fin_length`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, Error> {
     efficiency(ml, T::ZERO)
 }
@@ -116,6 +117,7 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 /// # See also
 ///
 /// [`straight_fin_efficiency_adiabatic_tip`], [`overall_surface_efficiency`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn straight_fin_efficiency_convective_tip<T: Float>(
     ml: T,
     tip_parameter: T,
@@ -148,6 +150,7 @@ pub fn straight_fin_efficiency_convective_tip<T: Float>(
 /// # See also
 ///
 /// [`pin_fin_efficiency_convective_tip`], [`corrected_fin_length`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, Error> {
     efficiency(ml, T::ZERO)
 }
@@ -178,6 +181,7 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 /// # See also
 ///
 /// [`pin_fin_efficiency_adiabatic_tip`], [`overall_surface_efficiency`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn pin_fin_efficiency_convective_tip<T: Float>(
     ml: T,
     tip_parameter: T,
@@ -212,6 +216,7 @@ pub fn pin_fin_efficiency_convective_tip<T: Float>(
 /// # See also
 ///
 /// [`straight_fin_efficiency_adiabatic_tip`], [`pin_fin_efficiency_adiabatic_tip`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn corrected_fin_length<T: Float>(
     length: T,
     area_over_perimeter: T,
@@ -261,6 +266,7 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 /// # See also
 ///
 /// [`straight_fin_efficiency_convective_tip`], [`pin_fin_efficiency_convective_tip`].
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
 pub fn overall_surface_efficiency<T: Float>(
     fin_efficiency: T,
     fin_area: T,
@@ -310,6 +316,7 @@ pub fn overall_surface_efficiency<T: Float>(
 /// # See also
 ///
 /// [`annular_fin_efficiency_convective_tip`], [`overall_surface_efficiency`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
     inner_mr: T,
     outer_mr: T,
@@ -344,6 +351,7 @@ pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
 /// # See also
 ///
 /// [`annular_fin_efficiency_adiabatic_tip`], [`overall_surface_efficiency`].
+/// - Reading aid, not a source: [fin (extended surface)](https://en.wikipedia.org/wiki/Fin_(extended_surface)) on English Wikipedia.
 pub fn annular_fin_efficiency_convective_tip<T: Float>(
     inner_mr: T,
     outer_mr: T,
