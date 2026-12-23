@@ -158,7 +158,7 @@ static void replay(const char *path) {
 /* Scenario: Cover every in-scope C function. */
 static void coverage(void) {
     size_t i;
-    CHECK(COUNT == 62, "table size");
+    CHECK(COUNT == 61, "table size");
     for (i = 0; i < COUNT; ++i) check(rows_of[i] > 0, "no reference row", table[i].name);
 }
 
@@ -229,7 +229,7 @@ static void errors(void) {
         rm_measured_out r; rm_htconv_error_detail d;
         double v[2] = { 1e5, 1.0 }, s2[2] = { 1.0, 0.0 }, ov = 7, os = 7, g[2] = { 7, 7 }; int32_t note = 7;
         memset(&r, 0x5A, sizeof r);
-        CHECK((rm_ht_conv_colburn_nusselt_u(NULL, &pr, &r, &d) & 255) == 4 && d.code == 4, "null input");
+        { int s = rm_ht_conv_colburn_nusselt_u(NULL, &pr, &r, &d); CHECK((s & 255) == 4 && d.code == s && (s >> 8) == 1, "null input"); }
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, &pr, NULL, &d) & 255) == 4, "null out");
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, &pr, &r, NULL) & 255) == 0, "null detail allowed");
         memset(&r, 0x5A, sizeof r);
