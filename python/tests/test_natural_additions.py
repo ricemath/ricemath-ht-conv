@@ -41,6 +41,10 @@ def test_richardson_reference() -> None:
     for f in rows("mixed_convection.tsv"):
         if f[0] != "richardson_number":
             continue
+        if float(f[6]) == 0.0:  # the reference value 0 has no positive result: no value
+            with pytest.raises(ht.NoValueError):
+                ht.richardson_number(float(f[2]), float(f[3]))
+            continue
         got = ht.richardson_number(float(f[2]), float(f[3]))
         require(abs(got.value - float(f[6])) <= float(f[7]))
         require((got.out_of_range is not None) == (f[8] != "-"))
@@ -51,13 +55,16 @@ def test_natural_cylinder_reference() -> None:
     seen = set()
     for f in rows("natural_cylinders.tsv"):
         if f[0] == "popiel_churchill_vertical_cylinder_nusselt":
-            got = ht.popiel_churchill_vertical_cylinder_nusselt(*map(float, f[1:4]))
+            call = (ht.popiel_churchill_vertical_cylinder_nusselt, *map(float, f[1:4]))
         elif f[0] == "kuehn_goldstein_horizontal_cylinder_nusselt":
-            got = ht.kuehn_goldstein_horizontal_cylinder_nusselt(float(f[1]), float(f[2]))
+            call = (ht.kuehn_goldstein_horizontal_cylinder_nusselt, float(f[1]), float(f[2]))
         else:
             continue
         if f[4] != "-":
+            with pytest.raises(ht.HtconvError):
+                call[0](*call[1:])
             continue
+        got = call[0](*call[1:])
         seen.add(f[0])
         require(abs(got.value - float(f[5])) <= float(f[8]) * EPS * float(f[7]))
     require(len(seen) == 2)
