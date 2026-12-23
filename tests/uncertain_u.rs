@@ -387,6 +387,19 @@ fn reference_derivatives_replay() {
             "churchill_ozoe",
             "unheated_",
             "horizontal_plate",
+            // Part 3 rows, replayed by tests/uncertain_part3.rs.
+            "sieder_tate_",
+            "colburn_",
+            "petukhov_",
+            "seban_",
+            "skupinski_",
+            "lyon_",
+            "hausen_",
+            "vdi_",
+            "shah_",
+            "rectangular_",
+            "dittus_",
+            "gnielinski_",
         ]
         .iter()
         .any(|p| c[0].starts_with(p))
