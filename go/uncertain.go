@@ -184,6 +184,43 @@ func limitWarning(names []string, x, sd []float64, flag string, plain func([]flo
 	return nil
 }
 
+func buildCov[T Float](sd []float64, correlation [][]T) ([][]float64, bool, error) {
+	n := len(sd)
+	r := make([][]float64, n)
+	for i := range r {
+		r[i] = make([]float64, n)
+		r[i][i] = 1
+	}
+	if correlation != nil {
+		if len(correlation) != n {
+			return nil, false, &BadCorrelationError{Reason: "must be square"}
+		}
+		for i := range r {
+			if len(correlation[i]) != n {
+				return nil, false, &BadCorrelationError{Reason: "must be square"}
+			}
+			for j := range r[i] {
+				r[i][j] = toF64(correlation[i][j])
+			}
+		}
+		if err := checkCorrelation(r); err != nil {
+			return nil, false, err
+		}
+	}
+	cov := make([][]float64, n)
+	exact := true
+	for i := range cov {
+		cov[i] = make([]float64, n)
+		for j := range cov[i] {
+			cov[i][j] = sd[i] * sd[j] * r[i][j]
+		}
+		if sd[i] != 0 {
+			exact = false
+		}
+	}
+	return cov, exact, nil
+}
+
 // Propagate is the shared work of every uncertain function. ests holds the
 // plain results (one for each output), plain re-runs the plain function in
 // float64 for the range check, and analyse returns one Analysis for each
@@ -205,37 +242,9 @@ func Propagate[T Float](
 			return nil, &BadStdDevError{Input: names[i]}
 		}
 	}
-	r := make([][]float64, n)
-	for i := range r {
-		r[i] = make([]float64, n)
-		r[i][i] = 1
-	}
-	if correlation != nil {
-		if len(correlation) != n {
-			return nil, &BadCorrelationError{Reason: "must be square"}
-		}
-		for i := range r {
-			if len(correlation[i]) != n {
-				return nil, &BadCorrelationError{Reason: "must be square"}
-			}
-			for j := range r[i] {
-				r[i][j] = toF64(correlation[i][j])
-			}
-		}
-		if err := checkCorrelation(r); err != nil {
-			return nil, err
-		}
-	}
-	cov := make([][]float64, n)
-	exact := true
-	for i := range cov {
-		cov[i] = make([]float64, n)
-		for j := range cov[i] {
-			cov[i][j] = sd[i] * sd[j] * r[i][j]
-		}
-		if sd[i] != 0 {
-			exact = false
-		}
+	cov, exact, err := buildCov(sd, correlation)
+	if err != nil {
+		return nil, err
 	}
 	ans, err := analyse(x, cov)
 	if err != nil {
