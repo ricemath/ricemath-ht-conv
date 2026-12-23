@@ -539,17 +539,13 @@ bank_forms!(
 
 /// The gradients of `V_max / V`. A staggered bank takes the smaller gap of two, so the seam
 /// (the two gaps are equal) joins two forms with the same value: a corner of step 0.
-fn velocity_analysis(
-    layout: TubeLayout,
-    x: &[f64; 2],
-    cov: &[[f64; 2]; 2],
-) -> Result<Analysis<2>, Error> {
+fn velocity_analysis(layout: TubeLayout, x: &[f64; 2], cov: &[[f64; 2]; 2]) -> Analysis<2> {
     let [st, sl] = seed(x);
     let one = <Dual<2> as Float>::ONE;
     let c = <Dual<2> as Float>::from_f64;
     let transverse_gap = st - one;
     if layout == TubeLayout::Aligned {
-        return Ok(Analysis::single((st / transverse_gap).g));
+        return Analysis::single((st / transverse_gap).g);
     }
     let half = st * c(0.5);
     let diagonal = (sl * sl + half * half).sqrt();
@@ -564,10 +560,10 @@ fn velocity_analysis(
     let mut an = Analysis::single(own.g);
     let gap = diagonal_gap - transverse_gap;
     let mut var = 0.0;
-    for i in 0..2 {
-        for j in 0..2 {
-            if gap.g[i].is_finite() && gap.g[j].is_finite() {
-                var += gap.g[i] * gap.g[j] * cov[i][j];
+    for (gi, row) in gap.g.iter().zip(cov.iter()) {
+        for (gj, cij) in gap.g.iter().zip(row.iter()) {
+            if gi.is_finite() && gj.is_finite() {
+                var += gi * gj * cij;
             }
         }
     }
@@ -579,7 +575,7 @@ fn velocity_analysis(
         });
         an.seam = Some("longitudinal_pitch");
     }
-    Ok(an)
+    an
 }
 
 fn velocity_run<T: Float>(
@@ -598,7 +594,7 @@ fn velocity_run<T: Float>(
         correlation,
         strict,
         &|y: [f64; 2]| tube_bank_max_velocity_ratio::<f64>(layout, y[0], y[1]),
-        &|x: &[f64; 2], c: &[[f64; 2]; 2]| velocity_analysis(layout, x, c),
+        &|x: &[f64; 2], c: &[[f64; 2]; 2]| Ok(velocity_analysis(layout, x, c)),
     )
 }
 
