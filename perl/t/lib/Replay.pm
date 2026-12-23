@@ -140,7 +140,9 @@ sub fin_inputs {
 sub extra_inputs {
     my ($root) = @_;
     my @records;
-    for my $file ( grep { !m{uncertain_reference[.]tsv\z}xms } sort glob File::Spec->catfile( $root, 'tests', 'data', '*.tsv' ) ) {
+    for my $file ( grep { !m{uncertain_reference[.]tsv\z}xms }
+        sort glob File::Spec->catfile( $root, 'tests', 'data', '*.tsv' ) )
+    {
         my ( @columns, $line_number );
         for my $line ( read_lines($file) ) {
             $line_number++;
