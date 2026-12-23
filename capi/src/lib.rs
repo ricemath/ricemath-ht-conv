@@ -13,6 +13,8 @@ extern crate std;
 
 use core::ffi::{CStr, c_char};
 
+pub mod uncertain;
+
 use ricemath_ht_conv::{Error, Estimate, Float, HeatFlow, TubeLayout};
 
 // The core functions return errors and do not panic; a static library is the last Rust artifact
