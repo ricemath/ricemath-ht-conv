@@ -252,8 +252,6 @@ func pendingGo() map[string]bool {
 		"concentric_spheres_conductivity_ratio_u":                true,
 		"corrected_fin_length_propagate":                         true,
 		"corrected_fin_length_u":                                 true,
-		"dittus_boelter_nusselt_propagate":                       true,
-		"dittus_boelter_nusselt_u":                               true,
 		"fand_cylinder_nusselt_propagate":                        true,
 		"fand_cylinder_nusselt_u":                                true,
 		"flat_plate_laminar_average_nusselt_propagate":           true,
