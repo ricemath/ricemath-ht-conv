@@ -1061,7 +1061,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ## Other public operations
 
-Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, to_f64, new, exact, value, std_dev
+Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, to_f64, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
 These Rust helpers have no corresponding function in the C header. Use the Java standard library
 for basic arithmetic, or inspect the result range code directly.

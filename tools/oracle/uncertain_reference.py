@@ -1,8 +1,9 @@
 """Reference derivatives for the `_u` functions, computed at 50 digits with mpmath.
 
-Each formula is written from the correlation in `spec/` and the module docs, not from the
-Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per function and point:
-function, inputs, value, partial derivatives (all comma separated, 17 significant digits).
+Each formula is written from the correlation in `spec/` and the module docs, not from
+the Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per function
+and point: function, inputs, value, partial derivatives (all comma separated,
+17 significant digits).
 Run: python3 -I tools/oracle/uncertain_reference.py
 """
 
@@ -214,6 +215,111 @@ CASES = [
     ("horizontal_plate_lower_hot_nusselt", lambda ra: mpf("0.27") * ra ** mpf("0.25"),
      [[1e6], [1e9]]),
 ]
+
+
+def power(coef: str, expo: str, add: str = "0") -> Callable[..., Num]:
+    """Return x -> add + coef x^expo."""
+    return lambda x: mpf(add) + mpf(coef) * x ** mpf(expo)
+
+
+def poly_nu(lead: str, coefs: list[str]) -> Callable[[Num], Num]:
+    """Return the Shah-London form lead (1 + a P(a)), P with the highest power first."""
+
+    def f(a: Num) -> Num:
+        """Evaluate the form at the aspect ratio a."""
+        p = mpf(0)
+        for c in coefs:
+            p = mpf(c) + a * p
+        return mpf(lead) * (1 + a * p)
+
+    return f
+
+
+def sieder_tate_turb(re: Num, pr: Num, vr: Num) -> Num:
+    """Compute 0.027 Re^0.8 Pr^(1/3) vr^0.14."""
+    return mpf("0.027") * re ** mpf("0.8") * pr ** (mpf(1) / 3) * vr ** mpf("0.14")
+
+
+def petukhov(re: Num, pr: Num, fd: Num) -> Num:
+    """Compute (f/8) Re Pr / (1.07 + 12.7 sqrt(f/8) (Pr^(2/3) - 1))."""
+    f8 = fd / 8
+    return f8 * re * pr / (mpf("1.07") + mpf("12.7") * mpmath.sqrt(f8) * (pr ** (mpf(2) / 3) - 1))
+
+
+def gnielinski(re: Num, pr: Num, fd: Num) -> Num:
+    """Compute (f/8) (Re - 1000) Pr / (1 + 12.7 sqrt(f/8) (Pr^(2/3) - 1))."""
+    f8 = fd / 8
+    return f8 * (re - 1000) * pr / (1 + mpf("12.7") * mpmath.sqrt(f8) * (pr ** (mpf(2) / 3) - 1))
+
+
+def hausen(re: Num, pr: Num, dl: Num) -> Num:
+    """Compute 3.66 + 0.0668 Gz / (1 + 0.04 Gz^(2/3))."""
+    gz = dl * re * pr
+    return mpf("3.66") + mpf("0.0668") * gz / (1 + mpf("0.04") * gz ** (mpf(2) / 3))
+
+
+def st_laminar(re: Num, pr: Num, dl: Num, vr: Num) -> Num:
+    """Compute 1.86 Gz^(1/3) vr^0.14."""
+    return mpf("1.86") * (dl * re * pr) ** (mpf(1) / 3) * vr ** mpf("0.14")
+
+
+def vdi(re: Num, pr: Num, dl: Num) -> Num:
+    """Compute the VDI mean Nusselt number of laminar flow, constant wall temperature."""
+    gz = re * pr * dl
+    a = mpf("1.615") * gz ** (mpf(1) / 3) - mpf("0.7")
+    b = (2 / (1 + 22 * pr)) ** (mpf(1) / 6) * mpmath.sqrt(gz)
+    return (mpf("3.66") ** 3 + mpf("0.7") ** 3 + a**3 + b**3) ** (mpf(1) / 3)
+
+
+def shah_entry(re: Num, pr: Num, dl: Num) -> Num:
+    """Compute the Shah mean Nusselt number of thermal entry flow."""
+    gz = re * pr * dl
+    x = 1 / gz
+    if x <= mpf("0.005"):
+        return mpf("1.615") * gz ** (mpf(1) / 3) - mpf("0.7")
+    if x < mpf("0.03"):
+        return mpf("1.615") * gz ** (mpf(1) / 3) - mpf("0.2")
+    return mpf("3.657") + mpf("0.0499") * gz
+
+
+def dittus(n: str) -> Callable[[Num, Num], Num]:
+    """Return the Dittus-Boelter form with the Prandtl exponent n."""
+    return lambda re, pr: mpf("0.023") * re ** mpf("0.8") * pr ** mpf(n)
+
+
+def petukhov_f(re: Num) -> Num:
+    """Compute 1 / (0.79 ln Re - 1.64)^2."""
+    return 1 / (mpf("0.79") * mpmath.log(re) - mpf("1.64")) ** 2
+
+
+PART3 = [
+    ("sieder_tate_turbulent_nusselt", sieder_tate_turb, [[1e5, 0.7, 1.1], [3e4, 20.0, 0.8]]),
+    ("colburn_nusselt", lambda re, pr: mpf("0.023") * re ** mpf("0.8") * pr ** (mpf(1) / 3),
+     [[1e5, 0.7], [3e4, 20.0]]),
+    ("petukhov_nusselt", petukhov, [[1e5, 0.7, 0.018], [3e5, 7.0, 0.015]]),
+    ("seban_shimazaki_nusselt", power("0.025", "0.8", "5"), [[1000.0], [300.0]]),
+    ("skupinski_nusselt", power("0.0185", "0.827", "4.82"), [[1000.0], [300.0]]),
+    ("lyon_nusselt", power("0.025", "0.8", "7"), [[1000.0], [300.0]]),
+    ("hausen_nusselt", hausen, [[1500.0, 7.0, 0.01], [800.0, 0.7, 0.05]]),
+    ("sieder_tate_laminar_nusselt", st_laminar,
+     [[1500.0, 7.0, 0.01, 1.1], [800.0, 20.0, 0.05, 0.9]]),
+    ("vdi_laminar_mean_nusselt_t", vdi, [[1500.0, 7.0, 0.01], [800.0, 0.7, 0.05]]),
+    ("shah_entry_mean_nusselt_t", shah_entry,
+     [[1000.0, 7.0, 0.1], [1000.0, 7.0, 0.01], [100.0, 1.0, 0.1]]),
+    ("shah_london_rectangular_nusselt_t",
+     poly_nu("7.541", ["-0.548", "2.702", "-5.119", "4.970", "-2.610"]),
+     [[0.5], [0.2]]),
+    ("shah_london_rectangular_nusselt_h1",
+     poly_nu("8.235", ["-0.1861", "1.0578", "-2.4765", "3.0853", "-2.0421"]),
+     [[0.5], [0.2]]),
+    ("rectangular_hydraulic_diameter", lambda w, h: 2 * w * h / (w + h),
+     [[0.02, 0.05], [1.0, 3.0]]),
+    ("dittus_boelter_nusselt:to_fluid", dittus("0.4"), [[1e5, 4.0], [3e4, 0.9]]),
+    ("dittus_boelter_nusselt:from_fluid", dittus("0.3"), [[1e5, 4.0], [3e4, 0.9]]),
+    ("gnielinski_nusselt", gnielinski, [[1e5, 0.7, 0.018], [8e3, 7.0, 0.03]]),
+    ("petukhov_friction_factor", petukhov_f, [[1e5], [5e3]]),
+]
+CASES += PART3
 
 
 def partial(f: Callable[..., Num], x: list[Num], i: int) -> Num:

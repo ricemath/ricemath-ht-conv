@@ -200,7 +200,7 @@ Index of the functions:
 | [`popielChurchillVerticalCylinderNusselt`](#popielchurchillverticalcylindernusselt) | Tells you how well heat moves between an upright pipe and still fluid around it. |
 | [`kuehnGoldsteinHorizontalCylinderNusselt`](#kuehngoldsteinhorizontalcylindernusselt) | Tells you how well heat moves between a horizontal pipe and still fluid around it. |
 
-Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev
+Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
 The batch functions are in the Rust library only.
 

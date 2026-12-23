@@ -946,7 +946,7 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero.
 
-Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, to_f64, new, exact, value, std_dev
+Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, to_f64, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
 ## Release notes
 

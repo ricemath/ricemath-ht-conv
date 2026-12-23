@@ -2,6 +2,7 @@
 
 - Add all eight fin APIs to C, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL.
 - Rust: `_u` and `_propagate` forms for the fin (corrected length, overall surface, annular), flat plate and horizontal plate functions. The plain calls do not change.
+- Rust: `_u` and `_propagate` forms for the internal tube-flow functions (classic, laminar, turbulent). The plain calls do not change.
 
 
 This file lists what is new for a user in each release.

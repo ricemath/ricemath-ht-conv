@@ -48,6 +48,7 @@
 use crate::error::{Error, check_input};
 use crate::estimate::{Estimate, Range};
 use crate::float::Float;
+use crate::uncertain::{Analysis, near, seed, uncertain_fn, uncertain_smooth};
 
 /// The mean Hausen Nusselt number, `3.66 + 0.0668 Gz / (1 + 0.04 Gz^(2/3))`,
 /// where `Gz = (D/L) Re Pr`.
@@ -373,3 +374,126 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
         })
     }
 }
+
+uncertain_smooth!(
+    hausen_nusselt_u,
+    hausen_nusselt_propagate,
+    hausen_nusselt,
+    3,
+    [re, pr, d_over_l]
+);
+uncertain_smooth!(
+    sieder_tate_laminar_nusselt_u,
+    sieder_tate_laminar_nusselt_propagate,
+    sieder_tate_laminar_nusselt,
+    4,
+    [re, pr, d_over_l, viscosity_ratio]
+);
+uncertain_smooth!(
+    vdi_laminar_mean_nusselt_t_u,
+    vdi_laminar_mean_nusselt_t_propagate,
+    vdi_laminar_mean_nusselt_t,
+    3,
+    [re, pr, d_over_l]
+);
+uncertain_smooth!(
+    shah_london_rectangular_nusselt_t_u,
+    shah_london_rectangular_nusselt_t_propagate,
+    shah_london_rectangular_nusselt_t,
+    1,
+    [aspect]
+);
+uncertain_smooth!(
+    shah_london_rectangular_nusselt_h1_u,
+    shah_london_rectangular_nusselt_h1_propagate,
+    shah_london_rectangular_nusselt_h1,
+    1,
+    [aspect]
+);
+
+/// The hydraulic diameter as an `Estimate`, so that the shared engine can run it.
+fn rectangular_hydraulic_diameter_estimate<T: Float>(
+    width: T,
+    height: T,
+) -> Result<Estimate<T>, Error> {
+    rectangular_hydraulic_diameter(width, height).map(|value| Estimate {
+        value,
+        out_of_range: None,
+    })
+}
+uncertain_smooth!(
+    rectangular_hydraulic_diameter_u,
+    rectangular_hydraulic_diameter_propagate,
+    rectangular_hydraulic_diameter_estimate,
+    2,
+    [width, height]
+);
+
+/// One of the three forms of the Shah entry correlation as a function of `gz`.
+fn shah_branch<T: Float>(gz: T, branch: usize) -> T {
+    let c = T::from_f64;
+    match branch {
+        0 => c(1.615) * gz.cbrt() - c(0.7),
+        1 => c(1.615) * gz.cbrt() - c(0.2),
+        _ => c(3.657) + c(0.0499) * gz,
+    }
+}
+
+/// The seams of `shah_entry_mean_nusselt_t` are at `gz = 200` and `gz = 1/0.03`, both jumps
+/// (the step is 0.5 and 0.32). The standard deviation of `gz` decides whether a seam is near.
+/// Every branch that a near seam joins gets its full gradient, and the step is the largest
+/// step across a near seam.
+fn shah_entry_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
+    let d = seed(x);
+    let gz = (d[0] * d[1]) * d[2];
+    let sd = {
+        let mut s = 0.0;
+        for (gi, row) in gz.g.iter().zip(cov.iter()) {
+            for (gj, cij) in gz.g.iter().zip(row.iter()) {
+                if gi.is_finite() && gj.is_finite() {
+                    s += gi * gj * cij;
+                }
+            }
+        }
+        libm::sqrt(s.max(0.0))
+    };
+    let seams = [(200.0, 0, 1), (1.0 / 0.03, 1, 2)];
+    let own = if 1.0 / gz.v <= 0.005 {
+        0
+    } else if 1.0 / gz.v < 0.03 {
+        1
+    } else {
+        2
+    };
+    let mut used = [false; 3];
+    if let Some(u) = used.get_mut(own) {
+        *u = true;
+    }
+    let mut an = Analysis::empty();
+    an.push(shah_branch(gz, own).g);
+    for (at, lo, hi) in seams {
+        if near(gz.v, at, sd) {
+            for b in [lo, hi] {
+                if let Some(u) = used.get_mut(b) {
+                    if !*u {
+                        *u = true;
+                        an.push(shah_branch(gz, b).g);
+                    }
+                }
+            }
+            let step = libm::fabs(shah_branch(at, lo) - shah_branch(at, hi));
+            an.step = an.step.max(step);
+            an.seam = Some("d_over_l");
+        }
+    }
+    an
+}
+
+uncertain_fn!(
+    shah_entry_mean_nusselt_t_u,
+    shah_entry_mean_nusselt_t_propagate,
+    shah_entry_mean_nusselt_t,
+    3,
+    [re, pr, d_over_l],
+    |x, c| Ok(shah_entry_analysis(x, c))
+);
