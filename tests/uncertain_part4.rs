@@ -291,7 +291,7 @@ fn near_limit_names_the_input() {
     let u = popiel_churchill_vertical_cylinder_nusselt_u(m(1e8, 1e5), m(0.011, 0.001), m(5.0, 0.1))
         .unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "pr")));
-    let u = zukauskas_tube_bank_nusselt_u(AL, m(12.0, 1.0), m(0.7, 0.0), m(0.7, 0.0), m(1.0, 0.0))
+    let u = zukauskas_tube_bank_nusselt_u(AL, m(12.0, 1.5), m(0.9, 0.0), m(0.9, 0.0), m(1.0, 0.0))
         .unwrap();
     assert_eq!(w(u), Some((WarningKind::NearLimit, "re")));
     assert!(matches!(
