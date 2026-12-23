@@ -15,10 +15,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from mpmath import cbrt, diff, exp, log1p, mp, mpf, sqrt, tanh
-from mpmath.ctx_mp_python import mpf as MPFloat
 
-Seam = tuple[str, str, MPFloat, str, Callable[[MPFloat], MPFloat], Callable[[MPFloat], MPFloat], str]
-SeamResult = tuple[str, str, MPFloat, str, MPFloat, MPFloat, MPFloat, MPFloat, MPFloat, MPFloat, str, str]
+Seam = tuple[str, str, mp.mpf, str, Callable[[mp.mpf], mp.mpf], Callable[[mp.mpf], mp.mpf], str]
+SeamResult = tuple[str, str, mp.mpf, str, mp.mpf, mp.mpf, mp.mpf, mp.mpf, mp.mpf, mp.mpf, str, str]
 
 mp.dps = 50
 SRC = Path("src")
@@ -87,9 +86,9 @@ def seams() -> list[Seam]:
     def add(
         fn: str,
         var: str,
-        x0: int | MPFloat,
+        x0: int | mp.mpf,
         *,
-        branches: tuple[Callable[[MPFloat], MPFloat], Callable[[MPFloat], MPFloat]],
+        branches: tuple[Callable[[mp.mpf], mp.mpf], Callable[[mp.mpf], mp.mpf]],
         site: tuple[str, str],
     ) -> None:
         left, right = branches
@@ -194,7 +193,7 @@ def seams() -> list[Seam]:
         site=("none", "src/enclosure.rs:99-100"),
     )
 
-    def g(ra: MPFloat) -> MPFloat:
+    def g(ra: mp.mpf) -> mp.mpf:
         return (pr / (z("0.2") + pr)) * ra
 
     add(
@@ -291,7 +290,7 @@ def analyse() -> list[SeamResult]:
     return rows
 
 
-def fmt(x: MPFloat, digits: int = 8) -> str:
+def fmt(x: mp.mpf, digits: int = 8) -> str:
     """Format a high-precision value for the documentation table."""
     result = mp.nstr(x, digits)
     assert isinstance(result, str)
