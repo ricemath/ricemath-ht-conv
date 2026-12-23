@@ -9,9 +9,9 @@ import sys
 from pathlib import Path
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mpf
 
-mp.dps = 50
+mp.mp.dps = 50
 
 
 def q(pr):
@@ -106,15 +106,28 @@ CASES = [
 ]
 
 
+def partial(f, x, i):
+    """Derivative of f with respect to argument i at x."""
+
+    def g(t):
+        args = list(x)
+        args[i] = t
+        return f(*args)
+
+    return mpmath.diff(g, x[i])
+
+
 def main(out):
     rows = ["function\tinputs\tvalue\tgradient"]
     for name, f, points in CASES:
         for p in points:
             x = [mpf(v) for v in p]
             value = f(*x)
-            grad = [mpmath.diff(lambda t, i=i: f(*[t if j == i else x[j] for j in range(len(x))]), x[i]) for i in range(len(x))]
-            rows.append("\t".join([name, ",".join(repr(v) for v in p), mpmath.nstr(value, 17), ",".join(mpmath.nstr(g, 17) for g in grad)]))
-    Path(out).write_text("\n".join(rows) + "\n")
+            grad = [partial(f, x, i) for i in range(len(x))]
+            inputs = ",".join(repr(v) for v in p)
+            gtxt = ",".join(str(mpmath.nstr(g, 17)) for g in grad)
+            rows.append("\t".join([name, inputs, str(mpmath.nstr(value, 17)), gtxt]))
+    Path(out).write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
