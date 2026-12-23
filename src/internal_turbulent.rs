@@ -29,7 +29,8 @@ use crate::estimate::{Estimate, Range};
 use crate::float::Float;
 use crate::kinds::HeatFlow;
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, engine, seed, uncertain_smooth,
+    Analysis, Dual, Measured, Propagated, Uncertain, UncertainError, engine, seed, uncertain_fn,
+    uncertain_smooth,
 };
 
 /// The Nusselt number of the Dittus-Boelter correlation, `0.023 Re^0.8 Pr^n`.
@@ -450,6 +451,51 @@ macro_rules! dittus_boelter_forms {
     };
 }
 dittus_boelter_forms!(dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate);
+
+uncertain_smooth!(
+    haaland_friction_factor_u,
+    haaland_friction_factor_propagate,
+    haaland_friction_factor,
+    2,
+    [re, rel_roughness]
+);
+uncertain_smooth!(
+    swamee_jain_friction_factor_u,
+    swamee_jain_friction_factor_propagate,
+    swamee_jain_friction_factor,
+    2,
+    [re, rel_roughness]
+);
+
+/// The gradient of the Colebrook factor `fd = 1 / y^2`. `y` solves
+/// `F(y, re, rr) = y + 2 log10(rr/3.7 + 2.51 y / re) = 0`, so the implicit derivative is
+/// `dy/dx = -F_x / F_y` (never a derivative of the Newton loop), and `d fd = -2 / y^3 dy`.
+fn colebrook_gradient(x: &[f64; 2]) -> Result<[f64; 2], Error> {
+    let fd = colebrook_friction_factor::<f64>(x[0], x[1])?.value;
+    let yv = 1.0 / libm::sqrt(fd);
+    let [re, rr] = seed(x);
+    let y = <Dual<2> as Float>::from_f64(yv);
+    let c = <Dual<2> as Float>::from_f64;
+    let l10 = c(10.0).ln();
+    let a = rr / c(3.7) + c(2.51) * y / re;
+    let f = y + c(2.0) * (a.ln() / l10);
+    let fy = 1.0 + 2.0 * 2.51 / (x[0] * libm::log(10.0) * a.v);
+    let mut g = [0.0; 2];
+    for (gi, fx) in g.iter_mut().zip(f.g) {
+        *gi = -2.0 / (yv * yv * yv) * (-fx / fy);
+    }
+    Ok(g)
+}
+uncertain_fn!(
+    colebrook_friction_factor_u,
+    colebrook_friction_factor_propagate,
+    colebrook_friction_factor,
+    2,
+    [re, rel_roughness],
+    |x: &[f64; 2], _c: &[[f64; 2]; 2]| -> Result<Analysis<2>, Error> {
+        Ok(Analysis::single(colebrook_gradient(x)?))
+    }
+);
 
 #[cfg(test)]
 mod tests {
