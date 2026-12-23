@@ -84,7 +84,8 @@ procedure Docs_Tests is
    procedure Check_Functions (Doc : Lines.Vector);
    procedure Check_Functions (Doc : Lines.Vector) is
       Modules : constant Lines.Vector :=
-        ["annulus",
+        ["fin",
+         "annulus",
          "cylinder_sphere",
          "enclosure",
          "flat_plate",

@@ -587,3 +587,95 @@ export function tube_bank_max_velocity_ratio(
     () => engine().f64.tubeBankMaxVelocityRatio(layout, st_over_d, longitudinal_pitch).value,
   );
 }
+
+/** straight fin efficiency adiabatic tip.
+ * @customfunction STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP
+ * @param ml Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.
+ * @returns Dimensionless efficiency.
+ */
+export function straight_fin_efficiency_adiabatic_tip(ml: number): number {
+  return call(() => engine().f64.straightFinEfficiencyAdiabaticTip(ml).value);
+}
+
+/** straight fin efficiency convective tip.
+ * @customfunction STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP
+ * @param ml Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.
+ * @param tip_parameter Dimensionless h_tip/(m*k), finite and nonnegative.
+ * @returns Dimensionless efficiency.
+ */
+export function straight_fin_efficiency_convective_tip(ml: number, tip_parameter: number): number {
+  return call(() => engine().f64.straightFinEfficiencyConvectiveTip(ml, tip_parameter).value);
+}
+
+/** pin fin efficiency adiabatic tip.
+ * @customfunction PIN_FIN_EFFICIENCY_ADIABATIC_TIP
+ * @param ml Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.
+ * @returns Dimensionless efficiency.
+ */
+export function pin_fin_efficiency_adiabatic_tip(ml: number): number {
+  return call(() => engine().f64.pinFinEfficiencyAdiabaticTip(ml).value);
+}
+
+/** pin fin efficiency convective tip.
+ * @customfunction PIN_FIN_EFFICIENCY_CONVECTIVE_TIP
+ * @param ml Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.
+ * @param tip_parameter Dimensionless h_tip/(m*k), finite and nonnegative.
+ * @returns Dimensionless efficiency.
+ */
+export function pin_fin_efficiency_convective_tip(ml: number, tip_parameter: number): number {
+  return call(() => engine().f64.pinFinEfficiencyConvectiveTip(ml, tip_parameter).value);
+}
+
+/** corrected fin length.
+ * @customfunction CORRECTED_FIN_LENGTH
+ * @param length Fin length in a common length unit, finite and nonnegative.
+ * @param area_over_perimeter Tip area divided by perimeter, in the common length unit; finite and nonnegative.
+ * @returns Corrected length in the input unit.
+ */
+export function corrected_fin_length(length: number, area_over_perimeter: number): number {
+  return call(() => engine().f64.correctedFinLength(length, area_over_perimeter).value);
+}
+
+/** overall surface efficiency.
+ * @customfunction OVERALL_SURFACE_EFFICIENCY
+ * @param fin_efficiency Dimensionless fin efficiency, finite and between zero and one.
+ * @param fin_area Total fin area in a common area unit, finite and between zero and total_area.
+ * @param total_area Total exposed area in the same area unit, finite and greater than zero.
+ * @returns Dimensionless efficiency.
+ */
+export function overall_surface_efficiency(
+  fin_efficiency: number,
+  fin_area: number,
+  total_area: number,
+): number {
+  return call(
+    () => engine().f64.overallSurfaceEfficiency(fin_efficiency, fin_area, total_area).value,
+  );
+}
+
+/** annular fin efficiency adiabatic tip.
+ * @customfunction ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP
+ * @param inner_mr Dimensionless m*r_inner, finite and greater than zero.
+ * @param outer_mr Dimensionless m*r_outer, finite and at least inner_mr.
+ * @returns Dimensionless efficiency.
+ */
+export function annular_fin_efficiency_adiabatic_tip(inner_mr: number, outer_mr: number): number {
+  return call(() => engine().f64.annularFinEfficiencyAdiabaticTip(inner_mr, outer_mr).value);
+}
+
+/** annular fin efficiency convective tip.
+ * @customfunction ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP
+ * @param inner_mr Dimensionless m*r_inner, finite and greater than zero.
+ * @param outer_mr Dimensionless m*r_outer, finite and at least inner_mr.
+ * @param tip_parameter Dimensionless h_tip/(m*k), finite and nonnegative.
+ * @returns Dimensionless efficiency.
+ */
+export function annular_fin_efficiency_convective_tip(
+  inner_mr: number,
+  outer_mr: number,
+  tip_parameter: number,
+): number {
+  return call(
+    () => engine().f64.annularFinEfficiencyConvectiveTip(inner_mr, outer_mr, tip_parameter).value,
+  );
+}

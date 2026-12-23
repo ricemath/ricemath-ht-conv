@@ -1,10 +1,10 @@
 package htconv
 
-// Estimate holds a dimensionless correlation value and its validity-range flag.
-// Correlations reject invalid inputs and nonpositive or nonfinite results before
+// Estimate holds a model result and its validity-range flag.
+// Models reject invalid inputs and unrepresentable results before
 // constructing it; Checked turns an extrapolation flag into ErrOutOfRange.
 type Estimate[T Float] struct {
-	// Value is the dimensionless correlation result, finite and greater than zero.
+	// Value is finite; its unit and whether zero is valid depend on the function.
 	Value T
 	// OutOfRange names the first input outside its validity range, or is empty.
 	OutOfRange string

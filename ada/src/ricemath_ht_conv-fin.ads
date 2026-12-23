@@ -1,0 +1,31 @@
+--  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
+generic
+   with package Numbers is new Numerics (<>);
+package Ricemath_Ht_Conv.Fin with
+    SPARK_Mode => Off  --  Fin efficiencies use float arithmetic.
+is
+   use Numbers;
+   --  Straight/pin: ml=m*L >= 0, tip_parameter=h_tip/(m*k) >= 0.
+   --  Annular: 0 < inner_mr <= outer_mr; equal radii give 1.
+   --  Corrected length: nonnegative inputs in the same length unit.
+   --  Surface: eta in [0,1], 0 <= fin_area <= total_area > 0.
+   --  All inputs finite; results have no range flag. Invalid_Input names
+   --  the first invalid argument; No_Value rejects unrepresentable output.
+   function Straight_Fin_Efficiency_Adiabatic_Tip
+     (Ml : Real_Type) return Estimate_Result;
+   function Straight_Fin_Efficiency_Convective_Tip
+     (Ml, Tip_Parameter : Real_Type) return Estimate_Result;
+   function Pin_Fin_Efficiency_Adiabatic_Tip
+     (Ml : Real_Type) return Estimate_Result;
+   function Pin_Fin_Efficiency_Convective_Tip
+     (Ml, Tip_Parameter : Real_Type) return Estimate_Result;
+   function Corrected_Fin_Length
+     (Length, Area_Over_Perimeter : Real_Type) return Estimate_Result;
+   function Overall_Surface_Efficiency
+     (Fin_Efficiency, Fin_Area, Total_Area : Real_Type) return Estimate_Result;
+   function Annular_Fin_Efficiency_Adiabatic_Tip
+     (Inner_Mr, Outer_Mr : Real_Type) return Estimate_Result;
+   function Annular_Fin_Efficiency_Convective_Tip
+     (Inner_Mr, Outer_Mr, Tip_Parameter : Real_Type) return Estimate_Result;
+end Ricemath_Ht_Conv.Fin;

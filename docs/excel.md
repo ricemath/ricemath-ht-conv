@@ -10,7 +10,7 @@ For example, you can estimate how well hot water gives heat to a pipe wall.
 You supply numbers that describe the flow, the fluid, and the shape.
 The library returns a value and warns you when an input is outside the range of its formula.
 
-This page is for the Excel worksheet. You type a formula such as `=HTCONV.COLBURN_NUSSELT(A1, B1)` in a cell. The Excel add-in sends the numbers to the library and shows the result in the cell. The add-in has 54 functions. Each function has its own section in [Functions](#functions).
+This page is for the Excel worksheet. You type a formula such as `=HTCONV.COLBURN_NUSSELT(A1, B1)` in a cell. The Excel add-in sends the numbers to the library and shows the result in the cell. The add-in has 62 functions. Each function has its own section in [Functions](#functions).
 
 Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`
 
@@ -83,7 +83,7 @@ Formula | Cell value / hover message
 
 ## Functions
 
-There are 54 functions. Each Excel name is `HTCONV.<ID>`. Excel uses double precision only (`f64`); there is no single-precision worksheet interface.
+There are 62 functions. Each Excel name is `HTCONV.<ID>`. Excel uses double precision only (`f64`); there is no single-precision worksheet interface.
 
 Inputs and results are dimensionless except `RECTANGULAR_HYDRAULIC_DIAMETER`: its two lengths must use the same unit, and its result uses that unit. Nusselt functions return a Nusselt number; friction functions return the Darcy friction factor; correction and velocity functions return ratios. Form dimensionless groups with consistent units before you enter a formula.
 
@@ -145,6 +145,14 @@ The table is the index. It gives the input limits and the validity range of each
 | `HTCONV.ZUKAUSKAS_TUBE_BANK_NUSSELT` | `layout`: Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.; `re`: Dimensionless diameter Reynolds number at maximum velocity; finite > 0; 10 to 2e6.; `pr`: Dimensionless bulk Prandtl number; finite > 0; 0.7 to 500.; `pr_wall`: Dimensionless wall Prandtl number; finite > 0.; `st_over_sl`: Dimensionless transverse/longitudinal pitch; finite > 0; aligned >= 0.7. | `zukauskas_tube_bank_nusselt` | [section](#zukauskas_tube_bank_nusselt) |
 | `HTCONV.ZUKAUSKAS_ROW_CORRECTION` | `layout`: Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.; `rows`: Dimensionless row count; finite integer 1 to 4294967295; factor 1 at >= 20. | `zukauskas_row_correction` | [section](#zukauskas_row_correction) |
 | `HTCONV.TUBE_BANK_MAX_VELOCITY_RATIO` | `layout`: Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.; `st_over_d`: Dimensionless transverse pitch/diameter; finite > 1.; `longitudinal_pitch`: Dimensionless longitudinal pitch/diameter; finite > 0; staggered diagonal/D > 1. | `tube_bank_max_velocity_ratio` | [section](#tube_bank_max_velocity_ratio) |
+| `HTCONV.STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP` | `straight_fin_efficiency_adiabatic_tip` | `ml` |
+| `HTCONV.STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP` | `straight_fin_efficiency_convective_tip` | `ml`, `tip_parameter` |
+| `HTCONV.PIN_FIN_EFFICIENCY_ADIABATIC_TIP` | `pin_fin_efficiency_adiabatic_tip` | `ml` |
+| `HTCONV.PIN_FIN_EFFICIENCY_CONVECTIVE_TIP` | `pin_fin_efficiency_convective_tip` | `ml`, `tip_parameter` |
+| `HTCONV.CORRECTED_FIN_LENGTH` | `corrected_fin_length` | `length`, `area_over_perimeter` |
+| `HTCONV.OVERALL_SURFACE_EFFICIENCY` | `overall_surface_efficiency` | `fin_efficiency`, `fin_area`, `total_area` |
+| `HTCONV.ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP` | `annular_fin_efficiency_adiabatic_tip` | `inner_mr`, `outer_mr` |
+| `HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP` | `annular_fin_efficiency_convective_tip` | `inner_mr`, `outer_mr`, `tip_parameter` |
 
 Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 aligned or 1 staggered; `assisting` is 0 opposing or 1 assisting. These values must be whole numbers. `rows` is an integer from 1 to 4294967295.
 
@@ -1834,6 +1842,214 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
   ```
 
 - **Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
+
+### `STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP`
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
+
+**Call:** `=HTCONV.STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP(1)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+  ```excel
+  =HTCONV.STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP(1)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.761594155956
+  ```
+
+### `STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP`
+
+**In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
+
+**Call:** `=HTCONV.STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+  ```excel
+  =HTCONV.STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 0.125)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.719580186121
+  ```
+
+### `PIN_FIN_EFFICIENCY_ADIABATIC_TIP`
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
+
+**Call:** `=HTCONV.PIN_FIN_EFFICIENCY_ADIABATIC_TIP(1)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²].
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+  ```excel
+  =HTCONV.PIN_FIN_EFFICIENCY_ADIABATIC_TIP(1)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.761594155956
+  ```
+
+### `PIN_FIN_EFFICIENCY_CONVECTIVE_TIP`
+
+**In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
+
+**Call:** `=HTCONV.PIN_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 0.125)`
+
+**Inputs:** Finite mL >= 0, with m = sqrt(h P/(k A)), where L is length [m], h is film coefficient [W/(m² K)], k is conductivity [W/(m K)], P is perimeter [m], and A is section area [m²]. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The one-dimensional constant-section fin equation.
+
+**Example:**
+
+  ```excel
+  =HTCONV.PIN_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 0.125)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.719580186121
+  ```
+
+### `CORRECTED_FIN_LENGTH`
+
+**In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
+
+**Call:** `=HTCONV.CORRECTED_FIN_LENGTH(0.02, 0.001)`
+
+**Inputs:** Finite length >= 0 and tip area divided by lateral perimeter >= 0, in the same length unit (for example m).
+
+**Result:** Corrected length in the input length unit, including zero.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
+
+**Example:**
+
+  ```excel
+  =HTCONV.CORRECTED_FIN_LENGTH(0.02, 0.001)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.0210000000000
+  ```
+
+### `OVERALL_SURFACE_EFFICIENCY`
+
+**In plain words:** Tells how well a base surface and all its fins transfer heat together.
+
+**Call:** `=HTCONV.OVERALL_SURFACE_EFFICIENCY(0.8, 0.75, 1)`
+
+**Inputs:** Finite fin efficiency in [0,1], total fin area >= 0 and total exposed area > 0 in the same area unit (for example m²). Fin area must not exceed total area. All surfaces use the same film coefficient.
+
+**Result:** Dimensionless surface efficiency in [0,1].
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** Add the heat rates of the exposed base and all fins: 1 - (fin_area/total_area)(1 - fin_efficiency).
+
+**Example:**
+
+  ```excel
+  =HTCONV.OVERALL_SURFACE_EFFICIENCY(0.8, 0.75, 1)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.850000000000
+  ```
+
+### `ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP`
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `=HTCONV.ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP(1, 2)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+  ```excel
+  =HTCONV.ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP(1, 2)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.691539772136
+  ```
+
+### `ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP`
+
+**In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
+
+**Call:** `=HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 2, 0.125)`
+
+**Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient.
+
+**Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
+
+**Errors:** Invalid inputs fail in argument order. An unrepresentable result fails with no value.
+
+**Method:** The radial fin equation with modified Bessel functions.
+
+**Example:**
+
+  ```excel
+  =HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP(1, 2, 0.125)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.637204776010
+  ```
 
 ## Errors
 

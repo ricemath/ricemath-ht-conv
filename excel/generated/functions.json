@@ -1319,6 +1319,190 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP",
+      "name": "STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP",
+      "description": "straight fin efficiency adiabatic tip.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP",
+      "name": "STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP",
+      "description": "straight fin efficiency convective tip.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PIN_FIN_EFFICIENCY_ADIABATIC_TIP",
+      "name": "PIN_FIN_EFFICIENCY_ADIABATIC_TIP",
+      "description": "pin fin efficiency adiabatic tip.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PIN_FIN_EFFICIENCY_CONVECTIVE_TIP",
+      "name": "PIN_FIN_EFFICIENCY_CONVECTIVE_TIP",
+      "description": "pin fin efficiency convective tip.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CORRECTED_FIN_LENGTH",
+      "name": "CORRECTED_FIN_LENGTH",
+      "description": "corrected fin length.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Fin length in a common length unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_over_perimeter",
+          "description": "Tip area divided by perimeter, in the common length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OVERALL_SURFACE_EFFICIENCY",
+      "name": "OVERALL_SURFACE_EFFICIENCY",
+      "description": "overall surface efficiency.",
+      "parameters": [
+        {
+          "name": "fin_efficiency",
+          "description": "Dimensionless fin efficiency, finite and between zero and one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_area",
+          "description": "Total fin area in a common area unit, finite and between zero and total_area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_area",
+          "description": "Total exposed area in the same area unit, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP",
+      "name": "ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP",
+      "description": "annular fin efficiency adiabatic tip.",
+      "parameters": [
+        {
+          "name": "inner_mr",
+          "description": "Dimensionless m*r_inner, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_mr",
+          "description": "Dimensionless m*r_outer, finite and at least inner_mr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP",
+      "name": "ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP",
+      "description": "annular fin efficiency convective tip.",
+      "parameters": [
+        {
+          "name": "inner_mr",
+          "description": "Dimensionless m*r_inner, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_mr",
+          "description": "Dimensionless m*r_outer, finite and at least inner_mr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }
