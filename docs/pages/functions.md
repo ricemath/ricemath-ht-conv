@@ -9,7 +9,7 @@ This library tells you how well heat passes from a surface into a fluid, or the 
 **What you can do with it:**
 
 - Estimate how well hot water warms a pipe wall with [`dittus_boelter_nusselt`](#dittus_boelter_nusselt).
-- Find the friction factor of a smooth tube with [`petukhov_friction_factor`](#petukhov_friction_factor).
+- Find the <abbr title="A dimensionless measure of resistance to flow in a pipe.">friction factor</abbr> of a smooth tube with [`petukhov_friction_factor`](#petukhov_friction_factor).
 - Estimate <abbr title="The movement of heat from a warmer place to a cooler place.">heat transfer</abbr> for air across a bank of tubes with [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt).
 - Estimate heat transfer on a tall hot wall in still air with [`churchill_chu_vertical_plate_nusselt`](#churchill_chu_vertical_plate_nusselt).
 - Decide whether natural flow matters beside a forced flow with [`richardson_number`](#richardson_number).
@@ -27,7 +27,7 @@ This library tells you how well heat passes from a surface into a fluid, or the 
 - <abbr title="The heat transfer coefficient times a length, divided by the fluid conductivity.">Nusselt number</abbr>: this is the result of most functions, and it shows how much better flow moves heat than still fluid would.
 - <abbr title="Flow speed times a length, divided by kinematic viscosity; it describes the flow pattern.">Reynolds number</abbr> and <abbr title="A fluid property that compares how fast motion spreads with how fast heat spreads.">Prandtl number</abbr>: these two inputs describe the flow and the fluid.
 - <abbr title="Flow that starts because temperature differences change fluid density.">Natural convection</abbr>: warm fluid rises by itself, and the library has formulas for walls, cylinders, spheres and closed boxes.
-- <abbr title="A thin extra surface that gives heat more area to leave from.">Fin</abbr> efficiency: these functions tell how well a <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin</abbr> passes heat compared with an ideal <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin</abbr>.
+- <abbr title="The heat a real fin gives up divided by the heat it would give up if the whole fin were at the base temperature.">Fin efficiency</abbr>: these functions tell how well a <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin</abbr> passes heat compared with an ideal <abbr title="A thin extra surface fixed to a wall to give heat more area to leave from.">fin</abbr>.
 
 **A worked example.** Warm water flows in a smooth tube with a <abbr title="Flow speed times a chosen length divided by kinematic viscosity, used to describe the flow pattern.">Reynolds number</abbr> of 20 000 and a <abbr title="A fluid property that compares how fast motion spreads with how fast heat spreads.">Prandtl number</abbr> of 5. The wall heats the fluid. Call `dittus_boelter_nusselt(20000.0, 5.0, HeatFlow::ToFluid)`. The function multiplies 0.023, 20 000 to the power 0.8 and 5 to the power 0.4. The <abbr title="The heat transfer coefficient times a chosen length, divided by the fluid conductivity, with no unit.">Nusselt number</abbr> is about 120.8. Both inputs are inside the good range, so the <abbr title="The name of the first input outside the validity range, which warns that the estimate needs further review.">range flag</abbr> is empty.
 
@@ -114,6 +114,28 @@ Each result is an Estimate. It holds a value and a range flag. The range flag na
 - **<abbr title="A routine that evaluates one set of inputs at a time.">Scalar</abbr>:** A routine that evaluates one set of inputs at a time.
 - **<abbr title="The mathematical library used for powers, roots and other mathematical functions.">libm</abbr>:** The mathematical library used for powers, roots and other mathematical functions.
 - **<abbr title="A function used to describe how temperature falls along a straight fin.">Hyperbolic tangent</abbr>:** A function used to describe how temperature falls along a straight fin.
+
+- **<abbr title="A dimensionless measure of resistance to flow in a pipe.">Friction factor</abbr>:** A dimensionless measure of resistance to flow in a pipe.
+- **<abbr title="A pipe friction factor equal to one quarter of the Darcy friction factor.">Fanning friction factor</abbr>:** A pipe friction factor equal to one quarter of the Darcy friction factor.
+- **<abbr title="A number that is neither infinity nor NaN.">Finite number</abbr>:** A number that is neither infinity nor NaN.
+- **<abbr title="A marker for a magnitude beyond any finite bound.">Infinity</abbr>:** A marker for a magnitude beyond any finite bound.
+- **<abbr title="A slice through an object perpendicular to its length.">Cross section</abbr>:** A slice through an object perpendicular to its length.
+- **<abbr title="The same heat input per unit surface area over the heated region.">Uniform heat flux</abbr>:** The same heat input per unit surface area over the heated region.
+- **<abbr title="The specified temperature or heat input at a surface.">Wall condition</abbr>:** The specified temperature or heat input at a surface.
+- **<abbr title="The height of surface irregularities that affect fluid flow.">Roughness</abbr>:** The height of surface irregularities that affect fluid flow.
+- **<abbr title="The distance over which the fluid temperature pattern develops after heating starts.">Thermal entry length</abbr>:** The distance over which the fluid temperature pattern develops after heating starts.
+- **<abbr title="The near-wall region in which fluid temperature differs from the main stream.">Thermal boundary layer</abbr>:** The near-wall region in which fluid temperature differs from the main stream.
+- **<abbr title="A multiplying factor in a formula.">Coefficient</abbr>:** A multiplying factor in a formula.
+- **<abbr title="Estimating between listed points using the stated joining rule.">Interpolation</abbr>:** Estimating between listed points using the stated joining rule.
+- **<abbr title="Sharing the same centre or axis.">Concentric</abbr>:** Sharing the same centre or axis.
+- **<abbr title="Mass times velocity; its spread helps describe resistance to fluid flow.">Momentum</abbr>:** Mass times velocity; its spread helps describe resistance to fluid flow.
+- **<abbr title="The SI unit of temperature and temperature difference.">Kelvin</abbr>:** The SI unit of temperature and temperature difference.
+- **<abbr title="The SI unit of heat transfer rate or power.">Watt</abbr>:** The SI unit of heat transfer rate or power.
+- **<abbr title="The International System of Units.">SI</abbr>:** The International System of Units.
+- **<abbr title="The stored indication that a correlation was used outside a stated range.">Range warning</abbr>:** The stored indication that a correlation was used outside a stated range.
+- **<abbr title="The stated range of inputs for which a correlation is intended.">Empirical range</abbr>:** The stated range of inputs for which a correlation is intended.
+- **<abbr title="A borrowed sequence of values in a Rust batch input or output.">Slice</abbr>:** A borrowed sequence of values in a Rust batch input or output.
+- **<abbr title="An idealized description of a physical system used to estimate its behavior.">Physical model</abbr>:** An idealized description of a physical system used to estimate its behavior.
 
 The number types `f32` and `f64` store numbers with about 7 and 16 decimal digits of precision.
 All functions work with these two number types.
