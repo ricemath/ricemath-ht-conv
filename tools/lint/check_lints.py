@@ -4,7 +4,8 @@ Run: python3 -I tools/lint/check_lints.py [--self-test].
 
 The rules R1 to R6 of the ricemath lint standard v1 (ricemathplan file 29, section 1.9):
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has #![forbid(unsafe_code)].
+   [lints] workspace = true and no [lints.*] table; src/lib.rs gates its unsafe policy
+   and sole SIMD exception on the simd feature.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and # lines ignored); tsconfig.lint.json has the compilerOptions here;
    tools/lint/golangci.yml equals its text when the crate has Go.
@@ -24,10 +25,10 @@ Prints "check_lints: <path>: <fault>" per fault and exits 1; else
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -193,6 +194,30 @@ def files(root: pathlib.Path, suffixes: tuple[str, ...]) -> list[pathlib.Path]:
     )
 
 
+def spawn(argv: list[str]) -> tuple[int, str, str]:
+    """Run a program (argv[0] is a full path) and return its exit code, stdout and stderr."""
+    with tempfile.TemporaryDirectory() as scratch:
+        out_path = pathlib.Path(scratch) / "out"
+        err_path = pathlib.Path(scratch) / "err"
+        out_fd = os.open(out_path, os.O_WRONLY | os.O_CREAT, 0o600)
+        err_fd = os.open(err_path, os.O_WRONLY | os.O_CREAT, 0o600)
+        try:
+            actions = [
+                (os.POSIX_SPAWN_DUP2, out_fd, 1),
+                (os.POSIX_SPAWN_DUP2, err_fd, 2),
+            ]
+            pid = os.posix_spawn(argv[0], argv, os.environ, file_actions=actions)
+        finally:
+            os.close(out_fd)
+            os.close(err_fd)
+        _, status = os.waitpid(pid, 0)
+        return (
+            os.waitstatus_to_exitcode(status),
+            out_path.read_text(encoding="utf-8"),
+            err_path.read_text(encoding="utf-8"),
+        )
+
+
 def significant(text: str) -> list[str]:
     """Return the lines of a text without blank lines and # comment lines."""
     return [
@@ -203,10 +228,11 @@ def significant(text: str) -> list[str]:
 def attributes(text: str) -> list[str]:
     """Return the text of each attribute #[..] or #![..] (brackets balanced, may span lines)."""
     out = []
-    for m in re.finditer(r"#!?\[", text):
+    masked = mask_strings(text)
+    for m in re.finditer(r"#!?\[", masked):
         depth, i = 0, m.end() - 1
         while i < len(text):
-            depth += {"[": 1, "]": -1}.get(text[i], 0)
+            depth += {"[": 1, "]": -1}.get(masked[i], 0)
             if depth == 0:
                 out.append(text[m.end() : i])
                 break
@@ -214,13 +240,31 @@ def attributes(text: str) -> list[str]:
     return out
 
 
+def mask_strings(text: str) -> str:
+    """Hide quoted strings while preserving offsets for delimiter matching."""
+    return re.sub(r'"(?:\\.|[^"\\])*"', lambda m: " " * len(m.group()), text)
+
+
+def expectations(attr: str) -> list[str]:
+    """Return each expect argument list, including separate lists inside cfg_attr."""
+    masked = mask_strings(attr)
+    out = []
+    for match in re.finditer(r"\bexpect\s*\(", masked):
+        depth = 1
+        for end in range(match.end(), len(masked)):
+            depth += {"(": 1, ")": -1}.get(masked[end], 0)
+            if depth == 0:
+                out.append(attr[match.end() : end])
+                break
+    return out
+
+
 def expect_lints(attr: str) -> int:
-    """Return the number of lint names of an expect attribute (0 if it is not one)."""
-    m = re.search(r"\bexpect\s*\((.*)", attr, re.DOTALL)
-    if m is None:
-        return 0
-    names = m.group(1).split("reason", 1)[0]
-    return len(re.findall(r"[A-Za-z_][\w:]*", names))
+    """Return the number of lint names across all expect lists in an attribute."""
+    return sum(
+        len(re.findall(r"[A-Za-z_][\w:]*", args.split("reason", 1)[0]))
+        for args in expectations(attr)
+    )
 
 
 def rule_r1(root: pathlib.Path) -> list[str]:
@@ -241,8 +285,31 @@ def rule_r1(root: pathlib.Path) -> list[str]:
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
     lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    if policy not in text or "#![deny(unsafe_code)]" in text:
+        faults.append("src/lib.rs: needs the feature-gated forbid and deny unsafe policy")
+    exception = (
+        '#[cfg(feature = "simd")]\n'
+        '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+        'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+        'scalar kernels are the reference"))]\nmod simd;'
+    )
+    # Whitespace can change under rustfmt, but the exception and its placement cannot.
+    if re.sub(r"\s+", "", exception) not in re.sub(r"\s+", "", text):
+        faults.append("src/lib.rs: needs the sole unsafe exception on the gated simd module")
+    exceptions = [
+        path.relative_to(root).as_posix()
+        for path in files(root / "src", (".rs",))
+        for attr in attributes(path.read_text(encoding="utf-8"))
+        for args in expectations(attr)
+        if "unsafe_code" in args
+    ]
+    if exceptions != ["src/lib.rs"]:
+        faults.append("src/: unsafe_code expect must occur exactly once, in src/lib.rs")
     return faults
 
 
@@ -276,8 +343,11 @@ def rule_r3_r4(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
             if re.search(r"\ballow\s*\(", attr):
                 faults.append(f"{rel}: an allow lint attribute (use expect with a reason)")
             n = expect_lints(attr)
-            if n and 'reason = "' not in attr:
-                faults.append(f"{rel}: an expect attribute without reason")
+            faults.extend(
+                f"{rel}: an expect attribute without reason"
+                for args in expectations(attr)
+                if not re.search(r'(?:^|,)\s*reason\s*=\s*"', args)
+            )
             if n:
                 counts[rel] = counts.get(rel, 0) + n
     faults.extend(
@@ -319,42 +389,38 @@ def rule_r5(root: pathlib.Path) -> list[str]:
             )
         ]
     ruff = shutil.which("ruff")
-    if ruff is None:
-        return []
     want = {(f, c) for f, codes in lint.get("extend-per-file-ignores", {}).items() for c in codes}
     py = [
         p.relative_to(root).as_posix()
         for p in files(root, (".py",))
         if p.relative_to(root).parts[0] in {"tools", "tests"}
     ]
-    if not py:
+    if not py or ruff is None:
         return []
-    run = subprocess.run(
+    code, out_text, err_text = spawn(
         [
             ruff,
             "check",
             "--config",
-            "tools/lint/ruff.toml",
+            str(root / "tools/lint/ruff.toml"),
             "--output-format",
             "json",
             "--exit-zero",
-            *py,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
+            *[str(root / p) for p in py],
+        ]
     )
+    if code != 0:
+        return [f"ruff: invocation failed: {err_text.strip()[:200]}"]
     try:
         found = {
             (
                 pathlib.Path(d["filename"]).resolve().relative_to(root.resolve()).as_posix(),
                 d["code"],
             )
-            for d in json.loads(run.stdout or "[]")
+            for d in json.loads(out_text)
         }
     except (ValueError, KeyError):
-        return [f"ruff: no JSON output: {run.stderr.strip()[:200]}"]
+        return [f"ruff: no JSON output: {err_text.strip()[:200]}"]
     if found != want:
         extra = sorted(found - want)
         gone = sorted(want - found)
