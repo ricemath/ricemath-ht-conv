@@ -153,8 +153,11 @@ def check_svg(data: bytes, name: str) -> list[str]:
         parser = ET.XMLPullParser(events=("start",))
         parser.feed(data.decode("utf-8"))
         parser.close()
-        root = next(parser.read_events())[1]
+        root = next(parser.read_events())[-1]
     except (ET.ParseError, UnicodeDecodeError):
+        return [f"{name}: invalid SVG XML"]
+    # Pull-parser event payloads also cover namespace events; require an element.
+    if not isinstance(root, ET.Element):
         return [f"{name}: invalid SVG XML"]
     ns = "{http://www.w3.org/2000/svg}"
     if root.tag != ns + "svg":
