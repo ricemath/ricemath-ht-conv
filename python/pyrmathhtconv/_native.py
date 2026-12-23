@@ -53,6 +53,8 @@ corrected_fin_length:f f;
 overall_surface_efficiency:f f f;
 annular_fin_efficiency_adiabatic_tip:f f;
 annular_fin_efficiency_convective_tip:f f f;
+mixed_convection_nusselt:f f f i32;richardson_number:f f;
+popiel_churchill_vertical_cylinder_nusselt:f f f;kuehn_goldstein_horizontal_cylinder_nusselt:f f;
 """.replace("\n", "").split(";")
     if entry
 }

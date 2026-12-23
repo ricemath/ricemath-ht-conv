@@ -183,6 +183,10 @@ Each row below names both Python functions and their C counterparts.
 | `overall_surface_efficiency`, `overall_surface_efficiency_f32` | fin_efficiency, fin_area, total_area | Estimate |
 | `annular_fin_efficiency_adiabatic_tip`, `annular_fin_efficiency_adiabatic_tip_f32` | inner_mr, outer_mr | Estimate |
 | `annular_fin_efficiency_convective_tip`, `annular_fin_efficiency_convective_tip_f32` | inner_mr, outer_mr, tip_parameter | Estimate |
+| `mixed_convection_nusselt`, `mixed_convection_nusselt_f32` | nu_forced, nu_natural, exponent, assisting | Estimate |
+| `richardson_number`, `richardson_number_f32` | gr, re | Estimate |
+| `popiel_churchill_vertical_cylinder_nusselt`, `popiel_churchill_vertical_cylinder_nusselt_f32` | ra, pr, l_over_d | Estimate |
+| `kuehn_goldstein_horizontal_cylinder_nusselt`, `kuehn_goldstein_horizontal_cylinder_nusselt_f32` | ra, pr | Estimate |
 
 ## Threads
 
