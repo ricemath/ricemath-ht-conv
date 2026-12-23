@@ -1,6 +1,7 @@
 """Check canonical function text and marked user pages with the standard library."""
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -90,6 +91,121 @@ def check_functions(text: str, names: list[str]) -> list[str]:
     return faults
 
 
+def check_explanations(text: str) -> list[str]:
+    """Given function sections, require explanations and valid related-call links."""
+    faults = []
+    entries = sections(text)
+    anchors = {heading[4:] for heading in text.splitlines() if heading.startswith("### ")}
+    for name, _, body in entries:
+        for label, low, high in (("More detail", 2, 6), ("How it fits", 1, 3)):
+            matches = re.findall(r"\*\*" + label + r":\*\* ([^\n]+)", body)
+            if len(matches) != 1:
+                faults.append(f"{name}: expected one {label} paragraph")
+                continue
+            paragraph = matches[0]
+            # Strip links and code before counting sentence ends, including decimal points.
+            prose = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", paragraph)
+            prose = re.sub(r"`[^`]+`", "value", prose)
+            count = len(re.findall(r"[.!?](?:\s|$)", prose))
+            if not low <= count <= high:
+                faults.append(f"{name}: {label} needs {low} to {high} sentences")
+            method_link = (r"\[[^]]+\]\(https://github.com/ricemath/"
+                           r"ricemath-ht-conv/blob/main/src/")
+            if label == "More detail" and not re.search(method_link, paragraph):
+                faults.append(f"{name}: link the implemented method")
+            if label == "How it fits":
+                links = re.findall(r"\]\(#([^)]*)\)", paragraph)
+                if not any(link in anchors and key(link) != name for link in links):
+                    faults.append(f"{name}: link another function")
+                if any(link not in anchors for link in links):
+                    faults.append(f"{name}: broken related-function link")
+    return faults
+
+
+def check_svg_nodes(root: ET.Element, name: str) -> list[str]:
+    """Reject active SVG elements, references, and unreadably small text sizes."""
+    faults = []
+    permitted = {"svg", "title", "desc", "rect", "g", "text", "path", "circle", "line"}
+    for node in root.iter():
+        tag = node.tag.removeprefix("{http://www.w3.org/2000/svg}")
+        if tag not in permitted:
+            faults.append(f"{name}: forbidden SVG element {tag}")
+        for attribute, value in node.attrib.items():
+            local = attribute.rsplit("}", 1)[-1].lower()
+            if local.startswith("on") or local in ("href", "style") or "url(" in value.lower():
+                faults.append(f"{name}: active or referenced SVG content")
+            if local == "font-size" and not re.fullmatch(r"(?:1[2-9]|[2-9]\d)(?:px)?", value):
+                faults.append(f"{name}: text size must be at least 12 px")
+    return faults
+
+
+def check_svg(data: bytes, name: str) -> list[str]:
+    """Given a drawing, reject active content and require accessible text."""
+    faults = []
+    if len(data) > 40 * 1024:
+        faults.append(f"{name}: SVG exceeds 40 KB")
+    if re.search(rb"<!DOCTYPE|<!ENTITY|<\?xml-stylesheet", data, re.IGNORECASE):
+        return [f"{name}: SVG declarations or stylesheets are forbidden"]
+    if b"\0" in data:
+        return [f"{name}: expected UTF-8 SVG without null bytes"]
+    try:
+        # Reject declarations before feeding UTF-8 text to the standard-library parser.
+        parser = ET.XMLPullParser(events=("start",))
+        parser.feed(data.decode("utf-8"))
+        parser.close()
+        root = next(parser.read_events())[-1]
+    except (ET.ParseError, UnicodeDecodeError):
+        return [f"{name}: invalid SVG XML"]
+    # Pull-parser event payloads also cover namespace events; require an element.
+    if not isinstance(root, ET.Element):
+        return [f"{name}: invalid SVG XML"]
+    ns = "{http://www.w3.org/2000/svg}"
+    if root.tag != ns + "svg":
+        faults.append(f"{name}: expected SVG root")
+    for label in ("title", "desc"):
+        node = root.find(ns + label)
+        if node is None or not (node.text or "").strip():
+            faults.append(f"{name}: missing {label}")
+    return faults + check_svg_nodes(root, name)
+
+
+def check_drawings(root: Path, text: str) -> list[str]:
+    """Given a page, require safe drawings with descriptive relative embeds."""
+    faults = []
+    drawings = sorted((root / "docs/images").glob("*.svg"))
+    if not 1 <= len(drawings) <= 4:
+        faults.append("docs/images: expected 1 to 4 SVG drawings")
+    for drawing in drawings:
+        name = str(drawing.relative_to(root))
+        faults += check_svg(drawing.read_bytes(), name)
+        reference = re.search(r"!\[([^]]+)\]\(\.\./images/" +
+                              re.escape(drawing.name) + r"\)", text)
+        if reference is None or len(reference[1].split()) < 6:
+            faults.append(f"{name}: descriptive Markdown image required")
+    return faults
+
+
+def check_terms(text: str) -> list[str]:
+    """Given glossary terms used in the overview, require hover definitions there."""
+    faults = []
+    overview, _, glossary = text.partition("## Words to know")
+    glossary = glossary.partition("## How the parts fit together")[0]
+    definition = r'<abbr title="([^"]+)">([^<]+)</abbr>'
+    terms = re.findall(r"^- \*\*" + definition, glossary, re.MULTILINE)
+    hovers = {term.casefold() for _, term in re.findall(definition, overview)}
+    visible = re.sub(r"<[^>]+>|`[^`]+`|https://[^ )]+", "", overview).casefold()
+    for _, glossary_term in terms:
+        term = re.sub(r" \([^)]*\)$", "", glossary_term).casefold()
+        if re.search(r"\b" + re.escape(term) + r"\b", visible) and term not in hovers:
+            faults.append(f"functions.md: overview term {term} needs a hover definition")
+    faults.extend(
+        "functions.md: incomplete hover definition"
+        for match in re.finditer(r"<abbr\b([^>]*)>(.*?)</abbr>", text)
+        if not re.fullmatch(r' title="[^"]+"', match[1]) or not match[2].strip()
+    )
+    return faults
+
+
 def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) -> list[str]:
     """Check marked pages for omissions and changed canonical explanations."""
     if MARK not in text.splitlines():
@@ -128,6 +244,9 @@ def run(root: Path) -> list[str]:
             public.update(re.findall(r"(?m)^    fn (\w+).*;", source))
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     faults = check_functions(text, sorted(public))
+    faults += check_explanations(text)
+    faults += check_drawings(root, text)
+    faults += check_terms(text)
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md")]
@@ -187,6 +306,46 @@ def self_test() -> None:
         errors = run(root)
         for fn in ("extra", "checked"):
             assert any(f"README.md: function {fn} missing" in error for error in errors), errors
+    explained = canonical.replace(
+        "**Inputs:**", "**More detail:** The [method](https://github.com/ricemath/"
+        "ricemath-ht-conv/blob/main/src/sample.rs) adds lengths. Use matching units.\n\n"
+        "**How it fits:** Compare [extra](#extra).\n\n**Inputs:**"
+    ) + "\n### extra\n"
+    assert any("expected one More detail" in e for e in check_explanations(canonical))
+    assert not [e for e in check_explanations(explained) if e.startswith("rafterlength:")]
+    for before, after, fault in (
+        ("Use matching units.", "", "sentences"),
+        ("#extra", "#absent", "broken"),
+        ("#extra", "#rafter_length", "another function"),
+        ("**More detail:**", "Detail:", "More detail"),
+        ("**How it fits:**", "Related:", "How it fits"),
+        ("/src/", "/spec/", "implemented method"),
+    ):
+        assert any(fault in e for e in check_explanations(explained.replace(before, after)))
+    svg = (b'<svg xmlns="http://www.w3.org/2000/svg"><title>Fin</title>'
+           b'<desc>Two tip assumptions.</desc><g font-size="14">'
+           b'<text x="0" y="14">Heat leaves here</text></g></svg>')
+    assert not check_svg(svg, "fin.svg")
+    for damaged in (
+        svg.replace(b"<title>Fin</title>", b""),
+        svg.replace(b"<desc>Two tip assumptions.</desc>", b""),
+        svg.replace(b"<g ", b'<g onclick="go()" '),
+        svg.replace(b"<g ", b'<g href="https://example.org" '),
+        svg.replace(b'font-size="14"', b'font-size="11"'),
+        svg.replace(b"</svg>", b"<script>go()</script></svg>"),
+        svg.replace(b"</svg>", b"<style>@font-face{}</style></svg>"),
+        b"<!DOCTYPE svg>" + svg,
+        b"<!ENTITY x 'text'>" + svg,
+        b"invalid", svg + b" " * (40 * 1024),
+    ):
+        assert check_svg(damaged, "fin.svg")
+    terminology = ('An <abbr title="A thin extra surface.">Fin</abbr> loses heat.\n'
+                   '## Words to know\n'
+                   '- **<abbr title="A thin extra surface.">Fin</abbr>:** A surface.\n')
+    assert not check_terms(terminology)
+    assert check_terms(terminology.replace(
+        'An <abbr title="A thin extra surface.">Fin</abbr>', "A Fin"))
+    assert check_terms(terminology.replace('title="A thin extra surface."', 'title=""'))
     print("check_pages self-test ok")
 
 
