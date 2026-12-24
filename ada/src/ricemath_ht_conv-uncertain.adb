@@ -9,7 +9,7 @@ package body Ricemath_Ht_Conv.Uncertain is
          when Success =>
             return Item.Note;
 
-         when others =>
+         when others  =>
             return Display (Item.Fault);
       end case;
    end Image;
@@ -75,12 +75,7 @@ package body Ricemath_Ht_Conv.Uncertain is
       Reason : constant String := "must be finite and at least 0";
    begin
       return
-        (Invalid_Input,
-         7,
-         Reason'Length,
-         0,
-         0,
-         Invalid ("std_dev", Reason));
+        (Invalid_Input, 7, Reason'Length, 0, 0, Invalid ("std_dev", Reason));
    end Std_Dev_Fault;
 
    function Bad_Corr (N : Natural) return Result is
@@ -88,8 +83,7 @@ package body Ricemath_Ht_Conv.Uncertain is
       Reason : constant String :=
         "must be symmetric, with unit diagonal and entries in [-1, 1]";
    begin
-      return
-        (Invalid_Input, 4, Reason'Length, 0, 0, Invalid ("corr", Reason));
+      return (Invalid_Input, 4, Reason'Length, 0, 0, Invalid ("corr", Reason));
    end Bad_Corr;
 
    --  The i-th name of a comma list.
@@ -160,7 +154,8 @@ package body Ricemath_Ht_Conv.Uncertain is
       end Add;
 
       function Weight (I, J : Positive) return Real_Type
-      is (if Corr'Length = 0 then (if I = J then One else Zero)
+      is (if Corr'Length = 0
+          then (if I = J then One else Zero)
           else Corr (Corr'First + (I - 1) * N + J - 1));
    begin
       if Has_Std_Dev_Fault (Sd) then

@@ -109,18 +109,18 @@ begin
          Line : constant String := Ada.Text_IO.Get_Line (File);
          Name : constant String := Field (Line, 1);
       begin
-         if Name in "sieder_tate_turbulent_nusselt"
-                  | "colburn_nusselt"
-                  | "petukhov_nusselt"
-                  | "seban_shimazaki_nusselt"
-                  | "skupinski_nusselt"
-                  | "lyon_nusselt"
+         if Name
+            in "sieder_tate_turbulent_nusselt"
+             | "colburn_nusselt"
+             | "petukhov_nusselt"
+             | "seban_shimazaki_nusselt"
+             | "skupinski_nusselt"
+             | "lyon_nusselt"
          then
             declare
                Xs : constant String := Field (Line, 2);
                Gs : constant String := Field (Line, 4);
-               N  : constant Natural :=
-                 1 + Ada.Strings.Fixed.Count (Xs, ",");
+               N  : constant Natural := 1 + Ada.Strings.Fixed.Count (Xs, ",");
                X  : Real_Array (1 .. N);
             begin
                for I in X'Range loop
@@ -135,9 +135,10 @@ begin
                   Assert (R.Value = Plain (Name, X), Name & " bits");
                   Assert (Near (R.Value, Value), Name & " value");
                   for I in X'Range loop
-                     Assert (Near (R.Gradient (I), Item (Gs, I)),
-                             Name & " gradient" & I'Image);
-                     Sum := Sum + (R.Gradient (I) * 0.01 * X (I)) ** 2;
+                     Assert
+                       (Near (R.Gradient (I), Item (Gs, I)),
+                        Name & " gradient" & I'Image);
+                     Sum := Sum + (R.Gradient (I) * 0.01 * X (I))**2;
                   end loop;
                   Assert (Near (R.Std_Dev, Sqrt (Sum)), Name & " sd");
                   Rows := Rows + 1;
@@ -151,8 +152,7 @@ begin
 
    --  Exact inputs: zero Std_Dev, and no note inside the range.
    declare
-      R : constant Result :=
-        Ic.Colburn_Nusselt (Exact (1.0E5), Exact (0.7));
+      R : constant Result := Ic.Colburn_Nusselt (Exact (1.0E5), Exact (0.7));
    begin
       Assert (R.Kind = Success and then R.Std_Dev = 0.0, "exact inputs");
       Assert (Image (R) = "", "no note");
@@ -160,9 +160,9 @@ begin
 
    --  Full correlation: variance (g1 u1 + g2 u2)^2 for r = 1.
    declare
-      A : constant Result :=
+      A  : constant Result :=
         Ic.Colburn_Nusselt (Measure (1.0E5, 1.0E3), Measure (7.0, 0.1));
-      B : constant Result :=
+      B  : constant Result :=
         Ic.Colburn_Nusselt
           (Measure (1.0E5, 1.0E3), Measure (7.0, 0.1), [1.0, 1.0, 1.0, 1.0]);
       Sd : constant Real :=
@@ -175,21 +175,24 @@ begin
    --  Errors: Std_Dev, nominal value, correlation.
    declare
       Neg : constant Result := Ic.Lyon_Nusselt (Measure (1000.0, -1.0));
-      Nan : constant Result :=
-        Ic.Lyon_Nusselt (Measure (1000.0, Double.Nan));
+      Nan : constant Result := Ic.Lyon_Nusselt (Measure (1000.0, Double.Nan));
       Bad : constant Result := Ic.Lyon_Nusselt (Measure (-1.0, 0.0));
       Cor : constant Result :=
         Ic.Colburn_Nusselt
           (Measure (1.0E5, 1.0), Measure (7.0, 0.1), [1.0, 0.5, 0.2, 1.0]);
    begin
-      Assert (Neg.Kind = Invalid_Input and then Neg.Fault.Name = "std_dev",
-              "negative std_dev");
-      Assert (Nan.Kind = Invalid_Input and then Nan.Fault.Name = "std_dev",
-              "nan std_dev");
-      Assert (Bad.Kind = Invalid_Input and then Bad.Fault.Name = "pe",
-              "invalid nominal");
-      Assert (Cor.Kind = Invalid_Input and then Cor.Fault.Name = "corr",
-              "asymmetric correlation");
+      Assert
+        (Neg.Kind = Invalid_Input and then Neg.Fault.Name = "std_dev",
+         "negative std_dev");
+      Assert
+        (Nan.Kind = Invalid_Input and then Nan.Fault.Name = "std_dev",
+         "nan std_dev");
+      Assert
+        (Bad.Kind = Invalid_Input and then Bad.Fault.Name = "pe",
+         "invalid nominal");
+      Assert
+        (Cor.Kind = Invalid_Input and then Cor.Fault.Name = "corr",
+         "asymmetric correlation");
    end;
 
    --  Near the limit: a success with a note for each affected input.

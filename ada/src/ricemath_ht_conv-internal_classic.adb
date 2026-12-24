@@ -166,7 +166,8 @@ package body Ricemath_Ht_Conv.Internal_Classic is
          Q    : constant Real := Powf (Pr.Value, C (Long_Float'(2.0) / 3.0));
          Den  : constant Real := C (1.07) + (C (12.7) * S8) * (Q - One);
          D_Pr : constant Real :=
-           Nu / Pr.Value
+           Nu
+           / Pr.Value
            - (Nu / Den)
              * ((C (12.7) * S8) * (C (Long_Float'(2.0) / 3.0) * Q / Pr.Value));
          D_F8 : constant Real :=
