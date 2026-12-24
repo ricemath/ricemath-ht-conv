@@ -30,12 +30,13 @@ is
    function Exact (Value : Real_Type) return Measured
    is ((Value, Zero));
 
-   --  Correlation matrix of the inputs, row by row (Size by Size). The default
-   --  (Size 0) is the identity.
-   type Correlation (Size : Natural := 0) is record
-      Item : Real_Array (1 .. Size * Size);
+   --  Correlation matrix of the inputs, row by row (N by N, so Cells is N*N).
+   --  The default (no cells) is the identity.
+   type Correlation (Cells : Natural := 0) is record
+      Item : Real_Array (1 .. Cells);
    end record;
-   No_Correlation : constant Correlation := (Size => 0, Item => [1 .. 0 => Zero]);
+   No_Correlation : constant Correlation :=
+     (Cells => 0, Item => [1 .. 0 => Zero]);
 
    type Result
      (Kind          : Status_Kind;
@@ -75,8 +76,11 @@ is
       G     : Real_Array;
       Corr  : Correlation) return Result;
 
-   --  Invalid_Input "std_dev" result when a Std_Dev is negative or not finite,
-   --  else a Success result with no gradient (the caller checks Kind).
+   --  The Invalid_Input "std_dev" result, for a Std_Dev that is negative or
+   --  not finite (Has_Std_Dev_Fault).
+   function Bad_Corr (N : Natural) return Result;
+   function Corr_Ok (C : Correlation; N : Positive) return Boolean;
+   function Name_At (Names : String; K : Positive) return String;
    function Std_Dev_Fault (Sd : Real_Array) return Result;
    function Has_Std_Dev_Fault (Sd : Real_Array) return Boolean;
 end Ricemath_Ht_Conv.Uncertain;

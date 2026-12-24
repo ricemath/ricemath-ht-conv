@@ -17,19 +17,41 @@ package body Ricemath_Ht_Conv.Uncertain is
    function Fail (Plain : Estimate_Result) return Result is
    begin
       case Plain.Kind is
-         when Success =>
+         when Success       =>
             --  Not an error: the caller must not call Fail with a success.
+            declare
+               Reason : constant String := "the plain call succeeded";
+            begin
+               return
+                 (Invalid_Input,
+                  8,
+                  Reason'Length,
+                  0,
+                  0,
+                  Invalid ("estimate", Reason));
+            end;
+
+         when Invalid_Input =>
             return
               (Invalid_Input,
-               8,
-               21,
+               Plain.Name_Length,
+               Plain.Reason_Length,
                0,
                0,
-               Invalid ("estimate", "the plain call succeeded"));
+               Plain.Fault);
 
-         when others =>
+         when No_Value      =>
             return
-              (Plain.Kind,
+              (No_Value,
+               Plain.Name_Length,
+               Plain.Reason_Length,
+               0,
+               0,
+               Plain.Fault);
+
+         when Out_Of_Range  =>
+            return
+              (Out_Of_Range,
                Plain.Name_Length,
                Plain.Reason_Length,
                0,
