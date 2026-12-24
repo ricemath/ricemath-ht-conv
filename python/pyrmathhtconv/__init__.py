@@ -8,6 +8,8 @@ import importlib
 from itertools import chain
 from types import ModuleType
 
+from ._uncertain import NearLimitWarning, UncertainEstimate, plain_first
+
 try:
     _impl = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
@@ -80,6 +82,8 @@ FUNCTIONS += (
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
 _EXPORTS = list(chain(sorted(_CLASSES), (n + s for n in FUNCTIONS for s in ("", "_f32"))))
-globals()["__all__"] = _EXPORTS
+globals()["__all__"] = [*_EXPORTS, "NearLimitWarning", "UncertainEstimate"]
 for _name in _EXPORTS:
-    globals()[_name] = getattr(_impl, _name)
+    _member = getattr(_impl, _name)
+    # A function runs the plain call first; measured inputs are tried only after it refuses.
+    globals()[_name] = _member if _name in _CLASSES else plain_first(_member, _name)
