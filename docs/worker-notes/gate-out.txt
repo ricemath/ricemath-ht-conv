@@ -3892,3 +3892,203 @@ test_replay: 2 of 2 passed
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
 Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches JSDoc, lists 62 functions and exactly the registration map
+ok 1 - functions.json matches JSDoc, lists 62 functions and exactly the registration map
+  ---
+  duration_ms: 225.770722
+  type: 'test'
+  ...
+# Subtest: rejects TUBE_BANK_MAX_VELOCITY_RATIO (functions-json --check)
+ok 2 - rejects TUBE_BANK_MAX_VELOCITY_RATIO (functions-json --check)
+  ---
+  duration_ms: 88.537117
+  type: 'test'
+  ...
+# Subtest: rejects LYON_NUSSELT: missing description (functions-json)
+ok 3 - rejects LYON_NUSSELT: missing description (functions-json)
+  ---
+  duration_ms: 74.11509
+  type: 'test'
+  ...
+# Subtest: rejects CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text (functions-json)
+ok 4 - rejects CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text (functions-json)
+  ---
+  duration_ms: 89.685644
+  type: 'test'
+  ...
+# Subtest: rejects namespace (check-manifest)
+ok 5 - rejects namespace (check-manifest)
+  ---
+  duration_ms: 87.384065
+  type: 'test'
+  ...
+# Subtest: rejects excel\\/missing.js (check-manifest)
+ok 6 - rejects excel\\/missing.js (check-manifest)
+  ---
+  duration_ms: 112.339499
+  type: 'test'
+  ...
+# Subtest: rejects excel\\/missing.js (build dist)
+ok 7 - rejects excel\\/missing.js (build dist)
+  ---
+  duration_ms: 87.207474
+  type: 'test'
+  ...
+# Subtest: rejects not well formed (check-manifest)
+ok 8 - rejects not well formed (check-manifest)
+  ---
+  duration_ms: 79.296607
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 9 - engine requires initialization
+  ---
+  duration_ms: 1.725628
+  type: 'test'
+  ...
+# Subtest: custom functions return the exact f64 wrapper value
+ok 10 - custom functions return the exact f64 wrapper value
+  ---
+  duration_ms: 3.311596
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to NUM and name the input
+ok 11 - invalid inputs map to NUM and name the input
+  ---
+  duration_ms: 1.029539
+  type: 'test'
+  ...
+# Subtest: error kinds use the configured Excel factory; other errors pass through
+ok 12 - error kinds use the configured Excel factory; other errors pass through
+  ---
+  duration_ms: 0.68504
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects unavailable tools and does not change package files
+ok 13 - Excel gate rejects unavailable tools and does not change package files
+  ---
+  duration_ms: 2952.024135
+  type: 'test'
+  ...
+# Subtest: gate rejects lint exceptions without a named rule and reason
+ok 14 - gate rejects lint exceptions without a named rule and reason
+  ---
+  duration_ms: 303.738997
+  type: 'test'
+  ...
+# Subtest: gate accepts lint examples as string data and valid exceptions
+ok 15 - gate accepts lint examples as string data and valid exceptions
+  ---
+  duration_ms: 96.805728
+  type: 'test'
+  ...
+# Subtest: documented Excel example matches the wasm results and source
+ok 16 - documented Excel example matches the wasm results and source
+  ---
+  duration_ms: 235.104749
+  type: 'test'
+  ...
+# Subtest: changed output lines fail with the document line number
+ok 17 - changed output lines fail with the document line number
+  ---
+  duration_ms: 15.246784
+  type: 'test'
+  ...
+# Subtest: guide names every generated function and its arguments
+ok 18 - guide names every generated function and its arguments
+  ---
+  duration_ms: 22.596743
+  type: 'test'
+  ...
+# Subtest: guide contains user sections and marks owner sideload checks
+ok 19 - guide contains user sections and marks owner sideload checks
+  ---
+  duration_ms: 4.647134
+  type: 'test'
+  ...
+# Subtest: each function example replays to the printed cell value
+ok 20 - each function example replays to the printed cell value
+  ---
+  duration_ms: 74.781092
+  type: 'test'
+  ...
+# Subtest: Given fin references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM
+ok 21 - Given fin references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM
+  ---
+  duration_ms: 17.145924
+  type: 'test'
+  ...
+# Subtest: Given two inputs per new function, when called, then Excel and wasm equal direct Rust bits
+ok 22 - Given two inputs per new function, when called, then Excel and wasm equal direct Rust bits
+  ---
+  duration_ms: 75.831893
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel reports NUM or VALUE
+ok 23 - Given invalid inputs in each module, when called, then Excel reports NUM or VALUE
+  ---
+  duration_ms: 2.284505
+  type: 'test'
+  ...
+# Subtest: Given domain limits, when called, then integer bounds and no-value errors are preserved
+ok 24 - Given domain limits, when called, then integer bounds and no-value errors are preserved
+  ---
+  duration_ms: 0.471418
+  type: 'test'
+  ...
+# Subtest: Given extrapolated inputs, when called, then Excel returns the wrapper value
+ok 25 - Given extrapolated inputs, when called, then Excel returns the wrapper value
+  ---
+  duration_ms: 0.547713
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the wrapper member
+ok 26 - Given a missing custom function, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 27.931359
+  type: 'test'
+  ...
+# Subtest: Given a noncallable export, when coverage runs, then it names the wrapper member
+ok 27 - Given a noncallable export, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 0.54374
+  type: 'test'
+  ...
+# Subtest: Given fixture files, when parsed, then rows stay inside the checkout and retain arguments
+ok 28 - Given fixture files, when parsed, then rows stay inside the checkout and retain arguments
+  ---
+  duration_ms: 8.431053
+  type: 'test'
+  ...
+# Excel replay: 5421 f64 rows with equal bits/errors; 0 unbound fixture rows
+# Subtest: Given all fixtures, when Excel replays native R rows, then bits and errors match
+ok 29 - Given all fixtures, when Excel replays native R rows, then bits and errors match
+  ---
+  duration_ms: 353.710231
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6176.738334
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+   Compiling ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi)
+    Finished `release` profile [optimized] target(s) in 17.07s
+
+== XLL: cross build with -Werror
