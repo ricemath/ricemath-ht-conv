@@ -6,7 +6,7 @@ module replay_dispatch
   use ricemath_htconv
   implicit none
   private
-  public :: function_names, arity, call_by_name
+  public :: function_names, arity, call_by_name, call_measured
   integer, parameter, public :: n_functions = 62
 contains
   function function_names() result(names)
@@ -1181,6 +1181,541 @@ contains
       found = .false.
     end select
   end subroutine call_by_name
+  !> Call the measured form of `name` (the f32 form when single is true). v holds all
+  !> arguments in the plain order (a fixed choice as 0 or 1); sd holds the std_dev of each.
+  subroutine call_measured(name, single, v, sd, corr, value, std_dev, note, grad, status, &
+      detail, found)
+    character(len=*), intent(in) :: name
+    logical, intent(in) :: single
+    real(c_double), intent(in) :: v(:), sd(:)
+    real(c_double), allocatable, intent(in) :: corr(:,:)
+    real(c_double), intent(out) :: value, std_dev, grad(:)
+    integer(c_int32_t), intent(out) :: note, status
+    type(htconv_error_detail), intent(out) :: detail
+    logical, intent(out) :: found
+    type(htconv_uncertain_result) :: r64
+    type(htconv_uncertain_result_f32) :: r32
+    type(htconv_measured) :: m(size(v))
+    type(htconv_measured_f32) :: m32(size(v))
+    real(c_float), allocatable :: c32(:,:)
+    integer :: k
+    found = .true.
+    value = 0.0_c_double
+    std_dev = 0.0_c_double
+    note = 0_c_int32_t
+    grad = 0.0_c_double
+    status = 0_c_int32_t
+    do k = 1, size(v)
+      m(k) = htconv_measured(v(k), sd(k))
+      m32(k) = htconv_measured_f32(real(v(k), c_float), real(sd(k), c_float))
+    end do
+    if (allocated(corr)) c32 = real(corr, c_float)
+    select case (trim(name))
+    case ('dittus_boelter_nusselt')
+      if (.not. single) then
+        call dittus_boelter_nusselt(m(1), m(2), int(v(3), c_int32_t), &
+            r64, status, detail, corr)
+      else
+        call dittus_boelter_nusselt_f32(m32(1), m32(2), int(v(3), c_int32_t), &
+            r32, status, detail, c32)
+      end if
+    case ('gnielinski_nusselt')
+      if (.not. single) then
+        call gnielinski_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call gnielinski_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('petukhov_friction_factor')
+      if (.not. single) then
+        call petukhov_friction_factor(m(1), &
+            r64, status, detail, corr)
+      else
+        call petukhov_friction_factor_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('sieder_tate_turbulent_nusselt')
+      if (.not. single) then
+        call sieder_tate_turbulent_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call sieder_tate_turbulent_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('colburn_nusselt')
+      if (.not. single) then
+        call colburn_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call colburn_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('petukhov_nusselt')
+      if (.not. single) then
+        call petukhov_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call petukhov_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('hausen_nusselt')
+      if (.not. single) then
+        call hausen_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call hausen_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('sieder_tate_laminar_nusselt')
+      if (.not. single) then
+        call sieder_tate_laminar_nusselt(m(1), m(2), m(3), m(4), &
+            r64, status, detail, corr)
+      else
+        call sieder_tate_laminar_nusselt_f32(m32(1), m32(2), m32(3), m32(4), &
+            r32, status, detail, c32)
+      end if
+    case ('flat_plate_laminar_local_nusselt')
+      if (.not. single) then
+        call flat_plate_laminar_local_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call flat_plate_laminar_local_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('flat_plate_laminar_average_nusselt')
+      if (.not. single) then
+        call flat_plate_laminar_average_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call flat_plate_laminar_average_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('flat_plate_turbulent_local_nusselt')
+      if (.not. single) then
+        call flat_plate_turbulent_local_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call flat_plate_turbulent_local_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('flat_plate_mixed_average_nusselt')
+      if (.not. single) then
+        call flat_plate_mixed_average_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call flat_plate_mixed_average_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_ozoe_flat_plate_local_nusselt')
+      if (.not. single) then
+        call churchill_ozoe_flat_plate_local_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_ozoe_flat_plate_local_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_bernstein_cylinder_nusselt')
+      if (.not. single) then
+        call churchill_bernstein_cylinder_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_bernstein_cylinder_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('zukauskas_cylinder_nusselt')
+      if (.not. single) then
+        call zukauskas_cylinder_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call zukauskas_cylinder_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('whitaker_sphere_nusselt')
+      if (.not. single) then
+        call whitaker_sphere_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call whitaker_sphere_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_chu_vertical_plate_nusselt')
+      if (.not. single) then
+        call churchill_chu_vertical_plate_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_chu_vertical_plate_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_chu_vertical_plate_laminar_nusselt')
+      if (.not. single) then
+        call churchill_chu_vertical_plate_laminar_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_chu_vertical_plate_laminar_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_chu_horizontal_cylinder_nusselt')
+      if (.not. single) then
+        call churchill_chu_horizontal_cylinder_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_chu_horizontal_cylinder_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_sphere_natural_nusselt')
+      if (.not. single) then
+        call churchill_sphere_natural_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_sphere_natural_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('horizontal_plate_upper_hot_nusselt')
+      if (.not. single) then
+        call horizontal_plate_upper_hot_nusselt(m(1), &
+            r64, status, detail, corr)
+      else
+        call horizontal_plate_upper_hot_nusselt_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('horizontal_plate_lower_hot_nusselt')
+      if (.not. single) then
+        call horizontal_plate_lower_hot_nusselt(m(1), &
+            r64, status, detail, corr)
+      else
+        call horizontal_plate_lower_hot_nusselt_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('hollands_horizontal_enclosure_nusselt')
+      if (.not. single) then
+        call hollands_horizontal_enclosure_nusselt(m(1), &
+            r64, status, detail, corr)
+      else
+        call hollands_horizontal_enclosure_nusselt_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('globe_dropkin_horizontal_enclosure_nusselt')
+      if (.not. single) then
+        call globe_dropkin_horizontal_enclosure_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call globe_dropkin_horizontal_enclosure_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('catton_vertical_enclosure_nusselt')
+      if (.not. single) then
+        call catton_vertical_enclosure_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call catton_vertical_enclosure_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('macgregor_emery_vertical_enclosure_nusselt')
+      if (.not. single) then
+        call macgregor_emery_vertical_enclosure_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call macgregor_emery_vertical_enclosure_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('concentric_cylinders_conductivity_ratio')
+      if (.not. single) then
+        call concentric_cylinders_conductivity_ratio(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call concentric_cylinders_conductivity_ratio_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('concentric_spheres_conductivity_ratio')
+      if (.not. single) then
+        call concentric_spheres_conductivity_ratio(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call concentric_spheres_conductivity_ratio_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('zukauskas_tube_bank_nusselt')
+      if (.not. single) then
+        call zukauskas_tube_bank_nusselt(int(v(1), c_int32_t), m(2), m(3), m(4), m(5), &
+            r64, status, detail, corr)
+      else
+        call zukauskas_tube_bank_nusselt_f32(int(v(1), c_int32_t), m32(2), m32(3), m32(4), m32(5), &
+            r32, status, detail, c32)
+      end if
+    case ('tube_bank_max_velocity_ratio')
+      if (.not. single) then
+        call tube_bank_max_velocity_ratio(int(v(1), c_int32_t), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call tube_bank_max_velocity_ratio_f32(int(v(1), c_int32_t), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('fand_cylinder_nusselt')
+      if (.not. single) then
+        call fand_cylinder_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call fand_cylinder_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('perkins_leppert_cylinder_nusselt')
+      if (.not. single) then
+        call perkins_leppert_cylinder_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call perkins_leppert_cylinder_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('sanitjai_goldstein_cylinder_nusselt')
+      if (.not. single) then
+        call sanitjai_goldstein_cylinder_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call sanitjai_goldstein_cylinder_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('flat_plate_laminar_heat_flux_local_nusselt')
+      if (.not. single) then
+        call flat_plate_laminar_heat_flux_local_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call flat_plate_laminar_heat_flux_local_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('flat_plate_turbulent_heat_flux_local_nusselt')
+      if (.not. single) then
+        call flat_plate_turbulent_heat_flux_local_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call flat_plate_turbulent_heat_flux_local_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('churchill_ozoe_heat_flux_local_nusselt')
+      if (.not. single) then
+        call churchill_ozoe_heat_flux_local_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call churchill_ozoe_heat_flux_local_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('unheated_start_laminar_factor')
+      if (.not. single) then
+        call unheated_start_laminar_factor(m(1), &
+            r64, status, detail, corr)
+      else
+        call unheated_start_laminar_factor_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('unheated_start_turbulent_factor')
+      if (.not. single) then
+        call unheated_start_turbulent_factor(m(1), &
+            r64, status, detail, corr)
+      else
+        call unheated_start_turbulent_factor_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('seban_shimazaki_nusselt')
+      if (.not. single) then
+        call seban_shimazaki_nusselt(m(1), &
+            r64, status, detail, corr)
+      else
+        call seban_shimazaki_nusselt_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('skupinski_nusselt')
+      if (.not. single) then
+        call skupinski_nusselt(m(1), &
+            r64, status, detail, corr)
+      else
+        call skupinski_nusselt_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('lyon_nusselt')
+      if (.not. single) then
+        call lyon_nusselt(m(1), &
+            r64, status, detail, corr)
+      else
+        call lyon_nusselt_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('vdi_laminar_mean_nusselt_t')
+      if (.not. single) then
+        call vdi_laminar_mean_nusselt_t(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call vdi_laminar_mean_nusselt_t_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('shah_entry_mean_nusselt_t')
+      if (.not. single) then
+        call shah_entry_mean_nusselt_t(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call shah_entry_mean_nusselt_t_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('shah_london_rectangular_nusselt_t')
+      if (.not. single) then
+        call shah_london_rectangular_nusselt_t(m(1), &
+            r64, status, detail, corr)
+      else
+        call shah_london_rectangular_nusselt_t_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('shah_london_rectangular_nusselt_h1')
+      if (.not. single) then
+        call shah_london_rectangular_nusselt_h1(m(1), &
+            r64, status, detail, corr)
+      else
+        call shah_london_rectangular_nusselt_h1_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('rectangular_hydraulic_diameter')
+      if (.not. single) then
+        call rectangular_hydraulic_diameter(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call rectangular_hydraulic_diameter_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('haaland_friction_factor')
+      if (.not. single) then
+        call haaland_friction_factor(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call haaland_friction_factor_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('swamee_jain_friction_factor')
+      if (.not. single) then
+        call swamee_jain_friction_factor(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call swamee_jain_friction_factor_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('colebrook_friction_factor')
+      if (.not. single) then
+        call colebrook_friction_factor(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call colebrook_friction_factor_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('mixed_convection_nusselt')
+      if (.not. single) then
+        call mixed_convection_nusselt(m(1), m(2), m(3), int(v(4), c_int32_t), &
+            r64, status, detail, corr)
+      else
+        call mixed_convection_nusselt_f32(m32(1), m32(2), m32(3), int(v(4), c_int32_t), &
+            r32, status, detail, c32)
+      end if
+    case ('richardson_number')
+      if (.not. single) then
+        call richardson_number(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call richardson_number_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('popiel_churchill_vertical_cylinder_nusselt')
+      if (.not. single) then
+        call popiel_churchill_vertical_cylinder_nusselt(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call popiel_churchill_vertical_cylinder_nusselt_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('kuehn_goldstein_horizontal_cylinder_nusselt')
+      if (.not. single) then
+        call kuehn_goldstein_horizontal_cylinder_nusselt(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call kuehn_goldstein_horizontal_cylinder_nusselt_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('straight_fin_efficiency_adiabatic_tip')
+      if (.not. single) then
+        call straight_fin_efficiency_adiabatic_tip(m(1), &
+            r64, status, detail, corr)
+      else
+        call straight_fin_efficiency_adiabatic_tip_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('straight_fin_efficiency_convective_tip')
+      if (.not. single) then
+        call straight_fin_efficiency_convective_tip(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call straight_fin_efficiency_convective_tip_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('pin_fin_efficiency_adiabatic_tip')
+      if (.not. single) then
+        call pin_fin_efficiency_adiabatic_tip(m(1), &
+            r64, status, detail, corr)
+      else
+        call pin_fin_efficiency_adiabatic_tip_f32(m32(1), &
+            r32, status, detail, c32)
+      end if
+    case ('pin_fin_efficiency_convective_tip')
+      if (.not. single) then
+        call pin_fin_efficiency_convective_tip(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call pin_fin_efficiency_convective_tip_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('corrected_fin_length')
+      if (.not. single) then
+        call corrected_fin_length(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call corrected_fin_length_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('overall_surface_efficiency')
+      if (.not. single) then
+        call overall_surface_efficiency(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call overall_surface_efficiency_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case ('annular_fin_efficiency_adiabatic_tip')
+      if (.not. single) then
+        call annular_fin_efficiency_adiabatic_tip(m(1), m(2), &
+            r64, status, detail, corr)
+      else
+        call annular_fin_efficiency_adiabatic_tip_f32(m32(1), m32(2), &
+            r32, status, detail, c32)
+      end if
+    case ('annular_fin_efficiency_convective_tip')
+      if (.not. single) then
+        call annular_fin_efficiency_convective_tip(m(1), m(2), m(3), &
+            r64, status, detail, corr)
+      else
+        call annular_fin_efficiency_convective_tip_f32(m32(1), m32(2), m32(3), &
+            r32, status, detail, c32)
+      end if
+    case default
+      found = .false.
+      return
+    end select
+    if (status /= 0_c_int32_t) return
+    if (.not. single) then
+      value = r64%value
+      std_dev = r64%std_dev
+      note = r64%note
+      grad(1:size(r64%gradient)) = r64%gradient
+    else
+      value = real(r32%value, c_double)
+      std_dev = real(r32%std_dev, c_double)
+      note = r32%note
+      grad(1:size(r32%gradient)) = real(r32%gradient, c_double)
+    end if
+  end subroutine call_measured
   !> A non-negative whole number as a count; else 0.
   function to_count(x) result(n)
     real(c_double), intent(in) :: x
