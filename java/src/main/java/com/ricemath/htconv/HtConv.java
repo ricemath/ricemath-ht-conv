@@ -130,6 +130,72 @@ public final class HtConv {
         }
     }
 
+    private static final System.Logger LOG = System.getLogger("com.ricemath.htconv");
+
+    // Restricted FFM access is required at this native boundary; the gate enables native access.
+    @SuppressWarnings("restricted")
+    private static Uncertain propagate(String name, String[] inputs, int fixed, int place,
+                                       double[] value, double[] stdDev, double[][] correlation) {
+        int n = inputs.length;
+        if (value == null || stdDev == null || value.length != n || stdDev.length != n) {
+            throw new HtConvException(HtConvException.Kind.INVALID_INPUT, name,
+                "value and std_dev need " + n + " entries", Double.NaN);
+        }
+        double[] flat = null;
+        if (correlation != null) {
+            if (correlation.length != n) {
+                throw new HtConvException(HtConvException.Kind.INVALID_CORRELATION, name,
+                    "correlation needs " + n + " rows", Double.NaN);
+            }
+            flat = new double[n * n];
+            for (int i = 0; i < n; i++) {
+                if (correlation[i] == null || correlation[i].length != n) {
+                    throw new HtConvException(HtConvException.Kind.INVALID_CORRELATION, name,
+                        "correlation needs " + n + " columns", Double.NaN);
+                }
+                System.arraycopy(correlation[i], 0, flat, i * n, n);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = arena.allocate(208, 8);
+            MemorySegment outValue = arena.allocate(8, 8);
+            MemorySegment outStd = arena.allocate(8, 8);
+            MemorySegment outNote = arena.allocate(4, 4);
+            MemorySegment grad = arena.allocate(8L * n, 8);
+            var args = new ArrayList<Object>();
+            var layouts = new ArrayList<java.lang.foreign.MemoryLayout>();
+            if (place == 1) { args.add(fixed); layouts.add(ValueLayout.JAVA_INT); }
+            args.add(arena.allocateFrom(ValueLayout.JAVA_DOUBLE, value));
+            args.add(arena.allocateFrom(ValueLayout.JAVA_DOUBLE, stdDev));
+            args.add(flat == null ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, flat));
+            args.add(outValue); args.add(outStd); args.add(outNote); args.add(grad);
+            for (int i = 0; i < 7; i++) { layouts.add(ValueLayout.ADDRESS); }
+            if (place == 2) { args.add(fixed); layouts.add(ValueLayout.JAVA_INT); }
+            args.add(detail); layouts.add(ValueLayout.ADDRESS);
+            var function = LINKER.downcallHandle(LIBRARY.find("rm_ht_conv_" + name + "_propagate").orElseThrow(
+                () -> new UnsatisfiedLinkError("Missing C function rm_ht_conv_" + name + "_propagate")),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(new java.lang.foreign.MemoryLayout[0])));
+            int code = (Integer) invoke(function, args.toArray());
+            if (code != 0) throw new HtConvException(detail);
+            int note = outNote.get(ValueLayout.JAVA_INT, 0);
+            if ((note & 255) == 2) {
+                var text = (MemorySegment) invoke(LINKER.downcallHandle(
+                    LIBRARY.find("rm_ht_conv_note_text").orElseThrow(), FunctionDescriptor.of(
+                    ValueLayout.ADDRESS, ValueLayout.JAVA_INT)), note);
+                throw new HtConvException(HtConvException.Kind.NO_VALUE, name,
+                    text.reinterpret(256).getString(0), Double.NaN);
+            }
+            var warnings = new ArrayList<Warning>();
+            if ((note & 255) == 1) {
+                int slot = note >> 8;
+                warnings.add(new Warning("near_limit", slot >= 1 && slot <= n ? inputs[slot - 1] : "no input named"));
+                LOG.log(System.Logger.Level.WARNING, "{0}: near_limit: {1}", name, warnings.get(0).input());
+            }
+            return Uncertain.available(name, outValue.get(ValueLayout.JAVA_DOUBLE, 0),
+                outStd.get(ValueLayout.JAVA_DOUBLE, 0), grad.toArray(ValueLayout.JAVA_DOUBLE), warnings);
+        }
+    }
+
     /** Returns the core library version.
      * @return version string copied into Java memory
      */
@@ -1424,4 +1490,1304 @@ public final class HtConv {
         return (EstimateF32) calculate("annular_fin_efficiency_convective_tip_f32", true, innerMr, outerMr, tipParameter);
     }
 
+    // BEGIN GENERATED UNCERTAINTY OVERLOADS (python3 -I tools/gen_java_uncertain.py)
+
+    /** The dittus_boelter_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param heatFlow the fixed choice
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain dittusBoelterNusselt(Measured re, Measured pr, int heatFlow) {
+        return dittusBoelterNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null, heatFlow);
+    }
+
+    /** The dittus_boelter_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @param heatFlow the fixed choice
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain dittusBoelterNusseltPropagate(double[] value, double[] stdDev, double[][] correlation, int heatFlow) {
+        return propagate("dittus_boelter_nusselt", new String[] {"re", "pr"}, heatFlow, 2, value, stdDev, correlation);
+    }
+
+    /** The gnielinski_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param fd measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain gnielinskiNusselt(Measured re, Measured pr, Measured fd) {
+        return gnielinskiNusseltPropagate(new double[] {re.value(), pr.value(), fd.value()}, new double[] {re.stdDev(), pr.stdDev(), fd.stdDev()}, null);
+    }
+
+    /** The gnielinski_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain gnielinskiNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("gnielinski_nusselt", new String[] {"re", "pr", "fd"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The petukhov_friction_factor with measured inputs.
+     * @param re measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain petukhovFrictionFactor(Measured re) {
+        return petukhovFrictionFactorPropagate(new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** The petukhov_friction_factor with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain petukhovFrictionFactorPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("petukhov_friction_factor", new String[] {"re"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The sieder_tate_turbulent_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param viscosityRatio measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain siederTateTurbulentNusselt(Measured re, Measured pr, Measured viscosityRatio) {
+        return siederTateTurbulentNusseltPropagate(new double[] {re.value(), pr.value(), viscosityRatio.value()}, new double[] {re.stdDev(), pr.stdDev(), viscosityRatio.stdDev()}, null);
+    }
+
+    /** The sieder_tate_turbulent_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain siederTateTurbulentNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("sieder_tate_turbulent_nusselt", new String[] {"re", "pr", "viscosity_ratio"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The colburn_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain colburnNusselt(Measured re, Measured pr) {
+        return colburnNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The colburn_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain colburnNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("colburn_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The petukhov_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param fd measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain petukhovNusselt(Measured re, Measured pr, Measured fd) {
+        return petukhovNusseltPropagate(new double[] {re.value(), pr.value(), fd.value()}, new double[] {re.stdDev(), pr.stdDev(), fd.stdDev()}, null);
+    }
+
+    /** The petukhov_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain petukhovNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("petukhov_nusselt", new String[] {"re", "pr", "fd"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The hausen_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param dOverL measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain hausenNusselt(Measured re, Measured pr, Measured dOverL) {
+        return hausenNusseltPropagate(new double[] {re.value(), pr.value(), dOverL.value()}, new double[] {re.stdDev(), pr.stdDev(), dOverL.stdDev()}, null);
+    }
+
+    /** The hausen_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain hausenNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("hausen_nusselt", new String[] {"re", "pr", "d_over_l"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The sieder_tate_laminar_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param dOverL measured input
+     * @param viscosityRatio measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain siederTateLaminarNusselt(Measured re, Measured pr, Measured dOverL, Measured viscosityRatio) {
+        return siederTateLaminarNusseltPropagate(new double[] {re.value(), pr.value(), dOverL.value(), viscosityRatio.value()}, new double[] {re.stdDev(), pr.stdDev(), dOverL.stdDev(), viscosityRatio.stdDev()}, null);
+    }
+
+    /** The sieder_tate_laminar_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain siederTateLaminarNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("sieder_tate_laminar_nusselt", new String[] {"re", "pr", "d_over_l", "viscosity_ratio"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The flat_plate_laminar_local_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateLaminarLocalNusselt(Measured re, Measured pr) {
+        return flatPlateLaminarLocalNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The flat_plate_laminar_local_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateLaminarLocalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("flat_plate_laminar_local_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The flat_plate_laminar_average_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateLaminarAverageNusselt(Measured re, Measured pr) {
+        return flatPlateLaminarAverageNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The flat_plate_laminar_average_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateLaminarAverageNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("flat_plate_laminar_average_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The flat_plate_turbulent_local_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateTurbulentLocalNusselt(Measured re, Measured pr) {
+        return flatPlateTurbulentLocalNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The flat_plate_turbulent_local_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateTurbulentLocalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("flat_plate_turbulent_local_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The flat_plate_mixed_average_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param reC measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateMixedAverageNusselt(Measured re, Measured pr, Measured reC) {
+        return flatPlateMixedAverageNusseltPropagate(new double[] {re.value(), pr.value(), reC.value()}, new double[] {re.stdDev(), pr.stdDev(), reC.stdDev()}, null);
+    }
+
+    /** The flat_plate_mixed_average_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateMixedAverageNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("flat_plate_mixed_average_nusselt", new String[] {"re", "pr", "re_c"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_ozoe_flat_plate_local_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillOzoeFlatPlateLocalNusselt(Measured re, Measured pr) {
+        return churchillOzoeFlatPlateLocalNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_ozoe_flat_plate_local_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillOzoeFlatPlateLocalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_ozoe_flat_plate_local_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_bernstein_cylinder_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillBernsteinCylinderNusselt(Measured re, Measured pr) {
+        return churchillBernsteinCylinderNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_bernstein_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillBernsteinCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_bernstein_cylinder_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The zukauskas_cylinder_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param prWall measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain zukauskasCylinderNusselt(Measured re, Measured pr, Measured prWall) {
+        return zukauskasCylinderNusseltPropagate(new double[] {re.value(), pr.value(), prWall.value()}, new double[] {re.stdDev(), pr.stdDev(), prWall.stdDev()}, null);
+    }
+
+    /** The zukauskas_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain zukauskasCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("zukauskas_cylinder_nusselt", new String[] {"re", "pr", "pr_wall"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The whitaker_sphere_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param viscosityRatio measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain whitakerSphereNusselt(Measured re, Measured pr, Measured viscosityRatio) {
+        return whitakerSphereNusseltPropagate(new double[] {re.value(), pr.value(), viscosityRatio.value()}, new double[] {re.stdDev(), pr.stdDev(), viscosityRatio.stdDev()}, null);
+    }
+
+    /** The whitaker_sphere_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain whitakerSphereNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("whitaker_sphere_nusselt", new String[] {"re", "pr", "viscosity_ratio"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_chu_vertical_plate_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillChuVerticalPlateNusselt(Measured ra, Measured pr) {
+        return churchillChuVerticalPlateNusseltPropagate(new double[] {ra.value(), pr.value()}, new double[] {ra.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_chu_vertical_plate_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillChuVerticalPlateNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_chu_vertical_plate_nusselt", new String[] {"ra", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_chu_vertical_plate_laminar_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillChuVerticalPlateLaminarNusselt(Measured ra, Measured pr) {
+        return churchillChuVerticalPlateLaminarNusseltPropagate(new double[] {ra.value(), pr.value()}, new double[] {ra.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_chu_vertical_plate_laminar_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillChuVerticalPlateLaminarNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_chu_vertical_plate_laminar_nusselt", new String[] {"ra", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_chu_horizontal_cylinder_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillChuHorizontalCylinderNusselt(Measured ra, Measured pr) {
+        return churchillChuHorizontalCylinderNusseltPropagate(new double[] {ra.value(), pr.value()}, new double[] {ra.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_chu_horizontal_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillChuHorizontalCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_chu_horizontal_cylinder_nusselt", new String[] {"ra", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_sphere_natural_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillSphereNaturalNusselt(Measured ra, Measured pr) {
+        return churchillSphereNaturalNusseltPropagate(new double[] {ra.value(), pr.value()}, new double[] {ra.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_sphere_natural_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillSphereNaturalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_sphere_natural_nusselt", new String[] {"ra", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The horizontal_plate_upper_hot_nusselt with measured inputs.
+     * @param ra measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain horizontalPlateUpperHotNusselt(Measured ra) {
+        return horizontalPlateUpperHotNusseltPropagate(new double[] {ra.value()}, new double[] {ra.stdDev()}, null);
+    }
+
+    /** The horizontal_plate_upper_hot_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain horizontalPlateUpperHotNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("horizontal_plate_upper_hot_nusselt", new String[] {"ra"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The horizontal_plate_lower_hot_nusselt with measured inputs.
+     * @param ra measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain horizontalPlateLowerHotNusselt(Measured ra) {
+        return horizontalPlateLowerHotNusseltPropagate(new double[] {ra.value()}, new double[] {ra.stdDev()}, null);
+    }
+
+    /** The horizontal_plate_lower_hot_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain horizontalPlateLowerHotNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("horizontal_plate_lower_hot_nusselt", new String[] {"ra"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The hollands_horizontal_enclosure_nusselt with measured inputs.
+     * @param ra measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain hollandsHorizontalEnclosureNusselt(Measured ra) {
+        return hollandsHorizontalEnclosureNusseltPropagate(new double[] {ra.value()}, new double[] {ra.stdDev()}, null);
+    }
+
+    /** The hollands_horizontal_enclosure_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain hollandsHorizontalEnclosureNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("hollands_horizontal_enclosure_nusselt", new String[] {"ra"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The globe_dropkin_horizontal_enclosure_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain globeDropkinHorizontalEnclosureNusselt(Measured ra, Measured pr) {
+        return globeDropkinHorizontalEnclosureNusseltPropagate(new double[] {ra.value(), pr.value()}, new double[] {ra.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The globe_dropkin_horizontal_enclosure_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain globeDropkinHorizontalEnclosureNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("globe_dropkin_horizontal_enclosure_nusselt", new String[] {"ra", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The catton_vertical_enclosure_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @param hOverL measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain cattonVerticalEnclosureNusselt(Measured ra, Measured pr, Measured hOverL) {
+        return cattonVerticalEnclosureNusseltPropagate(new double[] {ra.value(), pr.value(), hOverL.value()}, new double[] {ra.stdDev(), pr.stdDev(), hOverL.stdDev()}, null);
+    }
+
+    /** The catton_vertical_enclosure_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain cattonVerticalEnclosureNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("catton_vertical_enclosure_nusselt", new String[] {"ra", "pr", "h_over_l"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The macgregor_emery_vertical_enclosure_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @param hOverL measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain macgregorEmeryVerticalEnclosureNusselt(Measured ra, Measured pr, Measured hOverL) {
+        return macgregorEmeryVerticalEnclosureNusseltPropagate(new double[] {ra.value(), pr.value(), hOverL.value()}, new double[] {ra.stdDev(), pr.stdDev(), hOverL.stdDev()}, null);
+    }
+
+    /** The macgregor_emery_vertical_enclosure_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain macgregorEmeryVerticalEnclosureNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("macgregor_emery_vertical_enclosure_nusselt", new String[] {"ra", "pr", "h_over_l"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The concentric_cylinders_conductivity_ratio with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @param diameterRatio measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain concentricCylindersConductivityRatio(Measured ra, Measured pr, Measured diameterRatio) {
+        return concentricCylindersConductivityRatioPropagate(new double[] {ra.value(), pr.value(), diameterRatio.value()}, new double[] {ra.stdDev(), pr.stdDev(), diameterRatio.stdDev()}, null);
+    }
+
+    /** The concentric_cylinders_conductivity_ratio with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain concentricCylindersConductivityRatioPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("concentric_cylinders_conductivity_ratio", new String[] {"ra", "pr", "diameter_ratio"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The concentric_spheres_conductivity_ratio with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @param diameterRatio measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain concentricSpheresConductivityRatio(Measured ra, Measured pr, Measured diameterRatio) {
+        return concentricSpheresConductivityRatioPropagate(new double[] {ra.value(), pr.value(), diameterRatio.value()}, new double[] {ra.stdDev(), pr.stdDev(), diameterRatio.stdDev()}, null);
+    }
+
+    /** The concentric_spheres_conductivity_ratio with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain concentricSpheresConductivityRatioPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("concentric_spheres_conductivity_ratio", new String[] {"ra", "pr", "diameter_ratio"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The zukauskas_tube_bank_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param prWall measured input
+     * @param stOverSl measured input
+     * @param layout the fixed choice
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain zukauskasTubeBankNusselt(int layout, Measured re, Measured pr, Measured prWall, Measured stOverSl) {
+        return zukauskasTubeBankNusseltPropagate(layout, new double[] {re.value(), pr.value(), prWall.value(), stOverSl.value()}, new double[] {re.stdDev(), pr.stdDev(), prWall.stdDev(), stOverSl.stdDev()}, null);
+    }
+
+    /** The zukauskas_tube_bank_nusselt with arrays and a correlation matrix.
+     * @param layout the fixed choice
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain zukauskasTubeBankNusseltPropagate(int layout, double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("zukauskas_tube_bank_nusselt", new String[] {"re", "pr", "pr_wall", "st_over_sl"}, layout, 1, value, stdDev, correlation);
+    }
+
+    /** The tube_bank_max_velocity_ratio with measured inputs.
+     * @param stOverD measured input
+     * @param slOverD measured input
+     * @param layout the fixed choice
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain tubeBankMaxVelocityRatio(int layout, Measured stOverD, Measured slOverD) {
+        return tubeBankMaxVelocityRatioPropagate(layout, new double[] {stOverD.value(), slOverD.value()}, new double[] {stOverD.stdDev(), slOverD.stdDev()}, null);
+    }
+
+    /** The tube_bank_max_velocity_ratio with arrays and a correlation matrix.
+     * @param layout the fixed choice
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain tubeBankMaxVelocityRatioPropagate(int layout, double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("tube_bank_max_velocity_ratio", new String[] {"st_over_d", "sl_over_d"}, layout, 1, value, stdDev, correlation);
+    }
+
+    /** The fand_cylinder_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain fandCylinderNusselt(Measured re, Measured pr) {
+        return fandCylinderNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The fand_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain fandCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("fand_cylinder_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The perkins_leppert_cylinder_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param viscosityRatio measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain perkinsLeppertCylinderNusselt(Measured re, Measured pr, Measured viscosityRatio) {
+        return perkinsLeppertCylinderNusseltPropagate(new double[] {re.value(), pr.value(), viscosityRatio.value()}, new double[] {re.stdDev(), pr.stdDev(), viscosityRatio.stdDev()}, null);
+    }
+
+    /** The perkins_leppert_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain perkinsLeppertCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("perkins_leppert_cylinder_nusselt", new String[] {"re", "pr", "viscosity_ratio"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The sanitjai_goldstein_cylinder_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain sanitjaiGoldsteinCylinderNusselt(Measured re, Measured pr) {
+        return sanitjaiGoldsteinCylinderNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The sanitjai_goldstein_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain sanitjaiGoldsteinCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("sanitjai_goldstein_cylinder_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The flat_plate_laminar_heat_flux_local_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateLaminarHeatFluxLocalNusselt(Measured re, Measured pr) {
+        return flatPlateLaminarHeatFluxLocalNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The flat_plate_laminar_heat_flux_local_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateLaminarHeatFluxLocalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("flat_plate_laminar_heat_flux_local_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The flat_plate_turbulent_heat_flux_local_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateTurbulentHeatFluxLocalNusselt(Measured re, Measured pr) {
+        return flatPlateTurbulentHeatFluxLocalNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The flat_plate_turbulent_heat_flux_local_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain flatPlateTurbulentHeatFluxLocalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("flat_plate_turbulent_heat_flux_local_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The churchill_ozoe_heat_flux_local_nusselt with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillOzoeHeatFluxLocalNusselt(Measured re, Measured pr) {
+        return churchillOzoeHeatFluxLocalNusseltPropagate(new double[] {re.value(), pr.value()}, new double[] {re.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The churchill_ozoe_heat_flux_local_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain churchillOzoeHeatFluxLocalNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("churchill_ozoe_heat_flux_local_nusselt", new String[] {"re", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The unheated_start_laminar_factor with measured inputs.
+     * @param xiOverX measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain unheatedStartLaminarFactor(Measured xiOverX) {
+        return unheatedStartLaminarFactorPropagate(new double[] {xiOverX.value()}, new double[] {xiOverX.stdDev()}, null);
+    }
+
+    /** The unheated_start_laminar_factor with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain unheatedStartLaminarFactorPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("unheated_start_laminar_factor", new String[] {"xi_over_x"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The unheated_start_turbulent_factor with measured inputs.
+     * @param xiOverX measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain unheatedStartTurbulentFactor(Measured xiOverX) {
+        return unheatedStartTurbulentFactorPropagate(new double[] {xiOverX.value()}, new double[] {xiOverX.stdDev()}, null);
+    }
+
+    /** The unheated_start_turbulent_factor with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain unheatedStartTurbulentFactorPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("unheated_start_turbulent_factor", new String[] {"xi_over_x"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The seban_shimazaki_nusselt with measured inputs.
+     * @param pe measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain sebanShimazakiNusselt(Measured pe) {
+        return sebanShimazakiNusseltPropagate(new double[] {pe.value()}, new double[] {pe.stdDev()}, null);
+    }
+
+    /** The seban_shimazaki_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain sebanShimazakiNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("seban_shimazaki_nusselt", new String[] {"pe"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The skupinski_nusselt with measured inputs.
+     * @param pe measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain skupinskiNusselt(Measured pe) {
+        return skupinskiNusseltPropagate(new double[] {pe.value()}, new double[] {pe.stdDev()}, null);
+    }
+
+    /** The skupinski_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain skupinskiNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("skupinski_nusselt", new String[] {"pe"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The lyon_nusselt with measured inputs.
+     * @param pe measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain lyonNusselt(Measured pe) {
+        return lyonNusseltPropagate(new double[] {pe.value()}, new double[] {pe.stdDev()}, null);
+    }
+
+    /** The lyon_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain lyonNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("lyon_nusselt", new String[] {"pe"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The vdi_laminar_mean_nusselt_t with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param dOverL measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain vdiLaminarMeanNusseltT(Measured re, Measured pr, Measured dOverL) {
+        return vdiLaminarMeanNusseltTPropagate(new double[] {re.value(), pr.value(), dOverL.value()}, new double[] {re.stdDev(), pr.stdDev(), dOverL.stdDev()}, null);
+    }
+
+    /** The vdi_laminar_mean_nusselt_t with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain vdiLaminarMeanNusseltTPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("vdi_laminar_mean_nusselt_t", new String[] {"re", "pr", "d_over_l"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The shah_entry_mean_nusselt_t with measured inputs.
+     * @param re measured input
+     * @param pr measured input
+     * @param dOverL measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain shahEntryMeanNusseltT(Measured re, Measured pr, Measured dOverL) {
+        return shahEntryMeanNusseltTPropagate(new double[] {re.value(), pr.value(), dOverL.value()}, new double[] {re.stdDev(), pr.stdDev(), dOverL.stdDev()}, null);
+    }
+
+    /** The shah_entry_mean_nusselt_t with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain shahEntryMeanNusseltTPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("shah_entry_mean_nusselt_t", new String[] {"re", "pr", "d_over_l"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The shah_london_rectangular_nusselt_t with measured inputs.
+     * @param aspect measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain shahLondonRectangularNusseltT(Measured aspect) {
+        return shahLondonRectangularNusseltTPropagate(new double[] {aspect.value()}, new double[] {aspect.stdDev()}, null);
+    }
+
+    /** The shah_london_rectangular_nusselt_t with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain shahLondonRectangularNusseltTPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("shah_london_rectangular_nusselt_t", new String[] {"aspect"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The shah_london_rectangular_nusselt_h1 with measured inputs.
+     * @param aspect measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain shahLondonRectangularNusseltH1(Measured aspect) {
+        return shahLondonRectangularNusseltH1Propagate(new double[] {aspect.value()}, new double[] {aspect.stdDev()}, null);
+    }
+
+    /** The shah_london_rectangular_nusselt_h1 with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain shahLondonRectangularNusseltH1Propagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("shah_london_rectangular_nusselt_h1", new String[] {"aspect"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The rectangular_hydraulic_diameter with measured inputs.
+     * @param width measured input
+     * @param height measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain rectangularHydraulicDiameter(Measured width, Measured height) {
+        return rectangularHydraulicDiameterPropagate(new double[] {width.value(), height.value()}, new double[] {width.stdDev(), height.stdDev()}, null);
+    }
+
+    /** The rectangular_hydraulic_diameter with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain rectangularHydraulicDiameterPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("rectangular_hydraulic_diameter", new String[] {"width", "height"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The haaland_friction_factor with measured inputs.
+     * @param re measured input
+     * @param relRoughness measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain haalandFrictionFactor(Measured re, Measured relRoughness) {
+        return haalandFrictionFactorPropagate(new double[] {re.value(), relRoughness.value()}, new double[] {re.stdDev(), relRoughness.stdDev()}, null);
+    }
+
+    /** The haaland_friction_factor with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain haalandFrictionFactorPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("haaland_friction_factor", new String[] {"re", "rel_roughness"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The swamee_jain_friction_factor with measured inputs.
+     * @param re measured input
+     * @param relRoughness measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain swameeJainFrictionFactor(Measured re, Measured relRoughness) {
+        return swameeJainFrictionFactorPropagate(new double[] {re.value(), relRoughness.value()}, new double[] {re.stdDev(), relRoughness.stdDev()}, null);
+    }
+
+    /** The swamee_jain_friction_factor with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain swameeJainFrictionFactorPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("swamee_jain_friction_factor", new String[] {"re", "rel_roughness"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The colebrook_friction_factor with measured inputs.
+     * @param re measured input
+     * @param relRoughness measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain colebrookFrictionFactor(Measured re, Measured relRoughness) {
+        return colebrookFrictionFactorPropagate(new double[] {re.value(), relRoughness.value()}, new double[] {re.stdDev(), relRoughness.stdDev()}, null);
+    }
+
+    /** The colebrook_friction_factor with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain colebrookFrictionFactorPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("colebrook_friction_factor", new String[] {"re", "rel_roughness"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The mixed_convection_nusselt with measured inputs.
+     * @param nuForced measured input
+     * @param nuNatural measured input
+     * @param exponent measured input
+     * @param assisting the fixed choice
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain mixedConvectionNusselt(Measured nuForced, Measured nuNatural, Measured exponent, int assisting) {
+        return mixedConvectionNusseltPropagate(new double[] {nuForced.value(), nuNatural.value(), exponent.value()}, new double[] {nuForced.stdDev(), nuNatural.stdDev(), exponent.stdDev()}, null, assisting);
+    }
+
+    /** The mixed_convection_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @param assisting the fixed choice
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain mixedConvectionNusseltPropagate(double[] value, double[] stdDev, double[][] correlation, int assisting) {
+        return propagate("mixed_convection_nusselt", new String[] {"nu_forced", "nu_natural", "exponent"}, assisting, 2, value, stdDev, correlation);
+    }
+
+    /** The richardson_number with measured inputs.
+     * @param gr measured input
+     * @param re measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain richardsonNumber(Measured gr, Measured re) {
+        return richardsonNumberPropagate(new double[] {gr.value(), re.value()}, new double[] {gr.stdDev(), re.stdDev()}, null);
+    }
+
+    /** The richardson_number with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain richardsonNumberPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("richardson_number", new String[] {"gr", "re"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The popiel_churchill_vertical_cylinder_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @param lOverD measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain popielChurchillVerticalCylinderNusselt(Measured ra, Measured pr, Measured lOverD) {
+        return popielChurchillVerticalCylinderNusseltPropagate(new double[] {ra.value(), pr.value(), lOverD.value()}, new double[] {ra.stdDev(), pr.stdDev(), lOverD.stdDev()}, null);
+    }
+
+    /** The popiel_churchill_vertical_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain popielChurchillVerticalCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("popiel_churchill_vertical_cylinder_nusselt", new String[] {"ra", "pr", "l_over_d"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The kuehn_goldstein_horizontal_cylinder_nusselt with measured inputs.
+     * @param ra measured input
+     * @param pr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain kuehnGoldsteinHorizontalCylinderNusselt(Measured ra, Measured pr) {
+        return kuehnGoldsteinHorizontalCylinderNusseltPropagate(new double[] {ra.value(), pr.value()}, new double[] {ra.stdDev(), pr.stdDev()}, null);
+    }
+
+    /** The kuehn_goldstein_horizontal_cylinder_nusselt with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain kuehnGoldsteinHorizontalCylinderNusseltPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("kuehn_goldstein_horizontal_cylinder_nusselt", new String[] {"ra", "pr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The straight_fin_efficiency_adiabatic_tip with measured inputs.
+     * @param ml measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain straightFinEfficiencyAdiabaticTip(Measured ml) {
+        return straightFinEfficiencyAdiabaticTipPropagate(new double[] {ml.value()}, new double[] {ml.stdDev()}, null);
+    }
+
+    /** The straight_fin_efficiency_adiabatic_tip with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain straightFinEfficiencyAdiabaticTipPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("straight_fin_efficiency_adiabatic_tip", new String[] {"ml"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The straight_fin_efficiency_convective_tip with measured inputs.
+     * @param ml measured input
+     * @param tipParameter measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain straightFinEfficiencyConvectiveTip(Measured ml, Measured tipParameter) {
+        return straightFinEfficiencyConvectiveTipPropagate(new double[] {ml.value(), tipParameter.value()}, new double[] {ml.stdDev(), tipParameter.stdDev()}, null);
+    }
+
+    /** The straight_fin_efficiency_convective_tip with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain straightFinEfficiencyConvectiveTipPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("straight_fin_efficiency_convective_tip", new String[] {"ml", "tip_parameter"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The pin_fin_efficiency_adiabatic_tip with measured inputs.
+     * @param ml measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain pinFinEfficiencyAdiabaticTip(Measured ml) {
+        return pinFinEfficiencyAdiabaticTipPropagate(new double[] {ml.value()}, new double[] {ml.stdDev()}, null);
+    }
+
+    /** The pin_fin_efficiency_adiabatic_tip with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain pinFinEfficiencyAdiabaticTipPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("pin_fin_efficiency_adiabatic_tip", new String[] {"ml"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The pin_fin_efficiency_convective_tip with measured inputs.
+     * @param ml measured input
+     * @param tipParameter measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain pinFinEfficiencyConvectiveTip(Measured ml, Measured tipParameter) {
+        return pinFinEfficiencyConvectiveTipPropagate(new double[] {ml.value(), tipParameter.value()}, new double[] {ml.stdDev(), tipParameter.stdDev()}, null);
+    }
+
+    /** The pin_fin_efficiency_convective_tip with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain pinFinEfficiencyConvectiveTipPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("pin_fin_efficiency_convective_tip", new String[] {"ml", "tip_parameter"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The corrected_fin_length with measured inputs.
+     * @param length measured input
+     * @param areaOverPerimeter measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain correctedFinLength(Measured length, Measured areaOverPerimeter) {
+        return correctedFinLengthPropagate(new double[] {length.value(), areaOverPerimeter.value()}, new double[] {length.stdDev(), areaOverPerimeter.stdDev()}, null);
+    }
+
+    /** The corrected_fin_length with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain correctedFinLengthPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("corrected_fin_length", new String[] {"length", "area_over_perimeter"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The overall_surface_efficiency with measured inputs.
+     * @param finEfficiency measured input
+     * @param finArea measured input
+     * @param totalArea measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain overallSurfaceEfficiency(Measured finEfficiency, Measured finArea, Measured totalArea) {
+        return overallSurfaceEfficiencyPropagate(new double[] {finEfficiency.value(), finArea.value(), totalArea.value()}, new double[] {finEfficiency.stdDev(), finArea.stdDev(), totalArea.stdDev()}, null);
+    }
+
+    /** The overall_surface_efficiency with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain overallSurfaceEfficiencyPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("overall_surface_efficiency", new String[] {"fin_efficiency", "fin_area", "total_area"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The annular_fin_efficiency_adiabatic_tip with measured inputs.
+     * @param innerMr measured input
+     * @param outerMr measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain annularFinEfficiencyAdiabaticTip(Measured innerMr, Measured outerMr) {
+        return annularFinEfficiencyAdiabaticTipPropagate(new double[] {innerMr.value(), outerMr.value()}, new double[] {innerMr.stdDev(), outerMr.stdDev()}, null);
+    }
+
+    /** The annular_fin_efficiency_adiabatic_tip with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain annularFinEfficiencyAdiabaticTipPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("annular_fin_efficiency_adiabatic_tip", new String[] {"inner_mr", "outer_mr"}, 0, 0, value, stdDev, correlation);
+    }
+
+    /** The annular_fin_efficiency_convective_tip with measured inputs.
+     * @param innerMr measured input
+     * @param outerMr measured input
+     * @param tipParameter measured input
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain annularFinEfficiencyConvectiveTip(Measured innerMr, Measured outerMr, Measured tipParameter) {
+        return annularFinEfficiencyConvectiveTipPropagate(new double[] {innerMr.value(), outerMr.value(), tipParameter.value()}, new double[] {innerMr.stdDev(), outerMr.stdDev(), tipParameter.stdDev()}, null);
+    }
+
+    /** The annular_fin_efficiency_convective_tip with arrays and a correlation matrix.
+     * @param value the input values
+     * @param stdDev the standard deviations
+     * @param correlation row-major correlation matrix, or null for independent inputs
+     * @return the uncertain result
+     * @throws HtConvException if the C library rejects the call or the output is unavailable
+     */
+    public static Uncertain annularFinEfficiencyConvectiveTipPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return propagate("annular_fin_efficiency_convective_tip", new String[] {"inner_mr", "outer_mr", "tip_parameter"}, 0, 0, value, stdDev, correlation);
+    }
+    // END GENERATED UNCERTAINTY OVERLOADS
 }
