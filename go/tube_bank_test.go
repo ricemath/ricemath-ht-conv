@@ -230,7 +230,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 
 // pendingGo lists, by full name, each Rust `_u` and `_propagate` function that Go does not
 // have yet. The Go row for uncertain numbers empties it.
-func pendingGo() map[string]bool { //nolint:funlen // one literal list of full names, emptied by the Go row
+func pendingGo() map[string]bool {
 	return map[string]bool{}
 }
 
