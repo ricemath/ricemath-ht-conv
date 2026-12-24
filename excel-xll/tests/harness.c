@@ -589,8 +589,8 @@ static void measured_replay(HMODULE library) {
     const double near_limit[9] = {10000, 0.7, 5, 0};
     const XLOPER12 *row = invoke_u(address, near_limit, 4);
     check(row != NULL && row->xltype == xltypeMulti && equal(&row->val.array.lparray[2], "near_limit: re"), "near_limit note names the input");
-    const double far[9] = {100000, 0.7, 5, 0};
-    row = invoke_u(address, far, 4);
+    const double distant[9] = {100000, 0.7, 5, 0};
+    row = invoke_u(address, distant, 4);
     check(row != NULL && row->xltype == xltypeMulti && equal(&row->val.array.lparray[2], ""), "empty note");
     const double exact[9] = {100000, 0.7, 0, 0};
     row = invoke_u(address, exact, 4);
