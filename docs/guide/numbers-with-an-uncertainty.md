@@ -42,7 +42,10 @@ Ok(())
 <!-- expected output of the Rust example -->
 
 ```text
-EXPECTED
+plain Nu = 56.3531
+uncertain Nu = 56.3531
+std_dev = 0.4508
+32.62503215482626 +/- 0.25841609627585155 (warning: near_limit: re)
 ```
 
 Python and R use the same function name. The table shows both calls side by side.

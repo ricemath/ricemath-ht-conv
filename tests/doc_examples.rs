@@ -607,3 +607,24 @@ fn readme_function_examples_print_what_the_page_shows() {
     }
     assert!(count >= 31, "only {count} function sections");
 }
+
+// Given the Rust example of the uncertainty guide, when it runs, then it makes no error.
+#[test]
+fn numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::Measured;
+    use ricemath_ht_conv::internal_classic::{colburn_nusselt, colburn_nusselt_u};
+    use std::io::Write;
+
+    // Plain call: numbers in, an Estimate out.
+    let plain = colburn_nusselt(2.0e4_f64, 0.7)?;
+    // Uncertain call: one measured number for each input, in the same order.
+    let re = Measured::new(2.0e4_f64, 200.0)?;
+    let uncertain = colburn_nusselt_u(re, Measured::exact(0.7))?;
+    writeln!(std::io::stdout(), "plain Nu = {:.4}", plain.value)?;
+    writeln!(std::io::stdout(), "uncertain Nu = {:.4}", uncertain.value)?;
+    writeln!(std::io::stdout(), "std_dev = {:.4}", uncertain.std_dev)?;
+    // A warning: re is 10 100, and 2 std_dev below it leaves the good range.
+    let low = colburn_nusselt_u(Measured::new(1.01e4_f64, 100.0)?, Measured::exact(0.7))?;
+    writeln!(std::io::stdout(), "{low}")?;
+    Ok(())
+}
