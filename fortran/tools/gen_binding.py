@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_htconv.h"
+UHEADER = ROOT / "capi/include/ricemath_ht_conv_uncertain_calls.h"
 HAND = {"error_kind", "error_kind_name", "version"}
 KIND = {"double": "real(c_double)", "float": "real(c_float)",
         "int32_t": "integer(c_int32_t)", "uint32_t": "integer(c_int32_t)"}
@@ -28,6 +29,31 @@ FIXED_TYPES = """
     real(c_float) :: value = 0.0_c_float
     integer(c_int32_t) :: out_of_range = 0_c_int32_t
   end type htconv_estimate_f32
+  !> A measured number: a value and its standard deviation (0 for an exact input).
+  type, bind(C) :: htconv_measured
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type htconv_measured
+  type, bind(C) :: htconv_measured_f32
+    real(c_float) :: value = 0.0_c_float
+    real(c_float) :: std_dev = 0.0_c_float
+  end type htconv_measured_f32
+  !> Result of a measured call: value, standard deviation, the gradient (one entry for each
+  !> measured input, in the plain order) and the note (0: nothing to report; else
+  !> kind + 256 * (k + 1), kind 1 near_limit, kind 2 unavailable, k the zero-based input).
+  !> Use htconv_note_text(note) for the text.
+  type :: htconv_uncertain_result
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0_c_int32_t
+    real(c_double), allocatable :: gradient(:)
+  end type htconv_uncertain_result
+  type :: htconv_uncertain_result_f32
+    real(c_float) :: value = 0.0_c_float
+    real(c_float) :: std_dev = 0.0_c_float
+    integer(c_int32_t) :: note = 0_c_int32_t
+    real(c_float), allocatable :: gradient(:)
+  end type htconv_uncertain_result_f32
   !> Detail of an error: the code, which members are set, and the name and reason texts.
   type, bind(C) :: htconv_error_detail
     integer(c_int32_t) :: code = 0_c_int32_t
@@ -53,6 +79,11 @@ FIXED_TYPES = """
       integer(c_int32_t), value :: code
       type(c_ptr) :: text
     end function c_error_kind_name
+    function c_note_text(note) bind(C, name="rm_ht_conv_note_text") result(text)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: text
+    end function c_note_text
     function c_version() bind(C, name="rm_htconv_version") result(text)
       import :: c_ptr
       type(c_ptr) :: text
@@ -76,6 +107,27 @@ contains
     character(len=:), allocatable :: text
     text = from_c(c_error_kind_name(code))
   end function htconv_error_kind_name
+
+  !> The text of a note of a measured result ("" for note 0).
+  function htconv_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = from_c(c_note_text(note))
+  end function htconv_note_text
+
+  !> Fill detail with a status 8 (bad correlation matrix) text.
+  subroutine set_bad_corr(detail)
+    type(htconv_error_detail), intent(inout) :: detail
+    character(len=*), parameter :: reason = "corr must be an n by n matrix"
+    integer :: i
+    detail%code = 8_c_int32_t
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    detail%field(1:4) = ["c", "o", "r", "r"]
+    do i = 1, len(reason)
+      detail%reason(i) = reason(i:i)
+    end do
+  end subroutine set_bad_corr
 
   !> The version of the C library.
   function htconv_version() result(text)
@@ -150,7 +202,123 @@ def parse(text: str) -> list[tuple[str, list[tuple[str, str]], str]]:
     return out
 
 
-def module(funcs: list) -> str:
+def parse_u(text: str) -> dict:
+    """Return {name: leading} for each _propagate function (leading: the fixed choice is first)."""
+    out = {}
+    for m in re.finditer(r"(?m)^int32_t rm_ht_conv_(\w+)_propagate\((.*)\);$", text):
+        name, params = m.groups()
+        out[name] = params.startswith("int32_t ")
+    return out
+
+
+def uncertain_parts(funcs: list, ufuncs: dict) -> tuple[list, list, list]:
+    """Return (C bindings, generic interfaces, measured procedures)."""
+    cint, gen, procs = [], [], []
+    for name, args, prec in funcs:
+        if name not in ufuncs:
+            continue
+        cpn = f"cp{len(cint) + 1}"
+        f32 = prec == "f32"
+        k, mt, rt = ("32", "htconv_measured_f32", "htconv_uncertain_result_f32") if f32 else (
+            "64", "htconv_measured", "htconv_uncertain_result")
+        rk = "c_float" if f32 else "c_double"
+        reals = [a for ct, a in args if ct in ("double", "float")]
+        fixed = [a for ct, a in args if ct not in ("double", "float")]
+        iface = "prop" + k + ("_lead" if fixed and ufuncs[name] else "_tail" if fixed else "")
+        sp = name + "_measured"
+        cint.append(f'  procedure({iface}), bind(C, name="rm_ht_conv_{name}_propagate") :: {cpn}')
+        one = f"  interface {name}; module procedure {name}, {sp}; end interface"
+        if len(one) > 120:
+            one = f"  interface {name}; module procedure {name}, &\n      {sp}; end interface"
+        gen.append(one)
+        plist = [a for _, a in args] + ["result", "status", "detail", "corr"]
+        procs += ["", f"  !> {name} with measured inputs and an optional n by n correlation matrix.",
+                  f"  subroutine {sp}({', '.join(plist)})",
+                  f"    type({mt}), intent(in) :: {', '.join(reals)}"]
+        if fixed:
+            procs.append(f"    integer(c_int32_t), intent(in) :: {', '.join(fixed)}")
+        procs += [f"    type({rt}), intent(inout) :: result",
+                  "    integer(c_int32_t), intent(out) :: status",
+                  "    type(htconv_error_detail), intent(out), optional :: detail",
+                  f"    real({rk}), intent(in), optional :: corr(:,:)"]
+        which = "f_lead" if iface.endswith("lead") else "f_tail" if iface.endswith("tail") else "f"
+        fx = f", fixed={fixed[0]}" if fixed else ""
+        procs += [f"    call run{k}({which}={cpn}, v=[{', '.join(a + '%value' for a in reals)}], &",
+                  f"        s=[{', '.join(a + '%std_dev' for a in reals)}]{fx}, corr=corr, &",
+                  "        result=result, status=status, detail=detail)",
+                  f"  end subroutine {sp}"]
+    return cint, gen, procs
+
+
+def helper_block() -> list:
+    """The abstract interfaces and the run helpers of the measured procedures."""
+    out = ["  abstract interface"]
+    for k, rk in (("64", "c_double"), ("32", "c_float")):
+        for v, pre, post in (("", "", ""), ("_lead", "fixed, ", ""), ("_tail", "", ", fixed")):
+            out += [f"    function prop{k}{v}({pre}value, std_dev, corr, ov, os, note, grad{post}, detail) &",
+                    "        bind(C) result(code)",
+                    f"      import :: {rk}, c_int32_t, c_ptr, htconv_error_detail",
+                    f"      real({rk}), intent(in) :: value(*), std_dev(*)",
+                    "      type(c_ptr), value :: corr",
+                    f"      real({rk}), intent(out) :: ov, os, grad(*)",
+                    "      integer(c_int32_t), intent(out) :: note"]
+            if v:
+                out.append("      integer(c_int32_t), value :: fixed")
+            out += ["      type(htconv_error_detail), intent(inout) :: detail",
+                    "      integer(c_int32_t) :: code", f"    end function prop{k}{v}"]
+    return out + ["  end interface"]
+
+
+def run_procs() -> list:
+    """The helpers that call a C _propagate function (one for each precision)."""
+    out = []
+    for k, rk, rt in (("64", "c_double", "htconv_uncertain_result"),
+                      ("32", "c_float", "htconv_uncertain_result_f32")):
+        out += ["", f"  !> Call a C _propagate function (f, f_lead or f_tail) and fill result.",
+                f"  subroutine run{k}(f, f_lead, f_tail, fixed, v, s, corr, result, status, detail)",
+                f"    procedure(prop{k}), optional :: f",
+                f"    procedure(prop{k}_lead), optional :: f_lead",
+                f"    procedure(prop{k}_tail), optional :: f_tail",
+                "    integer(c_int32_t), intent(in), optional :: fixed",
+                f"    real({rk}), intent(in) :: v(:), s(:)",
+                f"    real({rk}), intent(in), optional :: corr(:,:)",
+                f"    type({rt}), intent(inout) :: result",
+                "    integer(c_int32_t), intent(out) :: status",
+                "    type(htconv_error_detail), intent(out), optional :: detail",
+                f"    real({rk}), target :: c(size(v) * size(v))",
+                f"    real({rk}) :: g(size(v)), ov, os",
+                "    integer(c_int32_t) :: note",
+                "    type(c_ptr) :: cp",
+                "    type(htconv_error_detail) :: local",
+                "    cp = c_null_ptr",
+                "    if (present(corr)) then",
+                "      if (size(corr, 1) /= size(v) .or. size(corr, 2) /= size(v)) then",
+                "        call set_bad_corr(local)",
+                "        status = 8_c_int32_t",
+                "        if (present(detail)) detail = local",
+                "        return",
+                "      end if",
+                "      c = reshape(transpose(corr), [size(c)])",
+                "      cp = c_loc(c)",
+                "    end if",
+                "    if (present(f_lead)) then",
+                "      status = f_lead(fixed, v, s, cp, ov, os, note, g, local)",
+                "    else if (present(f_tail)) then",
+                "      status = f_tail(v, s, cp, ov, os, note, g, fixed, local)",
+                "    else",
+                "      status = f(v, s, cp, ov, os, note, g, local)",
+                "    end if",
+                "    if (present(detail)) detail = local",
+                "    if (status /= 0_c_int32_t) return",
+                "    result%value = ov",
+                "    result%std_dev = os",
+                "    result%note = note",
+                "    result%gradient = g",
+                f"  end subroutine run{k}"]
+    return out
+
+
+def module(funcs: list, ufuncs: dict) -> str:
     """Build src/ricemath_htconv.f90."""
     lines = [
         "! Generated by python3 -I fortran/tools/gen_binding.py. Do not edit by hand.",
@@ -161,7 +329,9 @@ def module(funcs: list) -> str:
         "  private",
         "  public :: htconv_estimate, htconv_estimate_f32, htconv_error_detail",
         "  public :: htconv_error_kind, htconv_error_kind_name, htconv_version",
-        "  public :: htconv_detail_field, htconv_detail_reason",
+        "  public :: htconv_detail_field, htconv_detail_reason, htconv_note_text",
+        "  public :: htconv_measured, htconv_measured_f32",
+        "  public :: htconv_uncertain_result, htconv_uncertain_result_f32",
     ]
     names = [f[0] for f in funcs]
     lines.extend(f"  public :: {name}" for name in names)
@@ -180,7 +350,10 @@ def module(funcs: list) -> str:
                       "      type(htconv_error_detail), intent(inout) :: detail",
                       "      integer(c_int32_t) :: code",
                       f"    end function c_{name}"))
-    lines.extend(("  end interface", FIXED_PROCS.rstrip("\n")))
+    cint, gen, uprocs = uncertain_parts(funcs, ufuncs)
+    lines += ["  end interface", *helper_block(), *cint, "",
+              "  ! Same-name generics: the plain specific and the measured specific.", *gen,
+              FIXED_PROCS.rstrip("\n")]
     for name, args, prec in funcs:
         est = "htconv_estimate" if prec == "f64" else "htconv_estimate_f32"
         arglist = ", ".join([x for _, x in args] + ["result", "status", "detail"])
@@ -197,11 +370,12 @@ def module(funcs: list) -> str:
         lines += [f"    status = c_{name}({carg})",
                   "    if (present(detail)) detail = local",
                   f"  end subroutine {name}"]
+    lines += uprocs + run_procs()
     lines += ["", "end module ricemath_htconv"]
     return "\n".join(lines) + "\n"
 
 
-def dispatch(funcs: list) -> str:
+def dispatch(funcs: list, ufuncs: dict) -> str:
     """Build test/replay_dispatch.f90: call any function by name with real values."""
     base = [f for f in funcs if f[2] == "f64"]
     a = [
@@ -213,7 +387,7 @@ def dispatch(funcs: list) -> str:
         "  use ricemath_htconv",
         "  implicit none",
         "  private",
-        "  public :: function_names, arity, call_by_name",
+        "  public :: function_names, arity, call_by_name, call_measured",
         f"  integer, parameter, public :: n_functions = {len(base)}",
         "contains",
         "  function function_names() result(names)",
@@ -272,8 +446,70 @@ def dispatch(funcs: list) -> str:
                       f"        out_of_range = {est}%out_of_range"))
         a.append("      end if")
     a += ["    case default", "      found = .false.", "    end select",
-          "  end subroutine call_by_name",
-          "  !> A non-negative whole number as a count; else 0.",
+          "  end subroutine call_by_name"]
+    a += ["  !> Call the measured form of `name` (the f32 form when single is true). v holds all",
+          "  !> arguments in the plain order (a fixed choice as 0 or 1); sd holds the std_dev of each.",
+          "  subroutine call_measured(name, single, v, sd, corr, value, std_dev, note, grad, status, &",
+          "      detail, found)",
+          "    character(len=*), intent(in) :: name",
+          "    logical, intent(in) :: single",
+          "    real(c_double), intent(in) :: v(:), sd(:)",
+          "    real(c_double), allocatable, intent(in) :: corr(:,:)",
+          "    real(c_double), intent(out) :: value, std_dev, grad(:)",
+          "    integer(c_int32_t), intent(out) :: note, status",
+          "    type(htconv_error_detail), intent(out) :: detail",
+          "    logical, intent(out) :: found",
+          "    type(htconv_uncertain_result) :: r64",
+          "    type(htconv_uncertain_result_f32) :: r32",
+          "    type(htconv_measured) :: m(size(v))",
+          "    type(htconv_measured_f32) :: m32(size(v))",
+          "    real(c_float), allocatable :: c32(:,:)",
+          "    integer :: k",
+          "    found = .true.",
+          "    value = 0.0_c_double",
+          "    std_dev = 0.0_c_double",
+          "    note = 0_c_int32_t",
+          "    grad = 0.0_c_double",
+          "    status = 0_c_int32_t",
+          "    do k = 1, size(v)",
+          "      m(k) = htconv_measured(v(k), sd(k))",
+          "      m32(k) = htconv_measured_f32(real(v(k), c_float), real(sd(k), c_float))",
+          "    end do",
+          "    if (allocated(corr)) c32 = real(corr, c_float)",
+          "    select case (trim(name))"]
+    for name, args, _ in base:
+        if name not in ufuncs:
+            continue
+        a.append(f"    case ('{name}')")
+        for prec in ("f64", "f32"):
+            fname = name if prec == "f64" else name + "_f32"
+            ex = []
+            for k, (ct, an) in enumerate(args, 1):
+                if ct in ("double", "float"):
+                    ex.append(f"m({k})" if prec == "f64" else f"m32({k})")
+                else:
+                    ex.append(f"int(v({k}), c_int32_t)")
+            a.append("      if (.not. single) then" if prec == "f64" else "      else")
+            a.append(f"        call {fname}({', '.join(ex)}, &")
+            r, c = ("r64", "corr") if prec == "f64" else ("r32", "c32")
+            a.append(f"            {r}, status, detail, {c})")
+        a.append("      end if")
+    a += ["    case default", "      found = .false.", "      return",
+          "    end select",
+          "    if (status /= 0_c_int32_t) return",
+          "    if (.not. single) then",
+          "      value = r64%value",
+          "      std_dev = r64%std_dev",
+          "      note = r64%note",
+          "      grad(1:size(r64%gradient)) = r64%gradient",
+          "    else",
+          "      value = real(r32%value, c_double)",
+          "      std_dev = real(r32%std_dev, c_double)",
+          "      note = r32%note",
+          "      grad(1:size(r32%gradient)) = real(r32%gradient, c_double)",
+          "    end if",
+          "  end subroutine call_measured"]
+    a += ["  !> A non-negative whole number as a count; else 0.",
           "  function to_count(x) result(n)",
           "    real(c_double), intent(in) :: x",
           "    integer(c_int32_t) :: n",
@@ -292,8 +528,9 @@ def dispatch(funcs: list) -> str:
 def main() -> int:
     """Write the generated files, or with --check compare them."""
     funcs = parse(HEADER.read_text(encoding="utf-8"))
-    files = {ROOT / "fortran/src/ricemath_htconv.f90": module(funcs),
-             ROOT / "fortran/test/replay_dispatch.f90": dispatch(funcs)}
+    ufuncs = parse_u(UHEADER.read_text(encoding="utf-8"))
+    files = {ROOT / "fortran/src/ricemath_htconv.f90": module(funcs, ufuncs),
+             ROOT / "fortran/test/replay_dispatch.f90": dispatch(funcs, ufuncs)}
     bad = 0
     for path, text in files.items():
         if "--check" in sys.argv:

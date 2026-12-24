@@ -6,7 +6,9 @@ module ricemath_htconv
   private
   public :: htconv_estimate, htconv_estimate_f32, htconv_error_detail
   public :: htconv_error_kind, htconv_error_kind_name, htconv_version
-  public :: htconv_detail_field, htconv_detail_reason
+  public :: htconv_detail_field, htconv_detail_reason, htconv_note_text
+  public :: htconv_measured, htconv_measured_f32
+  public :: htconv_uncertain_result, htconv_uncertain_result_f32
   public :: dittus_boelter_nusselt
   public :: dittus_boelter_nusselt_f32
   public :: gnielinski_nusselt
@@ -153,6 +155,31 @@ module ricemath_htconv
     real(c_float) :: value = 0.0_c_float
     integer(c_int32_t) :: out_of_range = 0_c_int32_t
   end type htconv_estimate_f32
+  !> A measured number: a value and its standard deviation (0 for an exact input).
+  type, bind(C) :: htconv_measured
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type htconv_measured
+  type, bind(C) :: htconv_measured_f32
+    real(c_float) :: value = 0.0_c_float
+    real(c_float) :: std_dev = 0.0_c_float
+  end type htconv_measured_f32
+  !> Result of a measured call: value, standard deviation, the gradient (one entry for each
+  !> measured input, in the plain order) and the note (0: nothing to report; else
+  !> kind + 256 * (k + 1), kind 1 near_limit, kind 2 unavailable, k the zero-based input).
+  !> Use htconv_note_text(note) for the text.
+  type :: htconv_uncertain_result
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0_c_int32_t
+    real(c_double), allocatable :: gradient(:)
+  end type htconv_uncertain_result
+  type :: htconv_uncertain_result_f32
+    real(c_float) :: value = 0.0_c_float
+    real(c_float) :: std_dev = 0.0_c_float
+    integer(c_int32_t) :: note = 0_c_int32_t
+    real(c_float), allocatable :: gradient(:)
+  end type htconv_uncertain_result_f32
   !> Detail of an error: the code, which members are set, and the name and reason texts.
   type, bind(C) :: htconv_error_detail
     integer(c_int32_t) :: code = 0_c_int32_t
@@ -178,6 +205,11 @@ module ricemath_htconv
       integer(c_int32_t), value :: code
       type(c_ptr) :: text
     end function c_error_kind_name
+    function c_note_text(note) bind(C, name="rm_ht_conv_note_text") result(text)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: text
+    end function c_note_text
     function c_version() bind(C, name="rm_htconv_version") result(text)
       import :: c_ptr
       type(c_ptr) :: text
@@ -1325,6 +1357,425 @@ module ricemath_htconv
       integer(c_int32_t) :: code
     end function c_annular_fin_efficiency_convective_tip_f32
   end interface
+  abstract interface
+    function prop64(value, std_dev, corr, ov, os, note, grad, detail) &
+        bind(C) result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: ov, os, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function prop64
+    function prop64_lead(fixed, value, std_dev, corr, ov, os, note, grad, detail) &
+        bind(C) result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: ov, os, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      integer(c_int32_t), value :: fixed
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function prop64_lead
+    function prop64_tail(value, std_dev, corr, ov, os, note, grad, fixed, detail) &
+        bind(C) result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: ov, os, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      integer(c_int32_t), value :: fixed
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function prop64_tail
+    function prop32(value, std_dev, corr, ov, os, note, grad, detail) &
+        bind(C) result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: ov, os, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function prop32
+    function prop32_lead(fixed, value, std_dev, corr, ov, os, note, grad, detail) &
+        bind(C) result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: ov, os, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      integer(c_int32_t), value :: fixed
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function prop32_lead
+    function prop32_tail(value, std_dev, corr, ov, os, note, grad, fixed, detail) &
+        bind(C) result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: ov, os, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      integer(c_int32_t), value :: fixed
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function prop32_tail
+  end interface
+  procedure(prop64_tail), bind(C, name="rm_ht_conv_dittus_boelter_nusselt_propagate") :: cp1
+  procedure(prop32_tail), bind(C, name="rm_ht_conv_dittus_boelter_nusselt_f32_propagate") :: cp2
+  procedure(prop64), bind(C, name="rm_ht_conv_gnielinski_nusselt_propagate") :: cp3
+  procedure(prop32), bind(C, name="rm_ht_conv_gnielinski_nusselt_f32_propagate") :: cp4
+  procedure(prop64), bind(C, name="rm_ht_conv_petukhov_friction_factor_propagate") :: cp5
+  procedure(prop32), bind(C, name="rm_ht_conv_petukhov_friction_factor_f32_propagate") :: cp6
+  procedure(prop64), bind(C, name="rm_ht_conv_sieder_tate_turbulent_nusselt_propagate") :: cp7
+  procedure(prop32), bind(C, name="rm_ht_conv_sieder_tate_turbulent_nusselt_f32_propagate") :: cp8
+  procedure(prop64), bind(C, name="rm_ht_conv_colburn_nusselt_propagate") :: cp9
+  procedure(prop32), bind(C, name="rm_ht_conv_colburn_nusselt_f32_propagate") :: cp10
+  procedure(prop64), bind(C, name="rm_ht_conv_petukhov_nusselt_propagate") :: cp11
+  procedure(prop32), bind(C, name="rm_ht_conv_petukhov_nusselt_f32_propagate") :: cp12
+  procedure(prop64), bind(C, name="rm_ht_conv_hausen_nusselt_propagate") :: cp13
+  procedure(prop32), bind(C, name="rm_ht_conv_hausen_nusselt_f32_propagate") :: cp14
+  procedure(prop64), bind(C, name="rm_ht_conv_sieder_tate_laminar_nusselt_propagate") :: cp15
+  procedure(prop32), bind(C, name="rm_ht_conv_sieder_tate_laminar_nusselt_f32_propagate") :: cp16
+  procedure(prop64), bind(C, name="rm_ht_conv_flat_plate_laminar_local_nusselt_propagate") :: cp17
+  procedure(prop32), bind(C, name="rm_ht_conv_flat_plate_laminar_local_nusselt_f32_propagate") :: cp18
+  procedure(prop64), bind(C, name="rm_ht_conv_flat_plate_laminar_average_nusselt_propagate") :: cp19
+  procedure(prop32), bind(C, name="rm_ht_conv_flat_plate_laminar_average_nusselt_f32_propagate") :: cp20
+  procedure(prop64), bind(C, name="rm_ht_conv_flat_plate_turbulent_local_nusselt_propagate") :: cp21
+  procedure(prop32), bind(C, name="rm_ht_conv_flat_plate_turbulent_local_nusselt_f32_propagate") :: cp22
+  procedure(prop64), bind(C, name="rm_ht_conv_flat_plate_mixed_average_nusselt_propagate") :: cp23
+  procedure(prop32), bind(C, name="rm_ht_conv_flat_plate_mixed_average_nusselt_f32_propagate") :: cp24
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_ozoe_flat_plate_local_nusselt_propagate") :: cp25
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_ozoe_flat_plate_local_nusselt_f32_propagate") :: cp26
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_bernstein_cylinder_nusselt_propagate") :: cp27
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_bernstein_cylinder_nusselt_f32_propagate") :: cp28
+  procedure(prop64), bind(C, name="rm_ht_conv_zukauskas_cylinder_nusselt_propagate") :: cp29
+  procedure(prop32), bind(C, name="rm_ht_conv_zukauskas_cylinder_nusselt_f32_propagate") :: cp30
+  procedure(prop64), bind(C, name="rm_ht_conv_whitaker_sphere_nusselt_propagate") :: cp31
+  procedure(prop32), bind(C, name="rm_ht_conv_whitaker_sphere_nusselt_f32_propagate") :: cp32
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_nusselt_propagate") :: cp33
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_nusselt_f32_propagate") :: cp34
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_laminar_nusselt_propagate") :: cp35
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_laminar_nusselt_f32_propagate") :: cp36
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_chu_horizontal_cylinder_nusselt_propagate") :: cp37
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_chu_horizontal_cylinder_nusselt_f32_propagate") :: cp38
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_sphere_natural_nusselt_propagate") :: cp39
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_sphere_natural_nusselt_f32_propagate") :: cp40
+  procedure(prop64), bind(C, name="rm_ht_conv_horizontal_plate_upper_hot_nusselt_propagate") :: cp41
+  procedure(prop32), bind(C, name="rm_ht_conv_horizontal_plate_upper_hot_nusselt_f32_propagate") :: cp42
+  procedure(prop64), bind(C, name="rm_ht_conv_horizontal_plate_lower_hot_nusselt_propagate") :: cp43
+  procedure(prop32), bind(C, name="rm_ht_conv_horizontal_plate_lower_hot_nusselt_f32_propagate") :: cp44
+  procedure(prop64), bind(C, name="rm_ht_conv_hollands_horizontal_enclosure_nusselt_propagate") :: cp45
+  procedure(prop32), bind(C, name="rm_ht_conv_hollands_horizontal_enclosure_nusselt_f32_propagate") :: cp46
+  procedure(prop64), bind(C, name="rm_ht_conv_globe_dropkin_horizontal_enclosure_nusselt_propagate") :: cp47
+  procedure(prop32), bind(C, name="rm_ht_conv_globe_dropkin_horizontal_enclosure_nusselt_f32_propagate") :: cp48
+  procedure(prop64), bind(C, name="rm_ht_conv_catton_vertical_enclosure_nusselt_propagate") :: cp49
+  procedure(prop32), bind(C, name="rm_ht_conv_catton_vertical_enclosure_nusselt_f32_propagate") :: cp50
+  procedure(prop64), bind(C, name="rm_ht_conv_macgregor_emery_vertical_enclosure_nusselt_propagate") :: cp51
+  procedure(prop32), bind(C, name="rm_ht_conv_macgregor_emery_vertical_enclosure_nusselt_f32_propagate") :: cp52
+  procedure(prop64), bind(C, name="rm_ht_conv_concentric_cylinders_conductivity_ratio_propagate") :: cp53
+  procedure(prop32), bind(C, name="rm_ht_conv_concentric_cylinders_conductivity_ratio_f32_propagate") :: cp54
+  procedure(prop64), bind(C, name="rm_ht_conv_concentric_spheres_conductivity_ratio_propagate") :: cp55
+  procedure(prop32), bind(C, name="rm_ht_conv_concentric_spheres_conductivity_ratio_f32_propagate") :: cp56
+  procedure(prop64_lead), bind(C, name="rm_ht_conv_zukauskas_tube_bank_nusselt_propagate") :: cp57
+  procedure(prop32_lead), bind(C, name="rm_ht_conv_zukauskas_tube_bank_nusselt_f32_propagate") :: cp58
+  procedure(prop64_lead), bind(C, name="rm_ht_conv_tube_bank_max_velocity_ratio_propagate") :: cp59
+  procedure(prop32_lead), bind(C, name="rm_ht_conv_tube_bank_max_velocity_ratio_f32_propagate") :: cp60
+  procedure(prop64), bind(C, name="rm_ht_conv_fand_cylinder_nusselt_propagate") :: cp61
+  procedure(prop32), bind(C, name="rm_ht_conv_fand_cylinder_nusselt_f32_propagate") :: cp62
+  procedure(prop64), bind(C, name="rm_ht_conv_perkins_leppert_cylinder_nusselt_propagate") :: cp63
+  procedure(prop32), bind(C, name="rm_ht_conv_perkins_leppert_cylinder_nusselt_f32_propagate") :: cp64
+  procedure(prop64), bind(C, name="rm_ht_conv_sanitjai_goldstein_cylinder_nusselt_propagate") :: cp65
+  procedure(prop32), bind(C, name="rm_ht_conv_sanitjai_goldstein_cylinder_nusselt_f32_propagate") :: cp66
+  procedure(prop64), bind(C, name="rm_ht_conv_flat_plate_laminar_heat_flux_local_nusselt_propagate") :: cp67
+  procedure(prop32), bind(C, name="rm_ht_conv_flat_plate_laminar_heat_flux_local_nusselt_f32_propagate") :: cp68
+  procedure(prop64), bind(C, name="rm_ht_conv_flat_plate_turbulent_heat_flux_local_nusselt_propagate") :: cp69
+  procedure(prop32), bind(C, name="rm_ht_conv_flat_plate_turbulent_heat_flux_local_nusselt_f32_propagate") :: cp70
+  procedure(prop64), bind(C, name="rm_ht_conv_churchill_ozoe_heat_flux_local_nusselt_propagate") :: cp71
+  procedure(prop32), bind(C, name="rm_ht_conv_churchill_ozoe_heat_flux_local_nusselt_f32_propagate") :: cp72
+  procedure(prop64), bind(C, name="rm_ht_conv_unheated_start_laminar_factor_propagate") :: cp73
+  procedure(prop32), bind(C, name="rm_ht_conv_unheated_start_laminar_factor_f32_propagate") :: cp74
+  procedure(prop64), bind(C, name="rm_ht_conv_unheated_start_turbulent_factor_propagate") :: cp75
+  procedure(prop32), bind(C, name="rm_ht_conv_unheated_start_turbulent_factor_f32_propagate") :: cp76
+  procedure(prop64), bind(C, name="rm_ht_conv_seban_shimazaki_nusselt_propagate") :: cp77
+  procedure(prop32), bind(C, name="rm_ht_conv_seban_shimazaki_nusselt_f32_propagate") :: cp78
+  procedure(prop64), bind(C, name="rm_ht_conv_skupinski_nusselt_propagate") :: cp79
+  procedure(prop32), bind(C, name="rm_ht_conv_skupinski_nusselt_f32_propagate") :: cp80
+  procedure(prop64), bind(C, name="rm_ht_conv_lyon_nusselt_propagate") :: cp81
+  procedure(prop32), bind(C, name="rm_ht_conv_lyon_nusselt_f32_propagate") :: cp82
+  procedure(prop64), bind(C, name="rm_ht_conv_vdi_laminar_mean_nusselt_t_propagate") :: cp83
+  procedure(prop32), bind(C, name="rm_ht_conv_vdi_laminar_mean_nusselt_t_f32_propagate") :: cp84
+  procedure(prop64), bind(C, name="rm_ht_conv_shah_entry_mean_nusselt_t_propagate") :: cp85
+  procedure(prop32), bind(C, name="rm_ht_conv_shah_entry_mean_nusselt_t_f32_propagate") :: cp86
+  procedure(prop64), bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_t_propagate") :: cp87
+  procedure(prop32), bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_t_f32_propagate") :: cp88
+  procedure(prop64), bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_h1_propagate") :: cp89
+  procedure(prop32), bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_h1_f32_propagate") :: cp90
+  procedure(prop64), bind(C, name="rm_ht_conv_rectangular_hydraulic_diameter_propagate") :: cp91
+  procedure(prop32), bind(C, name="rm_ht_conv_rectangular_hydraulic_diameter_f32_propagate") :: cp92
+  procedure(prop64), bind(C, name="rm_ht_conv_haaland_friction_factor_propagate") :: cp93
+  procedure(prop32), bind(C, name="rm_ht_conv_haaland_friction_factor_f32_propagate") :: cp94
+  procedure(prop64), bind(C, name="rm_ht_conv_swamee_jain_friction_factor_propagate") :: cp95
+  procedure(prop32), bind(C, name="rm_ht_conv_swamee_jain_friction_factor_f32_propagate") :: cp96
+  procedure(prop64), bind(C, name="rm_ht_conv_colebrook_friction_factor_propagate") :: cp97
+  procedure(prop32), bind(C, name="rm_ht_conv_colebrook_friction_factor_f32_propagate") :: cp98
+  procedure(prop64_tail), bind(C, name="rm_ht_conv_mixed_convection_nusselt_propagate") :: cp99
+  procedure(prop32_tail), bind(C, name="rm_ht_conv_mixed_convection_nusselt_f32_propagate") :: cp100
+  procedure(prop64), bind(C, name="rm_ht_conv_richardson_number_propagate") :: cp101
+  procedure(prop32), bind(C, name="rm_ht_conv_richardson_number_f32_propagate") :: cp102
+  procedure(prop64), bind(C, name="rm_ht_conv_popiel_churchill_vertical_cylinder_nusselt_propagate") :: cp103
+  procedure(prop32), bind(C, name="rm_ht_conv_popiel_churchill_vertical_cylinder_nusselt_f32_propagate") :: cp104
+  procedure(prop64), bind(C, name="rm_ht_conv_kuehn_goldstein_horizontal_cylinder_nusselt_propagate") :: cp105
+  procedure(prop32), bind(C, name="rm_ht_conv_kuehn_goldstein_horizontal_cylinder_nusselt_f32_propagate") :: cp106
+  procedure(prop64), bind(C, name="rm_ht_conv_straight_fin_efficiency_adiabatic_tip_propagate") :: cp107
+  procedure(prop32), bind(C, name="rm_ht_conv_straight_fin_efficiency_adiabatic_tip_f32_propagate") :: cp108
+  procedure(prop64), bind(C, name="rm_ht_conv_straight_fin_efficiency_convective_tip_propagate") :: cp109
+  procedure(prop32), bind(C, name="rm_ht_conv_straight_fin_efficiency_convective_tip_f32_propagate") :: cp110
+  procedure(prop64), bind(C, name="rm_ht_conv_pin_fin_efficiency_adiabatic_tip_propagate") :: cp111
+  procedure(prop32), bind(C, name="rm_ht_conv_pin_fin_efficiency_adiabatic_tip_f32_propagate") :: cp112
+  procedure(prop64), bind(C, name="rm_ht_conv_pin_fin_efficiency_convective_tip_propagate") :: cp113
+  procedure(prop32), bind(C, name="rm_ht_conv_pin_fin_efficiency_convective_tip_f32_propagate") :: cp114
+  procedure(prop64), bind(C, name="rm_ht_conv_corrected_fin_length_propagate") :: cp115
+  procedure(prop32), bind(C, name="rm_ht_conv_corrected_fin_length_f32_propagate") :: cp116
+  procedure(prop64), bind(C, name="rm_ht_conv_overall_surface_efficiency_propagate") :: cp117
+  procedure(prop32), bind(C, name="rm_ht_conv_overall_surface_efficiency_f32_propagate") :: cp118
+  procedure(prop64), bind(C, name="rm_ht_conv_annular_fin_efficiency_adiabatic_tip_propagate") :: cp119
+  procedure(prop32), bind(C, name="rm_ht_conv_annular_fin_efficiency_adiabatic_tip_f32_propagate") :: cp120
+  procedure(prop64), bind(C, name="rm_ht_conv_annular_fin_efficiency_convective_tip_propagate") :: cp121
+  procedure(prop32), bind(C, name="rm_ht_conv_annular_fin_efficiency_convective_tip_f32_propagate") :: cp122
+
+  ! Same-name generics: the plain specific and the measured specific.
+  interface dittus_boelter_nusselt; module procedure dittus_boelter_nusselt, &
+      dittus_boelter_nusselt_measured; end interface
+  interface dittus_boelter_nusselt_f32; module procedure dittus_boelter_nusselt_f32, &
+      dittus_boelter_nusselt_f32_measured; end interface
+  interface gnielinski_nusselt; module procedure gnielinski_nusselt, gnielinski_nusselt_measured; end interface
+  interface gnielinski_nusselt_f32; module procedure gnielinski_nusselt_f32, &
+      gnielinski_nusselt_f32_measured; end interface
+  interface petukhov_friction_factor; module procedure petukhov_friction_factor, &
+      petukhov_friction_factor_measured; end interface
+  interface petukhov_friction_factor_f32; module procedure petukhov_friction_factor_f32, &
+      petukhov_friction_factor_f32_measured; end interface
+  interface sieder_tate_turbulent_nusselt; module procedure sieder_tate_turbulent_nusselt, &
+      sieder_tate_turbulent_nusselt_measured; end interface
+  interface sieder_tate_turbulent_nusselt_f32; module procedure sieder_tate_turbulent_nusselt_f32, &
+      sieder_tate_turbulent_nusselt_f32_measured; end interface
+  interface colburn_nusselt; module procedure colburn_nusselt, colburn_nusselt_measured; end interface
+  interface colburn_nusselt_f32; module procedure colburn_nusselt_f32, colburn_nusselt_f32_measured; end interface
+  interface petukhov_nusselt; module procedure petukhov_nusselt, petukhov_nusselt_measured; end interface
+  interface petukhov_nusselt_f32; module procedure petukhov_nusselt_f32, petukhov_nusselt_f32_measured; end interface
+  interface hausen_nusselt; module procedure hausen_nusselt, hausen_nusselt_measured; end interface
+  interface hausen_nusselt_f32; module procedure hausen_nusselt_f32, hausen_nusselt_f32_measured; end interface
+  interface sieder_tate_laminar_nusselt; module procedure sieder_tate_laminar_nusselt, &
+      sieder_tate_laminar_nusselt_measured; end interface
+  interface sieder_tate_laminar_nusselt_f32; module procedure sieder_tate_laminar_nusselt_f32, &
+      sieder_tate_laminar_nusselt_f32_measured; end interface
+  interface flat_plate_laminar_local_nusselt; module procedure flat_plate_laminar_local_nusselt, &
+      flat_plate_laminar_local_nusselt_measured; end interface
+  interface flat_plate_laminar_local_nusselt_f32; module procedure flat_plate_laminar_local_nusselt_f32, &
+      flat_plate_laminar_local_nusselt_f32_measured; end interface
+  interface flat_plate_laminar_average_nusselt; module procedure flat_plate_laminar_average_nusselt, &
+      flat_plate_laminar_average_nusselt_measured; end interface
+  interface flat_plate_laminar_average_nusselt_f32; module procedure flat_plate_laminar_average_nusselt_f32, &
+      flat_plate_laminar_average_nusselt_f32_measured; end interface
+  interface flat_plate_turbulent_local_nusselt; module procedure flat_plate_turbulent_local_nusselt, &
+      flat_plate_turbulent_local_nusselt_measured; end interface
+  interface flat_plate_turbulent_local_nusselt_f32; module procedure flat_plate_turbulent_local_nusselt_f32, &
+      flat_plate_turbulent_local_nusselt_f32_measured; end interface
+  interface flat_plate_mixed_average_nusselt; module procedure flat_plate_mixed_average_nusselt, &
+      flat_plate_mixed_average_nusselt_measured; end interface
+  interface flat_plate_mixed_average_nusselt_f32; module procedure flat_plate_mixed_average_nusselt_f32, &
+      flat_plate_mixed_average_nusselt_f32_measured; end interface
+  interface churchill_ozoe_flat_plate_local_nusselt; module procedure churchill_ozoe_flat_plate_local_nusselt, &
+      churchill_ozoe_flat_plate_local_nusselt_measured; end interface
+  interface churchill_ozoe_flat_plate_local_nusselt_f32; module procedure churchill_ozoe_flat_plate_local_nusselt_f32, &
+      churchill_ozoe_flat_plate_local_nusselt_f32_measured; end interface
+  interface churchill_bernstein_cylinder_nusselt; module procedure churchill_bernstein_cylinder_nusselt, &
+      churchill_bernstein_cylinder_nusselt_measured; end interface
+  interface churchill_bernstein_cylinder_nusselt_f32; module procedure churchill_bernstein_cylinder_nusselt_f32, &
+      churchill_bernstein_cylinder_nusselt_f32_measured; end interface
+  interface zukauskas_cylinder_nusselt; module procedure zukauskas_cylinder_nusselt, &
+      zukauskas_cylinder_nusselt_measured; end interface
+  interface zukauskas_cylinder_nusselt_f32; module procedure zukauskas_cylinder_nusselt_f32, &
+      zukauskas_cylinder_nusselt_f32_measured; end interface
+  interface whitaker_sphere_nusselt; module procedure whitaker_sphere_nusselt, &
+      whitaker_sphere_nusselt_measured; end interface
+  interface whitaker_sphere_nusselt_f32; module procedure whitaker_sphere_nusselt_f32, &
+      whitaker_sphere_nusselt_f32_measured; end interface
+  interface churchill_chu_vertical_plate_nusselt; module procedure churchill_chu_vertical_plate_nusselt, &
+      churchill_chu_vertical_plate_nusselt_measured; end interface
+  interface churchill_chu_vertical_plate_nusselt_f32; module procedure churchill_chu_vertical_plate_nusselt_f32, &
+      churchill_chu_vertical_plate_nusselt_f32_measured; end interface
+  interface churchill_chu_vertical_plate_laminar_nusselt; module procedure churchill_chu_vertical_plate_laminar_nusselt, &
+      churchill_chu_vertical_plate_laminar_nusselt_measured; end interface
+  interface churchill_chu_vertical_plate_laminar_nusselt_f32; module procedure churchill_chu_vertical_plate_laminar_nusselt_f32, &
+      churchill_chu_vertical_plate_laminar_nusselt_f32_measured; end interface
+  interface churchill_chu_horizontal_cylinder_nusselt; module procedure churchill_chu_horizontal_cylinder_nusselt, &
+      churchill_chu_horizontal_cylinder_nusselt_measured; end interface
+  interface churchill_chu_horizontal_cylinder_nusselt_f32; module procedure churchill_chu_horizontal_cylinder_nusselt_f32, &
+      churchill_chu_horizontal_cylinder_nusselt_f32_measured; end interface
+  interface churchill_sphere_natural_nusselt; module procedure churchill_sphere_natural_nusselt, &
+      churchill_sphere_natural_nusselt_measured; end interface
+  interface churchill_sphere_natural_nusselt_f32; module procedure churchill_sphere_natural_nusselt_f32, &
+      churchill_sphere_natural_nusselt_f32_measured; end interface
+  interface horizontal_plate_upper_hot_nusselt; module procedure horizontal_plate_upper_hot_nusselt, &
+      horizontal_plate_upper_hot_nusselt_measured; end interface
+  interface horizontal_plate_upper_hot_nusselt_f32; module procedure horizontal_plate_upper_hot_nusselt_f32, &
+      horizontal_plate_upper_hot_nusselt_f32_measured; end interface
+  interface horizontal_plate_lower_hot_nusselt; module procedure horizontal_plate_lower_hot_nusselt, &
+      horizontal_plate_lower_hot_nusselt_measured; end interface
+  interface horizontal_plate_lower_hot_nusselt_f32; module procedure horizontal_plate_lower_hot_nusselt_f32, &
+      horizontal_plate_lower_hot_nusselt_f32_measured; end interface
+  interface hollands_horizontal_enclosure_nusselt; module procedure hollands_horizontal_enclosure_nusselt, &
+      hollands_horizontal_enclosure_nusselt_measured; end interface
+  interface hollands_horizontal_enclosure_nusselt_f32; module procedure hollands_horizontal_enclosure_nusselt_f32, &
+      hollands_horizontal_enclosure_nusselt_f32_measured; end interface
+  interface globe_dropkin_horizontal_enclosure_nusselt; module procedure globe_dropkin_horizontal_enclosure_nusselt, &
+      globe_dropkin_horizontal_enclosure_nusselt_measured; end interface
+  interface globe_dropkin_horizontal_enclosure_nusselt_f32; module procedure globe_dropkin_horizontal_enclosure_nusselt_f32, &
+      globe_dropkin_horizontal_enclosure_nusselt_f32_measured; end interface
+  interface catton_vertical_enclosure_nusselt; module procedure catton_vertical_enclosure_nusselt, &
+      catton_vertical_enclosure_nusselt_measured; end interface
+  interface catton_vertical_enclosure_nusselt_f32; module procedure catton_vertical_enclosure_nusselt_f32, &
+      catton_vertical_enclosure_nusselt_f32_measured; end interface
+  interface macgregor_emery_vertical_enclosure_nusselt; module procedure macgregor_emery_vertical_enclosure_nusselt, &
+      macgregor_emery_vertical_enclosure_nusselt_measured; end interface
+  interface macgregor_emery_vertical_enclosure_nusselt_f32; module procedure macgregor_emery_vertical_enclosure_nusselt_f32, &
+      macgregor_emery_vertical_enclosure_nusselt_f32_measured; end interface
+  interface concentric_cylinders_conductivity_ratio; module procedure concentric_cylinders_conductivity_ratio, &
+      concentric_cylinders_conductivity_ratio_measured; end interface
+  interface concentric_cylinders_conductivity_ratio_f32; module procedure concentric_cylinders_conductivity_ratio_f32, &
+      concentric_cylinders_conductivity_ratio_f32_measured; end interface
+  interface concentric_spheres_conductivity_ratio; module procedure concentric_spheres_conductivity_ratio, &
+      concentric_spheres_conductivity_ratio_measured; end interface
+  interface concentric_spheres_conductivity_ratio_f32; module procedure concentric_spheres_conductivity_ratio_f32, &
+      concentric_spheres_conductivity_ratio_f32_measured; end interface
+  interface zukauskas_tube_bank_nusselt; module procedure zukauskas_tube_bank_nusselt, &
+      zukauskas_tube_bank_nusselt_measured; end interface
+  interface zukauskas_tube_bank_nusselt_f32; module procedure zukauskas_tube_bank_nusselt_f32, &
+      zukauskas_tube_bank_nusselt_f32_measured; end interface
+  interface tube_bank_max_velocity_ratio; module procedure tube_bank_max_velocity_ratio, &
+      tube_bank_max_velocity_ratio_measured; end interface
+  interface tube_bank_max_velocity_ratio_f32; module procedure tube_bank_max_velocity_ratio_f32, &
+      tube_bank_max_velocity_ratio_f32_measured; end interface
+  interface fand_cylinder_nusselt; module procedure fand_cylinder_nusselt, fand_cylinder_nusselt_measured; end interface
+  interface fand_cylinder_nusselt_f32; module procedure fand_cylinder_nusselt_f32, &
+      fand_cylinder_nusselt_f32_measured; end interface
+  interface perkins_leppert_cylinder_nusselt; module procedure perkins_leppert_cylinder_nusselt, &
+      perkins_leppert_cylinder_nusselt_measured; end interface
+  interface perkins_leppert_cylinder_nusselt_f32; module procedure perkins_leppert_cylinder_nusselt_f32, &
+      perkins_leppert_cylinder_nusselt_f32_measured; end interface
+  interface sanitjai_goldstein_cylinder_nusselt; module procedure sanitjai_goldstein_cylinder_nusselt, &
+      sanitjai_goldstein_cylinder_nusselt_measured; end interface
+  interface sanitjai_goldstein_cylinder_nusselt_f32; module procedure sanitjai_goldstein_cylinder_nusselt_f32, &
+      sanitjai_goldstein_cylinder_nusselt_f32_measured; end interface
+  interface flat_plate_laminar_heat_flux_local_nusselt; module procedure flat_plate_laminar_heat_flux_local_nusselt, &
+      flat_plate_laminar_heat_flux_local_nusselt_measured; end interface
+  interface flat_plate_laminar_heat_flux_local_nusselt_f32; module procedure flat_plate_laminar_heat_flux_local_nusselt_f32, &
+      flat_plate_laminar_heat_flux_local_nusselt_f32_measured; end interface
+  interface flat_plate_turbulent_heat_flux_local_nusselt; module procedure flat_plate_turbulent_heat_flux_local_nusselt, &
+      flat_plate_turbulent_heat_flux_local_nusselt_measured; end interface
+  interface flat_plate_turbulent_heat_flux_local_nusselt_f32; module procedure flat_plate_turbulent_heat_flux_local_nusselt_f32, &
+      flat_plate_turbulent_heat_flux_local_nusselt_f32_measured; end interface
+  interface churchill_ozoe_heat_flux_local_nusselt; module procedure churchill_ozoe_heat_flux_local_nusselt, &
+      churchill_ozoe_heat_flux_local_nusselt_measured; end interface
+  interface churchill_ozoe_heat_flux_local_nusselt_f32; module procedure churchill_ozoe_heat_flux_local_nusselt_f32, &
+      churchill_ozoe_heat_flux_local_nusselt_f32_measured; end interface
+  interface unheated_start_laminar_factor; module procedure unheated_start_laminar_factor, &
+      unheated_start_laminar_factor_measured; end interface
+  interface unheated_start_laminar_factor_f32; module procedure unheated_start_laminar_factor_f32, &
+      unheated_start_laminar_factor_f32_measured; end interface
+  interface unheated_start_turbulent_factor; module procedure unheated_start_turbulent_factor, &
+      unheated_start_turbulent_factor_measured; end interface
+  interface unheated_start_turbulent_factor_f32; module procedure unheated_start_turbulent_factor_f32, &
+      unheated_start_turbulent_factor_f32_measured; end interface
+  interface seban_shimazaki_nusselt; module procedure seban_shimazaki_nusselt, &
+      seban_shimazaki_nusselt_measured; end interface
+  interface seban_shimazaki_nusselt_f32; module procedure seban_shimazaki_nusselt_f32, &
+      seban_shimazaki_nusselt_f32_measured; end interface
+  interface skupinski_nusselt; module procedure skupinski_nusselt, skupinski_nusselt_measured; end interface
+  interface skupinski_nusselt_f32; module procedure skupinski_nusselt_f32, skupinski_nusselt_f32_measured; end interface
+  interface lyon_nusselt; module procedure lyon_nusselt, lyon_nusselt_measured; end interface
+  interface lyon_nusselt_f32; module procedure lyon_nusselt_f32, lyon_nusselt_f32_measured; end interface
+  interface vdi_laminar_mean_nusselt_t; module procedure vdi_laminar_mean_nusselt_t, &
+      vdi_laminar_mean_nusselt_t_measured; end interface
+  interface vdi_laminar_mean_nusselt_t_f32; module procedure vdi_laminar_mean_nusselt_t_f32, &
+      vdi_laminar_mean_nusselt_t_f32_measured; end interface
+  interface shah_entry_mean_nusselt_t; module procedure shah_entry_mean_nusselt_t, &
+      shah_entry_mean_nusselt_t_measured; end interface
+  interface shah_entry_mean_nusselt_t_f32; module procedure shah_entry_mean_nusselt_t_f32, &
+      shah_entry_mean_nusselt_t_f32_measured; end interface
+  interface shah_london_rectangular_nusselt_t; module procedure shah_london_rectangular_nusselt_t, &
+      shah_london_rectangular_nusselt_t_measured; end interface
+  interface shah_london_rectangular_nusselt_t_f32; module procedure shah_london_rectangular_nusselt_t_f32, &
+      shah_london_rectangular_nusselt_t_f32_measured; end interface
+  interface shah_london_rectangular_nusselt_h1; module procedure shah_london_rectangular_nusselt_h1, &
+      shah_london_rectangular_nusselt_h1_measured; end interface
+  interface shah_london_rectangular_nusselt_h1_f32; module procedure shah_london_rectangular_nusselt_h1_f32, &
+      shah_london_rectangular_nusselt_h1_f32_measured; end interface
+  interface rectangular_hydraulic_diameter; module procedure rectangular_hydraulic_diameter, &
+      rectangular_hydraulic_diameter_measured; end interface
+  interface rectangular_hydraulic_diameter_f32; module procedure rectangular_hydraulic_diameter_f32, &
+      rectangular_hydraulic_diameter_f32_measured; end interface
+  interface haaland_friction_factor; module procedure haaland_friction_factor, &
+      haaland_friction_factor_measured; end interface
+  interface haaland_friction_factor_f32; module procedure haaland_friction_factor_f32, &
+      haaland_friction_factor_f32_measured; end interface
+  interface swamee_jain_friction_factor; module procedure swamee_jain_friction_factor, &
+      swamee_jain_friction_factor_measured; end interface
+  interface swamee_jain_friction_factor_f32; module procedure swamee_jain_friction_factor_f32, &
+      swamee_jain_friction_factor_f32_measured; end interface
+  interface colebrook_friction_factor; module procedure colebrook_friction_factor, &
+      colebrook_friction_factor_measured; end interface
+  interface colebrook_friction_factor_f32; module procedure colebrook_friction_factor_f32, &
+      colebrook_friction_factor_f32_measured; end interface
+  interface mixed_convection_nusselt; module procedure mixed_convection_nusselt, &
+      mixed_convection_nusselt_measured; end interface
+  interface mixed_convection_nusselt_f32; module procedure mixed_convection_nusselt_f32, &
+      mixed_convection_nusselt_f32_measured; end interface
+  interface richardson_number; module procedure richardson_number, richardson_number_measured; end interface
+  interface richardson_number_f32; module procedure richardson_number_f32, richardson_number_f32_measured; end interface
+  interface popiel_churchill_vertical_cylinder_nusselt; module procedure popiel_churchill_vertical_cylinder_nusselt, &
+      popiel_churchill_vertical_cylinder_nusselt_measured; end interface
+  interface popiel_churchill_vertical_cylinder_nusselt_f32; module procedure popiel_churchill_vertical_cylinder_nusselt_f32, &
+      popiel_churchill_vertical_cylinder_nusselt_f32_measured; end interface
+  interface kuehn_goldstein_horizontal_cylinder_nusselt; module procedure kuehn_goldstein_horizontal_cylinder_nusselt, &
+      kuehn_goldstein_horizontal_cylinder_nusselt_measured; end interface
+  interface kuehn_goldstein_horizontal_cylinder_nusselt_f32; module procedure kuehn_goldstein_horizontal_cylinder_nusselt_f32, &
+      kuehn_goldstein_horizontal_cylinder_nusselt_f32_measured; end interface
+  interface straight_fin_efficiency_adiabatic_tip; module procedure straight_fin_efficiency_adiabatic_tip, &
+      straight_fin_efficiency_adiabatic_tip_measured; end interface
+  interface straight_fin_efficiency_adiabatic_tip_f32; module procedure straight_fin_efficiency_adiabatic_tip_f32, &
+      straight_fin_efficiency_adiabatic_tip_f32_measured; end interface
+  interface straight_fin_efficiency_convective_tip; module procedure straight_fin_efficiency_convective_tip, &
+      straight_fin_efficiency_convective_tip_measured; end interface
+  interface straight_fin_efficiency_convective_tip_f32; module procedure straight_fin_efficiency_convective_tip_f32, &
+      straight_fin_efficiency_convective_tip_f32_measured; end interface
+  interface pin_fin_efficiency_adiabatic_tip; module procedure pin_fin_efficiency_adiabatic_tip, &
+      pin_fin_efficiency_adiabatic_tip_measured; end interface
+  interface pin_fin_efficiency_adiabatic_tip_f32; module procedure pin_fin_efficiency_adiabatic_tip_f32, &
+      pin_fin_efficiency_adiabatic_tip_f32_measured; end interface
+  interface pin_fin_efficiency_convective_tip; module procedure pin_fin_efficiency_convective_tip, &
+      pin_fin_efficiency_convective_tip_measured; end interface
+  interface pin_fin_efficiency_convective_tip_f32; module procedure pin_fin_efficiency_convective_tip_f32, &
+      pin_fin_efficiency_convective_tip_f32_measured; end interface
+  interface corrected_fin_length; module procedure corrected_fin_length, corrected_fin_length_measured; end interface
+  interface corrected_fin_length_f32; module procedure corrected_fin_length_f32, &
+      corrected_fin_length_f32_measured; end interface
+  interface overall_surface_efficiency; module procedure overall_surface_efficiency, &
+      overall_surface_efficiency_measured; end interface
+  interface overall_surface_efficiency_f32; module procedure overall_surface_efficiency_f32, &
+      overall_surface_efficiency_f32_measured; end interface
+  interface annular_fin_efficiency_adiabatic_tip; module procedure annular_fin_efficiency_adiabatic_tip, &
+      annular_fin_efficiency_adiabatic_tip_measured; end interface
+  interface annular_fin_efficiency_adiabatic_tip_f32; module procedure annular_fin_efficiency_adiabatic_tip_f32, &
+      annular_fin_efficiency_adiabatic_tip_f32_measured; end interface
+  interface annular_fin_efficiency_convective_tip; module procedure annular_fin_efficiency_convective_tip, &
+      annular_fin_efficiency_convective_tip_measured; end interface
+  interface annular_fin_efficiency_convective_tip_f32; module procedure annular_fin_efficiency_convective_tip_f32, &
+      annular_fin_efficiency_convective_tip_f32_measured; end interface
 
 contains
 
@@ -1342,6 +1793,27 @@ contains
     character(len=:), allocatable :: text
     text = from_c(c_error_kind_name(code))
   end function htconv_error_kind_name
+
+  !> The text of a note of a measured result ("" for note 0).
+  function htconv_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = from_c(c_note_text(note))
+  end function htconv_note_text
+
+  !> Fill detail with a status 8 (bad correlation matrix) text.
+  subroutine set_bad_corr(detail)
+    type(htconv_error_detail), intent(inout) :: detail
+    character(len=*), parameter :: reason = "corr must be an n by n matrix"
+    integer :: i
+    detail%code = 8_c_int32_t
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    detail%field(1:4) = ["c", "o", "r", "r"]
+    do i = 1, len(reason)
+      detail%reason(i) = reason(i:i)
+    end do
+  end subroutine set_bad_corr
 
   !> The version of the C library.
   function htconv_version() result(text)
@@ -3036,5 +3508,1561 @@ contains
     status = c_annular_fin_efficiency_convective_tip_f32(inner_mr, outer_mr, tip_parameter, result, local)
     if (present(detail)) detail = local
   end subroutine annular_fin_efficiency_convective_tip_f32
+
+  !> dittus_boelter_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine dittus_boelter_nusselt_measured(re, pr, heat_flow, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    integer(c_int32_t), intent(in) :: heat_flow
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f_tail=cp1, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], fixed=heat_flow, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine dittus_boelter_nusselt_measured
+
+  !> dittus_boelter_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine dittus_boelter_nusselt_f32_measured(re, pr, heat_flow, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    integer(c_int32_t), intent(in) :: heat_flow
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f_tail=cp2, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], fixed=heat_flow, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine dittus_boelter_nusselt_f32_measured
+
+  !> gnielinski_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine gnielinski_nusselt_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, fd
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp3, v=[re%value, pr%value, fd%value], &
+        s=[re%std_dev, pr%std_dev, fd%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine gnielinski_nusselt_measured
+
+  !> gnielinski_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine gnielinski_nusselt_f32_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, fd
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp4, v=[re%value, pr%value, fd%value], &
+        s=[re%std_dev, pr%std_dev, fd%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine gnielinski_nusselt_f32_measured
+
+  !> petukhov_friction_factor with measured inputs and an optional n by n correlation matrix.
+  subroutine petukhov_friction_factor_measured(re, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp5, v=[re%value], &
+        s=[re%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine petukhov_friction_factor_measured
+
+  !> petukhov_friction_factor_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine petukhov_friction_factor_f32_measured(re, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp6, v=[re%value], &
+        s=[re%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine petukhov_friction_factor_f32_measured
+
+  !> sieder_tate_turbulent_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine sieder_tate_turbulent_nusselt_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp7, v=[re%value, pr%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine sieder_tate_turbulent_nusselt_measured
+
+  !> sieder_tate_turbulent_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine sieder_tate_turbulent_nusselt_f32_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp8, v=[re%value, pr%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine sieder_tate_turbulent_nusselt_f32_measured
+
+  !> colburn_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine colburn_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp9, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine colburn_nusselt_measured
+
+  !> colburn_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine colburn_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp10, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine colburn_nusselt_f32_measured
+
+  !> petukhov_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine petukhov_nusselt_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, fd
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp11, v=[re%value, pr%value, fd%value], &
+        s=[re%std_dev, pr%std_dev, fd%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine petukhov_nusselt_measured
+
+  !> petukhov_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine petukhov_nusselt_f32_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, fd
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp12, v=[re%value, pr%value, fd%value], &
+        s=[re%std_dev, pr%std_dev, fd%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine petukhov_nusselt_f32_measured
+
+  !> hausen_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine hausen_nusselt_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, d_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp13, v=[re%value, pr%value, d_over_l%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine hausen_nusselt_measured
+
+  !> hausen_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine hausen_nusselt_f32_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, d_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp14, v=[re%value, pr%value, d_over_l%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine hausen_nusselt_f32_measured
+
+  !> sieder_tate_laminar_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine sieder_tate_laminar_nusselt_measured(re, pr, d_over_l, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, d_over_l, viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp15, v=[re%value, pr%value, d_over_l%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine sieder_tate_laminar_nusselt_measured
+
+  !> sieder_tate_laminar_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine sieder_tate_laminar_nusselt_f32_measured(re, pr, d_over_l, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, d_over_l, viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp16, v=[re%value, pr%value, d_over_l%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine sieder_tate_laminar_nusselt_f32_measured
+
+  !> flat_plate_laminar_local_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_laminar_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp17, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_laminar_local_nusselt_measured
+
+  !> flat_plate_laminar_local_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_laminar_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp18, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_laminar_local_nusselt_f32_measured
+
+  !> flat_plate_laminar_average_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_laminar_average_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp19, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_laminar_average_nusselt_measured
+
+  !> flat_plate_laminar_average_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_laminar_average_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp20, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_laminar_average_nusselt_f32_measured
+
+  !> flat_plate_turbulent_local_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_turbulent_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp21, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_turbulent_local_nusselt_measured
+
+  !> flat_plate_turbulent_local_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_turbulent_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp22, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_turbulent_local_nusselt_f32_measured
+
+  !> flat_plate_mixed_average_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_mixed_average_nusselt_measured(re, pr, re_c, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, re_c
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp23, v=[re%value, pr%value, re_c%value], &
+        s=[re%std_dev, pr%std_dev, re_c%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_mixed_average_nusselt_measured
+
+  !> flat_plate_mixed_average_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_mixed_average_nusselt_f32_measured(re, pr, re_c, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, re_c
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp24, v=[re%value, pr%value, re_c%value], &
+        s=[re%std_dev, pr%std_dev, re_c%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_mixed_average_nusselt_f32_measured
+
+  !> churchill_ozoe_flat_plate_local_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_ozoe_flat_plate_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp25, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_ozoe_flat_plate_local_nusselt_measured
+
+  !> churchill_ozoe_flat_plate_local_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_ozoe_flat_plate_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp26, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_ozoe_flat_plate_local_nusselt_f32_measured
+
+  !> churchill_bernstein_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_bernstein_cylinder_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp27, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_bernstein_cylinder_nusselt_measured
+
+  !> churchill_bernstein_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_bernstein_cylinder_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp28, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_bernstein_cylinder_nusselt_f32_measured
+
+  !> zukauskas_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine zukauskas_cylinder_nusselt_measured(re, pr, pr_wall, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, pr_wall
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp29, v=[re%value, pr%value, pr_wall%value], &
+        s=[re%std_dev, pr%std_dev, pr_wall%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine zukauskas_cylinder_nusselt_measured
+
+  !> zukauskas_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine zukauskas_cylinder_nusselt_f32_measured(re, pr, pr_wall, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, pr_wall
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp30, v=[re%value, pr%value, pr_wall%value], &
+        s=[re%std_dev, pr%std_dev, pr_wall%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine zukauskas_cylinder_nusselt_f32_measured
+
+  !> whitaker_sphere_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine whitaker_sphere_nusselt_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp31, v=[re%value, pr%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine whitaker_sphere_nusselt_measured
+
+  !> whitaker_sphere_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine whitaker_sphere_nusselt_f32_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp32, v=[re%value, pr%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine whitaker_sphere_nusselt_f32_measured
+
+  !> churchill_chu_vertical_plate_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_chu_vertical_plate_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp33, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_chu_vertical_plate_nusselt_measured
+
+  !> churchill_chu_vertical_plate_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_chu_vertical_plate_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp34, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_chu_vertical_plate_nusselt_f32_measured
+
+  !> churchill_chu_vertical_plate_laminar_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_chu_vertical_plate_laminar_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp35, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_chu_vertical_plate_laminar_nusselt_measured
+
+  !> churchill_chu_vertical_plate_laminar_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_chu_vertical_plate_laminar_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp36, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_chu_vertical_plate_laminar_nusselt_f32_measured
+
+  !> churchill_chu_horizontal_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_chu_horizontal_cylinder_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp37, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_chu_horizontal_cylinder_nusselt_measured
+
+  !> churchill_chu_horizontal_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_chu_horizontal_cylinder_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp38, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_chu_horizontal_cylinder_nusselt_f32_measured
+
+  !> churchill_sphere_natural_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_sphere_natural_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp39, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_sphere_natural_nusselt_measured
+
+  !> churchill_sphere_natural_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_sphere_natural_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp40, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_sphere_natural_nusselt_f32_measured
+
+  !> horizontal_plate_upper_hot_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine horizontal_plate_upper_hot_nusselt_measured(ra, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp41, v=[ra%value], &
+        s=[ra%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine horizontal_plate_upper_hot_nusselt_measured
+
+  !> horizontal_plate_upper_hot_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine horizontal_plate_upper_hot_nusselt_f32_measured(ra, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp42, v=[ra%value], &
+        s=[ra%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine horizontal_plate_upper_hot_nusselt_f32_measured
+
+  !> horizontal_plate_lower_hot_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine horizontal_plate_lower_hot_nusselt_measured(ra, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp43, v=[ra%value], &
+        s=[ra%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine horizontal_plate_lower_hot_nusselt_measured
+
+  !> horizontal_plate_lower_hot_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine horizontal_plate_lower_hot_nusselt_f32_measured(ra, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp44, v=[ra%value], &
+        s=[ra%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine horizontal_plate_lower_hot_nusselt_f32_measured
+
+  !> hollands_horizontal_enclosure_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine hollands_horizontal_enclosure_nusselt_measured(ra, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp45, v=[ra%value], &
+        s=[ra%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine hollands_horizontal_enclosure_nusselt_measured
+
+  !> hollands_horizontal_enclosure_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine hollands_horizontal_enclosure_nusselt_f32_measured(ra, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp46, v=[ra%value], &
+        s=[ra%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine hollands_horizontal_enclosure_nusselt_f32_measured
+
+  !> globe_dropkin_horizontal_enclosure_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine globe_dropkin_horizontal_enclosure_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp47, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine globe_dropkin_horizontal_enclosure_nusselt_measured
+
+  !> globe_dropkin_horizontal_enclosure_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine globe_dropkin_horizontal_enclosure_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp48, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine globe_dropkin_horizontal_enclosure_nusselt_f32_measured
+
+  !> catton_vertical_enclosure_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine catton_vertical_enclosure_nusselt_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr, h_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp49, v=[ra%value, pr%value, h_over_l%value], &
+        s=[ra%std_dev, pr%std_dev, h_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine catton_vertical_enclosure_nusselt_measured
+
+  !> catton_vertical_enclosure_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine catton_vertical_enclosure_nusselt_f32_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr, h_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp50, v=[ra%value, pr%value, h_over_l%value], &
+        s=[ra%std_dev, pr%std_dev, h_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine catton_vertical_enclosure_nusselt_f32_measured
+
+  !> macgregor_emery_vertical_enclosure_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine macgregor_emery_vertical_enclosure_nusselt_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr, h_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp51, v=[ra%value, pr%value, h_over_l%value], &
+        s=[ra%std_dev, pr%std_dev, h_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine macgregor_emery_vertical_enclosure_nusselt_measured
+
+  !> macgregor_emery_vertical_enclosure_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine macgregor_emery_vertical_enclosure_nusselt_f32_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr, h_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp52, v=[ra%value, pr%value, h_over_l%value], &
+        s=[ra%std_dev, pr%std_dev, h_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine macgregor_emery_vertical_enclosure_nusselt_f32_measured
+
+  !> concentric_cylinders_conductivity_ratio with measured inputs and an optional n by n correlation matrix.
+  subroutine concentric_cylinders_conductivity_ratio_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr, diameter_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp53, v=[ra%value, pr%value, diameter_ratio%value], &
+        s=[ra%std_dev, pr%std_dev, diameter_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine concentric_cylinders_conductivity_ratio_measured
+
+  !> concentric_cylinders_conductivity_ratio_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine concentric_cylinders_conductivity_ratio_f32_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr, diameter_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp54, v=[ra%value, pr%value, diameter_ratio%value], &
+        s=[ra%std_dev, pr%std_dev, diameter_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine concentric_cylinders_conductivity_ratio_f32_measured
+
+  !> concentric_spheres_conductivity_ratio with measured inputs and an optional n by n correlation matrix.
+  subroutine concentric_spheres_conductivity_ratio_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr, diameter_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp55, v=[ra%value, pr%value, diameter_ratio%value], &
+        s=[ra%std_dev, pr%std_dev, diameter_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine concentric_spheres_conductivity_ratio_measured
+
+  !> concentric_spheres_conductivity_ratio_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine concentric_spheres_conductivity_ratio_f32_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr, diameter_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp56, v=[ra%value, pr%value, diameter_ratio%value], &
+        s=[ra%std_dev, pr%std_dev, diameter_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine concentric_spheres_conductivity_ratio_f32_measured
+
+  !> zukauskas_tube_bank_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine zukauskas_tube_bank_nusselt_measured(layout, re, pr, pr_wall, st_over_sl, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, pr_wall, st_over_sl
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f_lead=cp57, v=[re%value, pr%value, pr_wall%value, st_over_sl%value], &
+        s=[re%std_dev, pr%std_dev, pr_wall%std_dev, st_over_sl%std_dev], fixed=layout, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine zukauskas_tube_bank_nusselt_measured
+
+  !> zukauskas_tube_bank_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine zukauskas_tube_bank_nusselt_f32_measured(layout, re, pr, pr_wall, st_over_sl, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, pr_wall, st_over_sl
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f_lead=cp58, v=[re%value, pr%value, pr_wall%value, st_over_sl%value], &
+        s=[re%std_dev, pr%std_dev, pr_wall%std_dev, st_over_sl%std_dev], fixed=layout, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine zukauskas_tube_bank_nusselt_f32_measured
+
+  !> tube_bank_max_velocity_ratio with measured inputs and an optional n by n correlation matrix.
+  subroutine tube_bank_max_velocity_ratio_measured(layout, st_over_d, sl_over_d, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: st_over_d, sl_over_d
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f_lead=cp59, v=[st_over_d%value, sl_over_d%value], &
+        s=[st_over_d%std_dev, sl_over_d%std_dev], fixed=layout, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine tube_bank_max_velocity_ratio_measured
+
+  !> tube_bank_max_velocity_ratio_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine tube_bank_max_velocity_ratio_f32_measured(layout, st_over_d, sl_over_d, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: st_over_d, sl_over_d
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f_lead=cp60, v=[st_over_d%value, sl_over_d%value], &
+        s=[st_over_d%std_dev, sl_over_d%std_dev], fixed=layout, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine tube_bank_max_velocity_ratio_f32_measured
+
+  !> fand_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine fand_cylinder_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp61, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine fand_cylinder_nusselt_measured
+
+  !> fand_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine fand_cylinder_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp62, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine fand_cylinder_nusselt_f32_measured
+
+  !> perkins_leppert_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine perkins_leppert_cylinder_nusselt_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp63, v=[re%value, pr%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine perkins_leppert_cylinder_nusselt_measured
+
+  !> perkins_leppert_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine perkins_leppert_cylinder_nusselt_f32_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp64, v=[re%value, pr%value, viscosity_ratio%value], &
+        s=[re%std_dev, pr%std_dev, viscosity_ratio%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine perkins_leppert_cylinder_nusselt_f32_measured
+
+  !> sanitjai_goldstein_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine sanitjai_goldstein_cylinder_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp65, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine sanitjai_goldstein_cylinder_nusselt_measured
+
+  !> sanitjai_goldstein_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine sanitjai_goldstein_cylinder_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp66, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine sanitjai_goldstein_cylinder_nusselt_f32_measured
+
+  !> flat_plate_laminar_heat_flux_local_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_laminar_heat_flux_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp67, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_laminar_heat_flux_local_nusselt_measured
+
+  !> flat_plate_laminar_heat_flux_local_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_laminar_heat_flux_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp68, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_laminar_heat_flux_local_nusselt_f32_measured
+
+  !> flat_plate_turbulent_heat_flux_local_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_turbulent_heat_flux_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp69, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_turbulent_heat_flux_local_nusselt_measured
+
+  !> flat_plate_turbulent_heat_flux_local_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine flat_plate_turbulent_heat_flux_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp70, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine flat_plate_turbulent_heat_flux_local_nusselt_f32_measured
+
+  !> churchill_ozoe_heat_flux_local_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_ozoe_heat_flux_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp71, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_ozoe_heat_flux_local_nusselt_measured
+
+  !> churchill_ozoe_heat_flux_local_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine churchill_ozoe_heat_flux_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp72, v=[re%value, pr%value], &
+        s=[re%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine churchill_ozoe_heat_flux_local_nusselt_f32_measured
+
+  !> unheated_start_laminar_factor with measured inputs and an optional n by n correlation matrix.
+  subroutine unheated_start_laminar_factor_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: xi_over_x
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp73, v=[xi_over_x%value], &
+        s=[xi_over_x%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine unheated_start_laminar_factor_measured
+
+  !> unheated_start_laminar_factor_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine unheated_start_laminar_factor_f32_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: xi_over_x
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp74, v=[xi_over_x%value], &
+        s=[xi_over_x%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine unheated_start_laminar_factor_f32_measured
+
+  !> unheated_start_turbulent_factor with measured inputs and an optional n by n correlation matrix.
+  subroutine unheated_start_turbulent_factor_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: xi_over_x
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp75, v=[xi_over_x%value], &
+        s=[xi_over_x%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine unheated_start_turbulent_factor_measured
+
+  !> unheated_start_turbulent_factor_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine unheated_start_turbulent_factor_f32_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: xi_over_x
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp76, v=[xi_over_x%value], &
+        s=[xi_over_x%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine unheated_start_turbulent_factor_f32_measured
+
+  !> seban_shimazaki_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine seban_shimazaki_nusselt_measured(pe, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: pe
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp77, v=[pe%value], &
+        s=[pe%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine seban_shimazaki_nusselt_measured
+
+  !> seban_shimazaki_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine seban_shimazaki_nusselt_f32_measured(pe, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: pe
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp78, v=[pe%value], &
+        s=[pe%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine seban_shimazaki_nusselt_f32_measured
+
+  !> skupinski_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine skupinski_nusselt_measured(pe, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: pe
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp79, v=[pe%value], &
+        s=[pe%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine skupinski_nusselt_measured
+
+  !> skupinski_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine skupinski_nusselt_f32_measured(pe, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: pe
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp80, v=[pe%value], &
+        s=[pe%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine skupinski_nusselt_f32_measured
+
+  !> lyon_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine lyon_nusselt_measured(pe, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: pe
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp81, v=[pe%value], &
+        s=[pe%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine lyon_nusselt_measured
+
+  !> lyon_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine lyon_nusselt_f32_measured(pe, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: pe
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp82, v=[pe%value], &
+        s=[pe%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine lyon_nusselt_f32_measured
+
+  !> vdi_laminar_mean_nusselt_t with measured inputs and an optional n by n correlation matrix.
+  subroutine vdi_laminar_mean_nusselt_t_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, d_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp83, v=[re%value, pr%value, d_over_l%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine vdi_laminar_mean_nusselt_t_measured
+
+  !> vdi_laminar_mean_nusselt_t_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine vdi_laminar_mean_nusselt_t_f32_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, d_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp84, v=[re%value, pr%value, d_over_l%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine vdi_laminar_mean_nusselt_t_f32_measured
+
+  !> shah_entry_mean_nusselt_t with measured inputs and an optional n by n correlation matrix.
+  subroutine shah_entry_mean_nusselt_t_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, pr, d_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp85, v=[re%value, pr%value, d_over_l%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine shah_entry_mean_nusselt_t_measured
+
+  !> shah_entry_mean_nusselt_t_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine shah_entry_mean_nusselt_t_f32_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, pr, d_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp86, v=[re%value, pr%value, d_over_l%value], &
+        s=[re%std_dev, pr%std_dev, d_over_l%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine shah_entry_mean_nusselt_t_f32_measured
+
+  !> shah_london_rectangular_nusselt_t with measured inputs and an optional n by n correlation matrix.
+  subroutine shah_london_rectangular_nusselt_t_measured(aspect, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: aspect
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp87, v=[aspect%value], &
+        s=[aspect%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine shah_london_rectangular_nusselt_t_measured
+
+  !> shah_london_rectangular_nusselt_t_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine shah_london_rectangular_nusselt_t_f32_measured(aspect, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: aspect
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp88, v=[aspect%value], &
+        s=[aspect%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine shah_london_rectangular_nusselt_t_f32_measured
+
+  !> shah_london_rectangular_nusselt_h1 with measured inputs and an optional n by n correlation matrix.
+  subroutine shah_london_rectangular_nusselt_h1_measured(aspect, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: aspect
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp89, v=[aspect%value], &
+        s=[aspect%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine shah_london_rectangular_nusselt_h1_measured
+
+  !> shah_london_rectangular_nusselt_h1_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine shah_london_rectangular_nusselt_h1_f32_measured(aspect, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: aspect
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp90, v=[aspect%value], &
+        s=[aspect%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine shah_london_rectangular_nusselt_h1_f32_measured
+
+  !> rectangular_hydraulic_diameter with measured inputs and an optional n by n correlation matrix.
+  subroutine rectangular_hydraulic_diameter_measured(width, height, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: width, height
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp91, v=[width%value, height%value], &
+        s=[width%std_dev, height%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine rectangular_hydraulic_diameter_measured
+
+  !> rectangular_hydraulic_diameter_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine rectangular_hydraulic_diameter_f32_measured(width, height, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: width, height
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp92, v=[width%value, height%value], &
+        s=[width%std_dev, height%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine rectangular_hydraulic_diameter_f32_measured
+
+  !> haaland_friction_factor with measured inputs and an optional n by n correlation matrix.
+  subroutine haaland_friction_factor_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, rel_roughness
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp93, v=[re%value, rel_roughness%value], &
+        s=[re%std_dev, rel_roughness%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine haaland_friction_factor_measured
+
+  !> haaland_friction_factor_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine haaland_friction_factor_f32_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, rel_roughness
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp94, v=[re%value, rel_roughness%value], &
+        s=[re%std_dev, rel_roughness%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine haaland_friction_factor_f32_measured
+
+  !> swamee_jain_friction_factor with measured inputs and an optional n by n correlation matrix.
+  subroutine swamee_jain_friction_factor_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, rel_roughness
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp95, v=[re%value, rel_roughness%value], &
+        s=[re%std_dev, rel_roughness%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine swamee_jain_friction_factor_measured
+
+  !> swamee_jain_friction_factor_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine swamee_jain_friction_factor_f32_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, rel_roughness
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp96, v=[re%value, rel_roughness%value], &
+        s=[re%std_dev, rel_roughness%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine swamee_jain_friction_factor_f32_measured
+
+  !> colebrook_friction_factor with measured inputs and an optional n by n correlation matrix.
+  subroutine colebrook_friction_factor_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re, rel_roughness
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp97, v=[re%value, rel_roughness%value], &
+        s=[re%std_dev, rel_roughness%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine colebrook_friction_factor_measured
+
+  !> colebrook_friction_factor_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine colebrook_friction_factor_f32_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re, rel_roughness
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp98, v=[re%value, rel_roughness%value], &
+        s=[re%std_dev, rel_roughness%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine colebrook_friction_factor_f32_measured
+
+  !> mixed_convection_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine mixed_convection_nusselt_measured(nu_forced, nu_natural, exponent, assisting, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: nu_forced, nu_natural, exponent
+    integer(c_int32_t), intent(in) :: assisting
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f_tail=cp99, v=[nu_forced%value, nu_natural%value, exponent%value], &
+        s=[nu_forced%std_dev, nu_natural%std_dev, exponent%std_dev], fixed=assisting, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine mixed_convection_nusselt_measured
+
+  !> mixed_convection_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine mixed_convection_nusselt_f32_measured(nu_forced, nu_natural, exponent, assisting, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: nu_forced, nu_natural, exponent
+    integer(c_int32_t), intent(in) :: assisting
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f_tail=cp100, v=[nu_forced%value, nu_natural%value, exponent%value], &
+        s=[nu_forced%std_dev, nu_natural%std_dev, exponent%std_dev], fixed=assisting, corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine mixed_convection_nusselt_f32_measured
+
+  !> richardson_number with measured inputs and an optional n by n correlation matrix.
+  subroutine richardson_number_measured(gr, re, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: gr, re
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp101, v=[gr%value, re%value], &
+        s=[gr%std_dev, re%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine richardson_number_measured
+
+  !> richardson_number_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine richardson_number_f32_measured(gr, re, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: gr, re
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp102, v=[gr%value, re%value], &
+        s=[gr%std_dev, re%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine richardson_number_f32_measured
+
+  !> popiel_churchill_vertical_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine popiel_churchill_vertical_cylinder_nusselt_measured(ra, pr, l_over_d, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr, l_over_d
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp103, v=[ra%value, pr%value, l_over_d%value], &
+        s=[ra%std_dev, pr%std_dev, l_over_d%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine popiel_churchill_vertical_cylinder_nusselt_measured
+
+  !> popiel_churchill_vertical_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine popiel_churchill_vertical_cylinder_nusselt_f32_measured(ra, pr, l_over_d, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr, l_over_d
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp104, v=[ra%value, pr%value, l_over_d%value], &
+        s=[ra%std_dev, pr%std_dev, l_over_d%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine popiel_churchill_vertical_cylinder_nusselt_f32_measured
+
+  !> kuehn_goldstein_horizontal_cylinder_nusselt with measured inputs and an optional n by n correlation matrix.
+  subroutine kuehn_goldstein_horizontal_cylinder_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra, pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp105, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine kuehn_goldstein_horizontal_cylinder_nusselt_measured
+
+  !> kuehn_goldstein_horizontal_cylinder_nusselt_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine kuehn_goldstein_horizontal_cylinder_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra, pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp106, v=[ra%value, pr%value], &
+        s=[ra%std_dev, pr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine kuehn_goldstein_horizontal_cylinder_nusselt_f32_measured
+
+  !> straight_fin_efficiency_adiabatic_tip with measured inputs and an optional n by n correlation matrix.
+  subroutine straight_fin_efficiency_adiabatic_tip_measured(ml, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp107, v=[ml%value], &
+        s=[ml%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine straight_fin_efficiency_adiabatic_tip_measured
+
+  !> straight_fin_efficiency_adiabatic_tip_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine straight_fin_efficiency_adiabatic_tip_f32_measured(ml, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp108, v=[ml%value], &
+        s=[ml%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine straight_fin_efficiency_adiabatic_tip_f32_measured
+
+  !> straight_fin_efficiency_convective_tip with measured inputs and an optional n by n correlation matrix.
+  subroutine straight_fin_efficiency_convective_tip_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml, tip_parameter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp109, v=[ml%value, tip_parameter%value], &
+        s=[ml%std_dev, tip_parameter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine straight_fin_efficiency_convective_tip_measured
+
+  !> straight_fin_efficiency_convective_tip_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine straight_fin_efficiency_convective_tip_f32_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml, tip_parameter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp110, v=[ml%value, tip_parameter%value], &
+        s=[ml%std_dev, tip_parameter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine straight_fin_efficiency_convective_tip_f32_measured
+
+  !> pin_fin_efficiency_adiabatic_tip with measured inputs and an optional n by n correlation matrix.
+  subroutine pin_fin_efficiency_adiabatic_tip_measured(ml, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp111, v=[ml%value], &
+        s=[ml%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine pin_fin_efficiency_adiabatic_tip_measured
+
+  !> pin_fin_efficiency_adiabatic_tip_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine pin_fin_efficiency_adiabatic_tip_f32_measured(ml, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp112, v=[ml%value], &
+        s=[ml%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine pin_fin_efficiency_adiabatic_tip_f32_measured
+
+  !> pin_fin_efficiency_convective_tip with measured inputs and an optional n by n correlation matrix.
+  subroutine pin_fin_efficiency_convective_tip_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml, tip_parameter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp113, v=[ml%value, tip_parameter%value], &
+        s=[ml%std_dev, tip_parameter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine pin_fin_efficiency_convective_tip_measured
+
+  !> pin_fin_efficiency_convective_tip_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine pin_fin_efficiency_convective_tip_f32_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml, tip_parameter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp114, v=[ml%value, tip_parameter%value], &
+        s=[ml%std_dev, tip_parameter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine pin_fin_efficiency_convective_tip_f32_measured
+
+  !> corrected_fin_length with measured inputs and an optional n by n correlation matrix.
+  subroutine corrected_fin_length_measured(length, area_over_perimeter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: length, area_over_perimeter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp115, v=[length%value, area_over_perimeter%value], &
+        s=[length%std_dev, area_over_perimeter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine corrected_fin_length_measured
+
+  !> corrected_fin_length_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine corrected_fin_length_f32_measured(length, area_over_perimeter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: length, area_over_perimeter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp116, v=[length%value, area_over_perimeter%value], &
+        s=[length%std_dev, area_over_perimeter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine corrected_fin_length_f32_measured
+
+  !> overall_surface_efficiency with measured inputs and an optional n by n correlation matrix.
+  subroutine overall_surface_efficiency_measured(fin_efficiency, fin_area, total_area, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: fin_efficiency, fin_area, total_area
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp117, v=[fin_efficiency%value, fin_area%value, total_area%value], &
+        s=[fin_efficiency%std_dev, fin_area%std_dev, total_area%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine overall_surface_efficiency_measured
+
+  !> overall_surface_efficiency_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine overall_surface_efficiency_f32_measured(fin_efficiency, fin_area, total_area, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: fin_efficiency, fin_area, total_area
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp118, v=[fin_efficiency%value, fin_area%value, total_area%value], &
+        s=[fin_efficiency%std_dev, fin_area%std_dev, total_area%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine overall_surface_efficiency_f32_measured
+
+  !> annular_fin_efficiency_adiabatic_tip with measured inputs and an optional n by n correlation matrix.
+  subroutine annular_fin_efficiency_adiabatic_tip_measured(inner_mr, outer_mr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: inner_mr, outer_mr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp119, v=[inner_mr%value, outer_mr%value], &
+        s=[inner_mr%std_dev, outer_mr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine annular_fin_efficiency_adiabatic_tip_measured
+
+  !> annular_fin_efficiency_adiabatic_tip_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine annular_fin_efficiency_adiabatic_tip_f32_measured(inner_mr, outer_mr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: inner_mr, outer_mr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp120, v=[inner_mr%value, outer_mr%value], &
+        s=[inner_mr%std_dev, outer_mr%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine annular_fin_efficiency_adiabatic_tip_f32_measured
+
+  !> annular_fin_efficiency_convective_tip with measured inputs and an optional n by n correlation matrix.
+  subroutine annular_fin_efficiency_convective_tip_measured(inner_mr, outer_mr, tip_parameter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: inner_mr, outer_mr, tip_parameter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    call run64(f=cp121, v=[inner_mr%value, outer_mr%value, tip_parameter%value], &
+        s=[inner_mr%std_dev, outer_mr%std_dev, tip_parameter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine annular_fin_efficiency_convective_tip_measured
+
+  !> annular_fin_efficiency_convective_tip_f32 with measured inputs and an optional n by n correlation matrix.
+  subroutine annular_fin_efficiency_convective_tip_f32_measured(inner_mr, outer_mr, tip_parameter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: inner_mr, outer_mr, tip_parameter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    call run32(f=cp122, v=[inner_mr%value, outer_mr%value, tip_parameter%value], &
+        s=[inner_mr%std_dev, outer_mr%std_dev, tip_parameter%std_dev], corr=corr, &
+        result=result, status=status, detail=detail)
+  end subroutine annular_fin_efficiency_convective_tip_f32_measured
+
+  !> Call a C _propagate function (f, f_lead or f_tail) and fill result.
+  subroutine run64(f, f_lead, f_tail, fixed, v, s, corr, result, status, detail)
+    procedure(prop64), optional :: f
+    procedure(prop64_lead), optional :: f_lead
+    procedure(prop64_tail), optional :: f_tail
+    integer(c_int32_t), intent(in), optional :: fixed
+    real(c_double), intent(in) :: v(:), s(:)
+    real(c_double), intent(in), optional :: corr(:,:)
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), target :: c(size(v) * size(v))
+    real(c_double) :: g(size(v)), ov, os
+    integer(c_int32_t) :: note
+    type(c_ptr) :: cp
+    type(htconv_error_detail) :: local
+    cp = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= size(v) .or. size(corr, 2) /= size(v)) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [size(c)])
+      cp = c_loc(c)
+    end if
+    if (present(f_lead)) then
+      status = f_lead(fixed, v, s, cp, ov, os, note, g, local)
+    else if (present(f_tail)) then
+      status = f_tail(v, s, cp, ov, os, note, g, fixed, local)
+    else
+      status = f(v, s, cp, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine run64
+
+  !> Call a C _propagate function (f, f_lead or f_tail) and fill result.
+  subroutine run32(f, f_lead, f_tail, fixed, v, s, corr, result, status, detail)
+    procedure(prop32), optional :: f
+    procedure(prop32_lead), optional :: f_lead
+    procedure(prop32_tail), optional :: f_tail
+    integer(c_int32_t), intent(in), optional :: fixed
+    real(c_float), intent(in) :: v(:), s(:)
+    real(c_float), intent(in), optional :: corr(:,:)
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), target :: c(size(v) * size(v))
+    real(c_float) :: g(size(v)), ov, os
+    integer(c_int32_t) :: note
+    type(c_ptr) :: cp
+    type(htconv_error_detail) :: local
+    cp = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= size(v) .or. size(corr, 2) /= size(v)) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [size(c)])
+      cp = c_loc(c)
+    end if
+    if (present(f_lead)) then
+      status = f_lead(fixed, v, s, cp, ov, os, note, g, local)
+    else if (present(f_tail)) then
+      status = f_tail(v, s, cp, ov, os, note, g, fixed, local)
+    else
+      status = f(v, s, cp, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine run32
 
 end module ricemath_htconv
