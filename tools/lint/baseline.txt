@@ -4,7 +4,6 @@
 src/lib.rs 1
 tests/uncertain_u.rs 2
 src/uncertain.rs 5
-go/tube_bank_test.go 1
 capi/tests/uncertain_calls.c 5
 go/uncertain_numeric_test.go 1
 go/uncertain_ports_numeric_test.go 1
