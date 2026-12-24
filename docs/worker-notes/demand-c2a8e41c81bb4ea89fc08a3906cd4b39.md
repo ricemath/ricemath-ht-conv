@@ -1,0 +1,1 @@
+- 20:10 lint-red EXE001: removed unused shebang from tools/check_tracked_artifacts.py (gate calls it with python3 -I). ruff clean, self-test passes. gate.sh stops: rust target thumbv7em-none-eabihf not installed (offline).

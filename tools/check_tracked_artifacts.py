@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a tracked file is scratch or build output.
 
 Standard library only. Run as `python3 -I tools/check_tracked_artifacts.py [--self-test]`.
