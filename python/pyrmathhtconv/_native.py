@@ -55,6 +55,15 @@ annular_fin_efficiency_adiabatic_tip:f f;
 annular_fin_efficiency_convective_tip:f f f;
 mixed_convection_nusselt:f f f i32;richardson_number:f f;
 popiel_churchill_vertical_cylinder_nusselt:f f f;kuehn_goldstein_horizontal_cylinder_nusselt:f f;
+churchill_ozoe_heat_flux_local_nusselt:f f;flat_plate_laminar_heat_flux_local_nusselt:f f;
+flat_plate_turbulent_heat_flux_local_nusselt:f f;unheated_start_laminar_factor:f;
+unheated_start_turbulent_factor:f;fand_cylinder_nusselt:f f;
+perkins_leppert_cylinder_nusselt:f f f;sanitjai_goldstein_cylinder_nusselt:f f;
+colebrook_friction_factor:f f;haaland_friction_factor:f f;swamee_jain_friction_factor:f f;
+lyon_nusselt:f;seban_shimazaki_nusselt:f;skupinski_nusselt:f;
+vdi_laminar_mean_nusselt_t:f f f;shah_entry_mean_nusselt_t:f f f;
+shah_london_rectangular_nusselt_t:f;shah_london_rectangular_nusselt_h1:f;
+rectangular_hydraulic_diameter:f f;
 """.replace("\n", "").split(";")
     if entry
 }
