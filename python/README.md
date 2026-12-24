@@ -1527,6 +1527,61 @@ is a ValueError: True
 
 Read the [Python documentation](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python.md) for build and setup details.
 
+## Measured inputs
+
+A function also accepts a measured number in place of a plain number. A measured number is an
+object with the attributes `nominal` and `std_dev`. Give one measured number for each uncertain
+input, in the original argument order. The plain call does not change: plain numbers give the same
+type and the same result bits as before, and the module reads no `nominal` or `std_dev` from them.
+
+```python
+import pyrmathhtconv as ht
+
+
+class Measured:
+    """A measured number: a nominal value and one standard deviation."""
+
+    def __init__(self, nominal, std_dev, slope=1.0):
+        self.nominal, self.std_dev, self.slope = nominal, std_dev, slope
+
+    def __sub__(self, other):
+        return Measured(self.nominal - float(other), self.std_dev, self.slope)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, self.std_dev, factor * self.slope)
+
+    def __radd__(self, base):
+        return Measured(base + self.nominal, self.std_dev, self.slope)
+
+
+# re_m is a measured Reynolds number, an object with nominal and std_dev.
+re_m = Measured(2.0e4, 200.0)
+
+# Plain call: a number in, an estimate out.
+plain = ht.colburn_nusselt(2.0e4, 0.7)
+print(f"plain value = {plain.value:.4f}")
+
+# Uncertain call: the same function name and the same argument order.
+uncertain = ht.colburn_nusselt(re_m, 0.7)
+print(f"uncertain value = {uncertain.value.nominal:.4f}")
+print(f"std_dev = {abs(uncertain.value.slope) * uncertain.value.std_dev:.4f}")
+```
+
+Output:
+
+```text
+plain value = 56.3531
+uncertain value = 56.3531
+std_dev = 0.4508
+```
+
+The result of the uncertain call is an `UncertainEstimate`. Its `value` is built from the
+caller's own type, so two calls that use one measured input keep their correlation: the difference
+of the two results has the `std_dev` of the combined derivative, not of independent values. A bad
+`std_dev` raises `InvalidInputError` that names `std_dev` and the input. A call near a corner or
+an input limit gives the result with a `NearLimitWarning`. The scope of each function is in the
+[uncertainty scope](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/uncertainty-scope.md).
+
 ## Number types
 
 - `Estimate` is immutable. It has `value: float` and `out_of_range: str | None`.

@@ -1046,6 +1046,31 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, new, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, std_dev, to_f64, value
 
+## Measured inputs
+
+A function also accepts a measured number in place of a plain number. A measured number is an S3
+object for which the generics `nominal()` and `std_dev()` answer in your environment. Give one
+measured number for each uncertain input, in the original argument order. The plain call does not
+change: plain numbers give the same type and the same result bits as before, and the package
+reads no `nominal()` or `std_dev()` for them.
+
+```r
+library(ricemath.htconv)
+
+# Plain call: a number in, a result list out.
+plain <- colburn_nusselt(1e4, 0.7)
+
+# Uncertain call: the same function name and the same argument order.
+# re_m is a measured Reynolds number, an S3 object with nominal() and std_dev().
+uncertain <- colburn_nusselt(re_m, 0.7)
+```
+
+Two calls that use one measured input keep their correlation: the difference of the two results
+has the `std_dev` of the combined derivative, not of independent values. A bad `std_dev` stops the
+call with an error that names `std_dev` and the input. A call near a corner or an input limit gives
+the result with the `near_limit` warning. The scope of each function is in the
+[uncertainty scope](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/uncertainty-scope.md).
+
 ## Release notes
 
 - **0.1.1:** the R package `ricemath.htconv` calls the C library from R.
