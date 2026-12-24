@@ -1,5 +1,7 @@
 # Release notes
 
+- R: the in-scope functions accept uncertain S3 objects (class with `nominal()` and `std_dev()` accessors, optional `covariance()`) mixed with plain numbers. The result value is the nominal result plus the gradient terms, so later arithmetic keeps correlations. `near_limit` warnings have the class `htconv_near_limit`. Plain calls do not change.
+
 - JavaScript and WebAssembly: every function accepts `{ value, stdDev }` records mixed with numbers and returns `value`, `stdDev` and `gradient`. Plain number calls do not change.
 - Add all eight fin APIs to C, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL.
 - Ada: `Measured` overloads with a gradient and a `Note` for the six `Internal_Classic` functions (more to follow). The plain calls do not change.

@@ -2027,6 +2027,7 @@ static int32_t prop_##NAME(int n, const double *v, const double *s, const double
     rm_htconv_error_detail *d) { \
     int32_t st; \
     int i; \
+    (void) fx; \
     if (use_f32) { \
         float fv[PROP_MAX], fs[PROP_MAX], fg[PROP_MAX], fc[PROP_MAX * PROP_MAX]; \
         float o1 = 0, o2 = 0; \
