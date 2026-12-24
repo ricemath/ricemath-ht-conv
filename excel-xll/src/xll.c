@@ -15,7 +15,7 @@ static XLOPER12 *finish(int32_t status, const rm_htconv_estimate *estimate) {
     int32_t kind = rm_htconv_error_kind(status);
     output.xltype = status == RM_HTCONV_OK ? xltypeNum : xltypeErr;
     if (status == RM_HTCONV_OK) { output.val.num = estimate->value; }
-    else { output.val.err = kind == RM_HTCONV_INVALID_INPUT || kind == RM_HTCONV_NO_VALUE ? xlerrNum : xlerrValue; }
+    else { output.val.err = kind == RM_HTCONV_INVALID_INPUT || kind == RM_HTCONV_NO_VALUE || kind == RM_HT_CONV_BAD_STD_DEV ? xlerrNum : xlerrValue; }
     return &output;
 }
 static int enum_value(double value) { return value == 0 || value == 1; }
