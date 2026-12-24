@@ -110,6 +110,75 @@ Calculation methods never return a numeric status code.
 Each call owns its temporary native memory. Results remain valid after the call.
 Calls from multiple threads are safe. The loaded library stays open for the life of the process.
 
+## Uncertainty propagation
+
+Each calculation method also has a same-name overload that takes one `Measured` per input, in the
+same order, and returns `Uncertain`. A lower-level method ending in `Propagate` takes arrays of
+values and standard deviations and an optional correlation matrix (null means independent inputs).
+Both call the C propagate function. The `Propagate` methods are:
+
+- `annularFinEfficiencyAdiabaticTipPropagate`
+- `annularFinEfficiencyConvectiveTipPropagate`
+- `cattonVerticalEnclosureNusseltPropagate`
+- `churchillBernsteinCylinderNusseltPropagate`
+- `churchillChuHorizontalCylinderNusseltPropagate`
+- `churchillChuVerticalPlateLaminarNusseltPropagate`
+- `churchillChuVerticalPlateNusseltPropagate`
+- `churchillOzoeFlatPlateLocalNusseltPropagate`
+- `churchillOzoeHeatFluxLocalNusseltPropagate`
+- `churchillSphereNaturalNusseltPropagate`
+- `colburnNusseltPropagate`
+- `colebrookFrictionFactorPropagate`
+- `concentricCylindersConductivityRatioPropagate`
+- `concentricSpheresConductivityRatioPropagate`
+- `correctedFinLengthPropagate`
+- `dittusBoelterNusseltPropagate`
+- `fandCylinderNusseltPropagate`
+- `flatPlateLaminarAverageNusseltPropagate`
+- `flatPlateLaminarHeatFluxLocalNusseltPropagate`
+- `flatPlateLaminarLocalNusseltPropagate`
+- `flatPlateMixedAverageNusseltPropagate`
+- `flatPlateTurbulentHeatFluxLocalNusseltPropagate`
+- `flatPlateTurbulentLocalNusseltPropagate`
+- `globeDropkinHorizontalEnclosureNusseltPropagate`
+- `gnielinskiNusseltPropagate`
+- `haalandFrictionFactorPropagate`
+- `hausenNusseltPropagate`
+- `hollandsHorizontalEnclosureNusseltPropagate`
+- `horizontalPlateLowerHotNusseltPropagate`
+- `horizontalPlateUpperHotNusseltPropagate`
+- `kuehnGoldsteinHorizontalCylinderNusseltPropagate`
+- `lyonNusseltPropagate`
+- `macgregorEmeryVerticalEnclosureNusseltPropagate`
+- `mixedConvectionNusseltPropagate`
+- `overallSurfaceEfficiencyPropagate`
+- `perkinsLeppertCylinderNusseltPropagate`
+- `petukhovFrictionFactorPropagate`
+- `petukhovNusseltPropagate`
+- `pinFinEfficiencyAdiabaticTipPropagate`
+- `pinFinEfficiencyConvectiveTipPropagate`
+- `popielChurchillVerticalCylinderNusseltPropagate`
+- `rectangularHydraulicDiameterPropagate`
+- `richardsonNumberPropagate`
+- `sanitjaiGoldsteinCylinderNusseltPropagate`
+- `sebanShimazakiNusseltPropagate`
+- `shahEntryMeanNusseltTPropagate`
+- `shahLondonRectangularNusseltH1Propagate`
+- `shahLondonRectangularNusseltTPropagate`
+- `siederTateLaminarNusseltPropagate`
+- `siederTateTurbulentNusseltPropagate`
+- `skupinskiNusseltPropagate`
+- `straightFinEfficiencyAdiabaticTipPropagate`
+- `straightFinEfficiencyConvectiveTipPropagate`
+- `swameeJainFrictionFactorPropagate`
+- `tubeBankMaxVelocityRatioPropagate`
+- `unheatedStartLaminarFactorPropagate`
+- `unheatedStartTurbulentFactorPropagate`
+- `vdiLaminarMeanNusseltTPropagate`
+- `whitakerSphereNusseltPropagate`
+- `zukauskasCylinderNusseltPropagate`
+- `zukauskasTubeBankNusseltPropagate`
+
 ## Functions
 
 The methods below are static members of `HtConv`. Use lowerCamelCase names as shown.
