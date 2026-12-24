@@ -556,17 +556,19 @@ static void measured_row(HMODULE library, char *head, char *inputs, char *value,
     FARPROC single = GetProcAddress(library, plain_name);
     check(measured != NULL && single != NULL, "measured and plain exports");
     if (measured == NULL || single == NULL) { return; }
-    const XLOPER12 *row = invoke_u(measured, a, 2 * n + before + after);
+    /* Both calls return the same static result object: read the plain one first. */
     const XLOPER12 *one = invoke(single, plain, n + before + after);
-    check(row != NULL && one != NULL && row->xltype == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3, "result is one row of three cells");
-    if (row == NULL || one == NULL || row->xltype != xltypeMulti) {
-        (void)fprintf(stderr, "debug %s: row type %u err %d, plain type %u\n", procedure, row != NULL ? row->xltype : 0u, row != NULL ? row->val.err : 0, one != NULL ? one->xltype : 0u);
-        return;
-    }
+    check(one != NULL && one->xltype == xltypeNum, "plain result is a number");
+    if (one == NULL || one->xltype != xltypeNum) { return; }
+    uint64_t right;
+    memcpy(&right, &one->val.num, sizeof right);
+    const XLOPER12 *row = invoke_u(measured, a, 2 * n + before + after);
+    check(row != NULL && row->xltype == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3, "result is one row of three cells");
+    if (row == NULL || row->xltype != xltypeMulti) { return; }
     const XLOPER12 *cells = row->val.array.lparray;
     check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr, "cell types");
-    uint64_t left; uint64_t right;
-    memcpy(&left, &cells[0].val.num, sizeof left); memcpy(&right, &one->val.num, sizeof right);
+    uint64_t left;
+    memcpy(&left, &cells[0].val.num, sizeof left);
     check(left == right, "value has the bits of the plain call");
     check(close_to(cells[0].val.num, strtod(value, NULL)), "value equals the reference table");
     check(close_to(cells[1].val.num, sqrt(variance)), "std_dev equals the reference table");
@@ -629,6 +631,6 @@ int main(int argc, char **argv) {
     if (address == NULL) { return 2; }
     memcpy((void *)&close_addin, (const void *)&address, sizeof close_addin); check(close_addin() == 1, "xlAutoClose");
     check(FreeLibrary(library) != 0, "FreeLibrary");
-    (void)printf("XLL: %u registrations and UDFs checked; %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
+    (void)printf("XLL: %u registrations and UDFs checked; %u failures\n", (unsigned)(sizeof rows / sizeof rows[0] + sizeof urows / sizeof urows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
