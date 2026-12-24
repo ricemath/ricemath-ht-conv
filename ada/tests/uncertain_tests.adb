@@ -12,7 +12,6 @@ with Ricemath_Ht_Conv.Internal_Classic;
 procedure Uncertain_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
-   use type Ricemath_Ht_Conv.Status_Kind;
    package Ic is new Ricemath_Ht_Conv.Internal_Classic (Double);
    subtype Real is Long_Float;
    use Ic.U;
