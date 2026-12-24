@@ -16,3 +16,13 @@ __pycache__/
 perl/blib/
 perl/Makefile
 perl/pm_to_blib
+# Scratch and build output that must never be tracked.
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
