@@ -567,3 +567,24 @@ lint standard v1: self-test ok (a clean copy passes; 3 mutations fail)
    Compiling libm v0.2.16
    Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
    Compiling ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi)
+    Finished `release` profile [optimized] target(s) in 16.11s
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi/examples/example.c.
+1418 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi/examples/uncertain_example.c.
+2836 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi/tests/smoke.c.
+6935 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi/tests/uncertain_calls.c.
+12228 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+   Compiling ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi)
