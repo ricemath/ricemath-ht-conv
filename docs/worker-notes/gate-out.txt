@@ -2096,3 +2096,1254 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 45.10s
+     Running unittests src/lib.rs (target/debug/build/ricemath-ht-conv/910a285d5b1972cd/out/ricemath_ht_conv-910a285d5b1972cd)
+
+running 16 tests
+test estimate::tests::checked_and_in_range ... ok
+test estimate::tests::range_keeps_the_first_name ... ok
+test estimate::tests::value_must_be_finite_and_positive ... ok
+test flat_plate::mutation_tests::unheated_factor_rejects_infinity ... ok
+test error::tests::checks ... ok
+test flat_plate::mutation_tests::unheated_factor_rejects_zero ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::from_f64_handles_overflow_underflow_and_nan ... ok
+test float::tests::libm_functions_are_used ... ok
+test internal_turbulent::tests::heat_flow_selects_the_exponent ... ok
+test internal_turbulent::tests::no_value_and_errors ... ok
+test internal_turbulent::tests::range_flags ... ok
+test tests::version_is_set ... ok
+test tube_bank::tests::row_count_at_last_entry_of_short_table_is_one ... ok
+test tube_bank::tests::row_count_inside_interval_interpolates ... ok
+test float::tests::from_f64_rounds_to_nearest_ties_to_even ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/annulus.rs (target/debug/build/ricemath-ht-conv/c4f131629debd158/out/annulus-c4f131629debd158)
+
+running 6 tests
+test effective_rayleigh_outside_names_ra ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test scales_as_ra_to_the_quarter ... ok
+test replay_f64 ... ok
+test zero_rayleigh_and_unit_diameter_ratio ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/batch.rs (target/debug/build/ricemath-ht-conv/9704de5dff0fdc24/out/batch-9704de5dff0fdc24)
+
+running 4 tests
+test kernel_is_scalar ... ok
+test lanes_equal_scalar_f32 ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/bessel_mod.rs (target/debug/build/ricemath-ht-conv/e9ae19892a428b0a/out/bessel_mod-e9ae19892a428b0a)
+
+running 2 tests
+test wronskian_including_large_arguments ... ok
+test generated_scaled_bessel_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-ht-conv/bf068c5137aaad00/out/check_fn_docs-bf068c5137aaad00)
+
+running 5 tests
+test a_heading_inside_a_code_fence_does_not_count ... ok
+test fails_when_there_is_no_public_function ... ok
+test passes_on_complete_docs ... ok
+test fails_on_each_missing_section ... ok
+test passes_on_the_crate ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/check_lints.rs (target/debug/build/ricemath-ht-conv/34af9d73c64a802a/out/check_lints-34af9d73c64a802a)
+
+running 4 tests
+test brackets_in_attribute_strings_do_not_hide_exceptions ... ok
+test nested_exceptions_are_counted_and_each_needs_a_reason ... ok
+test a_failed_ruff_invocation_cannot_pass_the_baseline_check ... ok
+test only_the_gated_simd_module_can_expect_unsafe ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/cobol_uncertain.rs (target/debug/build/ricemath-ht-conv/93c4d1edb6486e7b/out/cobol_uncertain-93c4d1edb6486e7b)
+
+running 4 tests
+test example_uses_arrays_notes_and_note_text ... ok
+test paragraph_count_equals_propagate_count ... ok
+test plain_example_is_unchanged ... ok
+test every_in_scope_function_has_a_u_paragraph ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cylinder_more.rs (target/debug/build/ricemath-ht-conv/bdb6472950ce440d/out/cylinder_more-bdb6472950ce440d)
+
+running 2 tests
+test generated_float_types_match_mpmath_ht_and_ranges ... ok
+test rising_reynolds_float_agreement_and_finite_extrapolation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cylinder_sphere.rs (target/debug/build/ricemath-ht-conv/9d5cd904f1eac101/out/cylinder_sphere-9d5cd904f1eac101)
+
+running 5 tests
+test f32_agrees_with_f64 ... ok
+test replay_f64 ... ok
+test small_reynolds_limits ... ok
+test wall_prandtl_ratio ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-ht-conv/8021c3319159ab19/out/doc_examples-8021c3319159ab19)
+
+running 15 tests
+test guide_blocks_match_runnable_tests ... ok
+test natural_convection_concentric_cylinders_spheres_block_1 ... ok
+test natural_convection_enclosure_nusselt_number_block_1 ... ok
+test natural_convection_nusselt_number_external_block_1 ... ok
+Cylinder Nu = 53.63035500276879, sphere Nu = 61.16300197470592
+test nusselt_number_cylinder_sphere_cross_flow_block_1 ... ok
+Local Nu = 93.2189264376131, mean Nu = 186.4378528752262
+test guide_index_covers_readme_tasks ... ok
+test nusselt_number_flat_plate_block_1 ... ok
+test nusselt_number_tube_bank_block_1 ... ok
+Darcy factor = 0.02095764667312635, Nu = 226.25049864249144
+test nusselt_number_turbulent_tube_flow_block_1 ... ok
+Hausen Nu = 4.120689655172414, Sieder-Tate Nu = 3.72
+test nusselt_number_laminar_tube_flow_block_1 ... ok
+test readme_block_2_errors ... ok
+test readme_block_3_f32_and_f64 ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_quick_start_prints_what_the_page_shows ... ok
+test readme_function_examples_print_what_the_page_shows ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/enclosure.rs (target/debug/build/ricemath-ht-conv/adaf9150072b225f/out/enclosure-adaf9150072b225f)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test hollands_conduction_limit ... ok
+test rayleigh_scaling_ratios ... ok
+test replay_f64 ... ok
+test zero_rayleigh_has_no_value ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/fin.rs (target/debug/build/ricemath-ht-conv/f56a8ef93a4fd60b/out/fin-f56a8ef93a4fd60b)
+
+running 7 tests
+test annular_invalid_inputs ... ok
+test efficiency_decreases_with_length_and_surface_loss ... ok
+test annular_references_and_limits ... ok
+test generated_references_both_precisions ... ok
+test invalid_helper_arguments ... ok
+test invalid_inputs_in_argument_order ... ok
+test zero_length_limits_and_tip_area ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/flat_plate.rs (target/debug/build/ricemath-ht-conv/40735242f5431290/out/flat_plate-40735242f5431290)
+
+running 9 tests
+test churchill_ozoe_large_prandtl_limit ... ok
+test f32_agrees_with_f64 ... ok
+test inputs_are_checked_in_argument_order ... ok
+test laminar_mean_is_twice_local ... ok
+test mixed_at_transition_is_laminar_mean ... ok
+test mixed_far_below_transition_has_no_value ... ok
+test replay_f32 ... ok
+test turbulent_local_scales_with_re_to_four_fifths ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/heat_flux_plate.rs (target/debug/build/ricemath-ht-conv/823e1641940474af/out/heat_flux_plate-823e1641940474af)
+
+running 1 test
+test generated_rows_both_precisions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/horizontal_plate.rs (target/debug/build/ricemath-ht-conv/48b068f8558bf0eb/out/horizontal_plate-48b068f8558bf0eb)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test lower_hot_at_one_hundred_million ... ok
+test replay_f32 ... ok
+test upper_hot_exceeds_lower_hot ... ok
+test zero_and_invalid_inputs ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/internal_classic.rs (target/debug/build/ricemath-ht-conv/1f42731e2efcafce/out/internal_classic-1f42731e2efcafce)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test colburn_over_sieder_tate_is_the_constant_ratio ... ok
+test petukhov_at_unit_prandtl ... ok
+test petukhov_rejects_a_zero_friction_factor ... ok
+test replay_f32 ... ok
+test sieder_tate_viscosity_ratio_power ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/internal_laminar.rs (target/debug/build/ricemath-ht-conv/a398c84bc977724f/out/internal_laminar-a398c84bc977724f)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test arguments_are_checked_before_computing ... ok
+test hausen_approaches_fully_developed_limit ... ok
+test negative_length_ratio_is_invalid ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test sieder_tate_scales_with_cube_root_of_re ... ok
+test zero_length_ratio_has_defined_limits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/internal_turbulent.rs (target/debug/build/ricemath-ht-conv/18ea0e57f7d43b8b/out/internal_turbulent-18ea0e57f7d43b8b)
+
+running 8 tests
+test gnielinski_and_dittus_boelter_agree_roughly ... ok
+test f32_agrees_with_f64 ... ok
+test gnielinski_at_unit_prandtl ... ok
+test heat_flow_ratio_is_pr_to_the_tenth ... ok
+test range_bounds_are_inside ... ok
+test inputs_are_checked_in_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/laminar_entry_mean.rs (target/debug/build/ricemath-ht-conv/e278ce101ce42701/out/laminar_entry_mean-e278ce101ce42701)
+
+running 4 tests
+test f32_rows_match_oracle ... ok
+test f64_rows_match_oracle ... ok
+test long_tube_limit_is_above_fully_developed_and_falls ... ok
+test worked_value_and_flags ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/liquid_metal.rs (target/debug/build/ricemath-ht-conv/5673ebe857b51eff/out/liquid_metal-5673ebe857b51eff)
+
+running 5 tests
+test lyon_is_above_skupinski_in_range ... ok
+test f32_agrees_with_f64 ... ok
+test rows_f64 ... ok
+test zero_gives_the_constants ... ok
+test rows_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mixed_convection.rs (target/debug/build/ricemath-ht-conv/b7bbc39097bb719f/out/mixed_convection-b7bbc39097bb719f)
+
+running 3 tests
+test mixed_convection_fixture_values ... ok
+test f32_fixture_values ... ok
+test mixed_convection_limits_and_ranges ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_10_enclosure.rs (target/debug/build/ricemath-ht-conv/fd27e5834c80e3a1/out/mutants_10_enclosure-fd27e5834c80e3a1)
+
+running 2 tests
+test conduction_limit_gives_exactly_one ... ok
+test second_term_starts_at_5830 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_11_internal_turbulent_enclosure.rs (target/debug/build/ricemath-ht-conv/f460354e58ccd273/out/mutants_11_internal_turbulent_enclosure-f460354e58ccd273)
+
+running 3 tests
+test gnielinski_accepts_re_above_one_thousand ... ok
+test gnielinski_rejects_re_at_one_thousand ... ok
+test gnielinski_rejects_re_below_one_thousand ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_1_internal_turbulent_annulus.rs (target/debug/build/ricemath-ht-conv/02cb3a04e5195777/out/mutants_1_internal_turbulent_annulus-02cb3a04e5195777)
+
+running 5 tests
+test float_trait_abs_and_is_nan ... ok
+test colebrook_solves_its_equation ... ok
+test hydraulic_diameter_value_and_limits ... ok
+test unheated_factor_stays_finite_or_errors ... ok
+test spheres_range_flag_follows_the_modified_rayleigh_number ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_2_tube_bank_internal_classic.rs (target/debug/build/ricemath-ht-conv/21187417250ffa97/out/mutants_2_tube_bank_internal_classic-21187417250ffa97)
+
+running 1 test
+test row_correction_is_exact_at_every_tabulated_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_internal_turbulent_natural_external.rs (target/debug/build/ricemath-ht-conv/2b623367be308121/out/mutants_3_internal_turbulent_natural_external-2b623367be308121)
+
+running 9 tests
+test colebrook_extrapolated_roots_remain_available ... ok
+test colebrook_exact_smooth_roots ... ok
+test colebrook_zero_root_error ... ok
+test cylinder_power_sum_handles_extreme_ratios ... ok
+test gnielinski_rejects_two_negative_terms ... ok
+test colebrook_zero_initial_root_error_f32 ... ok
+test hollands_conduction_threshold_is_exact ... ok
+test sphere_effective_rayleigh_lower_boundary ... ok
+test unheated_start_at_last_representable_ratio ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_internal_classic_internal_laminar.rs (target/debug/build/ricemath-ht-conv/afc78fa97b9e24c9/out/mutants_4_internal_classic_internal_laminar-afc78fa97b9e24c9)
+
+running 2 tests
+test shah_boundary_neighbors_straddle_jump_f32 ... ok
+test shah_boundary_uses_fully_developed_piece_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_internal_turbulent_enclosure.rs (target/debug/build/ricemath-ht-conv/a22f118c6ea3e738/out/mutants_5_internal_turbulent_enclosure-a22f118c6ea3e738)
+
+running 4 tests
+test gnielinski_sign_boundaries_f64 ... ok
+test petukhov_nonpositive_base_has_the_same_error ... ok
+test staggered_equal_gaps_preserve_value_bits ... ok
+test gnielinski_sign_boundaries_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_internal_turbulent_enclosure.rs (target/debug/build/ricemath-ht-conv/6cce34c4351c3e00/out/mutants_8_internal_turbulent_enclosure-6cce34c4351c3e00)
+
+running 4 tests
+test gnielinski_negative_numerator_and_denominator_gives_no_value_f32 ... ok
+test gnielinski_negative_numerator_and_denominator_gives_no_value_f64 ... ok
+test gnielinski_negative_numerator_positive_denominator_gives_no_value ... ok
+test gnielinski_positive_numerator_negative_denominator_gives_no_value ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/natural_cylinders.rs (target/debug/build/ricemath-ht-conv/8d4bfa5885655c28/out/natural_cylinders-8d4bfa5885655c28)
+
+running 3 tests
+test cylinder_properties_and_precision ... ok
+test generated_rows_both_precisions ... ok
+test large_rayleigh_f32_is_finite_positive ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/natural_external.rs (target/debug/build/ricemath-ht-conv/0918ec094781aeef/out/natural_external-0918ec094781aeef)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test holds_on_the_rayleigh_grid ... ok
+test negative_rayleigh_is_invalid_input ... ok
+test replay_f64 ... ok
+test zero_rayleigh_limits ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-ht-conv/5b945727f42bebc5/out/plain_api_unchanged-5b945727f42bebc5)
+
+running 2 tests
+PIN hdr|rm_htconv_annular_fin_efficiency_adiabatic_tip|int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip(double inner_mr, double outer_mr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_annular_fin_efficiency_adiabatic_tip_f32|int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(float inner_mr, float outer_mr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_annular_fin_efficiency_convective_tip|int32_t rm_htconv_annular_fin_efficiency_convective_tip(double inner_mr, double outer_mr, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_annular_fin_efficiency_convective_tip_f32|int32_t rm_htconv_annular_fin_efficiency_convective_tip_f32(float inner_mr, float outer_mr, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_catton_vertical_enclosure_nusselt|int32_t rm_htconv_catton_vertical_enclosure_nusselt(double ra, double pr, double h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_catton_vertical_enclosure_nusselt_f32|int32_t rm_htconv_catton_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_bernstein_cylinder_nusselt|int32_t rm_htconv_churchill_bernstein_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_bernstein_cylinder_nusselt_f32|int32_t rm_htconv_churchill_bernstein_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_chu_horizontal_cylinder_nusselt|int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32|int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_chu_vertical_plate_laminar_nusselt|int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32|int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_chu_vertical_plate_nusselt|int32_t rm_htconv_churchill_chu_vertical_plate_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_chu_vertical_plate_nusselt_f32|int32_t rm_htconv_churchill_chu_vertical_plate_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_ozoe_flat_plate_local_nusselt|int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32|int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_ozoe_heat_flux_local_nusselt|int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32|int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_sphere_natural_nusselt|int32_t rm_htconv_churchill_sphere_natural_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_churchill_sphere_natural_nusselt_f32|int32_t rm_htconv_churchill_sphere_natural_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_colburn_nusselt|int32_t rm_htconv_colburn_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_colburn_nusselt_f32|int32_t rm_htconv_colburn_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_colebrook_friction_factor|int32_t rm_htconv_colebrook_friction_factor(double re, double rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_colebrook_friction_factor_f32|int32_t rm_htconv_colebrook_friction_factor_f32(float re, float rel_roughness, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_concentric_cylinders_conductivity_ratio|int32_t rm_htconv_concentric_cylinders_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_concentric_cylinders_conductivity_ratio_f32|int32_t rm_htconv_concentric_cylinders_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_concentric_spheres_conductivity_ratio|int32_t rm_htconv_concentric_spheres_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_concentric_spheres_conductivity_ratio_f32|int32_t rm_htconv_concentric_spheres_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_corrected_fin_length|int32_t rm_htconv_corrected_fin_length(double length, double area_over_perimeter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_corrected_fin_length_f32|int32_t rm_htconv_corrected_fin_length_f32(float length, float area_over_perimeter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_dittus_boelter_nusselt|int32_t rm_htconv_dittus_boelter_nusselt(double re, double pr, int32_t heat_flow, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_dittus_boelter_nusselt_f32|int32_t rm_htconv_dittus_boelter_nusselt_f32(float re, float pr, int32_t heat_flow, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_error_kind|int32_t rm_htconv_error_kind(int32_t code);
+PIN hdr|rm_htconv_error_kind_name|const char * rm_htconv_error_kind_name(int32_t code);
+PIN hdr|rm_htconv_fand_cylinder_nusselt|int32_t rm_htconv_fand_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_fand_cylinder_nusselt_f32|int32_t rm_htconv_fand_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_laminar_average_nusselt|int32_t rm_htconv_flat_plate_laminar_average_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_laminar_average_nusselt_f32|int32_t rm_htconv_flat_plate_laminar_average_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_laminar_heat_flux_local_nusselt|int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_f32|int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_laminar_local_nusselt|int32_t rm_htconv_flat_plate_laminar_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_laminar_local_nusselt_f32|int32_t rm_htconv_flat_plate_laminar_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_mixed_average_nusselt|int32_t rm_htconv_flat_plate_mixed_average_nusselt(double re, double pr, double re_c, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_mixed_average_nusselt_f32|int32_t rm_htconv_flat_plate_mixed_average_nusselt_f32(float re, float pr, float re_c, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt|int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32|int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_turbulent_local_nusselt|int32_t rm_htconv_flat_plate_turbulent_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_flat_plate_turbulent_local_nusselt_f32|int32_t rm_htconv_flat_plate_turbulent_local_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_globe_dropkin_horizontal_enclosure_nusselt|int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32|int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_gnielinski_nusselt|int32_t rm_htconv_gnielinski_nusselt(double re, double pr, double fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_gnielinski_nusselt_f32|int32_t rm_htconv_gnielinski_nusselt_f32(float re, float pr, float fd, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_haaland_friction_factor|int32_t rm_htconv_haaland_friction_factor(double re, double rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_haaland_friction_factor_f32|int32_t rm_htconv_haaland_friction_factor_f32(float re, float rel_roughness, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_hausen_nusselt|int32_t rm_htconv_hausen_nusselt(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_hausen_nusselt_f32|int32_t rm_htconv_hausen_nusselt_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_hollands_horizontal_enclosure_nusselt|int32_t rm_htconv_hollands_horizontal_enclosure_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_hollands_horizontal_enclosure_nusselt_f32|int32_t rm_htconv_hollands_horizontal_enclosure_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_horizontal_plate_lower_hot_nusselt|int32_t rm_htconv_horizontal_plate_lower_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_horizontal_plate_lower_hot_nusselt_f32|int32_t rm_htconv_horizontal_plate_lower_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_horizontal_plate_upper_hot_nusselt|int32_t rm_htconv_horizontal_plate_upper_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_horizontal_plate_upper_hot_nusselt_f32|int32_t rm_htconv_horizontal_plate_upper_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt|int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32|int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_lyon_nusselt|int32_t rm_htconv_lyon_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_lyon_nusselt_f32|int32_t rm_htconv_lyon_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_macgregor_emery_vertical_enclosure_nusselt|int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt(double ra, double pr, double h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32|int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_mixed_convection_nusselt|int32_t rm_htconv_mixed_convection_nusselt(double nu_forced, double nu_natural, double exponent, int32_t assisting, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_mixed_convection_nusselt_f32|int32_t rm_htconv_mixed_convection_nusselt_f32(float nu_forced, float nu_natural, float exponent, int32_t assisting, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_overall_surface_efficiency|int32_t rm_htconv_overall_surface_efficiency(double fin_efficiency, double fin_area, double total_area, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_overall_surface_efficiency_f32|int32_t rm_htconv_overall_surface_efficiency_f32(float fin_efficiency, float fin_area, float total_area, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_perkins_leppert_cylinder_nusselt|int32_t rm_htconv_perkins_leppert_cylinder_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_perkins_leppert_cylinder_nusselt_f32|int32_t rm_htconv_perkins_leppert_cylinder_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_petukhov_friction_factor|int32_t rm_htconv_petukhov_friction_factor(double re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_petukhov_friction_factor_f32|int32_t rm_htconv_petukhov_friction_factor_f32(float re, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_petukhov_nusselt|int32_t rm_htconv_petukhov_nusselt(double re, double pr, double fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_petukhov_nusselt_f32|int32_t rm_htconv_petukhov_nusselt_f32(float re, float pr, float fd, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_pin_fin_efficiency_adiabatic_tip|int32_t rm_htconv_pin_fin_efficiency_adiabatic_tip(double ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_pin_fin_efficiency_adiabatic_tip_f32|int32_t rm_htconv_pin_fin_efficiency_adiabatic_tip_f32(float ml, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_pin_fin_efficiency_convective_tip|int32_t rm_htconv_pin_fin_efficiency_convective_tip(double ml, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_pin_fin_efficiency_convective_tip_f32|int32_t rm_htconv_pin_fin_efficiency_convective_tip_f32(float ml, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_popiel_churchill_vertical_cylinder_nusselt|int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt(double ra, double pr, double l_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32|int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt_f32(float ra, float pr, float l_over_d, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_rectangular_hydraulic_diameter|int32_t rm_htconv_rectangular_hydraulic_diameter(double width, double height, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_rectangular_hydraulic_diameter_f32|int32_t rm_htconv_rectangular_hydraulic_diameter_f32(float width, float height, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_richardson_number|int32_t rm_htconv_richardson_number(double gr, double re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_richardson_number_f32|int32_t rm_htconv_richardson_number_f32(float gr, float re, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_sanitjai_goldstein_cylinder_nusselt|int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32|int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_seban_shimazaki_nusselt|int32_t rm_htconv_seban_shimazaki_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_seban_shimazaki_nusselt_f32|int32_t rm_htconv_seban_shimazaki_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_shah_entry_mean_nusselt_t|int32_t rm_htconv_shah_entry_mean_nusselt_t(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_shah_entry_mean_nusselt_t_f32|int32_t rm_htconv_shah_entry_mean_nusselt_t_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_shah_london_rectangular_nusselt_h1|int32_t rm_htconv_shah_london_rectangular_nusselt_h1(double aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_shah_london_rectangular_nusselt_h1_f32|int32_t rm_htconv_shah_london_rectangular_nusselt_h1_f32(float aspect, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_shah_london_rectangular_nusselt_t|int32_t rm_htconv_shah_london_rectangular_nusselt_t(double aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_shah_london_rectangular_nusselt_t_f32|int32_t rm_htconv_shah_london_rectangular_nusselt_t_f32(float aspect, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_sieder_tate_laminar_nusselt|int32_t rm_htconv_sieder_tate_laminar_nusselt(double re, double pr, double d_over_l, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_sieder_tate_laminar_nusselt_f32|int32_t rm_htconv_sieder_tate_laminar_nusselt_f32(float re, float pr, float d_over_l, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_sieder_tate_turbulent_nusselt|int32_t rm_htconv_sieder_tate_turbulent_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_sieder_tate_turbulent_nusselt_f32|int32_t rm_htconv_sieder_tate_turbulent_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_skupinski_nusselt|int32_t rm_htconv_skupinski_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_skupinski_nusselt_f32|int32_t rm_htconv_skupinski_nusselt_f32(float pe, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_straight_fin_efficiency_adiabatic_tip|int32_t rm_htconv_straight_fin_efficiency_adiabatic_tip(double ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_straight_fin_efficiency_adiabatic_tip_f32|int32_t rm_htconv_straight_fin_efficiency_adiabatic_tip_f32(float ml, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_straight_fin_efficiency_convective_tip|int32_t rm_htconv_straight_fin_efficiency_convective_tip(double ml, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_straight_fin_efficiency_convective_tip_f32|int32_t rm_htconv_straight_fin_efficiency_convective_tip_f32(float ml, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_swamee_jain_friction_factor|int32_t rm_htconv_swamee_jain_friction_factor(double re, double rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_swamee_jain_friction_factor_f32|int32_t rm_htconv_swamee_jain_friction_factor_f32(float re, float rel_roughness, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_tube_bank_max_velocity_ratio|int32_t rm_htconv_tube_bank_max_velocity_ratio(int32_t layout, double st_over_d, double sl_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_tube_bank_max_velocity_ratio_f32|int32_t rm_htconv_tube_bank_max_velocity_ratio_f32(int32_t layout, float st_over_d, float sl_over_d, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_unheated_start_laminar_factor|int32_t rm_htconv_unheated_start_laminar_factor(double xi_over_x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_unheated_start_laminar_factor_f32|int32_t rm_htconv_unheated_start_laminar_factor_f32(float xi_over_x, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_unheated_start_turbulent_factor|int32_t rm_htconv_unheated_start_turbulent_factor(double xi_over_x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_unheated_start_turbulent_factor_f32|int32_t rm_htconv_unheated_start_turbulent_factor_f32(float xi_over_x, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_vdi_laminar_mean_nusselt_t|int32_t rm_htconv_vdi_laminar_mean_nusselt_t(double re, double pr, double d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_vdi_laminar_mean_nusselt_t_f32|int32_t rm_htconv_vdi_laminar_mean_nusselt_t_f32(float re, float pr, float d_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_version|const char * rm_htconv_version(void);
+PIN hdr|rm_htconv_whitaker_sphere_nusselt|int32_t rm_htconv_whitaker_sphere_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_whitaker_sphere_nusselt_f32|int32_t rm_htconv_whitaker_sphere_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_zukauskas_cylinder_nusselt|int32_t rm_htconv_zukauskas_cylinder_nusselt(double re, double pr, double pr_wall, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_zukauskas_cylinder_nusselt_f32|int32_t rm_htconv_zukauskas_cylinder_nusselt_f32(float re, float pr, float pr_wall, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_zukauskas_row_correction|int32_t rm_htconv_zukauskas_row_correction(int32_t layout, uint32_t rows, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_zukauskas_row_correction_f32|int32_t rm_htconv_zukauskas_row_correction_f32(int32_t layout, uint32_t rows, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_zukauskas_tube_bank_nusselt|int32_t rm_htconv_zukauskas_tube_bank_nusselt(int32_t layout, double re, double pr, double pr_wall, double st_over_sl, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+PIN hdr|rm_htconv_zukauskas_tube_bank_nusselt_f32|int32_t rm_htconv_zukauskas_tube_bank_nusselt_f32(int32_t layout, float re, float pr, float pr_wall, float st_over_sl, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+PIN sig|annulus::concentric_cylinders_conductivity_ratio|pub fn concentric_cylinders_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ratio: T) -> Result<Estimate<T>, Error>
+PIN sig|annulus::concentric_spheres_conductivity_ratio|pub fn concentric_spheres_conductivity_ratio<T: Float>(ra: T, pr: T, diameter_ratio: T) -> Result<Estimate<T>, Error>
+PIN sig|batch::batch_kernel|pub fn batch_kernel() -> &'static str
+PIN sig|batch::flat_plate_laminar_local_nusselt_batch|pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(re: &[T], pr: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+PIN sig|batch::petukhov_nusselt_batch|pub fn petukhov_nusselt_batch<T: Float>(re: &[T], pr: &[T], fd: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+PIN sig|batch::richardson_number_batch|pub fn richardson_number_batch<T: Float>(gr: &[T], re: &[T], out: &mut [Result<Estimate<T>, Error>]) -> Result<(), BatchError>
+PIN sig|cylinder_sphere::churchill_bernstein_cylinder_nusselt|pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|cylinder_sphere::fand_cylinder_nusselt|pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|cylinder_sphere::perkins_leppert_cylinder_nusselt|pub fn perkins_leppert_cylinder_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+PIN sig|cylinder_sphere::sanitjai_goldstein_cylinder_nusselt|pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|cylinder_sphere::whitaker_sphere_nusselt|pub fn whitaker_sphere_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+PIN sig|cylinder_sphere::zukauskas_cylinder_nusselt|pub fn zukauskas_cylinder_nusselt<T: Float>(re: T, pr: T, pr_wall: T) -> Result<Estimate<T>, Error>
+PIN sig|enclosure::catton_vertical_enclosure_nusselt|pub fn catton_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) -> Result<Estimate<T>, Error>
+PIN sig|enclosure::globe_dropkin_horizontal_enclosure_nusselt|pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|enclosure::hollands_horizontal_enclosure_nusselt|pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+PIN sig|enclosure::macgregor_emery_vertical_enclosure_nusselt|pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(ra: T, pr: T, h_over_l: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::annular_fin_efficiency_adiabatic_tip|pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(inner_mr: T, outer_mr: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::annular_fin_efficiency_convective_tip|pub fn annular_fin_efficiency_convective_tip<T: Float>(inner_mr: T, outer_mr: T, tip_parameter: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::corrected_fin_length|pub fn corrected_fin_length<T: Float>(length: T, area_over_perimeter: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::overall_surface_efficiency|pub fn overall_surface_efficiency<T: Float>(fin_efficiency: T, fin_area: T, total_area: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::pin_fin_efficiency_adiabatic_tip|pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::pin_fin_efficiency_convective_tip|pub fn pin_fin_efficiency_convective_tip<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::straight_fin_efficiency_adiabatic_tip|pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, Error>
+PIN sig|fin::straight_fin_efficiency_convective_tip|pub fn straight_fin_efficiency_convective_tip<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::churchill_ozoe_flat_plate_local_nusselt|pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::churchill_ozoe_heat_flux_local_nusselt|pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::flat_plate_laminar_average_nusselt|pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::flat_plate_laminar_heat_flux_local_nusselt|pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::flat_plate_laminar_local_nusselt|pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::flat_plate_mixed_average_nusselt|pub fn flat_plate_mixed_average_nusselt<T: Float>(re: T, pr: T, re_c: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::flat_plate_turbulent_heat_flux_local_nusselt|pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::flat_plate_turbulent_local_nusselt|pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|flat_plate::unheated_start_laminar_factor|pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
+PIN sig|flat_plate::unheated_start_turbulent_factor|pub fn unheated_start_turbulent_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
+PIN sig|horizontal_plate::horizontal_plate_lower_hot_nusselt|pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+PIN sig|horizontal_plate::horizontal_plate_upper_hot_nusselt|pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_classic::colburn_nusselt|pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_classic::lyon_nusselt|pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_classic::petukhov_nusselt|pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_classic::seban_shimazaki_nusselt|pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_classic::sieder_tate_turbulent_nusselt|pub fn sieder_tate_turbulent_nusselt<T: Float>(re: T, pr: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_classic::skupinski_nusselt|pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_laminar::hausen_nusselt|pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_laminar::rectangular_hydraulic_diameter|pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error>
+PIN sig|internal_laminar::shah_entry_mean_nusselt_t|pub fn shah_entry_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_laminar::shah_london_rectangular_nusselt_h1|pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_laminar::shah_london_rectangular_nusselt_t|pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_laminar::sieder_tate_laminar_nusselt|pub fn sieder_tate_laminar_nusselt<T: Float>(re: T, pr: T, d_over_l: T, viscosity_ratio: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_laminar::vdi_laminar_mean_nusselt_t|pub fn vdi_laminar_mean_nusselt_t<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_turbulent::colebrook_friction_factor|pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_turbulent::dittus_boelter_nusselt|pub fn dittus_boelter_nusselt<T: Float>(re: T, pr: T, heat_flow: HeatFlow) -> Result<Estimate<T>, Error>
+PIN sig|internal_turbulent::gnielinski_nusselt|pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_turbulent::haaland_friction_factor|pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_turbulent::petukhov_friction_factor|pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error>
+PIN sig|internal_turbulent::swamee_jain_friction_factor|pub fn swamee_jain_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::churchill_chu_horizontal_cylinder_nusselt|pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::churchill_chu_vertical_plate_laminar_nusselt|pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::churchill_chu_vertical_plate_nusselt|pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::churchill_sphere_natural_nusselt|pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::kuehn_goldstein_horizontal_cylinder_nusselt|pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::mixed_convection_nusselt|pub fn mixed_convection_nusselt<T: Float>(nu_forced: T, nu_natural: T, exponent: T, assisting: bool) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::popiel_churchill_vertical_cylinder_nusselt|pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(ra: T, pr: T, l_over_d: T) -> Result<Estimate<T>, Error>
+PIN sig|natural_external::richardson_number|pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error>
+PIN sig|tube_bank::tube_bank_max_velocity_ratio|pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, longitudinal_pitch: T) -> Result<Estimate<T>, Error>
+PIN sig|tube_bank::zukauskas_row_correction|pub fn zukauskas_row_correction<T: Float>(layout: TubeLayout, rows: u32) -> Result<Estimate<T>, Error>
+PIN sig|tube_bank::zukauskas_tube_bank_nusselt|pub fn zukauskas_tube_bank_nusselt<T: Float>(layout: TubeLayout, re: T, pr: T, pr_wall: T, st_over_sl: T) -> Result<Estimate<T>, Error>
+PIN val|annular_fin_efficiency_adiabatic_tip|f32|0|3feca90ca0000000 -
+PIN val|annular_fin_efficiency_adiabatic_tip|f32|1|3fea94e640000000 -
+PIN val|annular_fin_efficiency_adiabatic_tip|f32|2|3fe6211800000000 -
+PIN val|annular_fin_efficiency_adiabatic_tip|f64|0|3feca90ca5501b24 -
+PIN val|annular_fin_efficiency_adiabatic_tip|f64|1|3fea94e6341e29b1 -
+PIN val|annular_fin_efficiency_adiabatic_tip|f64|2|3fe62118042697f7 -
+PIN val|annular_fin_efficiency_convective_tip|f32|0|3feb51c5c0000000 -
+PIN val|annular_fin_efficiency_convective_tip|f32|1|3fe75ddac0000000 -
+PIN val|annular_fin_efficiency_convective_tip|f32|2|3fe5695680000000 -
+PIN val|annular_fin_efficiency_convective_tip|f64|0|3feb51c5b1b11aea -
+PIN val|annular_fin_efficiency_convective_tip|f64|1|3fe75ddaab1bcf38 -
+PIN val|annular_fin_efficiency_convective_tip|f64|2|3fe5695679f18830 -
+PIN val|catton_vertical_enclosure_nusselt|f32|0|3ffcec39e0000000 -
+PIN val|catton_vertical_enclosure_nusselt|f32|1|400a149620000000 -
+PIN val|catton_vertical_enclosure_nusselt|f32|2|401e693b60000000 -
+PIN val|catton_vertical_enclosure_nusselt|f64|0|3ffcec39e6455c42 -
+PIN val|catton_vertical_enclosure_nusselt|f64|1|400a14962d895e35 -
+PIN val|catton_vertical_enclosure_nusselt|f64|2|401e693b76ed68e8 -
+PIN val|churchill_bernstein_cylinder_nusselt|f32|0|404aa9f4e0000000 -
+PIN val|churchill_bernstein_cylinder_nusselt|f32|1|40743eae80000000 -
+PIN val|churchill_bernstein_cylinder_nusselt|f32|2|4082f054a0000000 -
+PIN val|churchill_bernstein_cylinder_nusselt|f64|0|404aa9f4faa9468c -
+PIN val|churchill_bernstein_cylinder_nusselt|f64|1|40743eae5d9ebe25 -
+PIN val|churchill_bernstein_cylinder_nusselt|f64|2|4082f054ab850132 -
+PIN val|churchill_chu_horizontal_cylinder_nusselt|f32|0|401f0e7840000000 -
+PIN val|churchill_chu_horizontal_cylinder_nusselt|f32|1|4051b9ce80000000 -
+PIN val|churchill_chu_horizontal_cylinder_nusselt|f32|2|405cf15300000000 -
+PIN val|churchill_chu_horizontal_cylinder_nusselt|f64|0|401f0e788caff37a -
+PIN val|churchill_chu_horizontal_cylinder_nusselt|f64|1|4051b9cea1edb4d9 -
+PIN val|churchill_chu_horizontal_cylinder_nusselt|f64|2|405cf1531d289562 -
+PIN val|churchill_chu_vertical_plate_laminar_nusselt|f32|0|40239ecb80000000 -
+PIN val|churchill_chu_vertical_plate_laminar_nusselt|f32|1|404ef495e0000000 -
+PIN val|churchill_chu_vertical_plate_laminar_nusselt|f32|2|4057082320000000 -
+PIN val|churchill_chu_vertical_plate_laminar_nusselt|f64|0|40239ecb7c3c9489 -
+PIN val|churchill_chu_vertical_plate_laminar_nusselt|f64|1|404ef495c329164a -
+PIN val|churchill_chu_vertical_plate_laminar_nusselt|f64|2|40570823175db378 -
+PIN val|churchill_chu_vertical_plate_nusselt|f32|0|402265a020000000 -
+PIN val|churchill_chu_vertical_plate_nusselt|f32|1|4052d276a0000000 -
+PIN val|churchill_chu_vertical_plate_nusselt|f32|2|405eb6d160000000 -
+PIN val|churchill_chu_vertical_plate_nusselt|f64|0|402265a03c9bab56 -
+PIN val|churchill_chu_vertical_plate_nusselt|f64|1|4052d276e3b53f25 -
+PIN val|churchill_chu_vertical_plate_nusselt|f64|2|405eb6d177a84c51 -
+PIN val|churchill_ozoe_flat_plate_local_nusselt|f32|0|403cf2ccc0000000 -
+PIN val|churchill_ozoe_flat_plate_local_nusselt|f32|1|4061f3d220000000 -
+PIN val|churchill_ozoe_flat_plate_local_nusselt|f32|2|406ae5a720000000 -
+PIN val|churchill_ozoe_flat_plate_local_nusselt|f64|0|403cf2ccf066241e -
+PIN val|churchill_ozoe_flat_plate_local_nusselt|f64|1|4061f3d230a155eb -
+PIN val|churchill_ozoe_flat_plate_local_nusselt|f64|2|406ae5a75289acc0 -
+PIN val|churchill_ozoe_heat_flux_local_nusselt|f32|0|4044254ca0000000 -
+PIN val|churchill_ozoe_heat_flux_local_nusselt|f32|1|4068b26760000000 -
+PIN val|churchill_ozoe_heat_flux_local_nusselt|f32|2|40728caba0000000 -
+PIN val|churchill_ozoe_heat_flux_local_nusselt|f64|0|4044254ccaa8212d -
+PIN val|churchill_ozoe_heat_flux_local_nusselt|f64|1|4068b267aa5ed99f -
+PIN val|churchill_ozoe_heat_flux_local_nusselt|f64|2|40728caba4870f8f -
+PIN val|churchill_sphere_natural_nusselt|f32|0|4024238ca0000000 -
+PIN val|churchill_sphere_natural_nusselt|f32|1|404bf8fec0000000 -
+PIN val|churchill_sphere_natural_nusselt|f32|2|4054b48e40000000 -
+PIN val|churchill_sphere_natural_nusselt|f64|0|4024238cc7af1e91 -
+PIN val|churchill_sphere_natural_nusselt|f64|1|404bf8fed2c85dec -
+PIN val|churchill_sphere_natural_nusselt|f64|2|4054b48e3f70f052 -
+PIN val|colburn_nusselt|f32|0|40402ee4e0000000 -
+PIN val|colburn_nusselt|f32|1|406f965ce0000000 -
+PIN val|colburn_nusselt|f32|2|40820c6dc0000000 -
+PIN val|colburn_nusselt|f64|0|40402ee4db910632 -
+PIN val|colburn_nusselt|f64|1|406f965c99d9be83 -
+PIN val|colburn_nusselt|f64|2|40820c6da6d86b1b -
+PIN val|colebrook_friction_factor|f32|0|3f96b4ec00000000 -
+PIN val|colebrook_friction_factor|f32|1|3f8b872f60000000 -
+PIN val|colebrook_friction_factor|f32|2|3fa4028260000000 -
+PIN val|colebrook_friction_factor|f64|0|3f96b4ebeabe1ff1 -
+PIN val|colebrook_friction_factor|f64|1|3f8b872f3a678482 -
+PIN val|colebrook_friction_factor|f64|2|3fa4028277a7cad5 -
+PIN val|concentric_cylinders_conductivity_ratio|f32|0|3fff45fa40000000 -
+PIN val|concentric_cylinders_conductivity_ratio|f32|1|4011668d20000000 -
+PIN val|concentric_cylinders_conductivity_ratio|f32|2|4017405d60000000 -
+PIN val|concentric_cylinders_conductivity_ratio|f64|0|3fff45fa303d2e29 -
+PIN val|concentric_cylinders_conductivity_ratio|f64|1|4011668d13b866ea -
+PIN val|concentric_cylinders_conductivity_ratio|f64|2|4017405d71cb100c -
+PIN val|concentric_spheres_conductivity_ratio|f32|0|3ffb431e40000000 ra
+PIN val|concentric_spheres_conductivity_ratio|f32|1|400aba8240000000 -
+PIN val|concentric_spheres_conductivity_ratio|f32|2|40158cff00000000 -
+PIN val|concentric_spheres_conductivity_ratio|f64|0|3ffb431e1ee2d0b8 ra
+PIN val|concentric_spheres_conductivity_ratio|f64|1|400aba825baa8535 -
+PIN val|concentric_spheres_conductivity_ratio|f64|2|40158cff144bfea6 -
+PIN val|corrected_fin_length|f32|0|3f94fdf3a0000000 -
+PIN val|corrected_fin_length|f32|1|3faa1cac00000000 -
+PIN val|corrected_fin_length|f32|2|3fba1cac00000000 -
+PIN val|corrected_fin_length|f64|0|3f94fdf3b645a1cb -
+PIN val|corrected_fin_length|f64|1|3faa1cac083126ea -
+PIN val|corrected_fin_length|f64|2|3fba1cac083126ea -
+PIN val|dittus_boelter_nusselt|f32|0|403f9b1700000000 -
+PIN val|dittus_boelter_nusselt|f32|1|4040607180000000 -
+PIN val|dittus_boelter_nusselt|f32|2|4071fb3be0000000 -
+PIN val|dittus_boelter_nusselt|f32|3|406d9a7fe0000000 -
+PIN val|dittus_boelter_nusselt|f32|4|40836b8860000000 -
+PIN val|dittus_boelter_nusselt|f32|5|4081664980000000 -
+PIN val|dittus_boelter_nusselt|f64|0|403f9b16f85355b7 -
+PIN val|dittus_boelter_nusselt|f64|1|4040607188b20979 -
+PIN val|dittus_boelter_nusselt|f64|2|4071fb3bdd96f0d7 -
+PIN val|dittus_boelter_nusselt|f64|3|406d9a7fe340c34b -
+PIN val|dittus_boelter_nusselt|f64|4|40836b886edef417 -
+PIN val|dittus_boelter_nusselt|f64|5|4081664978abc60c -
+PIN val|fand_cylinder_nusselt|f32|0|404d830200000000 -
+PIN val|fand_cylinder_nusselt|f32|1|40717d2e00000000 -
+PIN val|fand_cylinder_nusselt|f32|2|407cb8a980000000 re
+PIN val|fand_cylinder_nusselt|f64|0|404d8302297eb040 -
+PIN val|fand_cylinder_nusselt|f64|1|40717d2e0771a4e3 -
+PIN val|fand_cylinder_nusselt|f64|2|407cb8a975db26e2 re
+PIN val|flat_plate_laminar_average_nusselt|f32|0|404d7a7900000000 -
+PIN val|flat_plate_laminar_average_nusselt|f32|1|4071c05b60000000 -
+PIN val|flat_plate_laminar_average_nusselt|f32|2|407ac46980000000 -
+PIN val|flat_plate_laminar_average_nusselt|f64|0|404d7a7943da7866 -
+PIN val|flat_plate_laminar_average_nusselt|f64|1|4071c05b4f286484 -
+PIN val|flat_plate_laminar_average_nusselt|f64|2|407ac469845a8028 -
+PIN val|flat_plate_laminar_heat_flux_local_nusselt|f32|0|40441c6c20000000 -
+PIN val|flat_plate_laminar_heat_flux_local_nusselt|f32|1|4068389560000000 -
+PIN val|flat_plate_laminar_heat_flux_local_nusselt|f32|2|407242ea00000000 -
+PIN val|flat_plate_laminar_heat_flux_local_nusselt|f64|0|40441c6c2d228a6e -
+PIN val|flat_plate_laminar_heat_flux_local_nusselt|f64|1|406838954323d642 -
+PIN val|flat_plate_laminar_heat_flux_local_nusselt|f64|2|407242e9ea1a45b2 -
+PIN val|flat_plate_laminar_local_nusselt|f32|0|403d7a7900000000 -
+PIN val|flat_plate_laminar_local_nusselt|f32|1|4061c05b60000000 -
+PIN val|flat_plate_laminar_local_nusselt|f32|2|406ac46980000000 -
+PIN val|flat_plate_laminar_local_nusselt|f64|0|403d7a7943da7866 -
+PIN val|flat_plate_laminar_local_nusselt|f64|1|4061c05b4f286484 -
+PIN val|flat_plate_laminar_local_nusselt|f64|2|406ac469845a8028 -
+PIN val|flat_plate_mixed_average_nusselt|f32|0|40944ccaa0000000 -
+PIN val|flat_plate_mixed_average_nusselt|f32|1|40ba6ea5e0000000 -
+PIN val|flat_plate_mixed_average_nusselt|f32|2|40985f7340000000 -
+PIN val|flat_plate_mixed_average_nusselt|f64|0|40944cca7c03197a -
+PIN val|flat_plate_mixed_average_nusselt|f64|1|40ba6ea5ac2a640d -
+PIN val|flat_plate_mixed_average_nusselt|f64|2|40985f732c688779 -
+PIN val|flat_plate_turbulent_heat_flux_local_nusselt|f32|0|4045abe020000000 re
+PIN val|flat_plate_turbulent_heat_flux_local_nusselt|f32|1|40752658e0000000 re
+PIN val|flat_plate_turbulent_heat_flux_local_nusselt|f32|2|40882b5b60000000 re
+PIN val|flat_plate_turbulent_heat_flux_local_nusselt|f64|0|4045abe01ae5d2df re
+PIN val|flat_plate_turbulent_heat_flux_local_nusselt|f64|1|40752658b726f117 re
+PIN val|flat_plate_turbulent_heat_flux_local_nusselt|f64|2|40882b5b2f911de6 re
+PIN val|flat_plate_turbulent_local_nusselt|f32|0|4044d3b980000000 re
+PIN val|flat_plate_turbulent_local_nusselt|f32|1|4074536620000000 re
+PIN val|flat_plate_turbulent_local_nusselt|f32|2|40873a4aa0000000 re
+PIN val|flat_plate_turbulent_local_nusselt|f64|0|4044d3b9739db361 re
+PIN val|flat_plate_turbulent_local_nusselt|f64|1|40745365e1e2ee59 re
+PIN val|flat_plate_turbulent_local_nusselt|f64|2|40873a4a559c1616 re
+PIN val|globe_dropkin_horizontal_enclosure_nusselt|f32|0|3ff72a5740000000 ra
+PIN val|globe_dropkin_horizontal_enclosure_nusselt|f32|1|401fdfed40000000 -
+PIN val|globe_dropkin_horizontal_enclosure_nusselt|f32|2|4046840600000000 -
+PIN val|globe_dropkin_horizontal_enclosure_nusselt|f64|0|3ff72a572881ed06 ra
+PIN val|globe_dropkin_horizontal_enclosure_nusselt|f64|1|401fdfed73607f9e -
+PIN val|globe_dropkin_horizontal_enclosure_nusselt|f64|2|40468405f66ca06d -
+PIN val|gnielinski_nusselt|f32|0|403c478340000000 -
+PIN val|gnielinski_nusselt|f32|1|4073eeea40000000 -
+PIN val|gnielinski_nusselt|f32|2|40896e2200000000 -
+PIN val|gnielinski_nusselt|f64|0|403c4783469e3b6c -
+PIN val|gnielinski_nusselt|f64|1|4073eeea5639154a -
+PIN val|gnielinski_nusselt|f64|2|40896e22113d2d83 -
+PIN val|haaland_friction_factor|f32|0|3f967e4fe0000000 -
+PIN val|haaland_friction_factor|f32|1|3f8b4abf00000000 -
+PIN val|haaland_friction_factor|f32|2|3fa402bfe0000000 -
+PIN val|haaland_friction_factor|f64|0|3f967e4fab3ac602 -
+PIN val|haaland_friction_factor|f64|1|3f8b4abedb3334c9 -
+PIN val|haaland_friction_factor|f64|2|3fa402bff772e2d0 -
+PIN val|hausen_nusselt|f32|0|4011aced80000000 -
+PIN val|hausen_nusselt|f32|1|402ac94a40000000 -
+PIN val|hausen_nusselt|f32|2|401cfded80000000 -
+PIN val|hausen_nusselt|f64|0|4011aced6bc8367c -
+PIN val|hausen_nusselt|f64|1|402ac94a456b00ef -
+PIN val|hausen_nusselt|f64|2|401cfded6c373d84 -
+PIN val|hollands_horizontal_enclosure_nusselt|f32|0|400320f540000000 -
+PIN val|hollands_horizontal_enclosure_nusselt|f32|1|401bf994a0000000 ra
+PIN val|hollands_horizontal_enclosure_nusselt|f32|2|403b3ac260000000 ra
+PIN val|hollands_horizontal_enclosure_nusselt|f64|0|400320f55faaefa1 -
+PIN val|hollands_horizontal_enclosure_nusselt|f64|1|401bf994af14443e ra
+PIN val|hollands_horizontal_enclosure_nusselt|f64|2|403b3ac25ff42dda ra
+PIN val|horizontal_plate_lower_hot_nusselt|f32|0|4013349640000000 -
+PIN val|horizontal_plate_lower_hot_nusselt|f32|1|4021138860000000 -
+PIN val|horizontal_plate_lower_hot_nusselt|f32|2|403b000020000000 -
+PIN val|horizontal_plate_lower_hot_nusselt|f64|0|401334963fec165d -
+PIN val|horizontal_plate_lower_hot_nusselt|f64|1|402113885aecfda5 -
+PIN val|horizontal_plate_lower_hot_nusselt|f64|2|403b000000000000 -
+PIN val|horizontal_plate_upper_hot_nusselt|f32|0|4023349640000000 -
+PIN val|horizontal_plate_upper_hot_nusselt|f32|1|403e5dce80000000 -
+PIN val|horizontal_plate_upper_hot_nusselt|f32|2|4062c00000000000 -
+PIN val|horizontal_plate_upper_hot_nusselt|f64|0|402334963fec165d -
+PIN val|horizontal_plate_upper_hot_nusselt|f64|1|403e5dce756f9eb3 -
+PIN val|horizontal_plate_upper_hot_nusselt|f64|2|4062c00000000000 -
+PIN val|kuehn_goldstein_horizontal_cylinder_nusselt|f32|0|402019c4c0000000 -
+PIN val|kuehn_goldstein_horizontal_cylinder_nusselt|f32|1|40492ac8c0000000 -
+PIN val|kuehn_goldstein_horizontal_cylinder_nusselt|f32|2|4059424d20000000 -
+PIN val|kuehn_goldstein_horizontal_cylinder_nusselt|f64|0|402019c4bd3e3c8f -
+PIN val|kuehn_goldstein_horizontal_cylinder_nusselt|f64|1|40492ac8c2fd7a9c -
+PIN val|kuehn_goldstein_horizontal_cylinder_nusselt|f64|2|4059424d31c9a0c6 -
+PIN val|lyon_nusselt|f32|0|402a8f3700000000 -
+PIN val|lyon_nusselt|f32|1|40474fa8a0000000 -
+PIN val|lyon_nusselt|f32|2|4070100020000000 pe
+PIN val|lyon_nusselt|f64|0|402a8f36f224ffbc -
+PIN val|lyon_nusselt|f64|1|40474fa880d5eb43 -
+PIN val|lyon_nusselt|f64|2|4070100000000002 pe
+PIN val|macgregor_emery_vertical_enclosure_nusselt|f32|0|4004a4cf60000000 pr
+PIN val|macgregor_emery_vertical_enclosure_nusselt|f32|1|4010634dc0000000 h_over_l
+PIN val|macgregor_emery_vertical_enclosure_nusselt|f32|2|40231ad540000000 h_over_l
+PIN val|macgregor_emery_vertical_enclosure_nusselt|f64|0|4004a4cf7bdd0f4c pr
+PIN val|macgregor_emery_vertical_enclosure_nusselt|f64|1|4010634dcd6c9074 h_over_l
+PIN val|macgregor_emery_vertical_enclosure_nusselt|f64|2|40231ad55dd09524 h_over_l
+PIN val|mixed_convection_nusselt|f32|0|404985b840000000 -
+PIN val|mixed_convection_nusselt|f32|1|4048747220000000 -
+PIN val|mixed_convection_nusselt|f32|2|40540102a0000000 -
+PIN val|mixed_convection_nusselt|f32|3|4053fefd60000000 -
+PIN val|mixed_convection_nusselt|f32|4|4041d68e20000000 -
+PIN val|mixed_convection_nusselt|f32|5|err NoValue { reason: "opposing mixed convection has no positive Nusselt number" }
+PIN val|mixed_convection_nusselt|f64|0|404985b84f924189 -
+PIN val|mixed_convection_nusselt|f64|1|404874721d08d482 -
+PIN val|mixed_convection_nusselt|f64|2|4054010289097d51 -
+PIN val|mixed_convection_nusselt|f64|3|4053fefd564f5344 -
+PIN val|mixed_convection_nusselt|f64|4|4041d68e298e9ba4 -
+PIN val|mixed_convection_nusselt|f64|5|err NoValue { reason: "opposing mixed convection has no positive Nusselt number" }
+PIN val|overall_surface_efficiency|f32|0|3fecccccc0000000 -
+PIN val|overall_surface_efficiency|f32|1|3fe8888880000000 -
+PIN val|overall_surface_efficiency|f32|2|3fef333340000000 -
+PIN val|overall_surface_efficiency|f64|0|3feccccccccccccd -
+PIN val|overall_surface_efficiency|f64|1|3fe8888888888889 -
+PIN val|overall_surface_efficiency|f64|2|3fef333333333334 -
+PIN val|perkins_leppert_cylinder_nusselt|f32|0|405291ada0000000 pr
+PIN val|perkins_leppert_cylinder_nusselt|f32|1|407db5e200000000 -
+PIN val|perkins_leppert_cylinder_nusselt|f32|2|4089b972a0000000 re
+PIN val|perkins_leppert_cylinder_nusselt|f64|0|405291ad77e86c0a pr
+PIN val|perkins_leppert_cylinder_nusselt|f64|1|407db5e1a575c243 -
+PIN val|perkins_leppert_cylinder_nusselt|f64|2|4089b9723e824756 re
+PIN val|petukhov_friction_factor|f32|0|3fa01e1ec0000000 -
+PIN val|petukhov_friction_factor|f32|1|3f926c8080000000 -
+PIN val|petukhov_friction_factor|f32|2|3f87cf8960000000 -
+PIN val|petukhov_friction_factor|f64|0|3fa01e1ee6a646a3 -
+PIN val|petukhov_friction_factor|f64|1|3f926c8087908294 -
+PIN val|petukhov_friction_factor|f64|2|3f87cf89997fdb72 -
+PIN val|petukhov_nusselt|f32|0|403cfe01e0000000 -
+PIN val|petukhov_nusselt|f32|1|4073d2edc0000000 -
+PIN val|petukhov_nusselt|f32|2|408884ab60000000 -
+PIN val|petukhov_nusselt|f64|0|403cfe021708b8be -
+PIN val|petukhov_nusselt|f64|1|4073d2ede5f948ca -
+PIN val|petukhov_nusselt|f64|2|408884ab9ee89a99 -
+PIN val|pin_fin_efficiency_adiabatic_tip|f32|0|3fed9353e0000000 -
+PIN val|pin_fin_efficiency_adiabatic_tip|f32|1|3fe34f5100000000 -
+PIN val|pin_fin_efficiency_adiabatic_tip|f32|2|3fd53a5340000000 -
+PIN val|pin_fin_efficiency_adiabatic_tip|f64|0|3fed9353d7568af3 -
+PIN val|pin_fin_efficiency_adiabatic_tip|f64|1|3fe34f50faf3f8f9 -
+PIN val|pin_fin_efficiency_adiabatic_tip|f64|2|3fd53a5360bc0756 -
+PIN val|pin_fin_efficiency_convective_tip|f32|0|3feca7c620000000 -
+PIN val|pin_fin_efficiency_convective_tip|f32|1|3fe19d36a0000000 -
+PIN val|pin_fin_efficiency_convective_tip|f32|2|3fd4e3c340000000 -
+PIN val|pin_fin_efficiency_convective_tip|f64|0|3feca7c63280df60 -
+PIN val|pin_fin_efficiency_convective_tip|f64|1|3fe19d368fb266c2 -
+PIN val|pin_fin_efficiency_convective_tip|f64|2|3fd4e3c3416590db -
+PIN val|popiel_churchill_vertical_cylinder_nusselt|f32|0|4038211200000000 -
+PIN val|popiel_churchill_vertical_cylinder_nusselt|f32|1|4059d9c940000000 -
+PIN val|popiel_churchill_vertical_cylinder_nusselt|f32|2|4060235dc0000000 -
+PIN val|popiel_churchill_vertical_cylinder_nusselt|f64|0|4038211217d1d1fc -
+PIN val|popiel_churchill_vertical_cylinder_nusselt|f64|1|4059d9c997f6936a -
+PIN val|popiel_churchill_vertical_cylinder_nusselt|f64|2|4060235dd3171355 -
+PIN val|rectangular_hydraulic_diameter|f32|0|3f8b4e81c0000000 -
+PIN val|rectangular_hydraulic_diameter|f32|1|3fb1111120000000 -
+PIN val|rectangular_hydraulic_diameter|f32|2|3fd3333340000000 -
+PIN val|rectangular_hydraulic_diameter|f64|0|3f8b4e81b4e81b4f -
+PIN val|rectangular_hydraulic_diameter|f64|1|3fb1111111111111 -
+PIN val|rectangular_hydraulic_diameter|f64|2|3fd3333333333333 -
+PIN val|richardson_number|f32|0|3ff0000000000000 -
+PIN val|richardson_number|f32|1|4004000000000000 -
+PIN val|richardson_number|f32|2|3fd99999a0000000 -
+PIN val|richardson_number|f64|0|3ff0000000000000 -
+PIN val|richardson_number|f64|1|4004000000000000 -
+PIN val|richardson_number|f64|2|3fd999999999999a -
+PIN val|sanitjai_goldstein_cylinder_nusselt|f32|0|404d4a7640000000 -
+PIN val|sanitjai_goldstein_cylinder_nusselt|f32|1|40799ee8a0000000 -
+PIN val|sanitjai_goldstein_cylinder_nusselt|f32|2|40874876e0000000 re
+PIN val|sanitjai_goldstein_cylinder_nusselt|f64|0|404d4a763a50720e -
+PIN val|sanitjai_goldstein_cylinder_nusselt|f64|1|40799ee88703d4a7 -
+PIN val|sanitjai_goldstein_cylinder_nusselt|f64|2|40874876b6d91721 re
+PIN val|seban_shimazaki_nusselt|f32|0|40268f3700000000 -
+PIN val|seban_shimazaki_nusselt|f32|1|40464fa8a0000000 -
+PIN val|seban_shimazaki_nusselt|f32|2|406fe00040000000 pe
+PIN val|seban_shimazaki_nusselt|f64|0|40268f36f224ffbc -
+PIN val|seban_shimazaki_nusselt|f64|1|40464fa880d5eb43 -
+PIN val|seban_shimazaki_nusselt|f64|2|406fe00000000005 pe
+PIN val|shah_entry_mean_nusselt_t|f32|0|40116c2260000000 -
+PIN val|shah_entry_mean_nusselt_t|f32|1|4028a828e0000000 -
+PIN val|shah_entry_mean_nusselt_t|f32|2|401d2f4620000000 -
+PIN val|shah_entry_mean_nusselt_t|f64|0|40116c226809d495 -
+PIN val|shah_entry_mean_nusselt_t|f64|1|4028a828ce0da537 -
+PIN val|shah_entry_mean_nusselt_t|f64|2|401d2f46218d85e6 -
+PIN val|shah_london_rectangular_nusselt_h1|f32|0|401554a6a0000000 -
+PIN val|shah_london_rectangular_nusselt_h1|f32|1|401080d4e0000000 -
+PIN val|shah_london_rectangular_nusselt_h1|f32|2|400ce1bd20000000 -
+PIN val|shah_london_rectangular_nusselt_h1|f64|0|401554a6968943e1 -
+PIN val|shah_london_rectangular_nusselt_h1|f64|1|401080d4ea077036 -
+PIN val|shah_london_rectangular_nusselt_h1|f64|2|400ce1bd1ed9dfdc -
+PIN val|shah_london_rectangular_nusselt_t|f32|0|4011bdc360000000 -
+PIN val|shah_london_rectangular_nusselt_t|f32|1|400b1c2220000000 -
+PIN val|shah_london_rectangular_nusselt_t|f32|2|4007d45d00000000 -
+PIN val|shah_london_rectangular_nusselt_t|f64|0|4011bdc368ad6884 -
+PIN val|shah_london_rectangular_nusselt_t|f64|1|400b1c221426fe73 -
+PIN val|shah_london_rectangular_nusselt_t|f64|2|4007d45e0b4e11dc -
+PIN val|sieder_tate_laminar_nusselt|f32|0|40122c1dc0000000 -
+PIN val|sieder_tate_laminar_nusselt|f32|1|402d920360000000 -
+PIN val|sieder_tate_laminar_nusselt|f32|2|4021444720000000 -
+PIN val|sieder_tate_laminar_nusselt|f64|0|40122c1dc042a853 -
+PIN val|sieder_tate_laminar_nusselt|f64|1|402d920352d3dadd -
+PIN val|sieder_tate_laminar_nusselt|f64|2|402144472303aa79 -
+PIN val|sieder_tate_turbulent_nusselt|f32|0|404340ba20000000 -
+PIN val|sieder_tate_turbulent_nusselt|f32|1|407244d8c0000000 -
+PIN val|sieder_tate_turbulent_nusselt|f32|2|40852ffb60000000 -
+PIN val|sieder_tate_turbulent_nusselt|f64|0|404340b9fea4839d -
+PIN val|sieder_tate_turbulent_nusselt|f64|1|407244d88464b010 -
+PIN val|sieder_tate_turbulent_nusselt|f64|2|40852ffb28092fd1 -
+PIN val|skupinski_nusselt|f32|0|4024d6eec0000000 -
+PIN val|skupinski_nusselt|f32|1|4045359520000000 -
+PIN val|skupinski_nusselt|f32|2|4070144980000000 pe
+PIN val|skupinski_nusselt|f64|0|4024d6eeb1b50ed2 -
+PIN val|skupinski_nusselt|f64|1|40453594d6c13552 -
+PIN val|skupinski_nusselt|f64|2|407014493cd22635 pe
+PIN val|straight_fin_efficiency_adiabatic_tip|f32|0|3fed9353e0000000 -
+PIN val|straight_fin_efficiency_adiabatic_tip|f32|1|3fe34f5100000000 -
+PIN val|straight_fin_efficiency_adiabatic_tip|f32|2|3fd53a5340000000 -
+PIN val|straight_fin_efficiency_adiabatic_tip|f64|0|3fed9353d7568af3 -
+PIN val|straight_fin_efficiency_adiabatic_tip|f64|1|3fe34f50faf3f8f9 -
+PIN val|straight_fin_efficiency_adiabatic_tip|f64|2|3fd53a5360bc0756 -
+PIN val|straight_fin_efficiency_convective_tip|f32|0|3feca7c620000000 -
+PIN val|straight_fin_efficiency_convective_tip|f32|1|3fe19d36a0000000 -
+PIN val|straight_fin_efficiency_convective_tip|f32|2|3fd4e3c340000000 -
+PIN val|straight_fin_efficiency_convective_tip|f64|0|3feca7c63280df60 -
+PIN val|straight_fin_efficiency_convective_tip|f64|1|3fe19d368fb266c2 -
+PIN val|straight_fin_efficiency_convective_tip|f64|2|3fd4e3c3416590db -
+PIN val|swamee_jain_friction_factor|f32|0|3f96e0ee20000000 -
+PIN val|swamee_jain_friction_factor|f32|1|3f8ba9ed20000000 -
+PIN val|swamee_jain_friction_factor|f32|2|3fa4349cc0000000 -
+PIN val|swamee_jain_friction_factor|f64|0|3f96e0ede63b50e0 -
+PIN val|swamee_jain_friction_factor|f64|1|3f8ba9ed2cd6b192 -
+PIN val|swamee_jain_friction_factor|f64|2|3fa4349cbe410e9a -
+PIN val|tube_bank_max_velocity_ratio|f32|0|4008000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f32|1|4008000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f32|2|4000000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f32|3|4000000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f32|4|3ffaaaaaa0000000 -
+PIN val|tube_bank_max_velocity_ratio|f32|5|3ffaaaaaa0000000 -
+PIN val|tube_bank_max_velocity_ratio|f64|0|4008000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f64|1|4008000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f64|2|4000000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f64|3|4000000000000000 -
+PIN val|tube_bank_max_velocity_ratio|f64|4|3ffaaaaaaaaaaaab -
+PIN val|tube_bank_max_velocity_ratio|f64|5|3ffaaaaaaaaaaaab -
+PIN val|unheated_start_laminar_factor|f32|0|3ff11441e0000000 -
+PIN val|unheated_start_laminar_factor|f32|1|3ff59e59a0000000 -
+PIN val|unheated_start_laminar_factor|f32|2|4002e365e0000000 -
+PIN val|unheated_start_laminar_factor|f64|0|3ff11441dd7fa007 -
+PIN val|unheated_start_laminar_factor|f64|1|3ff59e59a6ce5230 -
+PIN val|unheated_start_laminar_factor|f64|2|4002e365fb3eeaa0 -
+PIN val|unheated_start_turbulent_factor|f32|0|3ff03db240000000 -
+PIN val|unheated_start_turbulent_factor|f32|1|3ff16cafe0000000 -
+PIN val|unheated_start_turbulent_factor|f32|2|3ff4e56700000000 -
+PIN val|unheated_start_turbulent_factor|f64|0|3ff03db23576c3de -
+PIN val|unheated_start_turbulent_factor|f64|1|3ff16cafcfb5d19f -
+PIN val|unheated_start_turbulent_factor|f64|2|3ff4e566fa2cc0dd -
+PIN val|vdi_laminar_mean_nusselt_t|f32|0|40129420a0000000 -
+PIN val|vdi_laminar_mean_nusselt_t|f32|1|402dbeac60000000 -
+PIN val|vdi_laminar_mean_nusselt_t|f32|2|401fb1f040000000 -
+PIN val|vdi_laminar_mean_nusselt_t|f64|0|40129420afa0a477 -
+PIN val|vdi_laminar_mean_nusselt_t|f64|1|402dbeac5ba5d78e -
+PIN val|vdi_laminar_mean_nusselt_t|f64|2|401fb1f05444c881 -
+PIN val|whitaker_sphere_nusselt|f32|0|404f1f9840000000 pr
+PIN val|whitaker_sphere_nusselt|f32|1|4076c79ce0000000 viscosity_ratio
+PIN val|whitaker_sphere_nusselt|f32|2|4082b04b60000000 re
+PIN val|whitaker_sphere_nusselt|f64|0|404f1f9859b3747a pr
+PIN val|whitaker_sphere_nusselt|f64|1|4076c79cd1c0e1fa viscosity_ratio
+PIN val|whitaker_sphere_nusselt|f64|2|4082b04b620243bd re
+PIN val|zukauskas_cylinder_nusselt|f32|0|40498f49a0000000 -
+PIN val|zukauskas_cylinder_nusselt|f32|1|4082641960000000 -
+PIN val|zukauskas_cylinder_nusselt|f32|2|40881c3240000000 -
+PIN val|zukauskas_cylinder_nusselt|f64|0|40498f4952d30046 -
+PIN val|zukauskas_cylinder_nusselt|f64|1|40826419171c9670 -
+PIN val|zukauskas_cylinder_nusselt|f64|2|40881c325756d46e -
+PIN val|zukauskas_row_correction|f32|0|3fecccccc0000000 -
+PIN val|zukauskas_row_correction|f32|1|3fec7ae140000000 -
+PIN val|zukauskas_row_correction|f32|2|3fef0a3d80000000 -
+PIN val|zukauskas_row_correction|f32|3|3fef0a3d80000000 -
+PIN val|zukauskas_row_correction|f32|4|3ff0000000000000 -
+PIN val|zukauskas_row_correction|f32|5|3ff0000000000000 -
+PIN val|zukauskas_row_correction|f64|0|3feccccccccccccd -
+PIN val|zukauskas_row_correction|f64|1|3fec7ae147ae147b -
+PIN val|zukauskas_row_correction|f64|2|3fef0a3d70a3d70a -
+PIN val|zukauskas_row_correction|f64|3|3fef0a3d70a3d70a -
+PIN val|zukauskas_row_correction|f64|4|3ff0000000000000 -
+PIN val|zukauskas_row_correction|f64|5|3ff0000000000000 -
+PIN val|zukauskas_tube_bank_nusselt|f32|0|4053a871e0000000 -
+PIN val|zukauskas_tube_bank_nusselt|f32|1|4054f6a160000000 -
+PIN val|zukauskas_tube_bank_nusselt|f32|2|4080205a60000000 -
+PIN val|zukauskas_tube_bank_nusselt|f32|3|407f998bc0000000 -
+PIN val|zukauskas_tube_bank_nusselt|f32|4|408a9ad960000000 -
+PIN val|zukauskas_tube_bank_nusselt|f32|5|408bdf2ce0000000 -
+PIN val|zukauskas_tube_bank_nusselt|f64|0|4053a871e8070af6 -
+PIN val|zukauskas_tube_bank_nusselt|f64|1|4054f6a0ff2e801c -
+PIN val|zukauskas_tube_bank_nusselt|f64|2|4080205a6b09ab63 -
+PIN val|zukauskas_tube_bank_nusselt|f64|3|407f998b2e362f8e -
+PIN val|zukauskas_tube_bank_nusselt|f64|4|408a9ada1197ee2e -
+PIN val|zukauskas_tube_bank_nusselt|f64|5|408bdf2d9886c8c1 -
+test print_pins ... ok
+test plain_api_is_unchanged ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-ht-conv/7e462cf5fdf547a9/out/readme_for_users-7e462cf5fdf547a9)
+
+running 9 tests
+test each_function_section_has_every_part ... ok
+test first_line_is_the_crate_name ... ok
+test install_has_cargo_add ... ok
+test languages_and_description_come_before_install ... ok
+test main_headings_are_in_order ... ok
+test no_factory_text ... ok
+test release_notes_and_footer_are_present ... ok
+test sources_section_links_the_details ... ok
+test every_rust_block_has_a_runnable_copy ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/rectangular_duct.rs (target/debug/build/ricemath-ht-conv/c0870295881424a9/out/rectangular_duct-c0870295881424a9)
+
+running 3 tests
+test correlations_at_square_duct ... ok
+test aspect_endpoints_and_errors ... ok
+test hydraulic_diameter_is_symmetric_and_equal_for_square ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/release.rs (target/debug/build/ricemath-ht-conv/30b9dffd6d91987f/out/release-30b9dffd6d91987f)
+
+running 2 tests
+test version_is_0_1_1 ... ok
+test readme_table_names_every_public_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-ht-conv/285b6d678f928a7c/out/replay_guard-285b6d678f928a7c)
+
+running 15 tests
+test f32_arguments_are_f32_values ... ok
+test both_files_hold_the_plan ... ok
+test helpers_accept_the_f32_oracle ... ok
+test replay_rejects_a_falling_value - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_missing_range_flag - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_wrong_heat_flow - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_petukhov_constant_in_gnielinski - should panic ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test variants_parse ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+     Running tests/rough_friction.rs (target/debug/build/ricemath-ht-conv/0c9e32aab68fa88a/out/rough_friction-0c9e32aab68fa88a)
+
+running 2 tests
+test smooth_limit_approximations_and_heat_transfer ... ok
+test generated_rows_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shah_entry_mean.rs (target/debug/build/ricemath-ht-conv/b8fbb0e968127e79/out/shah_entry_mean-b8fbb0e968127e79)
+
+running 3 tests
+test rises_inside_each_piece_and_agrees_across_precisions ... ok
+test zero_length_ratio_and_reynolds_flag ... ok
+test generated_rows_meet_oracle_and_graetz_bounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-ht-conv/89f78cd1970f81b7/out/sverif-89f78cd1970f81b7)
+
+running 17 tests
+test colebrook_non_convergence_is_no_value ... ok
+test branch_and_limit_probes_d3 ... ok
+test dittus_boelter_f32_rounds_once ... ok
+test discontinuities_pole_and_branch_switch ... ok
+test first_invalid_argument_is_reported_first ... ok
+test edge_zero_subnormal_extreme_give_finite_or_error ... ok
+test fresh_points_cover_spec_inventory ... ok
+test fresh_points_f32 ... ok
+test fresh_points_have_at_least_three_inputs ... ok
+test identities_rows_and_hydraulic_diameter ... ok
+test fresh_points_f64 ... ok
+test negative_input_is_invalid_input ... ok
+test nan_and_infinity_are_invalid_input ... ok
+test opposing_mixed_convection_no_value ... ok
+test range_endpoints_and_neighbours ... ok
+test replay_helper_still_accepts_the_fixture_rows ... ok
+test no_ignore_or_skip_controls_in_test_sources ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/tube_bank.rs (target/debug/build/ricemath-ht-conv/bb1d4aebdaf19c7f/out/tube_bank-bb1d4aebdaf19c7f)
+
+running 8 tests
+test aligned_velocity_ratio_at_pitch_two ... ok
+test nusselt_scales_as_prandtl_to_the_036 ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f64 ... ok
+test row_correction_does_not_fall ... ok
+test row_correction_ends_and_table_ends ... ok
+test zero_rows_is_invalid ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/uncertain_part2.rs (target/debug/build/ricemath-ht-conv/0d9a1e17fc1834aa/out/uncertain_part2-0d9a1e17fc1834aa)
+
+running 7 tests
+test bad_inputs_and_no_slope ... ok
+test f32_forms_keep_the_plain_bits ... ok
+test horizontal_plate_jump_is_unavailable ... ok
+test monte_carlo_five_functions ... ok
+test near_limit_names_the_input ... ok
+test reference_replay_bits_and_exact ... ok
+test annular_corner_warns_and_covers_monte_carlo ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.55s
+
+     Running tests/uncertain_part3.rs (target/debug/build/ricemath-ht-conv/5a5f450fee962d9d/out/uncertain_part3-5a5f450fee962d9d)
+
+running 7 tests
+test f32_forms_keep_the_plain_bits ... ok
+test bad_inputs_and_plain_errors ... ok
+test near_limit_names_the_input ... ok
+test reference_replay_bits_and_exact ... ok
+test shah_entry_jumps_are_unavailable ... ok
+test zero_gz_exact_point ... ok
+test monte_carlo_five_functions ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/uncertain_part4.rs (target/debug/build/ricemath-ht-conv/28e684472a7e1661/out/uncertain_part4-28e684472a7e1661)
+
+running 10 tests
+test bad_inputs_and_plain_errors ... ok
+test colebrook_implicit_gradient_matches_the_plain_slope ... ok
+test mixed_convection_seam ... ok
+test f32_forms_keep_the_plain_bits ... ok
+test near_limit_names_the_input ... ok
+test no_slope_at_zero_ra ... ok
+test reference_replay_bits_and_exact ... ok
+test tube_bank_jumps ... ok
+test velocity_ratio_corner ... ok
+test monte_carlo_five_functions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/uncertain_u.rs (target/debug/build/ricemath-ht-conv/e73511a41a1721ac/out/uncertain_u-e73511a41a1721ac)
+
+running 9 tests
+test bad_inputs ... ok
+test f32_forms_keep_the_plain_bits ... ok
+test gradients_match_differences_and_bits_equal_plain ... ok
+test jump_is_unavailable ... ok
+test corner_gives_warning_and_not_less_than_monte_carlo ... ok
+test monte_carlo_with_correlated_inputs ... ok
+test near_limit_names_the_input ... ok
+test reference_derivatives_replay ... ok
+test monte_carlo_smooth_functions ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/uncertainty_scope_doc.rs (target/debug/build/ricemath-ht-conv/828f41da14d00638/out/uncertainty_scope_doc-828f41da14d00638)
+
+running 2 tests
+test each_seam_row_has_a_result ... ok
+test each_public_function_is_in_the_scope_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-ht-conv/c81884c5392a855b/out/validation_report-c81884c5392a855b)
+
+running 2 tests
+test worst_is_finite_and_rows_sum ... ok
+test report_matches_file ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-ht-conv/22e756f28cfba3f1/out/wheels_manylinux-22e756f28cfba3f1)
+
+running 4 tests
+test nuget_workflow_publishes_only_on_a_version_tag_from_the_nuget_environment ... ok
+test wheels_replay_this_library_and_preserve_trusted_publishing ... ok
+test platform_workflows_use_the_pinned_template_and_library_values ... ok
+test workflows_are_local_pinned_and_portable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_ht_conv
+
+running 81 tests
+test src/annulus.rs - annulus::concentric_spheres_conductivity_ratio (line 138) ... ok
+test src/batch.rs - batch::batch_kernel (line 30) ... ok
+test src/batch.rs - batch::flat_plate_laminar_local_nusselt_batch (line 85) ... ok
+test src/annulus.rs - annulus::concentric_cylinders_conductivity_ratio (line 75) ... ok
+test src/batch.rs - batch::richardson_number_batch (line 121) ... ok
+test src/batch.rs - batch::petukhov_nusselt_batch (line 157) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::churchill_bernstein_cylinder_nusselt (line 78) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::fand_cylinder_nusselt (line 239) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::perkins_leppert_cylinder_nusselt (line 267) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::sanitjai_goldstein_cylinder_nusselt (line 301) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::zukauskas_cylinder_nusselt (line 130) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::whitaker_sphere_nusselt (line 193) ... ok
+test src/enclosure.rs - enclosure::catton_vertical_enclosure_nusselt (line 172) ... ok
+test src/enclosure.rs - enclosure::globe_dropkin_horizontal_enclosure_nusselt (line 125) ... ok
+test src/enclosure.rs - enclosure::hollands_horizontal_enclosure_nusselt (line 78) ... ok
+test src/enclosure.rs - enclosure::macgregor_emery_vertical_enclosure_nusselt (line 230) ... ok
+test src/estimate.rs - estimate::Estimate<T>::checked (line 70) ... ok
+test src/estimate.rs - estimate::Estimate<T>::in_range (line 35) ... ok
+test src/fin.rs - fin::annular_fin_efficiency_adiabatic_tip (line 311) ... ok
+test src/fin.rs - fin::annular_fin_efficiency_convective_tip (line 346) ... ok
+test src/fin.rs - fin::corrected_fin_length (line 211) ... ok
+test src/fin.rs - fin::overall_surface_efficiency (line 261) ... ok
+test src/fin.rs - fin::pin_fin_efficiency_convective_tip (line 176) ... ok
+test src/fin.rs - fin::pin_fin_efficiency_adiabatic_tip (line 145) ... ok
+test src/fin.rs - fin::straight_fin_efficiency_adiabatic_tip (line 79) ... ok
+test src/fin.rs - fin::straight_fin_efficiency_convective_tip (line 112) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_flat_plate_local_nusselt (line 273) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_heat_flux_local_nusselt (line 408) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_heat_flux_local_nusselt (line 319) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_average_nusselt (line 126) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_local_nusselt (line 81) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_mixed_average_nusselt (line 219) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_local_nusselt (line 170) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_heat_flux_local_nusselt (line 364) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_laminar_factor (line 452) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_lower_hot_nusselt (line 112) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_turbulent_factor (line 482) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_upper_hot_nusselt (line 65) ... ok
+test src/internal_classic.rs - internal_classic::colburn_nusselt (line 97) ... ok
+test src/internal_classic.rs - internal_classic::lyon_nusselt (line 255) ... ok
+test src/internal_classic.rs - internal_classic::seban_shimazaki_nusselt (line 187) ... ok
+test src/internal_classic.rs - internal_classic::petukhov_nusselt (line 140) ... ok
+test src/internal_classic.rs - internal_classic::sieder_tate_turbulent_nusselt (line 51) ... ok
+test src/internal_classic.rs - internal_classic::skupinski_nusselt (line 221) ... ok
+test src/internal_laminar.rs - internal_laminar::hausen_nusselt (line 74) ... ok
+test src/internal_laminar.rs - internal_laminar::rectangular_hydraulic_diameter (line 352) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_h1 (line 307) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_t (line 263) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_entry_mean_nusselt_t (line 218) ... ok
+test src/internal_laminar.rs - internal_laminar::vdi_laminar_mean_nusselt_t (line 169) ... ok
+test src/internal_turbulent.rs - internal_turbulent::colebrook_friction_factor (line 291) ... ok
+test src/internal_laminar.rs - internal_laminar::sieder_tate_laminar_nusselt (line 118) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt (line 58) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt_propagate (line 430) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt_u (line 393) ... ok
+test src/internal_turbulent.rs - internal_turbulent::gnielinski_nusselt (line 114) ... ok
+test src/internal_turbulent.rs - internal_turbulent::petukhov_friction_factor (line 166) ... ok
+test src/internal_turbulent.rs - internal_turbulent::haaland_friction_factor (line 206) ... ok
+test src/internal_turbulent.rs - internal_turbulent::swamee_jain_friction_factor (line 247) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_horizontal_cylinder_nusselt (line 141) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_laminar_nusselt (line 98) ... ok
+test src/natural_external.rs - natural_external::churchill_sphere_natural_nusselt (line 185) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_nusselt (line 57) ... ok
+test src/natural_external.rs - natural_external::kuehn_goldstein_horizontal_cylinder_nusselt (line 379) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt (line 227) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt_propagate (line 573) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt_u (line 530) ... ok
+test src/natural_external.rs - natural_external::richardson_number (line 287) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio (line 276) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio_propagate (line 655) ... ok
+test src/natural_external.rs - natural_external::popiel_churchill_vertical_cylinder_nusselt (line 328) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_row_correction (line 205) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio_u (line 618) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt (line 125) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt_propagate (line 507) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt_u (line 461) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 79) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 53) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 103) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 124) ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+all doctests ran in 1.30s; merged doctests compilation took 0.98s
+
+== cargo doc, warnings are errors
+    Checking ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+ Documenting ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Checking ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi)
+ Documenting ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi)
+ Documenting ricemath-ht-conv-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.13s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/target/doc/ricemath_ht_conv/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
