@@ -6,7 +6,9 @@ module ricemath_htconv
   private
   public :: htconv_estimate, htconv_estimate_f32, htconv_error_detail
   public :: htconv_error_kind, htconv_error_kind_name, htconv_version
-  public :: htconv_detail_field, htconv_detail_reason
+  public :: htconv_detail_field, htconv_detail_reason, htconv_note_text
+  public :: htconv_measured, htconv_measured_f32
+  public :: htconv_uncertain_result, htconv_uncertain_result_f32
   public :: dittus_boelter_nusselt
   public :: dittus_boelter_nusselt_f32
   public :: gnielinski_nusselt
@@ -153,6 +155,31 @@ module ricemath_htconv
     real(c_float) :: value = 0.0_c_float
     integer(c_int32_t) :: out_of_range = 0_c_int32_t
   end type htconv_estimate_f32
+  !> A measured number: a value and its standard deviation (0 for an exact input).
+  type, bind(C) :: htconv_measured
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type htconv_measured
+  type, bind(C) :: htconv_measured_f32
+    real(c_float) :: value = 0.0_c_float
+    real(c_float) :: std_dev = 0.0_c_float
+  end type htconv_measured_f32
+  !> Result of a measured call: value, standard deviation, the gradient (one entry for each
+  !> measured input, in the plain order) and the note (0: nothing to report; else
+  !> kind + 256 * (k + 1), kind 1 near_limit, kind 2 unavailable, k the zero-based input).
+  !> Use htconv_note_text(note) for the text.
+  type :: htconv_uncertain_result
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0_c_int32_t
+    real(c_double), allocatable :: gradient(:)
+  end type htconv_uncertain_result
+  type :: htconv_uncertain_result_f32
+    real(c_float) :: value = 0.0_c_float
+    real(c_float) :: std_dev = 0.0_c_float
+    integer(c_int32_t) :: note = 0_c_int32_t
+    real(c_float), allocatable :: gradient(:)
+  end type htconv_uncertain_result_f32
   !> Detail of an error: the code, which members are set, and the name and reason texts.
   type, bind(C) :: htconv_error_detail
     integer(c_int32_t) :: code = 0_c_int32_t
@@ -178,6 +205,11 @@ module ricemath_htconv
       integer(c_int32_t), value :: code
       type(c_ptr) :: text
     end function c_error_kind_name
+    function c_note_text(note) bind(C, name="rm_ht_conv_note_text") result(text)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: text
+    end function c_note_text
     function c_version() bind(C, name="rm_htconv_version") result(text)
       import :: c_ptr
       type(c_ptr) :: text
@@ -1324,7 +1356,1603 @@ module ricemath_htconv
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_annular_fin_efficiency_convective_tip_f32
+    function cp_dittus_boelter_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, heat_flow, detail) &
+        bind(C, name="rm_ht_conv_dittus_boelter_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: heat_flow
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_dittus_boelter_nusselt
+    function cp_dittus_boelter_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, heat_flow, detail) &
+        bind(C, name="rm_ht_conv_dittus_boelter_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: heat_flow
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_dittus_boelter_nusselt_f32
+    function cp_gnielinski_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_gnielinski_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_gnielinski_nusselt
+    function cp_gnielinski_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_gnielinski_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_gnielinski_nusselt_f32
+    function cp_petukhov_friction_factor(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_petukhov_friction_factor_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_petukhov_friction_factor
+    function cp_petukhov_friction_factor_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_petukhov_friction_factor_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_petukhov_friction_factor_f32
+    function cp_sieder_tate_turbulent_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_sieder_tate_turbulent_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_sieder_tate_turbulent_nusselt
+    function cp_sieder_tate_turbulent_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_sieder_tate_turbulent_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_sieder_tate_turbulent_nusselt_f32
+    function cp_colburn_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_colburn_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_colburn_nusselt
+    function cp_colburn_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_colburn_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_colburn_nusselt_f32
+    function cp_petukhov_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_petukhov_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_petukhov_nusselt
+    function cp_petukhov_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_petukhov_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_petukhov_nusselt_f32
+    function cp_hausen_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_hausen_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_hausen_nusselt
+    function cp_hausen_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_hausen_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_hausen_nusselt_f32
+    function cp_sieder_tate_laminar_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_sieder_tate_laminar_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_sieder_tate_laminar_nusselt
+    function cp_sieder_tate_laminar_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_sieder_tate_laminar_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_sieder_tate_laminar_nusselt_f32
+    function cp_flat_plate_laminar_local_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_laminar_local_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_laminar_local_nusselt
+    function cp_flat_plate_laminar_local_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_laminar_local_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_laminar_local_nusselt_f32
+    function cp_flat_plate_laminar_average_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_laminar_average_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_laminar_average_nusselt
+    function cp_flat_plate_laminar_average_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_laminar_average_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_laminar_average_nusselt_f32
+    function cp_flat_plate_turbulent_local_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_turbulent_local_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_turbulent_local_nusselt
+    function cp_flat_plate_turbulent_local_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_turbulent_local_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_turbulent_local_nusselt_f32
+    function cp_flat_plate_mixed_average_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_mixed_average_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_mixed_average_nusselt
+    function cp_flat_plate_mixed_average_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_mixed_average_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_mixed_average_nusselt_f32
+    function cp_churchill_ozoe_flat_plate_local_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_ozoe_flat_plate_local_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_ozoe_flat_plate_local_nusselt
+    function cp_churchill_ozoe_flat_plate_local_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_ozoe_flat_plate_local_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_ozoe_flat_plate_local_nusselt_f32
+    function cp_churchill_bernstein_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_bernstein_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_bernstein_cylinder_nusselt
+    function cp_churchill_bernstein_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_bernstein_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_bernstein_cylinder_nusselt_f32
+    function cp_zukauskas_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_zukauskas_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_zukauskas_cylinder_nusselt
+    function cp_zukauskas_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_zukauskas_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_zukauskas_cylinder_nusselt_f32
+    function cp_whitaker_sphere_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_whitaker_sphere_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_whitaker_sphere_nusselt
+    function cp_whitaker_sphere_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_whitaker_sphere_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_whitaker_sphere_nusselt_f32
+    function cp_churchill_chu_vertical_plate_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_chu_vertical_plate_nusselt
+    function cp_churchill_chu_vertical_plate_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_chu_vertical_plate_nusselt_f32
+    function cp_churchill_chu_vertical_plate_laminar_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_laminar_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_chu_vertical_plate_laminar_nusselt
+    function cp_churchill_chu_vertical_plate_laminar_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_chu_vertical_plate_laminar_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_chu_vertical_plate_laminar_nusselt_f32
+    function cp_churchill_chu_horizontal_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_chu_horizontal_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_chu_horizontal_cylinder_nusselt
+    function cp_churchill_chu_horizontal_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_chu_horizontal_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_chu_horizontal_cylinder_nusselt_f32
+    function cp_churchill_sphere_natural_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_sphere_natural_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_sphere_natural_nusselt
+    function cp_churchill_sphere_natural_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_sphere_natural_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_sphere_natural_nusselt_f32
+    function cp_horizontal_plate_upper_hot_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_horizontal_plate_upper_hot_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_horizontal_plate_upper_hot_nusselt
+    function cp_horizontal_plate_upper_hot_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_horizontal_plate_upper_hot_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_horizontal_plate_upper_hot_nusselt_f32
+    function cp_horizontal_plate_lower_hot_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_horizontal_plate_lower_hot_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_horizontal_plate_lower_hot_nusselt
+    function cp_horizontal_plate_lower_hot_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_horizontal_plate_lower_hot_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_horizontal_plate_lower_hot_nusselt_f32
+    function cp_hollands_horizontal_enclosure_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_hollands_horizontal_enclosure_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_hollands_horizontal_enclosure_nusselt
+    function cp_hollands_horizontal_enclosure_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_hollands_horizontal_enclosure_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_hollands_horizontal_enclosure_nusselt_f32
+    function cp_globe_dropkin_horizontal_enclosure_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_globe_dropkin_horizontal_enclosure_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_globe_dropkin_horizontal_enclosure_nusselt
+    function cp_globe_dropkin_horizontal_enclosure_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_globe_dropkin_horizontal_enclosure_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_globe_dropkin_horizontal_enclosure_nusselt_f32
+    function cp_catton_vertical_enclosure_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_catton_vertical_enclosure_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_catton_vertical_enclosure_nusselt
+    function cp_catton_vertical_enclosure_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_catton_vertical_enclosure_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_catton_vertical_enclosure_nusselt_f32
+    function cp_macgregor_emery_vertical_enclosure_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_macgregor_emery_vertical_enclosure_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_macgregor_emery_vertical_enclosure_nusselt
+    function cp_macgregor_emery_vertical_enclosure_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_macgregor_emery_vertical_enclosure_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_macgregor_emery_vertical_enclosure_nusselt_f32
+    function cp_concentric_cylinders_conductivity_ratio(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_concentric_cylinders_conductivity_ratio_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_concentric_cylinders_conductivity_ratio
+    function cp_concentric_cylinders_conductivity_ratio_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_concentric_cylinders_conductivity_ratio_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_concentric_cylinders_conductivity_ratio_f32
+    function cp_concentric_spheres_conductivity_ratio(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_concentric_spheres_conductivity_ratio_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_concentric_spheres_conductivity_ratio
+    function cp_concentric_spheres_conductivity_ratio_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_concentric_spheres_conductivity_ratio_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_concentric_spheres_conductivity_ratio_f32
+    function cp_zukauskas_tube_bank_nusselt(layout, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_zukauskas_tube_bank_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: layout
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_zukauskas_tube_bank_nusselt
+    function cp_zukauskas_tube_bank_nusselt_f32(layout, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_zukauskas_tube_bank_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: layout
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_zukauskas_tube_bank_nusselt_f32
+    function cp_tube_bank_max_velocity_ratio(layout, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_tube_bank_max_velocity_ratio_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: layout
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_tube_bank_max_velocity_ratio
+    function cp_tube_bank_max_velocity_ratio_f32(layout, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_tube_bank_max_velocity_ratio_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: layout
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_tube_bank_max_velocity_ratio_f32
+    function cp_fand_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_fand_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_fand_cylinder_nusselt
+    function cp_fand_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_fand_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_fand_cylinder_nusselt_f32
+    function cp_perkins_leppert_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_perkins_leppert_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_perkins_leppert_cylinder_nusselt
+    function cp_perkins_leppert_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_perkins_leppert_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_perkins_leppert_cylinder_nusselt_f32
+    function cp_sanitjai_goldstein_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_sanitjai_goldstein_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_sanitjai_goldstein_cylinder_nusselt
+    function cp_sanitjai_goldstein_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_sanitjai_goldstein_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_sanitjai_goldstein_cylinder_nusselt_f32
+    function cp_flat_plate_laminar_heat_flux_local_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_laminar_heat_flux_local_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_laminar_heat_flux_local_nusselt
+    function cp_flat_plate_laminar_heat_flux_local_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_laminar_heat_flux_local_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_laminar_heat_flux_local_nusselt_f32
+    function cp_flat_plate_turbulent_heat_flux_local_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_turbulent_heat_flux_local_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_turbulent_heat_flux_local_nusselt
+    function cp_flat_plate_turbulent_heat_flux_local_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_flat_plate_turbulent_heat_flux_local_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_flat_plate_turbulent_heat_flux_local_nusselt_f32
+    function cp_churchill_ozoe_heat_flux_local_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_ozoe_heat_flux_local_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_ozoe_heat_flux_local_nusselt
+    function cp_churchill_ozoe_heat_flux_local_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_churchill_ozoe_heat_flux_local_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_churchill_ozoe_heat_flux_local_nusselt_f32
+    function cp_unheated_start_laminar_factor(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_unheated_start_laminar_factor_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_unheated_start_laminar_factor
+    function cp_unheated_start_laminar_factor_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_unheated_start_laminar_factor_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_unheated_start_laminar_factor_f32
+    function cp_unheated_start_turbulent_factor(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_unheated_start_turbulent_factor_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_unheated_start_turbulent_factor
+    function cp_unheated_start_turbulent_factor_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_unheated_start_turbulent_factor_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_unheated_start_turbulent_factor_f32
+    function cp_seban_shimazaki_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_seban_shimazaki_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_seban_shimazaki_nusselt
+    function cp_seban_shimazaki_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_seban_shimazaki_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_seban_shimazaki_nusselt_f32
+    function cp_skupinski_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_skupinski_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_skupinski_nusselt
+    function cp_skupinski_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_skupinski_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_skupinski_nusselt_f32
+    function cp_lyon_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_lyon_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_lyon_nusselt
+    function cp_lyon_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_lyon_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_lyon_nusselt_f32
+    function cp_vdi_laminar_mean_nusselt_t(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_vdi_laminar_mean_nusselt_t_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_vdi_laminar_mean_nusselt_t
+    function cp_vdi_laminar_mean_nusselt_t_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_vdi_laminar_mean_nusselt_t_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_vdi_laminar_mean_nusselt_t_f32
+    function cp_shah_entry_mean_nusselt_t(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_shah_entry_mean_nusselt_t_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_shah_entry_mean_nusselt_t
+    function cp_shah_entry_mean_nusselt_t_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_shah_entry_mean_nusselt_t_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_shah_entry_mean_nusselt_t_f32
+    function cp_shah_london_rectangular_nusselt_t(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_t_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_shah_london_rectangular_nusselt_t
+    function cp_shah_london_rectangular_nusselt_t_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_t_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_shah_london_rectangular_nusselt_t_f32
+    function cp_shah_london_rectangular_nusselt_h1(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_h1_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_shah_london_rectangular_nusselt_h1
+    function cp_shah_london_rectangular_nusselt_h1_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_shah_london_rectangular_nusselt_h1_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_shah_london_rectangular_nusselt_h1_f32
+    function cp_rectangular_hydraulic_diameter(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_rectangular_hydraulic_diameter_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_rectangular_hydraulic_diameter
+    function cp_rectangular_hydraulic_diameter_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_rectangular_hydraulic_diameter_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_rectangular_hydraulic_diameter_f32
+    function cp_haaland_friction_factor(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_haaland_friction_factor_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_haaland_friction_factor
+    function cp_haaland_friction_factor_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_haaland_friction_factor_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_haaland_friction_factor_f32
+    function cp_swamee_jain_friction_factor(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_swamee_jain_friction_factor_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_swamee_jain_friction_factor
+    function cp_swamee_jain_friction_factor_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_swamee_jain_friction_factor_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_swamee_jain_friction_factor_f32
+    function cp_colebrook_friction_factor(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_colebrook_friction_factor_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_colebrook_friction_factor
+    function cp_colebrook_friction_factor_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_colebrook_friction_factor_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_colebrook_friction_factor_f32
+    function cp_mixed_convection_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, assisting, detail) &
+        bind(C, name="rm_ht_conv_mixed_convection_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: assisting
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_mixed_convection_nusselt
+    function cp_mixed_convection_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, assisting, detail) &
+        bind(C, name="rm_ht_conv_mixed_convection_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      integer(c_int32_t), value :: assisting
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_mixed_convection_nusselt_f32
+    function cp_richardson_number(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_richardson_number_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_richardson_number
+    function cp_richardson_number_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_richardson_number_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_richardson_number_f32
+    function cp_popiel_churchill_vertical_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_popiel_churchill_vertical_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_popiel_churchill_vertical_cylinder_nusselt
+    function cp_popiel_churchill_vertical_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_popiel_churchill_vertical_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_popiel_churchill_vertical_cylinder_nusselt_f32
+    function cp_kuehn_goldstein_horizontal_cylinder_nusselt(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_kuehn_goldstein_horizontal_cylinder_nusselt_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_kuehn_goldstein_horizontal_cylinder_nusselt
+    function cp_kuehn_goldstein_horizontal_cylinder_nusselt_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_kuehn_goldstein_horizontal_cylinder_nusselt_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_kuehn_goldstein_horizontal_cylinder_nusselt_f32
+    function cp_straight_fin_efficiency_adiabatic_tip(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_straight_fin_efficiency_adiabatic_tip_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_straight_fin_efficiency_adiabatic_tip
+    function cp_straight_fin_efficiency_adiabatic_tip_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_straight_fin_efficiency_adiabatic_tip_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_straight_fin_efficiency_adiabatic_tip_f32
+    function cp_straight_fin_efficiency_convective_tip(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_straight_fin_efficiency_convective_tip_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_straight_fin_efficiency_convective_tip
+    function cp_straight_fin_efficiency_convective_tip_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_straight_fin_efficiency_convective_tip_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_straight_fin_efficiency_convective_tip_f32
+    function cp_pin_fin_efficiency_adiabatic_tip(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_pin_fin_efficiency_adiabatic_tip_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_pin_fin_efficiency_adiabatic_tip
+    function cp_pin_fin_efficiency_adiabatic_tip_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_pin_fin_efficiency_adiabatic_tip_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_pin_fin_efficiency_adiabatic_tip_f32
+    function cp_pin_fin_efficiency_convective_tip(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_pin_fin_efficiency_convective_tip_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_pin_fin_efficiency_convective_tip
+    function cp_pin_fin_efficiency_convective_tip_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_pin_fin_efficiency_convective_tip_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_pin_fin_efficiency_convective_tip_f32
+    function cp_corrected_fin_length(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_corrected_fin_length_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_corrected_fin_length
+    function cp_corrected_fin_length_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_corrected_fin_length_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_corrected_fin_length_f32
+    function cp_overall_surface_efficiency(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_overall_surface_efficiency_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_overall_surface_efficiency
+    function cp_overall_surface_efficiency_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_overall_surface_efficiency_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_overall_surface_efficiency_f32
+    function cp_annular_fin_efficiency_adiabatic_tip(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_annular_fin_efficiency_adiabatic_tip_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_annular_fin_efficiency_adiabatic_tip
+    function cp_annular_fin_efficiency_adiabatic_tip_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_annular_fin_efficiency_adiabatic_tip_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_annular_fin_efficiency_adiabatic_tip_f32
+    function cp_annular_fin_efficiency_convective_tip(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_annular_fin_efficiency_convective_tip_propagate") result(code)
+      import :: c_double, c_int32_t, c_ptr, htconv_error_detail
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_annular_fin_efficiency_convective_tip
+    function cp_annular_fin_efficiency_convective_tip_f32(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_ht_conv_annular_fin_efficiency_convective_tip_f32_propagate") result(code)
+      import :: c_float, c_int32_t, c_ptr, htconv_error_detail
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function cp_annular_fin_efficiency_convective_tip_f32
   end interface
+
+  ! Same-name generics: the plain specific and the measured specific.
+  interface dittus_boelter_nusselt
+    module procedure dittus_boelter_nusselt, dittus_boelter_nusselt_measured
+  end interface dittus_boelter_nusselt
+  interface dittus_boelter_nusselt_f32
+    module procedure dittus_boelter_nusselt_f32, dittus_boelter_nusselt_f32_measured
+  end interface dittus_boelter_nusselt_f32
+  interface gnielinski_nusselt
+    module procedure gnielinski_nusselt, gnielinski_nusselt_measured
+  end interface gnielinski_nusselt
+  interface gnielinski_nusselt_f32
+    module procedure gnielinski_nusselt_f32, gnielinski_nusselt_f32_measured
+  end interface gnielinski_nusselt_f32
+  interface petukhov_friction_factor
+    module procedure petukhov_friction_factor, petukhov_friction_factor_measured
+  end interface petukhov_friction_factor
+  interface petukhov_friction_factor_f32
+    module procedure petukhov_friction_factor_f32, petukhov_friction_factor_f32_measured
+  end interface petukhov_friction_factor_f32
+  interface sieder_tate_turbulent_nusselt
+    module procedure sieder_tate_turbulent_nusselt, sieder_tate_turbulent_nusselt_measured
+  end interface sieder_tate_turbulent_nusselt
+  interface sieder_tate_turbulent_nusselt_f32
+    module procedure sieder_tate_turbulent_nusselt_f32, sieder_tate_turbulent_nusselt_f32_measured
+  end interface sieder_tate_turbulent_nusselt_f32
+  interface colburn_nusselt
+    module procedure colburn_nusselt, colburn_nusselt_measured
+  end interface colburn_nusselt
+  interface colburn_nusselt_f32
+    module procedure colburn_nusselt_f32, colburn_nusselt_f32_measured
+  end interface colburn_nusselt_f32
+  interface petukhov_nusselt
+    module procedure petukhov_nusselt, petukhov_nusselt_measured
+  end interface petukhov_nusselt
+  interface petukhov_nusselt_f32
+    module procedure petukhov_nusselt_f32, petukhov_nusselt_f32_measured
+  end interface petukhov_nusselt_f32
+  interface hausen_nusselt
+    module procedure hausen_nusselt, hausen_nusselt_measured
+  end interface hausen_nusselt
+  interface hausen_nusselt_f32
+    module procedure hausen_nusselt_f32, hausen_nusselt_f32_measured
+  end interface hausen_nusselt_f32
+  interface sieder_tate_laminar_nusselt
+    module procedure sieder_tate_laminar_nusselt, sieder_tate_laminar_nusselt_measured
+  end interface sieder_tate_laminar_nusselt
+  interface sieder_tate_laminar_nusselt_f32
+    module procedure sieder_tate_laminar_nusselt_f32, sieder_tate_laminar_nusselt_f32_measured
+  end interface sieder_tate_laminar_nusselt_f32
+  interface flat_plate_laminar_local_nusselt
+    module procedure flat_plate_laminar_local_nusselt, flat_plate_laminar_local_nusselt_measured
+  end interface flat_plate_laminar_local_nusselt
+  interface flat_plate_laminar_local_nusselt_f32
+    module procedure flat_plate_laminar_local_nusselt_f32, flat_plate_laminar_local_nusselt_f32_measured
+  end interface flat_plate_laminar_local_nusselt_f32
+  interface flat_plate_laminar_average_nusselt
+    module procedure flat_plate_laminar_average_nusselt, flat_plate_laminar_average_nusselt_measured
+  end interface flat_plate_laminar_average_nusselt
+  interface flat_plate_laminar_average_nusselt_f32
+    module procedure flat_plate_laminar_average_nusselt_f32, flat_plate_laminar_average_nusselt_f32_measured
+  end interface flat_plate_laminar_average_nusselt_f32
+  interface flat_plate_turbulent_local_nusselt
+    module procedure flat_plate_turbulent_local_nusselt, flat_plate_turbulent_local_nusselt_measured
+  end interface flat_plate_turbulent_local_nusselt
+  interface flat_plate_turbulent_local_nusselt_f32
+    module procedure flat_plate_turbulent_local_nusselt_f32, flat_plate_turbulent_local_nusselt_f32_measured
+  end interface flat_plate_turbulent_local_nusselt_f32
+  interface flat_plate_mixed_average_nusselt
+    module procedure flat_plate_mixed_average_nusselt, flat_plate_mixed_average_nusselt_measured
+  end interface flat_plate_mixed_average_nusselt
+  interface flat_plate_mixed_average_nusselt_f32
+    module procedure flat_plate_mixed_average_nusselt_f32, flat_plate_mixed_average_nusselt_f32_measured
+  end interface flat_plate_mixed_average_nusselt_f32
+  interface churchill_ozoe_flat_plate_local_nusselt
+    module procedure churchill_ozoe_flat_plate_local_nusselt, churchill_ozoe_flat_plate_local_nusselt_measured
+  end interface churchill_ozoe_flat_plate_local_nusselt
+  interface churchill_ozoe_flat_plate_local_nusselt_f32
+    module procedure churchill_ozoe_flat_plate_local_nusselt_f32, churchill_ozoe_flat_plate_local_nusselt_f32_measured
+  end interface churchill_ozoe_flat_plate_local_nusselt_f32
+  interface churchill_bernstein_cylinder_nusselt
+    module procedure churchill_bernstein_cylinder_nusselt, churchill_bernstein_cylinder_nusselt_measured
+  end interface churchill_bernstein_cylinder_nusselt
+  interface churchill_bernstein_cylinder_nusselt_f32
+    module procedure churchill_bernstein_cylinder_nusselt_f32, churchill_bernstein_cylinder_nusselt_f32_measured
+  end interface churchill_bernstein_cylinder_nusselt_f32
+  interface zukauskas_cylinder_nusselt
+    module procedure zukauskas_cylinder_nusselt, zukauskas_cylinder_nusselt_measured
+  end interface zukauskas_cylinder_nusselt
+  interface zukauskas_cylinder_nusselt_f32
+    module procedure zukauskas_cylinder_nusselt_f32, zukauskas_cylinder_nusselt_f32_measured
+  end interface zukauskas_cylinder_nusselt_f32
+  interface whitaker_sphere_nusselt
+    module procedure whitaker_sphere_nusselt, whitaker_sphere_nusselt_measured
+  end interface whitaker_sphere_nusselt
+  interface whitaker_sphere_nusselt_f32
+    module procedure whitaker_sphere_nusselt_f32, whitaker_sphere_nusselt_f32_measured
+  end interface whitaker_sphere_nusselt_f32
+  interface churchill_chu_vertical_plate_nusselt
+    module procedure churchill_chu_vertical_plate_nusselt, churchill_chu_vertical_plate_nusselt_measured
+  end interface churchill_chu_vertical_plate_nusselt
+  interface churchill_chu_vertical_plate_nusselt_f32
+    module procedure churchill_chu_vertical_plate_nusselt_f32, churchill_chu_vertical_plate_nusselt_f32_measured
+  end interface churchill_chu_vertical_plate_nusselt_f32
+  interface churchill_chu_vertical_plate_laminar_nusselt
+    module procedure churchill_chu_vertical_plate_laminar_nusselt, churchill_chu_vertical_plate_laminar_nusselt_measured
+  end interface churchill_chu_vertical_plate_laminar_nusselt
+  interface churchill_chu_vertical_plate_laminar_nusselt_f32
+    module procedure churchill_chu_vertical_plate_laminar_nusselt_f32, churchill_chu_vertical_plate_laminar_nusselt_f32_measured
+  end interface churchill_chu_vertical_plate_laminar_nusselt_f32
+  interface churchill_chu_horizontal_cylinder_nusselt
+    module procedure churchill_chu_horizontal_cylinder_nusselt, churchill_chu_horizontal_cylinder_nusselt_measured
+  end interface churchill_chu_horizontal_cylinder_nusselt
+  interface churchill_chu_horizontal_cylinder_nusselt_f32
+    module procedure churchill_chu_horizontal_cylinder_nusselt_f32, churchill_chu_horizontal_cylinder_nusselt_f32_measured
+  end interface churchill_chu_horizontal_cylinder_nusselt_f32
+  interface churchill_sphere_natural_nusselt
+    module procedure churchill_sphere_natural_nusselt, churchill_sphere_natural_nusselt_measured
+  end interface churchill_sphere_natural_nusselt
+  interface churchill_sphere_natural_nusselt_f32
+    module procedure churchill_sphere_natural_nusselt_f32, churchill_sphere_natural_nusselt_f32_measured
+  end interface churchill_sphere_natural_nusselt_f32
+  interface horizontal_plate_upper_hot_nusselt
+    module procedure horizontal_plate_upper_hot_nusselt, horizontal_plate_upper_hot_nusselt_measured
+  end interface horizontal_plate_upper_hot_nusselt
+  interface horizontal_plate_upper_hot_nusselt_f32
+    module procedure horizontal_plate_upper_hot_nusselt_f32, horizontal_plate_upper_hot_nusselt_f32_measured
+  end interface horizontal_plate_upper_hot_nusselt_f32
+  interface horizontal_plate_lower_hot_nusselt
+    module procedure horizontal_plate_lower_hot_nusselt, horizontal_plate_lower_hot_nusselt_measured
+  end interface horizontal_plate_lower_hot_nusselt
+  interface horizontal_plate_lower_hot_nusselt_f32
+    module procedure horizontal_plate_lower_hot_nusselt_f32, horizontal_plate_lower_hot_nusselt_f32_measured
+  end interface horizontal_plate_lower_hot_nusselt_f32
+  interface hollands_horizontal_enclosure_nusselt
+    module procedure hollands_horizontal_enclosure_nusselt, hollands_horizontal_enclosure_nusselt_measured
+  end interface hollands_horizontal_enclosure_nusselt
+  interface hollands_horizontal_enclosure_nusselt_f32
+    module procedure hollands_horizontal_enclosure_nusselt_f32, hollands_horizontal_enclosure_nusselt_f32_measured
+  end interface hollands_horizontal_enclosure_nusselt_f32
+  interface globe_dropkin_horizontal_enclosure_nusselt
+    module procedure globe_dropkin_horizontal_enclosure_nusselt, globe_dropkin_horizontal_enclosure_nusselt_measured
+  end interface globe_dropkin_horizontal_enclosure_nusselt
+  interface globe_dropkin_horizontal_enclosure_nusselt_f32
+    module procedure globe_dropkin_horizontal_enclosure_nusselt_f32, globe_dropkin_horizontal_enclosure_nusselt_f32_measured
+  end interface globe_dropkin_horizontal_enclosure_nusselt_f32
+  interface catton_vertical_enclosure_nusselt
+    module procedure catton_vertical_enclosure_nusselt, catton_vertical_enclosure_nusselt_measured
+  end interface catton_vertical_enclosure_nusselt
+  interface catton_vertical_enclosure_nusselt_f32
+    module procedure catton_vertical_enclosure_nusselt_f32, catton_vertical_enclosure_nusselt_f32_measured
+  end interface catton_vertical_enclosure_nusselt_f32
+  interface macgregor_emery_vertical_enclosure_nusselt
+    module procedure macgregor_emery_vertical_enclosure_nusselt, macgregor_emery_vertical_enclosure_nusselt_measured
+  end interface macgregor_emery_vertical_enclosure_nusselt
+  interface macgregor_emery_vertical_enclosure_nusselt_f32
+    module procedure macgregor_emery_vertical_enclosure_nusselt_f32, macgregor_emery_vertical_enclosure_nusselt_f32_measured
+  end interface macgregor_emery_vertical_enclosure_nusselt_f32
+  interface concentric_cylinders_conductivity_ratio
+    module procedure concentric_cylinders_conductivity_ratio, concentric_cylinders_conductivity_ratio_measured
+  end interface concentric_cylinders_conductivity_ratio
+  interface concentric_cylinders_conductivity_ratio_f32
+    module procedure concentric_cylinders_conductivity_ratio_f32, concentric_cylinders_conductivity_ratio_f32_measured
+  end interface concentric_cylinders_conductivity_ratio_f32
+  interface concentric_spheres_conductivity_ratio
+    module procedure concentric_spheres_conductivity_ratio, concentric_spheres_conductivity_ratio_measured
+  end interface concentric_spheres_conductivity_ratio
+  interface concentric_spheres_conductivity_ratio_f32
+    module procedure concentric_spheres_conductivity_ratio_f32, concentric_spheres_conductivity_ratio_f32_measured
+  end interface concentric_spheres_conductivity_ratio_f32
+  interface zukauskas_tube_bank_nusselt
+    module procedure zukauskas_tube_bank_nusselt, zukauskas_tube_bank_nusselt_measured
+  end interface zukauskas_tube_bank_nusselt
+  interface zukauskas_tube_bank_nusselt_f32
+    module procedure zukauskas_tube_bank_nusselt_f32, zukauskas_tube_bank_nusselt_f32_measured
+  end interface zukauskas_tube_bank_nusselt_f32
+  interface tube_bank_max_velocity_ratio
+    module procedure tube_bank_max_velocity_ratio, tube_bank_max_velocity_ratio_measured
+  end interface tube_bank_max_velocity_ratio
+  interface tube_bank_max_velocity_ratio_f32
+    module procedure tube_bank_max_velocity_ratio_f32, tube_bank_max_velocity_ratio_f32_measured
+  end interface tube_bank_max_velocity_ratio_f32
+  interface fand_cylinder_nusselt
+    module procedure fand_cylinder_nusselt, fand_cylinder_nusselt_measured
+  end interface fand_cylinder_nusselt
+  interface fand_cylinder_nusselt_f32
+    module procedure fand_cylinder_nusselt_f32, fand_cylinder_nusselt_f32_measured
+  end interface fand_cylinder_nusselt_f32
+  interface perkins_leppert_cylinder_nusselt
+    module procedure perkins_leppert_cylinder_nusselt, perkins_leppert_cylinder_nusselt_measured
+  end interface perkins_leppert_cylinder_nusselt
+  interface perkins_leppert_cylinder_nusselt_f32
+    module procedure perkins_leppert_cylinder_nusselt_f32, perkins_leppert_cylinder_nusselt_f32_measured
+  end interface perkins_leppert_cylinder_nusselt_f32
+  interface sanitjai_goldstein_cylinder_nusselt
+    module procedure sanitjai_goldstein_cylinder_nusselt, sanitjai_goldstein_cylinder_nusselt_measured
+  end interface sanitjai_goldstein_cylinder_nusselt
+  interface sanitjai_goldstein_cylinder_nusselt_f32
+    module procedure sanitjai_goldstein_cylinder_nusselt_f32, sanitjai_goldstein_cylinder_nusselt_f32_measured
+  end interface sanitjai_goldstein_cylinder_nusselt_f32
+  interface flat_plate_laminar_heat_flux_local_nusselt
+    module procedure flat_plate_laminar_heat_flux_local_nusselt, flat_plate_laminar_heat_flux_local_nusselt_measured
+  end interface flat_plate_laminar_heat_flux_local_nusselt
+  interface flat_plate_laminar_heat_flux_local_nusselt_f32
+    module procedure flat_plate_laminar_heat_flux_local_nusselt_f32, flat_plate_laminar_heat_flux_local_nusselt_f32_measured
+  end interface flat_plate_laminar_heat_flux_local_nusselt_f32
+  interface flat_plate_turbulent_heat_flux_local_nusselt
+    module procedure flat_plate_turbulent_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt_measured
+  end interface flat_plate_turbulent_heat_flux_local_nusselt
+  interface flat_plate_turbulent_heat_flux_local_nusselt_f32
+    module procedure flat_plate_turbulent_heat_flux_local_nusselt_f32, flat_plate_turbulent_heat_flux_local_nusselt_f32_measured
+  end interface flat_plate_turbulent_heat_flux_local_nusselt_f32
+  interface churchill_ozoe_heat_flux_local_nusselt
+    module procedure churchill_ozoe_heat_flux_local_nusselt, churchill_ozoe_heat_flux_local_nusselt_measured
+  end interface churchill_ozoe_heat_flux_local_nusselt
+  interface churchill_ozoe_heat_flux_local_nusselt_f32
+    module procedure churchill_ozoe_heat_flux_local_nusselt_f32, churchill_ozoe_heat_flux_local_nusselt_f32_measured
+  end interface churchill_ozoe_heat_flux_local_nusselt_f32
+  interface unheated_start_laminar_factor
+    module procedure unheated_start_laminar_factor, unheated_start_laminar_factor_measured
+  end interface unheated_start_laminar_factor
+  interface unheated_start_laminar_factor_f32
+    module procedure unheated_start_laminar_factor_f32, unheated_start_laminar_factor_f32_measured
+  end interface unheated_start_laminar_factor_f32
+  interface unheated_start_turbulent_factor
+    module procedure unheated_start_turbulent_factor, unheated_start_turbulent_factor_measured
+  end interface unheated_start_turbulent_factor
+  interface unheated_start_turbulent_factor_f32
+    module procedure unheated_start_turbulent_factor_f32, unheated_start_turbulent_factor_f32_measured
+  end interface unheated_start_turbulent_factor_f32
+  interface seban_shimazaki_nusselt
+    module procedure seban_shimazaki_nusselt, seban_shimazaki_nusselt_measured
+  end interface seban_shimazaki_nusselt
+  interface seban_shimazaki_nusselt_f32
+    module procedure seban_shimazaki_nusselt_f32, seban_shimazaki_nusselt_f32_measured
+  end interface seban_shimazaki_nusselt_f32
+  interface skupinski_nusselt
+    module procedure skupinski_nusselt, skupinski_nusselt_measured
+  end interface skupinski_nusselt
+  interface skupinski_nusselt_f32
+    module procedure skupinski_nusselt_f32, skupinski_nusselt_f32_measured
+  end interface skupinski_nusselt_f32
+  interface lyon_nusselt
+    module procedure lyon_nusselt, lyon_nusselt_measured
+  end interface lyon_nusselt
+  interface lyon_nusselt_f32
+    module procedure lyon_nusselt_f32, lyon_nusselt_f32_measured
+  end interface lyon_nusselt_f32
+  interface vdi_laminar_mean_nusselt_t
+    module procedure vdi_laminar_mean_nusselt_t, vdi_laminar_mean_nusselt_t_measured
+  end interface vdi_laminar_mean_nusselt_t
+  interface vdi_laminar_mean_nusselt_t_f32
+    module procedure vdi_laminar_mean_nusselt_t_f32, vdi_laminar_mean_nusselt_t_f32_measured
+  end interface vdi_laminar_mean_nusselt_t_f32
+  interface shah_entry_mean_nusselt_t
+    module procedure shah_entry_mean_nusselt_t, shah_entry_mean_nusselt_t_measured
+  end interface shah_entry_mean_nusselt_t
+  interface shah_entry_mean_nusselt_t_f32
+    module procedure shah_entry_mean_nusselt_t_f32, shah_entry_mean_nusselt_t_f32_measured
+  end interface shah_entry_mean_nusselt_t_f32
+  interface shah_london_rectangular_nusselt_t
+    module procedure shah_london_rectangular_nusselt_t, shah_london_rectangular_nusselt_t_measured
+  end interface shah_london_rectangular_nusselt_t
+  interface shah_london_rectangular_nusselt_t_f32
+    module procedure shah_london_rectangular_nusselt_t_f32, shah_london_rectangular_nusselt_t_f32_measured
+  end interface shah_london_rectangular_nusselt_t_f32
+  interface shah_london_rectangular_nusselt_h1
+    module procedure shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_h1_measured
+  end interface shah_london_rectangular_nusselt_h1
+  interface shah_london_rectangular_nusselt_h1_f32
+    module procedure shah_london_rectangular_nusselt_h1_f32, shah_london_rectangular_nusselt_h1_f32_measured
+  end interface shah_london_rectangular_nusselt_h1_f32
+  interface rectangular_hydraulic_diameter
+    module procedure rectangular_hydraulic_diameter, rectangular_hydraulic_diameter_measured
+  end interface rectangular_hydraulic_diameter
+  interface rectangular_hydraulic_diameter_f32
+    module procedure rectangular_hydraulic_diameter_f32, rectangular_hydraulic_diameter_f32_measured
+  end interface rectangular_hydraulic_diameter_f32
+  interface haaland_friction_factor
+    module procedure haaland_friction_factor, haaland_friction_factor_measured
+  end interface haaland_friction_factor
+  interface haaland_friction_factor_f32
+    module procedure haaland_friction_factor_f32, haaland_friction_factor_f32_measured
+  end interface haaland_friction_factor_f32
+  interface swamee_jain_friction_factor
+    module procedure swamee_jain_friction_factor, swamee_jain_friction_factor_measured
+  end interface swamee_jain_friction_factor
+  interface swamee_jain_friction_factor_f32
+    module procedure swamee_jain_friction_factor_f32, swamee_jain_friction_factor_f32_measured
+  end interface swamee_jain_friction_factor_f32
+  interface colebrook_friction_factor
+    module procedure colebrook_friction_factor, colebrook_friction_factor_measured
+  end interface colebrook_friction_factor
+  interface colebrook_friction_factor_f32
+    module procedure colebrook_friction_factor_f32, colebrook_friction_factor_f32_measured
+  end interface colebrook_friction_factor_f32
+  interface mixed_convection_nusselt
+    module procedure mixed_convection_nusselt, mixed_convection_nusselt_measured
+  end interface mixed_convection_nusselt
+  interface mixed_convection_nusselt_f32
+    module procedure mixed_convection_nusselt_f32, mixed_convection_nusselt_f32_measured
+  end interface mixed_convection_nusselt_f32
+  interface richardson_number
+    module procedure richardson_number, richardson_number_measured
+  end interface richardson_number
+  interface richardson_number_f32
+    module procedure richardson_number_f32, richardson_number_f32_measured
+  end interface richardson_number_f32
+  interface popiel_churchill_vertical_cylinder_nusselt
+    module procedure popiel_churchill_vertical_cylinder_nusselt, popiel_churchill_vertical_cylinder_nusselt_measured
+  end interface popiel_churchill_vertical_cylinder_nusselt
+  interface popiel_churchill_vertical_cylinder_nusselt_f32
+    module procedure popiel_churchill_vertical_cylinder_nusselt_f32, popiel_churchill_vertical_cylinder_nusselt_f32_measured
+  end interface popiel_churchill_vertical_cylinder_nusselt_f32
+  interface kuehn_goldstein_horizontal_cylinder_nusselt
+    module procedure kuehn_goldstein_horizontal_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt_measured
+  end interface kuehn_goldstein_horizontal_cylinder_nusselt
+  interface kuehn_goldstein_horizontal_cylinder_nusselt_f32
+    module procedure kuehn_goldstein_horizontal_cylinder_nusselt_f32, kuehn_goldstein_horizontal_cylinder_nusselt_f32_measured
+  end interface kuehn_goldstein_horizontal_cylinder_nusselt_f32
+  interface straight_fin_efficiency_adiabatic_tip
+    module procedure straight_fin_efficiency_adiabatic_tip, straight_fin_efficiency_adiabatic_tip_measured
+  end interface straight_fin_efficiency_adiabatic_tip
+  interface straight_fin_efficiency_adiabatic_tip_f32
+    module procedure straight_fin_efficiency_adiabatic_tip_f32, straight_fin_efficiency_adiabatic_tip_f32_measured
+  end interface straight_fin_efficiency_adiabatic_tip_f32
+  interface straight_fin_efficiency_convective_tip
+    module procedure straight_fin_efficiency_convective_tip, straight_fin_efficiency_convective_tip_measured
+  end interface straight_fin_efficiency_convective_tip
+  interface straight_fin_efficiency_convective_tip_f32
+    module procedure straight_fin_efficiency_convective_tip_f32, straight_fin_efficiency_convective_tip_f32_measured
+  end interface straight_fin_efficiency_convective_tip_f32
+  interface pin_fin_efficiency_adiabatic_tip
+    module procedure pin_fin_efficiency_adiabatic_tip, pin_fin_efficiency_adiabatic_tip_measured
+  end interface pin_fin_efficiency_adiabatic_tip
+  interface pin_fin_efficiency_adiabatic_tip_f32
+    module procedure pin_fin_efficiency_adiabatic_tip_f32, pin_fin_efficiency_adiabatic_tip_f32_measured
+  end interface pin_fin_efficiency_adiabatic_tip_f32
+  interface pin_fin_efficiency_convective_tip
+    module procedure pin_fin_efficiency_convective_tip, pin_fin_efficiency_convective_tip_measured
+  end interface pin_fin_efficiency_convective_tip
+  interface pin_fin_efficiency_convective_tip_f32
+    module procedure pin_fin_efficiency_convective_tip_f32, pin_fin_efficiency_convective_tip_f32_measured
+  end interface pin_fin_efficiency_convective_tip_f32
+  interface corrected_fin_length
+    module procedure corrected_fin_length, corrected_fin_length_measured
+  end interface corrected_fin_length
+  interface corrected_fin_length_f32
+    module procedure corrected_fin_length_f32, corrected_fin_length_f32_measured
+  end interface corrected_fin_length_f32
+  interface overall_surface_efficiency
+    module procedure overall_surface_efficiency, overall_surface_efficiency_measured
+  end interface overall_surface_efficiency
+  interface overall_surface_efficiency_f32
+    module procedure overall_surface_efficiency_f32, overall_surface_efficiency_f32_measured
+  end interface overall_surface_efficiency_f32
+  interface annular_fin_efficiency_adiabatic_tip
+    module procedure annular_fin_efficiency_adiabatic_tip, annular_fin_efficiency_adiabatic_tip_measured
+  end interface annular_fin_efficiency_adiabatic_tip
+  interface annular_fin_efficiency_adiabatic_tip_f32
+    module procedure annular_fin_efficiency_adiabatic_tip_f32, annular_fin_efficiency_adiabatic_tip_f32_measured
+  end interface annular_fin_efficiency_adiabatic_tip_f32
+  interface annular_fin_efficiency_convective_tip
+    module procedure annular_fin_efficiency_convective_tip, annular_fin_efficiency_convective_tip_measured
+  end interface annular_fin_efficiency_convective_tip
+  interface annular_fin_efficiency_convective_tip_f32
+    module procedure annular_fin_efficiency_convective_tip_f32, annular_fin_efficiency_convective_tip_f32_measured
+  end interface annular_fin_efficiency_convective_tip_f32
 
 contains
 
@@ -1342,6 +2970,27 @@ contains
     character(len=:), allocatable :: text
     text = from_c(c_error_kind_name(code))
   end function htconv_error_kind_name
+
+  !> The text of a note of a measured result ("" for note 0).
+  function htconv_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = from_c(c_note_text(note))
+  end function htconv_note_text
+
+  !> Fill detail with a status 8 (bad correlation matrix) text.
+  subroutine set_bad_corr(detail)
+    type(htconv_error_detail), intent(inout) :: detail
+    character(len=*), parameter :: reason = "corr must be an n by n matrix"
+    integer :: i
+    detail%code = 8_c_int32_t
+    detail%field = c_null_char
+    detail%reason = c_null_char
+    detail%field(1:4) = ["c", "o", "r", "r"]
+    do i = 1, len(reason)
+      detail%reason(i) = reason(i:i)
+    end do
+  end subroutine set_bad_corr
 
   !> The version of the C library.
   function htconv_version() result(text)
@@ -3036,5 +4685,4667 @@ contains
     status = c_annular_fin_efficiency_convective_tip_f32(inner_mr, outer_mr, tip_parameter, result, local)
     if (present(detail)) detail = local
   end subroutine annular_fin_efficiency_convective_tip_f32
+
+  !> dittus_boelter_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine dittus_boelter_nusselt_measured(re, pr, heat_flow, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    integer(c_int32_t), intent(in) :: heat_flow
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_dittus_boelter_nusselt(v, s, c_loc(c), ov, os, note, g, heat_flow, local)
+    else
+      status = cp_dittus_boelter_nusselt(v, s, c_null_ptr, ov, os, note, g, heat_flow, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine dittus_boelter_nusselt_measured
+
+  !> dittus_boelter_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine dittus_boelter_nusselt_f32_measured(re, pr, heat_flow, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    integer(c_int32_t), intent(in) :: heat_flow
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_dittus_boelter_nusselt_f32(v, s, c_loc(c), ov, os, note, g, heat_flow, local)
+    else
+      status = cp_dittus_boelter_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, heat_flow, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine dittus_boelter_nusselt_f32_measured
+
+  !> gnielinski_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine gnielinski_nusselt_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: fd
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, fd%value]
+    s = [re%std_dev, pr%std_dev, fd%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_gnielinski_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_gnielinski_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine gnielinski_nusselt_measured
+
+  !> gnielinski_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine gnielinski_nusselt_f32_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: fd
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, fd%value]
+    s = [re%std_dev, pr%std_dev, fd%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_gnielinski_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_gnielinski_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine gnielinski_nusselt_f32_measured
+
+  !> petukhov_friction_factor with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine petukhov_friction_factor_measured(re, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value]
+    s = [re%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_petukhov_friction_factor(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_petukhov_friction_factor(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine petukhov_friction_factor_measured
+
+  !> petukhov_friction_factor_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine petukhov_friction_factor_f32_measured(re, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value]
+    s = [re%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_petukhov_friction_factor_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_petukhov_friction_factor_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine petukhov_friction_factor_f32_measured
+
+  !> sieder_tate_turbulent_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine sieder_tate_turbulent_nusselt_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_sieder_tate_turbulent_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_sieder_tate_turbulent_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine sieder_tate_turbulent_nusselt_measured
+
+  !> sieder_tate_turbulent_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine sieder_tate_turbulent_nusselt_f32_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_sieder_tate_turbulent_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_sieder_tate_turbulent_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine sieder_tate_turbulent_nusselt_f32_measured
+
+  !> colburn_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine colburn_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_colburn_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_colburn_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine colburn_nusselt_measured
+
+  !> colburn_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine colburn_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_colburn_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_colburn_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine colburn_nusselt_f32_measured
+
+  !> petukhov_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine petukhov_nusselt_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: fd
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, fd%value]
+    s = [re%std_dev, pr%std_dev, fd%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_petukhov_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_petukhov_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine petukhov_nusselt_measured
+
+  !> petukhov_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine petukhov_nusselt_f32_measured(re, pr, fd, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: fd
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, fd%value]
+    s = [re%std_dev, pr%std_dev, fd%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_petukhov_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_petukhov_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine petukhov_nusselt_f32_measured
+
+  !> hausen_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine hausen_nusselt_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: d_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_hausen_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_hausen_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine hausen_nusselt_measured
+
+  !> hausen_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine hausen_nusselt_f32_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: d_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_hausen_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_hausen_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine hausen_nusselt_f32_measured
+
+  !> sieder_tate_laminar_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine sieder_tate_laminar_nusselt_measured(re, pr, d_over_l, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: d_over_l
+    type(htconv_measured), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(4), s(4), g(4), ov, os
+    real(c_double), target :: c(16)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [16])
+    end if
+    if (present(corr)) then
+      status = cp_sieder_tate_laminar_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_sieder_tate_laminar_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine sieder_tate_laminar_nusselt_measured
+
+  !> sieder_tate_laminar_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine sieder_tate_laminar_nusselt_f32_measured(re, pr, d_over_l, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: d_over_l
+    type(htconv_measured_f32), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(4), s(4), g(4), ov, os
+    real(c_float), target :: c(16)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [16])
+    end if
+    if (present(corr)) then
+      status = cp_sieder_tate_laminar_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_sieder_tate_laminar_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine sieder_tate_laminar_nusselt_f32_measured
+
+  !> flat_plate_laminar_local_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_laminar_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_laminar_local_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_laminar_local_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_laminar_local_nusselt_measured
+
+  !> flat_plate_laminar_local_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_laminar_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_laminar_local_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_laminar_local_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_laminar_local_nusselt_f32_measured
+
+  !> flat_plate_laminar_average_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_laminar_average_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_laminar_average_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_laminar_average_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_laminar_average_nusselt_measured
+
+  !> flat_plate_laminar_average_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_laminar_average_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_laminar_average_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_laminar_average_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_laminar_average_nusselt_f32_measured
+
+  !> flat_plate_turbulent_local_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_turbulent_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_turbulent_local_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_turbulent_local_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_turbulent_local_nusselt_measured
+
+  !> flat_plate_turbulent_local_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_turbulent_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_turbulent_local_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_turbulent_local_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_turbulent_local_nusselt_f32_measured
+
+  !> flat_plate_mixed_average_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_mixed_average_nusselt_measured(re, pr, re_c, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: re_c
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, re_c%value]
+    s = [re%std_dev, pr%std_dev, re_c%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_mixed_average_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_mixed_average_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_mixed_average_nusselt_measured
+
+  !> flat_plate_mixed_average_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_mixed_average_nusselt_f32_measured(re, pr, re_c, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: re_c
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, re_c%value]
+    s = [re%std_dev, pr%std_dev, re_c%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_mixed_average_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_mixed_average_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_mixed_average_nusselt_f32_measured
+
+  !> churchill_ozoe_flat_plate_local_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_ozoe_flat_plate_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_ozoe_flat_plate_local_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_ozoe_flat_plate_local_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_ozoe_flat_plate_local_nusselt_measured
+
+  !> churchill_ozoe_flat_plate_local_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_ozoe_flat_plate_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_ozoe_flat_plate_local_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_ozoe_flat_plate_local_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_ozoe_flat_plate_local_nusselt_f32_measured
+
+  !> churchill_bernstein_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_bernstein_cylinder_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_bernstein_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_bernstein_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_bernstein_cylinder_nusselt_measured
+
+  !> churchill_bernstein_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_bernstein_cylinder_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_bernstein_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_bernstein_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_bernstein_cylinder_nusselt_f32_measured
+
+  !> zukauskas_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine zukauskas_cylinder_nusselt_measured(re, pr, pr_wall, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: pr_wall
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, pr_wall%value]
+    s = [re%std_dev, pr%std_dev, pr_wall%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_zukauskas_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_zukauskas_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine zukauskas_cylinder_nusselt_measured
+
+  !> zukauskas_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine zukauskas_cylinder_nusselt_f32_measured(re, pr, pr_wall, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: pr_wall
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, pr_wall%value]
+    s = [re%std_dev, pr%std_dev, pr_wall%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_zukauskas_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_zukauskas_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine zukauskas_cylinder_nusselt_f32_measured
+
+  !> whitaker_sphere_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine whitaker_sphere_nusselt_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_whitaker_sphere_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_whitaker_sphere_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine whitaker_sphere_nusselt_measured
+
+  !> whitaker_sphere_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine whitaker_sphere_nusselt_f32_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_whitaker_sphere_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_whitaker_sphere_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine whitaker_sphere_nusselt_f32_measured
+
+  !> churchill_chu_vertical_plate_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_chu_vertical_plate_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_chu_vertical_plate_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_chu_vertical_plate_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_chu_vertical_plate_nusselt_measured
+
+  !> churchill_chu_vertical_plate_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_chu_vertical_plate_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_chu_vertical_plate_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_chu_vertical_plate_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_chu_vertical_plate_nusselt_f32_measured
+
+  !> churchill_chu_vertical_plate_laminar_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_chu_vertical_plate_laminar_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_chu_vertical_plate_laminar_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_chu_vertical_plate_laminar_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_chu_vertical_plate_laminar_nusselt_measured
+
+  !> churchill_chu_vertical_plate_laminar_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_chu_vertical_plate_laminar_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_chu_vertical_plate_laminar_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_chu_vertical_plate_laminar_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_chu_vertical_plate_laminar_nusselt_f32_measured
+
+  !> churchill_chu_horizontal_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_chu_horizontal_cylinder_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_chu_horizontal_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_chu_horizontal_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_chu_horizontal_cylinder_nusselt_measured
+
+  !> churchill_chu_horizontal_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_chu_horizontal_cylinder_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_chu_horizontal_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_chu_horizontal_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_chu_horizontal_cylinder_nusselt_f32_measured
+
+  !> churchill_sphere_natural_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_sphere_natural_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_sphere_natural_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_sphere_natural_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_sphere_natural_nusselt_measured
+
+  !> churchill_sphere_natural_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_sphere_natural_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_sphere_natural_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_sphere_natural_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_sphere_natural_nusselt_f32_measured
+
+  !> horizontal_plate_upper_hot_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine horizontal_plate_upper_hot_nusselt_measured(ra, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value]
+    s = [ra%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_horizontal_plate_upper_hot_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_horizontal_plate_upper_hot_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine horizontal_plate_upper_hot_nusselt_measured
+
+  !> horizontal_plate_upper_hot_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine horizontal_plate_upper_hot_nusselt_f32_measured(ra, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value]
+    s = [ra%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_horizontal_plate_upper_hot_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_horizontal_plate_upper_hot_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine horizontal_plate_upper_hot_nusselt_f32_measured
+
+  !> horizontal_plate_lower_hot_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine horizontal_plate_lower_hot_nusselt_measured(ra, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value]
+    s = [ra%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_horizontal_plate_lower_hot_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_horizontal_plate_lower_hot_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine horizontal_plate_lower_hot_nusselt_measured
+
+  !> horizontal_plate_lower_hot_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine horizontal_plate_lower_hot_nusselt_f32_measured(ra, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value]
+    s = [ra%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_horizontal_plate_lower_hot_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_horizontal_plate_lower_hot_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine horizontal_plate_lower_hot_nusselt_f32_measured
+
+  !> hollands_horizontal_enclosure_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine hollands_horizontal_enclosure_nusselt_measured(ra, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value]
+    s = [ra%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_hollands_horizontal_enclosure_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_hollands_horizontal_enclosure_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine hollands_horizontal_enclosure_nusselt_measured
+
+  !> hollands_horizontal_enclosure_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine hollands_horizontal_enclosure_nusselt_f32_measured(ra, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value]
+    s = [ra%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_hollands_horizontal_enclosure_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_hollands_horizontal_enclosure_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine hollands_horizontal_enclosure_nusselt_f32_measured
+
+  !> globe_dropkin_horizontal_enclosure_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine globe_dropkin_horizontal_enclosure_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_globe_dropkin_horizontal_enclosure_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_globe_dropkin_horizontal_enclosure_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine globe_dropkin_horizontal_enclosure_nusselt_measured
+
+  !> globe_dropkin_horizontal_enclosure_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine globe_dropkin_horizontal_enclosure_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_globe_dropkin_horizontal_enclosure_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_globe_dropkin_horizontal_enclosure_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine globe_dropkin_horizontal_enclosure_nusselt_f32_measured
+
+  !> catton_vertical_enclosure_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine catton_vertical_enclosure_nusselt_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: h_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, h_over_l%value]
+    s = [ra%std_dev, pr%std_dev, h_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_catton_vertical_enclosure_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_catton_vertical_enclosure_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine catton_vertical_enclosure_nusselt_measured
+
+  !> catton_vertical_enclosure_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine catton_vertical_enclosure_nusselt_f32_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: h_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, h_over_l%value]
+    s = [ra%std_dev, pr%std_dev, h_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_catton_vertical_enclosure_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_catton_vertical_enclosure_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine catton_vertical_enclosure_nusselt_f32_measured
+
+  !> macgregor_emery_vertical_enclosure_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine macgregor_emery_vertical_enclosure_nusselt_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: h_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, h_over_l%value]
+    s = [ra%std_dev, pr%std_dev, h_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_macgregor_emery_vertical_enclosure_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_macgregor_emery_vertical_enclosure_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine macgregor_emery_vertical_enclosure_nusselt_measured
+
+  !> macgregor_emery_vertical_enclosure_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine macgregor_emery_vertical_enclosure_nusselt_f32_measured(ra, pr, h_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: h_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, h_over_l%value]
+    s = [ra%std_dev, pr%std_dev, h_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_macgregor_emery_vertical_enclosure_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_macgregor_emery_vertical_enclosure_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine macgregor_emery_vertical_enclosure_nusselt_f32_measured
+
+  !> concentric_cylinders_conductivity_ratio with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine concentric_cylinders_conductivity_ratio_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: diameter_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, diameter_ratio%value]
+    s = [ra%std_dev, pr%std_dev, diameter_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_concentric_cylinders_conductivity_ratio(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_concentric_cylinders_conductivity_ratio(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine concentric_cylinders_conductivity_ratio_measured
+
+  !> concentric_cylinders_conductivity_ratio_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine concentric_cylinders_conductivity_ratio_f32_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: diameter_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, diameter_ratio%value]
+    s = [ra%std_dev, pr%std_dev, diameter_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_concentric_cylinders_conductivity_ratio_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_concentric_cylinders_conductivity_ratio_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine concentric_cylinders_conductivity_ratio_f32_measured
+
+  !> concentric_spheres_conductivity_ratio with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine concentric_spheres_conductivity_ratio_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: diameter_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, diameter_ratio%value]
+    s = [ra%std_dev, pr%std_dev, diameter_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_concentric_spheres_conductivity_ratio(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_concentric_spheres_conductivity_ratio(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine concentric_spheres_conductivity_ratio_measured
+
+  !> concentric_spheres_conductivity_ratio_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine concentric_spheres_conductivity_ratio_f32_measured(ra, pr, diameter_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: diameter_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, diameter_ratio%value]
+    s = [ra%std_dev, pr%std_dev, diameter_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_concentric_spheres_conductivity_ratio_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_concentric_spheres_conductivity_ratio_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine concentric_spheres_conductivity_ratio_f32_measured
+
+  !> zukauskas_tube_bank_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine zukauskas_tube_bank_nusselt_measured(layout, re, pr, pr_wall, st_over_sl, result, status, detail, corr)
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: pr_wall
+    type(htconv_measured), intent(in) :: st_over_sl
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(4), s(4), g(4), ov, os
+    real(c_double), target :: c(16)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, pr_wall%value, st_over_sl%value]
+    s = [re%std_dev, pr%std_dev, pr_wall%std_dev, st_over_sl%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [16])
+    end if
+    if (present(corr)) then
+      status = cp_zukauskas_tube_bank_nusselt(layout, v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_zukauskas_tube_bank_nusselt(layout, v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine zukauskas_tube_bank_nusselt_measured
+
+  !> zukauskas_tube_bank_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine zukauskas_tube_bank_nusselt_f32_measured(layout, re, pr, pr_wall, st_over_sl, result, status, detail, corr)
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: pr_wall
+    type(htconv_measured_f32), intent(in) :: st_over_sl
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(4), s(4), g(4), ov, os
+    real(c_float), target :: c(16)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, pr_wall%value, st_over_sl%value]
+    s = [re%std_dev, pr%std_dev, pr_wall%std_dev, st_over_sl%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 4 .or. size(corr, 2) /= 4) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [16])
+    end if
+    if (present(corr)) then
+      status = cp_zukauskas_tube_bank_nusselt_f32(layout, v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_zukauskas_tube_bank_nusselt_f32(layout, v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine zukauskas_tube_bank_nusselt_f32_measured
+
+  !> tube_bank_max_velocity_ratio with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine tube_bank_max_velocity_ratio_measured(layout, st_over_d, sl_over_d, result, status, detail, corr)
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_measured), intent(in) :: st_over_d
+    type(htconv_measured), intent(in) :: sl_over_d
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [st_over_d%value, sl_over_d%value]
+    s = [st_over_d%std_dev, sl_over_d%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_tube_bank_max_velocity_ratio(layout, v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_tube_bank_max_velocity_ratio(layout, v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine tube_bank_max_velocity_ratio_measured
+
+  !> tube_bank_max_velocity_ratio_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine tube_bank_max_velocity_ratio_f32_measured(layout, st_over_d, sl_over_d, result, status, detail, corr)
+    integer(c_int32_t), intent(in) :: layout
+    type(htconv_measured_f32), intent(in) :: st_over_d
+    type(htconv_measured_f32), intent(in) :: sl_over_d
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [st_over_d%value, sl_over_d%value]
+    s = [st_over_d%std_dev, sl_over_d%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_tube_bank_max_velocity_ratio_f32(layout, v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_tube_bank_max_velocity_ratio_f32(layout, v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine tube_bank_max_velocity_ratio_f32_measured
+
+  !> fand_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine fand_cylinder_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_fand_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_fand_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine fand_cylinder_nusselt_measured
+
+  !> fand_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine fand_cylinder_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_fand_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_fand_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine fand_cylinder_nusselt_f32_measured
+
+  !> perkins_leppert_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine perkins_leppert_cylinder_nusselt_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_perkins_leppert_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_perkins_leppert_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine perkins_leppert_cylinder_nusselt_measured
+
+  !> perkins_leppert_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine perkins_leppert_cylinder_nusselt_f32_measured(re, pr, viscosity_ratio, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: viscosity_ratio
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, viscosity_ratio%value]
+    s = [re%std_dev, pr%std_dev, viscosity_ratio%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_perkins_leppert_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_perkins_leppert_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine perkins_leppert_cylinder_nusselt_f32_measured
+
+  !> sanitjai_goldstein_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine sanitjai_goldstein_cylinder_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_sanitjai_goldstein_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_sanitjai_goldstein_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine sanitjai_goldstein_cylinder_nusselt_measured
+
+  !> sanitjai_goldstein_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine sanitjai_goldstein_cylinder_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_sanitjai_goldstein_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_sanitjai_goldstein_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine sanitjai_goldstein_cylinder_nusselt_f32_measured
+
+  !> flat_plate_laminar_heat_flux_local_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_laminar_heat_flux_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_laminar_heat_flux_local_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_laminar_heat_flux_local_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_laminar_heat_flux_local_nusselt_measured
+
+  !> flat_plate_laminar_heat_flux_local_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_laminar_heat_flux_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_laminar_heat_flux_local_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_laminar_heat_flux_local_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_laminar_heat_flux_local_nusselt_f32_measured
+
+  !> flat_plate_turbulent_heat_flux_local_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_turbulent_heat_flux_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_turbulent_heat_flux_local_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_turbulent_heat_flux_local_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_turbulent_heat_flux_local_nusselt_measured
+
+  !> flat_plate_turbulent_heat_flux_local_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine flat_plate_turbulent_heat_flux_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_flat_plate_turbulent_heat_flux_local_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_flat_plate_turbulent_heat_flux_local_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine flat_plate_turbulent_heat_flux_local_nusselt_f32_measured
+
+  !> churchill_ozoe_heat_flux_local_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_ozoe_heat_flux_local_nusselt_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_ozoe_heat_flux_local_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_ozoe_heat_flux_local_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_ozoe_heat_flux_local_nusselt_measured
+
+  !> churchill_ozoe_heat_flux_local_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine churchill_ozoe_heat_flux_local_nusselt_f32_measured(re, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value]
+    s = [re%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_churchill_ozoe_heat_flux_local_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_churchill_ozoe_heat_flux_local_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine churchill_ozoe_heat_flux_local_nusselt_f32_measured
+
+  !> unheated_start_laminar_factor with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine unheated_start_laminar_factor_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: xi_over_x
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [xi_over_x%value]
+    s = [xi_over_x%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_unheated_start_laminar_factor(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_unheated_start_laminar_factor(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine unheated_start_laminar_factor_measured
+
+  !> unheated_start_laminar_factor_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine unheated_start_laminar_factor_f32_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: xi_over_x
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [xi_over_x%value]
+    s = [xi_over_x%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_unheated_start_laminar_factor_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_unheated_start_laminar_factor_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine unheated_start_laminar_factor_f32_measured
+
+  !> unheated_start_turbulent_factor with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine unheated_start_turbulent_factor_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: xi_over_x
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [xi_over_x%value]
+    s = [xi_over_x%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_unheated_start_turbulent_factor(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_unheated_start_turbulent_factor(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine unheated_start_turbulent_factor_measured
+
+  !> unheated_start_turbulent_factor_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine unheated_start_turbulent_factor_f32_measured(xi_over_x, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: xi_over_x
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [xi_over_x%value]
+    s = [xi_over_x%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_unheated_start_turbulent_factor_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_unheated_start_turbulent_factor_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine unheated_start_turbulent_factor_f32_measured
+
+  !> seban_shimazaki_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine seban_shimazaki_nusselt_measured(pe, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: pe
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [pe%value]
+    s = [pe%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_seban_shimazaki_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_seban_shimazaki_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine seban_shimazaki_nusselt_measured
+
+  !> seban_shimazaki_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine seban_shimazaki_nusselt_f32_measured(pe, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: pe
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [pe%value]
+    s = [pe%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_seban_shimazaki_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_seban_shimazaki_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine seban_shimazaki_nusselt_f32_measured
+
+  !> skupinski_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine skupinski_nusselt_measured(pe, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: pe
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [pe%value]
+    s = [pe%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_skupinski_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_skupinski_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine skupinski_nusselt_measured
+
+  !> skupinski_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine skupinski_nusselt_f32_measured(pe, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: pe
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [pe%value]
+    s = [pe%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_skupinski_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_skupinski_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine skupinski_nusselt_f32_measured
+
+  !> lyon_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine lyon_nusselt_measured(pe, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: pe
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [pe%value]
+    s = [pe%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_lyon_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_lyon_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine lyon_nusselt_measured
+
+  !> lyon_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine lyon_nusselt_f32_measured(pe, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: pe
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [pe%value]
+    s = [pe%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_lyon_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_lyon_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine lyon_nusselt_f32_measured
+
+  !> vdi_laminar_mean_nusselt_t with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine vdi_laminar_mean_nusselt_t_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: d_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_vdi_laminar_mean_nusselt_t(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_vdi_laminar_mean_nusselt_t(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine vdi_laminar_mean_nusselt_t_measured
+
+  !> vdi_laminar_mean_nusselt_t_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine vdi_laminar_mean_nusselt_t_f32_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: d_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_vdi_laminar_mean_nusselt_t_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_vdi_laminar_mean_nusselt_t_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine vdi_laminar_mean_nusselt_t_f32_measured
+
+  !> shah_entry_mean_nusselt_t with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine shah_entry_mean_nusselt_t_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: d_over_l
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_shah_entry_mean_nusselt_t(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_shah_entry_mean_nusselt_t(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine shah_entry_mean_nusselt_t_measured
+
+  !> shah_entry_mean_nusselt_t_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine shah_entry_mean_nusselt_t_f32_measured(re, pr, d_over_l, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: d_over_l
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, pr%value, d_over_l%value]
+    s = [re%std_dev, pr%std_dev, d_over_l%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_shah_entry_mean_nusselt_t_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_shah_entry_mean_nusselt_t_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine shah_entry_mean_nusselt_t_f32_measured
+
+  !> shah_london_rectangular_nusselt_t with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine shah_london_rectangular_nusselt_t_measured(aspect, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: aspect
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [aspect%value]
+    s = [aspect%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_shah_london_rectangular_nusselt_t(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_shah_london_rectangular_nusselt_t(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine shah_london_rectangular_nusselt_t_measured
+
+  !> shah_london_rectangular_nusselt_t_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine shah_london_rectangular_nusselt_t_f32_measured(aspect, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: aspect
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [aspect%value]
+    s = [aspect%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_shah_london_rectangular_nusselt_t_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_shah_london_rectangular_nusselt_t_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine shah_london_rectangular_nusselt_t_f32_measured
+
+  !> shah_london_rectangular_nusselt_h1 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine shah_london_rectangular_nusselt_h1_measured(aspect, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: aspect
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [aspect%value]
+    s = [aspect%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_shah_london_rectangular_nusselt_h1(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_shah_london_rectangular_nusselt_h1(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine shah_london_rectangular_nusselt_h1_measured
+
+  !> shah_london_rectangular_nusselt_h1_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine shah_london_rectangular_nusselt_h1_f32_measured(aspect, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: aspect
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [aspect%value]
+    s = [aspect%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_shah_london_rectangular_nusselt_h1_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_shah_london_rectangular_nusselt_h1_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine shah_london_rectangular_nusselt_h1_f32_measured
+
+  !> rectangular_hydraulic_diameter with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine rectangular_hydraulic_diameter_measured(width, height, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: width
+    type(htconv_measured), intent(in) :: height
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [width%value, height%value]
+    s = [width%std_dev, height%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_rectangular_hydraulic_diameter(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_rectangular_hydraulic_diameter(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine rectangular_hydraulic_diameter_measured
+
+  !> rectangular_hydraulic_diameter_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine rectangular_hydraulic_diameter_f32_measured(width, height, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: width
+    type(htconv_measured_f32), intent(in) :: height
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [width%value, height%value]
+    s = [width%std_dev, height%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_rectangular_hydraulic_diameter_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_rectangular_hydraulic_diameter_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine rectangular_hydraulic_diameter_f32_measured
+
+  !> haaland_friction_factor with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine haaland_friction_factor_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: rel_roughness
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, rel_roughness%value]
+    s = [re%std_dev, rel_roughness%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_haaland_friction_factor(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_haaland_friction_factor(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine haaland_friction_factor_measured
+
+  !> haaland_friction_factor_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine haaland_friction_factor_f32_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: rel_roughness
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, rel_roughness%value]
+    s = [re%std_dev, rel_roughness%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_haaland_friction_factor_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_haaland_friction_factor_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine haaland_friction_factor_f32_measured
+
+  !> swamee_jain_friction_factor with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine swamee_jain_friction_factor_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: rel_roughness
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, rel_roughness%value]
+    s = [re%std_dev, rel_roughness%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_swamee_jain_friction_factor(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_swamee_jain_friction_factor(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine swamee_jain_friction_factor_measured
+
+  !> swamee_jain_friction_factor_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine swamee_jain_friction_factor_f32_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: rel_roughness
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, rel_roughness%value]
+    s = [re%std_dev, rel_roughness%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_swamee_jain_friction_factor_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_swamee_jain_friction_factor_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine swamee_jain_friction_factor_f32_measured
+
+  !> colebrook_friction_factor with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine colebrook_friction_factor_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: re
+    type(htconv_measured), intent(in) :: rel_roughness
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, rel_roughness%value]
+    s = [re%std_dev, rel_roughness%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_colebrook_friction_factor(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_colebrook_friction_factor(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine colebrook_friction_factor_measured
+
+  !> colebrook_friction_factor_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine colebrook_friction_factor_f32_measured(re, rel_roughness, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_measured_f32), intent(in) :: rel_roughness
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [re%value, rel_roughness%value]
+    s = [re%std_dev, rel_roughness%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_colebrook_friction_factor_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_colebrook_friction_factor_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine colebrook_friction_factor_f32_measured
+
+  !> mixed_convection_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine mixed_convection_nusselt_measured(nu_forced, nu_natural, exponent, assisting, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: nu_forced
+    type(htconv_measured), intent(in) :: nu_natural
+    type(htconv_measured), intent(in) :: exponent
+    integer(c_int32_t), intent(in) :: assisting
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [nu_forced%value, nu_natural%value, exponent%value]
+    s = [nu_forced%std_dev, nu_natural%std_dev, exponent%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_mixed_convection_nusselt(v, s, c_loc(c), ov, os, note, g, assisting, local)
+    else
+      status = cp_mixed_convection_nusselt(v, s, c_null_ptr, ov, os, note, g, assisting, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine mixed_convection_nusselt_measured
+
+  !> mixed_convection_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine mixed_convection_nusselt_f32_measured(nu_forced, nu_natural, exponent, assisting, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: nu_forced
+    type(htconv_measured_f32), intent(in) :: nu_natural
+    type(htconv_measured_f32), intent(in) :: exponent
+    integer(c_int32_t), intent(in) :: assisting
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [nu_forced%value, nu_natural%value, exponent%value]
+    s = [nu_forced%std_dev, nu_natural%std_dev, exponent%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_mixed_convection_nusselt_f32(v, s, c_loc(c), ov, os, note, g, assisting, local)
+    else
+      status = cp_mixed_convection_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, assisting, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine mixed_convection_nusselt_f32_measured
+
+  !> richardson_number with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine richardson_number_measured(gr, re, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: gr
+    type(htconv_measured), intent(in) :: re
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [gr%value, re%value]
+    s = [gr%std_dev, re%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_richardson_number(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_richardson_number(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine richardson_number_measured
+
+  !> richardson_number_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine richardson_number_f32_measured(gr, re, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: gr
+    type(htconv_measured_f32), intent(in) :: re
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [gr%value, re%value]
+    s = [gr%std_dev, re%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_richardson_number_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_richardson_number_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine richardson_number_f32_measured
+
+  !> popiel_churchill_vertical_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine popiel_churchill_vertical_cylinder_nusselt_measured(ra, pr, l_over_d, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_measured), intent(in) :: l_over_d
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, l_over_d%value]
+    s = [ra%std_dev, pr%std_dev, l_over_d%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_popiel_churchill_vertical_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_popiel_churchill_vertical_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine popiel_churchill_vertical_cylinder_nusselt_measured
+
+  !> popiel_churchill_vertical_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine popiel_churchill_vertical_cylinder_nusselt_f32_measured(ra, pr, l_over_d, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_measured_f32), intent(in) :: l_over_d
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value, l_over_d%value]
+    s = [ra%std_dev, pr%std_dev, l_over_d%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_popiel_churchill_vertical_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_popiel_churchill_vertical_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine popiel_churchill_vertical_cylinder_nusselt_f32_measured
+
+  !> kuehn_goldstein_horizontal_cylinder_nusselt with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine kuehn_goldstein_horizontal_cylinder_nusselt_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ra
+    type(htconv_measured), intent(in) :: pr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_kuehn_goldstein_horizontal_cylinder_nusselt(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_kuehn_goldstein_horizontal_cylinder_nusselt(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine kuehn_goldstein_horizontal_cylinder_nusselt_measured
+
+  !> kuehn_goldstein_horizontal_cylinder_nusselt_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine kuehn_goldstein_horizontal_cylinder_nusselt_f32_measured(ra, pr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ra
+    type(htconv_measured_f32), intent(in) :: pr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ra%value, pr%value]
+    s = [ra%std_dev, pr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_kuehn_goldstein_horizontal_cylinder_nusselt_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_kuehn_goldstein_horizontal_cylinder_nusselt_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine kuehn_goldstein_horizontal_cylinder_nusselt_f32_measured
+
+  !> straight_fin_efficiency_adiabatic_tip with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine straight_fin_efficiency_adiabatic_tip_measured(ml, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value]
+    s = [ml%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_straight_fin_efficiency_adiabatic_tip(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_straight_fin_efficiency_adiabatic_tip(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine straight_fin_efficiency_adiabatic_tip_measured
+
+  !> straight_fin_efficiency_adiabatic_tip_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine straight_fin_efficiency_adiabatic_tip_f32_measured(ml, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value]
+    s = [ml%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_straight_fin_efficiency_adiabatic_tip_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_straight_fin_efficiency_adiabatic_tip_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine straight_fin_efficiency_adiabatic_tip_f32_measured
+
+  !> straight_fin_efficiency_convective_tip with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine straight_fin_efficiency_convective_tip_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml
+    type(htconv_measured), intent(in) :: tip_parameter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value, tip_parameter%value]
+    s = [ml%std_dev, tip_parameter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_straight_fin_efficiency_convective_tip(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_straight_fin_efficiency_convective_tip(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine straight_fin_efficiency_convective_tip_measured
+
+  !> straight_fin_efficiency_convective_tip_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine straight_fin_efficiency_convective_tip_f32_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml
+    type(htconv_measured_f32), intent(in) :: tip_parameter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value, tip_parameter%value]
+    s = [ml%std_dev, tip_parameter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_straight_fin_efficiency_convective_tip_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_straight_fin_efficiency_convective_tip_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine straight_fin_efficiency_convective_tip_f32_measured
+
+  !> pin_fin_efficiency_adiabatic_tip with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine pin_fin_efficiency_adiabatic_tip_measured(ml, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1), ov, os
+    real(c_double), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value]
+    s = [ml%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_pin_fin_efficiency_adiabatic_tip(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_pin_fin_efficiency_adiabatic_tip(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine pin_fin_efficiency_adiabatic_tip_measured
+
+  !> pin_fin_efficiency_adiabatic_tip_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine pin_fin_efficiency_adiabatic_tip_f32_measured(ml, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(1), s(1), g(1), ov, os
+    real(c_float), target :: c(1)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value]
+    s = [ml%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [1])
+    end if
+    if (present(corr)) then
+      status = cp_pin_fin_efficiency_adiabatic_tip_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_pin_fin_efficiency_adiabatic_tip_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine pin_fin_efficiency_adiabatic_tip_f32_measured
+
+  !> pin_fin_efficiency_convective_tip with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine pin_fin_efficiency_convective_tip_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: ml
+    type(htconv_measured), intent(in) :: tip_parameter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value, tip_parameter%value]
+    s = [ml%std_dev, tip_parameter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_pin_fin_efficiency_convective_tip(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_pin_fin_efficiency_convective_tip(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine pin_fin_efficiency_convective_tip_measured
+
+  !> pin_fin_efficiency_convective_tip_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine pin_fin_efficiency_convective_tip_f32_measured(ml, tip_parameter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: ml
+    type(htconv_measured_f32), intent(in) :: tip_parameter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [ml%value, tip_parameter%value]
+    s = [ml%std_dev, tip_parameter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_pin_fin_efficiency_convective_tip_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_pin_fin_efficiency_convective_tip_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine pin_fin_efficiency_convective_tip_f32_measured
+
+  !> corrected_fin_length with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine corrected_fin_length_measured(length, area_over_perimeter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: length
+    type(htconv_measured), intent(in) :: area_over_perimeter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [length%value, area_over_perimeter%value]
+    s = [length%std_dev, area_over_perimeter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_corrected_fin_length(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_corrected_fin_length(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine corrected_fin_length_measured
+
+  !> corrected_fin_length_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine corrected_fin_length_f32_measured(length, area_over_perimeter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: length
+    type(htconv_measured_f32), intent(in) :: area_over_perimeter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [length%value, area_over_perimeter%value]
+    s = [length%std_dev, area_over_perimeter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_corrected_fin_length_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_corrected_fin_length_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine corrected_fin_length_f32_measured
+
+  !> overall_surface_efficiency with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine overall_surface_efficiency_measured(fin_efficiency, fin_area, total_area, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: fin_efficiency
+    type(htconv_measured), intent(in) :: fin_area
+    type(htconv_measured), intent(in) :: total_area
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [fin_efficiency%value, fin_area%value, total_area%value]
+    s = [fin_efficiency%std_dev, fin_area%std_dev, total_area%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_overall_surface_efficiency(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_overall_surface_efficiency(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine overall_surface_efficiency_measured
+
+  !> overall_surface_efficiency_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine overall_surface_efficiency_f32_measured(fin_efficiency, fin_area, total_area, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: fin_efficiency
+    type(htconv_measured_f32), intent(in) :: fin_area
+    type(htconv_measured_f32), intent(in) :: total_area
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [fin_efficiency%value, fin_area%value, total_area%value]
+    s = [fin_efficiency%std_dev, fin_area%std_dev, total_area%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_overall_surface_efficiency_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_overall_surface_efficiency_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine overall_surface_efficiency_f32_measured
+
+  !> annular_fin_efficiency_adiabatic_tip with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine annular_fin_efficiency_adiabatic_tip_measured(inner_mr, outer_mr, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: inner_mr
+    type(htconv_measured), intent(in) :: outer_mr
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2), ov, os
+    real(c_double), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [inner_mr%value, outer_mr%value]
+    s = [inner_mr%std_dev, outer_mr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_annular_fin_efficiency_adiabatic_tip(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_annular_fin_efficiency_adiabatic_tip(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine annular_fin_efficiency_adiabatic_tip_measured
+
+  !> annular_fin_efficiency_adiabatic_tip_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine annular_fin_efficiency_adiabatic_tip_f32_measured(inner_mr, outer_mr, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: inner_mr
+    type(htconv_measured_f32), intent(in) :: outer_mr
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(2), s(2), g(2), ov, os
+    real(c_float), target :: c(4)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [inner_mr%value, outer_mr%value]
+    s = [inner_mr%std_dev, outer_mr%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [4])
+    end if
+    if (present(corr)) then
+      status = cp_annular_fin_efficiency_adiabatic_tip_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_annular_fin_efficiency_adiabatic_tip_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine annular_fin_efficiency_adiabatic_tip_f32_measured
+
+  !> annular_fin_efficiency_convective_tip with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine annular_fin_efficiency_convective_tip_measured(inner_mr, outer_mr, tip_parameter, result, status, detail, corr)
+    type(htconv_measured), intent(in) :: inner_mr
+    type(htconv_measured), intent(in) :: outer_mr
+    type(htconv_measured), intent(in) :: tip_parameter
+    type(htconv_uncertain_result), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3), ov, os
+    real(c_double), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [inner_mr%value, outer_mr%value, tip_parameter%value]
+    s = [inner_mr%std_dev, outer_mr%std_dev, tip_parameter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_annular_fin_efficiency_convective_tip(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_annular_fin_efficiency_convective_tip(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine annular_fin_efficiency_convective_tip_measured
+
+  !> annular_fin_efficiency_convective_tip_f32 with measured inputs (optional correlation matrix, n by n,
+  !> default identity): value, std_dev, gradient and note of the result.
+  !> Status 0 is success (read note: a warning is not an error).
+  subroutine annular_fin_efficiency_convective_tip_f32_measured(inner_mr, outer_mr, tip_parameter, result, status, detail, corr)
+    type(htconv_measured_f32), intent(in) :: inner_mr
+    type(htconv_measured_f32), intent(in) :: outer_mr
+    type(htconv_measured_f32), intent(in) :: tip_parameter
+    type(htconv_uncertain_result_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    real(c_float) :: v(3), s(3), g(3), ov, os
+    real(c_float), target :: c(9)
+    integer(c_int32_t) :: note
+    type(htconv_error_detail) :: local
+    v = [inner_mr%value, outer_mr%value, tip_parameter%value]
+    s = [inner_mr%std_dev, outer_mr%std_dev, tip_parameter%std_dev]
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        call set_bad_corr(local)
+        status = 8_c_int32_t
+        if (present(detail)) detail = local
+        return
+      end if
+      c = reshape(transpose(corr), [9])
+    end if
+    if (present(corr)) then
+      status = cp_annular_fin_efficiency_convective_tip_f32(v, s, c_loc(c), ov, os, note, g, local)
+    else
+      status = cp_annular_fin_efficiency_convective_tip_f32(v, s, c_null_ptr, ov, os, note, g, local)
+    end if
+    if (present(detail)) detail = local
+    if (status /= 0_c_int32_t) return
+    result%value = ov
+    result%std_dev = os
+    result%note = note
+    result%gradient = g
+  end subroutine annular_fin_efficiency_convective_tip_f32_measured
 
 end module ricemath_htconv
