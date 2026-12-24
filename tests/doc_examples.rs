@@ -628,3 +628,17 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Erro
     writeln!(std::io::stdout(), "{low}")?;
     Ok(())
 }
+
+// Given the README measured-input example, when it runs, then the values are equal.
+#[test]
+fn readme_measured_inputs_same_value() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_ht_conv::Measured;
+    use ricemath_ht_conv::internal_classic::{colburn_nusselt, colburn_nusselt_u};
+
+    let plain = colburn_nusselt(2.0e4_f64, 0.7)?;
+    let re = Measured::new(2.0e4_f64, 200.0)?;
+    let uncertain = colburn_nusselt_u(re, Measured::exact(0.7))?;
+    assert_eq!(plain.value, uncertain.value);
+    assert!((uncertain.std_dev - 0.4508).abs() < 5e-5);
+    Ok(())
+}
