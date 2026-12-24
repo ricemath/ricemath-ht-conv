@@ -27,7 +27,10 @@ fn every_in_scope_function_has_a_u_paragraph() -> R {
         }
         let para = format!("\n       {}-U.\n", name.to_uppercase().replace('_', "-"));
         assert!(proc.contains(&para), "no paragraph for {name}");
-        assert!(proc.contains(&format!("CALL \"rm_ht_conv_{name}_propagate\"")), "{name}");
+        assert!(
+            proc.contains(&format!("CALL \"rm_ht_conv_{name}_propagate\"")),
+            "{name}"
+        );
     }
     Ok(())
 }
@@ -36,7 +39,10 @@ fn every_in_scope_function_has_a_u_paragraph() -> R {
 fn paragraph_count_equals_propagate_count() -> R {
     let proc = read_to_string("cobol/copy/htconv_u_proc.cpy")?;
     let header = read_to_string("capi/include/ricemath_ht_conv_uncertain_calls.h")?;
-    let paragraphs = proc.lines().filter(|l| l.starts_with("       ") && l.ends_with("-U.") && !l.contains("NOTE-TEXT")).count();
+    let paragraphs = proc
+        .lines()
+        .filter(|l| l.starts_with("       ") && l.ends_with("-U.") && !l.contains("NOTE-TEXT"))
+        .count();
     let propagate = header
         .lines()
         .filter(|l| l.contains("_propagate(") && !l.contains("_f32_propagate("))
@@ -48,7 +54,13 @@ fn paragraph_count_equals_propagate_count() -> R {
 #[test]
 fn example_uses_arrays_notes_and_note_text() -> R {
     let src = read_to_string("cobol/examples/uncertain.cob")?;
-    for part in ["U-OUT-NOTE", "NOTE-TEXT-U", "U-USE-CORR", "U-GRAD(1)", "DET-FIELD"] {
+    for part in [
+        "U-OUT-NOTE",
+        "NOTE-TEXT-U",
+        "U-USE-CORR",
+        "U-GRAD(1)",
+        "DET-FIELD",
+    ] {
         assert!(src.contains(part), "{part}");
     }
     let out = read_to_string("cobol/examples/uncertain.out")?;
