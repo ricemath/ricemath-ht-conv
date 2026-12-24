@@ -180,9 +180,11 @@
   ))
 }
 
-.htconv_try <- function(fn, ...) {
+# The generic is called from the caller's environment so that the caller's S3 methods
+# are found, also when they are defined below the top level.
+.htconv_try <- function(env, fn, ...) {
   if (is.null(fn)) return(NULL)
-  tryCatch(fn(...), error = function(e) NULL)
+  tryCatch(do.call(fn, list(...), envir = env), error = function(e) NULL)
 }
 
 .htconv_uncertain <- function(name, args, use_f32, env) {
@@ -203,9 +205,9 @@
       ))
     }
     if (!is.object(a) || sig$kinds[[i]] != "number") next
-    nom <- .htconv_try(nominal_fn, a)
+    nom <- .htconv_try(env, nominal_fn, a)
     if (is.null(nom)) next
-    sd <- .htconv_try(std_fn, a)
+    sd <- .htconv_try(env, std_fn, a)
     if (is.null(sd)) next
     if (length(nom) != 1L || length(sd) != 1L) {
       .htconv_type_error(sprintf(
@@ -254,8 +256,8 @@
       if (std[[a]] > 0 && std[[b]] > 0) {
         xa <- args[[index[[a]]]]
         xb <- args[[index[[b]]]]
-        value <- .htconv_try(cov_fn, xa, xb)
-        if (is.null(value)) value <- .htconv_try(cov_fn, xb, xa)
+        value <- .htconv_try(env, cov_fn, xa, xb)
+        if (is.null(value)) value <- .htconv_try(env, cov_fn, xb, xa)
         if (!is.null(value)) {
           if (!is.numeric(value) || length(value) != 1L || !is.finite(value)) {
             .htconv_type_error("covariance must be one finite number")
