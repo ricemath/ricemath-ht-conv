@@ -1,5 +1,6 @@
 # Release notes
 
+- COBOL: copybooks `HTCONV-U.cpy` and `htconv_u_proc.cpy` with a `-U` paragraph for every in-scope function, and an example with note access. The plain calls do not change.
 - JavaScript and WebAssembly: every function accepts `{ value, stdDev }` records mixed with numbers and returns `value`, `stdDev` and `gradient`. Plain number calls do not change.
 - Add all eight fin APIs to C, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL.
 - Ada: `Measured` overloads with a gradient and a `Note` for the six `Internal_Classic` functions (more to follow). The plain calls do not change.
