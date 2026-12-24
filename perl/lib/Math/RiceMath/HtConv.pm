@@ -112,9 +112,9 @@ sub library_path {
                 croak "$name needs $count arguments (@arg_names)" if @_ != $count;
 
                 # A reference is the first sign of a measured record; plain numbers skip this.
-                if ( grep { ref } @_ ) {
-                    return Math::RiceMath::HtConv::FFI::measured_call( $name, $is_f32,
-                        \@arg_names, @_ );
+                if ( grep {ref} @_ ) {
+                    return Math::RiceMath::HtConv::FFI::measured_call( $name, $is_f32, \@arg_names,
+                        @_ );
                 }
                 return Math::RiceMath::HtConv::FFI::call_estimate( "rm_htconv_$public", $is_f32,
                     \@arg_names, @_ );
