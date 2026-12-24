@@ -168,7 +168,7 @@ contains
           call check(close_to(value, vv), 'value: ' // trim(f(1)))
           ssum = 0.0_c_double
           do k = 1, n
-            call check(close_to(gr(merge(k + 1, k, arity(name) > n .and. fixed_first)), g(k)), &
+            call check(close_to(gr(k), g(k)), &
                 'gradient: ' // trim(f(1)))
             ssum = ssum + (g(k) * 0.01_c_double * x(k))**2
           end do
@@ -233,6 +233,7 @@ contains
     character(len=:), allocatable :: text
     call call_measured('colburn_nusselt', .false., [1.0e4_c_double, 5.0_c_double], &
         [-1.0_c_double, 0.0_c_double], none, value, std, note, g, status, detail, found)
+    write (*, *) status, htconv_detail_field(detail), found
     call check(status == 7 .and. htconv_detail_field(detail) == 'std_dev', 'negative std_dev')
     call call_measured('colburn_nusselt', .false., [1.0e4_c_double, 5.0_c_double], &
         [0.0_c_double, ieee_value(1.0_c_double, ieee_positive_inf)], none, value, std, note, g, &
