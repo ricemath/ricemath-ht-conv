@@ -4097,3 +4097,43 @@ ok 29 - Given all fixtures, when Excel replays native R rows, then bits and erro
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/excel-xll/src/xll.c.
 71710 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/excel-xll/tests/harness.c.
+147116 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/target/xll/wine'
+HTCONV.COLBURN_NUSSELT(10000,0.7) = 32.3663591822
+HTCONV.CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT(10000,0.7) = 53.3277886702
+HTCONV.HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT(10000) = 2.3910930132
+HTCONV.COLBURN_NUSSELT(-1,0.7) = #NUM!
+XLL replay: 4026 f64 rows, 0 unregistered, 4026 f32 skipped, 0 differences
+XLL: 62 registrations and UDFs checked; 0 failures
+
+== R: ricemath.htconv calls the C library (.Call)
+    Finished `release` profile [optimized] target(s) in 0.05s
+* installing *source* package ‘ricemath.htconv’ ...
+** this is package ‘ricemath.htconv’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib   -std=c99 -Wall -Wextra -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c htconv.c -o htconv.o
+htconv.c:2019:30: warning: cast between incompatible function types from 'struct SEXPREC * (*)(struct SEXPREC *, struct SEXPREC *, struct SEXPREC *)' to 'void * (*)(void)' [-Wcast-function-type]
+ 2019 |     {"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3},
+      |                              ^
+htconv.c:2021:36: warning: cast between incompatible function types from 'struct SEXPREC * (*)(struct SEXPREC *)' to 'void * (*)(void)' [-Wcast-function-type]
+ 2021 |     {"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1},
+      |                                    ^
+htconv.c:2022:41: warning: cast between incompatible function types from 'struct SEXPREC * (*)(struct SEXPREC *)' to 'void * (*)(void)' [-Wcast-function-type]
+ 2022 |     {"ricemath_htconv_error_kind_name", (DL_FUNC) &ricemath_htconv_error_kind_name, 1},
+      |                                         ^
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemath.htconv.so htconv.o /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/target/r-lib/00LOCK-r-package/00new/ricemath.htconv/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemath.htconv)
