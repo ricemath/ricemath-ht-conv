@@ -58,3 +58,77 @@ func churchillExp(base, sign float64) func(float64) float64 {
 		return base - 0.25*sign*(2.0/3.0)*w2/(1+w2)
 	}
 }
+
+// numCall propagates the uncertainty of a function by its numerical gradient: the
+// slope of the plain float64 calculation with respect to each input, by a
+// Romberg-extrapolated central difference on a relative step. A slope that the
+// plain call cannot evaluate (an error at both sides) is NaN, so the output is
+// unavailable when that input has a standard deviation.
+func numCall[T Float](
+	names []string, vals, sds []T, corr [][]T,
+	est func() (Estimate[T], error),
+	plain func([]float64) (Estimate[float64], error),
+) (Uncertain[T], error) {
+	return callUncertain(names, vals, sds, corr, true, est, plain,
+		func(x []float64) []float64 { return numGrad(x, plain) })
+}
+
+func numGrad(x []float64, plain func([]float64) (Estimate[float64], error)) []float64 {
+	g := make([]float64, len(x))
+	y := append([]float64(nil), x...)
+	at := func(i int, v float64) (float64, bool) {
+		y[i] = v
+		e, err := plain(y)
+		y[i] = x[i]
+		return float64(e.Value), err == nil && !math.IsNaN(float64(e.Value))
+	}
+	for i := range x {
+		h0 := 1e-2 * math.Abs(x[i])
+		if h0 == 0 {
+			h0 = 1e-4
+		}
+		g[i] = romberg(x[i], h0, func(v float64) (float64, bool) { return at(i, v) })
+	}
+	return g
+}
+
+// romberg estimates the derivative at x from a table of central differences with
+// the step halved four times; at a domain edge it uses one-sided differences.
+func romberg(x, h float64, f func(float64) (float64, bool)) float64 {
+	for _, side := range []float64{0, 1, -1} {
+		var t [5][5]float64
+		ok := true
+		step := h
+		for k := 0; k < 5 && ok; k++ {
+			var a, b float64
+			var oka, okb bool
+			if side == 0 {
+				a, oka = f(x + step)
+				b, okb = f(x - step)
+				t[k][0] = (a - b) / (2 * step)
+			} else {
+				a, oka = f(x + side*step)
+				b, okb = f(x + side*step/2)
+				t[k][0] = side * (-3*f0(f, x) + 4*b - a) / step
+				if _, ok0 := f(x); !ok0 {
+					okb = false
+				}
+			}
+			ok = oka && okb
+			step /= 2
+		}
+		if !ok {
+			continue
+		}
+		for j := 1; j < 5; j++ {
+			p := math.Pow(4, float64(j))
+			for k := j; k < 5; k++ {
+				t[k][j] = (p*t[k][j-1] - t[k-1][j-1]) / (p - 1)
+			}
+		}
+		return t[4][4]
+	}
+	return math.NaN()
+}
+
+func f0(f func(float64) (float64, bool), x float64) float64 { v, _ := f(x); return v }
