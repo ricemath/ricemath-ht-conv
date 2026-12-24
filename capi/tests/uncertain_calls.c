@@ -10,6 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* NOLINTBEGIN(readability-isolate-declaration,readability-braces-around-statements,readability-function-cognitive-complexity,bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c):
+ * this test packs many cases into one table-driven file; the declarations, the nested loops and
+ * the byte-for-byte compares of whole result structures (a test of "unchanged on error") are intended. */
 static unsigned checks;
 static int failed;
 static void check(int ok, const char *what, const char *name) {
@@ -93,7 +96,7 @@ static entry table[] = { TABLE_ENTRIES };
 
 static entry *find(const char *name) {
     size_t i;
-    for (i = 0; i < COUNT; ++i) if (!strcmp(table[i].name, name)) return &table[i];
+    for (i = 0; i < COUNT; ++i) { if (!strcmp(table[i].name, name)) { return &table[i]; } }
     return NULL;
 }
 
@@ -123,14 +126,14 @@ static void replay(const char *path) {
     while (fgets(line, sizeof line, f)) {
         char *name = strtok(line, "\t"), *xs = strtok(NULL, "\t"), *vs = strtok(NULL, "\t"), *gs = strtok(NULL, "\t\n");
         char *colon, *p; double x[4], g[4], want, sd[4], var = 0; int n = 0, ng = 0, choice = 0, f32, i; entry *e;
-        if (!name || !xs || !vs || !gs) continue;
+        if (!name || !xs || !vs || !gs) { continue; }
         colon = strchr(name, ':');
         if (colon) { *colon++ = 0;
             choice = !strcmp(colon, "staggered") || !strcmp(colon, "from_fluid") || !strcmp(colon, "assisting"); }
         e = find(name);
-        if (!e) continue;
-        for (p = strtok(xs, ","); p && n < 4; p = strtok(NULL, ",")) x[n++] = strtod(p, NULL);
-        for (p = strtok(gs, ","); p && ng < 4; p = strtok(NULL, ",")) g[ng++] = strtod(p, NULL);
+        if (!e) { continue; }
+        for (p = strtok(xs, ","); p && n < 4; p = strtok(NULL, ",")) { x[n++] = strtod(p, NULL); }
+        for (p = strtok(gs, ","); p && ng < 4; p = strtok(NULL, ",")) { g[ng++] = strtod(p, NULL); }
         want = strtod(vs, NULL);
         if (n != e->n || ng != n) { check(0, "row width", name); continue; }
         ++rows_of[e - table];
@@ -152,11 +155,11 @@ static void replay(const char *path) {
             CHECK(near(po.value, want, f32 ? 1e-5 : 1e-9), name);
             /* all-exact inputs: no uncertainty; the gradient is the reference gradient */
             CHECK(pe.sd == 0.0 && ue.sd == 0.0, name);
-            for (i = 0; i < n; ++i) CHECK(near(pe.grad[i], g[i], tol) || fabs(pe.grad[i] - g[i]) < 1e-12, name);
+            for (i = 0; i < n; ++i) { CHECK(near(pe.grad[i], g[i], tol) || fabs(pe.grad[i] - g[i]) < 1e-12, name); }
             /* uncertain inputs: the same deviation in both forms, as the reference gradient gives */
             CHECK(pu.sd == uu.sd, name);
-            if (pu.note == 0 && uu.note == 0 && !f32) CHECK(near(pu.sd, sqrt(var), 1e-6), name);
-            for (i = 0; i < n; ++i) CHECK(pu.grad[i] == pe.grad[i] || pu.note != 0, name);
+            if (pu.note == 0 && uu.note == 0 && !f32) { CHECK(near(pu.sd, sqrt(var), 1e-6), name); }
+            for (i = 0; i < n; ++i) { CHECK(pu.grad[i] == pe.grad[i] || pu.note != 0, name); }
         }
     }
     fclose(f);
@@ -166,7 +169,7 @@ static void replay(const char *path) {
 static void coverage(void) {
     size_t i;
     CHECK(COUNT == 61, "table size");
-    for (i = 0; i < COUNT; ++i) check(rows_of[i] > 0, "no reference row", table[i].name);
+    for (i = 0; i < COUNT; ++i) { check(rows_of[i] > 0, "no reference row", table[i].name); }
 }
 
 /* Scenario: Handle linked and exact inputs. */
@@ -242,7 +245,7 @@ static void errors(void) {
         memset(&r, 0x5A, sizeof r);
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, NULL, &r, &d) & 255) == 4, "null second input");
         { unsigned char *b = (unsigned char *)&r; size_t i; int same = 1;
-          for (i = 0; i < sizeof r; ++i) if (b[i] != 0x5A) same = 0;
+          for (i = 0; i < sizeof r; ++i) { if (b[i] != 0x5A) { same = 0; } }
           CHECK(same, "measured output unchanged on NULL"); }
         CHECK((rm_ht_conv_colburn_nusselt_propagate(NULL, s2, NULL, &ov, &os, &note, g, &d) & 255) == 4, "null value");
         CHECK((rm_ht_conv_colburn_nusselt_propagate(v, NULL, NULL, &ov, &os, &note, g, &d) & 255) == 4, "null std_dev");
@@ -305,8 +308,8 @@ static void *worker(void *arg) {
     for (i = 0; i < 300; ++i) {
         call_in in = make(x, sd, 2, 0, 0), badin = make(x, neg, 2, 0, 0); call_out o, b;
         memset(&o, 0, sizeof o); memset(&b, 0, sizeof b);
-        if ((i & 1 ? e->u : e->prop)(&in, &o) != 0 || o.value != j->want_v || o.sd != j->want_s) j->bad = 1;
-        if (((i & 1) ? e->prop : e->u)(&badin, &b) == 0 || (b.d.code & 255) != RM_HT_CONV_BAD_STD_DEV || b.value != 0.0) j->bad = 1;
+        if ((i & 1 ? e->u : e->prop)(&in, &o) != 0 || o.value != j->want_v || o.sd != j->want_s) { j->bad = 1; }
+        if (((i & 1) ? e->prop : e->u)(&badin, &b) == 0 || (b.d.code & 255) != RM_HT_CONV_BAD_STD_DEV || b.value != 0.0) { j->bad = 1; }
     }
     return NULL;
 }
@@ -319,7 +322,7 @@ static void threads(void) {
         CHECK(e->prop(&in, &o) == 0, "single thread");
         j[i].id = i; j[i].bad = 0; j[i].want_v = o.value; j[i].want_s = o.sd;
     }
-    for (i = 0; i < 4; ++i) CHECK(pthread_create(&t[i], NULL, worker, &j[i]) == 0, "thread start");
+    for (i = 0; i < 4; ++i) { CHECK(pthread_create(&t[i], NULL, worker, &j[i]) == 0, "thread start"); }
     for (i = 0; i < 4; ++i) { pthread_join(t[i], NULL); CHECK(!j[i].bad, "thread results are its own"); }
 }
 
@@ -329,3 +332,4 @@ int main(int argc, char **argv) {
     printf("%s %u checks\n", failed ? "FAILED" : "ok", checks);
     return failed;
 }
+/* NOLINTEND(readability-isolate-declaration,readability-braces-around-statements,readability-function-cognitive-complexity,bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c) */
