@@ -3560,3 +3560,108 @@ ok  	ricemath.com/ht-conv	2.016s
 
 == Ada: gate regression tests
 TAP version 13
+# Subtest: without gprbuild every Ada step skips and the gate continues green
+ok 1 - without gprbuild every Ada step skips and the gate continues green
+  ---
+  duration_ms: 11.045604
+  type: 'test'
+  ...
+# Subtest: gnatformat absence skips the step
+ok 2 - gnatformat absence skips the step
+  ---
+  duration_ms: 51.118591
+  type: 'test'
+  ...
+# Subtest: gnatcheck absence skips the step
+ok 3 - gnatcheck absence skips the step
+  ---
+  duration_ms: 23.894503
+  type: 'test'
+  ...
+# Subtest: gnatprove absence skips the step
+ok 4 - gnatprove absence skips the step
+  ---
+  duration_ms: 42.152745
+  type: 'test'
+  ...
+# Subtest: gprls absence skips the step
+ok 5 - gprls absence skips the step
+  ---
+  duration_ms: 26.329145
+  type: 'test'
+  ...
+# Subtest: gprbuild failure stops the step
+ok 6 - gprbuild failure stops the step
+  ---
+  duration_ms: 10.669572
+  type: 'test'
+  ...
+# Subtest: gnatformat failure stops the step
+ok 7 - gnatformat failure stops the step
+  ---
+  duration_ms: 12.436158
+  type: 'test'
+  ...
+# Subtest: gnatcheck failure stops the step
+ok 8 - gnatcheck failure stops the step
+  ---
+  duration_ms: 16.234738
+  type: 'test'
+  ...
+# Subtest: gnatprove failure stops the step
+ok 9 - gnatprove failure stops the step
+  ---
+  duration_ms: 26.552793
+  type: 'test'
+  ...
+# Subtest: the Ada build leaves the source tree unchanged
+ok 10 - the Ada build leaves the source tree unchanged
+  ---
+  duration_ms: 26459.063348
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26808.889854
+SKIPPED: gnatcheck
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (20 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/target/ada/obj/gnatprove/gnatprove.out
+gprbuild: "run_tests" up to date
+
+OK public API
+OK float helpers
+OK fixture reader
+OK fixture replay
+
+Total Tests Run:   4
+Successful Tests:  4
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+21 files already formatted
+
+== Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
