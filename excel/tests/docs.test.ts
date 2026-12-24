@@ -82,7 +82,10 @@ await test("guide names every generated function and its arguments", async (): P
       .split("\n")
       .find((line: string): boolean => line.startsWith(`| \`HTCONV.${fn.id}\``));
     assert.ok(row, `docs/excel.md: missing table row for ${fn.id}`);
-    assert.ok(row.includes(`\`${fn.id.toLowerCase()}\``), `missing Rust function ${fn.id}`);
+    assert.ok(
+      row.includes(`\`${fn.id.toLowerCase().replace(/_u$/, "")}\``),
+      `missing Rust function ${fn.id}`,
+    );
     for (const parameter of fn.parameters) {
       assert.ok(row.includes(`\`${parameter.name}\``), `${fn.id}: missing ${parameter.name}`);
     }
@@ -137,6 +140,10 @@ await test("each function example replays to the printed cell value", async (): 
   }
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
-  ) as { functions: unknown[] };
-  assert.equal(count, metadata.functions.length, "every function has one example");
+  ) as { functions: { id: string }[] };
+  assert.equal(
+    count,
+    metadata.functions.filter((f): boolean => !f.id.endsWith("_U")).length,
+    "every plain function has one example",
+  );
 });

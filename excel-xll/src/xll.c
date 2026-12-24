@@ -2,9 +2,12 @@
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
+#include "ricemath_ht_conv_uncertain.h"
+#include "ricemath_ht_conv_uncertain_calls.h" // NOLINT(misc-include-cleaner): the _propagate calls are named by macros
 
 typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 static Excel12v excel;
@@ -13,7 +16,7 @@ static XLOPER12 *finish(int32_t status, const rm_htconv_estimate *estimate) {
     int32_t kind = rm_htconv_error_kind(status);
     output.xltype = status == RM_HTCONV_OK ? xltypeNum : xltypeErr;
     if (status == RM_HTCONV_OK) { output.val.num = estimate->value; }
-    else { output.val.err = kind == RM_HTCONV_INVALID_INPUT || kind == RM_HTCONV_NO_VALUE ? xlerrNum : xlerrValue; }
+    else { output.val.err = kind == RM_HTCONV_INVALID_INPUT || kind == RM_HTCONV_NO_VALUE || kind == RM_HT_CONV_BAD_STD_DEV ? xlerrNum : xlerrValue; }
     return &output;
 }
 static int enum_value(double value) { return value == 0 || value == 1; }
@@ -107,11 +110,22 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
 #define L5 "QBBBBB$"
 #define L3 "QBBB$"
 #define LR2 "QBB$"
+#define UTYPE2 "QBB$"
+#define UTYPE3 "QBBB$"
+#define UTYPE4 "QBBBB$"
+#define UTYPE5 "QBBBBB$"
+#define UTYPE6 "QBBBBBB$"
+#define UTYPE7 "QBBBBBBB$"
+#define UTYPE8 "QBBBBBBBB$"
+#define UTYPE9 "QBBBBBBBBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, shape, "HTCONV." #id, help},
+#define UDFU(name, id, n, pre, post, total, names, help) {"xll_" #name "_u", UTYPE##total, "HTCONV." #id, help},
 static const struct { const char *procedure, *types, *name, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 #undef E1
 #undef E2
 #undef E3
@@ -127,6 +141,74 @@ static void text(XLOPER12 *value, XCHAR buffer[256], const char *source) {
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     buffer[0] = (XCHAR)length; value->xltype = xltypeStr; value->val.str = buffer;
 }
+
+/* Measured inputs: arguments are the plain inputs in order, then one standard deviation for each real
+ * input. The result is one row: value, std_dev, note. An empty standard deviation cell is 0 (type B). */
+static _Thread_local XLOPER12 cells[3];
+static _Thread_local XCHAR note_cell[256];
+static void input_name(const char *names, int32_t position, char out[32]) {
+    out[0] = '\0';
+    if (position < 0) { return; }
+    const char *start = names;
+    for (int32_t i = 0; i < position && start != NULL; ++i) {
+        start = strchr(start, ',');
+        if (start != NULL) { ++start; }
+    }
+    if (start == NULL) { return; }
+    size_t length = strcspn(start, ",");
+    if (length > 31) { length = 31; }
+    memcpy(out, start, length);
+    out[length] = '\0';
+}
+static XLOPER12 *finish_u(int32_t status, const double result[2], int32_t note, const char *names) {
+    if (status != RM_HTCONV_OK) { return finish(status, NULL); }
+    char buffer[256] = "";
+    const int32_t kind = note & 255;
+    for (size_t i = 0; i < 2; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = result[i]; }
+    if (kind == RM_HT_CONV_NOTE_UNAVAILABLE) {
+        for (size_t i = 0; i < 2; ++i) { cells[i].xltype = xltypeErr; cells[i].val.err = xlerrNA; }
+        (void)snprintf(buffer, sizeof buffer, "%s", rm_ht_conv_note_text(note));
+    } else if (kind == RM_HT_CONV_NOTE_NEAR_LIMIT) {
+        char name[32];
+        input_name(names, (note >> 8) - 1, name);
+        (void)snprintf(buffer, sizeof buffer, "near_limit%s%s", name[0] != '\0' ? ": " : "", name);
+    }
+    text(&cells[2], note_cell, buffer);
+    output.xltype = xltypeMulti; output.val.array.lparray = cells;
+    output.val.array.rows = 1; output.val.array.columns = 3;
+    return &output;
+}
+#define PCALL_0_0(name) rm_ht_conv_##name##_propagate(values, sds, NULL, &out[0], &out[1], &note, grad, NULL)
+#define PCALL_1_0(name) rm_ht_conv_##name##_propagate(choice, values, sds, NULL, &out[0], &out[1], &note, grad, NULL)
+#define PCALL_0_1(name) rm_ht_conv_##name##_propagate(values, sds, NULL, &out[0], &out[1], &note, grad, choice, NULL)
+#define PCALL(name, pre, post) PCALL_##pre##_##post(name)
+#define UNPAREN(...) __VA_ARGS__
+#define UFUNC(name, n, pre, post, names, params, list) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u params; \
+    XLOPER12 *WINAPI xll_##name##_u params { \
+        const double a[] = {UNPAREN list}; \
+        double values[n]; double sds[n]; double grad[8]; double out[2] = {0, 0}; int32_t note = 0; int32_t choice = 0; \
+        for (size_t i = 0; i < (n); ++i) { values[i] = a[(pre) + i]; sds[i] = a[(n) + (pre) + (post) + i]; } \
+        if ((pre) == 1 || (post) == 1) { \
+            const double fixed = (pre) == 1 ? a[0] : a[n]; \
+            if (!enum_value(fixed)) { return finish(RM_HTCONV_INVALID_INPUT, NULL); } \
+            choice = (int32_t)fixed; \
+        } \
+        (void)choice; \
+        const int32_t status = PCALL(name, pre, post); \
+        return finish_u(status, out, note, names); \
+    }
+#define UD2(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1), (a0, a1))
+#define UD3(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2), (a0, a1, a2))
+#define UD4(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2, double a3), (a0, a1, a2, a3))
+#define UD5(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2, double a3, double a4), (a0, a1, a2, a3, a4))
+#define UD6(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2, double a3, double a4, double a5), (a0, a1, a2, a3, a4, a5))
+#define UD7(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2, double a3, double a4, double a5, double a6), (a0, a1, a2, a3, a4, a5, a6))
+#define UD8(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7), (a0, a1, a2, a3, a4, a5, a6, a7))
+#define UD9(name, n, pre, post, names) UFUNC(name, n, pre, post, names, (double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8), (a0, a1, a2, a3, a4, a5, a6, a7, a8))
+#define UDFU(name, id, n, pre, post, total, names, help) UD##total(name, n, pre, post, names)
+#include "udf_u_list.h"
+#undef UDFU
 static int register_row(size_t index, XLOPER12 *module) {
     XLOPER12 values[10] = {0}; XLOPER12 result = {0}; XLOPER12 *args[10];
     XCHAR buffers[10][256];
