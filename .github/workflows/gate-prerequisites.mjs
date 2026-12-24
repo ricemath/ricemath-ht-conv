@@ -796,3 +796,34 @@ assert pathlib.Path(os.environ['GITHUB_PATH']).read_text().strip().endswith('/bi
     assert.match(mismatch.stderr, /JDK archive checksum mismatch/);
   }
 });
+
+// Names the jobs that run tools/gate.sh or a cargo or cross test, but whose checkout lacks fetch-depth: 0.
+export function jobsWithoutFullHistory(text) {
+  const bad = [];
+  const jobsAt = text.search(/^jobs:/m);
+  if (jobsAt < 0) return bad;
+  const parts = text
+    .slice(jobsAt)
+    .split(/\n(?=  [A-Za-z0-9_-]+:\s*$)/m)
+    .slice(1);
+  for (const part of parts) {
+    const name = part.match(/^ {2}([A-Za-z0-9_-]+):/)[1];
+    if (!/tools\/gate\.sh|cargo test|cross test/.test(part)) continue;
+    const checkouts = part.split(/\n(?=      - )/).filter((s) => /uses:\s*actions\/checkout@/.test(s));
+    if (checkouts.length === 0 || checkouts.some((s) => !/fetch-depth:\s*0\s*$/m.test(s))) bad.push(name);
+  }
+  return bad;
+}
+
+test("test jobs check out the full history", () => {
+  for (const file of ["ci.yml", "release.yml", "release-ci.yml"]) {
+    const text = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.deepEqual(jobsWithoutFullHistory(text), [], file);
+  }
+});
+
+test("a test job whose checkout has no fetch-depth is reported", () => {
+  const checkout = "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1";
+  const text = ["jobs:", "  unit:", "    steps:", checkout, "      - run: cargo test", "  other:", "    steps:", checkout, "      - run: echo hi", ""].join("\n");
+  assert.deepEqual(jobsWithoutFullHistory(text), ["unit"]);
+});
