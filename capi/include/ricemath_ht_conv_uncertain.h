@@ -15,6 +15,7 @@ extern "C" {
  * Note: 0 is nothing to report; else kind + 256 * (k + 1), k the zero-based input position,
  * kind 1 near_limit, kind 2 unavailable (value and std_dev are NaN); kind alone is a seam with
  * no named input. A call with a note returns status 0; an output is written only on success.
+ * Callers must inspect note after status 0: the result is valid and the note is a warning.
  * New status kinds: 7 bad standard deviation, 8 bad correlation matrix. */
 #ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED
