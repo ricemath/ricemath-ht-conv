@@ -140,10 +140,10 @@ await test("each function example replays to the printed cell value", async (): 
   }
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
-  ) as { functions: unknown[] };
+  ) as { functions: { id: string }[] };
   assert.equal(
     count,
-    metadata.functions.filter((f): boolean => !(f.id as string).endsWith("_U")).length,
+    metadata.functions.filter((f): boolean => !f.id.endsWith("_U")).length,
     "every plain function has one example",
   );
 });

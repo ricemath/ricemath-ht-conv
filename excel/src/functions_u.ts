@@ -9,8 +9,20 @@ import { measuredRow } from "./engine.ts";
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param diameter_ratio_std_dev Standard deviation of diameter_ratio, in the unit of diameter_ratio; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function concentric_cylinders_conductivity_ratio_u(ra: number, pr: number, diameter_ratio: number, ra_std_dev: number, pr_std_dev: number, diameter_ratio_std_dev: number): unknown[][] {
-  return measuredRow("concentricCylindersConductivityRatio", [ra, pr, diameter_ratio], [ra_std_dev, pr_std_dev, diameter_ratio_std_dev], -1);
+export function concentric_cylinders_conductivity_ratio_u(
+  ra: number,
+  pr: number,
+  diameter_ratio: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+  diameter_ratio_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "concentricCylindersConductivityRatio",
+    [ra, pr, diameter_ratio],
+    [ra_std_dev, pr_std_dev, diameter_ratio_std_dev],
+    -1,
+  );
 }
 
 /** Effective conductivity ratio between concentric spheres. The inputs are measured: the result is a row of value, std_dev and note.
@@ -22,8 +34,20 @@ export function concentric_cylinders_conductivity_ratio_u(ra: number, pr: number
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param diameter_ratio_std_dev Standard deviation of diameter_ratio, in the unit of diameter_ratio; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function concentric_spheres_conductivity_ratio_u(ra: number, pr: number, diameter_ratio: number, ra_std_dev: number, pr_std_dev: number, diameter_ratio_std_dev: number): unknown[][] {
-  return measuredRow("concentricSpheresConductivityRatio", [ra, pr, diameter_ratio], [ra_std_dev, pr_std_dev, diameter_ratio_std_dev], -1);
+export function concentric_spheres_conductivity_ratio_u(
+  ra: number,
+  pr: number,
+  diameter_ratio: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+  diameter_ratio_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "concentricSpheresConductivityRatio",
+    [ra, pr, diameter_ratio],
+    [ra_std_dev, pr_std_dev, diameter_ratio_std_dev],
+    -1,
+  );
 }
 
 /** Mean Churchill-Bernstein Nusselt number for cylinder cross flow. The inputs are measured: the result is a row of value, std_dev and note.
@@ -33,7 +57,12 @@ export function concentric_spheres_conductivity_ratio_u(ra: number, pr: number, 
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_bernstein_cylinder_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function churchill_bernstein_cylinder_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("churchillBernsteinCylinderNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -46,8 +75,20 @@ export function churchill_bernstein_cylinder_nusselt_u(re: number, pr: number, r
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param pr_wall_std_dev Standard deviation of pr_wall, in the unit of pr_wall; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function zukauskas_cylinder_nusselt_u(re: number, pr: number, pr_wall: number, re_std_dev: number, pr_std_dev: number, pr_wall_std_dev: number): unknown[][] {
-  return measuredRow("zukauskasCylinderNusselt", [re, pr, pr_wall], [re_std_dev, pr_std_dev, pr_wall_std_dev], -1);
+export function zukauskas_cylinder_nusselt_u(
+  re: number,
+  pr: number,
+  pr_wall: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  pr_wall_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "zukauskasCylinderNusselt",
+    [re, pr, pr_wall],
+    [re_std_dev, pr_std_dev, pr_wall_std_dev],
+    -1,
+  );
 }
 
 /** Whitaker mean sphere Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -59,8 +100,20 @@ export function zukauskas_cylinder_nusselt_u(re: number, pr: number, pr_wall: nu
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param viscosity_ratio_std_dev Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function whitaker_sphere_nusselt_u(re: number, pr: number, viscosity_ratio: number, re_std_dev: number, pr_std_dev: number, viscosity_ratio_std_dev: number): unknown[][] {
-  return measuredRow("whitakerSphereNusselt", [re, pr, viscosity_ratio], [re_std_dev, pr_std_dev, viscosity_ratio_std_dev], -1);
+export function whitaker_sphere_nusselt_u(
+  re: number,
+  pr: number,
+  viscosity_ratio: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  viscosity_ratio_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "whitakerSphereNusselt",
+    [re, pr, viscosity_ratio],
+    [re_std_dev, pr_std_dev, viscosity_ratio_std_dev],
+    -1,
+  );
 }
 
 /** Fand mean cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -70,7 +123,12 @@ export function whitaker_sphere_nusselt_u(re: number, pr: number, viscosity_rati
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function fand_cylinder_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function fand_cylinder_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("fandCylinderNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -83,8 +141,20 @@ export function fand_cylinder_nusselt_u(re: number, pr: number, re_std_dev: numb
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param viscosity_ratio_std_dev Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function perkins_leppert_cylinder_nusselt_u(re: number, pr: number, viscosity_ratio: number, re_std_dev: number, pr_std_dev: number, viscosity_ratio_std_dev: number): unknown[][] {
-  return measuredRow("perkinsLeppertCylinderNusselt", [re, pr, viscosity_ratio], [re_std_dev, pr_std_dev, viscosity_ratio_std_dev], -1);
+export function perkins_leppert_cylinder_nusselt_u(
+  re: number,
+  pr: number,
+  viscosity_ratio: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  viscosity_ratio_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "perkinsLeppertCylinderNusselt",
+    [re, pr, viscosity_ratio],
+    [re_std_dev, pr_std_dev, viscosity_ratio_std_dev],
+    -1,
+  );
 }
 
 /** Sanitjai-Goldstein mean cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -94,7 +164,12 @@ export function perkins_leppert_cylinder_nusselt_u(re: number, pr: number, visco
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function sanitjai_goldstein_cylinder_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function sanitjai_goldstein_cylinder_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("sanitjaiGoldsteinCylinderNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -103,7 +178,10 @@ export function sanitjai_goldstein_cylinder_nusselt_u(re: number, pr: number, re
  * @param ra Dimensionless gap Rayleigh number; finite >= 0; <= 1e5.
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function hollands_horizontal_enclosure_nusselt_u(ra: number, ra_std_dev: number): unknown[][] {
+export function hollands_horizontal_enclosure_nusselt_u(
+  ra: number,
+  ra_std_dev: number,
+): unknown[][] {
   return measuredRow("hollandsHorizontalEnclosureNusselt", [ra], [ra_std_dev], -1);
 }
 
@@ -114,8 +192,18 @@ export function hollands_horizontal_enclosure_nusselt_u(ra: number, ra_std_dev: 
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function globe_dropkin_horizontal_enclosure_nusselt_u(ra: number, pr: number, ra_std_dev: number, pr_std_dev: number): unknown[][] {
-  return measuredRow("globeDropkinHorizontalEnclosureNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
+export function globe_dropkin_horizontal_enclosure_nusselt_u(
+  ra: number,
+  pr: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "globeDropkinHorizontalEnclosureNusselt",
+    [ra, pr],
+    [ra_std_dev, pr_std_dev],
+    -1,
+  );
 }
 
 /** Catton vertical enclosure Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -127,8 +215,20 @@ export function globe_dropkin_horizontal_enclosure_nusselt_u(ra: number, pr: num
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param h_over_l_std_dev Standard deviation of h_over_l, in the unit of h_over_l; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function catton_vertical_enclosure_nusselt_u(ra: number, pr: number, h_over_l: number, ra_std_dev: number, pr_std_dev: number, h_over_l_std_dev: number): unknown[][] {
-  return measuredRow("cattonVerticalEnclosureNusselt", [ra, pr, h_over_l], [ra_std_dev, pr_std_dev, h_over_l_std_dev], -1);
+export function catton_vertical_enclosure_nusselt_u(
+  ra: number,
+  pr: number,
+  h_over_l: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+  h_over_l_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "cattonVerticalEnclosureNusselt",
+    [ra, pr, h_over_l],
+    [ra_std_dev, pr_std_dev, h_over_l_std_dev],
+    -1,
+  );
 }
 
 /** MacGregor-Emery vertical enclosure Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -140,8 +240,20 @@ export function catton_vertical_enclosure_nusselt_u(ra: number, pr: number, h_ov
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param h_over_l_std_dev Standard deviation of h_over_l, in the unit of h_over_l; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function macgregor_emery_vertical_enclosure_nusselt_u(ra: number, pr: number, h_over_l: number, ra_std_dev: number, pr_std_dev: number, h_over_l_std_dev: number): unknown[][] {
-  return measuredRow("macgregorEmeryVerticalEnclosureNusselt", [ra, pr, h_over_l], [ra_std_dev, pr_std_dev, h_over_l_std_dev], -1);
+export function macgregor_emery_vertical_enclosure_nusselt_u(
+  ra: number,
+  pr: number,
+  h_over_l: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+  h_over_l_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "macgregorEmeryVerticalEnclosureNusselt",
+    [ra, pr, h_over_l],
+    [ra_std_dev, pr_std_dev, h_over_l_std_dev],
+    -1,
+  );
 }
 
 /** Laminar local isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -151,7 +263,12 @@ export function macgregor_emery_vertical_enclosure_nusselt_u(ra: number, pr: num
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function flat_plate_laminar_local_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function flat_plate_laminar_local_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("flatPlateLaminarLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -162,7 +279,12 @@ export function flat_plate_laminar_local_nusselt_u(re: number, pr: number, re_st
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function flat_plate_laminar_average_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function flat_plate_laminar_average_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("flatPlateLaminarAverageNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -173,7 +295,12 @@ export function flat_plate_laminar_average_nusselt_u(re: number, pr: number, re_
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function flat_plate_turbulent_local_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function flat_plate_turbulent_local_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("flatPlateTurbulentLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -186,8 +313,20 @@ export function flat_plate_turbulent_local_nusselt_u(re: number, pr: number, re_
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param re_c_std_dev Standard deviation of re_c, in the unit of re_c; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function flat_plate_mixed_average_nusselt_u(re: number, pr: number, re_c: number, re_std_dev: number, pr_std_dev: number, re_c_std_dev: number): unknown[][] {
-  return measuredRow("flatPlateMixedAverageNusselt", [re, pr, re_c], [re_std_dev, pr_std_dev, re_c_std_dev], -1);
+export function flat_plate_mixed_average_nusselt_u(
+  re: number,
+  pr: number,
+  re_c: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  re_c_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "flatPlateMixedAverageNusselt",
+    [re, pr, re_c],
+    [re_std_dev, pr_std_dev, re_c_std_dev],
+    -1,
+  );
 }
 
 /** Churchill-Ozoe local isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -197,7 +336,12 @@ export function flat_plate_mixed_average_nusselt_u(re: number, pr: number, re_c:
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_ozoe_flat_plate_local_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function churchill_ozoe_flat_plate_local_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("churchillOzoeFlatPlateLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -208,8 +352,18 @@ export function churchill_ozoe_flat_plate_local_nusselt_u(re: number, pr: number
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function flat_plate_laminar_heat_flux_local_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
-  return measuredRow("flatPlateLaminarHeatFluxLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
+export function flat_plate_laminar_heat_flux_local_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "flatPlateLaminarHeatFluxLocalNusselt",
+    [re, pr],
+    [re_std_dev, pr_std_dev],
+    -1,
+  );
 }
 
 /** Turbulent local uniform heat flux plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -219,8 +373,18 @@ export function flat_plate_laminar_heat_flux_local_nusselt_u(re: number, pr: num
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function flat_plate_turbulent_heat_flux_local_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
-  return measuredRow("flatPlateTurbulentHeatFluxLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
+export function flat_plate_turbulent_heat_flux_local_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "flatPlateTurbulentHeatFluxLocalNusselt",
+    [re, pr],
+    [re_std_dev, pr_std_dev],
+    -1,
+  );
 }
 
 /** Churchill-Ozoe local uniform heat flux plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -230,7 +394,12 @@ export function flat_plate_turbulent_heat_flux_local_nusselt_u(re: number, pr: n
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_ozoe_heat_flux_local_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function churchill_ozoe_heat_flux_local_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("churchillOzoeHeatFluxLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -239,7 +408,10 @@ export function churchill_ozoe_heat_flux_local_nusselt_u(re: number, pr: number,
  * @param xi_over_x Dimensionless unheated length/distance from leading edge; finite >= 0 and < 1.
  * @param xi_over_x_std_dev Standard deviation of xi_over_x, in the unit of xi_over_x; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function unheated_start_laminar_factor_u(xi_over_x: number, xi_over_x_std_dev: number): unknown[][] {
+export function unheated_start_laminar_factor_u(
+  xi_over_x: number,
+  xi_over_x_std_dev: number,
+): unknown[][] {
   return measuredRow("unheatedStartLaminarFactor", [xi_over_x], [xi_over_x_std_dev], -1);
 }
 
@@ -248,7 +420,10 @@ export function unheated_start_laminar_factor_u(xi_over_x: number, xi_over_x_std
  * @param xi_over_x Dimensionless unheated length/distance from leading edge; finite >= 0 and < 1.
  * @param xi_over_x_std_dev Standard deviation of xi_over_x, in the unit of xi_over_x; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function unheated_start_turbulent_factor_u(xi_over_x: number, xi_over_x_std_dev: number): unknown[][] {
+export function unheated_start_turbulent_factor_u(
+  xi_over_x: number,
+  xi_over_x_std_dev: number,
+): unknown[][] {
   return measuredRow("unheatedStartTurbulentFactor", [xi_over_x], [xi_over_x_std_dev], -1);
 }
 
@@ -279,8 +454,20 @@ export function horizontal_plate_lower_hot_nusselt_u(ra: number, ra_std_dev: num
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param viscosity_ratio_std_dev Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function sieder_tate_turbulent_nusselt_u(re: number, pr: number, viscosity_ratio: number, re_std_dev: number, pr_std_dev: number, viscosity_ratio_std_dev: number): unknown[][] {
-  return measuredRow("siederTateTurbulentNusselt", [re, pr, viscosity_ratio], [re_std_dev, pr_std_dev, viscosity_ratio_std_dev], -1);
+export function sieder_tate_turbulent_nusselt_u(
+  re: number,
+  pr: number,
+  viscosity_ratio: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  viscosity_ratio_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "siederTateTurbulentNusselt",
+    [re, pr, viscosity_ratio],
+    [re_std_dev, pr_std_dev, viscosity_ratio_std_dev],
+    -1,
+  );
 }
 
 /** Colburn turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -290,7 +477,12 @@ export function sieder_tate_turbulent_nusselt_u(re: number, pr: number, viscosit
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function colburn_nusselt_u(re: number, pr: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function colburn_nusselt_u(
+  re: number,
+  pr: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("colburnNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -303,7 +495,14 @@ export function colburn_nusselt_u(re: number, pr: number, re_std_dev: number, pr
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param fd_std_dev Standard deviation of fd, in the unit of fd; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function petukhov_nusselt_u(re: number, pr: number, fd: number, re_std_dev: number, pr_std_dev: number, fd_std_dev: number): unknown[][] {
+export function petukhov_nusselt_u(
+  re: number,
+  pr: number,
+  fd: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  fd_std_dev: number,
+): unknown[][] {
   return measuredRow("petukhovNusselt", [re, pr, fd], [re_std_dev, pr_std_dev, fd_std_dev], -1);
 }
 
@@ -343,8 +542,20 @@ export function lyon_nusselt_u(pe: number, pe_std_dev: number): unknown[][] {
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param d_over_l_std_dev Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function hausen_nusselt_u(re: number, pr: number, d_over_l: number, re_std_dev: number, pr_std_dev: number, d_over_l_std_dev: number): unknown[][] {
-  return measuredRow("hausenNusselt", [re, pr, d_over_l], [re_std_dev, pr_std_dev, d_over_l_std_dev], -1);
+export function hausen_nusselt_u(
+  re: number,
+  pr: number,
+  d_over_l: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  d_over_l_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "hausenNusselt",
+    [re, pr, d_over_l],
+    [re_std_dev, pr_std_dev, d_over_l_std_dev],
+    -1,
+  );
 }
 
 /** Sieder-Tate mean laminar tube Nusselt number with wall viscosity correction. The inputs are measured: the result is a row of value, std_dev and note.
@@ -358,8 +569,22 @@ export function hausen_nusselt_u(re: number, pr: number, d_over_l: number, re_st
  * @param d_over_l_std_dev Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.
  * @param viscosity_ratio_std_dev Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function sieder_tate_laminar_nusselt_u(re: number, pr: number, d_over_l: number, viscosity_ratio: number, re_std_dev: number, pr_std_dev: number, d_over_l_std_dev: number, viscosity_ratio_std_dev: number): unknown[][] {
-  return measuredRow("siederTateLaminarNusselt", [re, pr, d_over_l, viscosity_ratio], [re_std_dev, pr_std_dev, d_over_l_std_dev, viscosity_ratio_std_dev], -1);
+export function sieder_tate_laminar_nusselt_u(
+  re: number,
+  pr: number,
+  d_over_l: number,
+  viscosity_ratio: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  d_over_l_std_dev: number,
+  viscosity_ratio_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "siederTateLaminarNusselt",
+    [re, pr, d_over_l, viscosity_ratio],
+    [re_std_dev, pr_std_dev, d_over_l_std_dev, viscosity_ratio_std_dev],
+    -1,
+  );
 }
 
 /** VDI mean laminar tube Nusselt number at constant wall temperature. The inputs are measured: the result is a row of value, std_dev and note.
@@ -371,8 +596,20 @@ export function sieder_tate_laminar_nusselt_u(re: number, pr: number, d_over_l: 
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param d_over_l_std_dev Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function vdi_laminar_mean_nusselt_t_u(re: number, pr: number, d_over_l: number, re_std_dev: number, pr_std_dev: number, d_over_l_std_dev: number): unknown[][] {
-  return measuredRow("vdiLaminarMeanNusseltT", [re, pr, d_over_l], [re_std_dev, pr_std_dev, d_over_l_std_dev], -1);
+export function vdi_laminar_mean_nusselt_t_u(
+  re: number,
+  pr: number,
+  d_over_l: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  d_over_l_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "vdiLaminarMeanNusseltT",
+    [re, pr, d_over_l],
+    [re_std_dev, pr_std_dev, d_over_l_std_dev],
+    -1,
+  );
 }
 
 /** Shah mean thermal entry Nusselt number at constant wall temperature. The inputs are measured: the result is a row of value, std_dev and note.
@@ -384,8 +621,20 @@ export function vdi_laminar_mean_nusselt_t_u(re: number, pr: number, d_over_l: n
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param d_over_l_std_dev Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function shah_entry_mean_nusselt_t_u(re: number, pr: number, d_over_l: number, re_std_dev: number, pr_std_dev: number, d_over_l_std_dev: number): unknown[][] {
-  return measuredRow("shahEntryMeanNusseltT", [re, pr, d_over_l], [re_std_dev, pr_std_dev, d_over_l_std_dev], -1);
+export function shah_entry_mean_nusselt_t_u(
+  re: number,
+  pr: number,
+  d_over_l: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  d_over_l_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "shahEntryMeanNusseltT",
+    [re, pr, d_over_l],
+    [re_std_dev, pr_std_dev, d_over_l_std_dev],
+    -1,
+  );
 }
 
 /** Shah-London rectangular Nusselt number at constant wall temperature. The inputs are measured: the result is a row of value, std_dev and note.
@@ -393,7 +642,10 @@ export function shah_entry_mean_nusselt_t_u(re: number, pr: number, d_over_l: nu
  * @param aspect Dimensionless short/long side ratio; finite 0 to 1.
  * @param aspect_std_dev Standard deviation of aspect, in the unit of aspect; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function shah_london_rectangular_nusselt_t_u(aspect: number, aspect_std_dev: number): unknown[][] {
+export function shah_london_rectangular_nusselt_t_u(
+  aspect: number,
+  aspect_std_dev: number,
+): unknown[][] {
   return measuredRow("shahLondonRectangularNusseltT", [aspect], [aspect_std_dev], -1);
 }
 
@@ -402,7 +654,10 @@ export function shah_london_rectangular_nusselt_t_u(aspect: number, aspect_std_d
  * @param aspect Dimensionless short/long side ratio; finite 0 to 1.
  * @param aspect_std_dev Standard deviation of aspect, in the unit of aspect; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function shah_london_rectangular_nusselt_h1_u(aspect: number, aspect_std_dev: number): unknown[][] {
+export function shah_london_rectangular_nusselt_h1_u(
+  aspect: number,
+  aspect_std_dev: number,
+): unknown[][] {
   return measuredRow("shahLondonRectangularNusseltH1", [aspect], [aspect_std_dev], -1);
 }
 
@@ -413,8 +668,18 @@ export function shah_london_rectangular_nusselt_h1_u(aspect: number, aspect_std_
  * @param width_std_dev Standard deviation of width, in the unit of width; an empty cell counts as 0.
  * @param height_std_dev Standard deviation of height, in the unit of height; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function rectangular_hydraulic_diameter_u(width: number, height: number, width_std_dev: number, height_std_dev: number): unknown[][] {
-  return measuredRow("rectangularHydraulicDiameter", [width, height], [width_std_dev, height_std_dev], -1);
+export function rectangular_hydraulic_diameter_u(
+  width: number,
+  height: number,
+  width_std_dev: number,
+  height_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "rectangularHydraulicDiameter",
+    [width, height],
+    [width_std_dev, height_std_dev],
+    -1,
+  );
 }
 
 /** Dittus-Boelter mean turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -425,7 +690,13 @@ export function rectangular_hydraulic_diameter_u(width: number, height: number, 
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function dittus_boelter_nusselt_u(re: number, pr: number, heat_flow: number, re_std_dev: number, pr_std_dev: number): unknown[][] {
+export function dittus_boelter_nusselt_u(
+  re: number,
+  pr: number,
+  heat_flow: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("dittusBoelterNusselt", [re, pr, heat_flow], [re_std_dev, pr_std_dev], 2);
 }
 
@@ -438,7 +709,14 @@ export function dittus_boelter_nusselt_u(re: number, pr: number, heat_flow: numb
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param fd_std_dev Standard deviation of fd, in the unit of fd; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function gnielinski_nusselt_u(re: number, pr: number, fd: number, re_std_dev: number, pr_std_dev: number, fd_std_dev: number): unknown[][] {
+export function gnielinski_nusselt_u(
+  re: number,
+  pr: number,
+  fd: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  fd_std_dev: number,
+): unknown[][] {
   return measuredRow("gnielinskiNusselt", [re, pr, fd], [re_std_dev, pr_std_dev, fd_std_dev], -1);
 }
 
@@ -458,8 +736,18 @@ export function petukhov_friction_factor_u(re: number, re_std_dev: number): unkn
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param rel_roughness_std_dev Standard deviation of rel_roughness, in the unit of rel_roughness; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function haaland_friction_factor_u(re: number, rel_roughness: number, re_std_dev: number, rel_roughness_std_dev: number): unknown[][] {
-  return measuredRow("haalandFrictionFactor", [re, rel_roughness], [re_std_dev, rel_roughness_std_dev], -1);
+export function haaland_friction_factor_u(
+  re: number,
+  rel_roughness: number,
+  re_std_dev: number,
+  rel_roughness_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "haalandFrictionFactor",
+    [re, rel_roughness],
+    [re_std_dev, rel_roughness_std_dev],
+    -1,
+  );
 }
 
 /** Swamee-Jain Darcy friction factor for a rough circular tube. The inputs are measured: the result is a row of value, std_dev and note.
@@ -469,8 +757,18 @@ export function haaland_friction_factor_u(re: number, rel_roughness: number, re_
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param rel_roughness_std_dev Standard deviation of rel_roughness, in the unit of rel_roughness; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function swamee_jain_friction_factor_u(re: number, rel_roughness: number, re_std_dev: number, rel_roughness_std_dev: number): unknown[][] {
-  return measuredRow("swameeJainFrictionFactor", [re, rel_roughness], [re_std_dev, rel_roughness_std_dev], -1);
+export function swamee_jain_friction_factor_u(
+  re: number,
+  rel_roughness: number,
+  re_std_dev: number,
+  rel_roughness_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "swameeJainFrictionFactor",
+    [re, rel_roughness],
+    [re_std_dev, rel_roughness_std_dev],
+    -1,
+  );
 }
 
 /** Colebrook friction factor. The inputs are measured: the result is a row of value, std_dev and note.
@@ -480,8 +778,18 @@ export function swamee_jain_friction_factor_u(re: number, rel_roughness: number,
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @param rel_roughness_std_dev Standard deviation of rel_roughness, in the unit of rel_roughness; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function colebrook_friction_factor_u(re: number, rel_roughness: number, re_std_dev: number, rel_roughness_std_dev: number): unknown[][] {
-  return measuredRow("colebrookFrictionFactor", [re, rel_roughness], [re_std_dev, rel_roughness_std_dev], -1);
+export function colebrook_friction_factor_u(
+  re: number,
+  rel_roughness: number,
+  re_std_dev: number,
+  rel_roughness_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "colebrookFrictionFactor",
+    [re, rel_roughness],
+    [re_std_dev, rel_roughness_std_dev],
+    -1,
+  );
 }
 
 /** Churchill-Chu mean vertical plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -491,7 +799,12 @@ export function colebrook_friction_factor_u(re: number, rel_roughness: number, r
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_chu_vertical_plate_nusselt_u(ra: number, pr: number, ra_std_dev: number, pr_std_dev: number): unknown[][] {
+export function churchill_chu_vertical_plate_nusselt_u(
+  ra: number,
+  pr: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("churchillChuVerticalPlateNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
 }
 
@@ -502,8 +815,18 @@ export function churchill_chu_vertical_plate_nusselt_u(ra: number, pr: number, r
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_chu_vertical_plate_laminar_nusselt_u(ra: number, pr: number, ra_std_dev: number, pr_std_dev: number): unknown[][] {
-  return measuredRow("churchillChuVerticalPlateLaminarNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
+export function churchill_chu_vertical_plate_laminar_nusselt_u(
+  ra: number,
+  pr: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "churchillChuVerticalPlateLaminarNusselt",
+    [ra, pr],
+    [ra_std_dev, pr_std_dev],
+    -1,
+  );
 }
 
 /** Churchill-Chu mean horizontal cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -513,8 +836,18 @@ export function churchill_chu_vertical_plate_laminar_nusselt_u(ra: number, pr: n
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_chu_horizontal_cylinder_nusselt_u(ra: number, pr: number, ra_std_dev: number, pr_std_dev: number): unknown[][] {
-  return measuredRow("churchillChuHorizontalCylinderNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
+export function churchill_chu_horizontal_cylinder_nusselt_u(
+  ra: number,
+  pr: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "churchillChuHorizontalCylinderNusselt",
+    [ra, pr],
+    [ra_std_dev, pr_std_dev],
+    -1,
+  );
 }
 
 /** Churchill mean sphere Nusselt number for natural convection. The inputs are measured: the result is a row of value, std_dev and note.
@@ -524,7 +857,12 @@ export function churchill_chu_horizontal_cylinder_nusselt_u(ra: number, pr: numb
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function churchill_sphere_natural_nusselt_u(ra: number, pr: number, ra_std_dev: number, pr_std_dev: number): unknown[][] {
+export function churchill_sphere_natural_nusselt_u(
+  ra: number,
+  pr: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
   return measuredRow("churchillSphereNaturalNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
 }
 
@@ -538,8 +876,21 @@ export function churchill_sphere_natural_nusselt_u(ra: number, pr: number, ra_st
  * @param nu_natural_std_dev Standard deviation of nu_natural, in the unit of nu_natural; an empty cell counts as 0.
  * @param exponent_std_dev Standard deviation of exponent, in the unit of exponent; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function mixed_convection_nusselt_u(nu_forced: number, nu_natural: number, exponent: number, assisting: number, nu_forced_std_dev: number, nu_natural_std_dev: number, exponent_std_dev: number): unknown[][] {
-  return measuredRow("mixedConvectionNusselt", [nu_forced, nu_natural, exponent, assisting], [nu_forced_std_dev, nu_natural_std_dev, exponent_std_dev], 3);
+export function mixed_convection_nusselt_u(
+  nu_forced: number,
+  nu_natural: number,
+  exponent: number,
+  assisting: number,
+  nu_forced_std_dev: number,
+  nu_natural_std_dev: number,
+  exponent_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "mixedConvectionNusselt",
+    [nu_forced, nu_natural, exponent, assisting],
+    [nu_forced_std_dev, nu_natural_std_dev, exponent_std_dev],
+    3,
+  );
 }
 
 /** Richardson number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -549,7 +900,12 @@ export function mixed_convection_nusselt_u(nu_forced: number, nu_natural: number
  * @param gr_std_dev Standard deviation of gr, in the unit of gr; an empty cell counts as 0.
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function richardson_number_u(gr: number, re: number, gr_std_dev: number, re_std_dev: number): unknown[][] {
+export function richardson_number_u(
+  gr: number,
+  re: number,
+  gr_std_dev: number,
+  re_std_dev: number,
+): unknown[][] {
   return measuredRow("richardsonNumber", [gr, re], [gr_std_dev, re_std_dev], -1);
 }
 
@@ -562,8 +918,20 @@ export function richardson_number_u(gr: number, re: number, gr_std_dev: number, 
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @param l_over_d_std_dev Standard deviation of l_over_d, in the unit of l_over_d; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function popiel_churchill_vertical_cylinder_nusselt_u(ra: number, pr: number, l_over_d: number, ra_std_dev: number, pr_std_dev: number, l_over_d_std_dev: number): unknown[][] {
-  return measuredRow("popielChurchillVerticalCylinderNusselt", [ra, pr, l_over_d], [ra_std_dev, pr_std_dev, l_over_d_std_dev], -1);
+export function popiel_churchill_vertical_cylinder_nusselt_u(
+  ra: number,
+  pr: number,
+  l_over_d: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+  l_over_d_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "popielChurchillVerticalCylinderNusselt",
+    [ra, pr, l_over_d],
+    [ra_std_dev, pr_std_dev, l_over_d_std_dev],
+    -1,
+  );
 }
 
 /** Kuehn-Goldstein mean isothermal horizontal cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.
@@ -573,8 +941,18 @@ export function popiel_churchill_vertical_cylinder_nusselt_u(ra: number, pr: num
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @param pr_std_dev Standard deviation of pr, in the unit of pr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function kuehn_goldstein_horizontal_cylinder_nusselt_u(ra: number, pr: number, ra_std_dev: number, pr_std_dev: number): unknown[][] {
-  return measuredRow("kuehnGoldsteinHorizontalCylinderNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
+export function kuehn_goldstein_horizontal_cylinder_nusselt_u(
+  ra: number,
+  pr: number,
+  ra_std_dev: number,
+  pr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "kuehnGoldsteinHorizontalCylinderNusselt",
+    [ra, pr],
+    [ra_std_dev, pr_std_dev],
+    -1,
+  );
 }
 
 /** Zukauskas mean tube bank Nusselt number for at least 20 rows. The inputs are measured: the result is a row of value, std_dev and note.
@@ -589,8 +967,23 @@ export function kuehn_goldstein_horizontal_cylinder_nusselt_u(ra: number, pr: nu
  * @param pr_wall_std_dev Standard deviation of pr_wall, in the unit of pr_wall; an empty cell counts as 0.
  * @param st_over_sl_std_dev Standard deviation of st_over_sl, in the unit of st_over_sl; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function zukauskas_tube_bank_nusselt_u(layout: number, re: number, pr: number, pr_wall: number, st_over_sl: number, re_std_dev: number, pr_std_dev: number, pr_wall_std_dev: number, st_over_sl_std_dev: number): unknown[][] {
-  return measuredRow("zukauskasTubeBankNusselt", [layout, re, pr, pr_wall, st_over_sl], [re_std_dev, pr_std_dev, pr_wall_std_dev, st_over_sl_std_dev], 0);
+export function zukauskas_tube_bank_nusselt_u(
+  layout: number,
+  re: number,
+  pr: number,
+  pr_wall: number,
+  st_over_sl: number,
+  re_std_dev: number,
+  pr_std_dev: number,
+  pr_wall_std_dev: number,
+  st_over_sl_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "zukauskasTubeBankNusselt",
+    [layout, re, pr, pr_wall, st_over_sl],
+    [re_std_dev, pr_std_dev, pr_wall_std_dev, st_over_sl_std_dev],
+    0,
+  );
 }
 
 /** Tube bank max velocity ratio. The inputs are measured: the result is a row of value, std_dev and note.
@@ -601,8 +994,19 @@ export function zukauskas_tube_bank_nusselt_u(layout: number, re: number, pr: nu
  * @param st_over_d_std_dev Standard deviation of st_over_d, in the unit of st_over_d; an empty cell counts as 0.
  * @param longitudinal_pitch_std_dev Standard deviation of longitudinal_pitch, in the unit of longitudinal_pitch; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function tube_bank_max_velocity_ratio_u(layout: number, st_over_d: number, longitudinal_pitch: number, st_over_d_std_dev: number, longitudinal_pitch_std_dev: number): unknown[][] {
-  return measuredRow("tubeBankMaxVelocityRatio", [layout, st_over_d, longitudinal_pitch], [st_over_d_std_dev, longitudinal_pitch_std_dev], 0);
+export function tube_bank_max_velocity_ratio_u(
+  layout: number,
+  st_over_d: number,
+  longitudinal_pitch: number,
+  st_over_d_std_dev: number,
+  longitudinal_pitch_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "tubeBankMaxVelocityRatio",
+    [layout, st_over_d, longitudinal_pitch],
+    [st_over_d_std_dev, longitudinal_pitch_std_dev],
+    0,
+  );
 }
 
 /** straight fin efficiency adiabatic tip. The inputs are measured: the result is a row of value, std_dev and note.
@@ -610,7 +1014,10 @@ export function tube_bank_max_velocity_ratio_u(layout: number, st_over_d: number
  * @param ml Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.
  * @param ml_std_dev Standard deviation of ml, in the unit of ml; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function straight_fin_efficiency_adiabatic_tip_u(ml: number, ml_std_dev: number): unknown[][] {
+export function straight_fin_efficiency_adiabatic_tip_u(
+  ml: number,
+  ml_std_dev: number,
+): unknown[][] {
   return measuredRow("straightFinEfficiencyAdiabaticTip", [ml], [ml_std_dev], -1);
 }
 
@@ -621,8 +1028,18 @@ export function straight_fin_efficiency_adiabatic_tip_u(ml: number, ml_std_dev: 
  * @param ml_std_dev Standard deviation of ml, in the unit of ml; an empty cell counts as 0.
  * @param tip_parameter_std_dev Standard deviation of tip_parameter, in the unit of tip_parameter; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function straight_fin_efficiency_convective_tip_u(ml: number, tip_parameter: number, ml_std_dev: number, tip_parameter_std_dev: number): unknown[][] {
-  return measuredRow("straightFinEfficiencyConvectiveTip", [ml, tip_parameter], [ml_std_dev, tip_parameter_std_dev], -1);
+export function straight_fin_efficiency_convective_tip_u(
+  ml: number,
+  tip_parameter: number,
+  ml_std_dev: number,
+  tip_parameter_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "straightFinEfficiencyConvectiveTip",
+    [ml, tip_parameter],
+    [ml_std_dev, tip_parameter_std_dev],
+    -1,
+  );
 }
 
 /** pin fin efficiency adiabatic tip. The inputs are measured: the result is a row of value, std_dev and note.
@@ -641,8 +1058,18 @@ export function pin_fin_efficiency_adiabatic_tip_u(ml: number, ml_std_dev: numbe
  * @param ml_std_dev Standard deviation of ml, in the unit of ml; an empty cell counts as 0.
  * @param tip_parameter_std_dev Standard deviation of tip_parameter, in the unit of tip_parameter; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function pin_fin_efficiency_convective_tip_u(ml: number, tip_parameter: number, ml_std_dev: number, tip_parameter_std_dev: number): unknown[][] {
-  return measuredRow("pinFinEfficiencyConvectiveTip", [ml, tip_parameter], [ml_std_dev, tip_parameter_std_dev], -1);
+export function pin_fin_efficiency_convective_tip_u(
+  ml: number,
+  tip_parameter: number,
+  ml_std_dev: number,
+  tip_parameter_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "pinFinEfficiencyConvectiveTip",
+    [ml, tip_parameter],
+    [ml_std_dev, tip_parameter_std_dev],
+    -1,
+  );
 }
 
 /** corrected fin length. The inputs are measured: the result is a row of value, std_dev and note.
@@ -652,8 +1079,18 @@ export function pin_fin_efficiency_convective_tip_u(ml: number, tip_parameter: n
  * @param length_std_dev Standard deviation of length, in the unit of length; an empty cell counts as 0.
  * @param area_over_perimeter_std_dev Standard deviation of area_over_perimeter, in the unit of area_over_perimeter; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function corrected_fin_length_u(length: number, area_over_perimeter: number, length_std_dev: number, area_over_perimeter_std_dev: number): unknown[][] {
-  return measuredRow("correctedFinLength", [length, area_over_perimeter], [length_std_dev, area_over_perimeter_std_dev], -1);
+export function corrected_fin_length_u(
+  length: number,
+  area_over_perimeter: number,
+  length_std_dev: number,
+  area_over_perimeter_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "correctedFinLength",
+    [length, area_over_perimeter],
+    [length_std_dev, area_over_perimeter_std_dev],
+    -1,
+  );
 }
 
 /** overall surface efficiency. The inputs are measured: the result is a row of value, std_dev and note.
@@ -665,8 +1102,20 @@ export function corrected_fin_length_u(length: number, area_over_perimeter: numb
  * @param fin_area_std_dev Standard deviation of fin_area, in the unit of fin_area; an empty cell counts as 0.
  * @param total_area_std_dev Standard deviation of total_area, in the unit of total_area; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function overall_surface_efficiency_u(fin_efficiency: number, fin_area: number, total_area: number, fin_efficiency_std_dev: number, fin_area_std_dev: number, total_area_std_dev: number): unknown[][] {
-  return measuredRow("overallSurfaceEfficiency", [fin_efficiency, fin_area, total_area], [fin_efficiency_std_dev, fin_area_std_dev, total_area_std_dev], -1);
+export function overall_surface_efficiency_u(
+  fin_efficiency: number,
+  fin_area: number,
+  total_area: number,
+  fin_efficiency_std_dev: number,
+  fin_area_std_dev: number,
+  total_area_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "overallSurfaceEfficiency",
+    [fin_efficiency, fin_area, total_area],
+    [fin_efficiency_std_dev, fin_area_std_dev, total_area_std_dev],
+    -1,
+  );
 }
 
 /** annular fin efficiency adiabatic tip. The inputs are measured: the result is a row of value, std_dev and note.
@@ -676,8 +1125,18 @@ export function overall_surface_efficiency_u(fin_efficiency: number, fin_area: n
  * @param inner_mr_std_dev Standard deviation of inner_mr, in the unit of inner_mr; an empty cell counts as 0.
  * @param outer_mr_std_dev Standard deviation of outer_mr, in the unit of outer_mr; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function annular_fin_efficiency_adiabatic_tip_u(inner_mr: number, outer_mr: number, inner_mr_std_dev: number, outer_mr_std_dev: number): unknown[][] {
-  return measuredRow("annularFinEfficiencyAdiabaticTip", [inner_mr, outer_mr], [inner_mr_std_dev, outer_mr_std_dev], -1);
+export function annular_fin_efficiency_adiabatic_tip_u(
+  inner_mr: number,
+  outer_mr: number,
+  inner_mr_std_dev: number,
+  outer_mr_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "annularFinEfficiencyAdiabaticTip",
+    [inner_mr, outer_mr],
+    [inner_mr_std_dev, outer_mr_std_dev],
+    -1,
+  );
 }
 
 /** annular fin efficiency convective tip. The inputs are measured: the result is a row of value, std_dev and note.
@@ -689,6 +1148,18 @@ export function annular_fin_efficiency_adiabatic_tip_u(inner_mr: number, outer_m
  * @param outer_mr_std_dev Standard deviation of outer_mr, in the unit of outer_mr; an empty cell counts as 0.
  * @param tip_parameter_std_dev Standard deviation of tip_parameter, in the unit of tip_parameter; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function annular_fin_efficiency_convective_tip_u(inner_mr: number, outer_mr: number, tip_parameter: number, inner_mr_std_dev: number, outer_mr_std_dev: number, tip_parameter_std_dev: number): unknown[][] {
-  return measuredRow("annularFinEfficiencyConvectiveTip", [inner_mr, outer_mr, tip_parameter], [inner_mr_std_dev, outer_mr_std_dev, tip_parameter_std_dev], -1);
+export function annular_fin_efficiency_convective_tip_u(
+  inner_mr: number,
+  outer_mr: number,
+  tip_parameter: number,
+  inner_mr_std_dev: number,
+  outer_mr_std_dev: number,
+  tip_parameter_std_dev: number,
+): unknown[][] {
+  return measuredRow(
+    "annularFinEfficiencyConvectiveTip",
+    [inner_mr, outer_mr, tip_parameter],
+    [inner_mr_std_dev, outer_mr_std_dev, tip_parameter_std_dev],
+    -1,
+  );
 }

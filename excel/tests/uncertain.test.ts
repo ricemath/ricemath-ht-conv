@@ -101,3 +101,18 @@ await test("Given an interval that leaves the range, when a _U function runs, th
   assert.match(String(out[0]?.[2]), /^near_limit: re$/);
   assert.equal((fn(100000, 0.7, 5, 0) as unknown[][])[0]?.[2], "");
 });
+
+await test("Given the guide, when its _U example is replayed, then the printed row is the one the function gives", async (): Promise<void> => {
+  const guide = await readFile(new URL("../../docs/excel.md", import.meta.url), "utf8");
+  const xll = await readFile(new URL("../../docs/excel-xll.md", import.meta.url), "utf8");
+  const fn = uncertainFunctions.COLBURN_NUSSELT_U;
+  assert.ok(fn);
+  const [[value, stdDev, note]] = fn(20000, 1, 200, 0.02) as [[number, number, string]];
+  const plain = customFunctions.COLBURN_NUSSELT?.(20000, 1);
+  const printed = `=HTCONV.COLBURN_NUSSELT(20000,1)  ->  ${(plain ?? 0).toPrecision(12)}\n=HTCONV.COLBURN_NUSSELT_U(20000,1,200,0.02)  ->  ${value.toPrecision(12)} | ${stdDev.toPrecision(12)} | (empty)`;
+  assert.equal(note, "");
+  assert.ok(guide.includes(printed), "docs/excel.md: _U example");
+  assert.ok(xll.includes(printed), "docs/excel-xll.md: _U example");
+  assert.ok(guide.includes("Existing formulas do not change"));
+  assert.ok(xll.includes("Existing formulas do not change"));
+});
