@@ -800,7 +800,7 @@ assert pathlib.Path(os.environ['GITHUB_PATH']).read_text().strip().endswith('/bi
 // Names the jobs that run tools/gate.sh or a cargo or cross test, but whose checkout lacks fetch-depth: 0.
 export function jobsWithoutFullHistory(text) {
   const bad = [];
-  const jobsAt = text.indexOf("\njobs:");
+  const jobsAt = text.search(/^jobs:/m);
   if (jobsAt < 0) return bad;
   const parts = text
     .slice(jobsAt)
