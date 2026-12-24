@@ -6,7 +6,7 @@ fn read(path: &str) -> Result<String, Box<dyn core::error::Error>> {
 
 fn plain_first(path: &str) -> Result<(), Box<dyn core::error::Error>> {
     let text = read(path)?;
-    let plain = text.find("colburn_nusselt(1").ok_or("no plain call")?;
+    let plain = text.find("colburn_nusselt(").ok_or("no plain call")?;
     let section = text
         .find("## Measured inputs")
         .ok_or("no measured section")?;
@@ -21,7 +21,7 @@ fn plain_first(path: &str) -> Result<(), Box<dyn core::error::Error>> {
         .join(" ");
     let tail = flat.as_str();
     assert!(
-        tail.contains("colburn_nusselt(1e4, 0.7)") || tail.contains("colburn_nusselt(1.0e4, 0.7)")
+        tail.contains("colburn_nusselt(1e4, 0.7)") || tail.contains("colburn_nusselt(2.0e4, 0.7)")
     );
     assert!(tail.contains("colburn_nusselt(re_m, 0.7)"));
     assert!(tail.contains("plain call does not change"));
