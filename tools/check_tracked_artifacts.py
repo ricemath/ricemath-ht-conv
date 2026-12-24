@@ -71,7 +71,7 @@ def tracked_files(root: str = ".") -> list[str]:
 
 def self_test() -> None:
     """Check the pattern rules, including that one such file fails and its absence passes."""
-    assert offenders(["src/lib.rs", "perl/lib/Foo.pm"]) == []
+    assert not offenders(["src/lib.rs", "perl/lib/Foo.pm"])
     assert offenders(["perl/MYMETA.json"]) == ["perl/MYMETA.json"]
     assert offenders(["a/b.orig", "x.tmp", "obj/x.o"]) == ["a/b.orig", "x.tmp", "obj/x.o"]
     assert offenders([".scratch-1/a.txt"]) == [".scratch-1/a.txt"]
@@ -83,7 +83,7 @@ def self_test() -> None:
     # One such file fails; the same list without it passes.
     with_bad = ["src/lib.rs", "perl/MYMETA.yml"]
     assert offenders(with_bad) == ["perl/MYMETA.yml"]
-    assert offenders([p for p in with_bad if p not in offenders(with_bad)]) == []
+    assert not offenders([p for p in with_bad if p not in offenders(with_bad)])
     print("check_tracked_artifacts: self-test passed")
 
 
