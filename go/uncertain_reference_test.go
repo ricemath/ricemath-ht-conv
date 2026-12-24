@@ -163,7 +163,7 @@ func TestReferenceValueGradientReplay(t *testing.T) {
 		if math.Abs(exact.Value/want-1) > 1e-9 {
 			t.Errorf("%s %v: value %v want %v", cols[0], x, exact.Value, want)
 		}
-		checkGradient(t, cols[0], exact.Gradient[:], grad)
+		checkGradient(t, cols[0], exact.Gradient, grad)
 	}
 	if rows == 0 {
 		t.Error("no rows replayed")
