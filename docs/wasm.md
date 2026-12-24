@@ -180,6 +180,32 @@ console.log(estimate.value.toPrecision(15), estimate.outOfRange);
 // 199.419237807658 null
 ```
 
+## Measured inputs
+
+Every function of the wrapper also accepts `{ value, stdDev }` records mixed with numbers. The wrapper
+checks for records only after the numeric path finds an argument that is not a number, so a call with
+numbers only is unchanged in signature, declarations, errors and result bits. A record call runs the
+plain call on the values first, then the C library `_propagate` function through the numbered call
+`rm_htconv_wasm_call_u`; the standard deviations go in the list of `rm_htconv_wasm_sds`, and the
+result list holds the value, the deviation, the note and the gradient. `htconv.d.ts` lists the plain
+overload first and the record overload after it.
+
+Plain call and record call side by side:
+
+```js
+const plain = htconv.f64.whitakerSphereNusselt(5000, 0.9, 1.5);
+const r = htconv.f64.whitakerSphereNusselt({ value: 5000, stdDev: 50 }, 0.9, 1.5);
+// plain.value and r.value are the same number; r.stdDev is 0.2741
+```
+
+The records are independent of each other and the result `stdDev` is the square root of the sum of the
+squares of the gradient-weighted deviations. For correlated inputs, take `r.gradient` and calculate
+the variance as the sum of `gradient[i] * gradient[j] * rho[i][j] * s[i] * s[j]` over `i` and `j`.
+A RiceMath `Uncertain` object is rejected because the call would lose its correlations. A
+`near_limit` note appears in `warnings` and in `console.warn`; a jump of the formula throws with the
+reason. `tools/wasm/gen_uncertain_table.py` writes `wasm/src/uncertain_table.inc`, the generated block
+of `htconv.js` and the overloads of `htconv.d.ts`; `wasm/tests/uncertain.mjs` tests them.
+
 ## Rules
 
 - One instance is for one thread. The module has no imports.

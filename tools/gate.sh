@@ -530,7 +530,7 @@ if [ -f target/capi/example.expected ]; then
 fi
 
 step "WebAssembly: npm README example, sections and links"
-node --test wasm/tests/readme.mjs wasm/tests/fin.mjs
+node --test wasm/tests/readme.mjs wasm/tests/fin.mjs wasm/tests/uncertain.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
