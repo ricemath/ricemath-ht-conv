@@ -6,7 +6,7 @@
 
 meas <- function(nominal, sd, atom = paste0("a", format(runif(1), digits = 15)), cov = TRUE) {
   structure(
-    list(v = nominal, a = stats::setNames(sd, atom)),
+    list(v = nominal, a = stats::setNames(sd, atom), bad = if (!is.finite(sd) || sd < 0) sd),
     class = if (cov) "tmeas" else "tnc"
   )
 }
@@ -14,7 +14,7 @@ nominal <- function(x) UseMethod("nominal")
 std_dev <- function(x) UseMethod("std_dev")
 covariance <- function(x, y) UseMethod("covariance")
 nominal.tmeas <- function(x) x$v
-std_dev.tmeas <- function(x) if (length(x$a) == 1L && is.na(x$a)) NaN else sqrt(sum(x$a^2))
+std_dev.tmeas <- function(x) if (!is.null(x$bad)) x$bad else sqrt(sum(x$a^2))
 nominal.tnc <- nominal.tmeas
 std_dev.tnc <- std_dev.tmeas
 covariance.tmeas <- function(x, y) {
