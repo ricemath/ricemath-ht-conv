@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -15,6 +16,7 @@ procedure Uncertain_Tests is
    package Ic is new Ricemath_Ht_Conv.Internal_Classic (Double);
    subtype Real is Long_Float;
    use Ic.U;
+   use Ada.Numerics.Long_Elementary_Functions;
    Path : constant String := "tests/data/uncertain_reference.tsv";
 
    function Field (Line : String; N : Positive) return String;
@@ -138,7 +140,7 @@ begin
                              Name & " gradient" & I'Image);
                      Sum := Sum + (R.Gradient (I) * 0.01 * X (I)) ** 2;
                   end loop;
-                  Assert (Near (R.Std_Dev, Double_Sqrt (Sum)), Name & " sd");
+                  Assert (Near (R.Std_Dev, Sqrt (Sum)), Name & " sd");
                   Rows := Rows + 1;
                end;
             end;
