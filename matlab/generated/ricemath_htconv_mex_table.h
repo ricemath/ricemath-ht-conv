@@ -2,6 +2,14 @@
 #ifndef RICEMATH_HTCONV_MEX_TABLE_H
 #define RICEMATH_HTCONV_MEX_TABLE_H
 #include "ricemath_htconv.h"
+#include "ricemath_ht_conv_uncertain_calls.h"
+static int32_t callu_dittus_boelter_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_dittus_boelter_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], (int32_t)a[2], detail);
+}
 static int32_t call_dittus_boelter_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -23,6 +31,13 @@ static int32_t call_dittus_boelter_nusselt_f32(const double *a, double *value, i
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_gnielinski_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_gnielinski_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_gnielinski_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -46,6 +61,13 @@ static int32_t call_gnielinski_nusselt_f32(const double *a, double *value, int32
     }
     return code;
 }
+static int32_t callu_petukhov_friction_factor(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_petukhov_friction_factor_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_petukhov_friction_factor(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -67,6 +89,13 @@ static int32_t call_petukhov_friction_factor_f32(const double *a, double *value,
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_sieder_tate_turbulent_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_sieder_tate_turbulent_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_sieder_tate_turbulent_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -90,6 +119,13 @@ static int32_t call_sieder_tate_turbulent_nusselt_f32(const double *a, double *v
     }
     return code;
 }
+static int32_t callu_colburn_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_colburn_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_colburn_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -111,6 +147,13 @@ static int32_t call_colburn_nusselt_f32(const double *a, double *value, int32_t 
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_petukhov_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_petukhov_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_petukhov_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -134,6 +177,13 @@ static int32_t call_petukhov_nusselt_f32(const double *a, double *value, int32_t
     }
     return code;
 }
+static int32_t callu_hausen_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_hausen_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_hausen_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -155,6 +205,13 @@ static int32_t call_hausen_nusselt_f32(const double *a, double *value, int32_t *
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_sieder_tate_laminar_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[4] = {a[0], a[1], a[2], a[3]};
+    const double s[4] = {sd[0], sd[1], sd[2], sd[3]};
+    return rm_ht_conv_sieder_tate_laminar_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_sieder_tate_laminar_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -178,6 +235,13 @@ static int32_t call_sieder_tate_laminar_nusselt_f32(const double *a, double *val
     }
     return code;
 }
+static int32_t callu_flat_plate_laminar_local_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_flat_plate_laminar_local_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_flat_plate_laminar_local_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -199,6 +263,13 @@ static int32_t call_flat_plate_laminar_local_nusselt_f32(const double *a, double
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_flat_plate_laminar_average_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_flat_plate_laminar_average_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_flat_plate_laminar_average_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -222,6 +293,13 @@ static int32_t call_flat_plate_laminar_average_nusselt_f32(const double *a, doub
     }
     return code;
 }
+static int32_t callu_flat_plate_turbulent_local_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_flat_plate_turbulent_local_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_flat_plate_turbulent_local_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -243,6 +321,13 @@ static int32_t call_flat_plate_turbulent_local_nusselt_f32(const double *a, doub
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_flat_plate_mixed_average_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_flat_plate_mixed_average_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_flat_plate_mixed_average_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -266,6 +351,13 @@ static int32_t call_flat_plate_mixed_average_nusselt_f32(const double *a, double
     }
     return code;
 }
+static int32_t callu_churchill_ozoe_flat_plate_local_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_ozoe_flat_plate_local_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_churchill_ozoe_flat_plate_local_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -287,6 +379,13 @@ static int32_t call_churchill_ozoe_flat_plate_local_nusselt_f32(const double *a,
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_churchill_bernstein_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_bernstein_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_churchill_bernstein_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -310,6 +409,13 @@ static int32_t call_churchill_bernstein_cylinder_nusselt_f32(const double *a, do
     }
     return code;
 }
+static int32_t callu_zukauskas_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_zukauskas_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_zukauskas_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -331,6 +437,13 @@ static int32_t call_zukauskas_cylinder_nusselt_f32(const double *a, double *valu
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_whitaker_sphere_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_whitaker_sphere_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_whitaker_sphere_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -354,6 +467,13 @@ static int32_t call_whitaker_sphere_nusselt_f32(const double *a, double *value, 
     }
     return code;
 }
+static int32_t callu_churchill_chu_vertical_plate_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_chu_vertical_plate_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_churchill_chu_vertical_plate_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -375,6 +495,13 @@ static int32_t call_churchill_chu_vertical_plate_nusselt_f32(const double *a, do
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_churchill_chu_vertical_plate_laminar_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_chu_vertical_plate_laminar_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_churchill_chu_vertical_plate_laminar_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -398,6 +525,13 @@ static int32_t call_churchill_chu_vertical_plate_laminar_nusselt_f32(const doubl
     }
     return code;
 }
+static int32_t callu_churchill_chu_horizontal_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_chu_horizontal_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_churchill_chu_horizontal_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -419,6 +553,13 @@ static int32_t call_churchill_chu_horizontal_cylinder_nusselt_f32(const double *
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_churchill_sphere_natural_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_sphere_natural_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_churchill_sphere_natural_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -442,6 +583,13 @@ static int32_t call_churchill_sphere_natural_nusselt_f32(const double *a, double
     }
     return code;
 }
+static int32_t callu_horizontal_plate_upper_hot_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_horizontal_plate_upper_hot_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_horizontal_plate_upper_hot_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -463,6 +611,13 @@ static int32_t call_horizontal_plate_upper_hot_nusselt_f32(const double *a, doub
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_horizontal_plate_lower_hot_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_horizontal_plate_lower_hot_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_horizontal_plate_lower_hot_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -486,6 +641,13 @@ static int32_t call_horizontal_plate_lower_hot_nusselt_f32(const double *a, doub
     }
     return code;
 }
+static int32_t callu_hollands_horizontal_enclosure_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_hollands_horizontal_enclosure_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_hollands_horizontal_enclosure_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -507,6 +669,13 @@ static int32_t call_hollands_horizontal_enclosure_nusselt_f32(const double *a, d
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_globe_dropkin_horizontal_enclosure_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_globe_dropkin_horizontal_enclosure_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_globe_dropkin_horizontal_enclosure_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -530,6 +699,13 @@ static int32_t call_globe_dropkin_horizontal_enclosure_nusselt_f32(const double 
     }
     return code;
 }
+static int32_t callu_catton_vertical_enclosure_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_catton_vertical_enclosure_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_catton_vertical_enclosure_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -551,6 +727,13 @@ static int32_t call_catton_vertical_enclosure_nusselt_f32(const double *a, doubl
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_macgregor_emery_vertical_enclosure_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_macgregor_emery_vertical_enclosure_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_macgregor_emery_vertical_enclosure_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -574,6 +757,13 @@ static int32_t call_macgregor_emery_vertical_enclosure_nusselt_f32(const double 
     }
     return code;
 }
+static int32_t callu_concentric_cylinders_conductivity_ratio(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_concentric_cylinders_conductivity_ratio_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_concentric_cylinders_conductivity_ratio(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -596,6 +786,13 @@ static int32_t call_concentric_cylinders_conductivity_ratio_f32(const double *a,
     }
     return code;
 }
+static int32_t callu_concentric_spheres_conductivity_ratio(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_concentric_spheres_conductivity_ratio_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_concentric_spheres_conductivity_ratio(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -617,6 +814,13 @@ static int32_t call_concentric_spheres_conductivity_ratio_f32(const double *a, d
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_zukauskas_tube_bank_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[4] = {a[1], a[2], a[3], a[4]};
+    const double s[4] = {sd[1], sd[2], sd[3], sd[4]};
+    return rm_ht_conv_zukauskas_tube_bank_nusselt_propagate((int32_t)a[0], v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_zukauskas_tube_bank_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -662,6 +866,13 @@ static int32_t call_zukauskas_row_correction_f32(const double *a, double *value,
     }
     return code;
 }
+static int32_t callu_tube_bank_max_velocity_ratio(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[1], a[2]};
+    const double s[2] = {sd[1], sd[2]};
+    return rm_ht_conv_tube_bank_max_velocity_ratio_propagate((int32_t)a[0], v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_tube_bank_max_velocity_ratio(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -683,6 +894,13 @@ static int32_t call_tube_bank_max_velocity_ratio_f32(const double *a, double *va
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_fand_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_fand_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_fand_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -706,6 +924,13 @@ static int32_t call_fand_cylinder_nusselt_f32(const double *a, double *value, in
     }
     return code;
 }
+static int32_t callu_perkins_leppert_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_perkins_leppert_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_perkins_leppert_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -727,6 +952,13 @@ static int32_t call_perkins_leppert_cylinder_nusselt_f32(const double *a, double
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_sanitjai_goldstein_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_sanitjai_goldstein_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_sanitjai_goldstein_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -750,6 +982,13 @@ static int32_t call_sanitjai_goldstein_cylinder_nusselt_f32(const double *a, dou
     }
     return code;
 }
+static int32_t callu_flat_plate_laminar_heat_flux_local_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_flat_plate_laminar_heat_flux_local_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_flat_plate_laminar_heat_flux_local_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -771,6 +1010,13 @@ static int32_t call_flat_plate_laminar_heat_flux_local_nusselt_f32(const double 
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_flat_plate_turbulent_heat_flux_local_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_flat_plate_turbulent_heat_flux_local_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_flat_plate_turbulent_heat_flux_local_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -794,6 +1040,13 @@ static int32_t call_flat_plate_turbulent_heat_flux_local_nusselt_f32(const doubl
     }
     return code;
 }
+static int32_t callu_churchill_ozoe_heat_flux_local_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_churchill_ozoe_heat_flux_local_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_churchill_ozoe_heat_flux_local_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -815,6 +1068,13 @@ static int32_t call_churchill_ozoe_heat_flux_local_nusselt_f32(const double *a, 
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_unheated_start_laminar_factor(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_unheated_start_laminar_factor_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_unheated_start_laminar_factor(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -838,6 +1098,13 @@ static int32_t call_unheated_start_laminar_factor_f32(const double *a, double *v
     }
     return code;
 }
+static int32_t callu_unheated_start_turbulent_factor(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_unheated_start_turbulent_factor_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_unheated_start_turbulent_factor(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -859,6 +1126,13 @@ static int32_t call_unheated_start_turbulent_factor_f32(const double *a, double 
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_seban_shimazaki_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_seban_shimazaki_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_seban_shimazaki_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -882,6 +1156,13 @@ static int32_t call_seban_shimazaki_nusselt_f32(const double *a, double *value, 
     }
     return code;
 }
+static int32_t callu_skupinski_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_skupinski_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_skupinski_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -903,6 +1184,13 @@ static int32_t call_skupinski_nusselt_f32(const double *a, double *value, int32_
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_lyon_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_lyon_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_lyon_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -926,6 +1214,13 @@ static int32_t call_lyon_nusselt_f32(const double *a, double *value, int32_t *oo
     }
     return code;
 }
+static int32_t callu_vdi_laminar_mean_nusselt_t(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_vdi_laminar_mean_nusselt_t_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_vdi_laminar_mean_nusselt_t(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -947,6 +1242,13 @@ static int32_t call_vdi_laminar_mean_nusselt_t_f32(const double *a, double *valu
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_shah_entry_mean_nusselt_t(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_shah_entry_mean_nusselt_t_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_shah_entry_mean_nusselt_t(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -970,6 +1272,13 @@ static int32_t call_shah_entry_mean_nusselt_t_f32(const double *a, double *value
     }
     return code;
 }
+static int32_t callu_shah_london_rectangular_nusselt_t(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_shah_london_rectangular_nusselt_t_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_shah_london_rectangular_nusselt_t(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -991,6 +1300,13 @@ static int32_t call_shah_london_rectangular_nusselt_t_f32(const double *a, doubl
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_shah_london_rectangular_nusselt_h1(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_shah_london_rectangular_nusselt_h1_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_shah_london_rectangular_nusselt_h1(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1014,6 +1330,13 @@ static int32_t call_shah_london_rectangular_nusselt_h1_f32(const double *a, doub
     }
     return code;
 }
+static int32_t callu_rectangular_hydraulic_diameter(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_rectangular_hydraulic_diameter_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_rectangular_hydraulic_diameter(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1035,6 +1358,13 @@ static int32_t call_rectangular_hydraulic_diameter_f32(const double *a, double *
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_haaland_friction_factor(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_haaland_friction_factor_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_haaland_friction_factor(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1058,6 +1388,13 @@ static int32_t call_haaland_friction_factor_f32(const double *a, double *value, 
     }
     return code;
 }
+static int32_t callu_swamee_jain_friction_factor(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_swamee_jain_friction_factor_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_swamee_jain_friction_factor(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1079,6 +1416,13 @@ static int32_t call_swamee_jain_friction_factor_f32(const double *a, double *val
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_colebrook_friction_factor(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_colebrook_friction_factor_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_colebrook_friction_factor(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1102,6 +1446,13 @@ static int32_t call_colebrook_friction_factor_f32(const double *a, double *value
     }
     return code;
 }
+static int32_t callu_mixed_convection_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_mixed_convection_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], (int32_t)a[3], detail);
+}
 static int32_t call_mixed_convection_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1123,6 +1474,13 @@ static int32_t call_mixed_convection_nusselt_f32(const double *a, double *value,
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_richardson_number(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_richardson_number_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_richardson_number(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1146,6 +1504,13 @@ static int32_t call_richardson_number_f32(const double *a, double *value, int32_
     }
     return code;
 }
+static int32_t callu_popiel_churchill_vertical_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_popiel_churchill_vertical_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_popiel_churchill_vertical_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1167,6 +1532,13 @@ static int32_t call_popiel_churchill_vertical_cylinder_nusselt_f32(const double 
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_kuehn_goldstein_horizontal_cylinder_nusselt(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_kuehn_goldstein_horizontal_cylinder_nusselt_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_kuehn_goldstein_horizontal_cylinder_nusselt(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1190,6 +1562,13 @@ static int32_t call_kuehn_goldstein_horizontal_cylinder_nusselt_f32(const double
     }
     return code;
 }
+static int32_t callu_straight_fin_efficiency_adiabatic_tip(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_straight_fin_efficiency_adiabatic_tip_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_straight_fin_efficiency_adiabatic_tip(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1211,6 +1590,13 @@ static int32_t call_straight_fin_efficiency_adiabatic_tip_f32(const double *a, d
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_straight_fin_efficiency_convective_tip(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_straight_fin_efficiency_convective_tip_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_straight_fin_efficiency_convective_tip(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1234,6 +1620,13 @@ static int32_t call_straight_fin_efficiency_convective_tip_f32(const double *a, 
     }
     return code;
 }
+static int32_t callu_pin_fin_efficiency_adiabatic_tip(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[1] = {a[0]};
+    const double s[1] = {sd[0]};
+    return rm_ht_conv_pin_fin_efficiency_adiabatic_tip_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_pin_fin_efficiency_adiabatic_tip(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1255,6 +1648,13 @@ static int32_t call_pin_fin_efficiency_adiabatic_tip_f32(const double *a, double
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_pin_fin_efficiency_convective_tip(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_pin_fin_efficiency_convective_tip_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_pin_fin_efficiency_convective_tip(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1278,6 +1678,13 @@ static int32_t call_pin_fin_efficiency_convective_tip_f32(const double *a, doubl
     }
     return code;
 }
+static int32_t callu_corrected_fin_length(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_corrected_fin_length_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_corrected_fin_length(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1299,6 +1706,13 @@ static int32_t call_corrected_fin_length_f32(const double *a, double *value, int
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_overall_surface_efficiency(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_overall_surface_efficiency_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_overall_surface_efficiency(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1322,6 +1736,13 @@ static int32_t call_overall_surface_efficiency_f32(const double *a, double *valu
     }
     return code;
 }
+static int32_t callu_annular_fin_efficiency_adiabatic_tip(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[2] = {a[0], a[1]};
+    const double s[2] = {sd[0], sd[1]};
+    return rm_ht_conv_annular_fin_efficiency_adiabatic_tip_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
+}
 static int32_t call_annular_fin_efficiency_adiabatic_tip(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
 {
@@ -1343,6 +1764,13 @@ static int32_t call_annular_fin_efficiency_adiabatic_tip_f32(const double *a, do
         *oor = e.out_of_range;
     }
     return code;
+}
+static int32_t callu_annular_fin_efficiency_convective_tip(const double *a, const double *sd, double *out,
+    int32_t *note, rm_htconv_error_detail *detail)
+{
+    const double v[3] = {a[0], a[1], a[2]};
+    const double s[3] = {sd[0], sd[1], sd[2]};
+    return rm_ht_conv_annular_fin_efficiency_convective_tip_propagate(v, s, NULL, &out[0], &out[1], note, &out[2], detail);
 }
 static int32_t call_annular_fin_efficiency_convective_tip(const double *a, double *value, int32_t *oor,
     rm_htconv_error_detail *detail)
@@ -1368,6 +1796,8 @@ static int32_t call_annular_fin_efficiency_convective_tip_f32(const double *a, d
 }
 typedef int32_t (*rm_mex_fn)(const double *, double *, int32_t *,
     rm_htconv_error_detail *);
+typedef int32_t (*rm_mex_ufn)(const double *, const double *, double *,
+    int32_t *, rm_htconv_error_detail *);
 typedef struct rm_mex_entry {
     const char *name;
     int nargs;
@@ -1375,70 +1805,72 @@ typedef struct rm_mex_entry {
     const char *arg_names;
     rm_mex_fn f64;
     rm_mex_fn f32;
+    rm_mex_ufn fu;
+    int nreal;
 } rm_mex_entry;
 static const rm_mex_entry rm_mex_table[] = {
-    {"dittus_boelter_nusselt", 3, "ddi", "re,pr,heat_flow", call_dittus_boelter_nusselt, call_dittus_boelter_nusselt_f32},
-    {"gnielinski_nusselt", 3, "ddd", "re,pr,fd", call_gnielinski_nusselt, call_gnielinski_nusselt_f32},
-    {"petukhov_friction_factor", 1, "d", "re", call_petukhov_friction_factor, call_petukhov_friction_factor_f32},
-    {"sieder_tate_turbulent_nusselt", 3, "ddd", "re,pr,viscosity_ratio", call_sieder_tate_turbulent_nusselt, call_sieder_tate_turbulent_nusselt_f32},
-    {"colburn_nusselt", 2, "dd", "re,pr", call_colburn_nusselt, call_colburn_nusselt_f32},
-    {"petukhov_nusselt", 3, "ddd", "re,pr,fd", call_petukhov_nusselt, call_petukhov_nusselt_f32},
-    {"hausen_nusselt", 3, "ddd", "re,pr,d_over_l", call_hausen_nusselt, call_hausen_nusselt_f32},
-    {"sieder_tate_laminar_nusselt", 4, "dddd", "re,pr,d_over_l,viscosity_ratio", call_sieder_tate_laminar_nusselt, call_sieder_tate_laminar_nusselt_f32},
-    {"flat_plate_laminar_local_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_local_nusselt, call_flat_plate_laminar_local_nusselt_f32},
-    {"flat_plate_laminar_average_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_average_nusselt, call_flat_plate_laminar_average_nusselt_f32},
-    {"flat_plate_turbulent_local_nusselt", 2, "dd", "re,pr", call_flat_plate_turbulent_local_nusselt, call_flat_plate_turbulent_local_nusselt_f32},
-    {"flat_plate_mixed_average_nusselt", 3, "ddd", "re,pr,re_c", call_flat_plate_mixed_average_nusselt, call_flat_plate_mixed_average_nusselt_f32},
-    {"churchill_ozoe_flat_plate_local_nusselt", 2, "dd", "re,pr", call_churchill_ozoe_flat_plate_local_nusselt, call_churchill_ozoe_flat_plate_local_nusselt_f32},
-    {"churchill_bernstein_cylinder_nusselt", 2, "dd", "re,pr", call_churchill_bernstein_cylinder_nusselt, call_churchill_bernstein_cylinder_nusselt_f32},
-    {"zukauskas_cylinder_nusselt", 3, "ddd", "re,pr,pr_wall", call_zukauskas_cylinder_nusselt, call_zukauskas_cylinder_nusselt_f32},
-    {"whitaker_sphere_nusselt", 3, "ddd", "re,pr,viscosity_ratio", call_whitaker_sphere_nusselt, call_whitaker_sphere_nusselt_f32},
-    {"churchill_chu_vertical_plate_nusselt", 2, "dd", "ra,pr", call_churchill_chu_vertical_plate_nusselt, call_churchill_chu_vertical_plate_nusselt_f32},
-    {"churchill_chu_vertical_plate_laminar_nusselt", 2, "dd", "ra,pr", call_churchill_chu_vertical_plate_laminar_nusselt, call_churchill_chu_vertical_plate_laminar_nusselt_f32},
-    {"churchill_chu_horizontal_cylinder_nusselt", 2, "dd", "ra,pr", call_churchill_chu_horizontal_cylinder_nusselt, call_churchill_chu_horizontal_cylinder_nusselt_f32},
-    {"churchill_sphere_natural_nusselt", 2, "dd", "ra,pr", call_churchill_sphere_natural_nusselt, call_churchill_sphere_natural_nusselt_f32},
-    {"horizontal_plate_upper_hot_nusselt", 1, "d", "ra", call_horizontal_plate_upper_hot_nusselt, call_horizontal_plate_upper_hot_nusselt_f32},
-    {"horizontal_plate_lower_hot_nusselt", 1, "d", "ra", call_horizontal_plate_lower_hot_nusselt, call_horizontal_plate_lower_hot_nusselt_f32},
-    {"hollands_horizontal_enclosure_nusselt", 1, "d", "ra", call_hollands_horizontal_enclosure_nusselt, call_hollands_horizontal_enclosure_nusselt_f32},
-    {"globe_dropkin_horizontal_enclosure_nusselt", 2, "dd", "ra,pr", call_globe_dropkin_horizontal_enclosure_nusselt, call_globe_dropkin_horizontal_enclosure_nusselt_f32},
-    {"catton_vertical_enclosure_nusselt", 3, "ddd", "ra,pr,h_over_l", call_catton_vertical_enclosure_nusselt, call_catton_vertical_enclosure_nusselt_f32},
-    {"macgregor_emery_vertical_enclosure_nusselt", 3, "ddd", "ra,pr,h_over_l", call_macgregor_emery_vertical_enclosure_nusselt, call_macgregor_emery_vertical_enclosure_nusselt_f32},
-    {"concentric_cylinders_conductivity_ratio", 3, "ddd", "ra,pr,diameter_ratio", call_concentric_cylinders_conductivity_ratio, call_concentric_cylinders_conductivity_ratio_f32},
-    {"concentric_spheres_conductivity_ratio", 3, "ddd", "ra,pr,diameter_ratio", call_concentric_spheres_conductivity_ratio, call_concentric_spheres_conductivity_ratio_f32},
-    {"zukauskas_tube_bank_nusselt", 5, "idddd", "layout,re,pr,pr_wall,st_over_sl", call_zukauskas_tube_bank_nusselt, call_zukauskas_tube_bank_nusselt_f32},
-    {"zukauskas_row_correction", 2, "iu", "layout,rows", call_zukauskas_row_correction, call_zukauskas_row_correction_f32},
-    {"tube_bank_max_velocity_ratio", 3, "idd", "layout,st_over_d,sl_over_d", call_tube_bank_max_velocity_ratio, call_tube_bank_max_velocity_ratio_f32},
-    {"fand_cylinder_nusselt", 2, "dd", "re,pr", call_fand_cylinder_nusselt, call_fand_cylinder_nusselt_f32},
-    {"perkins_leppert_cylinder_nusselt", 3, "ddd", "re,pr,viscosity_ratio", call_perkins_leppert_cylinder_nusselt, call_perkins_leppert_cylinder_nusselt_f32},
-    {"sanitjai_goldstein_cylinder_nusselt", 2, "dd", "re,pr", call_sanitjai_goldstein_cylinder_nusselt, call_sanitjai_goldstein_cylinder_nusselt_f32},
-    {"flat_plate_laminar_heat_flux_local_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_heat_flux_local_nusselt, call_flat_plate_laminar_heat_flux_local_nusselt_f32},
-    {"flat_plate_turbulent_heat_flux_local_nusselt", 2, "dd", "re,pr", call_flat_plate_turbulent_heat_flux_local_nusselt, call_flat_plate_turbulent_heat_flux_local_nusselt_f32},
-    {"churchill_ozoe_heat_flux_local_nusselt", 2, "dd", "re,pr", call_churchill_ozoe_heat_flux_local_nusselt, call_churchill_ozoe_heat_flux_local_nusselt_f32},
-    {"unheated_start_laminar_factor", 1, "d", "xi_over_x", call_unheated_start_laminar_factor, call_unheated_start_laminar_factor_f32},
-    {"unheated_start_turbulent_factor", 1, "d", "xi_over_x", call_unheated_start_turbulent_factor, call_unheated_start_turbulent_factor_f32},
-    {"seban_shimazaki_nusselt", 1, "d", "pe", call_seban_shimazaki_nusselt, call_seban_shimazaki_nusselt_f32},
-    {"skupinski_nusselt", 1, "d", "pe", call_skupinski_nusselt, call_skupinski_nusselt_f32},
-    {"lyon_nusselt", 1, "d", "pe", call_lyon_nusselt, call_lyon_nusselt_f32},
-    {"vdi_laminar_mean_nusselt_t", 3, "ddd", "re,pr,d_over_l", call_vdi_laminar_mean_nusselt_t, call_vdi_laminar_mean_nusselt_t_f32},
-    {"shah_entry_mean_nusselt_t", 3, "ddd", "re,pr,d_over_l", call_shah_entry_mean_nusselt_t, call_shah_entry_mean_nusselt_t_f32},
-    {"shah_london_rectangular_nusselt_t", 1, "d", "aspect", call_shah_london_rectangular_nusselt_t, call_shah_london_rectangular_nusselt_t_f32},
-    {"shah_london_rectangular_nusselt_h1", 1, "d", "aspect", call_shah_london_rectangular_nusselt_h1, call_shah_london_rectangular_nusselt_h1_f32},
-    {"rectangular_hydraulic_diameter", 2, "dd", "width,height", call_rectangular_hydraulic_diameter, call_rectangular_hydraulic_diameter_f32},
-    {"haaland_friction_factor", 2, "dd", "re,rel_roughness", call_haaland_friction_factor, call_haaland_friction_factor_f32},
-    {"swamee_jain_friction_factor", 2, "dd", "re,rel_roughness", call_swamee_jain_friction_factor, call_swamee_jain_friction_factor_f32},
-    {"colebrook_friction_factor", 2, "dd", "re,rel_roughness", call_colebrook_friction_factor, call_colebrook_friction_factor_f32},
-    {"mixed_convection_nusselt", 4, "dddi", "nu_forced,nu_natural,exponent,assisting", call_mixed_convection_nusselt, call_mixed_convection_nusselt_f32},
-    {"richardson_number", 2, "dd", "gr,re", call_richardson_number, call_richardson_number_f32},
-    {"popiel_churchill_vertical_cylinder_nusselt", 3, "ddd", "ra,pr,l_over_d", call_popiel_churchill_vertical_cylinder_nusselt, call_popiel_churchill_vertical_cylinder_nusselt_f32},
-    {"kuehn_goldstein_horizontal_cylinder_nusselt", 2, "dd", "ra,pr", call_kuehn_goldstein_horizontal_cylinder_nusselt, call_kuehn_goldstein_horizontal_cylinder_nusselt_f32},
-    {"straight_fin_efficiency_adiabatic_tip", 1, "d", "ml", call_straight_fin_efficiency_adiabatic_tip, call_straight_fin_efficiency_adiabatic_tip_f32},
-    {"straight_fin_efficiency_convective_tip", 2, "dd", "ml,tip_parameter", call_straight_fin_efficiency_convective_tip, call_straight_fin_efficiency_convective_tip_f32},
-    {"pin_fin_efficiency_adiabatic_tip", 1, "d", "ml", call_pin_fin_efficiency_adiabatic_tip, call_pin_fin_efficiency_adiabatic_tip_f32},
-    {"pin_fin_efficiency_convective_tip", 2, "dd", "ml,tip_parameter", call_pin_fin_efficiency_convective_tip, call_pin_fin_efficiency_convective_tip_f32},
-    {"corrected_fin_length", 2, "dd", "length,area_over_perimeter", call_corrected_fin_length, call_corrected_fin_length_f32},
-    {"overall_surface_efficiency", 3, "ddd", "fin_efficiency,fin_area,total_area", call_overall_surface_efficiency, call_overall_surface_efficiency_f32},
-    {"annular_fin_efficiency_adiabatic_tip", 2, "dd", "inner_mr,outer_mr", call_annular_fin_efficiency_adiabatic_tip, call_annular_fin_efficiency_adiabatic_tip_f32},
-    {"annular_fin_efficiency_convective_tip", 3, "ddd", "inner_mr,outer_mr,tip_parameter", call_annular_fin_efficiency_convective_tip, call_annular_fin_efficiency_convective_tip_f32},
+    {"dittus_boelter_nusselt", 3, "ddi", "re,pr,heat_flow", call_dittus_boelter_nusselt, call_dittus_boelter_nusselt_f32, callu_dittus_boelter_nusselt, 2},
+    {"gnielinski_nusselt", 3, "ddd", "re,pr,fd", call_gnielinski_nusselt, call_gnielinski_nusselt_f32, callu_gnielinski_nusselt, 3},
+    {"petukhov_friction_factor", 1, "d", "re", call_petukhov_friction_factor, call_petukhov_friction_factor_f32, callu_petukhov_friction_factor, 1},
+    {"sieder_tate_turbulent_nusselt", 3, "ddd", "re,pr,viscosity_ratio", call_sieder_tate_turbulent_nusselt, call_sieder_tate_turbulent_nusselt_f32, callu_sieder_tate_turbulent_nusselt, 3},
+    {"colburn_nusselt", 2, "dd", "re,pr", call_colburn_nusselt, call_colburn_nusselt_f32, callu_colburn_nusselt, 2},
+    {"petukhov_nusselt", 3, "ddd", "re,pr,fd", call_petukhov_nusselt, call_petukhov_nusselt_f32, callu_petukhov_nusselt, 3},
+    {"hausen_nusselt", 3, "ddd", "re,pr,d_over_l", call_hausen_nusselt, call_hausen_nusselt_f32, callu_hausen_nusselt, 3},
+    {"sieder_tate_laminar_nusselt", 4, "dddd", "re,pr,d_over_l,viscosity_ratio", call_sieder_tate_laminar_nusselt, call_sieder_tate_laminar_nusselt_f32, callu_sieder_tate_laminar_nusselt, 4},
+    {"flat_plate_laminar_local_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_local_nusselt, call_flat_plate_laminar_local_nusselt_f32, callu_flat_plate_laminar_local_nusselt, 2},
+    {"flat_plate_laminar_average_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_average_nusselt, call_flat_plate_laminar_average_nusselt_f32, callu_flat_plate_laminar_average_nusselt, 2},
+    {"flat_plate_turbulent_local_nusselt", 2, "dd", "re,pr", call_flat_plate_turbulent_local_nusselt, call_flat_plate_turbulent_local_nusselt_f32, callu_flat_plate_turbulent_local_nusselt, 2},
+    {"flat_plate_mixed_average_nusselt", 3, "ddd", "re,pr,re_c", call_flat_plate_mixed_average_nusselt, call_flat_plate_mixed_average_nusselt_f32, callu_flat_plate_mixed_average_nusselt, 3},
+    {"churchill_ozoe_flat_plate_local_nusselt", 2, "dd", "re,pr", call_churchill_ozoe_flat_plate_local_nusselt, call_churchill_ozoe_flat_plate_local_nusselt_f32, callu_churchill_ozoe_flat_plate_local_nusselt, 2},
+    {"churchill_bernstein_cylinder_nusselt", 2, "dd", "re,pr", call_churchill_bernstein_cylinder_nusselt, call_churchill_bernstein_cylinder_nusselt_f32, callu_churchill_bernstein_cylinder_nusselt, 2},
+    {"zukauskas_cylinder_nusselt", 3, "ddd", "re,pr,pr_wall", call_zukauskas_cylinder_nusselt, call_zukauskas_cylinder_nusselt_f32, callu_zukauskas_cylinder_nusselt, 3},
+    {"whitaker_sphere_nusselt", 3, "ddd", "re,pr,viscosity_ratio", call_whitaker_sphere_nusselt, call_whitaker_sphere_nusselt_f32, callu_whitaker_sphere_nusselt, 3},
+    {"churchill_chu_vertical_plate_nusselt", 2, "dd", "ra,pr", call_churchill_chu_vertical_plate_nusselt, call_churchill_chu_vertical_plate_nusselt_f32, callu_churchill_chu_vertical_plate_nusselt, 2},
+    {"churchill_chu_vertical_plate_laminar_nusselt", 2, "dd", "ra,pr", call_churchill_chu_vertical_plate_laminar_nusselt, call_churchill_chu_vertical_plate_laminar_nusselt_f32, callu_churchill_chu_vertical_plate_laminar_nusselt, 2},
+    {"churchill_chu_horizontal_cylinder_nusselt", 2, "dd", "ra,pr", call_churchill_chu_horizontal_cylinder_nusselt, call_churchill_chu_horizontal_cylinder_nusselt_f32, callu_churchill_chu_horizontal_cylinder_nusselt, 2},
+    {"churchill_sphere_natural_nusselt", 2, "dd", "ra,pr", call_churchill_sphere_natural_nusselt, call_churchill_sphere_natural_nusselt_f32, callu_churchill_sphere_natural_nusselt, 2},
+    {"horizontal_plate_upper_hot_nusselt", 1, "d", "ra", call_horizontal_plate_upper_hot_nusselt, call_horizontal_plate_upper_hot_nusselt_f32, callu_horizontal_plate_upper_hot_nusselt, 1},
+    {"horizontal_plate_lower_hot_nusselt", 1, "d", "ra", call_horizontal_plate_lower_hot_nusselt, call_horizontal_plate_lower_hot_nusselt_f32, callu_horizontal_plate_lower_hot_nusselt, 1},
+    {"hollands_horizontal_enclosure_nusselt", 1, "d", "ra", call_hollands_horizontal_enclosure_nusselt, call_hollands_horizontal_enclosure_nusselt_f32, callu_hollands_horizontal_enclosure_nusselt, 1},
+    {"globe_dropkin_horizontal_enclosure_nusselt", 2, "dd", "ra,pr", call_globe_dropkin_horizontal_enclosure_nusselt, call_globe_dropkin_horizontal_enclosure_nusselt_f32, callu_globe_dropkin_horizontal_enclosure_nusselt, 2},
+    {"catton_vertical_enclosure_nusselt", 3, "ddd", "ra,pr,h_over_l", call_catton_vertical_enclosure_nusselt, call_catton_vertical_enclosure_nusselt_f32, callu_catton_vertical_enclosure_nusselt, 3},
+    {"macgregor_emery_vertical_enclosure_nusselt", 3, "ddd", "ra,pr,h_over_l", call_macgregor_emery_vertical_enclosure_nusselt, call_macgregor_emery_vertical_enclosure_nusselt_f32, callu_macgregor_emery_vertical_enclosure_nusselt, 3},
+    {"concentric_cylinders_conductivity_ratio", 3, "ddd", "ra,pr,diameter_ratio", call_concentric_cylinders_conductivity_ratio, call_concentric_cylinders_conductivity_ratio_f32, callu_concentric_cylinders_conductivity_ratio, 3},
+    {"concentric_spheres_conductivity_ratio", 3, "ddd", "ra,pr,diameter_ratio", call_concentric_spheres_conductivity_ratio, call_concentric_spheres_conductivity_ratio_f32, callu_concentric_spheres_conductivity_ratio, 3},
+    {"zukauskas_tube_bank_nusselt", 5, "idddd", "layout,re,pr,pr_wall,st_over_sl", call_zukauskas_tube_bank_nusselt, call_zukauskas_tube_bank_nusselt_f32, callu_zukauskas_tube_bank_nusselt, 4},
+    {"zukauskas_row_correction", 2, "iu", "layout,rows", call_zukauskas_row_correction, call_zukauskas_row_correction_f32, NULL, 0},
+    {"tube_bank_max_velocity_ratio", 3, "idd", "layout,st_over_d,sl_over_d", call_tube_bank_max_velocity_ratio, call_tube_bank_max_velocity_ratio_f32, callu_tube_bank_max_velocity_ratio, 2},
+    {"fand_cylinder_nusselt", 2, "dd", "re,pr", call_fand_cylinder_nusselt, call_fand_cylinder_nusselt_f32, callu_fand_cylinder_nusselt, 2},
+    {"perkins_leppert_cylinder_nusselt", 3, "ddd", "re,pr,viscosity_ratio", call_perkins_leppert_cylinder_nusselt, call_perkins_leppert_cylinder_nusselt_f32, callu_perkins_leppert_cylinder_nusselt, 3},
+    {"sanitjai_goldstein_cylinder_nusselt", 2, "dd", "re,pr", call_sanitjai_goldstein_cylinder_nusselt, call_sanitjai_goldstein_cylinder_nusselt_f32, callu_sanitjai_goldstein_cylinder_nusselt, 2},
+    {"flat_plate_laminar_heat_flux_local_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_heat_flux_local_nusselt, call_flat_plate_laminar_heat_flux_local_nusselt_f32, callu_flat_plate_laminar_heat_flux_local_nusselt, 2},
+    {"flat_plate_turbulent_heat_flux_local_nusselt", 2, "dd", "re,pr", call_flat_plate_turbulent_heat_flux_local_nusselt, call_flat_plate_turbulent_heat_flux_local_nusselt_f32, callu_flat_plate_turbulent_heat_flux_local_nusselt, 2},
+    {"churchill_ozoe_heat_flux_local_nusselt", 2, "dd", "re,pr", call_churchill_ozoe_heat_flux_local_nusselt, call_churchill_ozoe_heat_flux_local_nusselt_f32, callu_churchill_ozoe_heat_flux_local_nusselt, 2},
+    {"unheated_start_laminar_factor", 1, "d", "xi_over_x", call_unheated_start_laminar_factor, call_unheated_start_laminar_factor_f32, callu_unheated_start_laminar_factor, 1},
+    {"unheated_start_turbulent_factor", 1, "d", "xi_over_x", call_unheated_start_turbulent_factor, call_unheated_start_turbulent_factor_f32, callu_unheated_start_turbulent_factor, 1},
+    {"seban_shimazaki_nusselt", 1, "d", "pe", call_seban_shimazaki_nusselt, call_seban_shimazaki_nusselt_f32, callu_seban_shimazaki_nusselt, 1},
+    {"skupinski_nusselt", 1, "d", "pe", call_skupinski_nusselt, call_skupinski_nusselt_f32, callu_skupinski_nusselt, 1},
+    {"lyon_nusselt", 1, "d", "pe", call_lyon_nusselt, call_lyon_nusselt_f32, callu_lyon_nusselt, 1},
+    {"vdi_laminar_mean_nusselt_t", 3, "ddd", "re,pr,d_over_l", call_vdi_laminar_mean_nusselt_t, call_vdi_laminar_mean_nusselt_t_f32, callu_vdi_laminar_mean_nusselt_t, 3},
+    {"shah_entry_mean_nusselt_t", 3, "ddd", "re,pr,d_over_l", call_shah_entry_mean_nusselt_t, call_shah_entry_mean_nusselt_t_f32, callu_shah_entry_mean_nusselt_t, 3},
+    {"shah_london_rectangular_nusselt_t", 1, "d", "aspect", call_shah_london_rectangular_nusselt_t, call_shah_london_rectangular_nusselt_t_f32, callu_shah_london_rectangular_nusselt_t, 1},
+    {"shah_london_rectangular_nusselt_h1", 1, "d", "aspect", call_shah_london_rectangular_nusselt_h1, call_shah_london_rectangular_nusselt_h1_f32, callu_shah_london_rectangular_nusselt_h1, 1},
+    {"rectangular_hydraulic_diameter", 2, "dd", "width,height", call_rectangular_hydraulic_diameter, call_rectangular_hydraulic_diameter_f32, callu_rectangular_hydraulic_diameter, 2},
+    {"haaland_friction_factor", 2, "dd", "re,rel_roughness", call_haaland_friction_factor, call_haaland_friction_factor_f32, callu_haaland_friction_factor, 2},
+    {"swamee_jain_friction_factor", 2, "dd", "re,rel_roughness", call_swamee_jain_friction_factor, call_swamee_jain_friction_factor_f32, callu_swamee_jain_friction_factor, 2},
+    {"colebrook_friction_factor", 2, "dd", "re,rel_roughness", call_colebrook_friction_factor, call_colebrook_friction_factor_f32, callu_colebrook_friction_factor, 2},
+    {"mixed_convection_nusselt", 4, "dddi", "nu_forced,nu_natural,exponent,assisting", call_mixed_convection_nusselt, call_mixed_convection_nusselt_f32, callu_mixed_convection_nusselt, 3},
+    {"richardson_number", 2, "dd", "gr,re", call_richardson_number, call_richardson_number_f32, callu_richardson_number, 2},
+    {"popiel_churchill_vertical_cylinder_nusselt", 3, "ddd", "ra,pr,l_over_d", call_popiel_churchill_vertical_cylinder_nusselt, call_popiel_churchill_vertical_cylinder_nusselt_f32, callu_popiel_churchill_vertical_cylinder_nusselt, 3},
+    {"kuehn_goldstein_horizontal_cylinder_nusselt", 2, "dd", "ra,pr", call_kuehn_goldstein_horizontal_cylinder_nusselt, call_kuehn_goldstein_horizontal_cylinder_nusselt_f32, callu_kuehn_goldstein_horizontal_cylinder_nusselt, 2},
+    {"straight_fin_efficiency_adiabatic_tip", 1, "d", "ml", call_straight_fin_efficiency_adiabatic_tip, call_straight_fin_efficiency_adiabatic_tip_f32, callu_straight_fin_efficiency_adiabatic_tip, 1},
+    {"straight_fin_efficiency_convective_tip", 2, "dd", "ml,tip_parameter", call_straight_fin_efficiency_convective_tip, call_straight_fin_efficiency_convective_tip_f32, callu_straight_fin_efficiency_convective_tip, 2},
+    {"pin_fin_efficiency_adiabatic_tip", 1, "d", "ml", call_pin_fin_efficiency_adiabatic_tip, call_pin_fin_efficiency_adiabatic_tip_f32, callu_pin_fin_efficiency_adiabatic_tip, 1},
+    {"pin_fin_efficiency_convective_tip", 2, "dd", "ml,tip_parameter", call_pin_fin_efficiency_convective_tip, call_pin_fin_efficiency_convective_tip_f32, callu_pin_fin_efficiency_convective_tip, 2},
+    {"corrected_fin_length", 2, "dd", "length,area_over_perimeter", call_corrected_fin_length, call_corrected_fin_length_f32, callu_corrected_fin_length, 2},
+    {"overall_surface_efficiency", 3, "ddd", "fin_efficiency,fin_area,total_area", call_overall_surface_efficiency, call_overall_surface_efficiency_f32, callu_overall_surface_efficiency, 3},
+    {"annular_fin_efficiency_adiabatic_tip", 2, "dd", "inner_mr,outer_mr", call_annular_fin_efficiency_adiabatic_tip, call_annular_fin_efficiency_adiabatic_tip_f32, callu_annular_fin_efficiency_adiabatic_tip, 2},
+    {"annular_fin_efficiency_convective_tip", 3, "ddd", "inner_mr,outer_mr,tip_parameter", call_annular_fin_efficiency_convective_tip, call_annular_fin_efficiency_convective_tip_f32, callu_annular_fin_efficiency_convective_tip, 3},
 };
 #define RM_MEX_COUNT 62
 #endif

@@ -105,6 +105,36 @@ end
 ricemath:htconv:invalid_input
 ```
 
+## Measured inputs
+
+Plain calls do not change. A call with numbers only keeps its signature, its errors, its result
+type and its result bits, and it never looks at a struct. Only when an argument is not a number does
+the function look for a scalar struct with the two fields `value` and `std_dev`. Structs and numbers
+may be mixed in the original argument order. A fixed choice such as `heat_flow` stays a plain number.
+A struct array is an error. A measured call takes scalars.
+
+Plain call and measured call side by side:
+
+```matlab
+plain = ricemath.htconv.whitaker_sphere_nusselt(5000, 0.9, 1.5);
+r = ricemath.htconv.whitaker_sphere_nusselt(struct('value', 5000, 'std_dev', 50), 0.9, 1.5);
+% plain.value and r.value are the same number
+% r.std_dev is the deviation and r.gradient lists d value / d input
+```
+
+The structs are independent of each other. The result `std_dev` is the square root of the sum of
+the squares of the gradient-weighted deviations; an input given as a plain number adds zero. For
+inputs that are correlated, take `r.gradient` and calculate the variance as `g' * C * g`, where `C`
+holds the covariances `rho(i, j) * s(i) * s(j)`.
+
+The result also has `out_of_range`, `warnings` and `unavailable`. A `near_limit` note is a MATLAB
+warning with the identifier `ricemath:htconv:near_limit`, and the name of the input is in the text
+and in `warnings`. A jump of the formula with no usable output raises an error with the reason. A
+negative, infinite or NaN `std_dev` raises `ricemath:htconv:bad_std_dev` and the message names the
+input and `std_dev`. A RiceMath `Uncertain` handle that was stored in a plain `double` cannot be
+recognized: the number looks like any other number and the correlations are lost without a message.
+Pass structs or numbers, and use the gradient for correlated inputs.
+
 ## Functions
 
 All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each call returns a scalar struct with two fields:
