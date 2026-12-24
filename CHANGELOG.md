@@ -26,6 +26,8 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows; the normal archives stay baseline.
+
 - Python: 19 more functions with the C names, each in the f64 and `_f32` forms and with uncertain inputs: the heat flux plate forms and the unheated start factors, the Fand, Perkins-Leppert and Sanitjai-Goldstein cylinder forms, the Colebrook, Haaland and Swamee-Jain friction factors, the Lyon, Seban-Shimazaki and Skupinski liquid-metal forms, the VDI and Shah mean entry forms, the two Shah-London rectangular duct forms and the rectangular hydraulic diameter. The Python package now has 50 functions.
 
 - Rust: straight, annular and pin fin efficiencies with adiabatic and convective tips, corrected fin length, and overall surface efficiency.

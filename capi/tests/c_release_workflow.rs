@@ -182,3 +182,31 @@ fn archive_scripts_pack_reproducibly() {
         String::from_utf8_lossy(&result.stderr)
     );
 }
+
+#[test]
+fn c_archives_have_ten_entries_levels_and_no_fma() {
+    // Given the workflow, when read, then it has 10 matrix entries, the level flags and the count 10.
+    let workflow = read(".github/workflows/c-release.yml").expect("read C release workflow");
+    let matrix = workflow
+        .split("        include:\n")
+        .nth(1)
+        .and_then(|rest| rest.split("    runs-on:").next())
+        .expect("matrix");
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(workflow.contains("RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(workflow.contains("-arch=$arch -host_arch=$arch"));
+    assert!(workflow.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(workflow.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(workflow.contains("built and not run"));
+    assert!(workflow.contains("RICEMATH_HT_CONV_LIB=\"$PWD/$PACKAGE/lib/$SHARED\""));
+    let docs = read("docs/c-api.md").expect("read C guide");
+    let normal = docs.find("| Normal, recommended").expect("normal row");
+    assert!(normal < docs.find("| Fixed level").expect("level row"));
+    assert!(docs.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
