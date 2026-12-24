@@ -6,7 +6,7 @@ import (
 )
 
 // Given valid inputs for each numerical-gradient function, when the plain, U and Propagate forms run, then nominal bits agree, omitted and identity correlation agree and exact inputs give zero standard deviation.
-func TestNumericUncertainForms(t *testing.T) {
+func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of every function
 	cases := []struct {
 		name  string
 		vals  []float64
@@ -19,9 +19,7 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return ConcentricCylindersConductivityRatio(x[0], x[1], x[2])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ConcentricCylindersConductivityRatioPropagate(v, s, c)
-			},
+			ConcentricCylindersConductivityRatioPropagate[float64],
 		},
 		{
 			"ConcentricSpheresConductivityRatio",
@@ -29,65 +27,49 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return ConcentricSpheresConductivityRatio(x[0], x[1], x[2])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ConcentricSpheresConductivityRatioPropagate(v, s, c)
-			},
+			ConcentricSpheresConductivityRatioPropagate[float64],
 		},
 		{
 			"ChurchillBernsteinCylinderNusselt",
 			[]float64{5000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return ChurchillBernsteinCylinderNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ChurchillBernsteinCylinderNusseltPropagate(v, s, c)
-			},
+			ChurchillBernsteinCylinderNusseltPropagate[float64],
 		},
 		{
 			"ZukauskasCylinderNusselt",
 			[]float64{5000.0, 0.7, 0.8},
 			func(x []float64) (Estimate[float64], error) { return ZukauskasCylinderNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ZukauskasCylinderNusseltPropagate(v, s, c)
-			},
+			ZukauskasCylinderNusseltPropagate[float64],
 		},
 		{
 			"WhitakerSphereNusselt",
 			[]float64{5000.0, 0.7, 1.1},
 			func(x []float64) (Estimate[float64], error) { return WhitakerSphereNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return WhitakerSphereNusseltPropagate(v, s, c)
-			},
+			WhitakerSphereNusseltPropagate[float64],
 		},
 		{
 			"FandCylinderNusselt",
 			[]float64{5000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return FandCylinderNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return FandCylinderNusseltPropagate(v, s, c)
-			},
+			FandCylinderNusseltPropagate[float64],
 		},
 		{
 			"PerkinsLeppertCylinderNusselt",
 			[]float64{5000.0, 0.7, 1.1},
 			func(x []float64) (Estimate[float64], error) { return PerkinsLeppertCylinderNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return PerkinsLeppertCylinderNusseltPropagate(v, s, c)
-			},
+			PerkinsLeppertCylinderNusseltPropagate[float64],
 		},
 		{
 			"SanitjaiGoldsteinCylinderNusselt",
 			[]float64{5000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return SanitjaiGoldsteinCylinderNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return SanitjaiGoldsteinCylinderNusseltPropagate(v, s, c)
-			},
+			SanitjaiGoldsteinCylinderNusseltPropagate[float64],
 		},
 		{
 			"HollandsHorizontalEnclosureNusselt",
 			[]float64{100000.0},
 			func(x []float64) (Estimate[float64], error) { return HollandsHorizontalEnclosureNusselt(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return HollandsHorizontalEnclosureNusseltPropagate(v, s, c)
-			},
+			HollandsHorizontalEnclosureNusseltPropagate[float64],
 		},
 		{
 			"GlobeDropkinHorizontalEnclosureNusselt",
@@ -95,17 +77,13 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return GlobeDropkinHorizontalEnclosureNusselt(x[0], x[1])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return GlobeDropkinHorizontalEnclosureNusseltPropagate(v, s, c)
-			},
+			GlobeDropkinHorizontalEnclosureNusseltPropagate[float64],
 		},
 		{
 			"CattonVerticalEnclosureNusselt",
 			[]float64{100000.0, 0.7, 10.0},
 			func(x []float64) (Estimate[float64], error) { return CattonVerticalEnclosureNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return CattonVerticalEnclosureNusseltPropagate(v, s, c)
-			},
+			CattonVerticalEnclosureNusseltPropagate[float64],
 		},
 		{
 			"MacgregorEmeryVerticalEnclosureNusselt",
@@ -113,65 +91,49 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return MacgregorEmeryVerticalEnclosureNusselt(x[0], x[1], x[2])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return MacgregorEmeryVerticalEnclosureNusseltPropagate(v, s, c)
-			},
+			MacgregorEmeryVerticalEnclosureNusseltPropagate[float64],
 		},
 		{
 			"StraightFinEfficiencyAdiabaticTip",
 			[]float64{1.2},
 			func(x []float64) (Estimate[float64], error) { return StraightFinEfficiencyAdiabaticTip(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return StraightFinEfficiencyAdiabaticTipPropagate(v, s, c)
-			},
+			StraightFinEfficiencyAdiabaticTipPropagate[float64],
 		},
 		{
 			"StraightFinEfficiencyConvectiveTip",
 			[]float64{1.2, 0.3},
 			func(x []float64) (Estimate[float64], error) { return StraightFinEfficiencyConvectiveTip(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return StraightFinEfficiencyConvectiveTipPropagate(v, s, c)
-			},
+			StraightFinEfficiencyConvectiveTipPropagate[float64],
 		},
 		{
 			"PinFinEfficiencyAdiabaticTip",
 			[]float64{1.2},
 			func(x []float64) (Estimate[float64], error) { return PinFinEfficiencyAdiabaticTip(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return PinFinEfficiencyAdiabaticTipPropagate(v, s, c)
-			},
+			PinFinEfficiencyAdiabaticTipPropagate[float64],
 		},
 		{
 			"PinFinEfficiencyConvectiveTip",
 			[]float64{1.2, 0.3},
 			func(x []float64) (Estimate[float64], error) { return PinFinEfficiencyConvectiveTip(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return PinFinEfficiencyConvectiveTipPropagate(v, s, c)
-			},
+			PinFinEfficiencyConvectiveTipPropagate[float64],
 		},
 		{
 			"CorrectedFinLength",
 			[]float64{0.05, 0.002},
 			func(x []float64) (Estimate[float64], error) { return CorrectedFinLength(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return CorrectedFinLengthPropagate(v, s, c)
-			},
+			CorrectedFinLengthPropagate[float64],
 		},
 		{
 			"OverallSurfaceEfficiency",
 			[]float64{0.8, 0.5, 0.6},
 			func(x []float64) (Estimate[float64], error) { return OverallSurfaceEfficiency(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return OverallSurfaceEfficiencyPropagate(v, s, c)
-			},
+			OverallSurfaceEfficiencyPropagate[float64],
 		},
 		{
 			"AnnularFinEfficiencyAdiabaticTip",
 			[]float64{0.5, 1.5},
 			func(x []float64) (Estimate[float64], error) { return AnnularFinEfficiencyAdiabaticTip(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return AnnularFinEfficiencyAdiabaticTipPropagate(v, s, c)
-			},
+			AnnularFinEfficiencyAdiabaticTipPropagate[float64],
 		},
 		{
 			"AnnularFinEfficiencyConvectiveTip",
@@ -179,127 +141,97 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return AnnularFinEfficiencyConvectiveTip(x[0], x[1], x[2])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return AnnularFinEfficiencyConvectiveTipPropagate(v, s, c)
-			},
+			AnnularFinEfficiencyConvectiveTipPropagate[float64],
 		},
 		{
 			"HorizontalPlateUpperHotNusselt",
 			[]float64{100000.0},
 			func(x []float64) (Estimate[float64], error) { return HorizontalPlateUpperHotNusselt(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return HorizontalPlateUpperHotNusseltPropagate(v, s, c)
-			},
+			HorizontalPlateUpperHotNusseltPropagate[float64],
 		},
 		{
 			"HorizontalPlateLowerHotNusselt",
 			[]float64{100000.0},
 			func(x []float64) (Estimate[float64], error) { return HorizontalPlateLowerHotNusselt(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return HorizontalPlateLowerHotNusseltPropagate(v, s, c)
-			},
+			HorizontalPlateLowerHotNusseltPropagate[float64],
 		},
 		{
 			"SiederTateTurbulentNusselt",
 			[]float64{5000.0, 0.7, 1.1},
 			func(x []float64) (Estimate[float64], error) { return SiederTateTurbulentNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return SiederTateTurbulentNusseltPropagate(v, s, c)
-			},
+			SiederTateTurbulentNusseltPropagate[float64],
 		},
 		{
 			"ColburnNusselt",
 			[]float64{5000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return ColburnNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ColburnNusseltPropagate(v, s, c)
-			},
+			ColburnNusseltPropagate[float64],
 		},
 		{
 			"PetukhovNusselt",
 			[]float64{5000.0, 0.7, 0.03},
 			func(x []float64) (Estimate[float64], error) { return PetukhovNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return PetukhovNusseltPropagate(v, s, c)
-			},
+			PetukhovNusseltPropagate[float64],
 		},
 		{
 			"SebanShimazakiNusselt",
 			[]float64{50.0},
 			func(x []float64) (Estimate[float64], error) { return SebanShimazakiNusselt(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return SebanShimazakiNusseltPropagate(v, s, c)
-			},
+			SebanShimazakiNusseltPropagate[float64],
 		},
 		{
 			"SkupinskiNusselt",
 			[]float64{50.0},
 			func(x []float64) (Estimate[float64], error) { return SkupinskiNusselt(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return SkupinskiNusseltPropagate(v, s, c)
-			},
+			SkupinskiNusseltPropagate[float64],
 		},
 		{
 			"LyonNusselt",
 			[]float64{50.0},
 			func(x []float64) (Estimate[float64], error) { return LyonNusselt(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) { return LyonNusseltPropagate(v, s, c) },
+			LyonNusseltPropagate[float64],
 		},
 		{
 			"HausenNusselt",
 			[]float64{5000.0, 0.7, 0.05},
 			func(x []float64) (Estimate[float64], error) { return HausenNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return HausenNusseltPropagate(v, s, c)
-			},
+			HausenNusseltPropagate[float64],
 		},
 		{
 			"SiederTateLaminarNusselt",
 			[]float64{5000.0, 0.7, 0.05, 1.1},
 			func(x []float64) (Estimate[float64], error) { return SiederTateLaminarNusselt(x[0], x[1], x[2], x[3]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return SiederTateLaminarNusseltPropagate(v, s, c)
-			},
+			SiederTateLaminarNusseltPropagate[float64],
 		},
 		{
 			"VdiLaminarMeanNusseltT",
 			[]float64{5000.0, 0.7, 0.05},
 			func(x []float64) (Estimate[float64], error) { return VdiLaminarMeanNusseltT(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return VdiLaminarMeanNusseltTPropagate(v, s, c)
-			},
+			VdiLaminarMeanNusseltTPropagate[float64],
 		},
 		{
 			"ShahEntryMeanNusseltT",
 			[]float64{5000.0, 0.7, 0.05},
 			func(x []float64) (Estimate[float64], error) { return ShahEntryMeanNusseltT(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ShahEntryMeanNusseltTPropagate(v, s, c)
-			},
+			ShahEntryMeanNusseltTPropagate[float64],
 		},
 		{
 			"ShahLondonRectangularNusseltT",
 			[]float64{0.5},
 			func(x []float64) (Estimate[float64], error) { return ShahLondonRectangularNusseltT(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ShahLondonRectangularNusseltTPropagate(v, s, c)
-			},
+			ShahLondonRectangularNusseltTPropagate[float64],
 		},
 		{
 			"ShahLondonRectangularNusseltH1",
 			[]float64{0.5},
 			func(x []float64) (Estimate[float64], error) { return ShahLondonRectangularNusseltH1(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ShahLondonRectangularNusseltH1Propagate(v, s, c)
-			},
+			ShahLondonRectangularNusseltH1Propagate[float64],
 		},
 		{
 			"RectangularHydraulicDiameter",
 			[]float64{0.02, 0.01},
 			func(x []float64) (Estimate[float64], error) { return toEst(RectangularHydraulicDiameter(x[0], x[1])) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return RectangularHydraulicDiameterPropagate(v, s, c)
-			},
+			RectangularHydraulicDiameterPropagate[float64],
 		},
 		{
 			"DittusBoelterNusselt",
@@ -313,49 +245,37 @@ func TestNumericUncertainForms(t *testing.T) {
 			"GnielinskiNusselt",
 			[]float64{5000.0, 0.7, 0.03},
 			func(x []float64) (Estimate[float64], error) { return GnielinskiNusselt(x[0], x[1], x[2]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return GnielinskiNusseltPropagate(v, s, c)
-			},
+			GnielinskiNusseltPropagate[float64],
 		},
 		{
 			"PetukhovFrictionFactor",
 			[]float64{5000.0},
 			func(x []float64) (Estimate[float64], error) { return PetukhovFrictionFactor(x[0]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return PetukhovFrictionFactorPropagate(v, s, c)
-			},
+			PetukhovFrictionFactorPropagate[float64],
 		},
 		{
 			"HaalandFrictionFactor",
 			[]float64{5000.0, 0.001},
 			func(x []float64) (Estimate[float64], error) { return HaalandFrictionFactor(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return HaalandFrictionFactorPropagate(v, s, c)
-			},
+			HaalandFrictionFactorPropagate[float64],
 		},
 		{
 			"SwameeJainFrictionFactor",
 			[]float64{5000.0, 0.001},
 			func(x []float64) (Estimate[float64], error) { return SwameeJainFrictionFactor(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return SwameeJainFrictionFactorPropagate(v, s, c)
-			},
+			SwameeJainFrictionFactorPropagate[float64],
 		},
 		{
 			"ColebrookFrictionFactor",
 			[]float64{5000.0, 0.001},
 			func(x []float64) (Estimate[float64], error) { return ColebrookFrictionFactor(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ColebrookFrictionFactorPropagate(v, s, c)
-			},
+			ColebrookFrictionFactorPropagate[float64],
 		},
 		{
 			"ChurchillChuVerticalPlateNusselt",
 			[]float64{100000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return ChurchillChuVerticalPlateNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ChurchillChuVerticalPlateNusseltPropagate(v, s, c)
-			},
+			ChurchillChuVerticalPlateNusseltPropagate[float64],
 		},
 		{
 			"ChurchillChuVerticalPlateLaminarNusselt",
@@ -363,25 +283,19 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return ChurchillChuVerticalPlateLaminarNusselt(x[0], x[1])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ChurchillChuVerticalPlateLaminarNusseltPropagate(v, s, c)
-			},
+			ChurchillChuVerticalPlateLaminarNusseltPropagate[float64],
 		},
 		{
 			"ChurchillChuHorizontalCylinderNusselt",
 			[]float64{100000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return ChurchillChuHorizontalCylinderNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ChurchillChuHorizontalCylinderNusseltPropagate(v, s, c)
-			},
+			ChurchillChuHorizontalCylinderNusseltPropagate[float64],
 		},
 		{
 			"ChurchillSphereNaturalNusselt",
 			[]float64{100000.0, 0.7},
 			func(x []float64) (Estimate[float64], error) { return ChurchillSphereNaturalNusselt(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return ChurchillSphereNaturalNusseltPropagate(v, s, c)
-			},
+			ChurchillSphereNaturalNusseltPropagate[float64],
 		},
 		{
 			"MixedConvectionNusselt",
@@ -395,9 +309,7 @@ func TestNumericUncertainForms(t *testing.T) {
 			"RichardsonNumber",
 			[]float64{1000000.0, 5000.0},
 			func(x []float64) (Estimate[float64], error) { return RichardsonNumber(x[0], x[1]) },
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return RichardsonNumberPropagate(v, s, c)
-			},
+			RichardsonNumberPropagate[float64],
 		},
 		{
 			"PopielChurchillVerticalCylinderNusselt",
@@ -405,9 +317,7 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return PopielChurchillVerticalCylinderNusselt(x[0], x[1], x[2])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return PopielChurchillVerticalCylinderNusseltPropagate(v, s, c)
-			},
+			PopielChurchillVerticalCylinderNusseltPropagate[float64],
 		},
 		{
 			"KuehnGoldsteinHorizontalCylinderNusselt",
@@ -415,9 +325,7 @@ func TestNumericUncertainForms(t *testing.T) {
 			func(x []float64) (Estimate[float64], error) {
 				return KuehnGoldsteinHorizontalCylinderNusselt(x[0], x[1])
 			},
-			func(v, s []float64, c [][]float64) (Uncertain[float64], error) {
-				return KuehnGoldsteinHorizontalCylinderNusseltPropagate(v, s, c)
-			},
+			KuehnGoldsteinHorizontalCylinderNusseltPropagate[float64],
 		},
 		{
 			"ZukauskasTubeBankNusselt",
@@ -474,6 +382,19 @@ func TestNumericUncertainForms(t *testing.T) {
 		}
 		if _, err := tc.prop(tc.vals[:len(tc.vals)-1], sds, nil); err == nil {
 			t.Errorf("%s: short slice accepted", tc.name)
+		}
+	}
+}
+
+// Given a smooth function with a known derivative, when numGrad runs, then each slope agrees to 1e-9.
+func TestNumGradKnownSlopes(t *testing.T) {
+	f := func(x []float64) (Estimate[float64], error) {
+		return Estimate[float64]{Value: x[0] * x[0] * math.Sin(x[1])}, nil
+	}
+	g := numGrad([]float64{3, 0.7}, f)
+	for i, w := range []float64{6 * math.Sin(0.7), 9 * math.Cos(0.7)} {
+		if math.Abs(g[i]-w) > 1e-9*math.Abs(w) {
+			t.Errorf("slope %d = %v, want %v", i, g[i], w)
 		}
 	}
 }

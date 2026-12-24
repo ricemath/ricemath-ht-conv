@@ -1,7 +1,7 @@
 package htconv
 
 // numericPorts lists the numerical-gradient U and Propagate forms by Rust name.
-func numericPorts() map[string]any {
+func numericPorts() map[string]any { //nolint:funlen // one literal list of full names
 	return map[string]any{
 		"concentric_cylinders_conductivity_ratio_u":              ConcentricCylindersConductivityRatioU[float64],
 		"concentric_cylinders_conductivity_ratio_propagate":      ConcentricCylindersConductivityRatioPropagate[float64],
