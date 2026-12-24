@@ -49,7 +49,7 @@ def uncertain_call(name: str, params: list, fixed: tuple[list[str], list[str]]) 
     """Return the C text of the measured call of one function (scalar, independent inputs)."""
     index = {n: i for i, (n, _k) in enumerate(params)}
     reals = [i for i, (_n, k) in enumerate(params) if k == "d"]
-    pre, post = (["(int32_t)a[%d]" % index[n] for n in side] for side in fixed)
+    pre, post = ([f"(int32_t)a[{index[n]}]" for n in side] for side in fixed)
     count = len(reals)
     values = ", ".join(f"a[{i}]" for i in reals)
     sds = ", ".join(f"sd[{i}]" for i in reals)
