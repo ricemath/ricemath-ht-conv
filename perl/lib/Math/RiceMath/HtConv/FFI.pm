@@ -92,7 +92,8 @@ sub _platypus {
 # Calls the independent-input _propagate export. Returns value, std_dev, note, gradient list.
 # A fixed choice (undef: none) goes before the arrays when $pre is true, else after the gradient.
 sub call_propagate {
-    my ( $c_name, $is_f32, $input_names, $choice, $pre, $values, $sds ) = @_;
+    my ( $c_name, $is_f32, $spec ) = @_;
+    my ( $input_names, $choice, $pre, $values, $sds ) = @{$spec}{qw(inputs choice pre values sds)};
     my $platypus = _platypus();
     my $float    = $is_f32 ? 'float' : 'double';
     my $letter   = $is_f32 ? 'f'     : 'd';
@@ -142,6 +143,44 @@ sub _bad_argument {
     );
 }
 
+sub _read_measured {
+    my ( $arg, $arg_name ) = @_;
+    return ( $arg, 0 ) if !ref $arg;
+    if ( _is_uncertain_object($arg) ) {
+        _bad_argument( $arg_name,
+            'RiceMath Uncertain objects are not accepted: they carry correlations that this '
+                . 'call would lose; pass { value => ..., std_dev => ... } records or numbers, '
+                . 'and use the gradient for correlated inputs' );
+    }
+    if ( ref $arg eq 'HASH' && exists $arg->{value} && exists $arg->{std_dev} ) {
+        my ( $v, $s ) = @{$arg}{qw(value std_dev)};
+        _bad_argument( $arg_name, 'the nominal value must be a number' )
+            if !defined $v || ref $v || !looks_like_number($v);
+        _bad_argument( "$arg_name.std_dev", 'std_dev must be a number' )
+            if !defined $s || ref $s || !looks_like_number($s);
+        return ( $v, $s );
+    }
+    return _bad_argument( $arg_name,
+        'an argument must be a number or a { value => ..., std_dev => ... } record' );
+}
+
+# Reports the note of a result: carp for near_limit, an error when the output is unavailable.
+sub _report_note {
+    my ( $public, $note, $inputs ) = @_;
+    my $kind  = $note & 255;
+    my $input = $note >> 8 ? $inputs->[ ( $note >> 8 ) - 1 ] : undef;
+    my @warnings;
+    if ( $kind == 1 ) {
+        push @warnings, { kind => 'near_limit', input => $input // q{} };
+        carp "htconv $public: near_limit" . ( defined $input ? " on input $input" : q{} );
+    }
+    elsif ( $kind == 2 ) {
+        croak "htconv $public: no usable output: seam jump"
+            . ( defined $input ? " near input $input" : q{} );
+    }
+    return \@warnings;
+}
+
 # Measured call: arguments are numbers or { value => ..., std_dev => ... } records, in the plain order.
 sub measured_call {
     my ( $name, $is_f32, $arg_names, @args ) = @_;
@@ -156,29 +195,9 @@ sub measured_call {
             next;
         }
         push @inputs, $arg_name;
-        if ( !ref $arg ) {
-            push @values, $arg;
-            push @sds,    0;
-        }
-        elsif ( _is_uncertain_object($arg) ) {
-            _bad_argument( $arg_name,
-                'RiceMath Uncertain objects are not accepted: they carry correlations that this '
-                    . 'call would lose; pass { value => ..., std_dev => ... } records or numbers, '
-                    . 'and use the gradient for correlated inputs' );
-        }
-        elsif ( ref $arg eq 'HASH' && exists $arg->{value} && exists $arg->{std_dev} ) {
-            my ( $v, $s ) = @{$arg}{qw(value std_dev)};
-            _bad_argument( $arg_name, 'the nominal value must be a number' )
-                if !defined $v || ref $v || !looks_like_number($v);
-            _bad_argument( "$arg_name.std_dev", 'std_dev must be a number' )
-                if !defined $s || ref $s || !looks_like_number($s);
-            push @values, $v;
-            push @sds,    $s;
-        }
-        else {
-            _bad_argument( $arg_name,
-                'an argument must be a number or a { value => ..., std_dev => ... } record' );
-        }
+        my ( $v, $sd ) = _read_measured( $arg, $arg_name );
+        push @values, $v;
+        push @sds,    $sd;
     }
 
     # The nominal values go through the plain call first, so a bad nominal fails as a plain call.
@@ -186,27 +205,23 @@ sub measured_call {
     my @real = @values;
     splice @real, $choice_at, 1 if defined $choice_at;
     my $c_name = "rm_ht_conv_${name}" . ( $is_f32 ? '_f32' : q{} ) . '_propagate';
-    my ( $value, $std_dev, $note, @gradient )
-        = call_propagate( $c_name, $is_f32, \@inputs, $choice, ( $choice_at // 1 ) == 0, \@real, \@sds );
-    my ( @warnings, %unavailable );
-    my $kind  = $note & 255;
-    my $input = $note >> 8 ? $inputs[ ( $note >> 8 ) - 1 ] : undef;
-    if ( $kind == 1 ) {
-        push @warnings, { kind => 'near_limit', input => $input // q{} };
-        carp "htconv $public: near_limit" . ( defined $input ? " on input $input" : q{} );
-    }
-    elsif ( $kind == 2 ) {
-        my $why = 'seam jump' . ( defined $input ? " near input $input" : q{} );
-        %unavailable = ( value => $why, std_dev => $why, gradient => $why );
-        croak "htconv $public: no usable output: $why";
-    }
+    my ( $value, $std_dev, $note, @gradient ) = call_propagate(
+        $c_name, $is_f32,
+        {   inputs => \@inputs,
+            choice => $choice,
+            pre    => ( $choice_at // 1 ) == 0,
+            values => \@real,
+            sds    => \@sds
+        }
+    );
+    my $warnings = _report_note( $public, $note, \@inputs );
     return {
         value        => $value,
         std_dev      => $std_dev,
         gradient     => \@gradient,
         out_of_range => $plain->{out_of_range},
-        warnings     => \@warnings,
-        unavailable  => \%unavailable,
+        warnings     => $warnings,
+        unavailable  => {},
     };
 }
 1;

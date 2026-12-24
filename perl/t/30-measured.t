@@ -22,8 +22,9 @@ my ( @plain_args, @propagate_args, $note );
         return { value => 2 * $args[0], out_of_range => 0 };
     };
     *Math::RiceMath::HtConv::FFI::call_propagate = sub {
-        my ( $c_name, $is_f32, $inputs, $choice, $pre, $values, $sds ) = @_;
-        @propagate_args = ( $c_name, $inputs, $choice, $pre, $values, $sds );
+        my ( $c_name, $is_f32, $spec ) = @_;
+        my ( $values, $sds ) = @{$spec}{qw(values sds)};
+        @propagate_args = ( $c_name, $spec->{inputs}, $spec->{choice}, $spec->{pre}, $values, $sds );
         return ( 2 * $values->[0], 2 * $sds->[0], $note, 2, 0 );
     };
 }
