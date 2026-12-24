@@ -2386,7 +2386,7 @@ The library was compared with an mpmath oracle at 70 digits. The report [docs/va
 
 ## Release notes
 
-- **0.1.1 (2026-12-08):** the Perl module `Math::RiceMath::HtConv` 0.1.1 is in this repository with 54 functions in f64 and f32. It is not on CPAN. Build it from a checkout as the Install section shows.
+- **0.1.1 (2026-12-08):** the Perl module `Math::RiceMath::HtConv` 0.1.1 is in this repository with 54 functions in f64 and f32. Version 0.1.2 is on CPAN: `cpanm Math::RiceMath::HtConv`. Version 0.1.1 was not on CPAN; build it from a checkout as the Install section shows.
 
 For the full list, read [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md).
 
