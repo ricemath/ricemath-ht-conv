@@ -155,3 +155,6 @@ domain, so the plain function has no value on the other side:
 - The short-gap branch of `annular_fin_efficiency_*` (`delta < min(0.01, 0.01 outer_mr)`, `src/fin.rs`) is a series form of the same Bessel formula. The `_u` forms calculate the step at run time (rounding only, so a corner). At `inner_mr == outer_mr` the plain value is 1; the slope there is a one-sided limit that is not calculated, so an input with a standard deviation makes the output unavailable.
 - `dittus_boelter_nusselt` selects the exponent by `HeatFlow` (0.4 or 0.3, `src/internal_turbulent.rs:76`); this is a choice of the caller, not a seam of a real input.
 
+## Excel
+
+The Excel add-in and the XLL have a twin with `_U` at the end of its name for each in-scope function that Excel already has (61 of 62). A cell holds one number, so the same name cannot return a standard deviation. `ZUKAUSKAS_ROW_CORRECTION` takes only a whole row count, so it has no `_U` twin. The functions are written by `tools/excel/gen_excel_u.mjs` and checked against `tests/data/uncertain_reference.tsv` in `excel/tests/uncertain.test.ts` and in the XLL harness.
