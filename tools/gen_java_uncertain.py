@@ -30,7 +30,9 @@ def main():
         name, args = m.group(1), m.group(2)
         if name.endswith("_f32"):
             continue
-        u = re.search(r"rm_ht_conv_%s_u\(([^)]*)\);" % name, header).group(1)
+        found = re.search(f"rm_ht_conv_{name}_u\\(([^)]*)\\);", header)
+        assert found, name
+        u = found.group(1)
         inputs = re.findall(r"const rm_measured \*(\w+)", u)
         fixed = re.search(r"int32_t (\w+),", args)
         place = 0
@@ -42,7 +44,7 @@ def main():
         choice = [p[1] for p in params if p[0] == "int"]
         assert len(reals) == len(inputs), name
         assert len(choice) == (1 if fixed else 0) or jname == "zukauskasRowCorrection", name
-        names = ", ".join('"%s"' % i for i in inputs)
+        names = ", ".join(f'"{i}"' for i in inputs)
         call_fixed = choice[0] if fixed else "0"
         arrays = "double[] value, double[] stdDev, double[][] correlation"
         sig_plain = []
@@ -60,10 +62,8 @@ def main():
             sig_array = [arrays]
         sig_array = ", ".join(sig_array)
         sig_plain = ", ".join(sig_plain)
-        doc_fixed = "     * @param %s the fixed choice\n" % choice[0] if fixed else ""
-        doc_plain = "".join("     * @param %s measured input\n" % r for r in reals)
-        order = [p[1] for p in params]
-        measured_args = ", ".join(reals)
+        doc_fixed = f"     * @param {choice[0]} the fixed choice\n" if fixed else ""
+        doc_plain = "".join(f"     * @param {r} measured input\n" for r in reals)
         vals = ", ".join(r + ".value()" for r in reals)
         devs = ", ".join(r + ".stdDev()" for r in reals)
         arr_doc = (
