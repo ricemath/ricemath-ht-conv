@@ -67,6 +67,8 @@ def write_js(rows, inc, props) -> None:
     dts_path = ROOT / "wasm/js/htconv.d.ts"
     out = []
     for line in dts_path.read_text().splitlines():
+        if line.endswith("): MeasuredEstimate;"):
+            continue
         out.append(line)
         m = re.match(r"^    (\w+)\((.*)\): Estimate;$", line)
         if m and m.group(1) in member_of.values() and m.group(1) != "call":
