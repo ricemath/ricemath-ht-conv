@@ -3567,3 +3567,21 @@ ok 15 - Given the user pages, when checked, then the plain call comes first and 
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/ht-conv	5.744s
+ok  	ricemath.com/ht-conv/cgo	1.599s
+?   	ricemath.com/ht-conv/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/ht-conv	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/ht-conv/cgo
+cpu: 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz
+BenchmarkZukauskasTubeBankNusseltGo-16                 	       1	      8017 ns/op
+BenchmarkZukauskasTubeBankNusseltCgo-16                	       1	     20530 ns/op
+BenchmarkConcentricCylindersConductivityRatioGo-16     	       1	      6210 ns/op
+BenchmarkConcentricCylindersConductivityRatioCgo-16    	       1	     18808 ns/op
+PASS
+ok  	ricemath.com/ht-conv/cgo	0.076s
+?   	ricemath.com/ht-conv/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
