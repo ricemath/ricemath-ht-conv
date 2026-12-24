@@ -86,8 +86,7 @@ function [v, s] = read_measured(a, input, is_fixed)
         v = double(a);
     elseif isstruct(a) && ~isscalar(a)
         error('ricemath:htconv:invalid_input', '%s: struct arrays are not accepted', input);
-    elseif isstruct(a) && ~is_fixed && isfield(a, 'value') && isfield(a, 'std_dev') ...
-            && numel(fieldnames(a)) == 2
+    elseif isstruct(a) && ~is_fixed && isequal(sort(fieldnames(a)), {'std_dev'; 'value'})
         [v, s] = read_fields(a, input);
     else
         error('ricemath:htconv:invalid_input', ...
