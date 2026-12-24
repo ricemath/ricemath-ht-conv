@@ -16,7 +16,7 @@ The library returns a value and warns you when an input is outside the range of 
 
 ## Install
 
-The Go package has no release yet, so `go get` does not work today. Build it from a checkout of the repository:
+Install version 0.1.2 with `go get ricemath.com/ht-conv@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-ht-conv.git

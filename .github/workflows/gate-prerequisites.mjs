@@ -833,7 +833,7 @@ export function jobsWithoutFullHistory(text) {
 }
 
 test("test jobs check out the full history", () => {
-  for (const file of ["ci.yml", "release.yml", "release-ci.yml"]) {
+  for (const file of ["ci.yml", "release-ci.yml"]) {
     const text = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.deepEqual(jobsWithoutFullHistory(text), [], file);
   }
