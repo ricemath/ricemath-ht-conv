@@ -21,8 +21,11 @@ for program in replay errors fin; do
 done
 cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -A "-include $root/cobol/copy/htconv_abi.h" -I cobol/copy -o target/cobol/nusselt cobol/examples/nusselt.cob \
   "$lib" -ldl -lpthread -lm
+cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -A "-include $root/cobol/copy/htconv_abi.h -include $root/cobol/copy/htconv_u_abi.h" -I cobol/copy -o target/cobol/uncertain cobol/examples/uncertain.cob \
+  "$lib" -ldl -lpthread -lm
 RICEMATH_HT_CONV_RESULTS="$root/target/cobol/fixture_results.tsv" target/cobol/replay
 target/cobol/errors
 target/cobol/fin
 target/cobol/nusselt | diff - cobol/examples/nusselt.out
+target/cobol/uncertain | diff - cobol/examples/uncertain.out
 echo "cobol tests ok"
