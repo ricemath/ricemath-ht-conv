@@ -2,13 +2,15 @@ package Math::RiceMath::HtConv::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(carp croak);
-use Scalar::Util qw(blessed looks_like_number);
+use Carp                          qw(carp croak);
+use Scalar::Util                  qw(blessed looks_like_number);
 use Math::RiceMath::HtConv::Error ();
 our $VERSION = 'v0.1.2';
-my @KIND_CLASS
-    = ( undef, 'InvalidInput', 'NoValue', 'OutOfRange', 'NullPointer', 'Panic', 'UnknownError',
-    'BadStdDev', 'BadCorrelation', );
+my @KIND_CLASS = (
+    undef,         'InvalidInput', 'NoValue',      'OutOfRange',
+    'NullPointer', 'Panic',        'UnknownError', 'BadStdDev',
+    'BadCorrelation',
+);
 
 # Record layouts as the C header: detail is code, set, three u64, two doubles, field[32], reason[128].
 my $DETAIL_PACK   = 'l L Q Q Q d d Z32 Z128';
@@ -38,9 +40,8 @@ sub _throw_code {
     );
     if ( $input_names && defined $args{position} && defined $input_names->[ $args{position} ] ) {
         my $input = $input_names->[ $args{position} ];
-        $args{field} = $field eq 'std_dev' ? "$input.std_dev" : $input;
-        $args{message}
-            = join q{: }, $args{kind_name}, $args{field}, $reason;
+        $args{field}   = $field eq 'std_dev' ? "$input.std_dev" : $input;
+        $args{message} = join q{: }, $args{kind_name}, $args{field}, $reason;
     }
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
@@ -105,25 +106,30 @@ sub call_propagate {
     my $out_n    = "\0" x 4;
     my $out_g    = "\0" x ( $count * ( $is_f32 ? 4 : 8 ) );
     my $detail   = "\0" x $DETAIL_SIZE;
-    my @pointers = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] }
-        ( $value_in, $sd_in );
+    my @pointers = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } ( $value_in, $sd_in );
     push @pointers, undef;
-    push @pointers, map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] }
+    push @pointers,
+        map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] }
         ( $out_v, $out_s, $out_n, $out_g, $detail );
     my $detail_ptr = pop @pointers;
-    my $fn         = $function{$c_name} //= $platypus->function(
+    my $fn = $function{$c_name} //= $platypus->function(
         $c_name => [
-            ( defined $choice && $pre  ? ('sint32') : () ),
+            ( defined $choice && $pre ? ('sint32') : () ),
             ('opaque') x 7,
-            ( defined $choice && !$pre ? ('sint32') : () ), 'opaque'
+            ( defined $choice && !$pre ? ('sint32') : () ),
+            'opaque'
         ] => 'sint32'
     );
     my @call = ( defined $choice && $pre ) ? ( $choice, @pointers ) : @pointers;
     push @call, $choice if defined $choice && !$pre;
     my $code = $fn->( @call, $detail_ptr );
     _throw_code( $code, $detail, $input_names ) if $code != 0;
-    return ( unpack( $letter, $out_v ), unpack( $letter, $out_s ), unpack( 'l', $out_n ),
-        unpack( "$letter*", $out_g ) );
+    return (
+        unpack( $letter,    $out_v ),
+        unpack( $letter,    $out_s ),
+        unpack( 'l',        $out_n ),
+        unpack( "$letter*", $out_g )
+    );
 }
 
 sub _is_uncertain_object {
@@ -148,7 +154,7 @@ sub _read_measured {
     return ( $arg, 0 ) if !ref $arg;
     if ( _is_uncertain_object($arg) ) {
         _bad_argument( $arg_name,
-            'RiceMath Uncertain objects are not accepted: they carry correlations that this '
+                  'RiceMath Uncertain objects are not accepted: they carry correlations that this '
                 . 'call would lose; pass { value => ..., std_dev => ... } records or numbers, '
                 . 'and use the gradient for correlated inputs' );
     }
@@ -202,7 +208,7 @@ sub measured_call {
 
     # The nominal values go through the plain call first, so a bad nominal fails as a plain call.
     my $plain = call_estimate( "rm_htconv_$public", $is_f32, $arg_names, @values );
-    my @real = @values;
+    my @real  = @values;
     splice @real, $choice_at, 1 if defined $choice_at;
     my $c_name = "rm_ht_conv_${name}" . ( $is_f32 ? '_f32' : q{} ) . '_propagate';
     my ( $value, $std_dev, $note, @gradient ) = call_propagate(
