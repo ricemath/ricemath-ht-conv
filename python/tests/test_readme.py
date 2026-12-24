@@ -95,9 +95,13 @@ def test_signatures_and_input_tables_match_stubs() -> None:
     """Given the stubs, when each section is checked, then signatures and inputs agree."""
     text = README.read_text(encoding="utf-8")
     stubs = ast.parse((ROOT / "python/pyrmathhtconv/__init__.pyi").read_text(encoding="utf-8"))
+    seen: set[str] = set()
     for node in stubs.body:
         if not isinstance(node, ast.FunctionDef) or node.name.endswith("_f32"):
             continue
+        if node.name in seen:
+            continue
+        seen.add(node.name)
         part = text.split(f"\n### `{node.name}`\n", 1)[1].split("\n### ", 1)[0]
         arguments = []
         for arg in node.args.args:

@@ -629,7 +629,7 @@ sys.exit(
     "/wheel-venv/" not in pyrmathhtconv.__file__
     or native.__name__ != "pyrmathhtconv._native_pyo3"
     or "/wheel-venv/" not in native.__file__
-    or pyrmathhtconv.colburn_nusselt is not native.colburn_nusselt
+    or pyrmathhtconv.colburn_nusselt.__wrapped__ is not native.colburn_nusselt
 )' || fail "wheel: pyrmathhtconv._native_pyo3 of the wheel is not the module in use"
   env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_HT_CONV_RESULTS="$wheel_root/target/python/fixture_results.tsv" \

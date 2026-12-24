@@ -1490,6 +1490,8 @@ A function raises an exception for an input that it cannot use. Each exception c
 | `NoValueError` | `ArithmeticError` | The formula has no positive finite value. |
 | `OutOfRangeError` | `ArithmeticError` | The core gives a range error. |
 | `LibraryNotFoundError` | `OSError` | The native library does not load. |
+| `NearLimitWarning` | `UserWarning` | A measured input is within two standard deviations of a limit or a corner. |
+| `UncertainEstimate` | `dataclass` | Result with a measured value, the range report and the `unavailable` map. |
 
 An input outside the validity range is not an error. The function gives a value, and `out_of_range` names the first group that is out of range: `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_over_sl`, `pe`, `gz` or `other`.
 
