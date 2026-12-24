@@ -127,6 +127,7 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
     os.chdir(directory)
     Path('capi/include').mkdir(parents=True)
     for name in ('Cargo.toml', 'capi/Cargo.toml', 'capi/include/ricemath_htconv.h',
+                 'capi/include/ricemath_ht_conv_uncertain.h', 'capi/include/ricemath_ht_conv_uncertain_calls.h',
                  'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
         Path(name).write_bytes((root / name).read_bytes())
     os.environ.update(GITHUB_ENV=str(Path('env').resolve()),
@@ -155,7 +156,8 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
         exec(pack, {})
         assert hashlib.sha256(archive.read_bytes()).digest() == first
         expected = {f'{name}/{path}' for path in
-                    ('include/ricemath_htconv.h', 'lib/' + shared, 'lib/' + static,
+                    ('include/ricemath_htconv.h', 'include/ricemath_ht_conv_uncertain.h',
+                     'include/ricemath_ht_conv_uncertain_calls.h', 'lib/' + shared, 'lib/' + static,
                      'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE')}
         packed = zipfile.ZipFile(archive) if extension == '.zip' else tarfile.open(archive)
         with packed:
