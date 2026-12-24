@@ -1,2 +1,3 @@
 Added fetch-depth 0 to test-job checkouts (ci, release check, release-ci native/musl/emulated); added jobsWithoutFullHistory + 2 tests. Gate run next.
 - 2026-12-24T04:16:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release-ci.yml, .github/workflows/release.yml, docs/worker-notes/demand-7e0190a5fd624d89ac4bf3db9b45db99.md.
+- 2026-12-24T04:17:09Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/release-ci.yml, .github/workflows/release.yml, docs/worker-notes/demand-7e0190a5fd624d89ac4bf3db9b45db99.md.
