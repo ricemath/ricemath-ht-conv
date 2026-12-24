@@ -2,11 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp                        qw(croak);
+use Carp qw(croak);
 use File::Spec;
 use FindBin                     qw($Bin);
 use Math::RiceMath::HtConv      ();
 use Math::RiceMath::HtConv::FFI ();
+
 BEGIN {
     require Test2::V0;
     Test2::V0->import();
@@ -24,7 +25,8 @@ my ( @plain_args, @propagate_args, $note );
     *Math::RiceMath::HtConv::FFI::call_propagate = sub {
         my ( $c_name, $is_f32, $spec ) = @_;
         my ( $values, $sds ) = @{$spec}{qw(values sds)};
-        @propagate_args = ( $c_name, $spec->{inputs}, $spec->{choice}, $spec->{pre}, $values, $sds );
+        @propagate_args
+            = ( $c_name, $spec->{inputs}, $spec->{choice}, $spec->{pre}, $values, $sds );
         return ( 2 * $values->[0], 2 * $sds->[0], $note, 2, 0 );
     };
 }
@@ -33,8 +35,8 @@ my ( @plain_args, @propagate_args, $note );
 {
     @propagate_args = ();
     my $r = Math::RiceMath::HtConv::colburn_nusselt( 5, 0.7 );
-    is( $r, { value => 10, out_of_range => 0 }, 'plain result unchanged' );
-    is( \@propagate_args, [], 'no propagate call' );
+    is( $r,               { value => 10, out_of_range => 0 }, 'plain result unchanged' );
+    is( \@propagate_args, [],                                 'no propagate call' );
 }
 
 # Given records mixed with numbers, when called, then value, deviation and gradient come back in order.
@@ -96,8 +98,8 @@ SKIP: {
         my ( $intro, $later ) = split /^ ## [ ] Measured [ ] inputs /xms, $text, 2;
         unlike( $intro, qr/std_dev|uncertain/ixms, 'plain introduction has no uncertainty terms' );
         like( $later, qr/Plain[ ]calls[ ]do[ ]not[ ]change/xms, 'plain calls unchanged' );
-        like( $later, qr/records[ ]are[ ]independent/xms,   'independence stated' );
-        like( $later, qr/g\[\$i\]/xms,                  'correlated variance uses the gradient' );
+        like( $later, qr/records[ ]are[ ]independent/xms,       'independence stated' );
+        like( $later, qr/g\[\$i\]/xms, 'correlated variance uses the gradient' );
     }
 }
 done_testing;
