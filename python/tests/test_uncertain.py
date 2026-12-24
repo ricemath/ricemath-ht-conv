@@ -9,10 +9,9 @@ import sys
 import warnings
 from pathlib import Path
 
+import pyrmathhtconv as ht
 import pytest
 from test_internal_flow import require
-
-import pyrmathhtconv as ht
 
 ROOT = Path(__file__).resolve().parents[2]
 CHOICES = {

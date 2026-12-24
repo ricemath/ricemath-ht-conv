@@ -8,6 +8,7 @@ attributes `nominal` and `std_dev`; a callable `covariance(other)` is optional. 
 
 import ctypes as ct
 import functools
+import importlib
 import math
 import warnings
 from collections.abc import Callable
@@ -41,7 +42,7 @@ def _is_measured(value: object) -> bool:
 
 
 def _has_measured(value: object) -> bool:
-    """A measured object, or a batch (a list or an array) that holds one."""
+    """Tell whether this is a measured object, or a batch (a list or an array) that holds one."""
     if _is_measured(value):
         return True
     if isinstance(value, str | bytes) or not hasattr(value, "__iter__"):
@@ -57,10 +58,12 @@ def _number(value: object, what: str) -> float:
         raise TypeError(message) from None
 
 
-def _prepare(library: ct.CDLL, symbol: str, real: type, layout_first: bool, fixed: bool) -> Any:
+def _prepare(
+    library: ct.CDLL, symbol: str, real: type, *, layout_first: bool, fixed: bool
+) -> Callable[..., int]:
     function = getattr(library, symbol)
     if symbol not in _PREPARED:
-        from ._native import ErrorDetail
+        ErrorDetail = importlib.import_module("._native", __package__).ErrorDetail
 
         pointer = ct.POINTER
         choice = [ct.c_int32] if fixed else []
@@ -133,7 +136,9 @@ def dispatch(
     """Evaluate `name` with measured inputs, or re-raise the plain `refusal`."""
     if not any(_has_measured(v) for v in (*args, *kwargs.values())):
         raise refusal
-    from . import _errors, _functions, _native
+    _errors = importlib.import_module("._errors", __package__)
+    _functions = importlib.import_module("._functions", __package__)
+    _native = importlib.import_module("._native", __package__)
 
     f32 = name.endswith("_f32")
     params = _functions.FUNCTIONS[name[:-4] if f32 else name]
@@ -147,7 +152,7 @@ def dispatch(
     real = ct.c_float if f32 else ct.c_double
     fixed = [int(bound[p]) for p in params if p in _FIXED]
     layout_first = "layout" in params
-    function = _prepare(_native.LIB, symbol, real, layout_first, bool(fixed))
+    function = _prepare(_native.LIB, symbol, real, layout_first=layout_first, fixed=bool(fixed))
     corr = _correlation(objects, std)
     out_value, out_std, out_note, out_grad = real(), real(), ct.c_int32(), (real * n)()
     detail = _native.ErrorDetail()
@@ -193,4 +198,5 @@ def plain_first(function: Callable[..., Any], name: str) -> Callable[..., Any]:
         except (TypeError, ct.ArgumentError) as refusal:
             return dispatch(name, function, args, kwargs, refusal)
 
+    wrapper.__annotations__ = dict(function.__annotations__)
     return wrapper
