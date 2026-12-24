@@ -245,10 +245,9 @@ def check_guide(root: Path) -> list[str]:
     if "](numbers-with-an-uncertainty.md)" not in (root / "docs/guide/index.md").read_text(
             encoding="utf-8"):
         faults.append("docs/guide/index.md: link to the uncertainty guide is missing")
-    for page in ("docs/pages/functions.md", "python/README.md", "r/README.md", "README.md"):
-        if "docs/guide/numbers-with-an-uncertainty.md" not in (root / page).read_text(
-                encoding="utf-8"):
-            faults.append(f"{page}: link to the uncertainty guide is missing")
+    linked = ("docs/pages/functions.md", "python/README.md", "r/README.md", "README.md")
+    faults += [f"{page}: link to the uncertainty guide is missing" for page in linked
+               if GUIDE not in (root / page).read_text(encoding="utf-8")]
     return faults
 
 
