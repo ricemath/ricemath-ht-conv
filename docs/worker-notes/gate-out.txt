@@ -2051,3 +2051,48 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo clippy and cargo test --features simd (AVX2 kernels)
     Checking ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.57s
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.52s
+     Running tests/batch.rs (target/debug/build/ricemath-ht-conv/eb7488ed06862caa/out/batch-eb7488ed06862caa)
+
+running 4 tests
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test both_kernels_equal_scalar ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+== batch benchmark document checks
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running benches/batch.rs (target/debug/build/ricemath-ht-conv/b66e01fd53c79440/out/batch-b66e01fd53c79440)
+
+running 1 test
+test benchmark_document_has_complete_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+== cargo clippy and batch tests for aarch64 (NEON kernels)
+   Compiling libm v0.2.16
+    Checking ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.79s
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.85s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-ht-conv/fb4333e0cc80ca25/out/batch-fb4333e0cc80ca25)
+
+running 4 tests
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test neon_kernel_equals_scalar ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
