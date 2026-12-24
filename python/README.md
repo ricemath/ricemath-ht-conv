@@ -398,7 +398,7 @@ Estimate(value=222.10747210037653, out_of_range=None)
 
 ### `colebrook_friction_factor`
 
-- **In plain words:** Tells you how much pressure a rough tube loses to wall friction in turbulent flow. It gives the Darcy friction factor by the Colebrook method.
+- **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
 
 - **Call:** `colebrook_friction_factor(re: float, rel_roughness: float) -> Estimate`. The `colebrook_friction_factor_f32` function has the same arguments and calculates in binary32.
 
@@ -435,7 +435,7 @@ Estimate(value=0.022174535944515076, out_of_range=None)
 
 ### `haaland_friction_factor`
 
-- **In plain words:** Tells you how much pressure a rough tube loses to wall friction in turbulent flow. It gives the Darcy friction factor by the Haaland method.
+- **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
 
 - **Call:** `haaland_friction_factor(re: float, rel_roughness: float) -> Estimate`. The `haaland_friction_factor_f32` function has the same arguments and calculates in binary32.
 
@@ -472,7 +472,7 @@ Estimate(value=0.02196621401407662, out_of_range=None)
 
 ### `swamee_jain_friction_factor`
 
-- **In plain words:** Tells you how much pressure a rough tube loses to wall friction in turbulent flow. It gives the Darcy friction factor by the Swamee and Jain method.
+- **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
 
 - **Call:** `swamee_jain_friction_factor(re: float, rel_roughness: float) -> Estimate`. The `swamee_jain_friction_factor_f32` function has the same arguments and calculates in binary32.
 
@@ -509,7 +509,7 @@ Estimate(value=0.02234241216395183, out_of_range=None)
 
 ### `lyon_nusselt`
 
-- **In plain words:** Tells you how well heat moves from the wall of a tube to a liquid metal in turbulent flow, with the same heat flux along the wall.
+- **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
 
 - **Call:** `lyon_nusselt(pe: float) -> Estimate`. The `lyon_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -545,7 +545,7 @@ Estimate(value=13.279716078773951, out_of_range=None)
 
 ### `seban_shimazaki_nusselt`
 
-- **In plain words:** Tells you how well heat moves from the wall of a tube to a liquid metal in turbulent flow, with the same wall temperature.
+- **In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
 
 - **Call:** `seban_shimazaki_nusselt(pe: float) -> Estimate`. The `seban_shimazaki_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -581,7 +581,7 @@ Estimate(value=11.279716078773951, out_of_range=None)
 
 ### `skupinski_nusselt`
 
-- **In plain words:** Tells you how well heat moves from the wall of a tube to a liquid metal in turbulent flow, with the same heat flux along the wall.
+- **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
 
 - **Call:** `skupinski_nusselt(pe: float) -> Estimate`. The `skupinski_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -696,7 +696,7 @@ Estimate(value=10.015477811811785, out_of_range=None)
 
 ### `vdi_laminar_mean_nusselt_t`
 
-- **In plain words:** Tells you how well heat moves in a short tube, in smooth flow at constant wall temperature, where the flow still develops. It gives the mean over the tube length.
+- **In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
 
 - **Call:** `vdi_laminar_mean_nusselt_t(re: float, pr: float, d_over_l: float) -> Estimate`. The `vdi_laminar_mean_nusselt_t_f32` function has the same arguments and calculates in binary32.
 
@@ -734,7 +734,7 @@ Estimate(value=12.623989874098486, out_of_range=None)
 
 ### `shah_entry_mean_nusselt_t`
 
-- **In plain words:** Tells you how well heat moves in a short tube, in smooth flow at constant wall temperature, where the flow has a developed velocity profile. It gives the mean over the tube length.
+- **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
 
 - **Call:** `shah_entry_mean_nusselt_t(re: float, pr: float, d_over_l: float) -> Estimate`. The `shah_entry_mean_nusselt_t_f32` function has the same arguments and calculates in binary32.
 
@@ -772,7 +772,7 @@ Estimate(value=10.6813874522848, out_of_range=None)
 
 ### `shah_london_rectangular_nusselt_t`
 
-- **In plain words:** Tells you how well heat moves in a rectangular duct in smooth, fully developed flow, at constant wall temperature.
+- **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
 
 - **Call:** `shah_london_rectangular_nusselt_t(aspect: float) -> Estimate`. The `shah_london_rectangular_nusselt_t_f32` function has the same arguments and calculates in binary32.
 
@@ -808,7 +808,7 @@ Estimate(value=3.3887368750000006, out_of_range=None)
 
 ### `shah_london_rectangular_nusselt_h1`
 
-- **In plain words:** Tells you how well heat moves in a rectangular duct in smooth, fully developed flow, with constant heat flux along the tube and constant temperature around it.
+- **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
 
 - **Call:** `shah_london_rectangular_nusselt_h1(aspect: float) -> Estimate`. The `shah_london_rectangular_nusselt_h1_f32` function has the same arguments and calculates in binary32.
 
@@ -844,7 +844,7 @@ Estimate(value=4.125812203124999, out_of_range=None)
 
 ### `rectangular_hydraulic_diameter`
 
-- **In plain words:** Gives the length that stands for the width of a rectangular duct. Use it for `re` and for the Nusselt number of such a duct.
+- **In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
 
 - **Call:** `rectangular_hydraulic_diameter(width: float, height: float) -> Estimate`. The `rectangular_hydraulic_diameter_f32` function has the same arguments and calculates in binary32.
 
@@ -1069,7 +1069,7 @@ Estimate(value=22.550902789486457, out_of_range=None)
 
 ### `churchill_ozoe_heat_flux_local_nusselt`
 
-- **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow when the wall gives the same heat flux everywhere. Use it for any fluid, also liquid metals.
+- **In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
 
 - **Call:** `churchill_ozoe_heat_flux_local_nusselt(re: float, pr: float) -> Estimate`. The `churchill_ozoe_heat_flux_local_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1106,7 +1106,7 @@ Estimate(value=127.41261307319887, out_of_range=None)
 
 ### `flat_plate_laminar_heat_flux_local_nusselt`
 
-- **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow when the wall gives the same heat flux everywhere. Use it for air, water and oils.
+- **In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
 
 - **Call:** `flat_plate_laminar_heat_flux_local_nusselt(re: float, pr: float) -> Estimate`. The `flat_plate_laminar_heat_flux_local_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1143,7 +1143,7 @@ Estimate(value=127.19329420553836, out_of_range=None)
 
 ### `flat_plate_turbulent_heat_flux_local_nusselt`
 
-- **In plain words:** Tells you how well heat moves at one spot of a flat plate in rough, whirling flow when the wall gives the same heat flux everywhere.
+- **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
 
 - **Call:** `flat_plate_turbulent_heat_flux_local_nusselt(re: float, pr: float) -> Estimate`. The `flat_plate_turbulent_heat_flux_local_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1180,7 +1180,7 @@ Estimate(value=1725.5070173659735, out_of_range=None)
 
 ### `unheated_start_laminar_factor`
 
-- **In plain words:** Gives the number that you multiply a laminar local Nusselt number with when the first part of the plate is not heated.
+- **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
 
 - **Call:** `unheated_start_laminar_factor(xi_over_x: float) -> Estimate`. The `unheated_start_laminar_factor_f32` function has the same arguments and calculates in binary32.
 
@@ -1216,7 +1216,7 @@ Estimate(value=1.1565270085109272, out_of_range=None)
 
 ### `unheated_start_turbulent_factor`
 
-- **In plain words:** Gives the number that you multiply a turbulent local Nusselt number with when the first part of the plate is not heated.
+- **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
 
 - **Call:** `unheated_start_turbulent_factor(xi_over_x: float) -> Estimate`. The `unheated_start_turbulent_factor_f32` function has the same arguments and calculates in binary32.
 
@@ -1367,7 +1367,7 @@ Estimate(value=60.828270246956194, out_of_range='pr')
 
 ### `fand_cylinder_nusselt`
 
-- **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it. Use it for a wire or a pin in a stream.
+- **In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
 
 - **Call:** `fand_cylinder_nusselt(re: float, pr: float) -> Estimate`. The `fand_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1404,7 +1404,7 @@ Estimate(value=117.76737219453238, out_of_range=None)
 
 ### `perkins_leppert_cylinder_nusselt`
 
-- **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, with a change for the fluid that is warmer or colder at the wall.
+- **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
 
 - **Call:** `perkins_leppert_cylinder_nusselt(re: float, pr: float, viscosity_ratio: float) -> Estimate`. The `perkins_leppert_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
 
@@ -1442,7 +1442,7 @@ Estimate(value=201.61572159357036, out_of_range=None)
 
 ### `sanitjai_goldstein_cylinder_nusselt`
 
-- **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, for a wide range of fluids.
+- **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
 
 - **Call:** `sanitjai_goldstein_cylinder_nusselt(re: float, pr: float) -> Estimate`. The `sanitjai_goldstein_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
 
