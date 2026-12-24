@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { customFunctions } from "../src/register.ts";
+import { customFunctions, uncertainFunctions } from "../src/register.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const script = fileURLToPath(new URL("../tools/addin.mjs", import.meta.url));
@@ -21,7 +21,7 @@ await test("functions.json matches JSDoc, lists 123 functions and exactly the re
   ) as { functions: { id: string }[] };
   assert.equal(metadata.functions.length, 123);
   assert.deepEqual(
-    Object.keys(customFunctions).sort(),
+    Object.keys({ ...customFunctions, ...uncertainFunctions }).sort(),
     metadata.functions.map((f): string => f.id).sort(),
   );
   assert.equal(run(repo, ["check-manifest"]).status, 0);
