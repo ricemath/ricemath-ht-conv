@@ -323,3 +323,13 @@ correlation matrix is passed to C; otherwise the inputs are independent. A bad `
 `HtconvError` that names `std_dev` and the input. A list or array that holds measured elements
 raises `TypeError`. A near-limit note emits `NearLimitWarning`. An unavailable single output
 raises `NoValueError`. No extra package is imported or required.
+
+## Plain and uncertain calls
+
+| Call | Plain | Uncertain |
+| --- | --- | --- |
+| `colburn_nusselt` | `ht.colburn_nusselt(1.0e4, 0.7)` | `ht.colburn_nusselt(re_m, 0.7)` |
+
+Both calls use the same function name and the same argument order. Plain calls do not change. The
+uncertain call needs one measured number for each uncertain input; `re_m` has `nominal` and
+`std_dev`.
