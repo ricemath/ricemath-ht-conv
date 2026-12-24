@@ -57,10 +57,10 @@ def _number(value: object, what: str) -> float:
         raise TypeError(message) from None
 
 
-def _prepare(library: ct.CDLL, symbol: str, real: type, layout_first: bool, fixed: bool) -> Any:  # noqa: ANN401, FBT001
+def _prepare(library: ct.CDLL, symbol: str, real: type, layout_first: bool, fixed: bool) -> Any:
     function = getattr(library, symbol)
     if symbol not in _PREPARED:
-        from ._native import ErrorDetail  # noqa: PLC0415
+        from ._native import ErrorDetail
 
         pointer = ct.POINTER
         choice = [ct.c_int32] if fixed else []
@@ -133,7 +133,7 @@ def dispatch(
     """Evaluate `name` with measured inputs, or re-raise the plain `refusal`."""
     if not any(_has_measured(v) for v in (*args, *kwargs.values())):
         raise refusal
-    from . import _errors, _functions, _native  # noqa: PLC0415
+    from . import _errors, _functions, _native
 
     f32 = name.endswith("_f32")
     params = _functions.FUNCTIONS[name[:-4] if f32 else name]
