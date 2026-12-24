@@ -163,18 +163,23 @@ func TestReferenceValueGradientReplay(t *testing.T) {
 		if math.Abs(exact.Value/want-1) > 1e-9 {
 			t.Errorf("%s %v: value %v want %v", cols[0], x, exact.Value, want)
 		}
-		if len(exact.Gradient) != len(grad) {
-			t.Errorf("%s %v: gradient length %d want %d", cols[0], x, len(exact.Gradient), len(grad))
-			continue
-		}
-		for i, g := range grad {
-			if math.Abs(exact.Gradient[i]-g) > 1e-9*math.Max(math.Abs(g), 1e-300) {
-				t.Errorf("%s %v: gradient %d %v want %v", cols[0], x, i, exact.Gradient[i], g)
-			}
-		}
+		checkGradient(t, cols[0], exact.Gradient[:], grad)
 	}
 	if rows == 0 {
 		t.Error("no rows replayed")
+	}
+}
+
+func checkGradient(t *testing.T, name string, got, want []float64) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Errorf("%s: gradient length %d want %d", name, len(got), len(want))
+		return
+	}
+	for i, g := range want {
+		if math.Abs(got[i]-g) > 1e-9*math.Max(math.Abs(g), 1e-300) {
+			t.Errorf("%s: gradient %d %v want %v", name, i, got[i], g)
+		}
 	}
 }
 
