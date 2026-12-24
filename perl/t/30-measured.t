@@ -7,8 +7,10 @@ use File::Spec;
 use FindBin                     qw($Bin);
 use Math::RiceMath::HtConv      ();
 use Math::RiceMath::HtConv::FFI ();
-require Test2::V0;
-Test2::V0->import();
+BEGIN {
+    require Test2::V0;
+    Test2::V0->import();
+}
 
 # The native library is replaced by two small stand-ins, so the argument handling runs everywhere.
 my ( @plain_args, @propagate_args, $note );
@@ -79,7 +81,7 @@ my ( @plain_args, @propagate_args, $note );
     $note = 2 + 256 * 1;
     my $err
         = dies { Math::RiceMath::HtConv::colburn_nusselt( { value => 5, std_dev => 1 }, 0.7 ) };
-    like( "$err", qr/no usable output.*seam jump/xms, 'unavailable output raises' );
+    like( "$err", qr/no[ ]usable[ ]output.*seam[ ]jump/xms, 'unavailable output raises' );
 }
 
 # Given docs/perl.md, then a later section states plain calls are unchanged and shows the gradient.
@@ -92,8 +94,8 @@ SKIP: {
         close $fh or croak "Cannot close $path: $!";
         my ( $intro, $later ) = split /^ ## [ ] Measured [ ] inputs /xms, $text, 2;
         unlike( $intro, qr/std_dev|uncertain/ixms, 'plain introduction has no uncertainty terms' );
-        like( $later, qr/Plain calls do not change/xms, 'plain calls unchanged' );
-        like( $later, qr/records are independent/xms,   'independence stated' );
+        like( $later, qr/Plain[ ]calls[ ]do[ ]not[ ]change/xms, 'plain calls unchanged' );
+        like( $later, qr/records[ ]are[ ]independent/xms,   'independence stated' );
         like( $later, qr/g\[\$i\]/xms,                  'correlated variance uses the gradient' );
     }
 }
