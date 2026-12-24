@@ -231,110 +231,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 // pendingGo lists, by full name, each Rust `_u` and `_propagate` function that Go does not
 // have yet. The Go row for uncertain numbers empties it.
 func pendingGo() map[string]bool { //nolint:funlen // one literal list of full names, emptied by the Go row
-	return map[string]bool{
-		"annular_fin_efficiency_adiabatic_tip_propagate":         true,
-		"annular_fin_efficiency_adiabatic_tip_u":                 true,
-		"annular_fin_efficiency_convective_tip_propagate":        true,
-		"annular_fin_efficiency_convective_tip_u":                true,
-		"catton_vertical_enclosure_nusselt_propagate":            true,
-		"catton_vertical_enclosure_nusselt_u":                    true,
-		"churchill_bernstein_cylinder_nusselt_propagate":         true,
-		"churchill_bernstein_cylinder_nusselt_u":                 true,
-		"colburn_nusselt_propagate":                              true,
-		"colburn_nusselt_u":                                      true,
-		"concentric_cylinders_conductivity_ratio_propagate":      true,
-		"concentric_cylinders_conductivity_ratio_u":              true,
-		"concentric_spheres_conductivity_ratio_propagate":        true,
-		"concentric_spheres_conductivity_ratio_u":                true,
-		"corrected_fin_length_propagate":                         true,
-		"corrected_fin_length_u":                                 true,
-		"fand_cylinder_nusselt_propagate":                        true,
-		"fand_cylinder_nusselt_u":                                true,
-		"globe_dropkin_horizontal_enclosure_nusselt_propagate":   true,
-		"globe_dropkin_horizontal_enclosure_nusselt_u":           true,
-		"gnielinski_nusselt_propagate":                           true,
-		"gnielinski_nusselt_u":                                   true,
-		"hausen_nusselt_propagate":                               true,
-		"hausen_nusselt_u":                                       true,
-		"hollands_horizontal_enclosure_nusselt_propagate":        true,
-		"hollands_horizontal_enclosure_nusselt_u":                true,
-		"horizontal_plate_lower_hot_nusselt_propagate":           true,
-		"horizontal_plate_lower_hot_nusselt_u":                   true,
-		"horizontal_plate_upper_hot_nusselt_propagate":           true,
-		"horizontal_plate_upper_hot_nusselt_u":                   true,
-		"lyon_nusselt_propagate":                                 true,
-		"lyon_nusselt_u":                                         true,
-		"macgregor_emery_vertical_enclosure_nusselt_propagate":   true,
-		"macgregor_emery_vertical_enclosure_nusselt_u":           true,
-		"overall_surface_efficiency_propagate":                   true,
-		"overall_surface_efficiency_u":                           true,
-		"perkins_leppert_cylinder_nusselt_propagate":             true,
-		"perkins_leppert_cylinder_nusselt_u":                     true,
-		"petukhov_friction_factor_propagate":                     true,
-		"petukhov_friction_factor_u":                             true,
-		"petukhov_nusselt_propagate":                             true,
-		"petukhov_nusselt_u":                                     true,
-		"pin_fin_efficiency_adiabatic_tip_propagate":             true,
-		"pin_fin_efficiency_adiabatic_tip_u":                     true,
-		"pin_fin_efficiency_convective_tip_propagate":            true,
-		"pin_fin_efficiency_convective_tip_u":                    true,
-		"rectangular_hydraulic_diameter_propagate":               true,
-		"rectangular_hydraulic_diameter_u":                       true,
-		"sanitjai_goldstein_cylinder_nusselt_propagate":          true,
-		"sanitjai_goldstein_cylinder_nusselt_u":                  true,
-		"seban_shimazaki_nusselt_propagate":                      true,
-		"seban_shimazaki_nusselt_u":                              true,
-		"shah_entry_mean_nusselt_t_propagate":                    true,
-		"shah_entry_mean_nusselt_t_u":                            true,
-		"shah_london_rectangular_nusselt_h1_propagate":           true,
-		"shah_london_rectangular_nusselt_h1_u":                   true,
-		"shah_london_rectangular_nusselt_t_propagate":            true,
-		"shah_london_rectangular_nusselt_t_u":                    true,
-		"sieder_tate_laminar_nusselt_propagate":                  true,
-		"sieder_tate_laminar_nusselt_u":                          true,
-		"sieder_tate_turbulent_nusselt_propagate":                true,
-		"sieder_tate_turbulent_nusselt_u":                        true,
-		"skupinski_nusselt_propagate":                            true,
-		"skupinski_nusselt_u":                                    true,
-		"straight_fin_efficiency_adiabatic_tip_propagate":        true,
-		"straight_fin_efficiency_adiabatic_tip_u":                true,
-		"straight_fin_efficiency_convective_tip_propagate":       true,
-		"straight_fin_efficiency_convective_tip_u":               true,
-		"vdi_laminar_mean_nusselt_t_propagate":                   true,
-		"vdi_laminar_mean_nusselt_t_u":                           true,
-		"whitaker_sphere_nusselt_propagate":                      true,
-		"whitaker_sphere_nusselt_u":                              true,
-		"zukauskas_cylinder_nusselt_propagate":                   true,
-		"zukauskas_cylinder_nusselt_u":                           true,
-		"dittus_boelter_nusselt_propagate":                       true,
-		"dittus_boelter_nusselt_u":                               true,
-		"haaland_friction_factor_propagate":                      true,
-		"haaland_friction_factor_u":                              true,
-		"swamee_jain_friction_factor_propagate":                  true,
-		"swamee_jain_friction_factor_u":                          true,
-		"colebrook_friction_factor_propagate":                    true,
-		"colebrook_friction_factor_u":                            true,
-		"churchill_chu_vertical_plate_nusselt_propagate":         true,
-		"churchill_chu_vertical_plate_nusselt_u":                 true,
-		"churchill_chu_vertical_plate_laminar_nusselt_propagate": true,
-		"churchill_chu_vertical_plate_laminar_nusselt_u":         true,
-		"churchill_chu_horizontal_cylinder_nusselt_propagate":    true,
-		"churchill_chu_horizontal_cylinder_nusselt_u":            true,
-		"churchill_sphere_natural_nusselt_propagate":             true,
-		"churchill_sphere_natural_nusselt_u":                     true,
-		"mixed_convection_nusselt_propagate":                     true,
-		"mixed_convection_nusselt_u":                             true,
-		"richardson_number_propagate":                            true,
-		"richardson_number_u":                                    true,
-		"popiel_churchill_vertical_cylinder_nusselt_propagate":   true,
-		"popiel_churchill_vertical_cylinder_nusselt_u":           true,
-		"kuehn_goldstein_horizontal_cylinder_nusselt_propagate":  true,
-		"kuehn_goldstein_horizontal_cylinder_nusselt_u":          true,
-		"zukauskas_tube_bank_nusselt_propagate":                  true,
-		"zukauskas_tube_bank_nusselt_u":                          true,
-		"tube_bank_max_velocity_ratio_propagate":                 true,
-		"tube_bank_max_velocity_ratio_u":                         true,
-	}
+	return map[string]bool{}
 }
 
 // Given the Rust modules, when the functions made by the `uncertain_smooth!` and
@@ -369,7 +266,7 @@ func checkPendingGo(t *testing.T, src fs.FS) {
 		}
 	}
 	for name := range generated {
-		if !pending[name] && tubeBankPublicPorts()[name] == nil && uncertainPorts()[name] == nil {
+		if !pending[name] && tubeBankPublicPorts()[name] == nil && uncertainPorts()[name] == nil && numericPorts()[name] == nil {
 			t.Errorf("missing Go port for %s (add it to pendingGo only for the Go row to take out)", name)
 		}
 	}
@@ -377,7 +274,7 @@ func checkPendingGo(t *testing.T, src fs.FS) {
 		if !generated[name] {
 			t.Errorf("pendingGo has no Rust function: %s", name)
 		}
-		if tubeBankPublicPorts()[name] != nil || uncertainPorts()[name] != nil || goHasFunction(t, name) {
+		if tubeBankPublicPorts()[name] != nil || uncertainPorts()[name] != nil || numericPorts()[name] != nil || goHasFunction(t, name) {
 			t.Errorf("pendingGo names a function that Go has: %s", name)
 		}
 	}
