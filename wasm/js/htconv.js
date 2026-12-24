@@ -4,6 +4,9 @@
  * rm_htconv_wasm_args: (count: number) => number,
  * rm_htconv_wasm_call: (number: number) => number,
  * rm_htconv_wasm_call_f32: (number: number) => number,
+ * rm_htconv_wasm_sds: (count: number) => number,
+ * rm_htconv_wasm_call_u: (number: number) => number,
+ * rm_htconv_wasm_result_len: () => number,
  * rm_htconv_wasm_result_ptr: () => number,
  * rm_htconv_wasm_detail_ptr: () => number,
  * rm_htconv_wasm_function_count: () => number,
@@ -171,6 +174,14 @@ const measuredForms = Object.freeze({
 });
 // END generated
 
+/** True for an object that looks like a RiceMath Uncertain: it has a constructor named Uncertain, or an
+ * uncertainty field other than stdDev.
+ * @param {any} a */
+function isUncertainObject(a) {
+    if (a === null || typeof a !== "object") return false;
+    return a.constructor?.name === "Uncertain" || "std_dev" in a || "sd" in a || "variance" in a || "uncertainty" in a || "corr" in a;
+}
+
 /** Decode a NUL-terminated string using the current memory buffer.
  * @param {WebAssembly.Memory} memory @param {number} address @param {number} [length]
  * @returns {string}
@@ -202,12 +213,69 @@ function makeFunctions(exports, names, single) {
         const [value, range] = new Float64Array(exports.memory.buffer, result, 2);
         return { value, outOfRange: range === 0 ? null : text(exports.memory, exports.rm_htconv_wasm_range_name(range)) };
     };
-    /** @type {Record<string, (...args: number[]) => Estimate>} */
+    /** Run a call whose arguments include measured records. The nominal values go through the plain
+     * call first, so a bad nominal value fails exactly as in a plain call.
+     * @param {string} member @param {string} name @param {unknown[]} args */
+    const measured = (member, name, args) => {
+        const form = measuredForms[member];
+        const bad = (/** @type {string} */ reason, input = "") =>
+            new HtconvError(KIND.BAD_CALL, text(exports.memory, exports.rm_htconv_wasm_kind_name(KIND.BAD_CALL)), input, reason);
+        if (!form) throw bad("this function has no measured form");
+        const values = [], sds = [];
+        let real = 0;
+        for (let i = 0; i < args.length; i++) {
+            const a = args[i];
+            if (i === form.choice) {
+                if (typeof a !== "number") throw bad("a fixed choice must be a plain number", "choice");
+                values.push(a);
+                continue;
+            }
+            const input = form.inputs[real++];
+            if (typeof a === "number") {
+                values.push(a);
+                sds.push(0);
+            } else if (isUncertainObject(a)) {
+                throw bad("RiceMath Uncertain objects are not accepted: they carry correlations that this call would lose; pass { value, stdDev } records, or numbers, and use the gradient for correlated inputs", input);
+            } else if (a !== null && typeof a === "object" && typeof a.value === "number" && typeof a.stdDev === "number") {
+                values.push(a.value);
+                sds.push(a.stdDev);
+            } else {
+                throw bad("an argument must be a number or a { value, stdDev } record of numbers", input);
+            }
+        }
+        const plain = call(name, values);
+        const number = names.indexOf(name);
+        new Float64Array(exports.memory.buffer, exports.rm_htconv_wasm_args(values.length), values.length).set(values);
+        new Float64Array(exports.memory.buffer, exports.rm_htconv_wasm_sds(sds.length), sds.length).set(sds);
+        const status = exports.rm_htconv_wasm_call_u(number);
+        const detail = exports.rm_htconv_wasm_detail_ptr();
+        if (status !== KIND.OK) {
+            const position = status < 256 ? -1 : (status >> 8) - 1;
+            const field = text(exports.memory, detail + 48, 32);
+            const reason = text(exports.memory, detail + 80, 128);
+            const input = position >= 0 && position < form.inputs.length ? `${form.inputs[position]}${field === "std_dev" ? ".stdDev" : ""}` : field;
+            const extra = { 7: "bad_std_dev", 8: "bad_correlation" }[status & 255];
+            throw new HtconvError(status, extra ?? text(exports.memory, exports.rm_htconv_wasm_kind_name(status)), input, reason);
+        }
+        const out = Array.from(new Float64Array(exports.memory.buffer, exports.rm_htconv_wasm_result_ptr(), exports.rm_htconv_wasm_result_len()));
+        const [value, stdDev, note] = out;
+        const warnings = [];
+        if ((note & 255) === 1) {
+            const k = (note >> 8) - 1;
+            warnings.push({ kind: "near_limit", input: form.inputs[k] ?? "" });
+            console.warn(`htconv ${member}: near_limit${form.inputs[k] ? ` on input ${form.inputs[k]}` : ""}`);
+        }
+        return { value, stdDev, gradient: out.slice(3), outOfRange: plain.outOfRange, warnings, unavailable: {} };
+    };
+    /** @type {Record<string, (...args: any[]) => any>} */
     const named = {};
     for (const [member, name, count] of members) {
         named[member] = (...args) => {
             if (args.length !== count) {
                 throw new HtconvError(KIND.BAD_CALL, text(exports.memory, exports.rm_htconv_wasm_kind_name(KIND.BAD_CALL)), "", "wrong argument count");
+            }
+            for (let i = 0; i < count; i++) {
+                if (typeof args[i] !== "number") return measured(member, name, args);
             }
             return call(name, args);
         };
