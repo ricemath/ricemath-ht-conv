@@ -63,10 +63,10 @@ end
 %!   [args, measured] = row_args(rows{k, 1}, rows{k, 2}, zeros(1, numel(rows{k, 2})));
 %!   plain = ricemath.htconv.(parts{1})(args{:});
 %!   r = ricemath.htconv.(parts{1})(measured{:});
-%!   assert(num2hex(r.value), num2hex(plain.value), rows{k, 1});
-%!   assert(r.std_dev, 0, rows{k, 1});
-%!   assert(r.gradient(:)', rows{k, 3}, -1e-9, rows{k, 1});
-%!   assert(isempty(r.warnings));
+%!   assert(strcmp(num2hex(r.value), num2hex(plain.value)), rows{k, 1});
+%!   assert(r.std_dev == 0, rows{k, 1});
+%!   assert(r.gradient(:)', rows{k, 3}, -1e-9);
+%!   assert(isempty(r.warnings), rows{k, 1});
 %! end
 
 %!test
