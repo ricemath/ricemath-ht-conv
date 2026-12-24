@@ -40,6 +40,15 @@ def _is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
+def _has_measured(value: object) -> bool:
+    """A measured object, or a batch (a list or an array) that holds one."""
+    if _is_measured(value):
+        return True
+    if isinstance(value, str | bytes) or not hasattr(value, "__iter__"):
+        return False
+    return any(_is_measured(element) for element in value)  # type: ignore[attr-defined]
+
+
 def _number(value: object, what: str) -> float:
     try:
         return float(value)  # type: ignore[arg-type]
@@ -122,7 +131,7 @@ def dispatch(
     name: str, plain: Callable[..., Any], args: tuple, kwargs: dict, refusal: Exception
 ) -> UncertainEstimate:
     """Evaluate `name` with measured inputs, or re-raise the plain `refusal`."""
-    if not any(_is_measured(v) for v in (*args, *kwargs.values())):
+    if not any(_has_measured(v) for v in (*args, *kwargs.values())):
         raise refusal
     from . import _errors, _functions, _native  # noqa: PLC0415
 

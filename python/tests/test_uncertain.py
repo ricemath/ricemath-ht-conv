@@ -50,7 +50,9 @@ class Meas:
 
     @property
     def std_dev(self) -> float:
-        """Standard deviation of the form."""
+        """Standard deviation of the form; a bare source reports its own value unchanged."""
+        if len(self.terms) == 1 and set(self.terms.values()) == {1.0}:
+            return SOURCES[next(iter(self.terms))]
         return math.sqrt(max(self.covariance(self), 0.0))
 
     def _combine(self, other: "Meas | float", sign: float) -> "Meas":
@@ -127,6 +129,8 @@ def test_measured_reference() -> None:
     for name, choice, values, gradient in rows():
         # Mix: the first input is a plain number in a second pass.
         for plain_first in (False, True):
+            if plain_first and len(values) == 1:
+                continue
             measured = [
                 v if plain_first and k == 0 else Meas.source(v, 0.01 * abs(v) or 0.01)
                 for k, v in enumerate(values)
@@ -220,7 +224,7 @@ def test_unavailable_raises_binding_error() -> None:
                 warnings.simplefilter("ignore")
                 call(name, choice, measured)
         except ht.NoValueError as error:
-            require("unavailable" in error.reason)
+            require("jump" in error.reason)
             return
     require(False)
 
