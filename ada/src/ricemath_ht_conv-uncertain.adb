@@ -160,8 +160,8 @@ package body Ricemath_Ht_Conv.Uncertain is
       end Add;
 
       function Weight (I, J : Positive) return Real_Type
-      is (if Corr.Cells = 0 then (if I = J then One else Zero)
-          else Corr.Item ((I - 1) * N + J));
+      is (if Corr'Length = 0 then (if I = J then One else Zero)
+          else Corr (Corr'First + (I - 1) * N + J - 1));
    begin
       if Has_Std_Dev_Fault (Sd) then
          return Std_Dev_Fault (Sd);

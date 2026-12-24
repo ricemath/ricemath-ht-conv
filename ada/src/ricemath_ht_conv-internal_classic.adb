@@ -91,12 +91,12 @@ package body Ricemath_Ht_Conv.Internal_Classic is
 
    --  Numbers with an uncertainty. The value is the plain value; the
    --  gradient is the closed form of each correlation above.
-   subtype Reals is U.Real_Array;
    No_Low  : constant Real := -Max;
    No_High : constant Real := Max;
 
    function Sieder_Tate_Turbulent_Nusselt
-     (Re, Pr, Viscosity_Ratio : U.Measured; Corr : U.Correlation)
+     (Re, Pr, Viscosity_Ratio : U.Measured;
+      Corr                    : U.Correlation := U.No_Correlation)
       return U.Result
    is
       P : constant Estimate_Result :=
@@ -125,7 +125,8 @@ package body Ricemath_Ht_Conv.Internal_Classic is
    end Sieder_Tate_Turbulent_Nusselt;
 
    function Colburn_Nusselt
-     (Re, Pr : U.Measured; Corr : U.Correlation) return U.Result
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
    is
       P : constant Estimate_Result := Colburn_Nusselt (Re.Value, Pr.Value);
    begin
@@ -149,7 +150,8 @@ package body Ricemath_Ht_Conv.Internal_Classic is
    end Colburn_Nusselt;
 
    function Petukhov_Nusselt
-     (Re, Pr, Fd : U.Measured; Corr : U.Correlation) return U.Result
+     (Re, Pr, Fd : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
    is
       P : constant Estimate_Result :=
         Petukhov_Nusselt (Re.Value, Pr.Value, Fd.Value);
@@ -183,6 +185,9 @@ package body Ricemath_Ht_Conv.Internal_Classic is
       end;
    end Petukhov_Nusselt;
 
+   function Pe_Measured
+     (Pe : U.Measured; Plain : Estimate_Result; B, P : Long_Float)
+      return U.Result;
    function Pe_Measured
      (Pe : U.Measured; Plain : Estimate_Result; B, P : Long_Float)
       return U.Result is
