@@ -32,11 +32,8 @@ is
 
    --  Correlation matrix of the inputs, row by row (N by N, so Cells is N*N).
    --  The default (no cells) is the identity.
-   type Correlation (Cells : Natural := 0) is record
-      Item : Real_Array (1 .. Cells);
-   end record;
-   No_Correlation : constant Correlation :=
-     (Cells => 0, Item => [1 .. 0 => Zero]);
+   subtype Correlation is Real_Array;
+   No_Correlation : constant Correlation (1 .. 0) := [others => Zero];
 
    type Result
      (Kind          : Status_Kind;

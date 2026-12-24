@@ -112,21 +112,21 @@ package body Ricemath_Ht_Conv.Uncertain is
    function Corr_Ok (C : Correlation; N : Positive) return Boolean is
       One_V : constant Real_Type := One;
    begin
-      if C.Size = 0 then
+      if C'Length = 0 then
          return True;
-      elsif C.Size /= N then
+      elsif C'Length /= N * N then
          return False;
       end if;
       for I in 1 .. N loop
-         if C.Item ((I - 1) * N + I) /= One_V then
+         if C (C'First + (I - 1) * N + I - 1) /= One_V then
             return False;
          end if;
          for J in 1 .. N loop
             declare
-               R : constant Real_Type := C.Item ((I - 1) * N + J);
+               R : constant Real_Type := C (C'First + (I - 1) * N + J - 1);
             begin
                if not (R >= -One_V and R <= One_V)
-                 or else R /= C.Item ((J - 1) * N + I)
+                 or else R /= C (C'First + (J - 1) * N + I - 1)
                then
                   return False;
                end if;
@@ -152,6 +152,7 @@ package body Ricemath_Ht_Conv.Uncertain is
       Used     : Natural := 0;
       Prefix   : constant String := "near_limit: ";
 
+      procedure Add (Text : String);
       procedure Add (Text : String) is
       begin
          Note (Used + 1 .. Used + Text'Length) := Text;
@@ -159,7 +160,7 @@ package body Ricemath_Ht_Conv.Uncertain is
       end Add;
 
       function Weight (I, J : Positive) return Real_Type
-      is (if Corr.Size = 0 then (if I = J then One else Zero)
+      is (if Corr.Cells = 0 then (if I = J then One else Zero)
           else Corr.Item ((I - 1) * N + J));
    begin
       if Has_Std_Dev_Fault (Sd) then
@@ -176,7 +177,8 @@ package body Ricemath_Ht_Conv.Uncertain is
                Uj : constant Real_Type := Sd (Sd'First + J - 1);
             begin
                if Ui /= Zero and then Uj /= Zero then
-                  Variance := Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
+                  Variance :=
+                    Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
                end if;
             end;
          end loop;
