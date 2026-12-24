@@ -7,3 +7,4 @@ src/uncertain.rs 5
 capi/tests/uncertain_calls.c 5
 go/uncertain_numeric_test.go 1
 go/uncertain_ports_numeric_test.go 1
+excel-xll/src/xll.c 1
