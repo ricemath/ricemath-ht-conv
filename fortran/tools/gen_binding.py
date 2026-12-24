@@ -217,6 +217,7 @@ def uncertain_parts(funcs: list, ufuncs: dict) -> tuple[list, list, list]:
     for name, args, prec in funcs:
         if name not in ufuncs:
             continue
+        cpn = f"cp{len(cint) + 1}"
         f32 = prec == "f32"
         k, mt, rt = ("32", "htconv_measured_f32", "htconv_uncertain_result_f32") if f32 else (
             "64", "htconv_measured", "htconv_uncertain_result")
@@ -225,8 +226,11 @@ def uncertain_parts(funcs: list, ufuncs: dict) -> tuple[list, list, list]:
         fixed = [a for ct, a in args if ct not in ("double", "float")]
         iface = "prop" + k + ("_lead" if fixed and ufuncs[name] else "_tail" if fixed else "")
         sp = name + "_measured"
-        cint.append(f'  procedure({iface}), bind(C, name="rm_ht_conv_{name}_propagate") :: cp_{name}')
-        gen.append(f"  interface {name}; module procedure {name}, {sp}; end interface {name}")
+        cint.append(f'  procedure({iface}), bind(C, name="rm_ht_conv_{name}_propagate") :: {cpn}')
+        one = f"  interface {name}; module procedure {name}, {sp}; end interface"
+        if len(one) > 120:
+            one = f"  interface {name}; module procedure {name}, &\n      {sp}; end interface"
+        gen.append(one)
         plist = [a for _, a in args] + ["result", "status", "detail", "corr"]
         procs += ["", f"  !> {name} with measured inputs and an optional n by n correlation matrix.",
                   f"  subroutine {sp}({', '.join(plist)})",
@@ -239,7 +243,7 @@ def uncertain_parts(funcs: list, ufuncs: dict) -> tuple[list, list, list]:
                   f"    real({rk}), intent(in), optional :: corr(:,:)"]
         which = "f_lead" if iface.endswith("lead") else "f_tail" if iface.endswith("tail") else "f"
         fx = f", fixed={fixed[0]}" if fixed else ""
-        procs += [f"    call run{k}({which}=cp_{name}, v=[{', '.join(a + '%value' for a in reals)}], &",
+        procs += [f"    call run{k}({which}={cpn}, v=[{', '.join(a + '%value' for a in reals)}], &",
                   f"        s=[{', '.join(a + '%std_dev' for a in reals)}]{fx}, corr=corr, &",
                   "        result=result, status=status, detail=detail)",
                   f"  end subroutine {sp}"]
