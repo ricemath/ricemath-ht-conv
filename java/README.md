@@ -115,7 +115,19 @@ Calls from multiple threads are safe. The loaded library stays open for the life
 Each calculation method also has a same-name overload that takes one `Measured` per input, in the
 same order, and returns `Uncertain`. A lower-level method ending in `Propagate` takes arrays of
 values and standard deviations and an optional correlation matrix (null means independent inputs).
-Both call the C propagate function. The `Propagate` methods are:
+Both call the C propagate function. Plain calls do not change: the `double` and `float`
+methods keep their signatures, results and error messages, and need no cast.
+
+A plain call and the measured call side by side:
+
+```java
+var plain = HtConv.colburnNusselt(5e4, 5.0);
+var measured = HtConv.colburnNusselt(new Measured(5e4, 2500.0), new Measured(5.0, 0.25));
+// measured.value() has the same bits as plain.value();
+// measured.stdDev() and measured.gradient() describe the uncertainty.
+```
+
+The `Propagate` methods are:
 
 - `annularFinEfficiencyAdiabaticTipPropagate`
 - `annularFinEfficiencyConvectiveTipPropagate`
