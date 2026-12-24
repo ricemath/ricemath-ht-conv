@@ -35,11 +35,26 @@ static int equal(const XLOPER12 *value, const char *text) {
 #define TYPE_L5 "QBBBBB$"
 #define TYPE_L3 "QBBB$"
 #define TYPE_LR2 "QBB$"
+#define TYPE_U2 "QBB$"
+#define TYPE_U3 "QBBB$"
+#define TYPE_U4 "QBBBB$"
+#define TYPE_U5 "QBBBBB$"
+#define TYPE_U6 "QBBBBBB$"
+#define TYPE_U7 "QBBBBBBB$"
+#define TYPE_U8 "QBBBBBBBB$"
+#define TYPE_U9 "QBBBBBBBBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, "HTCONV." #id, TYPE_##shape, 0},
 static struct { const char *procedure, *name, *shape; unsigned seen; } rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+/* Functions with measured inputs (suffix _U): arguments, then one standard deviation per input. */
+#define UDFU(name, id, n, pre, post, total, names, help) {"xll_" #name "_u", "HTCONV." #id, TYPE_U##total, n, pre, post, 0},
+static struct { const char *procedure, *name, *shape; size_t inputs, before, after; unsigned seen; } urows[] = {
+#include "udf_u_list.h"
+};
+#undef UDFU
+static unsigned useen[sizeof urows / sizeof urows[0]];
 __declspec(dllexport) int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args);
 int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args) {
     static XCHAR module[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
@@ -61,6 +76,14 @@ int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **ar
         check(equal(args[6], "ricemath htconv"), "category");
         check(args[9] != NULL && args[9]->xltype == xltypeStr && args[9]->val.str != NULL && args[9]->val.str[0] > 0, "help");
         result->xltype = xltypeNum; result->val.num = (double)(i + 1); return xlretSuccess;
+    }
+    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) {
+        if (!equal(args[1], urows[i].procedure)) { continue; }
+        ++urows[i].seen;
+        check(equal(args[2], urows[i].shape), "type text of a measured function");
+        check(equal(args[3], urows[i].name), "Excel name of a measured function");
+        check(args[9] != NULL && args[9]->xltype == xltypeStr && args[9]->val.str != NULL && args[9]->val.str[0] > 0 && args[9]->val.str[0] <= 255, "help");
+        result->xltype = xltypeNum; result->val.num = (double)(i + 1 + sizeof rows / sizeof rows[0]); return xlretSuccess;
     }
     check(0, "unknown registration"); return 1;
 }
@@ -223,6 +246,15 @@ static void docs_function(const char *line, unsigned seen[]) {
         check(rows[i].seen == 1, "document function registered");
         ++seen[i]; return;
     }
+    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) {
+        char prefix[256]; char c_name[256];
+        (void)snprintf(prefix, sizeof prefix, "| `%s` |", urows[i].name);
+        if (strncmp(line, prefix, strlen(prefix)) != 0) { continue; }
+        (void)snprintf(c_name, sizeof c_name, "`rm_ht_conv_%.*s_propagate`", (int)strlen(urows[i].procedure + 4) - 2, urows[i].procedure + 4);
+        check(strstr(line, c_name) != NULL, "document C function of a measured function");
+        check(urows[i].seen == 1, "document measured function registered");
+        ++useen[i]; return;
+    }
     (void)fprintf(stderr, "unknown document function: %s\n", line);
     check(0, "document function registered");
 }
@@ -272,6 +304,10 @@ static void docs_check(HMODULE library) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (seen[i] != 1) { (void)fprintf(stderr, "document function count %u: %s\n", seen[i], rows[i].name); }
         check(seen[i] == 1, "document names each registered function once");
+    }
+    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) {
+        if (useen[i] != 1) { (void)fprintf(stderr, "document function count %u: %s\n", useen[i], urows[i].name); }
+        check(useen[i] == 1, "document names each measured function once");
     }
 }
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
@@ -460,6 +496,109 @@ static void fin_replay(HMODULE library) {
     check(count > 20, "annular reference coverage");
 }
 
+typedef XLOPER12 *(WINAPI *Call6)(double, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Call7)(double, double, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Call8)(double, double, double, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Call9)(double, double, double, double, double, double, double, double, double);
+static XLOPER12 *invoke_u(FARPROC address, const double a[9], size_t count) {
+#define INVOKE_U(n, args) case n: { Call##n call; memcpy((void *)&call, (const void *)&address, sizeof call); return call args; }
+    switch (count) {
+        INVOKE_U(2, (a[0], a[1]))
+        INVOKE_U(3, (a[0], a[1], a[2]))
+        INVOKE_U(4, (a[0], a[1], a[2], a[3]))
+        INVOKE_U(5, (a[0], a[1], a[2], a[3], a[4]))
+        INVOKE_U(6, (a[0], a[1], a[2], a[3], a[4], a[5]))
+        INVOKE_U(7, (a[0], a[1], a[2], a[3], a[4], a[5], a[6]))
+        INVOKE_U(8, (a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]))
+        INVOKE_U(9, (a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]))
+        default: return NULL;
+    }
+#undef INVOKE_U
+}
+static int close_to(double actual, double expected) {
+    return fabs(actual - expected) <= 1e-9 * fabs(expected) + 1e-300;
+}
+static size_t list_numbers(char *text, double *values, size_t limit) {
+    size_t count = 0; char *context = NULL;
+    for (const char *part = strtok_s(text, ",", &context); part != NULL && count < limit; part = strtok_s(NULL, ",", &context)) {
+        values[count++] = strtod(part, NULL);
+    }
+    return count;
+}
+/* One reference row: the _U function gives value and std_dev as the reference table and the plain bits. */
+static void measured_row(HMODULE library, char *head, char *inputs, char *value, char *gradient) {
+    char *label = strchr(head, ':');
+    double fixed = 0;
+    if (label != NULL) {
+        *label++ = '\0';
+        fixed = strcmp(label, "staggered") == 0 || strcmp(label, "from_fluid") == 0 || strcmp(label, "assisting") == 0 ? 1 : 0;
+    }
+    char procedure[256];
+    (void)snprintf(procedure, sizeof procedure, "xll_%s_u", head);
+    size_t index = sizeof urows / sizeof urows[0];
+    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { if (strcmp(urows[i].procedure, procedure) == 0) { index = i; } }
+    check(index < sizeof urows / sizeof urows[0], "reference row has a measured function");
+    if (index >= sizeof urows / sizeof urows[0]) { return; }
+    const size_t n = urows[index].inputs, before = urows[index].before, after = urows[index].after;
+    double reals[8] = {0}; double slopes[8] = {0}; double plain[5] = {0}; double a[9] = {0};
+    check(list_numbers(inputs, reals, 8) == n && list_numbers(gradient, slopes, 8) == n, "reference row sizes");
+    if (before == 1) { plain[0] = fixed; a[0] = fixed; }
+    double variance = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const double sd = fabs(reals[i]) * 1e-4;
+        plain[before + i] = reals[i]; a[before + i] = reals[i]; a[n + before + after + i] = sd;
+        variance += slopes[i] * sd * slopes[i] * sd;
+    }
+    if (after == 1) { plain[n] = fixed; a[n] = fixed; }
+    FARPROC measured = GetProcAddress(library, procedure);
+    char plain_name[256];
+    (void)snprintf(plain_name, sizeof plain_name, "xll_%s", head);
+    FARPROC single = GetProcAddress(library, plain_name);
+    check(measured != NULL && single != NULL, "measured and plain exports");
+    if (measured == NULL || single == NULL) { return; }
+    const XLOPER12 *row = invoke_u(measured, a, 2 * n + before + after);
+    const XLOPER12 *one = invoke(single, plain, n + before + after);
+    check(row != NULL && one != NULL && row->xltype == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3, "result is one row of three cells");
+    if (row == NULL || one == NULL || row->xltype != xltypeMulti) { return; }
+    const XLOPER12 *cells = row->val.array.lparray;
+    check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr, "cell types");
+    uint64_t left; uint64_t right;
+    memcpy(&left, &cells[0].val.num, sizeof left); memcpy(&right, &one->val.num, sizeof right);
+    check(left == right, "value has the bits of the plain call");
+    check(close_to(cells[0].val.num, strtod(value, NULL)), "value equals the reference table");
+    check(close_to(cells[1].val.num, sqrt(variance)), "std_dev equals the reference table");
+}
+static void measured_replay(HMODULE library) {
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
+    check(file != NULL, "uncertain reference required");
+    if (file == NULL) { return; }
+    char line[2048]; unsigned count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (strncmp(line, "function", 8) == 0) { continue; }
+        char *fields[4] = {0}; char *context = NULL; size_t k = 0;
+        for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && k < 4; part = strtok_s(NULL, "\t\r\n", &context)) { fields[k++] = part; }
+        check(k == 4, "reference columns");
+        if (k != 4) { continue; }
+        measured_row(library, fields[0], fields[1], fields[2], fields[3]); ++count;
+    }
+    (void)fclose(file);
+    check(count > 100, "reference coverage");
+    FARPROC address = GetProcAddress(library, "xll_colburn_nusselt_u");
+    check(address != NULL, "colburn measured export");
+    if (address == NULL) { return; }
+    const double near_limit[9] = {10000, 0.7, 5, 0};
+    const XLOPER12 *row = invoke_u(address, near_limit, 4);
+    check(row != NULL && row->xltype == xltypeMulti && equal(&row->val.array.lparray[2], "near_limit: re"), "near_limit note names the input");
+    const double far[9] = {100000, 0.7, 5, 0};
+    row = invoke_u(address, far, 4);
+    check(row != NULL && row->xltype == xltypeMulti && equal(&row->val.array.lparray[2], ""), "empty note");
+    const double exact[9] = {100000, 0.7, 0, 0};
+    row = invoke_u(address, exact, 4);
+    check(row != NULL && row->xltype == xltypeMulti && row->val.array.lparray[1].val.num == 0, "exact inputs give std_dev 0");
+    const double bad[3][9] = {{10000, 0.7, -1, 0}, {10000, 0.7, INFINITY, 0}, {10000, 0.7, NAN, 0}};
+    for (size_t i = 0; i < 3; ++i) { invalid(invoke_u(address, bad[i], 4)); }
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     coverage();
@@ -472,9 +611,11 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin); check(open_addin() == 1, "xlAutoOpen");
     check(freed == 1, "module name released");
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
+    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { check(urows[i].seen == 1, "measured function registered once"); }
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) { tests[i](library); }
     docs_check(library);
     fin_replay(library);
+    measured_replay(library);
     replay(library, argv[2]);
     address = GetProcAddress(library, "xlAddInManagerInfo12"); Info info;
     if (address == NULL) { return 2; }
