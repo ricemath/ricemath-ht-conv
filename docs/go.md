@@ -331,6 +331,10 @@ Concrete `Error()` strings match Rust `Display`, substituting the braced fields:
 | `NoValueError` | `no value: {reason}` |
 | `OutOfRangeError` | `{name} is outside the validity range of the correlation` |
 
+## Uncertainty
+
+Each in-scope function listed in `docs/uncertainty-scope.md` has two more forms next to the plain call. `<Name>U` takes one `Measured` (value and standard deviation) per input in plain-call order. `<Name>Propagate` takes a slice of values, a slice of standard deviations and an optional correlation matrix (`nil` means identity). Both return an `Uncertain` with the nominal value (the bits of the plain call), the standard deviation, the gradient in input order, a `Warning` and an `Err`. A standard deviation uses the unit of its input; for a temperature it is a temperature difference. A nominal range error is the plain-call error. An output with no valid standard deviation has `Err` set to an `*UnavailableError`; read it with `errors.As`. The plain calls do not change.
+
 ## Results and bits
 
 Go functions take the steps of Rust code, but Go's `math` transcendental algorithms differ from Rust's `libm`. Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits and are not bit-identical to Rust. Go tests hold every result within each fixture row's tolerance, using the same bounds as Rust tests.
