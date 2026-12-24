@@ -128,6 +128,8 @@ out-of-range group is named: `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`,
 | `NoValueError` | No positive finite result; also an `ArithmeticError` |
 | `OutOfRangeError` | Core range error; also an `ArithmeticError` |
 | `LibraryNotFoundError` | Library load failure; an `OSError` |
+| `UncertainEstimate` | Result of a call with measured inputs: `value`, `out_of_range`, `unavailable` |
+| `NearLimitWarning` | `UserWarning`: a measured input is within two standard deviations of a limit or corner |
 
 `HtconvError` and its subclasses copy six fields from the call: `status` (full
 integer C code), `kind` (low eight bits), `kind_name` (such as `invalid_input`),
@@ -308,3 +310,16 @@ The result holds a value and a range flag. Straight and pin fins use the constan
 **Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 Use the `_f32` function for single precision.
+
+## Measured inputs
+
+A call with plain numbers runs the plain path and never reads `nominal` or `std_dev`. Only after
+the plain call refuses a non-number does the function look for the numeric attributes `nominal`
+and `std_dev` on the arguments. Plain numbers and measured objects may be mixed in the original
+order. The C `_propagate` call gives the gradient. The result `UncertainEstimate.value` is
+`value + sum(g[i] * (x[i] - x[i].nominal))` built with the operators of the caller's type, so
+correlations survive later arithmetic. When a measured type has a `covariance(other)` method, its
+correlation matrix is passed to C; otherwise the inputs are independent. A bad `std_dev` raises
+`HtconvError` that names `std_dev` and the input. A list or array that holds measured elements
+raises `TypeError`. A near-limit note emits `NearLimitWarning`. An unavailable single output
+raises `NoValueError`. No extra package is imported or required.
