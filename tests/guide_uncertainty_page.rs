@@ -37,6 +37,9 @@ fn worked_example_matches_the_page() -> Result<(), Box<dyn core::error::Error>> 
 fn second_section_says_nothing_changes() -> Result<(), Box<dyn core::error::Error>> {
     let text = std::fs::read_to_string(PAGE)?;
     let heads: Vec<&str> = text.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
+    assert_eq!(
+        heads.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
     Ok(())
 }
