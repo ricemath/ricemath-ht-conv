@@ -124,15 +124,15 @@ test_that("correlation survives composition", {
   want <- sqrt((g[[1]] * 50 + g[[2]] * 0.07)^2)
   expect_equal(std_dev(corr$value), want, tolerance = 1e-9)
   indep <- churchill_bernstein_cylinder_nusselt(
-    meas(5000, 50, "u", cov = FALSE), meas(0.7, 0.07, "u", cov = FALSE)
+    meas(5000, 50, "u1", cov = FALSE), meas(0.7, 0.07, "u2", cov = FALSE)
   )
   expect_equal(std_dev(indep$value), sqrt((g[[1]] * 50)^2 + (g[[2]] * 0.07)^2), tolerance = 1e-9)
-  shared <- meas(1e4, 100, "s")
+  shared <- meas(3e4, 100, "s")
   first <- colburn_nusselt(shared, 0.7)
   second <- colburn_nusselt(shared, 0.7)
   expect_identical(std_dev(first$value - second$value), 0)
   expect_identical(nominal(first$value - second$value), 0)
-  other <- colburn_nusselt(meas(2e4, 100, "s"), 0.7)
+  other <- colburn_nusselt(meas(4e4, 100, "s"), 0.7)
   expect_gt(std_dev(first$value - other$value), 0)
 })
 
