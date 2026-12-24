@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Copyright (c) 2026 Kevin J. Rice. Measured inputs through offline test doubles."""
 
 import ast
@@ -10,8 +9,10 @@ import sys
 import warnings
 from pathlib import Path
 
-import pyrmathhtconv as ht
+import pytest
 from test_internal_flow import require
+
+import pyrmathhtconv as ht
 
 ROOT = Path(__file__).resolve().parents[2]
 CHOICES = {
@@ -119,7 +120,7 @@ def test_plain_unchanged() -> None:
     except (TypeError, ct.ArgumentError) as error:
         require(not isinstance(error, ht.HtconvError))
     else:
-        require(False)
+        pytest.fail("expected an error")
     require("pyrmathuncertain" not in sys.modules)
 
 
@@ -187,19 +188,19 @@ def test_invalid_inputs() -> None:
         except ht.HtconvError as error:
             require("std_dev" in str(error) and "re" in str(error))
         else:
-            require(False)
+            pytest.fail("expected an error")
     try:
         ht.colburn_nusselt(Meas.source(-1.0, 1.0), 0.7)
     except ht.InvalidInputError as error:
         require(error.name == "re")
     else:
-        require(False)
+        pytest.fail("expected an error")
     try:
         ht.colburn_nusselt([Meas.source(1e4, 1.0)], 0.7)
     except TypeError as error:
         require("batch" in str(error))
     else:
-        require(False)
+        pytest.fail("expected an error")
 
 
 def test_near_limit_warning() -> None:
@@ -226,7 +227,7 @@ def test_unavailable_raises_binding_error() -> None:
         except ht.NoValueError as error:
             require("jump" in error.reason)
             return
-    require(False)
+    pytest.fail("expected an error")
 
 
 def test_f32_and_stub_order() -> None:
