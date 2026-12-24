@@ -94,7 +94,9 @@ def _correlation(objects: list[Any], std: list[float]) -> list[float] | None:
     return matrix
 
 
-def dispatch(name: str, plain: Callable[..., Any], args: tuple, kwargs: dict, refusal: Exception) -> Any:
+def dispatch(
+    name: str, plain: Callable[..., Any], args: tuple, kwargs: dict, refusal: Exception
+) -> Any:
     """Evaluate `name` with measured inputs, or re-raise the plain `refusal`."""
     values = [*args, *kwargs.values()]
     if not any(_is_measured(v) for v in values):
@@ -108,7 +110,11 @@ def dispatch(name: str, plain: Callable[..., Any], args: tuple, kwargs: dict, re
     library = _native.LIB
     if not hasattr(library, symbol):
         raise refusal
-    if len(args) > len(params) or set(kwargs) - set(params) or set(kwargs) & set(params[: len(args)]):
+    if (
+        len(args) > len(params)
+        or set(kwargs) - set(params)
+        or set(kwargs) & set(params[: len(args)])
+    ):
         raise refusal
     bound = dict(zip(params, args, strict=False)) | kwargs
     if len(bound) != len(params):
@@ -119,7 +125,9 @@ def dispatch(name: str, plain: Callable[..., Any], args: tuple, kwargs: dict, re
     std: list[float] = []
     for p in real_names:
         v = bound[p]
-        if isinstance(v, list | tuple) or (hasattr(v, "__len__") and hasattr(v, "__iter__") and not _is_measured(v)):
+        if isinstance(v, list | tuple) or (
+            hasattr(v, "__len__") and hasattr(v, "__iter__") and not _is_measured(v)
+        ):
             message = f"{p}: uncertain numbers are not supported in batch arrays; call one element at a time"
             raise TypeError(message)
         if _is_measured(v):
