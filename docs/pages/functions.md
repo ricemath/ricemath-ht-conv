@@ -1858,3 +1858,21 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 More `_u` forms (internal tube flow): `sieder_tate_turbulent_nusselt_u`, `colburn_nusselt_u`, `petukhov_nusselt_u`, `seban_shimazaki_nusselt_u`, `skupinski_nusselt_u`, `lyon_nusselt_u`, `hausen_nusselt_u`, `sieder_tate_laminar_nusselt_u`, `vdi_laminar_mean_nusselt_t_u`, `shah_entry_mean_nusselt_t_u`, `shah_london_rectangular_nusselt_t_u`, `shah_london_rectangular_nusselt_h1_u`, `rectangular_hydraulic_diameter_u`, `dittus_boelter_nusselt_u`, `gnielinski_nusselt_u`, `petukhov_friction_factor_u`. Each also has a `_propagate` form (`dittus_boelter_nusselt_u` takes the plain `heat_flow` last). `near_limit` warns when nominal +/- 2 standard deviations leaves a range of validity, for example `re`, `pr` or `pe`, or `aspect` above 1. `shah_entry_mean_nusselt_t_u` has two jumps, at `d_over_l * re * pr` = 200 and 33.3: within 2 standard deviations of `gz` its only output is unavailable and the call is an error.
 
 More `_u` forms (friction factors, natural convection outside, tube banks): `haaland_friction_factor_u`, `swamee_jain_friction_factor_u`, `colebrook_friction_factor_u`, `churchill_chu_vertical_plate_nusselt_u`, `churchill_chu_vertical_plate_laminar_nusselt_u`, `churchill_chu_horizontal_cylinder_nusselt_u`, `churchill_sphere_natural_nusselt_u`, `mixed_convection_nusselt_u`, `richardson_number_u`, `popiel_churchill_vertical_cylinder_nusselt_u`, `kuehn_goldstein_horizontal_cylinder_nusselt_u`, `zukauskas_tube_bank_nusselt_u`, `tube_bank_max_velocity_ratio_u`. Each also has a `_propagate` form (`mixed_convection_nusselt_u` takes the plain `assisting` flag last; the two tube bank functions take the plain `layout` first). `near_limit` warns when nominal +/- 2 standard deviations leaves a range of validity, for example `re`, `ra`, `pr`, `rel_roughness` or `exponent`. `colebrook_friction_factor_u` uses the implicit derivative of the equation that the Newton loop solves. Corners (the warning, with the step added to the spread): `mixed_convection_nusselt_u` at `nu_forced` = 0 for assisting flow, and `tube_bank_max_velocity_ratio_u` of a staggered bank where the diagonal gap equals the transverse gap. Jumps (the output is unavailable and the call is an error): `zukauskas_tube_bank_nusselt_u` within 2 standard deviations of `re` = 100, 1000 and 200000, and of `st_over_sl` = 2 for a staggered bank; `mixed_convection_nusselt_u` for opposing flow near `nu_forced` = 0.
+
+## Python names of the 19 added functions
+
+The Python package has these 19 functions, each with the C name, an `_f32` twin and a form for uncertain inputs. The Python user page `python/README.md` has one section for each, with units, errors and an example: `churchill_ozoe_heat_flux_local_nusselt`, `flat_plate_laminar_heat_flux_local_nusselt`, `flat_plate_turbulent_heat_flux_local_nusselt`, `unheated_start_laminar_factor`, `unheated_start_turbulent_factor`, `fand_cylinder_nusselt`, `perkins_leppert_cylinder_nusselt`, `sanitjai_goldstein_cylinder_nusselt`, `colebrook_friction_factor`, `haaland_friction_factor`, `swamee_jain_friction_factor`, `lyon_nusselt`, `seban_shimazaki_nusselt`, `skupinski_nusselt`, `vdi_laminar_mean_nusselt_t`, `shah_entry_mean_nusselt_t`, `shah_london_rectangular_nusselt_t`, `shah_london_rectangular_nusselt_h1`, `rectangular_hydraulic_diameter`. Every function returns an `Estimate`. For `unheated_start_laminar_factor`, `unheated_start_turbulent_factor` and `rectangular_hydraulic_diameter` the Rust function returns a bare number, and the Python `Estimate` has the range flag `None`.
+
+```python
+import pyrmathhtconv as ht
+
+print(ht.lyon_nusselt(1000.0))
+print(ht.rectangular_hydraulic_diameter(2.0, 3.0))
+```
+
+Output:
+
+```text
+Estimate(value=13.279716078773951, out_of_range=None)
+Estimate(value=2.4, out_of_range=None)
+```
