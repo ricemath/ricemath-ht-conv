@@ -22,6 +22,10 @@ public final class HtConvException extends RuntimeException {
         PANIC,
         /** unknown error. */
         UNKNOWN_ERROR,
+        /** bad standard deviation (C status kind 7). */
+        INVALID_STD_DEV,
+        /** bad correlation matrix (C status kind 8). */
+        INVALID_CORRELATION,
         ;
         static Kind fromCode(int code) {
             int kind = code & 255;
@@ -48,6 +52,26 @@ public final class HtConvException extends RuntimeException {
     public final String field;
     /** Reason for the failure. */
     public final String reason;
+
+    /** Builds an error that the Java layer raises itself.
+     * @param kind the category
+     * @param field the input or output name
+     * @param reason the reason
+     * @param foundValue the offending number, or NaN
+     */
+    HtConvException(Kind kind, String field, String reason, double foundValue) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        this.code = kind.ordinal();
+        this.set = 0;
+        this.expected = 0;
+        this.found = 0;
+        this.index = 0;
+        this.expectedValue = Double.NaN;
+        this.foundValue = foundValue;
+        this.field = field;
+        this.reason = reason;
+    }
 
     HtConvException(MemorySegment detail) {
         super(Kind.fromCode(detail.get(ValueLayout.JAVA_INT, 0)) + ": "
