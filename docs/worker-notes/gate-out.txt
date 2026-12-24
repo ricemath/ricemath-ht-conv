@@ -4137,3 +4137,37 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da446
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (ricemath.htconv)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1609 ]
+
+== Fortran and COBOL: generated bindings and reference tests
+    Finished `release` profile [optimized] target(s) in 0.08s
+errors ok
+test/replay.f90:99:20:
+
+   99 |     name = fields(3)
+      |                    1
+Warning: CHARACTER expression will be truncated in assignment (64/256) at (1) [-Wcharacter-truncation]
+replay ok: 4026 f64 rows, 4026 f32 rows
+ Fortran fin references and errors:         482
+uncertain ok
+    Finished `release` profile [optimized] target(s) in 0.02s
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replay: +0000004026 f64 rows and +0000004026 f32 rows agree
+REPLAY OK
+kind name of NO-VALUE: no_value
+version: 0.1.2
+ERRORS OK
+COBOL fin references and errors: +0000000482
+cobol tests ok
+
+GATE GREEN
+exit=0
