@@ -20,18 +20,24 @@ func uncertainPlateCases() []plateCase {
 		u func(re, pr Measured[float64]) (Uncertain[float64], error),
 		p func(v, s []float64, c [][]float64) (Uncertain[float64], error), x []float64,
 	) plateCase {
-		return plateCase{name,
+		return plateCase{
+			name,
 			func(x []float64) (float64, error) { e, err := f(x[0], x[1]); return e.Value, err },
 			func(x, s []float64) (Uncertain[float64], error) {
 				return u(Measured[float64]{x[0], s[0]}, Measured[float64]{x[1], s[1]})
-			}, p, x, []float64{-1, 1}}
+			}, p, x,
+			[]float64{-1, 1},
+		}
 	}
 	one := func(name string, f func(float64) (float64, error),
 		u func(Measured[float64]) (Uncertain[float64], error),
 		p func(v, s []float64, c [][]float64) (Uncertain[float64], error), x []float64,
 	) plateCase {
-		return plateCase{name, func(x []float64) (float64, error) { return f(x[0]) },
-			func(x, s []float64) (Uncertain[float64], error) { return u(Measured[float64]{x[0], s[0]}) }, p, x, []float64{1.5}}
+		return plateCase{
+			name, func(x []float64) (float64, error) { return f(x[0]) },
+			func(x, s []float64) (Uncertain[float64], error) { return u(Measured[float64]{x[0], s[0]}) }, p, x,
+			[]float64{1.5},
+		}
 	}
 	return []plateCase{
 		two("laminar local", FlatPlateLaminarLocalNusselt[float64], FlatPlateLaminarLocalNusseltU[float64], FlatPlateLaminarLocalNusseltPropagate[float64], []float64{1e4, 0.9}),
@@ -41,14 +47,18 @@ func uncertainPlateCases() []plateCase {
 		two("turbulent flux", FlatPlateTurbulentHeatFluxLocalNusselt[float64], FlatPlateTurbulentHeatFluxLocalNusseltU[float64], FlatPlateTurbulentHeatFluxLocalNusseltPropagate[float64], []float64{1e7, 3}),
 		two("churchill ozoe", ChurchillOzoeFlatPlateLocalNusselt[float64], ChurchillOzoeFlatPlateLocalNusseltU[float64], ChurchillOzoeFlatPlateLocalNusseltPropagate[float64], []float64{1e4, 0.02}),
 		two("churchill ozoe flux", ChurchillOzoeHeatFluxLocalNusselt[float64], ChurchillOzoeHeatFluxLocalNusseltU[float64], ChurchillOzoeHeatFluxLocalNusseltPropagate[float64], []float64{1e4, 0.02}),
-		{"mixed",
+		{
+			"mixed",
 			func(x []float64) (float64, error) {
 				e, err := FlatPlateMixedAverageNusselt(x[0], x[1], x[2])
 				return e.Value, err
 			},
 			func(x, s []float64) (Uncertain[float64], error) {
 				return FlatPlateMixedAverageNusseltU(Measured[float64]{x[0], s[0]}, Measured[float64]{x[1], s[1]}, Measured[float64]{x[2], s[2]})
-			}, FlatPlateMixedAverageNusseltPropagate[float64], []float64{1e7, 3, 5e5}, []float64{1e7, -1, 5e5}},
+			}, FlatPlateMixedAverageNusseltPropagate[float64],
+			[]float64{1e7, 3, 5e5},
+			[]float64{1e7, -1, 5e5},
+		},
 		one("unheated laminar", UnheatedStartLaminarFactor[float64], UnheatedStartLaminarFactorU[float64], UnheatedStartLaminarFactorPropagate[float64], []float64{0.4}),
 		one("unheated turbulent", UnheatedStartTurbulentFactor[float64], UnheatedStartTurbulentFactorU[float64], UnheatedStartTurbulentFactorPropagate[float64], []float64{0.4}),
 	}

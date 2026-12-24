@@ -94,8 +94,10 @@ func FlatPlateMixedAverageNusseltPropagate[T Float](values, stdDevs []T, correla
 			re, pr, rc := x[0], x[1], x[2]
 			c := math.Cbrt(pr)
 			d := 0.037*(math.Pow(re, 0.8)-math.Pow(rc, 0.8)) + 0.664*math.Sqrt(rc)
-			return []float64{0.037 * 0.8 * math.Pow(re, -0.2) * c, d * c / (3 * pr),
-				(-0.037*0.8*math.Pow(rc, -0.2) + 0.664*0.5/math.Sqrt(rc)) * c}
+			return []float64{
+				0.037 * 0.8 * math.Pow(re, -0.2) * c, d * c / (3 * pr),
+				(-0.037*0.8*math.Pow(rc, -0.2) + 0.664*0.5/math.Sqrt(rc)) * c,
+			}
 		})
 }
 
