@@ -79,7 +79,7 @@ func TestReferenceGradientsPerInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	sc := bufio.NewScanner(f)
 	sc.Scan()
 	seen := map[string]bool{}
@@ -120,8 +120,9 @@ func TestReferenceGradientsPerInput(t *testing.T) {
 
 func parseList(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, p := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, p := range parts {
 		v, err := strconv.ParseFloat(strings.TrimSpace(p), 64)
 		if err != nil {
 			t.Fatal(err)

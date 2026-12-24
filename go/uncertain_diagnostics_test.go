@@ -9,9 +9,10 @@ import (
 
 // Given an in-scope function with an invalid or out-of-range nominal input, when U and Propagate run,
 // then the plain-call error is kept (errors.As), and a near-limit interval gives a warning with nil err.
-func TestUncertainDiagnosticsMatchRust(t *testing.T) {
-	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
+func diagM(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 
+func TestUncertainDiagnosticsInvalidInput(t *testing.T) {
+	m := diagM
 	// Invalid nominal input: the same InvalidInputError as the plain call, naming the same input.
 	_, plainErr := ZukauskasCylinderNusselt(-1.0, 1.0, 1.0)
 	_, uErr := ZukauskasCylinderNusseltU(m(-1, 0.1), m(1, 0.1), m(1, 0.1))
@@ -23,7 +24,11 @@ func TestUncertainDiagnosticsMatchRust(t *testing.T) {
 	if !errors.As(pErr, &in) || in.Name != "re" {
 		t.Fatalf("propagate invalid input: %v", pErr)
 	}
+}
 
+func TestUncertainDiagnosticsStdDevAndCorrelation(t *testing.T) {
+	m := diagM
+	var in *InvalidInputError
 	// Bad std_dev names the input in the wrong-valued position.
 	_, err := ZukauskasCylinderNusseltU(m(100, 1), m(1, math.NaN()), m(1, 0))
 	var bs *BadStdDevError
@@ -39,7 +44,10 @@ func TestUncertainDiagnosticsMatchRust(t *testing.T) {
 	if _, err = ZukauskasCylinderNusseltPropagate([]float64{100, 1, 1}, []float64{1, 1, 1}, [][]float64{{1, 0}, {0, 1}}); !errors.As(err, &bc) {
 		t.Fatalf("correlation: %v", err)
 	}
+}
 
+func TestUncertainDiagnosticsWarningsAndRange(t *testing.T) {
+	m := diagM
 	// A +/- 2 sd interval that leaves the Re range [1, 1e6]: warning on re, nil err, nominal bits unchanged.
 	plain, _ := ZukauskasCylinderNusselt(1.05, 1.0, 1.0)
 	u, err := ZukauskasCylinderNusseltU(m(1.05, 0.05), m(1, 0), m(1, 0))
