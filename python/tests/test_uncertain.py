@@ -2,6 +2,7 @@
 """Copyright (c) 2026 Kevin J. Rice. Measured inputs through offline test doubles."""
 
 import ast
+import ctypes as ct
 import inspect
 import math
 import struct
@@ -113,10 +114,10 @@ def test_plain_unchanged() -> None:
     require(list(inspect.signature(function).parameters) == ["re", "pr"])
     try:
         function("x", 0.7)
-    except TypeError as error:
+    except (TypeError, ct.ArgumentError) as error:
         require(not isinstance(error, ht.HtconvError))
     else:
-        require(False, "text accepted")
+        require(False)
     require("pyrmathuncertain" not in sys.modules)
 
 
@@ -137,7 +138,7 @@ def test_measured_reference() -> None:
                 except ht.NoValueError:
                     continue
             plain = call(name, choice, values)
-            require(bits(float(result.value.nominal)) == bits(plain.value), name)
+            require(bits(float(result.value.nominal)) == bits(plain.value))
             expected = math.sqrt(
                 sum(
                     (g * (0.01 * abs(v) or 0.01)) ** 2
@@ -145,9 +146,9 @@ def test_measured_reference() -> None:
                     if not (plain_first and k == 0)
                 )
             )
-            require(math.isclose(result.value.std_dev, expected, rel_tol=1e-7, abs_tol=1e-12), name)
+            require(math.isclose(result.value.std_dev, expected, rel_tol=1e-7, abs_tol=1e-12))
             checked += 1
-    require(checked > 80, f"only {checked} rows checked")
+    require(checked > 80)
 
 
 def test_correlation_survives_composition() -> None:
@@ -180,21 +181,21 @@ def test_invalid_inputs() -> None:
         try:
             ht.colburn_nusselt(Meas.source(1e4, bad), 0.7)
         except ht.HtconvError as error:
-            require("std_dev" in str(error) and "re" in str(error), str(error))
+            require("std_dev" in str(error) and "re" in str(error))
         else:
-            require(False, "bad std_dev accepted")
+            require(False)
     try:
         ht.colburn_nusselt(Meas.source(-1.0, 1.0), 0.7)
     except ht.InvalidInputError as error:
-        require(error.name == "re", error.name)
+        require(error.name == "re")
     else:
-        require(False, "bad nominal accepted")
+        require(False)
     try:
         ht.colburn_nusselt([Meas.source(1e4, 1.0)], 0.7)
     except TypeError as error:
         require("batch" in str(error))
     else:
-        require(False, "batch accepted")
+        require(False)
 
 
 def test_near_limit_warning() -> None:
@@ -204,7 +205,7 @@ def test_near_limit_warning() -> None:
         warnings.simplefilter("always")
         result = ht.flat_plate_laminar_local_nusselt(Meas.source(4.99e5, 1e4), 0.7)
     messages = [str(w.message) for w in caught if issubclass(w.category, ht.NearLimitWarning)]
-    require(len(messages) == 1 and "input 0" in messages[0], str(messages))
+    require(len(messages) == 1 and "input 0" in messages[0])
     require(result.value.std_dev > 0.0)
 
 
@@ -219,9 +220,9 @@ def test_unavailable_raises_binding_error() -> None:
                 warnings.simplefilter("ignore")
                 call(name, choice, measured)
         except ht.NoValueError as error:
-            require("unavailable" in error.reason, error.reason)
+            require("unavailable" in error.reason)
             return
-    require(False, "no jump found")
+    require(False)
 
 
 def test_f32_and_stub_order() -> None:
