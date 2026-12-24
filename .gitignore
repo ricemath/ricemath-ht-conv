@@ -26,3 +26,6 @@ perl/pm_to_blib
 perl/MYMETA.*
 python/build/
 obj/
+
+# Octave session scratch: keep out of git.
+docs/scratch/octave-workspace
