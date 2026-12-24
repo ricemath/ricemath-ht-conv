@@ -1,3 +1,6 @@
+// cppcheck-suppress-file constVariable ; test locals are set up in place
+// cppcheck-suppress-file constVariablePointer ; strtok results are split in place
+// cppcheck-suppress-file uninitvar ; sd is filled in the loop above the call
 /* C99 test of the uncertainty call forms (_u, _f32_u, _propagate, _f32_propagate) of every
  * in-scope function. Run: uncertain_calls <path of tests/data/uncertain_reference.tsv>.
  * The table of functions is capi/tests/uncertain_table.h, written by tools/gen_capi_uncertain.py. */
