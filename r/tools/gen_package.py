@@ -69,8 +69,48 @@ def c_read(code: str, index: int, *, f32: bool) -> str:
     return f"read_i32(args, {index})"
 
 
+PROPAGATE = re.compile(r"^int32_t rm_ht_conv_([a-z0-9_]+)_propagate\((.*)\);\s*$", re.MULTILINE)
+
+
+def parse_propagate() -> dict[str, str]:
+    """Map each function with a `_propagate` form to the place of its fixed choice."""
+    header = ROOT / "capi" / "include" / "ricemath_ht_conv_uncertain_calls.h"
+    found = {}
+    for name, args in PROPAGATE.findall(header.read_text(encoding="utf-8")):
+        if name.endswith("_f32"):
+            continue
+        if args.startswith("int32_t "):
+            found[name] = "first"
+        elif re.search(r"int32_t \w+, rm_htconv_error_detail", args):
+            found[name] = "last"
+        else:
+            found[name] = "none"
+    return found
+
+
+def emit_propagate_c(functions: list[dict]) -> str:
+    """Return the C text of the propagate wrappers and their table."""
+    forms = parse_propagate()
+    defs = []
+    table = []
+    for fn in functions:
+        place = forms.get(fn["name"])
+        kinds = [item["kind"] for item in fn["inputs"]]
+        if place is None or any(k in ("rows", "integer") for k in kinds):
+            continue
+        lead, tail = {"first": ("FX_LEAD", ""), "last": ("", "FX_TAIL"), "none": ("", "")}[place]
+        defs.append(f"PROP_FN({fn['name']}, {lead}, {tail})")
+        entry = f'{{"{fn["name"]}", {kinds.count("number")}, {int(place != "none")}'
+        table.append(f"    {entry}, prop_{fn['name']}}},")
+    block = (PKG / "tools" / "propagate.c.in").read_text(encoding="utf-8")
+    return block.replace("/*__DEFS__*/", "\n".join(defs)).replace(
+        "/*__TABLE__*/", "\n".join(table)
+    )
+
+
 def emit_c(functions: list[dict]) -> str:
     """Return the C source of the wrappers."""
+    prop_block = emit_propagate_c(functions)
     bodies = []
     table = []
     for fn in functions:
@@ -130,6 +170,7 @@ def emit_c(functions: list[dict]) -> str:
 #include <stdint.h>
 #include <string.h>
 #include "ricemath_htconv.h"
+#include "ricemath_ht_conv_uncertain_calls.h"
 
 static SEXP mk_chars(const char *text, size_t cap) {{
     char buf[160];
@@ -282,7 +323,10 @@ SEXP ricemath_htconv_error_kind_name(SEXP code) {{
     return out;
 }}
 
+{prop_block}
 static const R_CallMethodDef CALL_METHODS[] = {{
+    {{"ricemath_htconv_propagate", (DL_FUNC) &ricemath_htconv_propagate, 6}},
+    {{"ricemath_htconv_has_propagate", (DL_FUNC) &ricemath_htconv_has_propagate, 1}},
     {{"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3}},
     {{"ricemath_htconv_version", (DL_FUNC) &ricemath_htconv_version, 0}},
     {{"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1}},
@@ -340,6 +384,7 @@ def emit_r(functions: list[dict]) -> str:
         )
     sig = ",\n".join(sig_rows)
     body = "\n".join(wrappers)
+    uncertain_r = (PKG / "tools" / "propagate.R.in").read_text(encoding="utf-8")
     return f"""# Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 .range_names <- c(
@@ -441,7 +486,7 @@ def emit_r(functions: list[dict]) -> str:
   stop(cond)
 }}
 
-.htconv_invoke <- function(name, args, use_f32) {{
+.htconv_plain <- function(name, args, use_f32) {{
   raw <- .Call("ricemath_htconv_call", name, args, isTRUE(use_f32), PACKAGE = "ricemath.htconv")
   if (raw$status != 0L) .htconv_stop(raw)
   structure(
@@ -450,9 +495,11 @@ def emit_r(functions: list[dict]) -> str:
   )
 }}
 
+{uncertain_r}
 format.htconv_estimate <- function(x, ...) {{
   flag <- if (is.null(x$out_of_range)) "NULL" else x$out_of_range
-  sprintf("htconv_estimate(value = %g, out_of_range = %s)", x$value, flag)
+  shown <- if (is.object(x$value)) format(x$value)[[1L]] else sprintf("%g", x$value)
+  sprintf("htconv_estimate(value = %s, out_of_range = %s)", shown, flag)
 }}
 
 print.htconv_estimate <- function(x, ...) {{
