@@ -526,24 +526,24 @@ static size_t list_numbers(char *text, double *values, size_t limit) {
     }
     return count;
 }
-static double fixed_choice(char *head) {
-    char *label = strchr(head, ':');
+static double fixed_choice(const char *head) {
+    const char *label = strchr(head, ':');
     if (label == NULL) { return 0; }
-    *label++ = '\0';
+    ++label;
     return strcmp(label, "staggered") == 0 || strcmp(label, "from_fluid") == 0 || strcmp(label, "assisting") == 0 ? 1 : 0;
 }
 static size_t find_urow(const char *head) {
     char procedure[256];
-    (void)snprintf(procedure, sizeof procedure, "xll_%s_u", head);
+    (void)snprintf(procedure, sizeof procedure, "xll_%.*s_u", (int)strcspn(head, ":"), head);
     for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { if (strcmp(urows[i].procedure, procedure) == 0) { return i; } }
     return sizeof urows / sizeof urows[0];
 }
 /* One reference row: the _U function gives value and std_dev as the reference table and the plain bits. */
-static void measured_row(HMODULE library, char *head, char *inputs, const char *value, char *gradient) {
+static void measured_row(HMODULE library, const char *head, char *inputs, const char *value, char *gradient) {
     const double fixed = fixed_choice(head);
     const size_t index = find_urow(head);
     char procedure[256];
-    (void)snprintf(procedure, sizeof procedure, "xll_%s_u", head);
+    (void)snprintf(procedure, sizeof procedure, "xll_%.*s_u", (int)strcspn(head, ":"), head);
     check(index < sizeof urows / sizeof urows[0], "reference row has a measured function");
     if (index >= sizeof urows / sizeof urows[0]) { return; }
     const size_t n = urows[index].inputs;
@@ -561,7 +561,7 @@ static void measured_row(HMODULE library, char *head, char *inputs, const char *
     if (after == 1) { plain[n] = fixed; a[n] = fixed; }
     FARPROC measured = GetProcAddress(library, procedure);
     char plain_name[256];
-    (void)snprintf(plain_name, sizeof plain_name, "xll_%s", head);
+    (void)snprintf(plain_name, sizeof plain_name, "xll_%.*s", (int)strcspn(head, ":"), head);
     FARPROC single = GetProcAddress(library, plain_name);
     check(measured != NULL && single != NULL, "measured and plain exports");
     if (measured == NULL || single == NULL) { return; }
