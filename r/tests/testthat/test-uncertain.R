@@ -153,8 +153,9 @@ test_that("invalid inputs and propagation errors are clear", {
                   error = function(e) e)
   expect_s3_class(err, "htconv_type_error")
   expect_match(conditionMessage(err), "batch arrays")
-  err <- tryCatch(rectangular_hydraulic_diameter(meas(1, 0.1, "w"), 2), error = function(e) e)
-  expect_s3_class(err, "error")
+  err <- tryCatch(rectangular_hydraulic_diameter(meas(-1, 0.1, "w"), 2), error = function(e) e)
+  expect_s3_class(err, "htconv_invalid_input")
+  expect_true(nzchar(err$name))
 })
 
 test_that("near limits warn with a distinct class and return the full result", {
