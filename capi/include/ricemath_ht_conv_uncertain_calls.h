@@ -5,11 +5,12 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Measured form: pointers to the measured inputs in the plain order, a fixed choice
- * where the plain function has it, out, then detail (null allowed). Lower-level form:
- * a fixed choice before value, value and std_dev arrays of the real inputs, corr
- * (row-major, null: independent), out_value, out_std_dev, out_note, out_grad (null
- * allowed, one entry for each input), a fixed choice after the gradient, then detail.
+/* Measured form: pointers to the measured inputs in the plain order, a fixed
+ * choice where the plain function has it, out, then detail (null allowed).
+ * Lower-level form: a fixed choice before value, value and std_dev arrays of
+ * the real inputs, corr (row-major, null: independent), out_value,
+ * out_std_dev, out_note, out_grad (null allowed, one entry for each input),
+ * a fixed choice after the gradient, then detail.
  * Status 0 is success; an error writes no result. Status kinds: see
  * ricemath_htconv.h and ricemath_ht_conv_uncertain.h. */
 int32_t rm_ht_conv_dittus_boelter_nusselt_u(const rm_measured *re, const rm_measured *pr, int32_t heat_flow, rm_measured_out *out, rm_htconv_error_detail *detail);
