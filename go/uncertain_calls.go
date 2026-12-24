@@ -31,15 +31,15 @@ func toEst[T Float](v T, err error) (Estimate[T], error) { return Estimate[T]{Va
 
 // plateCall propagates a two-input (re, pr) correlation of the form
 // value = f(re, pr). The gradient is reExp*value/re and prExp(pr)*value/pr.
-func plateCall[T Float](f func(re, pr T) (Estimate[T], error), v, s []T, c [][]T, reExp float64, prExp func(pr float64) float64) (Uncertain[T], error) {
+func plateCall[T Float](f func(re, pr T) (Estimate[T], error), f64 func(re, pr float64) (Estimate[float64], error), v, s []T, c [][]T, reExp float64, prExp func(pr float64) float64) (Uncertain[T], error) {
 	if len(v) != 2 {
 		return Uncertain[T]{}, errLength
 	}
 	return callUncertain([]string{"re", "pr"}, v, s, c, true,
 		func() (Estimate[T], error) { return f(v[0], v[1]) },
-		func(x []float64) (Estimate[float64], error) { return f(x[0], x[1]) },
+		func(x []float64) (Estimate[float64], error) { return f64(x[0], x[1]) },
 		func(x []float64) []float64 {
-			e, _ := f(x[0], x[1])
+			e, _ := f64(x[0], x[1])
 			nu := float64(e.Value)
 			return []float64{reExp * nu / x[0], prExp(x[1]) * nu / x[1]}
 		})
