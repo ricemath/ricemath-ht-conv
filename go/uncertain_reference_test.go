@@ -75,7 +75,7 @@ var referencePropagate = map[string]func(v, s []float64, c [][]float64) (Uncerta
 // when one input at a time carries a standard deviation, then the propagated standard
 // deviation equals |gradient| times that standard deviation for every function and point.
 func TestReferenceGradientsPerInput(t *testing.T) {
-	f, err := os.Open("../tests/data/uncertain_reference.tsv")
+	f, err := os.Open(repoPath(t, "tests/data/uncertain_reference.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
