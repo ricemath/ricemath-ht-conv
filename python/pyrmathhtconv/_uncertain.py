@@ -198,5 +198,6 @@ def plain_first(function: Callable[..., Any], name: str) -> Callable[..., Any]:
         except (TypeError, ct.ArgumentError) as refusal:
             return dispatch(name, function, args, kwargs, refusal)
 
-    wrapper.__annotations__ = dict(function.__annotations__)
+    if hasattr(function, "__annotations__"):
+        wrapper.__annotations__ = dict(function.__annotations__)
     return wrapper
