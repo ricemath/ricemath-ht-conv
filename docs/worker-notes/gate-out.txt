@@ -3564,3 +3564,6 @@ ok 15 - Given the user pages, when checked, then the plain call comes first and 
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
