@@ -169,6 +169,33 @@ extrapolation 0.813006 range=1
 error invalid_input field=re position=0 status=257
 ```
 
+## Measured inputs
+
+Plain calls do not change. A call with numbers only keeps its signature, its errors and its result
+bits, and it never looks for records. Only when an argument is a reference does the function look
+for `{ value => ..., std_dev => ... }` records. Records and numbers may be mixed in the original
+argument order. A fixed choice such as `heat_flow` stays a plain number.
+
+Plain call and measured call side by side:
+
+```perl
+my $plain = whitaker_sphere_nusselt( 5000, 0.9, 1.5 );
+my $r     = whitaker_sphere_nusselt( { value => 5000, std_dev => 50 }, 0.9, 1.5 );
+# $plain->{value} and $r->{value} are the same number
+# $r->{std_dev} is the deviation and $r->{gradient} lists d value / d input
+```
+
+The records are independent of each other. The result `std_dev` is the square root of the sum of
+the squares of the gradient-weighted deviations; an input given as a plain number adds zero. For
+inputs that are correlated, take `$r->{gradient}` and calculate the variance as the sum of
+`$g[$i] * $g[$j] * $rho[$i][$j] * $s[$i] * $s[$j]` over `$i` and `$j`.
+
+The result also has `out_of_range`, `warnings` and `unavailable`. A `near_limit` note goes to
+`carp` and into `warnings` with the input name. A jump of the formula with no usable output throws
+an error with the reason. A negative, infinite or NaN `std_dev` throws an error that names
+`std_dev` and the input. A RiceMath `Uncertain` object is rejected because the call would lose its
+correlations; pass records or numbers.
+
 ## Functions
 
 Every function returns a hash reference with the fields `value` and `out_of_range`. Every function has an f32 form with the suffix `_f32`. The argument order is the order of the Inputs table of each function.
