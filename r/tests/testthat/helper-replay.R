@@ -149,7 +149,8 @@ replay_file <- function(path, f32, box) {
     mark <- classify_row(values)
     box$n <- box$n + 1L
     bad <- NULL
-    if (mark$kind == "value" && inherits(result, "htconv_no_value") && identical(as.numeric(field_of(values, "o")), 0)) {
+    if (mark$kind == "value" && inherits(result, "htconv_no_value") &&
+        identical(as.numeric(field_of(values, "o")), 0)) {
       # An oracle value of 0 is outside the Estimate contract (value > 0): NoValue is the answer.
       bad <- NULL
     } else if (mark$kind == "value") {

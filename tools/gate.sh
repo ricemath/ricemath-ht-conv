@@ -447,6 +447,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/rele
 java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.PageTest
 java -cp target/java com.ricemath.htconv.UncertainTypesTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.PropagationTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.ht-conv.lib="$PWD/target/release/libricemath_ht_conv_capi.so" -cp target/java com.ricemath.htconv.AcceptanceTest
 javadoc -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/htconv/*.java
 step "Java: platform jar replay without a library override and Maven metadata"
 case "$(uname -m)" in

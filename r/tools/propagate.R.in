@@ -1,0 +1,141 @@
+# Uncertain inputs. A caller's S3 object is an uncertain number when the caller's
+# environment has the generics nominal() and std_dev() and they answer for the object.
+# covariance(x, y) is optional. Only these names and the caller's operators are used.
+
+.htconv_type_error <- function(message) {
+  stop(structure(
+    list(message = message, call = NULL),
+    class = c("htconv_type_error", "error", "condition")
+  ))
+}
+
+.htconv_try <- function(fn, ...) {
+  if (is.null(fn)) return(NULL)
+  tryCatch(fn(...), error = function(e) NULL)
+}
+
+.htconv_uncertain <- function(name, args, use_f32, env) {
+  sig <- .htconv_signature[[name]]
+  nominal_fn <- get0("nominal", envir = env, mode = "function")
+  std_fn <- get0("std_dev", envir = env, mode = "function")
+  cov_fn <- get0("covariance", envir = env, mode = "function")
+  n_arg <- length(args)
+  measured <- logical(n_arg)
+  nominal_all <- vector("list", n_arg)
+  std_all <- numeric(n_arg)
+  for (i in seq_len(n_arg)) {
+    a <- args[[i]]
+    label <- sig$names[[i]]
+    if (is.list(a) && !is.object(a) && any(vapply(a, is.object, NA))) {
+      .htconv_type_error(sprintf(
+        "%s: uncertain numbers are not supported in batch arrays", label
+      ))
+    }
+    if (!is.object(a) || sig$kinds[[i]] != "number") next
+    nom <- .htconv_try(nominal_fn, a)
+    if (is.null(nom)) next
+    sd <- .htconv_try(std_fn, a)
+    if (is.null(sd)) next
+    if (length(nom) != 1L || length(sd) != 1L) {
+      .htconv_type_error(sprintf(
+        "%s: uncertain numbers are not supported in batch arrays", label
+      ))
+    }
+    if (!is.numeric(nom)) {
+      .htconv_type_error(sprintf("nominal of %s must be a number", label))
+    }
+    if (!is.numeric(sd) || is.na(sd) || !is.finite(sd) || sd < 0) {
+      .htconv_stop(list(
+        status = 1L + 256L * i, kind = 1L, kind_name = "invalid_input",
+        field = "std_dev",
+        reason = sprintf("of input %s must be finite and not negative", label)
+      ))
+    }
+    measured[[i]] <- TRUE
+    nominal_all[[i]] <- as.double(nom)
+    std_all[[i]] <- as.double(sd)
+  }
+  if (!any(measured)) return(.htconv_plain(name, args, use_f32))
+  if (!isTRUE(.Call("ricemath_htconv_has_propagate", name, PACKAGE = "ricemath.htconv"))) {
+    .htconv_type_error(sprintf("uncertain inputs are not supported for %s", name))
+  }
+  real <- sig$kinds == "number"
+  plain_args <- args
+  for (i in which(measured)) plain_args[[i]] <- nominal_all[[i]]
+  for (i in which(real & !measured)) {
+    a <- args[[i]]
+    if (!is.numeric(a) || is.object(a) || length(a) != 1L) {
+      return(.htconv_plain(name, args, use_f32))
+    }
+    nominal_all[[i]] <- as.double(a)
+  }
+  index <- which(real)
+  nominal <- as.double(unlist(nominal_all[index]))
+  std <- std_all[index]
+  m <- length(index)
+  corr <- NULL
+  which_m <- which(measured[index])
+  if (!is.null(cov_fn) && length(which_m) > 1L) {
+    matrix <- diag(1, m)
+    for (p in seq_along(which_m)) for (q in seq_len(p - 1L)) {
+      a <- which_m[[p]]
+      b <- which_m[[q]]
+      if (std[[a]] > 0 && std[[b]] > 0) {
+        xa <- args[[index[[a]]]]
+        xb <- args[[index[[b]]]]
+        value <- .htconv_try(cov_fn, xa, xb)
+        if (is.null(value)) value <- .htconv_try(cov_fn, xb, xa)
+        if (!is.null(value)) {
+          if (!is.numeric(value) || length(value) != 1L || !is.finite(value)) {
+            .htconv_type_error("covariance must be one finite number")
+          }
+          matrix[a, b] <- matrix[b, a] <- value / (std[[a]] * std[[b]])
+        }
+      }
+    }
+    corr <- as.double(t(matrix))
+  }
+  fixed <- as.integer(unlist(args[sig$kinds %in% c("heat_flow", "layout", "assisting")]))
+  raw <- .Call(
+    "ricemath_htconv_propagate", name, nominal, as.double(std), corr, fixed,
+    isTRUE(use_f32), PACKAGE = "ricemath.htconv"
+  )
+  if (raw$status != 0L) .htconv_stop(raw)
+  kind <- bitwAnd(raw$note, 255L)
+  if (kind == 2L) {
+    .htconv_stop(list(
+      status = 2L + (raw$note - kind), kind = 2L, kind_name = "no_value",
+      field = "value", reason = raw$note_text
+    ))
+  }
+  if (kind == 1L) {
+    position <- bitwShiftR(raw$note, 8L)
+    input <- if (position >= 1L && position <= m) sig$names[[index[[position]]]] else ""
+    warning(structure(
+      list(
+        message = sprintf("near_limit: input %s: %s", input, raw$note_text),
+        call = NULL, input = input, note = raw$note, reason = raw$note_text
+      ),
+      class = c("htconv_near_limit", "warning", "condition")
+    ))
+  }
+  plain <- .htconv_plain(name, plain_args, use_f32)
+  value <- plain$value
+  for (p in which_m) {
+    x <- args[[index[[p]]]]
+    value <- value + raw$grad[[p]] * (x - nominal[[p]])
+  }
+  structure(
+    list(value = value, out_of_range = plain$out_of_range, unavailable = character()),
+    class = "htconv_estimate"
+  )
+}
+
+.htconv_invoke <- function(name, args, use_f32) {
+  for (a in args) {
+    if (is.object(a) || is.list(a)) {
+      return(.htconv_uncertain(name, args, use_f32, parent.frame(2)))
+    }
+  }
+  .htconv_plain(name, args, use_f32)
+}

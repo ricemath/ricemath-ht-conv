@@ -3131,7 +3131,7 @@ Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/m
 - Rust: install `ricemath-ht-conv` 0.1.1 from crates.io.
 - JavaScript and TypeScript: the package `@ricemath/ht-conv` 0.1.1 is on npm (2026-12-11). It wraps the 31 functions in a WebAssembly module. Each result has the same bits as the Rust build.
 - Python: the package name is `pyrmathhtconv`. Install it with `pip install pyrmathhtconv`.
-- Go: no release yet, and `go get` does not work yet. The Go package is in the `go/` folder of the repository.
+- Go: install with `go get ricemath.com/ht-conv@v0.1.2`. The Go package is also in the `go/` folder of the repository, for a build from a checkout.
 - Ada: the Ada port is in the `ada/` folder of the repository, and Alire does not list it yet. See [docs/ada.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/ada.md).
 - Perl: install `cpanm Math::RiceMath::HtConv` from CPAN. See [docs/perl.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md).
 - C, MATLAB and Octave, Excel: these are in the repository only, in no package registry. Build them from a checkout of the repository. Each language page shows how.

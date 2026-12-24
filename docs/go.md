@@ -1,6 +1,6 @@
 # Pure Go package
 
-`htconv` in `go/` ports all 62 public Rust functions with the standard library only. Nothing is published.
+`htconv` in `go/` ports all 62 public Rust functions with the standard library only. Version 0.1.2 is on proxy.golang.org: `go get ricemath.com/ht-conv@v0.1.2`. The package can also be built from a checkout.
 
 ## Status
 
