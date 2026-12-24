@@ -115,7 +115,7 @@ Calls from multiple threads are safe. The loaded library stays open for the life
 Each calculation method also has a same-name overload that takes one `Measured` per input, in the
 same order, and returns `Uncertain`. A lower-level method ending in `Propagate` takes arrays of
 values and standard deviations and an optional correlation matrix (null means independent inputs).
-Both call the C propagate function. Plain calls do not change: the `double` and `float`
+Both call the C propagate function. Plain calls do not change. The `double` and `float`
 methods keep their signatures, results and error messages, and need no cast.
 
 A plain call and the measured call side by side:
