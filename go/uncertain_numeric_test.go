@@ -324,3 +324,14 @@ func TestNumericUncertainForms(t *testing.T) {
 		}
 	}
 }
+
+// Given a smooth function with a known derivative, when numGrad runs, then each slope agrees to 1e-9.
+func TestNumGradKnownSlopes(t *testing.T) {
+	f := func(x []float64) (Estimate[float64], error) { return Estimate[float64]{Value: x[0] * x[0] * math.Sin(x[1])}, nil }
+	g := numGrad([]float64{3, 0.7}, f)
+	for i, w := range []float64{6 * math.Sin(0.7), 9 * math.Cos(0.7)} {
+		if math.Abs(g[i]-w) > 1e-9*math.Abs(w) {
+			t.Errorf("slope %d = %v, want %v", i, g[i], w)
+		}
+	}
+}
