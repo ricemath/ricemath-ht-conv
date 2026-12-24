@@ -9,7 +9,8 @@ use overload
 our $VERSION = 'v0.1.2';
 my @FIELDS
     = qw(message status kind kind_name field reason position expected found index expected_value found_value);
-my @KINDS = qw(InvalidInput NoValue OutOfRange NullPointer Panic UnknownError LibraryNotFound BadStdDev BadCorrelation);
+my @KINDS
+    = qw(InvalidInput NoValue OutOfRange NullPointer Panic UnknownError LibraryNotFound BadStdDev BadCorrelation);
 ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table writes make accessors and subclasses
 {
     no strict 'refs';
