@@ -3585,3 +3585,11 @@ ok  	ricemath.com/ht-conv/cgo	0.076s
 ?   	ricemath.com/ht-conv/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/ht-conv	1.979s
+?   	ricemath.com/ht-conv/cgo	[no test files]
+?   	ricemath.com/ht-conv/internal/fixture	[no test files]
+
+== Ada: gate regression tests
+TAP version 13
