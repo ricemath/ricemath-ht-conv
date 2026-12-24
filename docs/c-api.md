@@ -2342,6 +2342,45 @@ Inputs in order: `inner_mr, outer_mr`. Status 0 writes `out.value` and clears th
 
 Inputs in order: `inner_mr, outer_mr, tip_parameter`. Status 0 writes `out.value` and clears the detail. The `_f32` export takes float inputs and `rm_htconv_estimate_f32`.
 
+## Numbers with an uncertainty
+
+The plain calls above are unchanged. The optional headers `ricemath_ht_conv_uncertain.h` and `ricemath_ht_conv_uncertain_calls.h` are in the `include/` folder of the release archive. They add, for each function, a call that takes measured inputs (a value and a standard deviation) and returns a value with its standard deviation. Include `ricemath_htconv.h` first or let the calls header include it.
+
+| Plain call | Measured call |
+| --- | --- |
+| `rm_htconv_dittus_boelter_nusselt(re, pr, flow, &out, &detail)` | `rm_ht_conv_dittus_boelter_nusselt_u(&re, &pr, flow, &out, &detail)` |
+| `double` inputs, `rm_htconv_estimate` output | `rm_measured` inputs, `rm_measured_out` output |
+| `_f32` form | `_f32_u` form with `rm_measured_f32` and `rm_measured_out_f32` |
+
+`rm_measured` holds `value` and `std_dev`. `rm_measured_out` also holds `note`. A note is not an error: when the status is 0 the result is valid, and `note` tells you to take care. Note 0 means nothing to report. The note kind `near_limit` means an input, or a corner of the range, is within 2 standard deviations of a limit. The kind `unavailable` means one output has no valid uncertainty: its value and `std_dev` are NaN, and the other outputs stay valid. Call `rm_ht_conv_note_text(note)` for the text. A non-zero status (bad `std_dev`, a nominal value outside the range, or a jump of the only output) leaves the output memory unchanged.
+
+Always check `note` after status 0. This example uses an input near its limit; the call succeeds, the result is kept, and the warning is shown:
+
+```c
+#include "ricemath_htconv.h"
+#include "ricemath_ht_conv_uncertain_calls.h"
+#include <stdio.h>
+
+int main(void)
+{
+    rm_measured re = {1.05e4, 400.0};
+    rm_measured pr = {0.7, 0.02};
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_htconv_error_detail detail;
+    int32_t status = rm_ht_conv_dittus_boelter_nusselt_u(&re, &pr, RM_HTCONV_HEAT_FLOW_TO_FLUID, &out, &detail);
+    if (status != 0) { return 1; }
+    printf("measured %.6g +- %.3g\n", out.value, out.std_dev);
+    if (out.note != 0) { printf("warning: %s\n", rm_ht_conv_note_text(out.note)); }
+    return 0;
+}
+```
+
+The file `capi/examples/uncertain_example.c` holds this example with a plain call beside it. It prints `warning: near_limit: input 0` after the result.
+
+### Lower-level array form
+
+Each function also has a `_propagate` export (and `_f32_propagate`). It takes arrays: `value`, `std_dev`, and an optional row-major correlation matrix `corr` (NULL for independent inputs). It writes `out_value`, `out_std_dev`, `out_note` and, if `out_grad` is not NULL, the gradient with one entry per input. Status 8 means the correlation matrix is not valid.
+
 ## Technical notes
 
 These notes are for maintainers.
