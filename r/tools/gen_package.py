@@ -102,9 +102,11 @@ def emit_propagate_c(functions: list[dict]) -> str:
         defs.append(f"PROP_FN({fn['name']}, {lead}, {tail})")
         entry = f'{{"{fn["name"]}", {kinds.count("number")}, {int(place != "none")}'
         table.append(f"    {entry}, prop_{fn['name']}}},")
-    block = (PKG / "tools" / "propagate.c.in").read_text(encoding="utf-8")
-    return block.replace("/*__DEFS__*/", "\n".join(defs)).replace(
-        "/*__TABLE__*/", "\n".join(table)
+    return (
+        (PKG / "tools" / "propagate.c.in")
+        .read_text(encoding="utf-8")
+        .replace("/*__DEFS__*/", "\n".join(defs))
+        .replace("/*__TABLE__*/", "\n".join(table))
     )
 
 
