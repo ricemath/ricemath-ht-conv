@@ -1785,3 +1785,269 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/doc_examples.rs (target/debug/build/ricemath-ht-conv-capi/16677c5da6394e7d/out/doc_examples-16677c5da6394e7d)
 
 running 1 test
+test c_api_page_examples_print_what_the_page_shows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.69s
+
+     Running tests/fin.rs (target/debug/build/ricemath-ht-conv-capi/aacde7c45649c8c3/out/fin-aacde7c45649c8c3)
+
+running 32 tests
+test annular_fin_efficiency_adiabatic_tip::double::documented_output ... ok
+test annular_fin_efficiency_adiabatic_tip::double::references_and_errors ... ok
+test annular_fin_efficiency_adiabatic_tip::single::references_and_errors ... ok
+test annular_fin_efficiency_convective_tip::double::documented_output ... ok
+test annular_fin_efficiency_adiabatic_tip::single::documented_output ... ok
+test annular_fin_efficiency_convective_tip::double::references_and_errors ... ok
+test annular_fin_efficiency_convective_tip::single::documented_output ... ok
+test annular_fin_efficiency_convective_tip::single::references_and_errors ... ok
+test corrected_fin_length::double::documented_output ... ok
+test corrected_fin_length::single::documented_output ... ok
+test corrected_fin_length::double::references_and_errors ... ok
+test overall_surface_efficiency::double::documented_output ... ok
+test corrected_fin_length::single::references_and_errors ... ok
+test overall_surface_efficiency::double::references_and_errors ... ok
+test overall_surface_efficiency::single::references_and_errors ... ok
+test pin_fin_efficiency_adiabatic_tip::double::documented_output ... ok
+test overall_surface_efficiency::single::documented_output ... ok
+test pin_fin_efficiency_adiabatic_tip::double::references_and_errors ... ok
+test pin_fin_efficiency_adiabatic_tip::single::references_and_errors ... ok
+test pin_fin_efficiency_convective_tip::double::documented_output ... ok
+test pin_fin_efficiency_adiabatic_tip::single::documented_output ... ok
+test pin_fin_efficiency_convective_tip::double::references_and_errors ... ok
+test pin_fin_efficiency_convective_tip::single::documented_output ... ok
+test pin_fin_efficiency_convective_tip::single::references_and_errors ... ok
+test straight_fin_efficiency_adiabatic_tip::double::documented_output ... ok
+test straight_fin_efficiency_adiabatic_tip::single::documented_output ... ok
+test straight_fin_efficiency_adiabatic_tip::single::references_and_errors ... ok
+test straight_fin_efficiency_convective_tip::double::documented_output ... ok
+test straight_fin_efficiency_convective_tip::double::references_and_errors ... ok
+test straight_fin_efficiency_adiabatic_tip::double::references_and_errors ... ok
+test straight_fin_efficiency_convective_tip::single::documented_output ... ok
+test straight_fin_efficiency_convective_tip::single::references_and_errors ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_1_assisting_flag.rs (target/debug/build/ricemath-ht-conv-capi/26c04baa2f8cb323/out/mutants_1_assisting_flag-26c04baa2f8cb323)
+
+running 4 tests
+test assisting_flag_rejects_other_codes ... ok
+test assisting_flag_one_is_assisting ... ok
+test error_kind_is_code_and_255 ... ok
+test assisting_flag_zero_is_opposing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-ht-conv-capi/e8c2083235e0f07f/out/replay-e8c2083235e0f07f)
+
+running 5 tests
+test tests::c_error_identity_null_and_bad_enum ... ok
+test tests::present_c_surface_inventory_and_abi ... ok
+test tests::input_checks ... ok
+test tests::replay_f32 ... ok
+test tests::replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/threads.rs (target/debug/build/ricemath-ht-conv-capi/ceb0a6e95d4e049c/out/threads-ceb0a6e95d4e049c)
+
+running 1 test
+test tests::concurrent_calls_match_single_thread ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/uncertain_abi.rs (target/debug/build/ricemath-ht-conv-capi/520bf813fc1ab55d/out/uncertain_abi-520bf813fc1ab55d)
+
+running 8 tests
+test note_text_distinguishes_kinds_and_inputs ... ok
+test outputs_are_written_once_on_success ... ok
+test c99_layouts_match ... ok
+test propagation_is_the_full_double_sum ... ok
+test rust_layouts_are_frozen ... ok
+test seams_use_step_and_side_gradients ... ok
+test plain_header_is_included_and_unchanged ... ok
+test two_headers_in_either_order_compile_in_c_and_cpp ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/uncertain_calls.rs (target/debug/build/ricemath-ht-conv-capi/069e5c9b117051f8/out/uncertain_calls-069e5c9b117051f8)
+
+running 2 tests
+test generated_files_are_current ... ok
+    Finished `release` profile [optimized] target(s) in 0.48s
+test c99_uncertainty_calls_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+     Running tests/uncertain_release.rs (target/debug/build/ricemath-ht-conv-capi/e52d95e0c63bc2f0/out/uncertain_release-e52d95e0c63bc2f0)
+
+running 1 test
+    Finished `release` profile [optimized] target(s) in 0.02s
+test example_checks_note_and_workflow_ships_headers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-ht-conv-wasm/b431b922c8a3a34b/out/ricemath_ht_conv_wasm-b431b922c8a3a34b)
+
+running 56 tests
+test tests::errors_and_state ... ok
+test tests::names_and_metadata ... ok
+test tests::rm_htconv_catton_vertical_enclosure_nusselt ... ok
+test tests::rm_htconv_churchill_chu_horizontal_cylinder_nusselt ... ok
+test tests::rm_htconv_churchill_bernstein_cylinder_nusselt ... ok
+test tests::rm_htconv_churchill_chu_vertical_plate_laminar_nusselt ... ok
+test tests::rm_htconv_churchill_chu_vertical_plate_nusselt ... ok
+test tests::rm_htconv_churchill_ozoe_heat_flux_local_nusselt ... ok
+test tests::rm_htconv_churchill_sphere_natural_nusselt ... ok
+test tests::rm_htconv_churchill_ozoe_flat_plate_local_nusselt ... ok
+test tests::rm_htconv_colburn_nusselt ... ok
+test tests::rm_htconv_colebrook_friction_factor ... ok
+test tests::rm_htconv_concentric_cylinders_conductivity_ratio ... ok
+test tests::rm_htconv_concentric_spheres_conductivity_ratio ... ok
+test tests::rm_htconv_dittus_boelter_nusselt ... ok
+test tests::rm_htconv_fand_cylinder_nusselt ... ok
+test tests::rm_htconv_flat_plate_laminar_heat_flux_local_nusselt ... ok
+test tests::rm_htconv_flat_plate_laminar_average_nusselt ... ok
+test tests::rm_htconv_flat_plate_laminar_local_nusselt ... ok
+test tests::rm_htconv_flat_plate_mixed_average_nusselt ... ok
+test tests::rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt ... ok
+test tests::rm_htconv_flat_plate_turbulent_local_nusselt ... ok
+test tests::rm_htconv_gnielinski_nusselt ... ok
+test tests::rm_htconv_globe_dropkin_horizontal_enclosure_nusselt ... ok
+test tests::rm_htconv_haaland_friction_factor ... ok
+test tests::rm_htconv_hausen_nusselt ... ok
+test tests::rm_htconv_hollands_horizontal_enclosure_nusselt ... ok
+test tests::rm_htconv_horizontal_plate_lower_hot_nusselt ... ok
+test tests::rm_htconv_horizontal_plate_upper_hot_nusselt ... ok
+test tests::rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt ... ok
+test tests::rm_htconv_lyon_nusselt ... ok
+test tests::rm_htconv_macgregor_emery_vertical_enclosure_nusselt ... ok
+test tests::rm_htconv_mixed_convection_nusselt ... ok
+test tests::rm_htconv_perkins_leppert_cylinder_nusselt ... ok
+test tests::rm_htconv_petukhov_friction_factor ... ok
+test tests::rm_htconv_petukhov_nusselt ... ok
+test tests::rm_htconv_popiel_churchill_vertical_cylinder_nusselt ... ok
+test tests::rm_htconv_rectangular_hydraulic_diameter ... ok
+test tests::rm_htconv_richardson_number ... ok
+test tests::rm_htconv_sanitjai_goldstein_cylinder_nusselt ... ok
+test tests::rm_htconv_seban_shimazaki_nusselt ... ok
+test tests::rm_htconv_shah_london_rectangular_nusselt_h1 ... ok
+test tests::rm_htconv_shah_entry_mean_nusselt_t ... ok
+test tests::rm_htconv_shah_london_rectangular_nusselt_t ... ok
+test tests::rm_htconv_sieder_tate_laminar_nusselt ... ok
+test tests::rm_htconv_sieder_tate_turbulent_nusselt ... ok
+test tests::rm_htconv_swamee_jain_friction_factor ... ok
+test tests::rm_htconv_tube_bank_max_velocity_ratio ... ok
+test tests::rm_htconv_unheated_start_laminar_factor ... ok
+test tests::rm_htconv_skupinski_nusselt ... ok
+test tests::rm_htconv_unheated_start_turbulent_factor ... ok
+test tests::rm_htconv_whitaker_sphere_nusselt ... ok
+test tests::rm_htconv_vdi_laminar_mean_nusselt_t ... ok
+test tests::rm_htconv_zukauskas_cylinder_nusselt ... ok
+test tests::rm_htconv_zukauskas_tube_bank_nusselt ... ok
+test tests::rm_htconv_zukauskas_row_correction ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_ht_conv
+
+running 81 tests
+test src/annulus.rs - annulus::concentric_cylinders_conductivity_ratio (line 75) ... ok
+test src/annulus.rs - annulus::concentric_spheres_conductivity_ratio (line 138) ... ok
+test src/batch.rs - batch::batch_kernel (line 30) ... ok
+test src/batch.rs - batch::flat_plate_laminar_local_nusselt_batch (line 85) ... ok
+test src/batch.rs - batch::richardson_number_batch (line 121) ... ok
+test src/batch.rs - batch::petukhov_nusselt_batch (line 157) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::churchill_bernstein_cylinder_nusselt (line 78) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::fand_cylinder_nusselt (line 239) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::perkins_leppert_cylinder_nusselt (line 267) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::sanitjai_goldstein_cylinder_nusselt (line 301) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::zukauskas_cylinder_nusselt (line 130) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::whitaker_sphere_nusselt (line 193) ... ok
+test src/enclosure.rs - enclosure::globe_dropkin_horizontal_enclosure_nusselt (line 125) ... ok
+test src/enclosure.rs - enclosure::catton_vertical_enclosure_nusselt (line 172) ... ok
+test src/enclosure.rs - enclosure::hollands_horizontal_enclosure_nusselt (line 78) ... ok
+test src/estimate.rs - estimate::Estimate<T>::checked (line 70) ... ok
+test src/enclosure.rs - enclosure::macgregor_emery_vertical_enclosure_nusselt (line 230) ... ok
+test src/estimate.rs - estimate::Estimate<T>::in_range (line 35) ... ok
+test src/fin.rs - fin::annular_fin_efficiency_adiabatic_tip (line 311) ... ok
+test src/fin.rs - fin::annular_fin_efficiency_convective_tip (line 346) ... ok
+test src/fin.rs - fin::overall_surface_efficiency (line 261) ... ok
+test src/fin.rs - fin::corrected_fin_length (line 211) ... ok
+test src/fin.rs - fin::pin_fin_efficiency_adiabatic_tip (line 145) ... ok
+test src/fin.rs - fin::pin_fin_efficiency_convective_tip (line 176) ... ok
+test src/fin.rs - fin::straight_fin_efficiency_convective_tip (line 112) ... ok
+test src/fin.rs - fin::straight_fin_efficiency_adiabatic_tip (line 79) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_heat_flux_local_nusselt (line 408) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_flat_plate_local_nusselt (line 273) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_average_nusselt (line 126) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_heat_flux_local_nusselt (line 319) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_local_nusselt (line 81) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_heat_flux_local_nusselt (line 364) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_local_nusselt (line 170) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_laminar_factor (line 452) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_turbulent_factor (line 482) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_lower_hot_nusselt (line 112) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_mixed_average_nusselt (line 219) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_upper_hot_nusselt (line 65) ... ok
+test src/internal_classic.rs - internal_classic::lyon_nusselt (line 255) ... ok
+test src/internal_classic.rs - internal_classic::colburn_nusselt (line 97) ... ok
+test src/internal_classic.rs - internal_classic::petukhov_nusselt (line 140) ... ok
+test src/internal_classic.rs - internal_classic::seban_shimazaki_nusselt (line 187) ... ok
+test src/internal_classic.rs - internal_classic::skupinski_nusselt (line 221) ... ok
+test src/internal_classic.rs - internal_classic::sieder_tate_turbulent_nusselt (line 51) ... ok
+test src/internal_laminar.rs - internal_laminar::rectangular_hydraulic_diameter (line 352) ... ok
+test src/internal_laminar.rs - internal_laminar::hausen_nusselt (line 74) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_entry_mean_nusselt_t (line 218) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_t (line 263) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_h1 (line 307) ... ok
+test src/internal_laminar.rs - internal_laminar::sieder_tate_laminar_nusselt (line 118) ... ok
+test src/internal_laminar.rs - internal_laminar::vdi_laminar_mean_nusselt_t (line 169) ... ok
+test src/internal_turbulent.rs - internal_turbulent::colebrook_friction_factor (line 291) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt (line 58) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt_propagate (line 430) ... ok
+test src/internal_turbulent.rs - internal_turbulent::gnielinski_nusselt (line 114) ... ok
+test src/internal_turbulent.rs - internal_turbulent::haaland_friction_factor (line 206) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt_u (line 393) ... ok
+test src/internal_turbulent.rs - internal_turbulent::petukhov_friction_factor (line 166) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_horizontal_cylinder_nusselt (line 141) ... ok
+test src/internal_turbulent.rs - internal_turbulent::swamee_jain_friction_factor (line 247) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_nusselt (line 57) ... ok
+test src/natural_external.rs - natural_external::churchill_sphere_natural_nusselt (line 185) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_laminar_nusselt (line 98) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt (line 227) ... ok
+test src/natural_external.rs - natural_external::kuehn_goldstein_horizontal_cylinder_nusselt (line 379) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt_propagate (line 573) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt_u (line 530) ... ok
+test src/natural_external.rs - natural_external::popiel_churchill_vertical_cylinder_nusselt (line 328) ... ok
+test src/natural_external.rs - natural_external::richardson_number (line 287) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio (line 276) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio_propagate (line 655) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio_u (line 618) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_row_correction (line 205) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt (line 125) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt_propagate (line 507) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt_u (line 461) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 53) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 79) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 124) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 103) ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+all doctests ran in 1.00s; merged doctests compilation took 0.77s
+   Doc-tests ricemath_ht_conv_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_ht_conv_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo clippy and cargo test --features simd (AVX2 kernels)
+    Checking ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
