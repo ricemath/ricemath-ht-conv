@@ -4,6 +4,7 @@
 program uncertain
   use, intrinsic :: iso_c_binding
   use, intrinsic :: iso_fortran_env, only: int64, error_unit
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_positive_inf
   use ricemath_htconv
   use replay_dispatch
   implicit none
@@ -129,15 +130,14 @@ contains
       if (ios /= 0) exit
       call split(trim(line), f, nf)
       colon = index(f(1), ':')
-      name = f(1)
+      name = trim(f(1))
       if (colon > 0) name = f(1)(1:colon - 1)
       call numbers(f(2), x, n)
       call numbers(f(4), g, ng)
       read (f(3), *) vv
       if (arity(name) < 0) cycle
       ! The plain order: a fixed choice comes first for a tube bank, else last.
-      fixed_first = name(1:5) == 'tube_' .or. name(1:5) == 'zukau' .and. colon > 0 &
-          .and. index(name, 'tube_bank') > 0
+      fixed_first = index(name, 'tube_bank') > 0
       do prec = 1, 2
         v = 0.0_c_double
         sd = 0.0_c_double
@@ -235,7 +235,7 @@ contains
         [-1.0_c_double, 0.0_c_double], none, value, std, note, g, status, detail, found)
     call check(status == 7 .and. htconv_detail_field(detail) == 'std_dev', 'negative std_dev')
     call call_measured('colburn_nusselt', .false., [1.0e4_c_double, 5.0_c_double], &
-        [0.0_c_double, huge(1.0_c_double) * 2.0_c_double], none, value, std, note, g, &
+        [0.0_c_double, ieee_value(1.0_c_double, ieee_positive_inf)], none, value, std, note, g, &
         status, detail, found)
     call check(status == 7, 'infinite std_dev')
     call call_measured('colburn_nusselt', .false., [-1.0_c_double, 5.0_c_double], &
