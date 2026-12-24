@@ -136,17 +136,20 @@ static void measured_command(int nrhs, const mxArray *prhs[], mxArray **plhs)
     char name[RM_NAME_MAX];
     if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0) {
         mexErrMsgIdAndTxt("ricemath:htconv:invalid_input", "the second argument is a name");
+        return;
     }
     const rm_mex_entry *entry = find_entry(name);
     if (entry == NULL || entry->fu == NULL) {
         mexErrMsgIdAndTxt("ricemath:htconv:invalid_input", "this function has no measured form");
+        return;
     }
     if (nrhs != 2 + 2 * entry->nargs) {
         mexErrMsgIdAndTxt("ricemath:htconv:invalid_input", "wrong number of arguments");
     }
     for (int i = 2; i < nrhs; i++) {
         if (!mxIsDouble(prhs[i]) || mxIsComplex(prhs[i]) || mxGetNumberOfElements(prhs[i]) != 1) {
-            mexErrMsgIdAndTxt("ricemath:htconv:invalid_input", "measured inputs are real double scalars");
+            mexErrMsgIdAndTxt("ricemath:htconv:invalid_input",
+                              "measured inputs are real double scalars");
         }
     }
     run_measured(entry, &prhs[2], plhs);

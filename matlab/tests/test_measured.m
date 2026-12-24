@@ -38,7 +38,8 @@ end
 
 %!function rows = reference()
 %!  here = fileparts(which('run_tests'));
-%!  lines = strsplit(fileread(fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv')), "\n");
+%!  file = fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
+%!  lines = strsplit(fileread(file), "\n");
 %!  rows = {};
 %!  for k = 2:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
@@ -70,13 +71,17 @@ end
 %! end
 
 %!test
-%! % Independent variance: the sum of the squared gradient-weighted deviations; an exact input adds 0.
+%! % Independent variance: sum of the squared gradient-weighted deviations; exact adds 0.
 %! sd = [10, 0.001];
-%! r = ricemath.htconv.churchill_bernstein_cylinder_nusselt(struct('value', 5000, 'std_dev', sd(1)), ...
-%!                                                         struct('value', 0.7, 'std_dev', sd(2)));
+%! f = @ricemath.htconv.churchill_bernstein_cylinder_nusselt;
+%! r = f(struct('value', 5000, 'std_dev', sd(1)), struct('value', 0.7, 'std_dev', sd(2)));
 %! assert(r.std_dev, sqrt(sum((r.gradient(:)' .* sd) .^ 2)), -1e-12);
-%! one = ricemath.htconv.churchill_bernstein_cylinder_nusselt(struct('value', 5000, 'std_dev', sd(1)), 0.7);
+%! one = f(struct('value', 5000, 'std_dev', sd(1)), 0.7);
 %! assert(one.std_dev, abs(one.gradient(1)) * sd(1), -1e-12);
+
+%!function r = colburn(re)
+%!  r = ricemath.htconv.colburn_nusselt(re, 0.7);
+%!endfunction
 
 %!function expect_error(f, id, text)
 %!  try
@@ -92,20 +97,21 @@ end
 %!test
 %! % Invalid measurements raise errors that name the reason.
 %! for sd = [-1, Inf, NaN]
-%!   expect_error(@() ricemath.htconv.colburn_nusselt(struct('value', 5000, 'std_dev', sd), 0.7), ...
+%!   expect_error(@() colburn(struct('value', 5000, 'std_dev', sd)), ...
 %!                'ricemath:htconv:bad_std_dev', 're.std_dev');
 %! end
-%! expect_error(@() ricemath.htconv.colburn_nusselt(struct('value', {1000, 2000}, 'std_dev', 1), 0.7), ...
+%! expect_error(@() colburn(struct('value', {1000, 2000}, 'std_dev', 1)), ...
 %!              'ricemath:htconv:invalid_input', 'struct arrays');
-%! expect_error(@() ricemath.htconv.colburn_nusselt(struct('value', -5, 'std_dev', 1), 0.7), ...
+%! expect_error(@() colburn(struct('value', -5, 'std_dev', 1)), ...
 %!              'ricemath:htconv:invalid_input', 're');
-%! expect_error(@() ricemath.htconv.colburn_nusselt(struct('value', 5, 'std_dev', 1, 'x', 1), 0.7), ...
+%! expect_error(@() colburn(struct('value', 5, 'std_dev', 1, 'x', 1)), ...
 %!              'ricemath:htconv:invalid_input', 're');
 
 %!test
 %! % An input whose two-deviation interval leaves its range gives the result and the warning.
 %! lastwarn('');
-%! r = ricemath.htconv.flat_plate_laminar_local_nusselt(struct('value', 4.9e5, 'std_dev', 1e4), 0.7);
+%! re = struct('value', 4.9e5, 'std_dev', 1e4);
+%! r = ricemath.htconv.flat_plate_laminar_local_nusselt(re, 0.7);
 %! [msg, id] = lastwarn();
 %! assert(id, 'ricemath:htconv:near_limit');
 %! assert(~isempty(strfind(msg, 're')));
@@ -115,8 +121,9 @@ end
 %!test
 %! % A corner returns the result with the warning and a deviation from the gradients.
 %! lastwarn('');
-%! r = ricemath.htconv.annular_fin_efficiency_adiabatic_tip(struct('value', 1.0, 'std_dev', 1e-3), ...
-%!                                                         struct('value', 1.01, 'std_dev', 1e-3));
+%! x = struct('value', 1.0, 'std_dev', 1e-3);
+%! y = struct('value', 1.01, 'std_dev', 1e-3);
+%! r = ricemath.htconv.annular_fin_efficiency_adiabatic_tip(x, y);
 %! [~, id] = lastwarn();
 %! assert(id, 'ricemath:htconv:near_limit');
 %! assert(r.std_dev > 0);
@@ -124,8 +131,8 @@ end
 
 %!test
 %! % A jump with no usable output raises an error; away from it the call works.
-%! expect_error(@() ricemath.htconv.horizontal_plate_upper_hot_nusselt(struct('value', 1e7, 'std_dev', 1e5)), ...
-%!              'ricemath:htconv:no_value', 'jump');
+%! f = @ricemath.htconv.horizontal_plate_upper_hot_nusselt;
+%! expect_error(@() f(struct('value', 1e7, 'std_dev', 1e5)), 'ricemath:htconv:no_value', 'jump');
 %! r = ricemath.htconv.horizontal_plate_upper_hot_nusselt(struct('value', 2e7, 'std_dev', 1e4));
 %! assert(r.std_dev > 0);
 
@@ -133,7 +140,8 @@ end
 %! % A fixed choice stays a plain number; a struct there is an error.
 %! r = ricemath.htconv.dittus_boelter_nusselt(struct('value', 30000, 'std_dev', 10), 0.9, 1);
 %! assert(numel(r.gradient), 2);
-%! expect_error(@() ricemath.htconv.dittus_boelter_nusselt(30000, 0.9, struct('value', 1, 'std_dev', 0)), ...
+%! g = @ricemath.htconv.dittus_boelter_nusselt;
+%! expect_error(@() g(30000, 0.9, struct('value', 1, 'std_dev', 0)), ...
 %!              'ricemath:htconv:invalid_input', 'heat_flow');
 %! [r, e] = ricemath_htconv_call('colburn_nusselt', struct('value', 5000, 'std_dev', -1), 0.7);
 %! assert(isempty(r));

@@ -88,20 +88,25 @@ function [v, s] = read_measured(a, input, is_fixed)
         error('ricemath:htconv:invalid_input', '%s: struct arrays are not accepted', input);
     elseif isstruct(a) && ~is_fixed && isfield(a, 'value') && isfield(a, 'std_dev') ...
             && numel(fieldnames(a)) == 2
-        v = a.value;
-        s = a.std_dev;
-        if ~(isnumeric(v) && isreal(v) && isscalar(v))
-            error('ricemath:htconv:invalid_input', '%s: value must be a real number', input);
-        end
-        if ~(isnumeric(s) && isreal(s) && isscalar(s))
-            error('ricemath:htconv:bad_std_dev', '%s.std_dev: std_dev must be a real number', input);
-        end
-        v = double(v);
-        s = double(s);
+        [v, s] = read_fields(a, input);
     else
         error('ricemath:htconv:invalid_input', ...
-              '%s: an argument must be a real number or a scalar struct with value and std_dev', input);
+              '%s: an argument must be a real number or a scalar struct with value and std_dev', ...
+              input);
     end
+end
+
+function [v, s] = read_fields(a, input)
+    v = a.value;
+    s = a.std_dev;
+    if ~(isnumeric(v) && isreal(v) && isscalar(v))
+        error('ricemath:htconv:invalid_input', '%s: value must be a real number', input);
+    end
+    if ~(isnumeric(s) && isreal(s) && isscalar(s))
+        error('ricemath:htconv:bad_std_dev', '%s.std_dev: std_dev must be a real number', input);
+    end
+    v = double(v);
+    s = double(s);
 end
 
 function err = status_struct(name, caught)
