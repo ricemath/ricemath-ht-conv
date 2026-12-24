@@ -3434,3 +3434,133 @@ PASS version
    Compiling libm v0.2.16
    Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work)
    Compiling ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/capi)
+   Compiling ricemath-ht-conv-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/wasm)
+    Finished `release` profile [optimized] target(s) in 20.73s
+types check: 5 exports, 11 declarations, 68 members match
+wasm replay: 8052 fixture rows with equal bits (f64 4026, f32 4026), 24 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: npm README example, sections and links
+TAP version 13
+# Subtest: Given fin references, when f64 runs, then all eight functions meet the Rust bounds
+ok 1 - Given fin references, when f64 runs, then all eight functions meet the Rust bounds
+  ---
+  duration_ms: 12.17745
+  type: 'test'
+  ...
+# Subtest: Given fin references, when f32 runs, then all eight functions meet the Rust bounds
+ok 2 - Given fin references, when f32 runs, then all eight functions meet the Rust bounds
+  ---
+  duration_ms: 11.325311
+  type: 'test'
+  ...
+# Subtest: Given the wasm guide fin examples, when their plain calls run, then the printed outputs agree
+ok 3 - Given the wasm guide fin examples, when their plain calls run, then the printed outputs agree
+  ---
+  duration_ms: 22.09232
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the task
+ok 4 - the sections are in the order of the task
+  ---
+  duration_ms: 3.142856
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names the old repository
+ok 5 - every link starts with https:// and no line names the old repository
+  ---
+  duration_ms: 7.448299
+  type: 'test'
+  ...
+# Subtest: every function has a section with its own example
+ok 6 - every function has a section with its own example
+  ---
+  duration_ms: 14.426634
+  type: 'test'
+  ...
+# Subtest: every example prints the text block after it
+ok 7 - every example prints the text block after it
+  ---
+  duration_ms: 572.880962
+  type: 'test'
+  ...
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv zukauskasCylinderNusselt: near_limit on input pr
+# htconv siederTateTurbulentNusselt: near_limit on input pr
+# htconv colburnNusselt: near_limit on input pr
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv annularFinEfficiencyAdiabaticTip: near_limit on input outer_mr
+# Subtest: Given plain numbers, when every function runs, then results and the d.ts plain overload first are unchanged
+ok 8 - Given plain numbers, when every function runs, then results and the d.ts plain overload first are unchanged
+  ---
+  duration_ms: 38.631317
+  type: 'test'
+  ...
+# Subtest: Given the reference table, when records and mixed numbers run, then value, stdDev and gradient agree
+ok 9 - Given the reference table, when records and mixed numbers run, then value, stdDev and gradient agree
+  ---
+  duration_ms: 50.629968
+  type: 'test'
+  ...
+# Subtest: Given independent inputs, when records run, then the variance is the sum of squared weighted deviations
+ok 10 - Given independent inputs, when records run, then the variance is the sum of squared weighted deviations
+  ---
+  duration_ms: 0.519399
+  type: 'test'
+  ...
+# Subtest: Given bad measurements, when a function runs, then it rejects with the reason
+ok 11 - Given bad measurements, when a function runs, then it rejects with the reason
+  ---
+  duration_ms: 1.122941
+  type: 'test'
+  ...
+# Subtest: Given an interval that leaves the range, when a function runs, then near_limit is in warnings and console.warn
+ok 12 - Given an interval that leaves the range, when a function runs, then near_limit is in warnings and console.warn
+  ---
+  duration_ms: 1.291111
+  type: 'test'
+  ...
+# Subtest: Given a corner seam, when the function runs, then the full gradient and a finite deviation return
+ok 13 - Given a corner seam, when the function runs, then the full gradient and a finite deviation return
+  ---
+  duration_ms: 0.812659
+  type: 'test'
+  ...
+# Subtest: Given a jump seam, when the only output is unavailable, then the call raises an error naming the reason
+ok 14 - Given a jump seam, when the only output is unavailable, then the call raises an error naming the reason
+  ---
+  duration_ms: 0.923504
+  type: 'test'
+  ...
+# Subtest: Given the user pages, when checked, then the plain call comes first and the guidance comes later
+ok 15 - Given the user pages, when checked, then the plain call comes first and the guidance comes later
+  ---
+  duration_ms: 11.856581
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1238.548151
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
