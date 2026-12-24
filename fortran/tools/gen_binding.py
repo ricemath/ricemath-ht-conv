@@ -375,7 +375,7 @@ def module(funcs: list, ufuncs: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def dispatch(funcs: list) -> str:
+def dispatch(funcs: list, ufuncs: dict) -> str:
     """Build test/replay_dispatch.f90: call any function by name with real values."""
     base = [f for f in funcs if f[2] == "f64"]
     a = [
@@ -387,7 +387,7 @@ def dispatch(funcs: list) -> str:
         "  use ricemath_htconv",
         "  implicit none",
         "  private",
-        "  public :: function_names, arity, call_by_name",
+        "  public :: function_names, arity, call_by_name, call_measured",
         f"  integer, parameter, public :: n_functions = {len(base)}",
         "contains",
         "  function function_names() result(names)",
@@ -446,8 +446,70 @@ def dispatch(funcs: list) -> str:
                       f"        out_of_range = {est}%out_of_range"))
         a.append("      end if")
     a += ["    case default", "      found = .false.", "    end select",
-          "  end subroutine call_by_name",
-          "  !> A non-negative whole number as a count; else 0.",
+          "  end subroutine call_by_name"]
+    a += ["  !> Call the measured form of `name` (the f32 form when single is true). v holds all",
+          "  !> arguments in the plain order (a fixed choice as 0 or 1); sd holds the std_dev of each.",
+          "  subroutine call_measured(name, single, v, sd, corr, value, std_dev, note, grad, status, &",
+          "      detail, found)",
+          "    character(len=*), intent(in) :: name",
+          "    logical, intent(in) :: single",
+          "    real(c_double), intent(in) :: v(:), sd(:)",
+          "    real(c_double), allocatable, intent(in) :: corr(:,:)",
+          "    real(c_double), intent(out) :: value, std_dev, grad(:)",
+          "    integer(c_int32_t), intent(out) :: note, status",
+          "    type(htconv_error_detail), intent(out) :: detail",
+          "    logical, intent(out) :: found",
+          "    type(htconv_uncertain_result) :: r64",
+          "    type(htconv_uncertain_result_f32) :: r32",
+          "    type(htconv_measured) :: m(size(v))",
+          "    type(htconv_measured_f32) :: m32(size(v))",
+          "    real(c_float), allocatable :: c32(:,:)",
+          "    integer :: k",
+          "    found = .true.",
+          "    value = 0.0_c_double",
+          "    std_dev = 0.0_c_double",
+          "    note = 0_c_int32_t",
+          "    grad = 0.0_c_double",
+          "    status = 0_c_int32_t",
+          "    do k = 1, size(v)",
+          "      m(k) = htconv_measured(v(k), sd(k))",
+          "      m32(k) = htconv_measured_f32(real(v(k), c_float), real(sd(k), c_float))",
+          "    end do",
+          "    if (allocated(corr)) c32 = real(corr, c_float)",
+          "    select case (trim(name))"]
+    for name, args, _ in base:
+        if name not in ufuncs:
+            continue
+        a.append(f"    case ('{name}')")
+        for prec in ("f64", "f32"):
+            fname = name if prec == "f64" else name + "_f32"
+            ex = []
+            for k, (ct, an) in enumerate(args, 1):
+                if ct in ("double", "float"):
+                    ex.append(f"m({k})" if prec == "f64" else f"m32({k})")
+                else:
+                    ex.append(f"int(v({k}), c_int32_t)")
+            a.append("      if (.not. single) then" if prec == "f64" else "      else")
+            a.append(f"        call {fname}({', '.join(ex)}, &")
+            r, c = ("r64", "corr") if prec == "f64" else ("r32", "c32")
+            a.append(f"            {r}, status, detail, {c})")
+        a.append("      end if")
+    a += ["    case default", "      found = .false.", "      return",
+          "    end select",
+          "    if (status /= 0_c_int32_t) return",
+          "    if (.not. single) then",
+          "      value = r64%value",
+          "      std_dev = r64%std_dev",
+          "      note = r64%note",
+          "      grad(1:size(r64%gradient)) = r64%gradient",
+          "    else",
+          "      value = real(r32%value, c_double)",
+          "      std_dev = real(r32%std_dev, c_double)",
+          "      note = r32%note",
+          "      grad(1:size(r32%gradient)) = real(r32%gradient, c_double)",
+          "    end if",
+          "  end subroutine call_measured"]
+    a += ["  !> A non-negative whole number as a count; else 0.",
           "  function to_count(x) result(n)",
           "    real(c_double), intent(in) :: x",
           "    integer(c_int32_t) :: n",
@@ -468,7 +530,7 @@ def main() -> int:
     funcs = parse(HEADER.read_text(encoding="utf-8"))
     ufuncs = parse_u(UHEADER.read_text(encoding="utf-8"))
     files = {ROOT / "fortran/src/ricemath_htconv.f90": module(funcs, ufuncs),
-             ROOT / "fortran/test/replay_dispatch.f90": dispatch(funcs)}
+             ROOT / "fortran/test/replay_dispatch.f90": dispatch(funcs, ufuncs)}
     bad = 0
     for path, text in files.items():
         if "--check" in sys.argv:
