@@ -15,4 +15,5 @@
            05  U-STATUS             BINARY-LONG.
            05  U-NULL               USAGE POINTER VALUE NULL.
            05  U-NOTE-PTR           USAGE POINTER.
+           05  U-COPY-PTR           USAGE POINTER.
            05  U-NOTE-TEXT          PIC X(128).

@@ -51,7 +51,7 @@
                MOVE U-GRAD(1) TO SHOWN
                DISPLAY "gradient 1 " SHOWN
                DIVIDE U-OUT-NOTE BY 256 GIVING WS-LEN REMAINDER WS-NOTE-KIND
-               DISPLAY "note kind " WS-NOTE-KIND " input " WS-LEN
+               DISPLAY "note kind " WS-NOTE-KIND " input position " WS-LEN
                IF U-OUT-NOTE NOT = 0
                    PERFORM NOTE-TEXT-U
                    MOVE 0 TO WS-LEN

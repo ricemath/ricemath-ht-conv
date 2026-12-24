@@ -1,0 +1,14 @@
+value      287.7021
+std_dev        2.5732
+gradient 1        0.0046
+note kind +0000000000 input position +0000000000
+value      287.7021
+std_dev        3.0447
+gradient 1        0.0046
+note kind +0000000000 input position +0000000000
+value       72.5067
+std_dev        2.7727
+gradient 1        0.0055
+note kind +0000000001 input position +0000000001
+note near_limit: input 0
+error, status +0000000263, input std_dev
