@@ -232,6 +232,26 @@ def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) ->
     return faults
 
 
+GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
+
+
+def check_guide(root: Path) -> list[str]:
+    """Given the uncertainty guide, require its order, its index link and its page links."""
+    faults = []
+    guide = (root / GUIDE).read_text(encoding="utf-8")
+    heads = [h for h in guide.splitlines() if h.startswith("## ")]
+    if heads[:2] != ["## When to use it", "## Without uncertainty nothing changes"]:
+        faults.append(f"{GUIDE}: the first two sections are wrong")
+    if "](numbers-with-an-uncertainty.md)" not in (root / "docs/guide/index.md").read_text(
+            encoding="utf-8"):
+        faults.append("docs/guide/index.md: link to the uncertainty guide is missing")
+    for page in ("docs/pages/functions.md", "python/README.md", "r/README.md", "README.md"):
+        if "docs/guide/numbers-with-an-uncertainty.md" not in (root / page).read_text(
+                encoding="utf-8"):
+            faults.append(f"{page}: link to the uncertainty guide is missing")
+    return faults
+
+
 def run(root: Path) -> list[str]:
     """Check the canonical document and all designated page locations."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
@@ -247,6 +267,8 @@ def run(root: Path) -> list[str]:
     faults += check_explanations(text)
     faults += check_drawings(root, text)
     faults += check_terms(text)
+    if (root / GUIDE).is_file():
+        faults += check_guide(root)
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md", "csharp/README.md")]
