@@ -1,7 +1,0 @@
-R: accept uncertain S3 objects in the existing functions
-
-Generic propagate .Call over the C _propagate forms, an R path taken only for
-objects with nominal()/std_dev(), near_limit warnings, jump errors, batch
-rejection and testthat tests with offline doubles. Not run here: R was blocked.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
