@@ -59,9 +59,7 @@ def read(name: str) -> list[list[str]]:
     """Read the data rows of one reference file in place."""
     lines = (DATA / name).read_text().splitlines()
     return [
-        line.split("\t")
-        for line in lines
-        if line and line[0] != "#" and line[:8] != "function"
+        line.split("\t") for line in lines if line and line[0] != "#" and line[:8] != "function"
     ]
 
 
@@ -124,7 +122,6 @@ def test_f32_agrees_with_f64() -> None:
 
 def test_measured_input_gives_uncertain_estimate() -> None:
     """Given a measured input, when a new function runs, then the uncertain form answers."""
-
     measured = Meas.source(1.0e3, 10.0)
     got = ht.lyon_nusselt(measured)
     require(isinstance(got, ht.UncertainEstimate), "uncertain form")
