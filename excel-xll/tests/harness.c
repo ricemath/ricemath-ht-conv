@@ -559,7 +559,10 @@ static void measured_row(HMODULE library, char *head, char *inputs, char *value,
     const XLOPER12 *row = invoke_u(measured, a, 2 * n + before + after);
     const XLOPER12 *one = invoke(single, plain, n + before + after);
     check(row != NULL && one != NULL && row->xltype == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3, "result is one row of three cells");
-    if (row == NULL || one == NULL || row->xltype != xltypeMulti) { return; }
+    if (row == NULL || one == NULL || row->xltype != xltypeMulti) {
+        (void)fprintf(stderr, "debug %s: row type %u err %d, plain type %u\n", procedure, row != NULL ? row->xltype : 0u, row != NULL ? row->val.err : 0, one != NULL ? one->xltype : 0u);
+        return;
+    }
     const XLOPER12 *cells = row->val.array.lparray;
     check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr, "cell types");
     uint64_t left; uint64_t right;
