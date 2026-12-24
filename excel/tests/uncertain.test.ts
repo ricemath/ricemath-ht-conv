@@ -44,13 +44,13 @@ const rows = lines.map((line): Row => {
   return { name, args, real, value: Number(value), gradient: gradient.split(",").map(Number) };
 });
 const close = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9 * Math.abs(b) + 1e-300;
-function runU(row: Row, sds: readonly number[]): unknown[] {
+function runU(row: Row, sds: readonly number[]): [number, number, string] {
   const fn = uncertainFunctions[`${row.name.toUpperCase()}_U`];
   assert.ok(fn, `${row.name}_U is registered`);
   const out = fn(...row.args, ...sds) as unknown[][];
   assert.equal(out.length, 1);
   assert.equal(out[0]?.length, 3);
-  return out[0] ?? [];
+  return out[0] as [number, number, string];
 }
 
 await test("Given the reference table, when the _U functions run, then value and std_dev agree with it", (): void => {
@@ -60,9 +60,9 @@ await test("Given the reference table, when the _U functions run, then value and
     const plain = customFunctions[row.name.toUpperCase()];
     assert.ok(plain, row.name);
     assert.equal(value, plain(...row.args), `${row.name}: same bits as the plain call`);
-    assert.ok(close(value as number, row.value), row.name);
+    assert.ok(close(value, row.value), row.name);
     const variance = row.gradient.reduce((sum, g, k): number => sum + (g * (sds[k] ?? 0)) ** 2, 0);
-    assert.ok(close(stdDev as number, Math.sqrt(variance)), `${row.name} std_dev`);
+    assert.ok(close(stdDev, Math.sqrt(variance)), `${row.name} std_dev`);
     assert.equal(typeof note, "string");
   }
 });
@@ -90,7 +90,7 @@ await test("Given a bad std_dev, when a _U function runs, then the error is #NUM
   for (const bad of [-1, Infinity, NaN]) {
     const sds = row.real.map((): number => 0);
     sds[0] = bad;
-    assert.throws((): unknown[] => runU(row, sds), /#NUM!.*std_dev/);
+    assert.throws((): unknown => runU(row, sds), /#NUM!.*std_dev/);
   }
 });
 
