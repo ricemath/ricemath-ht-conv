@@ -4092,3 +4092,8 @@ ok 29 - Given all fixtures, when Excel replays native R rows, then bits and erro
     Finished `release` profile [optimized] target(s) in 17.07s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/excel-xll/src/xll.c.
+71710 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156514-619a66c660da4469b9f1e03f24517d0c/demand-dca49a76c988417ba7378eae12a5b22c-20261224-044203/work/excel-xll/tests/harness.c.
