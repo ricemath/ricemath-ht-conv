@@ -118,6 +118,66 @@ func TestReferenceGradientsPerInput(t *testing.T) {
 	}
 }
 
+// Given the reference table, when each row is propagated with exact inputs and with a
+// 1e-4 relative standard deviation, then the value and gradient agree with the table, the
+// exact standard deviation is zero and the two values are bit-equal.
+func TestReferenceValueGradientReplay(t *testing.T) {
+	f, err := os.Open(repoPath(t, "tests/data/uncertain_reference.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	sc := bufio.NewScanner(f)
+	sc.Scan()
+	rows := 0
+	for sc.Scan() {
+		cols := strings.Split(sc.Text(), "\t")
+		prop, ok := referencePropagate[cols[0]]
+		if !ok {
+			continue
+		}
+		x := parseList(t, cols[1])
+		want := parseList(t, cols[2])[0]
+		grad := parseList(t, cols[3])
+		exact, err := prop(x, make([]float64, len(x)), nil)
+		if err != nil {
+			t.Errorf("%s %v: %v", cols[0], x, err)
+			continue
+		}
+		sd := make([]float64, len(x))
+		for i := range x {
+			sd[i] = 1e-4 * x[i]
+		}
+		with, err := prop(x, sd, nil)
+		if err != nil {
+			t.Errorf("%s %v: %v", cols[0], x, err)
+			continue
+		}
+		rows++
+		if exact.StdDev != 0 {
+			t.Errorf("%s %v: exact sd %v", cols[0], x, exact.StdDev)
+		}
+		if math.Float64bits(exact.Value) != math.Float64bits(with.Value) {
+			t.Errorf("%s %v: value bits differ", cols[0], x)
+		}
+		if math.Abs(exact.Value/want-1) > 1e-9 {
+			t.Errorf("%s %v: value %v want %v", cols[0], x, exact.Value, want)
+		}
+		if len(exact.Gradient) != len(grad) {
+			t.Errorf("%s %v: gradient length %d want %d", cols[0], x, len(exact.Gradient), len(grad))
+			continue
+		}
+		for i, g := range grad {
+			if math.Abs(exact.Gradient[i]-g) > 1e-9*math.Max(math.Abs(g), 1e-300) {
+				t.Errorf("%s %v: gradient %d %v want %v", cols[0], x, i, exact.Gradient[i], g)
+			}
+		}
+	}
+	if rows == 0 {
+		t.Error("no rows replayed")
+	}
+}
+
 func parseList(t *testing.T, s string) []float64 {
 	t.Helper()
 	parts := strings.Split(s, ",")
