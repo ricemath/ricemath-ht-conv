@@ -7,7 +7,6 @@ from pathlib import Path
 import pyrmathhtconv as ht
 import pytest
 from pyrmathhtconv._functions import FUNCTIONS
-from test_internal_flow import require
 from test_uncertain import Meas
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data"
@@ -20,8 +19,8 @@ LAYOUT = {
     "liquid_metal.tsv": ((2,), 3, (None, None), 5),
     "rough_friction.tsv": ((2, 3), 8, (11, 10), 7),
     "rectangular_duct.tsv": ((1, 2), 3, (6, None), 7),
-    "shah_entry_mean.tsv": ((1, 2, 3), 4, (6, None), 8),
-    "laminar_entry_mean.tsv": ((1, 2, 3), 4, (8, None), 8),
+    "shah_entry_mean.tsv": ((1, 2, 3), 4, (7, None), 8),
+    "laminar_entry_mean.tsv": ((1, 2, 3), 4, (8, None), 9),
 }
 # The Python wrapper has the C argument count: extra columns of a row are not arguments.
 ARITY = {
@@ -50,6 +49,12 @@ ARITY = {
 }
 
 
+def require(condition: object, message: str) -> None:
+    """Fail a test with a message when a required condition is false."""
+    if not condition:
+        pytest.fail(message)
+
+
 def read(name: str) -> list[list[str]]:
     """Read the data rows of one reference file in place."""
     lines = (DATA / name).read_text().splitlines()
@@ -65,7 +70,7 @@ def check_file(name: str, seen: dict[str, int]) -> None:
     args_at, value_at, (k_at, scale_at), error_at = LAYOUT[name]
     for row in read(name):
         function = getattr(ht, row[0])
-        arguments = [float(row[i]) for i in args_at][: ARITY[row[0]]]
+        arguments = [float(row[i]) for i in args_at[: ARITY[row[0]]]]
         if row[error_at] != "-":
             with pytest.raises(ht.HtconvError):
                 function(*arguments)
@@ -123,4 +128,4 @@ def test_measured_input_gives_uncertain_estimate() -> None:
     measured = Meas.source(1.0e3, 10.0)
     got = ht.lyon_nusselt(measured)
     require(isinstance(got, ht.UncertainEstimate), "uncertain form")
-    require(abs(got.value - ht.lyon_nusselt(1.0e3).value) < 1e-9, "nominal value")
+    require(abs(got.value.nominal - ht.lyon_nusselt(1.0e3).value) < 1e-9, "nominal value")
