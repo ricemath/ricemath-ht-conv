@@ -125,4 +125,4 @@ def test_measured_input_gives_uncertain_estimate() -> None:
     measured = Meas.source(1.0e3, 10.0)
     got = ht.lyon_nusselt(measured)
     require(isinstance(got, ht.UncertainEstimate), "uncertain form")
-    require(abs(getattr(got.value, "nominal") - ht.lyon_nusselt(1.0e3).value) < 1e-9, "nominal value")
+    require(abs(got.value.nominal - ht.lyon_nusselt(1.0e3).value) < 1e-9, "nominal value")
