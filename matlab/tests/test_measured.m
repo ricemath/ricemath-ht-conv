@@ -135,6 +135,6 @@ end
 %! assert(numel(r.gradient), 2);
 %! expect_error(@() ricemath.htconv.dittus_boelter_nusselt(30000, 0.9, struct('value', 1, 'std_dev', 0)), ...
 %!              'ricemath:htconv:invalid_input', 'heat_flow');
-%! [r, e] = ricemath.htconv.colburn_nusselt(struct('value', 5000, 'std_dev', -1), 0.7);
+%! [r, e] = ricemath_htconv_call('colburn_nusselt', struct('value', 5000, 'std_dev', -1), 0.7);
 %! assert(isempty(r));
 %! assert(e.kind_name, 'bad_std_dev');
