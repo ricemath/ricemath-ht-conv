@@ -45,7 +45,7 @@ func plateCall[T Float](f func(re, pr T) (Estimate[T], error), f64 func(re, pr f
 		})
 }
 
-func cst(c float64) func(float64) float64 { return func(float64) float64 { return c } }
+func third(float64) float64 { return 1.0 / 3 }
 
 // churchillExp is d ln(value) / d ln(pr) for a factor (1+w^2)^(-1/4) with
 // w^2 = (0.0468/pr)^(2/3) (sign -1) or (pr/0.0207)^(2/3) (sign +1).

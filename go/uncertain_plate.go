@@ -14,7 +14,7 @@ func FlatPlateLaminarLocalNusseltU[T Float](re, pr Measured[T]) (Uncertain[T], e
 
 // FlatPlateLaminarLocalNusseltPropagate is the slice form of FlatPlateLaminarLocalNusseltU.
 func FlatPlateLaminarLocalNusseltPropagate[T Float](values, stdDevs []T, correlation [][]T) (Uncertain[T], error) {
-	return plateCall(FlatPlateLaminarLocalNusselt[T], FlatPlateLaminarLocalNusselt[float64], values, stdDevs, correlation, 0.5, cst(1.0/3))
+	return plateCall(FlatPlateLaminarLocalNusselt[T], FlatPlateLaminarLocalNusselt[float64], values, stdDevs, correlation, 0.5, third)
 }
 
 // FlatPlateLaminarAverageNusseltU is FlatPlateLaminarAverageNusselt for inputs with a standard deviation.
@@ -24,7 +24,7 @@ func FlatPlateLaminarAverageNusseltU[T Float](re, pr Measured[T]) (Uncertain[T],
 
 // FlatPlateLaminarAverageNusseltPropagate is the slice form of FlatPlateLaminarAverageNusseltU.
 func FlatPlateLaminarAverageNusseltPropagate[T Float](values, stdDevs []T, correlation [][]T) (Uncertain[T], error) {
-	return plateCall(FlatPlateLaminarAverageNusselt[T], FlatPlateLaminarAverageNusselt[float64], values, stdDevs, correlation, 0.5, cst(1.0/3))
+	return plateCall(FlatPlateLaminarAverageNusselt[T], FlatPlateLaminarAverageNusselt[float64], values, stdDevs, correlation, 0.5, third)
 }
 
 // FlatPlateTurbulentLocalNusseltU is FlatPlateTurbulentLocalNusselt for inputs with a standard deviation.
@@ -34,7 +34,7 @@ func FlatPlateTurbulentLocalNusseltU[T Float](re, pr Measured[T]) (Uncertain[T],
 
 // FlatPlateTurbulentLocalNusseltPropagate is the slice form of FlatPlateTurbulentLocalNusseltU.
 func FlatPlateTurbulentLocalNusseltPropagate[T Float](values, stdDevs []T, correlation [][]T) (Uncertain[T], error) {
-	return plateCall(FlatPlateTurbulentLocalNusselt[T], FlatPlateTurbulentLocalNusselt[float64], values, stdDevs, correlation, 0.8, cst(1.0/3))
+	return plateCall(FlatPlateTurbulentLocalNusselt[T], FlatPlateTurbulentLocalNusselt[float64], values, stdDevs, correlation, 0.8, third)
 }
 
 // FlatPlateLaminarHeatFluxLocalNusseltU is FlatPlateLaminarHeatFluxLocalNusselt for inputs with a standard deviation.
@@ -44,7 +44,7 @@ func FlatPlateLaminarHeatFluxLocalNusseltU[T Float](re, pr Measured[T]) (Uncerta
 
 // FlatPlateLaminarHeatFluxLocalNusseltPropagate is the slice form of FlatPlateLaminarHeatFluxLocalNusseltU.
 func FlatPlateLaminarHeatFluxLocalNusseltPropagate[T Float](values, stdDevs []T, correlation [][]T) (Uncertain[T], error) {
-	return plateCall(FlatPlateLaminarHeatFluxLocalNusselt[T], FlatPlateLaminarHeatFluxLocalNusselt[float64], values, stdDevs, correlation, 0.5, cst(1.0/3))
+	return plateCall(FlatPlateLaminarHeatFluxLocalNusselt[T], FlatPlateLaminarHeatFluxLocalNusselt[float64], values, stdDevs, correlation, 0.5, third)
 }
 
 // FlatPlateTurbulentHeatFluxLocalNusseltU is FlatPlateTurbulentHeatFluxLocalNusselt for inputs with a standard deviation.
@@ -54,7 +54,7 @@ func FlatPlateTurbulentHeatFluxLocalNusseltU[T Float](re, pr Measured[T]) (Uncer
 
 // FlatPlateTurbulentHeatFluxLocalNusseltPropagate is the slice form of FlatPlateTurbulentHeatFluxLocalNusseltU.
 func FlatPlateTurbulentHeatFluxLocalNusseltPropagate[T Float](values, stdDevs []T, correlation [][]T) (Uncertain[T], error) {
-	return plateCall(FlatPlateTurbulentHeatFluxLocalNusselt[T], FlatPlateTurbulentHeatFluxLocalNusselt[float64], values, stdDevs, correlation, 0.8, cst(1.0/3))
+	return plateCall(FlatPlateTurbulentHeatFluxLocalNusselt[T], FlatPlateTurbulentHeatFluxLocalNusselt[float64], values, stdDevs, correlation, 0.8, third)
 }
 
 // ChurchillOzoeFlatPlateLocalNusseltU is ChurchillOzoeFlatPlateLocalNusselt for inputs with a standard deviation.
