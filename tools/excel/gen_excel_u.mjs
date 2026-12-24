@@ -40,7 +40,7 @@ for (const block of source.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
   const args = names.map((n) => `${n}: number`).join(", ");
   const values = params.map((p) => p.name).join(", ");
   const sds = real.map((p) => `${p.name}_std_dev`).join(", ");
-  lines.push(`export function ${id.toLowerCase()}_u(${args}): (number | string)[][] {`);
+  lines.push(`export function ${id.toLowerCase()}_u(${args}): unknown[][] {`);
   lines.push(`  return measuredRow("${member}", [${values}], [${sds}], ${form.choice});`);
   lines.push("}", "");
   out.push(...lines);

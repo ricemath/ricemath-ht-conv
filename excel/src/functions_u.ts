@@ -16,7 +16,7 @@ export function concentric_cylinders_conductivity_ratio_u(
   ra_std_dev: number,
   pr_std_dev: number,
   diameter_ratio_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "concentricCylindersConductivityRatio",
     [ra, pr, diameter_ratio],
@@ -41,7 +41,7 @@ export function concentric_spheres_conductivity_ratio_u(
   ra_std_dev: number,
   pr_std_dev: number,
   diameter_ratio_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "concentricSpheresConductivityRatio",
     [ra, pr, diameter_ratio],
@@ -62,7 +62,7 @@ export function churchill_bernstein_cylinder_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("churchillBernsteinCylinderNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -82,7 +82,7 @@ export function zukauskas_cylinder_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   pr_wall_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "zukauskasCylinderNusselt",
     [re, pr, pr_wall],
@@ -107,7 +107,7 @@ export function whitaker_sphere_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   viscosity_ratio_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "whitakerSphereNusselt",
     [re, pr, viscosity_ratio],
@@ -128,7 +128,7 @@ export function fand_cylinder_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("fandCylinderNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -148,7 +148,7 @@ export function perkins_leppert_cylinder_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   viscosity_ratio_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "perkinsLeppertCylinderNusselt",
     [re, pr, viscosity_ratio],
@@ -169,7 +169,7 @@ export function sanitjai_goldstein_cylinder_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("sanitjaiGoldsteinCylinderNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -181,7 +181,7 @@ export function sanitjai_goldstein_cylinder_nusselt_u(
 export function hollands_horizontal_enclosure_nusselt_u(
   ra: number,
   ra_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("hollandsHorizontalEnclosureNusselt", [ra], [ra_std_dev], -1);
 }
 
@@ -197,7 +197,7 @@ export function globe_dropkin_horizontal_enclosure_nusselt_u(
   pr: number,
   ra_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "globeDropkinHorizontalEnclosureNusselt",
     [ra, pr],
@@ -222,7 +222,7 @@ export function catton_vertical_enclosure_nusselt_u(
   ra_std_dev: number,
   pr_std_dev: number,
   h_over_l_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "cattonVerticalEnclosureNusselt",
     [ra, pr, h_over_l],
@@ -247,7 +247,7 @@ export function macgregor_emery_vertical_enclosure_nusselt_u(
   ra_std_dev: number,
   pr_std_dev: number,
   h_over_l_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "macgregorEmeryVerticalEnclosureNusselt",
     [ra, pr, h_over_l],
@@ -268,7 +268,7 @@ export function flat_plate_laminar_local_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("flatPlateLaminarLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -284,7 +284,7 @@ export function flat_plate_laminar_average_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("flatPlateLaminarAverageNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -300,7 +300,7 @@ export function flat_plate_turbulent_local_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("flatPlateTurbulentLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -320,7 +320,7 @@ export function flat_plate_mixed_average_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   re_c_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "flatPlateMixedAverageNusselt",
     [re, pr, re_c],
@@ -341,7 +341,7 @@ export function churchill_ozoe_flat_plate_local_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("churchillOzoeFlatPlateLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -357,7 +357,7 @@ export function flat_plate_laminar_heat_flux_local_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "flatPlateLaminarHeatFluxLocalNusselt",
     [re, pr],
@@ -378,7 +378,7 @@ export function flat_plate_turbulent_heat_flux_local_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "flatPlateTurbulentHeatFluxLocalNusselt",
     [re, pr],
@@ -399,7 +399,7 @@ export function churchill_ozoe_heat_flux_local_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("churchillOzoeHeatFluxLocalNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -411,7 +411,7 @@ export function churchill_ozoe_heat_flux_local_nusselt_u(
 export function unheated_start_laminar_factor_u(
   xi_over_x: number,
   xi_over_x_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("unheatedStartLaminarFactor", [xi_over_x], [xi_over_x_std_dev], -1);
 }
 
@@ -423,7 +423,7 @@ export function unheated_start_laminar_factor_u(
 export function unheated_start_turbulent_factor_u(
   xi_over_x: number,
   xi_over_x_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("unheatedStartTurbulentFactor", [xi_over_x], [xi_over_x_std_dev], -1);
 }
 
@@ -432,10 +432,7 @@ export function unheated_start_turbulent_factor_u(
  * @param ra Dimensionless Rayleigh number on area/perimeter; finite >= 0; 1e4 to 1e11.
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function horizontal_plate_upper_hot_nusselt_u(
-  ra: number,
-  ra_std_dev: number,
-): (number | string)[][] {
+export function horizontal_plate_upper_hot_nusselt_u(ra: number, ra_std_dev: number): unknown[][] {
   return measuredRow("horizontalPlateUpperHotNusselt", [ra], [ra_std_dev], -1);
 }
 
@@ -444,10 +441,7 @@ export function horizontal_plate_upper_hot_nusselt_u(
  * @param ra Dimensionless Rayleigh number on area/perimeter; finite >= 0; 1e5 to 1e10.
  * @param ra_std_dev Standard deviation of ra, in the unit of ra; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function horizontal_plate_lower_hot_nusselt_u(
-  ra: number,
-  ra_std_dev: number,
-): (number | string)[][] {
+export function horizontal_plate_lower_hot_nusselt_u(ra: number, ra_std_dev: number): unknown[][] {
   return measuredRow("horizontalPlateLowerHotNusselt", [ra], [ra_std_dev], -1);
 }
 
@@ -467,7 +461,7 @@ export function sieder_tate_turbulent_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   viscosity_ratio_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "siederTateTurbulentNusselt",
     [re, pr, viscosity_ratio],
@@ -488,7 +482,7 @@ export function colburn_nusselt_u(
   pr: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("colburnNusselt", [re, pr], [re_std_dev, pr_std_dev], -1);
 }
 
@@ -508,7 +502,7 @@ export function petukhov_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   fd_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("petukhovNusselt", [re, pr, fd], [re_std_dev, pr_std_dev, fd_std_dev], -1);
 }
 
@@ -517,7 +511,7 @@ export function petukhov_nusselt_u(
  * @param pe Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.
  * @param pe_std_dev Standard deviation of pe, in the unit of pe; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function seban_shimazaki_nusselt_u(pe: number, pe_std_dev: number): (number | string)[][] {
+export function seban_shimazaki_nusselt_u(pe: number, pe_std_dev: number): unknown[][] {
   return measuredRow("sebanShimazakiNusselt", [pe], [pe_std_dev], -1);
 }
 
@@ -526,7 +520,7 @@ export function seban_shimazaki_nusselt_u(pe: number, pe_std_dev: number): (numb
  * @param pe Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.
  * @param pe_std_dev Standard deviation of pe, in the unit of pe; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function skupinski_nusselt_u(pe: number, pe_std_dev: number): (number | string)[][] {
+export function skupinski_nusselt_u(pe: number, pe_std_dev: number): unknown[][] {
   return measuredRow("skupinskiNusselt", [pe], [pe_std_dev], -1);
 }
 
@@ -535,7 +529,7 @@ export function skupinski_nusselt_u(pe: number, pe_std_dev: number): (number | s
  * @param pe Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.
  * @param pe_std_dev Standard deviation of pe, in the unit of pe; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function lyon_nusselt_u(pe: number, pe_std_dev: number): (number | string)[][] {
+export function lyon_nusselt_u(pe: number, pe_std_dev: number): unknown[][] {
   return measuredRow("lyonNusselt", [pe], [pe_std_dev], -1);
 }
 
@@ -555,7 +549,7 @@ export function hausen_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   d_over_l_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "hausenNusselt",
     [re, pr, d_over_l],
@@ -584,7 +578,7 @@ export function sieder_tate_laminar_nusselt_u(
   pr_std_dev: number,
   d_over_l_std_dev: number,
   viscosity_ratio_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "siederTateLaminarNusselt",
     [re, pr, d_over_l, viscosity_ratio],
@@ -609,7 +603,7 @@ export function vdi_laminar_mean_nusselt_t_u(
   re_std_dev: number,
   pr_std_dev: number,
   d_over_l_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "vdiLaminarMeanNusseltT",
     [re, pr, d_over_l],
@@ -634,7 +628,7 @@ export function shah_entry_mean_nusselt_t_u(
   re_std_dev: number,
   pr_std_dev: number,
   d_over_l_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "shahEntryMeanNusseltT",
     [re, pr, d_over_l],
@@ -651,7 +645,7 @@ export function shah_entry_mean_nusselt_t_u(
 export function shah_london_rectangular_nusselt_t_u(
   aspect: number,
   aspect_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("shahLondonRectangularNusseltT", [aspect], [aspect_std_dev], -1);
 }
 
@@ -663,7 +657,7 @@ export function shah_london_rectangular_nusselt_t_u(
 export function shah_london_rectangular_nusselt_h1_u(
   aspect: number,
   aspect_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("shahLondonRectangularNusseltH1", [aspect], [aspect_std_dev], -1);
 }
 
@@ -679,7 +673,7 @@ export function rectangular_hydraulic_diameter_u(
   height: number,
   width_std_dev: number,
   height_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "rectangularHydraulicDiameter",
     [width, height],
@@ -702,7 +696,7 @@ export function dittus_boelter_nusselt_u(
   heat_flow: number,
   re_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("dittusBoelterNusselt", [re, pr, heat_flow], [re_std_dev, pr_std_dev], 2);
 }
 
@@ -722,7 +716,7 @@ export function gnielinski_nusselt_u(
   re_std_dev: number,
   pr_std_dev: number,
   fd_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("gnielinskiNusselt", [re, pr, fd], [re_std_dev, pr_std_dev, fd_std_dev], -1);
 }
 
@@ -731,7 +725,7 @@ export function gnielinski_nusselt_u(
  * @param re Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.
  * @param re_std_dev Standard deviation of re, in the unit of re; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function petukhov_friction_factor_u(re: number, re_std_dev: number): (number | string)[][] {
+export function petukhov_friction_factor_u(re: number, re_std_dev: number): unknown[][] {
   return measuredRow("petukhovFrictionFactor", [re], [re_std_dev], -1);
 }
 
@@ -747,7 +741,7 @@ export function haaland_friction_factor_u(
   rel_roughness: number,
   re_std_dev: number,
   rel_roughness_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "haalandFrictionFactor",
     [re, rel_roughness],
@@ -768,7 +762,7 @@ export function swamee_jain_friction_factor_u(
   rel_roughness: number,
   re_std_dev: number,
   rel_roughness_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "swameeJainFrictionFactor",
     [re, rel_roughness],
@@ -789,7 +783,7 @@ export function colebrook_friction_factor_u(
   rel_roughness: number,
   re_std_dev: number,
   rel_roughness_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "colebrookFrictionFactor",
     [re, rel_roughness],
@@ -810,7 +804,7 @@ export function churchill_chu_vertical_plate_nusselt_u(
   pr: number,
   ra_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("churchillChuVerticalPlateNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
 }
 
@@ -826,7 +820,7 @@ export function churchill_chu_vertical_plate_laminar_nusselt_u(
   pr: number,
   ra_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "churchillChuVerticalPlateLaminarNusselt",
     [ra, pr],
@@ -847,7 +841,7 @@ export function churchill_chu_horizontal_cylinder_nusselt_u(
   pr: number,
   ra_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "churchillChuHorizontalCylinderNusselt",
     [ra, pr],
@@ -868,7 +862,7 @@ export function churchill_sphere_natural_nusselt_u(
   pr: number,
   ra_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("churchillSphereNaturalNusselt", [ra, pr], [ra_std_dev, pr_std_dev], -1);
 }
 
@@ -890,7 +884,7 @@ export function mixed_convection_nusselt_u(
   nu_forced_std_dev: number,
   nu_natural_std_dev: number,
   exponent_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "mixedConvectionNusselt",
     [nu_forced, nu_natural, exponent, assisting],
@@ -911,7 +905,7 @@ export function richardson_number_u(
   re: number,
   gr_std_dev: number,
   re_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("richardsonNumber", [gr, re], [gr_std_dev, re_std_dev], -1);
 }
 
@@ -931,7 +925,7 @@ export function popiel_churchill_vertical_cylinder_nusselt_u(
   ra_std_dev: number,
   pr_std_dev: number,
   l_over_d_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "popielChurchillVerticalCylinderNusselt",
     [ra, pr, l_over_d],
@@ -952,7 +946,7 @@ export function kuehn_goldstein_horizontal_cylinder_nusselt_u(
   pr: number,
   ra_std_dev: number,
   pr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "kuehnGoldsteinHorizontalCylinderNusselt",
     [ra, pr],
@@ -983,7 +977,7 @@ export function zukauskas_tube_bank_nusselt_u(
   pr_std_dev: number,
   pr_wall_std_dev: number,
   st_over_sl_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "zukauskasTubeBankNusselt",
     [layout, re, pr, pr_wall, st_over_sl],
@@ -1006,7 +1000,7 @@ export function tube_bank_max_velocity_ratio_u(
   longitudinal_pitch: number,
   st_over_d_std_dev: number,
   longitudinal_pitch_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "tubeBankMaxVelocityRatio",
     [layout, st_over_d, longitudinal_pitch],
@@ -1023,7 +1017,7 @@ export function tube_bank_max_velocity_ratio_u(
 export function straight_fin_efficiency_adiabatic_tip_u(
   ml: number,
   ml_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow("straightFinEfficiencyAdiabaticTip", [ml], [ml_std_dev], -1);
 }
 
@@ -1039,7 +1033,7 @@ export function straight_fin_efficiency_convective_tip_u(
   tip_parameter: number,
   ml_std_dev: number,
   tip_parameter_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "straightFinEfficiencyConvectiveTip",
     [ml, tip_parameter],
@@ -1053,10 +1047,7 @@ export function straight_fin_efficiency_convective_tip_u(
  * @param ml Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.
  * @param ml_std_dev Standard deviation of ml, in the unit of ml; an empty cell counts as 0.
  * @returns One row: value, std_dev, and a note that is empty or has the near_limit warning. */
-export function pin_fin_efficiency_adiabatic_tip_u(
-  ml: number,
-  ml_std_dev: number,
-): (number | string)[][] {
+export function pin_fin_efficiency_adiabatic_tip_u(ml: number, ml_std_dev: number): unknown[][] {
   return measuredRow("pinFinEfficiencyAdiabaticTip", [ml], [ml_std_dev], -1);
 }
 
@@ -1072,7 +1063,7 @@ export function pin_fin_efficiency_convective_tip_u(
   tip_parameter: number,
   ml_std_dev: number,
   tip_parameter_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "pinFinEfficiencyConvectiveTip",
     [ml, tip_parameter],
@@ -1093,7 +1084,7 @@ export function corrected_fin_length_u(
   area_over_perimeter: number,
   length_std_dev: number,
   area_over_perimeter_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "correctedFinLength",
     [length, area_over_perimeter],
@@ -1118,7 +1109,7 @@ export function overall_surface_efficiency_u(
   fin_efficiency_std_dev: number,
   fin_area_std_dev: number,
   total_area_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "overallSurfaceEfficiency",
     [fin_efficiency, fin_area, total_area],
@@ -1139,7 +1130,7 @@ export function annular_fin_efficiency_adiabatic_tip_u(
   outer_mr: number,
   inner_mr_std_dev: number,
   outer_mr_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "annularFinEfficiencyAdiabaticTip",
     [inner_mr, outer_mr],
@@ -1164,7 +1155,7 @@ export function annular_fin_efficiency_convective_tip_u(
   inner_mr_std_dev: number,
   outer_mr_std_dev: number,
   tip_parameter_std_dev: number,
-): (number | string)[][] {
+): unknown[][] {
   return measuredRow(
     "annularFinEfficiencyConvectiveTip",
     [inner_mr, outer_mr, tip_parameter],

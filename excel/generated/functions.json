@@ -1503,6 +1503,2273 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO_U",
+      "name": "CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO_U",
+      "description": "Effective conductivity ratio between concentric cylinders. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number, finite and >= 0; effective Ra_c: 1e2 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio",
+          "description": "Dimensionless outer/inner diameter ratio, finite and > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio_std_dev",
+          "description": "Standard deviation of diameter_ratio, in the unit of diameter_ratio; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONCENTRIC_SPHERES_CONDUCTIVITY_RATIO_U",
+      "name": "CONCENTRIC_SPHERES_CONDUCTIVITY_RATIO_U",
+      "description": "Effective conductivity ratio between concentric spheres. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number, finite and >= 0; effective Ra_s: 1e2 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio",
+          "description": "Dimensionless outer/inner diameter ratio, finite and > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio_std_dev",
+          "description": "Standard deviation of diameter_ratio, in the unit of diameter_ratio; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT_U",
+      "name": "CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT_U",
+      "description": "Mean Churchill-Bernstein Nusselt number for cylinder cross flow. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on the diameter, finite and > 0; re*pr >= 0.2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0; re*pr >= 0.2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZUKAUSKAS_CYLINDER_NUSSELT_U",
+      "name": "ZUKAUSKAS_CYLINDER_NUSSELT_U",
+      "description": "Mean Zukauskas Nusselt number for cylinder cross flow with wall correction. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on the diameter, finite and > 0; range 1 to 1e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number, finite and > 0; range 0.7 to 500.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_wall",
+          "description": "Dimensionless Prandtl number at the wall temperature, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_wall_std_dev",
+          "description": "Standard deviation of pr_wall, in the unit of pr_wall; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WHITAKER_SPHERE_NUSSELT_U",
+      "name": "WHITAKER_SPHERE_NUSSELT_U",
+      "description": "Whitaker mean sphere Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 3.5 to 7.6e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.71 to 380.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless free-stream/wall viscosity ratio; finite > 0; 1 to 3.2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio_std_dev",
+          "description": "Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FAND_CYLINDER_NUSSELT_U",
+      "name": "FAND_CYLINDER_NUSSELT_U",
+      "description": "Fand mean cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 0.1 to 1e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PERKINS_LEPPERT_CYLINDER_NUSSELT_U",
+      "name": "PERKINS_LEPPERT_CYLINDER_NUSSELT_U",
+      "description": "Perkins-Leppert mean cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 2e3 to 1.2e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 1 to 7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless free-stream/wall viscosity ratio; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio_std_dev",
+          "description": "Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SANITJAI_GOLDSTEIN_CYLINDER_NUSSELT_U",
+      "name": "SANITJAI_GOLDSTEIN_CYLINDER_NUSSELT_U",
+      "description": "Sanitjai-Goldstein mean cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 2e3 to 9e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.7 to 176.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT_U",
+      "name": "HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT_U",
+      "description": "Hollands horizontal enclosure Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; <= 1e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GLOBE_DROPKIN_HORIZONTAL_ENCLOSURE_NUSSELT_U",
+      "name": "GLOBE_DROPKIN_HORIZONTAL_ENCLOSURE_NUSSELT_U",
+      "description": "Globe-Dropkin horizontal enclosure Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; 3e5 to 7e9.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CATTON_VERTICAL_ENCLOSURE_NUSSELT_U",
+      "name": "CATTON_VERTICAL_ENCLOSURE_NUSSELT_U",
+      "description": "Catton vertical enclosure Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; <= 1e10; g = pr*ra/(0.2+pr) >= 1e3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 1e-3 to 1e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_over_l",
+          "description": "Dimensionless height/gap ratio; finite > 0; 1 to 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_over_l_std_dev",
+          "description": "Standard deviation of h_over_l, in the unit of h_over_l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MACGREGOR_EMERY_VERTICAL_ENCLOSURE_NUSSELT_U",
+      "name": "MACGREGOR_EMERY_VERTICAL_ENCLOSURE_NUSSELT_U",
+      "description": "MacGregor-Emery vertical enclosure Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless gap Rayleigh number; finite >= 0; 1e4 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 1 to 2e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_over_l",
+          "description": "Dimensionless height/gap ratio; finite > 0; 10 to 40.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_over_l_std_dev",
+          "description": "Standard deviation of h_over_l, in the unit of h_over_l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_LAMINAR_LOCAL_NUSSELT_U",
+      "name": "FLAT_PLATE_LAMINAR_LOCAL_NUSSELT_U",
+      "description": "Laminar local isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; <= 5e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; >= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_LAMINAR_AVERAGE_NUSSELT_U",
+      "name": "FLAT_PLATE_LAMINAR_AVERAGE_NUSSELT_U",
+      "description": "Laminar mean isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on plate length; finite > 0; <= 5e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; >= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_TURBULENT_LOCAL_NUSSELT_U",
+      "name": "FLAT_PLATE_TURBULENT_LOCAL_NUSSELT_U",
+      "description": "Turbulent local isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; 5e5 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; 0.6 to 60.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_MIXED_AVERAGE_NUSSELT_U",
+      "name": "FLAT_PLATE_MIXED_AVERAGE_NUSSELT_U",
+      "description": "Mixed mean isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on plate length; finite > 0; re_c to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; 0.6 to 60.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_c",
+          "description": "Dimensionless transition Reynolds number; finite > 0; 1e5 to 3e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_c_std_dev",
+          "description": "Standard deviation of re_c, in the unit of re_c; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_OZOE_FLAT_PLATE_LOCAL_NUSSELT_U",
+      "name": "CHURCHILL_OZOE_FLAT_PLATE_LOCAL_NUSSELT_U",
+      "description": "Churchill-Ozoe local isothermal plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; <= 5e5; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_LAMINAR_HEAT_FLUX_LOCAL_NUSSELT_U",
+      "name": "FLAT_PLATE_LAMINAR_HEAT_FLUX_LOCAL_NUSSELT_U",
+      "description": "Laminar local uniform heat flux plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; < 5e5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; >= 0.6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_PLATE_TURBULENT_HEAT_FLUX_LOCAL_NUSSELT_U",
+      "name": "FLAT_PLATE_TURBULENT_HEAT_FLUX_LOCAL_NUSSELT_U",
+      "description": "Turbulent local uniform heat flux plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; 5e5 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; 0.6 to 60.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_OZOE_HEAT_FLUX_LOCAL_NUSSELT_U",
+      "name": "CHURCHILL_OZOE_HEAT_FLUX_LOCAL_NUSSELT_U",
+      "description": "Churchill-Ozoe local uniform heat flux plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number on distance from leading edge; finite > 0; <= 5e5; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film-temperature Prandtl number; finite > 0; re*pr >= 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNHEATED_START_LAMINAR_FACTOR_U",
+      "name": "UNHEATED_START_LAMINAR_FACTOR_U",
+      "description": "Unheated start multiplier for a laminar plate. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "xi_over_x",
+          "description": "Dimensionless unheated length/distance from leading edge; finite >= 0 and < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "xi_over_x_std_dev",
+          "description": "Standard deviation of xi_over_x, in the unit of xi_over_x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNHEATED_START_TURBULENT_FACTOR_U",
+      "name": "UNHEATED_START_TURBULENT_FACTOR_U",
+      "description": "Unheated start multiplier for a turbulent plate. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "xi_over_x",
+          "description": "Dimensionless unheated length/distance from leading edge; finite >= 0 and < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "xi_over_x_std_dev",
+          "description": "Standard deviation of xi_over_x, in the unit of xi_over_x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HORIZONTAL_PLATE_UPPER_HOT_NUSSELT_U",
+      "name": "HORIZONTAL_PLATE_UPPER_HOT_NUSSELT_U",
+      "description": "Mean horizontal plate Nusselt number with hot surface facing up. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number on area/perimeter; finite >= 0; 1e4 to 1e11.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HORIZONTAL_PLATE_LOWER_HOT_NUSSELT_U",
+      "name": "HORIZONTAL_PLATE_LOWER_HOT_NUSSELT_U",
+      "description": "Mean horizontal plate Nusselt number with hot surface facing down. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number on area/perimeter; finite >= 0; 1e5 to 1e10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIEDER_TATE_TURBULENT_NUSSELT_U",
+      "name": "SIEDER_TATE_TURBULENT_NUSSELT_U",
+      "description": "Sieder-Tate turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless inner-diameter Reynolds number; finite > 0; >= 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.7 to 16700.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless bulk/wall viscosity ratio; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio_std_dev",
+          "description": "Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COLBURN_NUSSELT_U",
+      "name": "COLBURN_NUSSELT_U",
+      "description": "Colburn turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless inner-diameter Reynolds number; finite > 0; >= 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.7 to 160.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PETUKHOV_NUSSELT_U",
+      "name": "PETUKHOV_NUSSELT_U",
+      "description": "Petukhov turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless inner-diameter Reynolds number; finite > 0; 1e4 to 5e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.5 to 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd_std_dev",
+          "description": "Standard deviation of fd, in the unit of fd; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEBAN_SHIMAZAKI_NUSSELT_U",
+      "name": "SEBAN_SHIMAZAKI_NUSSELT_U",
+      "description": "Seban-Shimazaki liquid-metal tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "pe",
+          "description": "Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_std_dev",
+          "description": "Standard deviation of pe, in the unit of pe; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SKUPINSKI_NUSSELT_U",
+      "name": "SKUPINSKI_NUSSELT_U",
+      "description": "Skupinski liquid-metal tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "pe",
+          "description": "Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_std_dev",
+          "description": "Standard deviation of pe, in the unit of pe; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LYON_NUSSELT_U",
+      "name": "LYON_NUSSELT_U",
+      "description": "Lyon liquid-metal tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "pe",
+          "description": "Dimensionless bulk Peclet number; finite >= 0; 100 to 1e4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pe_std_dev",
+          "description": "Standard deviation of pe, in the unit of pe; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAUSEN_NUSSELT_U",
+      "name": "HAUSEN_NUSSELT_U",
+      "description": "Hausen mean Nusselt number for laminar thermal entry flow. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless inner diameter/length; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l_std_dev",
+          "description": "Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIEDER_TATE_LAMINAR_NUSSELT_U",
+      "name": "SIEDER_TATE_LAMINAR_NUSSELT_U",
+      "description": "Sieder-Tate mean laminar tube Nusselt number with wall viscosity correction. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.48 to 16700.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless D/L; finite >= 0; cbrt(Gz)*viscosity_ratio^0.14 >= 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Dimensionless bulk/wall viscosity; finite > 0; 0.0044 to 9.75.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l_std_dev",
+          "description": "Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio_std_dev",
+          "description": "Standard deviation of viscosity_ratio, in the unit of viscosity_ratio; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VDI_LAMINAR_MEAN_NUSSELT_T_U",
+      "name": "VDI_LAMINAR_MEAN_NUSSELT_T_U",
+      "description": "VDI mean laminar tube Nusselt number at constant wall temperature. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless inner diameter/length; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l_std_dev",
+          "description": "Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAH_ENTRY_MEAN_NUSSELT_T_U",
+      "name": "SHAH_ENTRY_MEAN_NUSSELT_T_U",
+      "description": "Shah mean thermal entry Nusselt number at constant wall temperature. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; <= 2300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l",
+          "description": "Dimensionless inner diameter/length; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_over_l_std_dev",
+          "description": "Standard deviation of d_over_l, in the unit of d_over_l; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAH_LONDON_RECTANGULAR_NUSSELT_T_U",
+      "name": "SHAH_LONDON_RECTANGULAR_NUSSELT_T_U",
+      "description": "Shah-London rectangular Nusselt number at constant wall temperature. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "aspect",
+          "description": "Dimensionless short/long side ratio; finite 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aspect_std_dev",
+          "description": "Standard deviation of aspect, in the unit of aspect; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAH_LONDON_RECTANGULAR_NUSSELT_H1_U",
+      "name": "SHAH_LONDON_RECTANGULAR_NUSSELT_H1_U",
+      "description": "Shah-London rectangular Nusselt number at constant axial heat flux. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "aspect",
+          "description": "Dimensionless short/long side ratio; finite 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aspect_std_dev",
+          "description": "Standard deviation of aspect, in the unit of aspect; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGULAR_HYDRAULIC_DIAMETER_U",
+      "name": "RECTANGULAR_HYDRAULIC_DIAMETER_U",
+      "description": "Rectangular hydraulic diameter. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Length in the same unit as height; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Length in the same unit as width; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_std_dev",
+          "description": "Standard deviation of width, in the unit of width; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_std_dev",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DITTUS_BOELTER_NUSSELT_U",
+      "name": "DITTUS_BOELTER_NUSSELT_U",
+      "description": "Dittus-Boelter mean turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; >= 1e4; L/D >= 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.6 to 160.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flow",
+          "description": "Dimensionless enum: 0 TO_FLUID, 1 FROM_FLUID; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GNIELINSKI_NUSSELT_U",
+      "name": "GNIELINSKI_NUSSELT_U",
+      "description": "Gnielinski mean turbulent tube Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless Prandtl number; finite > 0; 0.5 to 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd",
+          "description": "Dimensionless Darcy friction factor; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fd_std_dev",
+          "description": "Standard deviation of fd, in the unit of fd; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PETUKHOV_FRICTION_FACTOR_U",
+      "name": "PETUKHOV_FRICTION_FACTOR_U",
+      "description": "Petukhov friction factor. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number; finite > 0; 3000 to 5e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAALAND_FRICTION_FACTOR_U",
+      "name": "HAALAND_FRICTION_FACTOR_U",
+      "description": "Haaland friction factor. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; 4000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness",
+          "description": "Dimensionless roughness/diameter; finite >= 0; 0 to 0.05.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness_std_dev",
+          "description": "Standard deviation of rel_roughness, in the unit of rel_roughness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SWAMEE_JAIN_FRICTION_FACTOR_U",
+      "name": "SWAMEE_JAIN_FRICTION_FACTOR_U",
+      "description": "Swamee-Jain Darcy friction factor for a rough circular tube. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; 5000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness",
+          "description": "Dimensionless roughness/diameter; finite >= 0; 1e-6 to 0.05.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness_std_dev",
+          "description": "Standard deviation of rel_roughness, in the unit of rel_roughness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COLEBROOK_FRICTION_FACTOR_U",
+      "name": "COLEBROOK_FRICTION_FACTOR_U",
+      "description": "Colebrook friction factor. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; 4000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness",
+          "description": "Dimensionless roughness/diameter; finite >= 0; 0 to 0.05.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rel_roughness_std_dev",
+          "description": "Standard deviation of rel_roughness, in the unit of rel_roughness; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_CHU_VERTICAL_PLATE_NUSSELT_U",
+      "name": "CHURCHILL_CHU_VERTICAL_PLATE_NUSSELT_U",
+      "description": "Churchill-Chu mean vertical plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_CHU_VERTICAL_PLATE_LAMINAR_NUSSELT_U",
+      "name": "CHURCHILL_CHU_VERTICAL_PLATE_LAMINAR_NUSSELT_U",
+      "description": "Churchill-Chu mean laminar vertical plate Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e9.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT_U",
+      "name": "CHURCHILL_CHU_HORIZONTAL_CYLINDER_NUSSELT_U",
+      "description": "Churchill-Chu mean horizontal cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_SPHERE_NATURAL_NUSSELT_U",
+      "name": "CHURCHILL_SPHERE_NATURAL_NUSSELT_U",
+      "description": "Churchill mean sphere Nusselt number for natural convection. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless Rayleigh number; finite >= 0; <= 1e11.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0. Range >= 0.7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXED_CONVECTION_NUSSELT_U",
+      "name": "MIXED_CONVECTION_NUSSELT_U",
+      "description": "Mixed convection Nusselt number for assisting or opposing buoyancy. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "nu_forced",
+          "description": "Dimensionless forced Nusselt number; finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_natural",
+          "description": "Dimensionless natural Nusselt number; finite >= 0; same length scale.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exponent",
+          "description": "Dimensionless mixing exponent; finite > 0; 3 to 4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "assisting",
+          "description": "Dimensionless flag: 0 opposing, 1 assisting; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_forced_std_dev",
+          "description": "Standard deviation of nu_forced, in the unit of nu_forced; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_natural_std_dev",
+          "description": "Standard deviation of nu_natural, in the unit of nu_natural; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exponent_std_dev",
+          "description": "Standard deviation of exponent, in the unit of exponent; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RICHARDSON_NUMBER_U",
+      "name": "RICHARDSON_NUMBER_U",
+      "description": "Richardson number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gr",
+          "description": "Dimensionless Grashof number; finite >= 0; Ri = Gr/Re^2: 0.1 to 10.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Dimensionless Reynolds number; finite > 0; same length scale as Gr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gr_std_dev",
+          "description": "Standard deviation of gr, in the unit of gr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POPIEL_CHURCHILL_VERTICAL_CYLINDER_NUSSELT_U",
+      "name": "POPIEL_CHURCHILL_VERTICAL_CYLINDER_NUSSELT_U",
+      "description": "Popiel-Churchill mean isothermal vertical cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless height Rayleigh number; finite > 0; <= 1e12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0; 0.01 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_over_d",
+          "description": "Dimensionless height/diameter ratio; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_over_d_std_dev",
+          "description": "Standard deviation of l_over_d, in the unit of l_over_d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KUEHN_GOLDSTEIN_HORIZONTAL_CYLINDER_NUSSELT_U",
+      "name": "KUEHN_GOLDSTEIN_HORIZONTAL_CYLINDER_NUSSELT_U",
+      "description": "Kuehn-Goldstein mean isothermal horizontal cylinder Nusselt number. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "Dimensionless diameter Rayleigh number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless film Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ra_std_dev",
+          "description": "Standard deviation of ra, in the unit of ra; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZUKAUSKAS_TUBE_BANK_NUSSELT_U",
+      "name": "ZUKAUSKAS_TUBE_BANK_NUSSELT_U",
+      "description": "Zukauskas mean tube bank Nusselt number for at least 20 rows. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Dimensionless diameter Reynolds number at maximum velocity; finite > 0; 10 to 2e6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr",
+          "description": "Dimensionless bulk Prandtl number; finite > 0; 0.7 to 500.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_wall",
+          "description": "Dimensionless wall Prandtl number; finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st_over_sl",
+          "description": "Dimensionless transverse/longitudinal pitch; finite > 0; aligned >= 0.7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, in the unit of re; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_std_dev",
+          "description": "Standard deviation of pr, in the unit of pr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pr_wall_std_dev",
+          "description": "Standard deviation of pr_wall, in the unit of pr_wall; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st_over_sl_std_dev",
+          "description": "Standard deviation of st_over_sl, in the unit of st_over_sl; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TUBE_BANK_MAX_VELOCITY_RATIO_U",
+      "name": "TUBE_BANK_MAX_VELOCITY_RATIO_U",
+      "description": "Tube bank max velocity ratio. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Dimensionless enum: 0 ALIGNED, 1 STAGGERED; whole and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st_over_d",
+          "description": "Dimensionless transverse pitch/diameter; finite > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudinal_pitch",
+          "description": "Dimensionless longitudinal pitch/diameter; finite > 0; staggered diagonal/D > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st_over_d_std_dev",
+          "description": "Standard deviation of st_over_d, in the unit of st_over_d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudinal_pitch_std_dev",
+          "description": "Standard deviation of longitudinal_pitch, in the unit of longitudinal_pitch; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP_U",
+      "name": "STRAIGHT_FIN_EFFICIENCY_ADIABATIC_TIP_U",
+      "description": "straight fin efficiency adiabatic tip. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml_std_dev",
+          "description": "Standard deviation of ml, in the unit of ml; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP_U",
+      "name": "STRAIGHT_FIN_EFFICIENCY_CONVECTIVE_TIP_U",
+      "description": "straight fin efficiency convective tip. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml_std_dev",
+          "description": "Standard deviation of ml, in the unit of ml; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter_std_dev",
+          "description": "Standard deviation of tip_parameter, in the unit of tip_parameter; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIN_FIN_EFFICIENCY_ADIABATIC_TIP_U",
+      "name": "PIN_FIN_EFFICIENCY_ADIABATIC_TIP_U",
+      "description": "pin fin efficiency adiabatic tip. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml_std_dev",
+          "description": "Standard deviation of ml, in the unit of ml; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIN_FIN_EFFICIENCY_CONVECTIVE_TIP_U",
+      "name": "PIN_FIN_EFFICIENCY_CONVECTIVE_TIP_U",
+      "description": "pin fin efficiency convective tip. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ml",
+          "description": "Dimensionless m*L, finite and nonnegative; zero gives efficiency 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml_std_dev",
+          "description": "Standard deviation of ml, in the unit of ml; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter_std_dev",
+          "description": "Standard deviation of tip_parameter, in the unit of tip_parameter; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRECTED_FIN_LENGTH_U",
+      "name": "CORRECTED_FIN_LENGTH_U",
+      "description": "corrected fin length. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Fin length in a common length unit, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_over_perimeter",
+          "description": "Tip area divided by perimeter, in the common length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, in the unit of length; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_over_perimeter_std_dev",
+          "description": "Standard deviation of area_over_perimeter, in the unit of area_over_perimeter; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERALL_SURFACE_EFFICIENCY_U",
+      "name": "OVERALL_SURFACE_EFFICIENCY_U",
+      "description": "overall surface efficiency. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "fin_efficiency",
+          "description": "Dimensionless fin efficiency, finite and between zero and one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_area",
+          "description": "Total fin area in a common area unit, finite and between zero and total_area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_area",
+          "description": "Total exposed area in the same area unit, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_efficiency_std_dev",
+          "description": "Standard deviation of fin_efficiency, in the unit of fin_efficiency; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_area_std_dev",
+          "description": "Standard deviation of fin_area, in the unit of fin_area; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_area_std_dev",
+          "description": "Standard deviation of total_area, in the unit of total_area; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP_U",
+      "name": "ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP_U",
+      "description": "annular fin efficiency adiabatic tip. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "inner_mr",
+          "description": "Dimensionless m*r_inner, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_mr",
+          "description": "Dimensionless m*r_outer, finite and at least inner_mr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_mr_std_dev",
+          "description": "Standard deviation of inner_mr, in the unit of inner_mr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_mr_std_dev",
+          "description": "Standard deviation of outer_mr, in the unit of outer_mr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP_U",
+      "name": "ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP_U",
+      "description": "annular fin efficiency convective tip. The inputs are measured: the result is a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "inner_mr",
+          "description": "Dimensionless m*r_inner, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_mr",
+          "description": "Dimensionless m*r_outer, finite and at least inner_mr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter",
+          "description": "Dimensionless h_tip/(m*k), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_mr_std_dev",
+          "description": "Standard deviation of inner_mr, in the unit of inner_mr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer_mr_std_dev",
+          "description": "Standard deviation of outer_mr, in the unit of outer_mr; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tip_parameter_std_dev",
+          "description": "Standard deviation of tip_parameter, in the unit of tip_parameter; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

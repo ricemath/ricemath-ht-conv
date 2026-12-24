@@ -13,13 +13,13 @@ function run(cwd: string, args: readonly string[]): { status: number | null; out
   const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
-await test("functions.json matches JSDoc, lists 62 functions and exactly the registration map", async (): Promise<void> => {
+await test("functions.json matches JSDoc, lists 123 functions and exactly the registration map", async (): Promise<void> => {
   const result = run(repo, ["functions-json", "--check"]);
   assert.equal(result.status, 0, result.output);
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
-  assert.equal(metadata.functions.length, 62);
+  assert.equal(metadata.functions.length, 123);
   assert.deepEqual(
     Object.keys(customFunctions).sort(),
     metadata.functions.map((f): string => f.id).sort(),

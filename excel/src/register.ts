@@ -1,5 +1,6 @@
 import { setEngine, setErrorFactory, type ExcelErrorCode } from "./engine.ts";
-import * as implementations from "./functions.ts";
+import * as plain from "./functions.ts";
+import * as measured from "./functions_u.ts";
 import { load } from "../../wasm/js/htconv.js";
 
 declare const Office: {
@@ -13,10 +14,11 @@ declare const CustomFunctions: {
     readonly invalidValue: string;
   };
   readonly Error: new (code: string, message: string) => object;
-  associate(id: string, implementation: (...args: number[]) => number): void;
+  associate(id: string, implementation: (...args: number[]) => unknown): void;
 };
 
-type ScalarFn = (...args: number[]) => number;
+type ScalarFn = (...args: number[]) => unknown;
+const implementations: Readonly<Record<string, ScalarFn>> = { ...plain, ...measured };
 
 export const customFunctions: Readonly<Record<string, ScalarFn>> = Object.freeze(
   Object.fromEntries(
