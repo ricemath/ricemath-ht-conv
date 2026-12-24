@@ -8,7 +8,9 @@ import importlib
 from itertools import chain
 from types import ModuleType
 
-from ._uncertain import NearLimitWarning, UncertainEstimate, plain_first
+from ._uncertain import NearLimitWarning as NearLimitWarning
+from ._uncertain import UncertainEstimate as UncertainEstimate
+from ._uncertain import plain_first
 
 try:
     _impl = importlib.import_module(f"{__name__}._native_pyo3")

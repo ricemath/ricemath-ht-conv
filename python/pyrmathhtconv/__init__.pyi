@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-from typing import Protocol, overload
+from typing import Protocol, TypeAlias, overload
 
 from ._errors import HtconvError as HtconvError
 from ._errors import InvalidInputError as InvalidInputError
@@ -15,13 +15,12 @@ from ._uncertain import UncertainEstimate as UncertainEstimate
 __version__: str
 
 class Measured(Protocol):
-    """A number with an uncertainty: numeric `nominal` and `std_dev`."""
     @property
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
 
-_Num = float | Measured
+_Num: TypeAlias = float | Measured
 
 @overload
 def dittus_boelter_nusselt(re: float, pr: float, heat_flow: HeatFlow | int) -> Estimate: ...
