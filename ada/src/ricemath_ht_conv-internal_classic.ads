@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Internal_Classic with
@@ -24,4 +26,24 @@ is
    function Skupinski_Nusselt (Pe : Real_Type) return Estimate_Result;
    --  Nu=7+0.025 Pe^0.8; flag "pe" outside [100,1e4].
    function Lyon_Nusselt (Pe : Real_Type) return Estimate_Result;
+
+   --  Overloads for numbers with an uncertainty: one Measured for each input,
+   --  in the order of the plain function, and an optional Correlation. The
+   --  value has the bits of the plain result. The errors of the plain call
+   --  stay; a negative or nonfinite Std_Dev gives Invalid_Input "std_dev". The
+   --  Note names each input whose value +/- 2 Std_Dev leaves the range.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Sieder_Tate_Turbulent_Nusselt
+     (Re, Pr, Viscosity_Ratio : U.Measured;
+      Corr                    : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Colburn_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Petukhov_Nusselt
+     (Re, Pr, Fd : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Seban_Shimazaki_Nusselt (Pe : U.Measured) return U.Result;
+   function Skupinski_Nusselt (Pe : U.Measured) return U.Result;
+   function Lyon_Nusselt (Pe : U.Measured) return U.Result;
 end Ricemath_Ht_Conv.Internal_Classic;

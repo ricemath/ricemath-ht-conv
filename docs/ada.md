@@ -1904,6 +1904,26 @@ Strict : constant Scalar_Result := Checked (Item.Value);
 
 Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
+## Uncertainty
+
+This section is for a caller who has a standard deviation for each input. A caller who does not can skip it: the plain calls above do not change, and their results, errors and types stay the same.
+
+Package `Ricemath_Ht_Conv.Uncertain` (an instance is `U` in each generic package that has the overloads) has `Measured` (a `Value` and a `Std_Dev`), `Measure`, `Exact` and `Result`. A function with the same name takes one `Measured` for each input, in the order of the plain call, and an optional `Correlation` (a flat array of N times N entries; the default is the identity). The first Ada release of this form covers the six functions of `Internal_Classic`: `Sieder_Tate_Turbulent_Nusselt`, `Colburn_Nusselt`, `Petukhov_Nusselt`, `Seban_Shimazaki_Nusselt`, `Skupinski_Nusselt` and `Lyon_Nusselt`.
+
+Plain call and call with an uncertainty, side by side:
+
+```ada
+Plain : constant Double.Estimate_Result := Ic.Colburn_Nusselt (1.0E5, 0.7);
+Meas  : constant Ic.U.Result :=
+  Ic.Colburn_Nusselt (Ic.U.Measure (1.0E5, 1.0E3), Ic.U.Measure (0.7, 0.02));
+--  Meas.Value is the bits of Plain.Value.Value; Meas.Std_Dev is the
+--  standard deviation; Meas.Gradient (1 .. 2) is d Nu / d input.
+```
+
+The variance is the sum over i and j of g(i) g(j) u(i) u(j) r(i, j), with g the gradient, u the standard deviations and r the correlation. All-exact inputs give a `Std_Dev` of 0. A negative or nonfinite `Std_Dev` gives `Invalid_Input` with the name `std_dev`; a plain error stays the plain error.
+
+`Meas.Note` is empty, or `near_limit: ` and the names of the inputs whose value +/- 2 `Std_Dev` leaves the validity range. A near-limit call is a success. `Image (Meas)` gives the note, or the error text of a failed result.
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has the correlations of internal flow, flat plates, horizontal plates, cylinders and spheres in cross flow, enclosures, annuli, natural convection outside bodies and tube banks, for `Float` and `Long_Float`.
