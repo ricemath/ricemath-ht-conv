@@ -112,3 +112,19 @@ test('Given a jump seam, when the only output is unavailable, then the call rais
     assert.throws(() => api.horizontalPlateUpperHotNusselt({ value: 1e7, stdDev: 1e5 }), e => e instanceof HtconvError && e.kind === 2 && e.reason.length > 0);
     assert.ok(api.horizontalPlateUpperHotNusselt({ value: 5e6, stdDev: 1e4 }).stdDev > 0);
 });
+
+test('Given the user pages, when checked, then the plain call comes first and the guidance comes later', async () => {
+    // Feature: JavaScript pages explain measured calls
+    for (const [file, heading] of [['../js/README.md', '### Measured inputs'], ['../../docs/wasm.md', '## Measured inputs']]) {
+        const page = await readFile(new URL(file, import.meta.url), 'utf8');
+        const at = page.indexOf(heading);
+        assert.ok(at > 0, `${file} has no section`);
+        const intro = page.slice(0, at);
+        assert.doesNotMatch(intro.split('## ')[0], /uncertain|stdDev|standard deviation/i, 'plain introduction');
+        const section = page.slice(at);
+        assert.match(section, /Plain calls do not change|unchanged/);
+        assert.match(section, /whitakerSphereNusselt\(5000, 0\.9, 1\.5\)[\s\S]*stdDev: 50/);
+        assert.match(section, /independent/);
+        assert.match(section, /gradient\[i\] \* gradient\[j\] \* rho\[i\]\[j\]/);
+    }
+});

@@ -2025,6 +2025,53 @@ The result has `outOfRange` set to the name of the first input that is outside i
 - One module instance is for one thread.
 - TypeScript: each result has the type `Estimate`, `{ value: number; outOfRange: string | null }`. The file `htconv.d.ts` has the exact type of each function.
 
+### Measured inputs
+
+Every function also accepts `{ value, stdDev }` records in place of numbers.
+A record is a measured value: `value` is the best number and `stdDev` is its standard deviation.
+Records and plain numbers may be mixed in one call.
+A plain number is an exact input with a standard deviation of zero.
+A fixed choice (a heat-flow direction or a tube layout) is always a plain number.
+
+Plain calls do not change.
+When every argument is a number, the call, the declarations, the error messages and the result are the same as before.
+Only a call with a record returns the longer result `{ value, stdDev, gradient, outOfRange, warnings, unavailable }`.
+
+Plain call and measured call side by side:
+
+```js
+const plain = htconv.f64.whitakerSphereNusselt(5000, 0.9, 1.5);
+const r = htconv.f64.whitakerSphereNusselt({ value: 5000, stdDev: 50 }, 0.9, 1.5);
+console.log(plain.value.toPrecision(6));
+console.log(r.value.toPrecision(6), r.stdDev.toPrecision(4), r.gradient.map(g => g.toPrecision(4)).join(" "));
+```
+
+Output:
+
+```text
+50.6244
+50.6244 0.2741 0.005483 21.61 8.104
+```
+
+The `value` is the same number as the plain call.
+`gradient` has one entry for each real input, in argument order, for an exact input too.
+The call treats the records as independent of each other.
+It adds the squares of the gradient-weighted deviations and takes the square root.
+If your inputs are correlated, use the gradient and your own correlation matrix `rho`.
+The variance is the sum over `i` and `j` of `gradient[i] * gradient[j] * rho[i][j] * s[i] * s[j]`, where `s` holds the standard deviations.
+The result `stdDev` is then not the answer; take the square root of that sum.
+
+Limits and errors:
+
+- A negative, infinite or NaN `stdDev` throws `HtconvError`; its `input` names the field, for example `pr.stdDev`.
+- A RiceMath `Uncertain` object throws `HtconvError`, because the call would lose its correlations.
+  Pass `{ value, stdDev }` records and use the gradient for correlated inputs.
+- An out-of-range nominal value or a core error throws as in a plain call.
+- If the value, moved by two standard deviations, leaves the range of its formula, the call returns the full result.
+  `warnings` then holds `{ kind: "near_limit", input }` and `console.warn` prints the same note.
+- Near a jump of the formula the deviation cannot be given. The call throws `HtconvError` with the reason (`no_value`).
+  Near a corner the deviation is raised by the size of the step.
+
 ## Accuracy
 
 The tests compare every function with the native Rust build of the same library.
