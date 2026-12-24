@@ -83,7 +83,8 @@ int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **ar
         check(equal(args[2], urows[i].shape), "type text of a measured function");
         check(equal(args[3], urows[i].name), "Excel name of a measured function");
         check(args[9] != NULL && args[9]->xltype == xltypeStr && args[9]->val.str != NULL && args[9]->val.str[0] > 0 && args[9]->val.str[0] <= 255, "help");
-        result->xltype = xltypeNum; result->val.num = (double)(i + 1 + sizeof rows / sizeof rows[0]); return xlretSuccess;
+        const size_t number = i + 1 + sizeof rows / sizeof rows[0];
+        result->xltype = xltypeNum; result->val.num = (double)number; return xlretSuccess;
     }
     check(0, "unknown registration"); return 1;
 }
@@ -525,21 +526,29 @@ static size_t list_numbers(char *text, double *values, size_t limit) {
     }
     return count;
 }
-/* One reference row: the _U function gives value and std_dev as the reference table and the plain bits. */
-static void measured_row(HMODULE library, char *head, char *inputs, char *value, char *gradient) {
+static double fixed_choice(char *head) {
     char *label = strchr(head, ':');
-    double fixed = 0;
-    if (label != NULL) {
-        *label++ = '\0';
-        fixed = strcmp(label, "staggered") == 0 || strcmp(label, "from_fluid") == 0 || strcmp(label, "assisting") == 0 ? 1 : 0;
-    }
+    if (label == NULL) { return 0; }
+    *label++ = '\0';
+    return strcmp(label, "staggered") == 0 || strcmp(label, "from_fluid") == 0 || strcmp(label, "assisting") == 0 ? 1 : 0;
+}
+static size_t find_urow(const char *head) {
     char procedure[256];
     (void)snprintf(procedure, sizeof procedure, "xll_%s_u", head);
-    size_t index = sizeof urows / sizeof urows[0];
-    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { if (strcmp(urows[i].procedure, procedure) == 0) { index = i; } }
+    for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { if (strcmp(urows[i].procedure, procedure) == 0) { return i; } }
+    return sizeof urows / sizeof urows[0];
+}
+/* One reference row: the _U function gives value and std_dev as the reference table and the plain bits. */
+static void measured_row(HMODULE library, char *head, char *inputs, const char *value, char *gradient) {
+    const double fixed = fixed_choice(head);
+    const size_t index = find_urow(head);
+    char procedure[256];
+    (void)snprintf(procedure, sizeof procedure, "xll_%s_u", head);
     check(index < sizeof urows / sizeof urows[0], "reference row has a measured function");
     if (index >= sizeof urows / sizeof urows[0]) { return; }
-    const size_t n = urows[index].inputs, before = urows[index].before, after = urows[index].after;
+    const size_t n = urows[index].inputs;
+    const size_t before = urows[index].before;
+    const size_t after = urows[index].after;
     double reals[8] = {0}; double slopes[8] = {0}; double plain[5] = {0}; double a[9] = {0};
     check(list_numbers(inputs, reals, 8) == n && list_numbers(gradient, slopes, 8) == n, "reference row sizes");
     if (before == 1) { plain[0] = fixed; a[0] = fixed; }

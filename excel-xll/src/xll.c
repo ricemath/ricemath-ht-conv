@@ -6,7 +6,8 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
-#include "ricemath_ht_conv_uncertain_calls.h"
+#include "ricemath_ht_conv_uncertain.h"
+#include "ricemath_ht_conv_uncertain_calls.h" // NOLINT(misc-include-cleaner): the _propagate calls are named by macros
 
 typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 static Excel12v excel;
