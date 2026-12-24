@@ -1,6 +1,8 @@
 # Release notes
 
+- JavaScript and WebAssembly: every function accepts `{ value, stdDev }` records mixed with numbers and returns `value`, `stdDev` and `gradient`. Plain number calls do not change.
 - Add all eight fin APIs to C, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the Excel XLL.
+- Ada: `Measured` overloads with a gradient and a `Note` for the six `Internal_Classic` functions (more to follow). The plain calls do not change.
 - Go: `U` and `Propagate` forms for every in-scope function, with standard deviations and a correlation matrix. The plain calls do not change.
 - Rust: `_u` and `_propagate` forms for the fin (corrected length, overall surface, annular), flat plate and horizontal plate functions. The plain calls do not change.
 - Rust: `_u` and `_propagate` forms for the internal tube-flow functions (classic, laminar, turbulent). The plain calls do not change.

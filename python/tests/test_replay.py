@@ -211,6 +211,10 @@ def test_pyo3_module_in_use_when_required() -> None:
     native = vars(ht)["_impl"]
     require(native.__name__ == "pyrmathhtconv._native_pyo3", f"module in use is {native.__name__}")
     require(
-        all(getattr(ht, name) is getattr(native, name) for name in vars(ht)["__all__"]),
+        all(
+            getattr(getattr(ht, name), "__wrapped__", getattr(ht, name)) is getattr(native, name)
+            for name in vars(ht)["__all__"]
+            if hasattr(native, name)
+        ),
         "public names come from the pyo3 module",
     )

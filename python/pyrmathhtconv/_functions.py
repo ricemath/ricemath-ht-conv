@@ -49,7 +49,12 @@ FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.
 
 def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
     """Build a wrapper with an enforced, inspectable public signature."""
-    types = {"heat_flow": HeatFlow | int, "layout": TubeLayout | int, "rows": int, "assisting": bool | int}
+    types = {
+        "heat_flow": HeatFlow | int,
+        "layout": TubeLayout | int,
+        "rows": int,
+        "assisting": bool | int,
+    }
     annotations = {p: types.get(p, float) for p in parameters}
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
