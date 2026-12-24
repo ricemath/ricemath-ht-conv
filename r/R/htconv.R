@@ -187,6 +187,9 @@
   tryCatch(do.call(fn, list(...), envir = env), error = function(e) NULL)
 }
 
+# Operators run in the caller's environment, so the caller's S3 operator methods are found.
+.htconv_op <- function(env, op, a, b) do.call(op, list(a, b), envir = env)
+
 .htconv_uncertain <- function(name, args, use_f32, env) {
   sig <- .htconv_signature[[name]]
   nominal_fn <- get0("nominal", envir = env, mode = "function")
@@ -296,7 +299,8 @@
   value <- plain$value
   for (p in which_m) {
     x <- args[[index[[p]]]]
-    value <- value + raw$grad[[p]] * (x - nominal[[p]])
+    delta <- .htconv_op(env, "-", x, nominal[[p]])
+    value <- .htconv_op(env, "+", value, .htconv_op(env, "*", raw$grad[[p]], delta))
   }
   structure(
     list(value = value, out_of_range = plain$out_of_range, unavailable = character()),
