@@ -103,7 +103,7 @@ test('Given a corner seam, when the function runs, then the full gradient and a 
     assert.equal(out.gradient.length, 2);
     assert.ok(Number.isFinite(out.stdDev) && out.stdDev > 0);
     assert.equal(out.warnings[0]?.kind, 'near_limit');
-    const exact = api.annularFinEfficiencyAdiabaticTip({ value: 1, stdDev: 0 }, { value: 1, stdDev: 0 });
+    const exact = api.annularFinEfficiencyAdiabaticTip({ value: 1, stdDev: 0 }, { value: 2, stdDev: 0 });
     assert.equal(exact.stdDev, 0);
 });
 
