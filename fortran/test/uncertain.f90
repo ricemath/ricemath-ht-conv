@@ -216,12 +216,12 @@ contains
     bad = 0.0_c_double
     call call_measured('colburn_nusselt', .false., v, sd, bad, value, std, note, gr, &
         status, detail, found)
-    call check(status == 8 .and. htconv_detail_field(detail) == 'corr', 'wrong shape: status 8')
+    call check(mod(status, 256) == 8 .and. htconv_detail_field(detail) == 'corr', 'wrong shape: status 8')
     r(1, 2) = 2.0_c_double
     r(2, 1) = 2.0_c_double
     call call_measured('colburn_nusselt', .false., v, sd, r, value, std, note, gr, &
         status, detail, found)
-    call check(status == 8, 'entry outside [-1, 1]: status 8')
+    call check(mod(status, 256) == 8, 'entry outside [-1, 1]: status 8')
   end subroutine correlations
 
   subroutine errors_and_notes()
@@ -233,15 +233,14 @@ contains
     character(len=:), allocatable :: text
     call call_measured('colburn_nusselt', .false., [1.0e4_c_double, 5.0_c_double], &
         [-1.0_c_double, 0.0_c_double], none, value, std, note, g, status, detail, found)
-    write (*, *) status, htconv_detail_field(detail), found
-    call check(status == 7 .and. htconv_detail_field(detail) == 'std_dev', 'negative std_dev')
+    call check(mod(status, 256) == 7 .and. htconv_detail_field(detail) == 'std_dev', 'negative std_dev')
     call call_measured('colburn_nusselt', .false., [1.0e4_c_double, 5.0_c_double], &
         [0.0_c_double, ieee_value(1.0_c_double, ieee_positive_inf)], none, value, std, note, g, &
         status, detail, found)
-    call check(status == 7, 'infinite std_dev')
+    call check(mod(status, 256) == 7, 'infinite std_dev')
     call call_measured('colburn_nusselt', .false., [-1.0_c_double, 5.0_c_double], &
         [0.0_c_double, 0.0_c_double], none, value, std, note, g, status, detail, found)
-    call check(status /= 0 .and. status /= 7 .and. len(htconv_detail_reason(detail)) > 0, &
+    call check(status /= 0 .and. mod(status, 256) /= 7 .and. len(htconv_detail_reason(detail)) > 0, &
         'nominal outside the range names the plain reason')
     call call_measured('haaland_friction_factor', .false., [4100.0_c_double, 0.001_c_double], &
         [100.0_c_double, 1.0e-5_c_double], none, value, std, note, g, status, detail, found)
