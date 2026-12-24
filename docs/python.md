@@ -189,6 +189,25 @@ Each row below names both Python functions and their C counterparts.
 | `richardson_number`, `richardson_number_f32` | gr, re | Estimate |
 | `popiel_churchill_vertical_cylinder_nusselt`, `popiel_churchill_vertical_cylinder_nusselt_f32` | ra, pr, l_over_d | Estimate |
 | `kuehn_goldstein_horizontal_cylinder_nusselt`, `kuehn_goldstein_horizontal_cylinder_nusselt_f32` | ra, pr | Estimate |
+| `churchill_ozoe_heat_flux_local_nusselt`, `churchill_ozoe_heat_flux_local_nusselt_f32` | re, pr | Estimate |
+| `flat_plate_laminar_heat_flux_local_nusselt`, `flat_plate_laminar_heat_flux_local_nusselt_f32` | re, pr | Estimate |
+| `flat_plate_turbulent_heat_flux_local_nusselt`, `flat_plate_turbulent_heat_flux_local_nusselt_f32` | re, pr | Estimate |
+| `unheated_start_laminar_factor`, `unheated_start_laminar_factor_f32` | xi_over_x | Estimate |
+| `unheated_start_turbulent_factor`, `unheated_start_turbulent_factor_f32` | xi_over_x | Estimate |
+| `fand_cylinder_nusselt`, `fand_cylinder_nusselt_f32` | re, pr | Estimate |
+| `perkins_leppert_cylinder_nusselt`, `perkins_leppert_cylinder_nusselt_f32` | re, pr, viscosity_ratio | Estimate |
+| `sanitjai_goldstein_cylinder_nusselt`, `sanitjai_goldstein_cylinder_nusselt_f32` | re, pr | Estimate |
+| `colebrook_friction_factor`, `colebrook_friction_factor_f32` | re, rel_roughness | Estimate |
+| `haaland_friction_factor`, `haaland_friction_factor_f32` | re, rel_roughness | Estimate |
+| `swamee_jain_friction_factor`, `swamee_jain_friction_factor_f32` | re, rel_roughness | Estimate |
+| `lyon_nusselt`, `lyon_nusselt_f32` | pe | Estimate |
+| `seban_shimazaki_nusselt`, `seban_shimazaki_nusselt_f32` | pe | Estimate |
+| `skupinski_nusselt`, `skupinski_nusselt_f32` | pe | Estimate |
+| `vdi_laminar_mean_nusselt_t`, `vdi_laminar_mean_nusselt_t_f32` | re, pr, d_over_l | Estimate |
+| `shah_entry_mean_nusselt_t`, `shah_entry_mean_nusselt_t_f32` | re, pr, d_over_l | Estimate |
+| `shah_london_rectangular_nusselt_t`, `shah_london_rectangular_nusselt_t_f32` | aspect | Estimate |
+| `shah_london_rectangular_nusselt_h1`, `shah_london_rectangular_nusselt_h1_f32` | aspect | Estimate |
+| `rectangular_hydraulic_diameter`, `rectangular_hydraulic_diameter_f32` | width, height | Estimate |
 
 ## Threads
 

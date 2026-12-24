@@ -111,16 +111,35 @@ Words used in the sections:
 | [`sieder_tate_turbulent_nusselt`](#sieder_tate_turbulent_nusselt) | Turbulent flow in a tube |
 | [`colburn_nusselt`](#colburn_nusselt) | Turbulent flow in a tube |
 | [`petukhov_nusselt`](#petukhov_nusselt) | Turbulent flow in a tube |
+| [`colebrook_friction_factor`](#colebrook_friction_factor) | Turbulent flow in a tube |
+| [`haaland_friction_factor`](#haaland_friction_factor) | Turbulent flow in a tube |
+| [`swamee_jain_friction_factor`](#swamee_jain_friction_factor) | Turbulent flow in a tube |
+| [`lyon_nusselt`](#lyon_nusselt) | Turbulent flow in a tube |
+| [`seban_shimazaki_nusselt`](#seban_shimazaki_nusselt) | Turbulent flow in a tube |
+| [`skupinski_nusselt`](#skupinski_nusselt) | Turbulent flow in a tube |
 | [`hausen_nusselt`](#hausen_nusselt) | Laminar flow in a tube |
 | [`sieder_tate_laminar_nusselt`](#sieder_tate_laminar_nusselt) | Laminar flow in a tube |
+| [`vdi_laminar_mean_nusselt_t`](#vdi_laminar_mean_nusselt_t) | Laminar flow in a tube |
+| [`shah_entry_mean_nusselt_t`](#shah_entry_mean_nusselt_t) | Laminar flow in a tube |
+| [`shah_london_rectangular_nusselt_t`](#shah_london_rectangular_nusselt_t) | Laminar flow in a tube |
+| [`shah_london_rectangular_nusselt_h1`](#shah_london_rectangular_nusselt_h1) | Laminar flow in a tube |
+| [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter) | Laminar flow in a tube |
 | [`flat_plate_laminar_local_nusselt`](#flat_plate_laminar_local_nusselt) | Flow along a flat plate |
 | [`flat_plate_laminar_average_nusselt`](#flat_plate_laminar_average_nusselt) | Flow along a flat plate |
 | [`flat_plate_turbulent_local_nusselt`](#flat_plate_turbulent_local_nusselt) | Flow along a flat plate |
 | [`flat_plate_mixed_average_nusselt`](#flat_plate_mixed_average_nusselt) | Flow along a flat plate |
 | [`churchill_ozoe_flat_plate_local_nusselt`](#churchill_ozoe_flat_plate_local_nusselt) | Flow along a flat plate |
+| [`churchill_ozoe_heat_flux_local_nusselt`](#churchill_ozoe_heat_flux_local_nusselt) | Flow along a flat plate |
+| [`flat_plate_laminar_heat_flux_local_nusselt`](#flat_plate_laminar_heat_flux_local_nusselt) | Flow along a flat plate |
+| [`flat_plate_turbulent_heat_flux_local_nusselt`](#flat_plate_turbulent_heat_flux_local_nusselt) | Flow along a flat plate |
+| [`unheated_start_laminar_factor`](#unheated_start_laminar_factor) | Flow along a flat plate |
+| [`unheated_start_turbulent_factor`](#unheated_start_turbulent_factor) | Flow along a flat plate |
 | [`churchill_bernstein_cylinder_nusselt`](#churchill_bernstein_cylinder_nusselt) | Cross flow on a cylinder or a sphere |
 | [`zukauskas_cylinder_nusselt`](#zukauskas_cylinder_nusselt) | Cross flow on a cylinder or a sphere |
 | [`whitaker_sphere_nusselt`](#whitaker_sphere_nusselt) | Cross flow on a cylinder or a sphere |
+| [`fand_cylinder_nusselt`](#fand_cylinder_nusselt) | Cross flow on a cylinder or a sphere |
+| [`perkins_leppert_cylinder_nusselt`](#perkins_leppert_cylinder_nusselt) | Cross flow on a cylinder or a sphere |
+| [`sanitjai_goldstein_cylinder_nusselt`](#sanitjai_goldstein_cylinder_nusselt) | Cross flow on a cylinder or a sphere |
 | [`churchill_chu_vertical_plate_nusselt`](#churchill_chu_vertical_plate_nusselt) | Natural convection on a plate, a cylinder or a sphere |
 | [`churchill_chu_vertical_plate_laminar_nusselt`](#churchill_chu_vertical_plate_laminar_nusselt) | Natural convection on a plate, a cylinder or a sphere |
 | [`churchill_chu_horizontal_cylinder_nusselt`](#churchill_chu_horizontal_cylinder_nusselt) | Natural convection on a plate, a cylinder or a sphere |
@@ -377,6 +396,225 @@ Estimate(value=222.10747210037653, out_of_range=None)
 
 - **Method:** Uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number.
 
+### `colebrook_friction_factor`
+
+- **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+- **Call:** `colebrook_friction_factor(re: float, rel_roughness: float) -> Estimate`. The `colebrook_friction_factor_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the tube diameter. | Must be finite and greater than 0. Good range: 4000 to 100 000 000. |
+  | `rel_roughness` | `float` | none | Wall roughness height divided by the tube diameter. | Must be finite and 0 or more. Good range: 0 to 0.05. |
+
+- **Result:** An `Estimate` with the Darcy friction factor (not the Fanning factor). The range flag `re` shows when `re` is outside 4000 to 100 000 000. The range flag `rel_roughness` shows when `rel_roughness` is outside its good range. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.colebrook_friction_factor(100000.0, 0.001)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=0.022174535944515076, out_of_range=None)
+```
+
+- **Method:** Solves the Colebrook equation with Newton steps. It starts from the Haaland value.
+
+### `haaland_friction_factor`
+
+- **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+- **Call:** `haaland_friction_factor(re: float, rel_roughness: float) -> Estimate`. The `haaland_friction_factor_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the tube diameter. | Must be finite and greater than 0. Good range: 4000 to 100 000 000. |
+  | `rel_roughness` | `float` | none | Wall roughness height divided by the tube diameter. | Must be finite and 0 or more. Good range: 0 to 0.05. |
+
+- **Result:** An `Estimate` with the Darcy friction factor (not the Fanning factor). The range flag `re` shows when `re` is outside 4000 to 100 000 000. The range flag `rel_roughness` shows when `rel_roughness` is outside its good range. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.haaland_friction_factor(100000.0, 0.001)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=0.02196621401407662, out_of_range=None)
+```
+
+- **Method:** Uses the explicit Haaland formula.
+
+### `swamee_jain_friction_factor`
+
+- **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
+
+- **Call:** `swamee_jain_friction_factor(re: float, rel_roughness: float) -> Estimate`. The `swamee_jain_friction_factor_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the tube diameter. | Must be finite and greater than 0. Good range: 5000 to 100 000 000. |
+  | `rel_roughness` | `float` | none | Wall roughness height divided by the tube diameter. | Must be finite and 0 or more. Good range: 0.000001 to 0.05. |
+
+- **Result:** An `Estimate` with the Darcy friction factor (not the Fanning factor). The range flag `re` shows when `re` is outside 5000 to 100 000 000. The range flag `rel_roughness` shows when `rel_roughness` is outside its good range. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.swamee_jain_friction_factor(100000.0, 0.001)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=0.02234241216395183, out_of_range=None)
+```
+
+- **Method:** Uses the explicit Swamee and Jain formula.
+
+### `lyon_nusselt`
+
+- **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+- **Call:** `lyon_nusselt(pe: float) -> Estimate`. The `lyon_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `pe` | `float` | none | Peclet number, the Reynolds number times the Prandtl number, at the bulk temperature. | Must be finite and 0 or more. Good range: 100 to 10 000. |
+
+- **Result:** An `Estimate` with the Nusselt number based on the inner tube diameter. The range flag `pe` shows when `pe` is outside 100 to 10 000. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.lyon_nusselt(1000.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=13.279716078773951, out_of_range=None)
+```
+
+- **Method:** Uses the Lyon formula, 7.0 + 0.025 `pe` to the power 0.8.
+
+### `seban_shimazaki_nusselt`
+
+- **In plain words:** Tells you how well heat moves between a liquid metal and its tube when the wall stays at one temperature. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+- **Call:** `seban_shimazaki_nusselt(pe: float) -> Estimate`. The `seban_shimazaki_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `pe` | `float` | none | Peclet number, the Reynolds number times the Prandtl number, at the bulk temperature. | Must be finite and 0 or more. Good range: 100 to 10 000. |
+
+- **Result:** An `Estimate` with the Nusselt number based on the inner tube diameter. The range flag `pe` shows when `pe` is outside 100 to 10 000. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.seban_shimazaki_nusselt(1000.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=11.279716078773951, out_of_range=None)
+```
+
+- **Method:** Uses the Seban and Shimazaki formula, 5.0 + 0.025 `pe` to the power 0.8.
+
+### `skupinski_nusselt`
+
+- **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
+
+- **Call:** `skupinski_nusselt(pe: float) -> Estimate`. The `skupinski_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `pe` | `float` | none | Peclet number, the Reynolds number times the Prandtl number, at the bulk temperature. | Must be finite and 0 or more. Good range: 100 to 10 000. |
+
+- **Result:** An `Estimate` with the Nusselt number based on the inner tube diameter. The range flag `pe` shows when `pe` is outside 100 to 10 000. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.skupinski_nusselt(1000.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=10.419789841987413, out_of_range=None)
+```
+
+- **Method:** Uses the Skupinski formula, 4.82 + 0.0185 `pe` to the power 0.827.
+
 #### Laminar flow in a tube
 
 ### `hausen_nusselt`
@@ -455,6 +693,191 @@ Estimate(value=10.015477811811785, out_of_range=None)
 ```
 
 - **Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14.
+
+### `vdi_laminar_mean_nusselt_t`
+
+- **In plain words:** Tells you the mean heat transfer in a short tube with smooth flow. Use it when both the flow speed across the tube and the fluid temperature are still changing along the tube.
+
+- **Call:** `vdi_laminar_mean_nusselt_t(re: float, pr: float, d_over_l: float) -> Estimate`. The `vdi_laminar_mean_nusselt_t_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the tube diameter. | Must be finite and greater than 0. Good range: 2300 or less. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. Good range: 0.1 to 1000. |
+  | `d_over_l` | `float` | none | Tube diameter divided by the tube length. | Must be finite and 0 or more. |
+
+- **Result:** An `Estimate` with the mean Nusselt number. It is 3.66 when `d_over_l` is 0. The range flag `re` shows when `re` is above 2300. The range flag `pr` shows when `pr` is outside 0.1 to 1000. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.vdi_laminar_mean_nusselt_t(1000.0, 7.0, 0.05)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=12.623989874098486, out_of_range=None)
+```
+
+- **Method:** Uses the VDI formula that joins the developed value 3.66 with the entry value.
+
+### `shah_entry_mean_nusselt_t`
+
+- **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
+
+- **Call:** `shah_entry_mean_nusselt_t(re: float, pr: float, d_over_l: float) -> Estimate`. The `shah_entry_mean_nusselt_t_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the tube diameter. | Must be finite and greater than 0. Good range: 2300 or less. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. |
+  | `d_over_l` | `float` | none | Tube diameter divided by the tube length. | Must be finite and 0 or more. |
+
+- **Result:** An `Estimate` with the mean Nusselt number. It is 3.657 when `d_over_l` is 0. The range flag `re` shows when `re` is above 2300. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.shah_entry_mean_nusselt_t(1000.0, 7.0, 0.05)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=10.6813874522848, out_of_range=None)
+```
+
+- **Method:** Uses the Shah pieces of the Graetz number, with a small jump between the pieces.
+
+### `shah_london_rectangular_nusselt_t`
+
+- **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
+
+- **Call:** `shah_london_rectangular_nusselt_t(aspect: float) -> Estimate`. The `shah_london_rectangular_nusselt_t_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aspect` | `float` | none | Short side of the duct divided by the long side. | Must be finite and between 0 and 1 (both included). |
+
+- **Result:** An `Estimate` with the Nusselt number based on the hydraulic diameter of the duct. There is no range flag. The flag is always `None`. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.shah_london_rectangular_nusselt_t(0.5)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=3.3887368750000006, out_of_range=None)
+```
+
+- **Method:** Uses the Shah and London polynomial for constant wall temperature.
+
+### `shah_london_rectangular_nusselt_h1`
+
+- **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
+
+- **Call:** `shah_london_rectangular_nusselt_h1(aspect: float) -> Estimate`. The `shah_london_rectangular_nusselt_h1_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aspect` | `float` | none | Short side of the duct divided by the long side. | Must be finite and between 0 and 1 (both included). |
+
+- **Result:** An `Estimate` with the Nusselt number based on the hydraulic diameter of the duct. There is no range flag. The flag is always `None`. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.shah_london_rectangular_nusselt_h1(0.5)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=4.125812203124999, out_of_range=None)
+```
+
+- **Method:** Uses the Shah and London polynomial for the H1 case.
+
+### `rectangular_hydraulic_diameter`
+
+- **In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
+
+- **Call:** `rectangular_hydraulic_diameter(width: float, height: float) -> Estimate`. The `rectangular_hydraulic_diameter_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is a length in the same unit (for example metres).
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `float` | length | Width of the duct. | Must be finite and greater than 0. |
+  | `height` | `float` | length | Height of the duct. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the hydraulic diameter, in the unit of the inputs. There is no range flag. The flag is always `None`. It has the unit of the inputs.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.rectangular_hydraulic_diameter(2.0, 3.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=2.4, out_of_range=None)
+```
+
+- **Method:** Uses 2 times width times height, divided by width plus height.
 
 #### Flow along a flat plate
 
@@ -644,6 +1067,189 @@ Estimate(value=22.550902789486457, out_of_range=None)
 
 - **Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
 
+### `churchill_ozoe_heat_flux_local_nusselt`
+
+- **In plain words:** Tells you how well heat moves at one spot on an evenly heated plate with smooth flow. Use it when the fluid has a Prandtl number outside the range of the simpler plate formula.
+
+- **Call:** `churchill_ozoe_heat_flux_local_nusselt(re: float, pr: float) -> Estimate`. The `churchill_ozoe_heat_flux_local_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the distance from the front edge. | Must be finite and greater than 0. |
+  | `pr` | `float` | none | Prandtl number at the film temperature. | Must be finite and greater than 0. Good range: `re` times `pr` must be 100 or more. |
+
+- **Result:** An `Estimate` with the local Nusselt number. The range flag `re` shows when `re` is above 500 000. The range flag `pe` shows when `re` times `pr` is below 100. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.churchill_ozoe_heat_flux_local_nusselt(100000.0, 0.7)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=127.41261307319887, out_of_range=None)
+```
+
+- **Method:** Uses the Churchill and Ozoe formula for a uniform heat flux, which fits all Prandtl numbers with one curve.
+
+### `flat_plate_laminar_heat_flux_local_nusselt`
+
+- **In plain words:** Tells you how well heat moves at one spot on a plate with smooth flow and a fixed heat input per unit area. Use it for a plate heated evenly.
+
+- **Call:** `flat_plate_laminar_heat_flux_local_nusselt(re: float, pr: float) -> Estimate`. The `flat_plate_laminar_heat_flux_local_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the distance from the front edge. | Must be finite and greater than 0. Good range: below 500 000. |
+  | `pr` | `float` | none | Prandtl number at the film temperature. | Must be finite and greater than 0. Good range: 0.6 or more. |
+
+- **Result:** An `Estimate` with the local Nusselt number. The range flag `re` shows when `re` is 500 000 or more. The range flag `pr` shows when `pr` is below 0.6. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.flat_plate_laminar_heat_flux_local_nusselt(100000.0, 0.7)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=127.19329420553836, out_of_range=None)
+```
+
+- **Method:** Uses the laminar formula for a uniform wall heat flux, 0.453 times the square root of `re` times the cube root of `pr`.
+
+### `flat_plate_turbulent_heat_flux_local_nusselt`
+
+- **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
+
+- **Call:** `flat_plate_turbulent_heat_flux_local_nusselt(re: float, pr: float) -> Estimate`. The `flat_plate_turbulent_heat_flux_local_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the distance from the front edge. | Must be finite and greater than 0. Good range: 500 000 to 100 000 000. |
+  | `pr` | `float` | none | Prandtl number at the film temperature. | Must be finite and greater than 0. Good range: 0.6 to 60. |
+
+- **Result:** An `Estimate` with the local Nusselt number. The range flag `re` shows when `re` is outside 500 000 to 100 000 000. The range flag `pr` shows when `pr` is outside 0.6 to 60. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.flat_plate_turbulent_heat_flux_local_nusselt(1000000.0, 0.7)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=1725.5070173659735, out_of_range=None)
+```
+
+- **Method:** Uses the turbulent formula for a uniform wall heat flux, 0.0308 times `re` to the power 4/5 times the cube root of `pr`.
+
+### `unheated_start_laminar_factor`
+
+- **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+- **Call:** `unheated_start_laminar_factor(xi_over_x: float) -> Estimate`. The `unheated_start_laminar_factor_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xi_over_x` | `float` | none | Length of the unheated start divided by the distance from the front edge. | Must be finite, 0 or more and less than 1. |
+
+- **Result:** An `Estimate` with the correction factor, a multiplier. It is 1 when `xi_over_x` is 0. There is no range flag. The flag is always `None`. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.unheated_start_laminar_factor(0.25)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=1.1565270085109272, out_of_range=None)
+```
+
+- **Method:** Uses (1 - r to the power 3/4) to the power -1/3, with r equal to `xi_over_x`.
+
+### `unheated_start_turbulent_factor`
+
+- **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
+
+- **Call:** `unheated_start_turbulent_factor(xi_over_x: float) -> Estimate`. The `unheated_start_turbulent_factor_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xi_over_x` | `float` | none | Length of the unheated start divided by the distance from the front edge. | Must be finite, 0 or more and less than 1. |
+
+- **Result:** An `Estimate` with the correction factor, a multiplier. It is 1 when `xi_over_x` is 0. There is no range flag. The flag is always `None`. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.unheated_start_turbulent_factor(0.25)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=1.0383295239741002, out_of_range=None)
+```
+
+- **Method:** Uses (1 - r to the power 9/10) to the power -1/9, with r equal to `xi_over_x`.
+
 #### Cross flow on a cylinder or a sphere
 
 ### `churchill_bernstein_cylinder_nusselt`
@@ -758,6 +1364,118 @@ Estimate(value=60.828270246956194, out_of_range='pr')
 ```
 
 - **Method:** Uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio.
+
+### `fand_cylinder_nusselt`
+
+- **In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
+
+- **Call:** `fand_cylinder_nusselt(re: float, pr: float) -> Estimate`. The `fand_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the cylinder diameter. | Must be finite and greater than 0. Good range: 0.1 to 100 000. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the mean Nusselt number. The range flag `re` shows when `re` is outside 0.1 to 100 000. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.fand_cylinder_nusselt(10000.0, 7.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=117.76737219453238, out_of_range=None)
+```
+
+- **Method:** Uses the Fand formula, (0.35 + 0.34 square root of `re` + 0.15 `re` to the power 0.58) times `pr` to the power 0.3.
+
+### `perkins_leppert_cylinder_nusselt`
+
+- **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
+
+- **Call:** `perkins_leppert_cylinder_nusselt(re: float, pr: float, viscosity_ratio: float) -> Estimate`. The `perkins_leppert_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the cylinder diameter. | Must be finite and greater than 0. Good range: 2000 to 120 000. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. Good range: 1 to 7. |
+  | `viscosity_ratio` | `float` | none | Viscosity of the free stream divided by the viscosity at the wall. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the mean Nusselt number. The range flag `re` shows when `re` is outside 2000 to 120 000. The range flag `pr` shows when `pr` is outside 1 to 7. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.perkins_leppert_cylinder_nusselt(10000.0, 7.0, 1.5)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=201.61572159357036, out_of_range=None)
+```
+
+- **Method:** Uses the Perkins and Leppert formula, (0.31 square root of `re` + 0.11 `re` to the power 0.67) times `pr` to the power 0.4 times the viscosity ratio to the power 0.25.
+
+### `sanitjai_goldstein_cylinder_nusselt`
+
+- **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
+
+- **Call:** `sanitjai_goldstein_cylinder_nusselt(re: float, pr: float) -> Estimate`. The `sanitjai_goldstein_cylinder_nusselt_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input has no unit.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | `float` | none | Reynolds number, based on the cylinder diameter. | Must be finite and greater than 0. Good range: 2000 to 90 000. |
+  | `pr` | `float` | none | Prandtl number. | Must be finite and greater than 0. Good range: 0.7 to 176. |
+
+- **Result:** An `Estimate` with the mean Nusselt number. The range flag `re` shows when `re` is outside 2000 to 90 000. The range flag `pr` shows when `pr` is outside 0.7 to 176. It has no unit.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite and greater than 0. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.sanitjai_goldstein_cylinder_nusselt(10000.0, 7.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=138.67209893824926, out_of_range=None)
+```
+
+- **Method:** Uses the Sanitjai and Goldstein formula for a cylinder in cross flow.
 
 #### Natural convection on a plate, a cylinder or a sphere
 
@@ -1473,9 +2191,9 @@ Estimate(value=24.07319150441118, out_of_range=None)
 
 - **Method:** Uses the Kuehn and Goldstein formula for a horizontal cylinder.
 
-The Rust library has more functions than this package. The package has the 31 functions above.
+The Rust library has more functions than this package. The package has the 50 functions above.
 
-Not in this language: abs, cbrt, checked, churchill_ozoe_heat_flux_local_nusselt, colebrook_friction_factor, exp, exp_m1, fand_cylinder_nusselt, flat_plate_laminar_heat_flux_local_nusselt, flat_plate_turbulent_heat_flux_local_nusselt, from_f64, haaland_friction_factor, in_range, is_finite, is_nan, ln, ln_1p, lyon_nusselt, perkins_leppert_cylinder_nusselt, powf, rectangular_hydraulic_diameter, sanitjai_goldstein_cylinder_nusselt, seban_shimazaki_nusselt, shah_entry_mean_nusselt_t, shah_london_rectangular_nusselt_h1, shah_london_rectangular_nusselt_t, skupinski_nusselt, sqrt, swamee_jain_friction_factor, to_f64, unheated_start_laminar_factor, unheated_start_turbulent_factor, vdi_laminar_mean_nusselt_t, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
+Not in this language: abs, cbrt, checked, exp, exp_m1, from_f64, in_range, is_finite, is_nan, ln, ln_1p, powf, sqrt, to_f64, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
 The batch functions are in the Rust library only.
 

@@ -44,6 +44,11 @@ _ARGS += (
     ";inner_mr outer_mr tip_parameter"
 )
 _ARGS += ";nu_forced nu_natural exponent assisting;gr re;ra pr l_over_d;ra pr"
+_ARGS += (
+    ";re pr;re pr;re pr;xi_over_x;xi_over_x;re pr;re pr viscosity_ratio;re pr"
+    ";re rel_roughness;re rel_roughness;re rel_roughness;pe;pe;pe"
+    ";re pr d_over_l;re pr d_over_l;aspect;aspect;width height"
+)
 FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 

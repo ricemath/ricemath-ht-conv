@@ -81,6 +81,27 @@ FUNCTIONS += (
     "popiel_churchill_vertical_cylinder_nusselt",
     "kuehn_goldstein_horizontal_cylinder_nusselt",
 )
+FUNCTIONS += (
+    "churchill_ozoe_heat_flux_local_nusselt",
+    "flat_plate_laminar_heat_flux_local_nusselt",
+    "flat_plate_turbulent_heat_flux_local_nusselt",
+    "unheated_start_laminar_factor",
+    "unheated_start_turbulent_factor",
+    "fand_cylinder_nusselt",
+    "perkins_leppert_cylinder_nusselt",
+    "sanitjai_goldstein_cylinder_nusselt",
+    "colebrook_friction_factor",
+    "haaland_friction_factor",
+    "swamee_jain_friction_factor",
+    "lyon_nusselt",
+    "seban_shimazaki_nusselt",
+    "skupinski_nusselt",
+    "vdi_laminar_mean_nusselt_t",
+    "shah_entry_mean_nusselt_t",
+    "shah_london_rectangular_nusselt_t",
+    "shah_london_rectangular_nusselt_h1",
+    "rectangular_hydraulic_diameter",
+)
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
 _EXPORTS = list(chain(sorted(_CLASSES), (n + s for n in FUNCTIONS for s in ("", "_f32"))))

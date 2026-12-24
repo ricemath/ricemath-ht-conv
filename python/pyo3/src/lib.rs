@@ -365,6 +365,30 @@ macro_rules! reals {
     };
 }
 
+/// Like `reals!`, for a core function that returns a bare value: the range flag is `None`.
+macro_rules! bare_values {
+    ($n64:ident, $n32:ident, $core:path, $($a:ident),+) => {
+        bare_values!(@one $n64, f64, $core, $($a),+);
+        bare_values!(@one $n32, f32, $core, $($a),+);
+    };
+    (@one $name:ident, $t:ty, $core:path, $($a:ident),+) => {
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            $($a: &Bound<'py, PyAny>),+
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = [$(stringify!($a)),+];
+            $(let $a = <$t as Real>::of(m, position_of(stringify!($a), &names), $a)?;)+
+            let result = m.py().detach(|| {
+                $core($($a),+).map(|value| Estimate { value, out_of_range: None })
+            });
+            finish(m, &names, result)
+        }
+    };
+}
+
 /// The f64 and f32 functions of a correlation with a heat flow code.
 macro_rules! flow {
     ($n64:ident, $n32:ident, $core:path) => {
@@ -811,6 +835,137 @@ macro_rules! mixed {
 }
 mixed!(mixed_convection_nusselt: f64, mixed_convection_nusselt_f32: f32);
 
+// Heat flux plates, more cylinders, rough friction, liquid metals, laminar entry, rectangular duct.
+reals!(
+    churchill_ozoe_heat_flux_local_nusselt,
+    churchill_ozoe_heat_flux_local_nusselt_f32,
+    ricemath_ht_conv::flat_plate::churchill_ozoe_heat_flux_local_nusselt,
+    re,
+    pr
+);
+reals!(
+    flat_plate_laminar_heat_flux_local_nusselt,
+    flat_plate_laminar_heat_flux_local_nusselt_f32,
+    ricemath_ht_conv::flat_plate::flat_plate_laminar_heat_flux_local_nusselt,
+    re,
+    pr
+);
+reals!(
+    flat_plate_turbulent_heat_flux_local_nusselt,
+    flat_plate_turbulent_heat_flux_local_nusselt_f32,
+    ricemath_ht_conv::flat_plate::flat_plate_turbulent_heat_flux_local_nusselt,
+    re,
+    pr
+);
+bare_values!(
+    unheated_start_laminar_factor,
+    unheated_start_laminar_factor_f32,
+    ricemath_ht_conv::flat_plate::unheated_start_laminar_factor,
+    xi_over_x
+);
+bare_values!(
+    unheated_start_turbulent_factor,
+    unheated_start_turbulent_factor_f32,
+    ricemath_ht_conv::flat_plate::unheated_start_turbulent_factor,
+    xi_over_x
+);
+reals!(
+    fand_cylinder_nusselt,
+    fand_cylinder_nusselt_f32,
+    ricemath_ht_conv::cylinder_sphere::fand_cylinder_nusselt,
+    re,
+    pr
+);
+reals!(
+    perkins_leppert_cylinder_nusselt,
+    perkins_leppert_cylinder_nusselt_f32,
+    ricemath_ht_conv::cylinder_sphere::perkins_leppert_cylinder_nusselt,
+    re,
+    pr,
+    viscosity_ratio
+);
+reals!(
+    sanitjai_goldstein_cylinder_nusselt,
+    sanitjai_goldstein_cylinder_nusselt_f32,
+    ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt,
+    re,
+    pr
+);
+reals!(
+    colebrook_friction_factor,
+    colebrook_friction_factor_f32,
+    ricemath_ht_conv::internal_turbulent::colebrook_friction_factor,
+    re,
+    rel_roughness
+);
+reals!(
+    haaland_friction_factor,
+    haaland_friction_factor_f32,
+    ricemath_ht_conv::internal_turbulent::haaland_friction_factor,
+    re,
+    rel_roughness
+);
+reals!(
+    swamee_jain_friction_factor,
+    swamee_jain_friction_factor_f32,
+    ricemath_ht_conv::internal_turbulent::swamee_jain_friction_factor,
+    re,
+    rel_roughness
+);
+reals!(
+    lyon_nusselt,
+    lyon_nusselt_f32,
+    ricemath_ht_conv::internal_classic::lyon_nusselt,
+    pe
+);
+reals!(
+    seban_shimazaki_nusselt,
+    seban_shimazaki_nusselt_f32,
+    ricemath_ht_conv::internal_classic::seban_shimazaki_nusselt,
+    pe
+);
+reals!(
+    skupinski_nusselt,
+    skupinski_nusselt_f32,
+    ricemath_ht_conv::internal_classic::skupinski_nusselt,
+    pe
+);
+reals!(
+    vdi_laminar_mean_nusselt_t,
+    vdi_laminar_mean_nusselt_t_f32,
+    ricemath_ht_conv::internal_laminar::vdi_laminar_mean_nusselt_t,
+    re,
+    pr,
+    d_over_l
+);
+reals!(
+    shah_entry_mean_nusselt_t,
+    shah_entry_mean_nusselt_t_f32,
+    ricemath_ht_conv::internal_laminar::shah_entry_mean_nusselt_t,
+    re,
+    pr,
+    d_over_l
+);
+reals!(
+    shah_london_rectangular_nusselt_t,
+    shah_london_rectangular_nusselt_t_f32,
+    ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t,
+    aspect
+);
+reals!(
+    shah_london_rectangular_nusselt_h1,
+    shah_london_rectangular_nusselt_h1_f32,
+    ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1,
+    aspect
+);
+bare_values!(
+    rectangular_hydraulic_diameter,
+    rectangular_hydraulic_diameter_f32,
+    ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter,
+    width,
+    height
+);
+
 /// Adds the functions to the module.
 macro_rules! add_functions {
     ($m:expr, $($f:ident),+ $(,)?) => {
@@ -916,7 +1071,45 @@ fn add_fin_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
         popiel_churchill_vertical_cylinder_nusselt,
         popiel_churchill_vertical_cylinder_nusselt_f32,
         kuehn_goldstein_horizontal_cylinder_nusselt,
-        kuehn_goldstein_horizontal_cylinder_nusselt_f32
+        kuehn_goldstein_horizontal_cylinder_nusselt_f32,
+        churchill_ozoe_heat_flux_local_nusselt,
+        churchill_ozoe_heat_flux_local_nusselt_f32,
+        flat_plate_laminar_heat_flux_local_nusselt,
+        flat_plate_laminar_heat_flux_local_nusselt_f32,
+        flat_plate_turbulent_heat_flux_local_nusselt,
+        flat_plate_turbulent_heat_flux_local_nusselt_f32,
+        unheated_start_laminar_factor,
+        unheated_start_laminar_factor_f32,
+        unheated_start_turbulent_factor,
+        unheated_start_turbulent_factor_f32,
+        fand_cylinder_nusselt,
+        fand_cylinder_nusselt_f32,
+        perkins_leppert_cylinder_nusselt,
+        perkins_leppert_cylinder_nusselt_f32,
+        sanitjai_goldstein_cylinder_nusselt,
+        sanitjai_goldstein_cylinder_nusselt_f32,
+        colebrook_friction_factor,
+        colebrook_friction_factor_f32,
+        haaland_friction_factor,
+        haaland_friction_factor_f32,
+        swamee_jain_friction_factor,
+        swamee_jain_friction_factor_f32,
+        lyon_nusselt,
+        lyon_nusselt_f32,
+        seban_shimazaki_nusselt,
+        seban_shimazaki_nusselt_f32,
+        skupinski_nusselt,
+        skupinski_nusselt_f32,
+        vdi_laminar_mean_nusselt_t,
+        vdi_laminar_mean_nusselt_t_f32,
+        shah_entry_mean_nusselt_t,
+        shah_entry_mean_nusselt_t_f32,
+        shah_london_rectangular_nusselt_t,
+        shah_london_rectangular_nusselt_t_f32,
+        shah_london_rectangular_nusselt_h1,
+        shah_london_rectangular_nusselt_h1_f32,
+        rectangular_hydraulic_diameter,
+        rectangular_hydraulic_diameter_f32
     );
     Ok(())
 }
