@@ -305,7 +305,8 @@
 .htconv_invoke <- function(name, args, use_f32) {
   for (a in args) {
     if (is.object(a) || is.list(a)) {
-      return(.htconv_uncertain(name, args, use_f32, parent.frame(2)))
+      caller <- parent.frame(2)
+      return(.htconv_uncertain(name, args, use_f32, caller))
     }
   }
   .htconv_plain(name, args, use_f32)
