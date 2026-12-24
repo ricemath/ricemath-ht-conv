@@ -15,7 +15,7 @@ BEGIN {
 # The native library is replaced by two small stand-ins, so the argument handling runs everywhere.
 my ( @plain_args, @propagate_args, $note );
 {
-    no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings)
+    no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- the stand-ins replace two subs
     *Math::RiceMath::HtConv::FFI::call_estimate = sub {
         my ( $c_name, $is_f32, $names, @args ) = @_;
         @plain_args = @args;
@@ -53,7 +53,7 @@ my ( @plain_args, @propagate_args, $note );
 # Given an Uncertain object or a bad record, when called, then an error names the reason.
 {
 
-    package Math::RiceMath::Uncertain;    ## no critic (Modules::ProhibitMultiplePackages)
+    package Math::RiceMath::Uncertain;    ## no critic (Modules::ProhibitMultiplePackages) -- a stand-in class for the test
     sub new { return bless {}, shift }
 }
 {
