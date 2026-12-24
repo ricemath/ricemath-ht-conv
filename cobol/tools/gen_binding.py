@@ -160,16 +160,15 @@ def uncertain(plain: list[tuple[str, list[tuple[str, str]]]]) -> dict[str, str]:
                "BY REFERENCE U-OUT-NOTE", "BY REFERENCE U-GRAD(1)"]
         tail = (["BY VALUE U-FIXED"] if post else []) + ["BY REFERENCE HTCONV-ERROR-DETAIL"]
         para = name.upper().replace("_", "-") + "-U"
-        proc.append(f"       {para}.")
-        proc.append(f"      *> {n} measured input(s).")
+        proc.extend((f"       {para}.", f"      *> {n} measured input(s)."))
         for use in (1, 0):
             if use:
                 proc.append("           IF U-USE-CORR = 1")
             corr = "BY REFERENCE U-CORR(1)" if use else "BY VALUE U-NULL"
             items = (["BY VALUE U-FIXED"] if pre else []) + [
                 "BY REFERENCE U-VALUE(1)", "BY REFERENCE U-STD-DEV(1)", corr] + out[:3] + [out[3]] + tail
-            proc.append(f'               CALL "rm_ht_conv_{name}_propagate"')
-            proc.append("                   USING " + " ".join(items))
+            proc.extend((f'               CALL "rm_ht_conv_{name}_propagate"',
+                         "                   USING " + " ".join(items)))
             proc.append("                   RETURNING U-STATUS")
             if use:
                 proc.append("           ELSE")
@@ -201,7 +200,7 @@ def build() -> dict[str, str]:
         header = header.replace(kind + " *", "void *")
     return {"cobol/copy/HTCONV.cpy": copybook(consts), "cobol/test/replay.cob": program,
             "cobol/copy/htconv_abi.h": header,
-            "cobol/copy/dispatch.cpy": dispatch(funcs), **uncertain(funcs)}
+            "cobol/copy/dispatch.cpy": dispatch(funcs)} | uncertain(funcs)
 
 
 def main() -> int:
