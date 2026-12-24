@@ -10,7 +10,7 @@ pub(crate) const MAX_INPUTS: usize = 8;
 
 macro_rules! ucall {
     ($export:ident, 0, 0, $pre:expr, $post:expr, $v:expr, $s:expr, $ov:expr, $os:expr, $on:expr, $og:expr, $d:expr) => {
-        capi::uncertain_calls::$export($v, $s, core::ptr::null(), $ov, $os, $on, $og, $d)
+        { let _ = ($pre, $post); capi::uncertain_calls::$export($v, $s, core::ptr::null(), $ov, $os, $on, $og, $d) }
     };
     ($export:ident, 1, 0, $pre:expr, $post:expr, $v:expr, $s:expr, $ov:expr, $os:expr, $on:expr, $og:expr, $d:expr) => {
         capi::uncertain_calls::$export($pre, $v, $s, core::ptr::null(), $ov, $os, $on, $og, $d)
