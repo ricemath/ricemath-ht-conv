@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "ricemath_htconv.h"
+#include "ricemath_ht_conv_uncertain_calls.h"
 
 static SEXP mk_chars(const char *text, size_t cap) {
     char buf[160];
@@ -2015,7 +2016,258 @@ SEXP ricemath_htconv_error_kind_name(SEXP code) {
     return out;
 }
 
+#define NOFX
+#define FX_LEAD fx,
+#define FX_TAIL , fx
+#define PROP_MAX 16
+
+#define PROP_FN(NAME, LEAD, TAIL) \
+static int32_t prop_##NAME(int n, const double *v, const double *s, const double *c, \
+    int32_t fx, int use_f32, double *ov, double *os, int32_t *note, double *g, \
+    rm_htconv_error_detail *d) { \
+    int32_t st; \
+    int i; \
+    (void) fx; \
+    if (use_f32) { \
+        float fv[PROP_MAX], fs[PROP_MAX], fg[PROP_MAX], fc[PROP_MAX * PROP_MAX]; \
+        float o1 = 0, o2 = 0; \
+        for (i = 0; i < n; i++) { fv[i] = (float) v[i]; fs[i] = (float) s[i]; } \
+        if (c != NULL) { for (i = 0; i < n * n; i++) fc[i] = (float) c[i]; } \
+        st = rm_ht_conv_##NAME##_f32_propagate(LEAD fv, fs, c != NULL ? fc : NULL, \
+            &o1, &o2, note, fg TAIL, d); \
+        if (st == 0) { \
+            *ov = (double) o1; *os = (double) o2; \
+            for (i = 0; i < n; i++) g[i] = (double) fg[i]; \
+        } \
+        return st; \
+    } \
+    st = rm_ht_conv_##NAME##_propagate(LEAD v, s, c, ov, os, note, g TAIL, d); \
+    return st; \
+}
+
+PROP_FN(dittus_boelter_nusselt, , FX_TAIL)
+PROP_FN(gnielinski_nusselt, , )
+PROP_FN(petukhov_friction_factor, , )
+PROP_FN(sieder_tate_turbulent_nusselt, , )
+PROP_FN(colburn_nusselt, , )
+PROP_FN(petukhov_nusselt, , )
+PROP_FN(hausen_nusselt, , )
+PROP_FN(sieder_tate_laminar_nusselt, , )
+PROP_FN(flat_plate_laminar_local_nusselt, , )
+PROP_FN(flat_plate_laminar_average_nusselt, , )
+PROP_FN(flat_plate_turbulent_local_nusselt, , )
+PROP_FN(flat_plate_mixed_average_nusselt, , )
+PROP_FN(churchill_ozoe_flat_plate_local_nusselt, , )
+PROP_FN(churchill_bernstein_cylinder_nusselt, , )
+PROP_FN(zukauskas_cylinder_nusselt, , )
+PROP_FN(whitaker_sphere_nusselt, , )
+PROP_FN(churchill_chu_vertical_plate_nusselt, , )
+PROP_FN(churchill_chu_vertical_plate_laminar_nusselt, , )
+PROP_FN(churchill_chu_horizontal_cylinder_nusselt, , )
+PROP_FN(churchill_sphere_natural_nusselt, , )
+PROP_FN(horizontal_plate_upper_hot_nusselt, , )
+PROP_FN(horizontal_plate_lower_hot_nusselt, , )
+PROP_FN(hollands_horizontal_enclosure_nusselt, , )
+PROP_FN(globe_dropkin_horizontal_enclosure_nusselt, , )
+PROP_FN(catton_vertical_enclosure_nusselt, , )
+PROP_FN(macgregor_emery_vertical_enclosure_nusselt, , )
+PROP_FN(concentric_cylinders_conductivity_ratio, , )
+PROP_FN(concentric_spheres_conductivity_ratio, , )
+PROP_FN(zukauskas_tube_bank_nusselt, FX_LEAD, )
+PROP_FN(tube_bank_max_velocity_ratio, FX_LEAD, )
+PROP_FN(fand_cylinder_nusselt, , )
+PROP_FN(perkins_leppert_cylinder_nusselt, , )
+PROP_FN(sanitjai_goldstein_cylinder_nusselt, , )
+PROP_FN(flat_plate_laminar_heat_flux_local_nusselt, , )
+PROP_FN(flat_plate_turbulent_heat_flux_local_nusselt, , )
+PROP_FN(churchill_ozoe_heat_flux_local_nusselt, , )
+PROP_FN(unheated_start_laminar_factor, , )
+PROP_FN(unheated_start_turbulent_factor, , )
+PROP_FN(seban_shimazaki_nusselt, , )
+PROP_FN(skupinski_nusselt, , )
+PROP_FN(lyon_nusselt, , )
+PROP_FN(vdi_laminar_mean_nusselt_t, , )
+PROP_FN(shah_entry_mean_nusselt_t, , )
+PROP_FN(shah_london_rectangular_nusselt_t, , )
+PROP_FN(shah_london_rectangular_nusselt_h1, , )
+PROP_FN(rectangular_hydraulic_diameter, , )
+PROP_FN(haaland_friction_factor, , )
+PROP_FN(swamee_jain_friction_factor, , )
+PROP_FN(colebrook_friction_factor, , )
+PROP_FN(mixed_convection_nusselt, , FX_TAIL)
+PROP_FN(richardson_number, , )
+PROP_FN(popiel_churchill_vertical_cylinder_nusselt, , )
+PROP_FN(kuehn_goldstein_horizontal_cylinder_nusselt, , )
+PROP_FN(straight_fin_efficiency_adiabatic_tip, , )
+PROP_FN(straight_fin_efficiency_convective_tip, , )
+PROP_FN(pin_fin_efficiency_adiabatic_tip, , )
+PROP_FN(pin_fin_efficiency_convective_tip, , )
+PROP_FN(corrected_fin_length, , )
+PROP_FN(overall_surface_efficiency, , )
+PROP_FN(annular_fin_efficiency_adiabatic_tip, , )
+PROP_FN(annular_fin_efficiency_convective_tip, , )
+
+typedef int32_t (*prop_call)(int, const double *, const double *, const double *, int32_t, int,
+    double *, double *, int32_t *, double *, rm_htconv_error_detail *);
+
+static const struct {
+    const char *name;
+    int count;
+    int has_fixed;
+    prop_call call;
+} PROPS[] = {
+    {"dittus_boelter_nusselt", 2, 1, prop_dittus_boelter_nusselt},
+    {"gnielinski_nusselt", 3, 0, prop_gnielinski_nusselt},
+    {"petukhov_friction_factor", 1, 0, prop_petukhov_friction_factor},
+    {"sieder_tate_turbulent_nusselt", 3, 0, prop_sieder_tate_turbulent_nusselt},
+    {"colburn_nusselt", 2, 0, prop_colburn_nusselt},
+    {"petukhov_nusselt", 3, 0, prop_petukhov_nusselt},
+    {"hausen_nusselt", 3, 0, prop_hausen_nusselt},
+    {"sieder_tate_laminar_nusselt", 4, 0, prop_sieder_tate_laminar_nusselt},
+    {"flat_plate_laminar_local_nusselt", 2, 0, prop_flat_plate_laminar_local_nusselt},
+    {"flat_plate_laminar_average_nusselt", 2, 0, prop_flat_plate_laminar_average_nusselt},
+    {"flat_plate_turbulent_local_nusselt", 2, 0, prop_flat_plate_turbulent_local_nusselt},
+    {"flat_plate_mixed_average_nusselt", 3, 0, prop_flat_plate_mixed_average_nusselt},
+    {"churchill_ozoe_flat_plate_local_nusselt", 2, 0, prop_churchill_ozoe_flat_plate_local_nusselt},
+    {"churchill_bernstein_cylinder_nusselt", 2, 0, prop_churchill_bernstein_cylinder_nusselt},
+    {"zukauskas_cylinder_nusselt", 3, 0, prop_zukauskas_cylinder_nusselt},
+    {"whitaker_sphere_nusselt", 3, 0, prop_whitaker_sphere_nusselt},
+    {"churchill_chu_vertical_plate_nusselt", 2, 0, prop_churchill_chu_vertical_plate_nusselt},
+    {"churchill_chu_vertical_plate_laminar_nusselt", 2, 0, prop_churchill_chu_vertical_plate_laminar_nusselt},
+    {"churchill_chu_horizontal_cylinder_nusselt", 2, 0, prop_churchill_chu_horizontal_cylinder_nusselt},
+    {"churchill_sphere_natural_nusselt", 2, 0, prop_churchill_sphere_natural_nusselt},
+    {"horizontal_plate_upper_hot_nusselt", 1, 0, prop_horizontal_plate_upper_hot_nusselt},
+    {"horizontal_plate_lower_hot_nusselt", 1, 0, prop_horizontal_plate_lower_hot_nusselt},
+    {"hollands_horizontal_enclosure_nusselt", 1, 0, prop_hollands_horizontal_enclosure_nusselt},
+    {"globe_dropkin_horizontal_enclosure_nusselt", 2, 0, prop_globe_dropkin_horizontal_enclosure_nusselt},
+    {"catton_vertical_enclosure_nusselt", 3, 0, prop_catton_vertical_enclosure_nusselt},
+    {"macgregor_emery_vertical_enclosure_nusselt", 3, 0, prop_macgregor_emery_vertical_enclosure_nusselt},
+    {"concentric_cylinders_conductivity_ratio", 3, 0, prop_concentric_cylinders_conductivity_ratio},
+    {"concentric_spheres_conductivity_ratio", 3, 0, prop_concentric_spheres_conductivity_ratio},
+    {"zukauskas_tube_bank_nusselt", 4, 1, prop_zukauskas_tube_bank_nusselt},
+    {"tube_bank_max_velocity_ratio", 2, 1, prop_tube_bank_max_velocity_ratio},
+    {"fand_cylinder_nusselt", 2, 0, prop_fand_cylinder_nusselt},
+    {"perkins_leppert_cylinder_nusselt", 3, 0, prop_perkins_leppert_cylinder_nusselt},
+    {"sanitjai_goldstein_cylinder_nusselt", 2, 0, prop_sanitjai_goldstein_cylinder_nusselt},
+    {"flat_plate_laminar_heat_flux_local_nusselt", 2, 0, prop_flat_plate_laminar_heat_flux_local_nusselt},
+    {"flat_plate_turbulent_heat_flux_local_nusselt", 2, 0, prop_flat_plate_turbulent_heat_flux_local_nusselt},
+    {"churchill_ozoe_heat_flux_local_nusselt", 2, 0, prop_churchill_ozoe_heat_flux_local_nusselt},
+    {"unheated_start_laminar_factor", 1, 0, prop_unheated_start_laminar_factor},
+    {"unheated_start_turbulent_factor", 1, 0, prop_unheated_start_turbulent_factor},
+    {"seban_shimazaki_nusselt", 1, 0, prop_seban_shimazaki_nusselt},
+    {"skupinski_nusselt", 1, 0, prop_skupinski_nusselt},
+    {"lyon_nusselt", 1, 0, prop_lyon_nusselt},
+    {"vdi_laminar_mean_nusselt_t", 3, 0, prop_vdi_laminar_mean_nusselt_t},
+    {"shah_entry_mean_nusselt_t", 3, 0, prop_shah_entry_mean_nusselt_t},
+    {"shah_london_rectangular_nusselt_t", 1, 0, prop_shah_london_rectangular_nusselt_t},
+    {"shah_london_rectangular_nusselt_h1", 1, 0, prop_shah_london_rectangular_nusselt_h1},
+    {"rectangular_hydraulic_diameter", 2, 0, prop_rectangular_hydraulic_diameter},
+    {"haaland_friction_factor", 2, 0, prop_haaland_friction_factor},
+    {"swamee_jain_friction_factor", 2, 0, prop_swamee_jain_friction_factor},
+    {"colebrook_friction_factor", 2, 0, prop_colebrook_friction_factor},
+    {"mixed_convection_nusselt", 3, 1, prop_mixed_convection_nusselt},
+    {"richardson_number", 2, 0, prop_richardson_number},
+    {"popiel_churchill_vertical_cylinder_nusselt", 3, 0, prop_popiel_churchill_vertical_cylinder_nusselt},
+    {"kuehn_goldstein_horizontal_cylinder_nusselt", 2, 0, prop_kuehn_goldstein_horizontal_cylinder_nusselt},
+    {"straight_fin_efficiency_adiabatic_tip", 1, 0, prop_straight_fin_efficiency_adiabatic_tip},
+    {"straight_fin_efficiency_convective_tip", 2, 0, prop_straight_fin_efficiency_convective_tip},
+    {"pin_fin_efficiency_adiabatic_tip", 1, 0, prop_pin_fin_efficiency_adiabatic_tip},
+    {"pin_fin_efficiency_convective_tip", 2, 0, prop_pin_fin_efficiency_convective_tip},
+    {"corrected_fin_length", 2, 0, prop_corrected_fin_length},
+    {"overall_surface_efficiency", 3, 0, prop_overall_surface_efficiency},
+    {"annular_fin_efficiency_adiabatic_tip", 2, 0, prop_annular_fin_efficiency_adiabatic_tip},
+    {"annular_fin_efficiency_convective_tip", 3, 0, prop_annular_fin_efficiency_convective_tip},
+};
+
+static void set_item(SEXP out, SEXP names, int index, const char *key, SEXP item) {
+    SET_STRING_ELT(names, index, Rf_mkChar(key));
+    SET_VECTOR_ELT(out, index, item);
+    UNPROTECT(1);
+}
+
+SEXP ricemath_htconv_propagate(SEXP name, SEXP nominal, SEXP std, SEXP corr, SEXP fixed,
+                               SEXP use_f32) {
+    const char *wanted;
+    size_t k;
+    int n, flag, i;
+    int32_t fx = 0, status, note = 0;
+    double value = NA_REAL, sd = NA_REAL, grad[PROP_MAX];
+    rm_htconv_error_detail detail;
+    const double *corr_ptr = NULL;
+    const char *kind_name;
+    const char *text;
+    SEXP out, names, grad_v;
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1 || TYPEOF(nominal) != REALSXP
+        || TYPEOF(std) != REALSXP || XLENGTH(std) != XLENGTH(nominal)
+        || TYPEOF(fixed) != INTSXP) {
+        Rf_error("bad arguments for propagation");
+    }
+    flag = Rf_asLogical(use_f32);
+    n = (int) XLENGTH(nominal);
+    if (flag == NA_LOGICAL || n < 1 || n > PROP_MAX) {
+        Rf_error("bad arguments for propagation");
+    }
+    if (TYPEOF(corr) == REALSXP && XLENGTH(corr) == (R_xlen_t) n * n) {
+        corr_ptr = REAL(corr);
+    } else if (corr != R_NilValue) {
+        Rf_error("the correlation must be a square matrix of the inputs");
+    }
+    wanted = Rf_translateCharUTF8(STRING_ELT(name, 0));
+    for (k = 0; k < sizeof PROPS / sizeof PROPS[0]; k++) {
+        if (strcmp(PROPS[k].name, wanted) == 0) break;
+    }
+    if (k == sizeof PROPS / sizeof PROPS[0]) {
+        Rf_error("uncertain inputs are not supported for %s", wanted);
+    }
+    if (PROPS[k].count != n || XLENGTH(fixed) != (PROPS[k].has_fixed ? 1 : 0)) {
+        Rf_error("%s expects %d numbers", wanted, PROPS[k].count);
+    }
+    if (PROPS[k].has_fixed) fx = INTEGER(fixed)[0];
+    memset(&detail, 0, sizeof detail);
+    for (i = 0; i < PROP_MAX; i++) grad[i] = NA_REAL;
+    status = PROPS[k].call(n, REAL(nominal), REAL(std), corr_ptr, fx, flag, &value, &sd, &note,
+                           grad, &detail);
+    kind_name = rm_htconv_error_kind_name(status);
+    if (kind_name == NULL) kind_name = "";
+    text = rm_ht_conv_note_text(note);
+    if (text == NULL) text = "";
+    out = PROTECT(Rf_allocVector(VECSXP, 10));
+    names = PROTECT(Rf_allocVector(STRSXP, 10));
+    set_item(out, names, 0, "status", PROTECT(Rf_ScalarInteger(status)));
+    set_item(out, names, 1, "value", PROTECT(Rf_ScalarReal(status == 0 ? value : NA_REAL)));
+    set_item(out, names, 2, "std_dev", PROTECT(Rf_ScalarReal(status == 0 ? sd : NA_REAL)));
+    set_item(out, names, 3, "note", PROTECT(Rf_ScalarInteger(status == 0 ? note : 0)));
+    grad_v = PROTECT(Rf_allocVector(REALSXP, n));
+    for (i = 0; i < n; i++) REAL(grad_v)[i] = status == 0 ? grad[i] : NA_REAL;
+    set_item(out, names, 4, "grad", grad_v);
+    set_item(out, names, 5, "field", PROTECT(Rf_ScalarString(
+        mk_chars(detail.field, sizeof detail.field))));
+    set_item(out, names, 6, "reason", PROTECT(Rf_ScalarString(
+        mk_chars(detail.reason, sizeof detail.reason))));
+    set_item(out, names, 7, "kind", PROTECT(Rf_ScalarInteger(status & 255)));
+    set_item(out, names, 8, "kind_name", PROTECT(Rf_ScalarString(Rf_mkChar(kind_name))));
+    set_item(out, names, 9, "note_text", PROTECT(Rf_ScalarString(mk_chars(text, 127))));
+    Rf_setAttrib(out, R_NamesSymbol, names);
+    UNPROTECT(2);
+    return out;
+}
+
+SEXP ricemath_htconv_has_propagate(SEXP name) {
+    size_t k;
+    const char *wanted;
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) {
+        Rf_error("function name must be one string");
+    }
+    wanted = Rf_translateCharUTF8(STRING_ELT(name, 0));
+    for (k = 0; k < sizeof PROPS / sizeof PROPS[0]; k++) {
+        if (strcmp(PROPS[k].name, wanted) == 0) return Rf_ScalarLogical(1);
+    }
+    return Rf_ScalarLogical(0);
+}
+
 static const R_CallMethodDef CALL_METHODS[] = {
+    {"ricemath_htconv_propagate", (DL_FUNC) &ricemath_htconv_propagate, 6},
+    {"ricemath_htconv_has_propagate", (DL_FUNC) &ricemath_htconv_has_propagate, 1},
     {"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3},
     {"ricemath_htconv_version", (DL_FUNC) &ricemath_htconv_version, 0},
     {"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1},
