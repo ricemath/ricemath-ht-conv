@@ -57,7 +57,9 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
               [Re.Std_Dev, Pr.Std_Dev, Viscosity_Ratio.Std_Dev],
               [C (3.5), C (0.71), One],
               [C (7.6E4), C (380.0), C (3.2)],
-              [D_Re, Inner * C (0.4) * Pp / P * Vq, Inner * Pp * Vq / (C (4.0) * V)],
+              [D_Re,
+               Inner * C (0.4) * Pp / P * Vq,
+               Inner * Pp * Vq / (C (4.0) * V)],
               Corr);
       end;
    end Whitaker_Sphere_Nusselt;
@@ -77,9 +79,12 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
          P    : constant Real_Type := Pr.Value;
          Pp   : constant Real_Type := Ops.Powf (P, C (0.3));
          Sum  : constant Real_Type :=
-           C (0.35) + C (0.34) * Ops.Sqrt (R) + C (0.15) * Ops.Powf (R, C (0.58));
+           C (0.35)
+           + C (0.34) * Ops.Sqrt (R)
+           + C (0.15) * Ops.Powf (R, C (0.58));
          D_Re : constant Real_Type :=
-           (C (0.17) / Ops.Sqrt (R) + C (0.087) * Ops.Powf (R, C (-0.42))) * Pp;
+           (C (0.17) / Ops.Sqrt (R) + C (0.087) * Ops.Powf (R, C (-0.42)))
+           * Pp;
       begin
          return
            U.Combine
@@ -126,7 +131,9 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
               [Re.Std_Dev, Pr.Std_Dev, Viscosity_Ratio.Std_Dev],
               [C (2.0E3), One, -C (Top)],
               [C (1.2E5), C (7.0), C (Top)],
-              [D_Re, Sum * C (0.4) * Pp / P * Vq, Sum * Pp * Vq / (C (4.0) * V)],
+              [D_Re,
+               Sum * C (0.4) * Pp / P * Vq,
+               Sum * Pp * Vq / (C (4.0) * V)],
               Corr);
       end;
    end Perkins_Leppert_Cylinder_Nusselt;
