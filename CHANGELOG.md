@@ -1,5 +1,6 @@
 # Release notes
 
+- Fortran and MATLAB have `zuber_large_plate_constant`. The Excel XLL has the nine boiling and film condensation functions that take arguments (`ROHSENOW_HEAT_FLUX` and 8 more); the constant is not in the XLL (no argument). A coverage check (`tools/check_binding_coverage.py`) fails when Fortran, MATLAB or the XLL lacks a C function. Ada still lacks `Measured` forms for 31 functions and 4 plain functions (see the commit message).
 - Boiling and film condensation in Go, Ada, JavaScript (wasm) and the Excel add-in; `zuber_large_plate_constant` is not in JavaScript and Excel, and the XLL does not offer the functions.
 - Ada: the user page `docs/ada.md` names the 25 functions that have a `Measured` form and shows a plain call and a call with an uncertainty with their results. `docs/uncertainty-scope.md` has an Ada section with the same coverage. The plain calls do not change.
 - Boiling and film condensation (Rohsenow, Zuber, Nusselt film) in C, Python, C#, Java, Perl, MATLAB/Octave, R, Fortran and COBOL; Go, JavaScript, Ada and Excel name them as not offered.

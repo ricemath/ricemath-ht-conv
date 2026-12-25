@@ -1,4 +1,4 @@
-"""Fail when a C function of the header is missing from the Ada, Fortran, MATLAB or Excel XLL folder.
+"""Fail when a C function is missing from the Ada, Fortran, MATLAB or Excel XLL folder.
 
 Usage: check_binding_coverage.py [--skip FOLDER] [--self-test] [HEADER] [ROOT]
 --skip FOLDER: do not check that folder (the Ada folder is open: see the commit message).
@@ -9,8 +9,10 @@ Exit 0: nothing missing. Exit 1: a name is missing. Exit 2: bad input.
 The list of names is calculated on each run and is never stored. A name may be in EXCEPTIONS
 only with a reason that says why the language cannot offer it.
 """
+
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 # folder -> {name: reason}. "Not written yet" is not a reason.
@@ -63,8 +65,12 @@ def names_xll(root: Path) -> set:
 
 def missing(header: Path, root: Path, skip: tuple = ()) -> list:
     """Return "<folder>: missing <name>" lines."""
-    have = {"ada": names_ada(root), "fortran": names_fortran(root), "matlab": names_matlab(root),
-            "excel-xll": names_xll(root)}
+    have = {
+        "ada": names_ada(root),
+        "fortran": names_fortran(root),
+        "matlab": names_matlab(root),
+        "excel-xll": names_xll(root),
+    }
     lines = []
     for name in c_names(header):
         for folder, names in have.items():
@@ -74,25 +80,32 @@ def missing(header: Path, root: Path, skip: tuple = ()) -> list:
 
 
 def self_test() -> int:
-    """A copy of the folders without one function must fail and name the function."""
-    import tempfile
+    """Check that a copy of the folders without one function fails and names the function."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         header = root / "h.h"
-        header.write_text("int32_t rm_htconv_alpha(double a, rm_htconv_estimate *out, "
-                          "rm_htconv_error_detail *detail);\n"
-                          "int32_t rm_htconv_beta(double a, rm_htconv_estimate *out, "
-                          "rm_htconv_error_detail *detail);\n", encoding="utf-8")
-        for folder in ("ada/src", "fortran/src", "matlab/generated/+ricemath/+htconv",
-                       "excel-xll/src"):
+        header.write_text(
+            "int32_t rm_htconv_alpha(double a, rm_htconv_estimate *out, "
+            "rm_htconv_error_detail *detail);\n"
+            "int32_t rm_htconv_beta(double a, rm_htconv_estimate *out, "
+            "rm_htconv_error_detail *detail);\n",
+            encoding="utf-8",
+        )
+        for folder in (
+            "ada/src",
+            "fortran/src",
+            "matlab/generated/+ricemath/+htconv",
+            "excel-xll/src",
+        ):
             (root / folder).mkdir(parents=True)
         (root / "ada/src/a.ads").write_text("function alpha return Integer;\n")
         (root / "fortran/src/ricemath_htconv.f90").write_text("  public :: alpha\n")
         (root / "matlab/generated/+ricemath/+htconv/alpha.m").write_text("\n")
-        (root / "excel-xll/src/udf_list.h").write_text("UDF(alpha, ALPHA, E1, \"x\")\n")
+        (root / "excel-xll/src/udf_list.h").write_text('UDF(alpha, ALPHA, E1, "x")\n')
         got = missing(header, root)
-        if sorted(got) != sorted(f"{f}: missing beta" for f in ("ada", "fortran", "matlab",
-                                                               "excel-xll")):
+        if sorted(got) != sorted(
+            f"{f}: missing beta" for f in ("ada", "fortran", "matlab", "excel-xll")
+        ):
             print("self-test failed:", got, file=sys.stderr)
             return 1
     print("self-test ok")
@@ -108,9 +121,9 @@ def main(argv: list) -> int:
     if "--skip" in argv:
         at = argv.index("--skip")
         skip = (argv[at + 1],)
-        del argv[at:at + 2]
+        del argv[at : at + 2]
     header = Path(argv[1]) if len(argv) > 1 else Path("capi/include/ricemath_htconv.h")
-    root = Path(argv[2]) if len(argv) > 2 else Path(".")
+    root = Path(argv[2]) if len(argv) > 2 else Path()
     if not header.is_file() or not (root / "ada").is_dir():
         print("usage: check_binding_coverage.py [HEADER] [ROOT]", file=sys.stderr)
         return 2
