@@ -2392,7 +2392,7 @@ Each call has its own detail buffer, so a later successful call does not change 
 
 The Perl module returns the result of the C library without change. The tests of the module run the same reference rows through Perl and through the C library and compare the bits and the range codes.
 
-The library was compared with an mpmath oracle at 70 digits. The report [docs/validation-report.json](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json) has one line for each function and number type. It covers 31 functions, with 4026 rows each in f64 and in f32. The field `worst` is the largest error in units of the allowed bound; 1 or less is inside the bound. The largest value is 6.160 (f64, `dittus_boelter_nusselt`) and 3.887 (f32). The report does not claim that the bound holds above 1. The other 23 functions of the Perl module are not in that report.
+The library was compared with an mpmath oracle at 70 digits. The report [docs/validation-report.json](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json) has one line for each function and number type. It has the replay counts of each function that has reference rows, for f64 and for f32. The field `worst` is the largest error of a row in units of the machine epsilon times the scale of that row. The replay fails when a row is outside its own bound. A function with no reference rows is not in the report; the list `NOT_IN_REPORT` in `tests/validation_report_coverage.rs` names each such function and gives the reason.
 
 ### rohsenow_heat_flux
 
