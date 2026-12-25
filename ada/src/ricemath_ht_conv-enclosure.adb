@@ -109,7 +109,7 @@ package body Ricemath_Ht_Conv.Enclosure is
         and then Ops.Abs_Of (H_Over_L.Value - Two) <= Two * H_Over_L.Std_Dev
       then
          return
-           Across_Seam
+           U.Across_Seam
              (U.Larger (Form (First), Form (1 - First)),
               Ops.Abs_Of (Side_Value (Two, 1) - Side_Value (Two, 0)),
               "h_over_l");
