@@ -1,0 +1,1 @@
+- Start: task is Ada coverage for 4 functions (kuehn_goldstein, mixed_convection, popiel_churchill, richardson_number). Plan: read AGENTS.md, ada/ layout, add functions in Ada native code, add coverage test, docs.
