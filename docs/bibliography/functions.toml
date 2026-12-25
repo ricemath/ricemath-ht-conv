@@ -732,3 +732,377 @@ of = "macgregor_emery_vertical_enclosure_nusselt"
 ["macgregor_emery_vertical_enclosure_nusselt_propagate"]
 kind = "same-as"
 of = "macgregor_emery_vertical_enclosure_nusselt"
+
+["straight_fin_efficiency_adiabatic_tip"]
+kind = "derived"
+method = "docs/methods/fin.md#straight_fin_efficiency_adiabatic_tip"
+refs = [
+  { work = "lienhard2024", locator = "eq. (4.53), p. 174", read = "direct", role = "see-also" },
+]
+note = "eta = tanh(mL)/(mL); derived in the module text; the book gives the same form."
+derivation = true
+
+["straight_fin_efficiency_adiabatic_tip_u"]
+kind = "same-as"
+of = "straight_fin_efficiency_adiabatic_tip"
+
+["straight_fin_efficiency_adiabatic_tip_propagate"]
+kind = "same-as"
+of = "straight_fin_efficiency_adiabatic_tip"
+
+["pin_fin_efficiency_adiabatic_tip"]
+kind = "derived"
+method = "docs/methods/fin.md#pin_fin_efficiency_adiabatic_tip"
+refs = [
+  { work = "lienhard2024", locator = "eq. (4.53), p. 174", read = "direct", role = "see-also" },
+]
+note = "eta = tanh(mL)/(mL) with m = sqrt(4 h/(k d)); derived in the module text; the book gives the same form."
+derivation = true
+
+["pin_fin_efficiency_adiabatic_tip_u"]
+kind = "same-as"
+of = "pin_fin_efficiency_adiabatic_tip"
+
+["pin_fin_efficiency_adiabatic_tip_propagate"]
+kind = "same-as"
+of = "pin_fin_efficiency_adiabatic_tip"
+
+["straight_fin_efficiency_convective_tip"]
+kind = "derived"
+method = "docs/methods/fin.md#straight_fin_efficiency_convective_tip"
+refs = [
+  { work = "lienhard2024", locator = "eq. (4.49), p. 171", read = "direct", role = "see-also" },
+]
+note = "Derived from the fin equation with a convective tip; the book gives the tip heat flow in eq. (4.49)."
+derivation = true
+
+["straight_fin_efficiency_convective_tip_u"]
+kind = "same-as"
+of = "straight_fin_efficiency_convective_tip"
+
+["straight_fin_efficiency_convective_tip_propagate"]
+kind = "same-as"
+of = "straight_fin_efficiency_convective_tip"
+
+["pin_fin_efficiency_convective_tip"]
+kind = "derived"
+method = "docs/methods/fin.md#pin_fin_efficiency_convective_tip"
+refs = [
+  { work = "lienhard2024", locator = "eq. (4.49), p. 171", read = "direct", role = "see-also" },
+]
+note = "Derived from the fin equation with a convective tip; the book gives the tip heat flow in eq. (4.49)."
+derivation = true
+
+["pin_fin_efficiency_convective_tip_u"]
+kind = "same-as"
+of = "pin_fin_efficiency_convective_tip"
+
+["pin_fin_efficiency_convective_tip_propagate"]
+kind = "same-as"
+of = "pin_fin_efficiency_convective_tip"
+
+["corrected_fin_length"]
+kind = "derived"
+method = "docs/methods/fin.md#corrected_fin_length"
+note = "Lc = L + A_tip/P from an equal-area balance; derived in the method section."
+derivation = true
+
+["corrected_fin_length_u"]
+kind = "same-as"
+of = "corrected_fin_length"
+
+["corrected_fin_length_propagate"]
+kind = "same-as"
+of = "corrected_fin_length"
+
+["overall_surface_efficiency"]
+kind = "derived"
+method = "docs/methods/fin.md#overall_surface_efficiency"
+note = "eta_o = 1 - (Af/At)(1 - eta_f) from the sum of surface heat rates; derived in the method section."
+derivation = true
+
+["overall_surface_efficiency_u"]
+kind = "same-as"
+of = "overall_surface_efficiency"
+
+["overall_surface_efficiency_propagate"]
+kind = "same-as"
+of = "overall_surface_efficiency"
+
+["annular_fin_efficiency_adiabatic_tip"]
+kind = "derived"
+method = "docs/methods/fin.md#annular_fin_efficiency_adiabatic_tip"
+note = "Modified Bessel solution of the radial fin equation, derived in the method section; no book locator was read for the annular fin."
+derivation = true
+
+["annular_fin_efficiency_adiabatic_tip_u"]
+kind = "same-as"
+of = "annular_fin_efficiency_adiabatic_tip"
+
+["annular_fin_efficiency_adiabatic_tip_propagate"]
+kind = "same-as"
+of = "annular_fin_efficiency_adiabatic_tip"
+
+["annular_fin_efficiency_convective_tip"]
+kind = "derived"
+method = "docs/methods/fin.md#annular_fin_efficiency_convective_tip"
+note = "Modified Bessel solution of the radial fin equation, derived in the method section; no book locator was read for the annular fin."
+derivation = true
+
+["annular_fin_efficiency_convective_tip_u"]
+kind = "same-as"
+of = "annular_fin_efficiency_convective_tip"
+
+["annular_fin_efficiency_convective_tip_propagate"]
+kind = "same-as"
+of = "annular_fin_efficiency_convective_tip"
+
+["horizontal_plate_upper_hot_nusselt"]
+kind = "published"
+method = "docs/methods/horizontal_plate.md#horizontal_plate_upper_hot_nusselt"
+refs = [
+  { work = "lloyd1974", locator = "missing", read = "none", role = "formula" },
+]
+note = "0.54 Ra^(1/4) up to Ra = 1e7, 0.15 Ra^(1/3) above; the paper was not read and no book locator was read."
+
+["horizontal_plate_upper_hot_nusselt_u"]
+kind = "same-as"
+of = "horizontal_plate_upper_hot_nusselt"
+
+["horizontal_plate_upper_hot_nusselt_propagate"]
+kind = "same-as"
+of = "horizontal_plate_upper_hot_nusselt"
+
+["horizontal_plate_lower_hot_nusselt"]
+kind = "published"
+method = "docs/methods/horizontal_plate.md#horizontal_plate_lower_hot_nusselt"
+refs = [
+  { work = "lloyd1974", locator = "missing", read = "none", role = "formula" },
+]
+note = "0.27 Ra^(1/4); the paper was not read and no book locator was read."
+
+["horizontal_plate_lower_hot_nusselt_u"]
+kind = "same-as"
+of = "horizontal_plate_lower_hot_nusselt"
+
+["horizontal_plate_lower_hot_nusselt_propagate"]
+kind = "same-as"
+of = "horizontal_plate_lower_hot_nusselt"
+
+["churchill_chu_vertical_plate_nusselt"]
+kind = "published"
+method = "docs/methods/natural_external.md#churchill_chu_vertical_plate_nusselt"
+refs = [
+  { work = "churchill1975b", locator = "eq. (8.13b), p. 420 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (8.13b), p. 420", read = "direct", role = "see-also" },
+]
+note = "0.825 + 0.387 Ra^(1/6)/psi, squared; the book gives the same constants."
+
+["churchill_chu_vertical_plate_nusselt_u"]
+kind = "same-as"
+of = "churchill_chu_vertical_plate_nusselt"
+
+["churchill_chu_vertical_plate_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_chu_vertical_plate_nusselt"
+
+["churchill_chu_vertical_plate_laminar_nusselt"]
+kind = "published"
+method = "docs/methods/natural_external.md#churchill_chu_vertical_plate_laminar_nusselt"
+refs = [
+  { work = "churchill1975b", locator = "eq. (8.13a), p. 419 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (8.13a), p. 419", read = "direct", role = "see-also" },
+]
+note = "0.68 + 0.670 Ra^(1/4)/psi; the book gives the same constants."
+
+["churchill_chu_vertical_plate_laminar_nusselt_u"]
+kind = "same-as"
+of = "churchill_chu_vertical_plate_laminar_nusselt"
+
+["churchill_chu_vertical_plate_laminar_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_chu_vertical_plate_laminar_nusselt"
+
+["churchill_chu_horizontal_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/natural_external.md#churchill_chu_horizontal_cylinder_nusselt"
+refs = [
+  { work = "churchill1975", locator = "eq. (8.29), p. 430 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (8.29), p. 430", read = "direct", role = "see-also" },
+]
+note = "0.60 + 0.387 Ra^(1/6)/psi, squared; the book gives the same constants."
+
+["churchill_chu_horizontal_cylinder_nusselt_u"]
+kind = "same-as"
+of = "churchill_chu_horizontal_cylinder_nusselt"
+
+["churchill_chu_horizontal_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_chu_horizontal_cylinder_nusselt"
+
+["churchill_sphere_natural_nusselt"]
+kind = "published"
+method = "docs/methods/natural_external.md#churchill_sphere_natural_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "2 + 0.589 Ra^(1/4)/psi; no source with a locator was read for the sphere form."
+
+["churchill_sphere_natural_nusselt_u"]
+kind = "same-as"
+of = "churchill_sphere_natural_nusselt"
+
+["churchill_sphere_natural_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_sphere_natural_nusselt"
+
+["mixed_convection_nusselt"]
+kind = "textbook"
+method = "docs/methods/natural_external.md#mixed_convection_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "Churchill form (Nu_f^n +/- Nu_n^n)^(1/n); no source with a locator was read."
+
+["mixed_convection_nusselt_u"]
+kind = "same-as"
+of = "mixed_convection_nusselt"
+
+["mixed_convection_nusselt_propagate"]
+kind = "same-as"
+of = "mixed_convection_nusselt"
+
+["richardson_number"]
+kind = "definition"
+method = "docs/methods/natural_external.md#richardson_number"
+refs = [
+  { work = "lienhard2024", locator = "eq. (8.45), p. 440", read = "direct", role = "formula" },
+]
+note = "Ri = Gr/Re^2, the ratio of natural to forced flow; the book gives the same ratio."
+derivation = true
+
+["richardson_number_u"]
+kind = "same-as"
+of = "richardson_number"
+
+["richardson_number_propagate"]
+kind = "same-as"
+of = "richardson_number"
+
+["richardson_number_batch"]
+kind = "same-as"
+of = "richardson_number"
+
+["popiel_churchill_vertical_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/natural_external.md#popiel_churchill_vertical_cylinder_nusselt"
+refs = [
+  { work = "popiel2007", locator = "missing", read = "none", role = "formula" },
+]
+note = "Constants as in the spec; the paper was not read."
+
+["popiel_churchill_vertical_cylinder_nusselt_u"]
+kind = "same-as"
+of = "popiel_churchill_vertical_cylinder_nusselt"
+
+["popiel_churchill_vertical_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "popiel_churchill_vertical_cylinder_nusselt"
+
+["kuehn_goldstein_horizontal_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/natural_external.md#kuehn_goldstein_horizontal_cylinder_nusselt"
+refs = [
+  { work = "kuehn1976", locator = "missing", read = "none", role = "formula" },
+]
+note = "Constants as in the spec; the paper was not read."
+
+["kuehn_goldstein_horizontal_cylinder_nusselt_u"]
+kind = "same-as"
+of = "kuehn_goldstein_horizontal_cylinder_nusselt"
+
+["kuehn_goldstein_horizontal_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "kuehn_goldstein_horizontal_cylinder_nusselt"
+
+["rohsenow_heat_flux"]
+kind = "published"
+method = "docs/methods/phase_change.md#rohsenow_heat_flux"
+refs = [
+  { work = "lienhard2024", locator = "eq. (9.4), p. 482", read = "direct", role = "formula" },
+]
+note = "The book gives the exponent 0.33 on the flux in the form for the excess temperature; the crate cubes the temperature term (exponent 1/0.33 would be 3.03). The code decides. The Wikipedia text that asked for it was not read."
+differs = "the book has exponent 0.33 (eq. 9.4); the crate has exactly 3 on the heat flux side (1/3 on the temperature side)"
+
+["rohsenow_excess_temperature"]
+kind = "published"
+method = "docs/methods/phase_change.md#rohsenow_excess_temperature"
+refs = [
+  { work = "lienhard2024", locator = "eq. (9.4), p. 482", read = "direct", role = "formula" },
+]
+note = "The book gives the exponent 0.33; the crate takes the exact cube root. The code decides."
+differs = "the book has exponent 0.33 (eq. 9.4); the crate has exactly 1/3"
+
+["zuber_large_plate_constant"]
+kind = "constants"
+method = "docs/methods/phase_change.md#zuber_large_plate_constant"
+refs = [
+  { work = "lienhard2024", locator = "p. 495", read = "direct", role = "constants" },
+]
+note = "pi/24 = 0.1309; the book gives 0.131 (eq. 9.12), a rounding only."
+
+["zuber_critical_heat_flux"]
+kind = "published"
+method = "docs/methods/phase_change.md#zuber_critical_heat_flux"
+refs = [
+  { work = "lienhard2024", locator = "eq. (9.12), p. 495", read = "direct", role = "formula" },
+]
+note = "q = C hfg sqrt(rv) (st g (rl-rv))^(1/4); the caller gives C; pi/24 and the book 0.131 differ by rounding only."
+
+["inclined_plate_gravity"]
+kind = "definition"
+method = "docs/methods/phase_change.md#inclined_plate_gravity"
+note = "g cos(angle) from the vertical."
+derivation = true
+
+["nusselt_film_thickness"]
+kind = "published"
+method = "docs/methods/phase_change.md#nusselt_film_thickness"
+refs = [
+  { work = "lienhard2024", locator = "eq. (8.56), p. 445", read = "direct", role = "formula" },
+]
+note = "The crate derives it (module text); the book gives the same thickness."
+
+["nusselt_film_local_coefficient"]
+kind = "published"
+method = "docs/methods/phase_change.md#nusselt_film_local_coefficient"
+refs = [
+  { work = "lienhard2024", locator = "eq. (8.57), p. 445", read = "direct", role = "formula" },
+]
+note = "h = kl/delta; the book gives the same."
+
+["nusselt_film_condensation_plate"]
+kind = "published"
+method = "docs/methods/phase_change.md#nusselt_film_condensation_plate"
+refs = [
+  { work = "lienhard2024", locator = "eq. (8.62a), p. 448", read = "direct", role = "formula" },
+]
+note = "Mean = 4/3 of the local value at L; the book gives the same."
+
+["condensate_flow_per_width"]
+kind = "definition"
+method = "docs/methods/phase_change.md#condensate_flow_per_width"
+note = "G = h dT L/hfg from the heat balance."
+derivation = true
+
+["film_reynolds_number"]
+kind = "definition"
+method = "docs/methods/phase_change.md#film_reynolds_number"
+note = "Re = 4 G/ml."
+derivation = true
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+note = "The type and its accessors (`new`, `exact`, `value`, `std_dev`)."
+derivation = true

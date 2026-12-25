@@ -1,6 +1,6 @@
 # Bibliography
 
-42 of 199 public functions have a complete source and method record. The others are listed with a reason in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/missing-citations.txt). A work is shown as read only when its locator in the register was read.
+87 of 199 public functions have a complete source and method record. The others are listed with a reason in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/missing-citations.txt). A work is shown as read only when its locator in the register was read.
 
 Written by `tools/bibliography.py --write`. Do not edit by hand.
 
@@ -30,6 +30,24 @@ Churchill and Ozoe (1973), Correlations for Laminar Forced Convection with Unifo
 - Publication data checked: Crossref register, 2026-12-25
 - Read state: nobody read it; the register has no locator.
 - Functions that use it: `churchill_ozoe_heat_flux_local_nusselt`: missing (not read).
+
+## churchill1975
+
+Churchill and Chu (1975), Correlating equations for laminar and turbulent free convection from a horizontal cylinder, International Journal of Heat and Mass Transfer, 18(9), pages 1049-1053.
+
+- DOI: 10.1016/0017-9310(75)90222-7
+- Publication data checked: Crossref register, 2026-12-25
+- Read state: taken from another work; this work was not read.
+- Functions that use it: `churchill_chu_horizontal_cylinder_nusselt`: eq. (8.29), p. 430 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+
+## churchill1975b
+
+Churchill and Chu (1975), Correlating equations for laminar and turbulent free convection from a vertical plate, International Journal of Heat and Mass Transfer, 18(11), pages 1323-1329.
+
+- DOI: 10.1016/0017-9310(75)90243-4
+- Publication data checked: Crossref register, 2026-12-25
+- Read state: taken from another work; this work was not read.
+- Functions that use it: `churchill_chu_vertical_plate_laminar_nusselt`: eq. (8.13a), p. 419 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); `churchill_chu_vertical_plate_nusselt`: eq. (8.13b), p. 420 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
 
 ## churchill1977
 
@@ -84,6 +102,15 @@ Hollands et al. (1976), Free Convective Heat Transfer Across Inclined Air Layers
 - Read state: nobody read it; the register has no locator.
 - Functions that use it: `hollands_horizontal_enclosure_nusselt`: missing (not read).
 
+## kuehn1976
+
+Kuehn and Goldstein (1976), Correlating equations for natural convection heat transfer between horizontal circular cylinders, International Journal of Heat and Mass Transfer, 19(10), pages 1127-1134.
+
+- DOI: 10.1016/0017-9310(76)90145-9
+- Publication data checked: Crossref register, 2026-12-25
+- Read state: nobody read it; the register has no locator.
+- Functions that use it: `kuehn_goldstein_horizontal_cylinder_nusselt`: missing (not read).
+
 ## lienhard2024
 
 Lienhard and Lienhard (2024), A Heat Transfer Textbook, 6th edition, Phlogiston Press.
@@ -91,7 +118,16 @@ Lienhard and Lienhard (2024), A Heat Transfer Textbook, 6th edition, Phlogiston 
 - URL: https://ahtt.mit.edu/
 - Publication data checked: book read directly on 2026-12-25 (free book)
 - Read state: read directly.
-- Functions that use it: `churchill_bernstein_cylinder_nusselt`: eq. (7.65), p. 390 (read directly); `churchill_ozoe_flat_plate_local_nusselt`: eq. (6.63), p. 308 (read directly); `colburn_nusselt`: eq. (7.39a), p. 368 (read directly); `colebrook_friction_factor`: missing (not read); `flat_plate_laminar_average_nusselt`: eq. (6.68), p. 309 (read directly); `flat_plate_laminar_heat_flux_local_nusselt`: eq. (6.71) (read directly); `flat_plate_laminar_local_nusselt`: eq. (6.58), p. 306 (read directly); `flat_plate_mixed_average_nusselt`: missing (not read); `flat_plate_turbulent_heat_flux_local_nusselt`: missing (not read); `flat_plate_turbulent_local_nusselt`: eq. (6.112), p. 326 (read directly); `gnielinski_nusselt`: eq. (7.41), p. 369 (read directly); `haaland_friction_factor`: eq. (7.50), p. 373 (read directly); `hausen_nusselt`: missing (not read); `lyon_nusselt`: missing (not read); `petukhov_friction_factor`: eq. (7.42), p. 369 (read directly); `seban_shimazaki_nusselt`: eq. (7.54), p. 377 (read directly); `shah_entry_mean_nusselt_t`: missing (not read); `shah_london_rectangular_nusselt_h1`: missing (not read); `shah_london_rectangular_nusselt_t`: missing (not read); `sieder_tate_turbulent_nusselt`: eq. (7.40), p. 368 (read directly); `skupinski_nusselt`: eq. (7.55), p. 378 (read directly); `swamee_jain_friction_factor`: missing (not read); `unheated_start_laminar_factor`: eq. (6.64), p. 308 (read directly); `unheated_start_turbulent_factor`: missing (not read); `vdi_laminar_mean_nusselt_t`: missing (not read); `zukauskas_tube_bank_nusselt`: eqs. (7.72), p. 393, and (7.73a-h), p. 395 (read directly).
+- Functions that use it: `churchill_bernstein_cylinder_nusselt`: eq. (7.65), p. 390 (read directly); `churchill_chu_horizontal_cylinder_nusselt`: eq. (8.29), p. 430 (read directly); `churchill_chu_vertical_plate_laminar_nusselt`: eq. (8.13a), p. 419 (read directly); `churchill_chu_vertical_plate_nusselt`: eq. (8.13b), p. 420 (read directly); `churchill_ozoe_flat_plate_local_nusselt`: eq. (6.63), p. 308 (read directly); `churchill_sphere_natural_nusselt`: missing (not read); `colburn_nusselt`: eq. (7.39a), p. 368 (read directly); `colebrook_friction_factor`: missing (not read); `flat_plate_laminar_average_nusselt`: eq. (6.68), p. 309 (read directly); `flat_plate_laminar_heat_flux_local_nusselt`: eq. (6.71) (read directly); `flat_plate_laminar_local_nusselt`: eq. (6.58), p. 306 (read directly); `flat_plate_mixed_average_nusselt`: missing (not read); `flat_plate_turbulent_heat_flux_local_nusselt`: missing (not read); `flat_plate_turbulent_local_nusselt`: eq. (6.112), p. 326 (read directly); `gnielinski_nusselt`: eq. (7.41), p. 369 (read directly); `haaland_friction_factor`: eq. (7.50), p. 373 (read directly); `hausen_nusselt`: missing (not read); `lyon_nusselt`: missing (not read); `mixed_convection_nusselt`: missing (not read); `nusselt_film_condensation_plate`: eq. (8.62a), p. 448 (read directly); `nusselt_film_local_coefficient`: eq. (8.57), p. 445 (read directly); `nusselt_film_thickness`: eq. (8.56), p. 445 (read directly); `petukhov_friction_factor`: eq. (7.42), p. 369 (read directly); `pin_fin_efficiency_adiabatic_tip`: eq. (4.53), p. 174 (read directly); `pin_fin_efficiency_convective_tip`: eq. (4.49), p. 171 (read directly); `richardson_number`: eq. (8.45), p. 440 (read directly); `rohsenow_excess_temperature`: eq. (9.4), p. 482 (read directly); `rohsenow_heat_flux`: eq. (9.4), p. 482 (read directly); `seban_shimazaki_nusselt`: eq. (7.54), p. 377 (read directly); `shah_entry_mean_nusselt_t`: missing (not read); `shah_london_rectangular_nusselt_h1`: missing (not read); `shah_london_rectangular_nusselt_t`: missing (not read); `sieder_tate_turbulent_nusselt`: eq. (7.40), p. 368 (read directly); `skupinski_nusselt`: eq. (7.55), p. 378 (read directly); `straight_fin_efficiency_adiabatic_tip`: eq. (4.53), p. 174 (read directly); `straight_fin_efficiency_convective_tip`: eq. (4.49), p. 171 (read directly); `swamee_jain_friction_factor`: missing (not read); `unheated_start_laminar_factor`: eq. (6.64), p. 308 (read directly); `unheated_start_turbulent_factor`: missing (not read); `vdi_laminar_mean_nusselt_t`: missing (not read); `zuber_critical_heat_flux`: eq. (9.12), p. 495 (read directly); `zuber_large_plate_constant`: p. 495 (read directly); `zukauskas_tube_bank_nusselt`: eqs. (7.72), p. 393, and (7.73a-h), p. 395 (read directly).
+
+## lloyd1974
+
+Lloyd and Moran (1974), Natural Convection Adjacent to Horizontal Surface of Various Planforms, Journal of Heat Transfer, 96(4), pages 443-447.
+
+- DOI: 10.1115/1.3450224
+- Publication data checked: Crossref register, 2026-12-25
+- Read state: nobody read it; the register has no locator.
+- Functions that use it: `horizontal_plate_lower_hot_nusselt`: missing (not read); `horizontal_plate_upper_hot_nusselt`: missing (not read).
 
 ## macgregor1969
 
@@ -118,6 +154,15 @@ Petukhov (1970), Heat transfer and friction in turbulent pipe flow with variable
 - Publication data checked: no (the data are those of spec/internal_turbulent.yaml)
 - Read state: taken from another work; this work was not read.
 - Functions that use it: `petukhov_friction_factor`: eq. (7.42), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); `petukhov_nusselt`: missing (not read).
+
+## popiel2007
+
+Popiel et al. (2007), Laminar free convective heat transfer from isothermal vertical slender cylinder, Experimental Thermal and Fluid Science, 32(2), pages 607-613.
+
+- DOI: 10.1016/j.expthermflusci.2007.07.003
+- Publication data checked: Crossref register, 2026-12-25
+- Read state: nobody read it; the register has no locator.
+- Functions that use it: `popiel_churchill_vertical_cylinder_nusselt`: missing (not read).
 
 ## raithby1975
 

@@ -119,6 +119,12 @@ fn rohsenow_factor<T: Float>(f: &Saturation<T>, g: T, csf: T, n: T) -> Result<(T
 ///
 /// [`rohsenow_excess_temperature`], [`zuber_critical_heat_flux`].
 /// - Reading aid, not a source: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#rohsenow_heat_flux](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_heat_flux).
+/// - Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 3.
 pub fn rohsenow_heat_flux<T: Float>(
     fluid: &Saturation<T>,
     g: T,
@@ -161,6 +167,12 @@ pub fn rohsenow_heat_flux<T: Float>(
 /// # See also
 ///
 /// [`rohsenow_heat_flux`].
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#rohsenow_excess_temperature](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_excess_temperature).
+/// - Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 1/3.
 pub fn rohsenow_excess_temperature<T: Float>(
     fluid: &Saturation<T>,
     g: T,
@@ -194,6 +206,12 @@ pub fn rohsenow_excess_temperature<T: Float>(
 /// # See also
 ///
 /// [`zuber_critical_heat_flux`].
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), p. 495 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#zuber_large_plate_constant](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_large_plate_constant).
+/// - Status: complete.
 #[must_use]
 pub fn zuber_large_plate_constant<T: Float>() -> T {
     T::from_f64(core::f64::consts::PI / 24.0)
@@ -229,6 +247,12 @@ pub fn zuber_large_plate_constant<T: Float>() -> T {
 /// # See also
 ///
 /// [`rohsenow_heat_flux`].
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (9.12), p. 495 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#zuber_critical_heat_flux](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_critical_heat_flux).
+/// - Status: complete.
 pub fn zuber_critical_heat_flux<T: Float>(
     fluid: &Saturation<T>,
     g: T,
@@ -266,6 +290,11 @@ pub fn zuber_critical_heat_flux<T: Float>(
 /// # See also
 ///
 /// [`nusselt_film_condensation_plate`].
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/phase_change.md#inclined_plate_gravity](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#inclined_plate_gravity).
+/// - Status: complete.
 pub fn inclined_plate_gravity<T: Float>(g: T, angle: T) -> Result<Estimate<T>, Error> {
     check_input("g", g, false)?;
     check_input("angle", angle, true)?;
@@ -323,6 +352,12 @@ fn film_scale<T: Float>(f: &Saturation<T>, g: T, delta_t: T) -> Result<T, Error>
 /// # See also
 ///
 /// [`nusselt_film_local_coefficient`], [`nusselt_film_condensation_plate`].
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (8.56), p. 445 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#nusselt_film_thickness](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_thickness).
+/// - Status: complete.
 pub fn nusselt_film_thickness<T: Float>(
     fluid: &Saturation<T>,
     g: T,
@@ -362,6 +397,12 @@ pub fn nusselt_film_thickness<T: Float>(
 /// # See also
 ///
 /// [`nusselt_film_condensation_plate`].
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (8.57), p. 445 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#nusselt_film_local_coefficient](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_local_coefficient).
+/// - Status: complete.
 pub fn nusselt_film_local_coefficient<T: Float>(
     fluid: &Saturation<T>,
     g: T,
@@ -404,6 +445,12 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 /// # See also
 ///
 /// [`condensate_flow_per_width`], [`film_reynolds_number`].
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (8.62a), p. 448 (read directly).
+/// - Method inside the function: [docs/methods/phase_change.md#nusselt_film_condensation_plate](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_condensation_plate).
+/// - Status: complete.
 pub fn nusselt_film_condensation_plate<T: Float>(
     fluid: &Saturation<T>,
     g: T,
@@ -445,6 +492,11 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 /// # See also
 ///
 /// [`film_reynolds_number`].
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/phase_change.md#condensate_flow_per_width](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#condensate_flow_per_width).
+/// - Status: complete.
 pub fn condensate_flow_per_width<T: Float>(
     mean_coefficient: T,
     delta_t: T,
@@ -483,6 +535,11 @@ pub fn condensate_flow_per_width<T: Float>(
 /// # See also
 ///
 /// [`condensate_flow_per_width`].
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/phase_change.md#film_reynolds_number](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#film_reynolds_number).
+/// - Status: complete.
 pub fn film_reynolds_number<T: Float>(flow: T, liquid_viscosity: T) -> Result<Estimate<T>, Error> {
     check_input("flow", flow, false)?;
     check_input("liquid_viscosity", liquid_viscosity, false)?;
