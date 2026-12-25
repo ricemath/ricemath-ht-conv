@@ -9,13 +9,13 @@ is
    --  Saturated liquid and vapour, SI units. Liquid_Density must exceed
    --  Vapour_Density.
    type Saturation is record
-      Liquid_Density      : Real_Type;  --  kg/m3
-      Vapour_Density      : Real_Type;  --  kg/m3
-      Liquid_Viscosity    : Real_Type;  --  Pa s
-      Liquid_Conductivity : Real_Type;  --  W/(m K)
+      Liquid_Density       : Real_Type;  --  kg/m3
+      Vapour_Density       : Real_Type;  --  kg/m3
+      Liquid_Viscosity     : Real_Type;  --  Pa s
+      Liquid_Conductivity  : Real_Type;  --  W/(m K)
       Liquid_Heat_Capacity : Real_Type; --  J/(kg K)
-      Latent_Heat         : Real_Type;  --  J/kg
-      Surface_Tension     : Real_Type;  --  N/m
+      Latent_Heat          : Real_Type;  --  J/kg
+      Surface_Tension      : Real_Type;  --  N/m
    end record;
 
    --  Rohsenow nucleate boiling heat flux in W/m2; the error can be 100
@@ -35,8 +35,8 @@ is
      (Fluid : Saturation; G, Plate_Constant : Real_Type)
       return Estimate_Result;
    --  G cos(Angle) in m/s2; Angle in rad from the vertical, below pi/2.
-   function Inclined_Plate_Gravity (G, Angle : Real_Type)
-      return Estimate_Result;
+   function Inclined_Plate_Gravity
+     (G, Angle : Real_Type) return Estimate_Result;
    --  Nusselt film thickness in m at distance X in m from the top.
    function Nusselt_Film_Thickness
      (Fluid : Saturation; G, X, Delta_T : Real_Type) return Estimate_Result;

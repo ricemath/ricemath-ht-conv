@@ -13,14 +13,15 @@ package body Ricemath_Ht_Conv.Phase_Change is
    function Invalid_Density (Name : String) return Estimate_Result;
    function Density_Result (F : Saturation) return Estimate_Result;
    function Rohsenow_Setup
-     (Fluid : Saturation; G, Csf, N : Real_Type;
-      Factor, Scale : out Real_Type) return Estimate_Result;
+     (Fluid : Saturation; G, Csf, N : Real_Type; Factor, Scale : out Real_Type)
+      return Estimate_Result;
    function Film_Scale
-     (Fluid : Saturation; G, Delta_T : Real_Type;
-      Scale : out Real_Type) return Estimate_Result;
+     (Fluid : Saturation; G, Delta_T : Real_Type; Scale : out Real_Type)
+      return Estimate_Result;
    function Wave_Flag (Re : Real_Type) return String;
 
-   function Bad_Name (V : Real_Type) return Boolean is (Is_Bad (V, False));
+   function Bad_Name (V : Real_Type) return Boolean
+   is (Is_Bad (V, False));
 
    function Density_Fault (F : Saturation) return String
    is (if Bad_Name (F.Liquid_Density)
@@ -34,8 +35,8 @@ package body Ricemath_Ht_Conv.Phase_Change is
    function Invalid_Density (Name : String) return Estimate_Result is
       Reason : constant String := "must be greater than the vapour density";
    begin
-      return (Invalid_Input, Name'Length, Reason'Length,
-              Invalid (Name, Reason));
+      return
+        (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
    end Invalid_Density;
 
    --  The first bad density input, as a result.
@@ -52,8 +53,9 @@ package body Ricemath_Ht_Conv.Phase_Change is
    Ok : constant Estimate_Result := Finish (One, "");
 
    function Rohsenow_Setup
-     (Fluid : Saturation; G, Csf, N : Real_Type;
-      Factor, Scale : out Real_Type) return Estimate_Result is
+     (Fluid : Saturation; G, Csf, N : Real_Type; Factor, Scale : out Real_Type)
+      return Estimate_Result
+   is
       Prl : Real_Type;
    begin
       Factor := Zero;
@@ -79,12 +81,15 @@ package body Ricemath_Ht_Conv.Phase_Change is
          return Bad ("n", False);
       end if;
       Factor :=
-        Fluid.Liquid_Viscosity * Fluid.Latent_Heat
+        Fluid.Liquid_Viscosity
+        * Fluid.Latent_Heat
         * Sqrt
-            (G * (Fluid.Liquid_Density - Fluid.Vapour_Density)
+            (G
+             * (Fluid.Liquid_Density - Fluid.Vapour_Density)
              / Fluid.Surface_Tension);
       Prl :=
-        Fluid.Liquid_Heat_Capacity * Fluid.Liquid_Viscosity
+        Fluid.Liquid_Heat_Capacity
+        * Fluid.Liquid_Viscosity
         / Fluid.Liquid_Conductivity;
       Scale :=
         Fluid.Liquid_Heat_Capacity / (Csf * Fluid.Latent_Heat * Powf (Prl, N));
@@ -129,8 +134,8 @@ package body Ricemath_Ht_Conv.Phase_Change is
    is (From_F64 (3.141592653589793238 / 24.0));
 
    function Zuber_Critical_Heat_Flux
-     (Fluid : Saturation; G, Plate_Constant : Real_Type)
-      return Estimate_Result is
+     (Fluid : Saturation; G, Plate_Constant : Real_Type) return Estimate_Result
+   is
    begin
       if Density_Fault (Fluid) /= "" then
          return Density_Result (Fluid);
@@ -145,16 +150,19 @@ package body Ricemath_Ht_Conv.Phase_Change is
       end if;
       return
         Finish
-          (Plate_Constant * Fluid.Latent_Heat * Sqrt (Fluid.Vapour_Density)
+          (Plate_Constant
+           * Fluid.Latent_Heat
+           * Sqrt (Fluid.Vapour_Density)
            * Sqrt
                (Sqrt
-                  (Fluid.Surface_Tension * G
+                  (Fluid.Surface_Tension
+                   * G
                    * (Fluid.Liquid_Density - Fluid.Vapour_Density))),
            "");
    end Zuber_Critical_Heat_Flux;
 
-   function Inclined_Plate_Gravity (G, Angle : Real_Type)
-      return Estimate_Result
+   function Inclined_Plate_Gravity
+     (G, Angle : Real_Type) return Estimate_Result
    is
       C : Long_Float;
    begin
@@ -169,16 +177,16 @@ package body Ricemath_Ht_Conv.Phase_Change is
             Reason : constant String :=
               "must be below pi/2 (measured from the vertical)";
          begin
-            return (Invalid_Input, 5, Reason'Length,
-                    Invalid ("angle", Reason));
+            return
+              (Invalid_Input, 5, Reason'Length, Invalid ("angle", Reason));
          end;
       end if;
       return Finish (G * From_F64 (C), "");
    end Inclined_Plate_Gravity;
 
    function Film_Scale
-     (Fluid : Saturation; G, Delta_T : Real_Type;
-      Scale : out Real_Type) return Estimate_Result is
+     (Fluid : Saturation; G, Delta_T : Real_Type; Scale : out Real_Type)
+      return Estimate_Result is
    begin
       Scale := Zero;
       if Density_Fault (Fluid) /= "" then
@@ -195,9 +203,13 @@ package body Ricemath_Ht_Conv.Phase_Change is
          return Bad ("delta_t", False);
       end if;
       Scale :=
-        Two * Two * Fluid.Liquid_Viscosity * Fluid.Liquid_Conductivity
+        Two
+        * Two
+        * Fluid.Liquid_Viscosity
+        * Fluid.Liquid_Conductivity
         * Delta_T
-        / (G * Fluid.Liquid_Density
+        / (G
+           * Fluid.Liquid_Density
            * (Fluid.Liquid_Density - Fluid.Vapour_Density)
            * Fluid.Latent_Heat);
       return Ok;
@@ -252,9 +264,7 @@ package body Ricemath_Ht_Conv.Phase_Change is
         * (Fluid.Liquid_Conductivity / Sqrt (Sqrt (Scale * Length)));
       Flow := H_Mean * Delta_T * Length / Fluid.Latent_Heat;
       return
-        Finish
-          (H_Mean,
-           Wave_Flag (Two * Two * Flow / Fluid.Liquid_Viscosity));
+        Finish (H_Mean, Wave_Flag (Two * Two * Flow / Fluid.Liquid_Viscosity));
    end Nusselt_Film_Condensation_Plate;
 
    function Condensate_Flow_Per_Width

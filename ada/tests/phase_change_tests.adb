@@ -27,8 +27,13 @@ procedure Phase_Change_Tests is
          declare
             Name     : constant String := Row (0);
             F        : constant Saturation :=
-              (Num (Row (1)), Num (Row (2)), Num (Row (3)), Num (Row (4)),
-               Num (Row (5)), Num (Row (6)), Num (Row (7)));
+              (Num (Row (1)),
+               Num (Row (2)),
+               Num (Row (3)),
+               Num (Row (4)),
+               Num (Row (5)),
+               Num (Row (6)),
+               Num (Row (7)));
             G        : constant Real_Type := Num (Row (8));
             A        : constant Real_Type := Num (Row (9));
             B        : constant Real_Type := Num (Row (10));
