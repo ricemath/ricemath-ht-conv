@@ -1,3 +1,0 @@
-- plan: fix the two retained gate failures: (1) docs/ada.md 'In plain words' text must match docs/pages/functions.md for 4 functions; (2) ada uncertain gate test every_reference_function_is_called_by_an_ada_test must see the 4 uncertain forms. Run only focused tests.
-- check: pages ok, self-test, gate test ada_uncertain_gate 3 passed at HEAD
-- last: gate-step checks pass (pages, self-test, ada_uncertain_gate). CHANGELOG stale line fixed, committed 24d7beb6. Ada build/AUnit not run here; full gate not run.
