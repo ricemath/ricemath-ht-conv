@@ -1103,6 +1103,6 @@ derivation = true
 
 ["Measured::*"]
 kind = "definition"
-method = "docs/methods/uncertain.md#Measured::*"
+method = "docs/methods/uncertain.md#measured"
 note = "The type and its accessors (`new`, `exact`, `value`, `std_dev`)."
 derivation = true
