@@ -59,6 +59,7 @@ Here `re_m` is a measured number: in Python an object with the attributes `nomin
 
 Other languages follow the same rule:
 
+- C#: the same name, with `Measured` values in place of plain numbers. The result has `Value`, `StdDev`, `Gradient` and `Warnings`. See the [C# page](../../csharp/README.md).
 - Java, Ada and Fortran: the same name, with measured numbers in place of plain numbers.
 - Go: the name ends in `U`. See the [Go page](../go.md).
 - COBOL: the name ends in `_u`.
@@ -72,6 +73,7 @@ A warning `near_limit` means that the nominal value plus or minus 2 `std_dev` of
 - Rust: the result has a `warning` field. It prints as `near_limit: re`, as in the example above.
 - Python: the call raises a `NearLimitWarning` and still returns the result.
 - R: the call gives the `near_limit` warning and returns the result.
+- C#: the result has `Warnings`, and `ToString()` shows them.
 
 A nominal value outside the good range gives the same error as the plain call.
 
