@@ -15,114 +15,25 @@ macro_rules! suite {
      $flw:ident, $rey:ident, $inc:ident) => {
         mod $m {
             use super::*;
+            #[rustfmt::skip]
             fn call(name: &str, v: &[$t]) -> (i32, $est<$t>) {
-                let mut out = $est {
-                    value: -7.0,
-                    out_of_range: -7,
-                };
+                let mut out = $est { value: -7.0, out_of_range: -7 };
                 let f = &v[..8];
                 let (a, b, c) = (v[8], v[9], v[10]);
+                let (o, n) = (&raw mut out, core::ptr::null_mut());
                 // SAFETY: out is a live exclusive buffer and detail is null.
                 let code = unsafe {
                     match name {
-                        "rohsenow_heat_flux" => $rhf(
-                            f[0],
-                            f[1],
-                            f[2],
-                            f[3],
-                            f[4],
-                            f[5],
-                            f[6],
-                            f[7],
-                            a,
-                            b,
-                            c,
-                            &raw mut out,
-                            core::ptr::null_mut(),
-                        ),
-                        "rohsenow_excess_temperature" => $rex(
-                            f[0],
-                            f[1],
-                            f[2],
-                            f[3],
-                            f[4],
-                            f[5],
-                            f[6],
-                            f[7],
-                            a,
-                            b,
-                            c,
-                            &raw mut out,
-                            core::ptr::null_mut(),
-                        ),
-                        "zuber_critical_heat_flux" => $zcf(
-                            f[0],
-                            f[1],
-                            f[2],
-                            f[3],
-                            f[4],
-                            f[5],
-                            f[6],
-                            f[7],
-                            a,
-                            &raw mut out,
-                            core::ptr::null_mut(),
-                        ),
-                        "zuber_large_plate_constant" => {
-                            out.value = $zc();
-                            0
-                        }
-                        "nusselt_film_thickness" => $thk(
-                            f[0],
-                            f[1],
-                            f[2],
-                            f[3],
-                            f[4],
-                            f[5],
-                            f[6],
-                            f[7],
-                            a,
-                            b,
-                            &raw mut out,
-                            core::ptr::null_mut(),
-                        ),
-                        "nusselt_film_local_coefficient" => $loc(
-                            f[0],
-                            f[1],
-                            f[2],
-                            f[3],
-                            f[4],
-                            f[5],
-                            f[6],
-                            f[7],
-                            a,
-                            b,
-                            &raw mut out,
-                            core::ptr::null_mut(),
-                        ),
-                        "nusselt_film_condensation_plate" => $pla(
-                            f[0],
-                            f[1],
-                            f[2],
-                            f[3],
-                            f[4],
-                            f[5],
-                            f[6],
-                            f[7],
-                            a,
-                            b,
-                            &raw mut out,
-                            core::ptr::null_mut(),
-                        ),
-                        "condensate_flow_per_width" => {
-                            $flw(a, b, c, f[5], &raw mut out, core::ptr::null_mut())
-                        }
-                        "film_reynolds_number" => {
-                            $rey(a, f[2], &raw mut out, core::ptr::null_mut())
-                        }
-                        "inclined_plate_gravity" => {
-                            $inc(f[7], a, &raw mut out, core::ptr::null_mut())
-                        }
+                        "rohsenow_heat_flux" => $rhf(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, c, o, n),
+                        "rohsenow_excess_temperature" => $rex(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, c, o, n),
+                        "zuber_critical_heat_flux" => $zcf(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, o, n),
+                        "zuber_large_plate_constant" => { out.value = $zc(); 0 }
+                        "nusselt_film_thickness" => $thk(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, o, n),
+                        "nusselt_film_local_coefficient" => $loc(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, o, n),
+                        "nusselt_film_condensation_plate" => $pla(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, o, n),
+                        "condensate_flow_per_width" => $flw(a, b, c, f[5], o, n),
+                        "film_reynolds_number" => $rey(a, f[2], o, n),
+                        "inclined_plate_gravity" => $inc(f[7], a, o, n),
                         _ => panic!("unknown function: {name}"),
                     }
                 };
@@ -157,63 +68,19 @@ macro_rules! suite {
                 assert!(rows >= 90);
             }
             #[test]
+            #[rustfmt::skip]
             fn invalid_input_and_null() {
-                let water: [$t; 8] = [
-                    960.0,
-                    0.5,
-                    1.0 / 4096.0,
-                    0.625,
-                    4224.0,
-                    2257000.0,
-                    0.0625,
-                    9.75,
-                ];
-                let mut out = $est {
-                    value: -7.0,
-                    out_of_range: -7,
-                };
+                let f: [$t; 8] = [960.0, 0.5, 1.0 / 4096.0, 0.625, 4224.0, 2257000.0, 0.0625, 9.75];
+                let mut out = $est { value: -7.0, out_of_range: -7 };
                 // SAFETY: the detail struct is plain data; all-zero is valid.
                 let mut d: RmHtconvErrorDetail = unsafe { core::mem::zeroed() };
-                let f = water;
                 // SAFETY: out and d are live exclusive buffers.
-                let code = unsafe {
-                    $rhf(
-                        f[0],
-                        f[1],
-                        f[2],
-                        f[3],
-                        f[4],
-                        f[5],
-                        f[6],
-                        f[7],
-                        0.015625,
-                        1.0,
-                        -1.0,
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                };
+                let code = unsafe { $rhf(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], 0.015625, 1.0, -1.0, &raw mut out, &raw mut d) };
                 assert_eq!(code & 255, RM_HTCONV_INVALID_INPUT);
                 assert_eq!(code, d.code);
                 assert_eq!(out.value, -7.0);
                 // SAFETY: null out is checked by the ABI.
-                let code = unsafe {
-                    $rhf(
-                        f[0],
-                        f[1],
-                        f[2],
-                        f[3],
-                        f[4],
-                        f[5],
-                        f[6],
-                        f[7],
-                        0.015625,
-                        1.0,
-                        1.0,
-                        core::ptr::null_mut(),
-                        core::ptr::null_mut(),
-                    )
-                };
+                let code = unsafe { $rhf(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], 0.015625, 1.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) };
                 assert_eq!(code & 255, RM_HTCONV_NULL_POINTER);
                 // SAFETY: as above.
                 let code = unsafe { $inc(9.75, 2.0, &raw mut out, core::ptr::null_mut()) };
