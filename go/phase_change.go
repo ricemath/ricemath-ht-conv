@@ -2,7 +2,7 @@ package htconv
 
 import "math"
 
-// Saturation holds the properties of a saturated liquid and its vapour, in SI units.
+// Saturation holds the properties of a saturated liquid and its vapor, in SI units.
 type Saturation[T Float] struct {
 	LiquidDensity      T // kg/m3, must exceed VapourDensity
 	VapourDensity      T // kg/m3
@@ -37,18 +37,18 @@ func checkAll[T Float](names []string, values []T) error {
 	return nil
 }
 
-func rohsenowFactor[T Float](f Saturation[T], g, csf, n T) (T, T, error) {
+func rohsenowFactor[T Float](f Saturation[T], g, csf, n T) (factor, scale T, err error) {
 	drho, err := f.densityDifference()
 	if err != nil {
 		return 0, 0, err
 	}
-	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "latent_heat", "surface_tension", "g", "csf", "n"},
+	if err = checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "latent_heat", "surface_tension", "g", "csf", "n"},
 		[]T{f.LiquidViscosity, f.LiquidConductivity, f.LiquidHeatCapacity, f.LatentHeat, f.SurfaceTension, g, csf, n}); err != nil {
 		return 0, 0, err
 	}
-	factor := f.LiquidViscosity * f.LatentHeat * sqrt(g*drho/f.SurfaceTension)
+	factor = f.LiquidViscosity * f.LatentHeat * sqrt(g*drho/f.SurfaceTension)
 	prl := f.LiquidHeatCapacity * f.LiquidViscosity / f.LiquidConductivity
-	scale := f.LiquidHeatCapacity / (csf * f.LatentHeat * powf(prl, n))
+	scale = f.LiquidHeatCapacity / (csf * f.LatentHeat * powf(prl, n))
 	return factor, scale, nil
 }
 
@@ -160,7 +160,7 @@ func NusseltFilmCondensationPlate[T Float](fluid Saturation[T], g, length, delta
 	return rangeCheck[T]{}.atMost("film_reynolds_number", re, waveReynolds).value(hMean)
 }
 
-// CondensateFlowPerWidth returns the condensate flow per metre of width [kg/(m s)].
+// CondensateFlowPerWidth returns the condensate flow per meter of width [kg/(m s)].
 func CondensateFlowPerWidth[T Float](meanCoefficient, deltaT, length, latentHeat T) (Estimate[T], error) {
 	if err := checkAll([]string{"mean_coefficient", "delta_t", "length", "latent_heat"},
 		[]T{meanCoefficient, deltaT, length, latentHeat}); err != nil {
