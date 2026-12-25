@@ -1,12 +1,22 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Float_Ops;
+
 package body Ricemath_Ht_Conv.Flat_Plate is
-   function C (V : Long_Float) return Real
-   is (Numbers.From_F64 (V));
+   package Ops is new Float_Ops (Real);
+   function C (V : Long_Float) return Real renames Ops.From_F64;
    Top : constant Long_Float := Long_Float'Last;
 
    --  Gradient of a Re^p Pr^(1/3): (p Nu / Re, Nu / (3 Pr)). Low_Re and
    --  High_Re are the Re limits; the Pr limits are 0.6 and Hi_Pr.
+   function Power_Law
+     (Plain  : Result;
+      Re, Pr : U.Measured;
+      P      : Long_Float;
+      Low_Re : Long_Float;
+      Hi_Re  : Long_Float;
+      Hi_Pr  : Long_Float;
+      Corr   : U.Correlation) return U.Result;
    function Power_Law
      (Plain  : Result;
       Re, Pr : U.Measured;
