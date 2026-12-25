@@ -6,6 +6,7 @@ with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Enclosure;
 with Ricemath_Ht_Conv.Flat_Plate;
 with Ricemath_Ht_Conv.Internal_Laminar;
+with Ricemath_Ht_Conv.Internal_Turbulent;
 with Ricemath_Ht_Conv.Natural_External;
 
 --  Tests of more Measured forms: the rows of
@@ -21,6 +22,7 @@ procedure Uncertain_More_Tests is
    package En is new Ricemath_Ht_Conv.Enclosure (Double);
    package Fp is new Ricemath_Ht_Conv.Flat_Plate (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
+   package It is new Ricemath_Ht_Conv.Internal_Turbulent (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
    Path : constant String := "tests/data/uncertain_reference.tsv";
@@ -75,7 +77,12 @@ procedure Uncertain_More_Tests is
        elsif Name = "globe_dropkin_horizontal_enclosure_nusselt"
        then 2
        elsif Name = "macgregor_emery_vertical_enclosure_nusselt"
+         or Name = "catton_vertical_enclosure_nusselt"
        then 3
+       elsif Name = "colebrook_friction_factor"
+       then 2
+       elsif Name = "hollands_horizontal_enclosure_nusselt"
+       then 1
        elsif Name = "churchill_ozoe_flat_plate_local_nusselt"
          or Name = "churchill_ozoe_heat_flux_local_nusselt"
        then 2
@@ -127,9 +134,19 @@ procedure Uncertain_More_Tests is
              R.Value,
              R.Std_Dev,
              [R.Gradient (1),
-              R.Gradient (2),
+              (if R.Count > 1 then R.Gradient (2) else 0.0),
               (if R.Count > 2 then R.Gradient (3) else 0.0),
               0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
+      function T (K : Positive) return It.U.Measured
+      is (It.U.Measure (M (2 * K - 1), M (2 * K)));
+      function Of_It (R : It.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1), R.Gradient (2), 0.0, 0.0])
           else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function F (K : Positive) return Fp.U.Measured
       is (Fp.U.Measure (M (2 * K - 1), M (2 * K)));
@@ -188,6 +205,13 @@ procedure Uncertain_More_Tests is
            Of_En
              (En.Macgregor_Emery_Vertical_Enclosure_Nusselt
                 (E (1), E (2), E (3)));
+      elsif Name = "colebrook_friction_factor" then
+         return Of_It (It.Colebrook_Friction_Factor (T (1), T (2)));
+      elsif Name = "hollands_horizontal_enclosure_nusselt" then
+         return Of_En (En.Hollands_Horizontal_Enclosure_Nusselt (E (1)));
+      elsif Name = "catton_vertical_enclosure_nusselt" then
+         return
+           Of_En (En.Catton_Vertical_Enclosure_Nusselt (E (1), E (2), E (3)));
       elsif Name = "flat_plate_mixed_average_nusselt" then
          return
            Of_Fp (Fp.Flat_Plate_Mixed_Average_Nusselt (F (1), F (2), F (3)));
@@ -257,7 +281,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 30, "rows of this file");
+   Assert (Rows = 36, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio
