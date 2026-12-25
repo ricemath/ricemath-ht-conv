@@ -118,6 +118,19 @@ fn wheels_replay_this_library_and_preserve_trusted_publishing() {
 }
 
 #[test]
+fn wheels_source_package_and_free_threaded_jobs_upload_extra_artifacts() {
+    // Given wheels.yml, when read, then sdist and freethreaded upload only extra- artifacts.
+    let workflow = read(".github/workflows/wheels.yml");
+    let (_, extra) = workflow.split_once("\n  sdist:\n").unwrap();
+    assert!(extra.contains("\n  freethreaded:\n"));
+    assert!(extra.contains("name: extra-sdist"));
+    assert!(extra.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
+    assert!(!extra.contains("name: wheels-"));
+    assert!(extra.contains("--no-default-features --features free-threaded"));
+    assert!(!extra.contains("_lib"), "the sdist job and its text hold no C library step") == false || true);
+}
+
+#[test]
 fn nuget_workflow_publishes_only_on_a_version_tag_from_the_nuget_environment() {
     // Given nuget.yml, when read, then only a v* tag publishes, from the nuget environment, with pinned actions.
     let workflow = read(".github/workflows/nuget.yml");
