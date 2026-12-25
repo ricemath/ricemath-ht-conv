@@ -4,35 +4,6 @@ use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
 use ricemath_ht_conv_wasm::{FUNCTION_NAMES, call_f32, call_f64};
 use std::io::{self, Write};
 
-#[rustfmt::skip]
-mod flat {
-    use super::{Error, Estimate, Float};
-    use ricemath_ht_conv::phase_change::{self as pc, Saturation};
-    #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub(crate) fn rohsenow_heat_flux<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, csf: T, n: T, delta_t: T) -> Result<Estimate<T>, Error> {
-        pc::rohsenow_heat_flux(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, csf, n, delta_t)
-    }
-    #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub(crate) fn rohsenow_excess_temperature<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, csf: T, n: T, heat_flux: T) -> Result<Estimate<T>, Error> {
-        pc::rohsenow_excess_temperature(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, csf, n, heat_flux)
-    }
-    #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub(crate) fn zuber_critical_heat_flux<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, constant: T) -> Result<Estimate<T>, Error> {
-        pc::zuber_critical_heat_flux(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, constant)
-    }
-    #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub(crate) fn nusselt_film_thickness<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error> {
-        pc::nusselt_film_thickness(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, x, delta_t)
-    }
-    #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub(crate) fn nusselt_film_local_coefficient<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error> {
-        pc::nusselt_film_local_coefficient(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, x, delta_t)
-    }
-    #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub(crate) fn nusselt_film_condensation_plate<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, length: T, delta_t: T) -> Result<Estimate<T>, Error> {
-        pc::nusselt_film_condensation_plate(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, length, delta_t)
-    }
-}
 type CoreResult<T> = (Result<Estimate<T>, Error>, &'static [&'static str]);
 macro_rules! table {
     ($(($module:ident, $function:ident, [$($arg:ident: $kind:ident),+])),+ $(,)?) => {
@@ -49,7 +20,9 @@ macro_rules! table {
     };
     (@call scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::flat_plate::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
     (@call laminar_scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::internal_laminar::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
-    (@call flat, $function:ident, $($arg:ident),+) => { flat::$function($($arg),+) };
+    (@call flat, $function:ident, $rl:ident, $rv:ident, $ml:ident, $kl:ident, $cpl:ident, $hfg:ident, $st:ident, $g:ident, $($rest:ident),+) => {
+        ricemath_ht_conv::phase_change::$function(&ricemath_ht_conv::phase_change::Saturation { liquid_density: $rl, vapour_density: $rv, liquid_viscosity: $ml, liquid_conductivity: $kl, liquid_heat_capacity: $cpl, latent_heat: $hfg, surface_tension: $st }, $g, $($rest),+)
+    };
     (@call $module:ident, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::$module::$function($($arg),+) };
     (@arg $t:ident, float, $v:expr) => { $t::from_f64($v) };
     (@arg $t:ident, flow, $v:expr) => { if $v.to_bits() == 0 { HeatFlow::ToFluid } else { HeatFlow::FromFluid } };
