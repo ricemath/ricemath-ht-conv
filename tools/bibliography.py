@@ -434,8 +434,8 @@ def outputs(root: Path, works: dict, functions: dict, missing: dict, public: dic
         done, total = counts(public, functions)
         line = (
             f"{README_PREFIX} {done} of {total} public functions show a complete source and method; "
-            "see the [bibliography](docs/pages/bibliography.md) and "
-            "[the gap list](docs/missing-citations.txt)."
+            f"see the [bibliography]({BASE_URL}docs/pages/bibliography.md) and "
+            f"[the gap list]({BASE_URL}docs/missing-citations.txt)."
         )
         result["README.md"] = rewrite_readme(readme, line)
     return result
