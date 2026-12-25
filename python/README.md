@@ -933,7 +933,9 @@ Estimate(value=2.4, out_of_range=None)
 ```python
 import pyrmathhtconv as ht
 
-result = ht.rohsenow_heat_flux(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, 10.0)
+result = ht.rohsenow_heat_flux(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, 10.0
+)
 print(result)
 ```
 
@@ -972,7 +974,9 @@ Estimate(value=81549.54466381039, out_of_range=None)
 ```python
 import pyrmathhtconv as ht
 
-result = ht.rohsenow_excess_temperature(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, 100000.0)
+result = ht.rohsenow_excess_temperature(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, 100000.0
+)
 print(result)
 ```
 
@@ -1009,7 +1013,9 @@ Estimate(value=10.703508374011415, out_of_range=None)
 ```python
 import pyrmathhtconv as ht
 
-result = ht.zuber_critical_heat_flux(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.131)
+result = ht.zuber_critical_heat_flux(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.131
+)
 print(result)
 ```
 
@@ -1047,7 +1053,9 @@ Estimate(value=1028064.256424315, out_of_range=None)
 ```python
 import pyrmathhtconv as ht
 
-result = ht.nusselt_film_thickness(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.5, 10.0)
+result = ht.nusselt_film_thickness(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.5, 10.0
+)
 print(result)
 ```
 
@@ -1085,7 +1093,9 @@ Estimate(value=0.000110770577407066, out_of_range=None)
 ```python
 import pyrmathhtconv as ht
 
-result = ht.nusselt_film_local_coefficient(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.5, 10.0)
+result = ht.nusselt_film_local_coefficient(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.5, 10.0
+)
 print(result)
 ```
 
@@ -1123,7 +1133,9 @@ Estimate(value=5642.292516930868, out_of_range=None)
 ```python
 import pyrmathhtconv as ht
 
-result = ht.nusselt_film_condensation_plate(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 1.0, 10.0)
+result = ht.nusselt_film_condensation_plate(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 1.0, 10.0
+)
 print(result)
 ```
 

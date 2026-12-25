@@ -610,23 +610,161 @@ def rectangular_hydraulic_diameter(width: _Num, height: _Num) -> UncertainEstima
 def rectangular_hydraulic_diameter_f32(width: float, height: float) -> Estimate: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rectangular_hydraulic_diameter_f32(width: _Num, height: _Num) -> UncertainEstimate: ...
-def rohsenow_heat_flux(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, delta_t: float) -> Estimate: ...
-def rohsenow_excess_temperature(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, heat_flux: float) -> Estimate: ...
-def zuber_critical_heat_flux(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, constant: float) -> Estimate: ...
-def nusselt_film_thickness(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate: ...
-def nusselt_film_local_coefficient(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate: ...
-def nusselt_film_condensation_plate(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, length: float, delta_t: float) -> Estimate: ...
-def condensate_flow_per_width(mean_coefficient: float, delta_t: float, length: float, latent_heat: float) -> Estimate: ...
+def rohsenow_heat_flux(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    csf: float,
+    n: float,
+    delta_t: float,
+) -> Estimate: ...
+def rohsenow_excess_temperature(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    csf: float,
+    n: float,
+    heat_flux: float,
+) -> Estimate: ...
+def zuber_critical_heat_flux(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    constant: float,
+) -> Estimate: ...
+def nusselt_film_thickness(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    x: float,
+    delta_t: float,
+) -> Estimate: ...
+def nusselt_film_local_coefficient(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    x: float,
+    delta_t: float,
+) -> Estimate: ...
+def nusselt_film_condensation_plate(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    length: float,
+    delta_t: float,
+) -> Estimate: ...
+def condensate_flow_per_width(
+    mean_coefficient: float, delta_t: float, length: float, latent_heat: float
+) -> Estimate: ...
 def film_reynolds_number(flow: float, liquid_viscosity: float) -> Estimate: ...
 def inclined_plate_gravity(g: float, angle: float) -> Estimate: ...
 def zuber_large_plate_constant() -> Estimate: ...
-def rohsenow_heat_flux_f32(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, delta_t: float) -> Estimate: ...
-def rohsenow_excess_temperature_f32(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, heat_flux: float) -> Estimate: ...
-def zuber_critical_heat_flux_f32(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, constant: float) -> Estimate: ...
-def nusselt_film_thickness_f32(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate: ...
-def nusselt_film_local_coefficient_f32(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate: ...
-def nusselt_film_condensation_plate_f32(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, length: float, delta_t: float) -> Estimate: ...
-def condensate_flow_per_width_f32(mean_coefficient: float, delta_t: float, length: float, latent_heat: float) -> Estimate: ...
+def rohsenow_heat_flux_f32(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    csf: float,
+    n: float,
+    delta_t: float,
+) -> Estimate: ...
+def rohsenow_excess_temperature_f32(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    csf: float,
+    n: float,
+    heat_flux: float,
+) -> Estimate: ...
+def zuber_critical_heat_flux_f32(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    constant: float,
+) -> Estimate: ...
+def nusselt_film_thickness_f32(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    x: float,
+    delta_t: float,
+) -> Estimate: ...
+def nusselt_film_local_coefficient_f32(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    x: float,
+    delta_t: float,
+) -> Estimate: ...
+def nusselt_film_condensation_plate_f32(
+    rl: float,
+    rv: float,
+    ml: float,
+    kl: float,
+    cpl: float,
+    hfg: float,
+    st: float,
+    g: float,
+    length: float,
+    delta_t: float,
+) -> Estimate: ...
+def condensate_flow_per_width_f32(
+    mean_coefficient: float, delta_t: float, length: float, latent_heat: float
+) -> Estimate: ...
 def film_reynolds_number_f32(flow: float, liquid_viscosity: float) -> Estimate: ...
 def inclined_plate_gravity_f32(g: float, angle: float) -> Estimate: ...
 def zuber_large_plate_constant_f32() -> Estimate: ...

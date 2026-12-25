@@ -22,8 +22,11 @@ def call(name: str, suffix: str, v: list[float]) -> float:
         return function(a, fluid[2]).value
     if name == "inclined_plate_gravity":
         return function(fluid[7], a).value
-    extra = {"rohsenow_heat_flux": (a, b, c), "rohsenow_excess_temperature": (a, b, c),
-             "zuber_critical_heat_flux": (a,)}.get(name, (a, b))
+    extra = {
+        "rohsenow_heat_flux": (a, b, c),
+        "rohsenow_excess_temperature": (a, b, c),
+        "zuber_critical_heat_flux": (a,),
+    }.get(name, (a, b))
     return function(*fluid, *extra).value
 
 
