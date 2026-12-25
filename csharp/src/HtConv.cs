@@ -1615,4 +1615,244 @@ public static partial class HtConv
 
         return new EstimateF32(output.Value, output.OutOfRange);
     }
+
+    /// <summary>Calls <c>rm_htconv_rohsenow_heat_flux</c>.</summary>
+    public static Estimate RohsenowHeatFlux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_rohsenow_heat_flux_f32</c>.</summary>
+    public static EstimateF32 RohsenowHeatFlux(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_rohsenow_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_rohsenow_excess_temperature</c>.</summary>
+    public static Estimate RohsenowExcessTemperature(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double heatFlux)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heatFlux, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_rohsenow_excess_temperature_f32</c>.</summary>
+    public static EstimateF32 RohsenowExcessTemperature(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float heatFlux)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_rohsenow_excess_temperature_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heatFlux, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_zuber_critical_heat_flux</c>.</summary>
+    public static Estimate ZuberCriticalHeatFlux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double constant)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_zuber_critical_heat_flux_f32</c>.</summary>
+    public static EstimateF32 ZuberCriticalHeatFlux(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float constant)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_zuber_critical_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, constant, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_nusselt_film_thickness</c>.</summary>
+    public static Estimate NusseltFilmThickness(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_nusselt_film_thickness_f32</c>.</summary>
+    public static EstimateF32 NusseltFilmThickness(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_nusselt_film_thickness_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_nusselt_film_local_coefficient</c>.</summary>
+    public static Estimate NusseltFilmLocalCoefficient(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_nusselt_film_local_coefficient_f32</c>.</summary>
+    public static EstimateF32 NusseltFilmLocalCoefficient(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_nusselt_film_local_coefficient_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_nusselt_film_condensation_plate</c>.</summary>
+    public static Estimate NusseltFilmCondensationPlate(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double length, double deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_nusselt_film_condensation_plate_f32</c>.</summary>
+    public static EstimateF32 NusseltFilmCondensationPlate(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float length, float deltaT)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_nusselt_film_condensation_plate_f32(rl, rv, ml, kl, cpl, hfg, st, g, length, deltaT, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_condensate_flow_per_width</c>.</summary>
+    public static Estimate CondensateFlowPerWidth(double meanCoefficient, double deltaT, double length, double latentHeat)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_condensate_flow_per_width(meanCoefficient, deltaT, length, latentHeat, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_condensate_flow_per_width_f32</c>.</summary>
+    public static EstimateF32 CondensateFlowPerWidth(float meanCoefficient, float deltaT, float length, float latentHeat)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_condensate_flow_per_width_f32(meanCoefficient, deltaT, length, latentHeat, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_film_reynolds_number</c>.</summary>
+    public static Estimate FilmReynoldsNumber(double flow, double liquidViscosity)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_film_reynolds_number(flow, liquidViscosity, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_film_reynolds_number_f32</c>.</summary>
+    public static EstimateF32 FilmReynoldsNumber(float flow, float liquidViscosity)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_film_reynolds_number_f32(flow, liquidViscosity, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_inclined_plate_gravity</c>.</summary>
+    public static Estimate InclinedPlateGravity(double g, double angle)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_inclined_plate_gravity(g, angle, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new Estimate(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_inclined_plate_gravity_f32</c>.</summary>
+    public static EstimateF32 InclinedPlateGravity(float g, float angle)
+    {
+        NativeDetail detail = default;
+        int status = Native.rm_htconv_inclined_plate_gravity_f32(g, angle, out var output, ref detail);
+        if (status != 0)
+        {
+            throw HtConvException.FromStatus(status, in detail);
+        }
+
+        return new EstimateF32(output.Value, output.OutOfRange);
+    }
+
+    /// <summary>Calls <c>rm_htconv_zuber_large_plate_constant</c>.</summary>
+    public static double ZuberLargePlateConstant() => Native.rm_htconv_zuber_large_plate_constant();
+
+    /// <summary>Calls <c>rm_htconv_zuber_large_plate_constant_f32</c>.</summary>
+    public static float ZuberLargePlateConstantF32() => Native.rm_htconv_zuber_large_plate_constant_f32();
 }
