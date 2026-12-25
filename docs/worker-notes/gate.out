@@ -3968,3 +3968,74 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
    Compiling pyrmathhtconv-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 9.71s
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 0.11s
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+....................................................................     [100%]
+=============================== warnings summary ===============================
+tests/test_uncertain.py::test_correlation_survives_composition
+  /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/python/tests/test_uncertain.py:162: NearLimitWarning: near_limit: input 0
+    first, second = ht.colburn_nusselt(re, pr), ht.colburn_nusselt(re, pr)
+
+tests/test_uncertain.py::test_correlation_survives_composition
+  /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/python/tests/test_uncertain.py:173: NearLimitWarning: near_limit: input 0
+    correlated = ht.colburn_nusselt(re, pr).value.std_dev
+
+tests/test_uncertain.py::test_f32_and_stub_order
+  /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/python/tests/test_uncertain.py:234: NearLimitWarning: near_limit: input 0
+    result = ht.colburn_nusselt_f32(Meas.source(1e4, 10.0), 0.7)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+284 passed, 3 warnings in 3.12s
+Python fin references, errors and documented outputs: 482
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/local/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathhtconv/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathhtconv-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+....                                                                     [100%]
+4 passed in 0.18s
+Python fin references, errors and documented outputs: 482
+
+== Python: source package (keep.rs is current, contents, install with no C library, free-threaded check)
+error: manifest path `Cargo.toml` does not exist
+🍹 Building a mixed python/rust project
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, locked, bindings from pyproject.toml
+From `cargo package --list --allow-dirty --manifest-path /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/capi/Cargo.toml`:
+warning: manifest has no documentation, homepage or repository
+  |
+  = note: see https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info
+From `cargo package --list --allow-dirty --manifest-path /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/python/pyo3/Cargo.toml`:
+warning: manifest has no documentation, homepage or repository
+  |
+  = note: see https://doc.rust-lang.org/cargo/reference/manifest.html#package-metadata for more info
+📦 Built source distribution to /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/sdist-out/pyrmathhtconv-0.1.2.tar.gz
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/local/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, locked, bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling heck v0.5.0
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.10
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-ht-conv v0.1.2 (/tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/src/pyrmathhtconv-0.1.2)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-ht-conv-capi v0.1.2 (/tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/src/pyrmathhtconv-0.1.2/capi)
