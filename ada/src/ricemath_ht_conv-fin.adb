@@ -129,4 +129,59 @@ package body Ricemath_Ht_Conv.Fin is
                  To_F64 (Tip_Parameter))),
            "");
    end Annular_Fin_Efficiency_Convective_Tip;
+
+   --  Numbers with an uncertainty. The value is the plain value; the
+   --  gradient is the closed form of the correlation above.
+   function Corrected_Fin_Length
+     (Length, Area_Over_Perimeter : U.Measured;
+      Corr                        : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      P : constant Estimate_Result :=
+        Corrected_Fin_Length (Length.Value, Area_Over_Perimeter.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      return
+        U.Combine
+          (P.Value.Value,
+           "length,area_over_perimeter",
+           [Length.Value, Area_Over_Perimeter.Value],
+           [Length.Std_Dev, Area_Over_Perimeter.Std_Dev],
+           [-Max, -Max],
+           [Max, Max],
+           [One, One],
+           Corr);
+   end Corrected_Fin_Length;
+
+   function Overall_Surface_Efficiency
+     (Fin_Efficiency, Fin_Area, Total_Area : U.Measured;
+      Corr                                 : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      P : constant Estimate_Result :=
+        Overall_Surface_Efficiency
+          (Fin_Efficiency.Value, Fin_Area.Value, Total_Area.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         E : constant Real_Type := Fin_Efficiency.Value;
+         A : constant Real_Type := Fin_Area.Value;
+         T : constant Real_Type := Total_Area.Value;
+      begin
+         return
+           U.Combine
+             (P.Value.Value,
+              "fin_efficiency,fin_area,total_area",
+              [E, A, T],
+              [Fin_Efficiency.Std_Dev, Fin_Area.Std_Dev, Total_Area.Std_Dev],
+              [-Max, -Max, -Max],
+              [Max, Max, Max],
+              [A / T, (E - One) / T, (A - A * E) / (T * T)],
+              Corr);
+      end;
+   end Overall_Surface_Efficiency;
 end Ricemath_Ht_Conv.Fin;
