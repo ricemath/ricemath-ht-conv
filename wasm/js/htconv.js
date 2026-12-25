@@ -236,9 +236,10 @@ function makeFunctions(exports, names, single) {
                 sds.push(0);
             } else if (isUncertainObject(a)) {
                 throw bad("RiceMath Uncertain objects are not accepted: they carry correlations that this call would lose; pass { value, stdDev } records, or numbers, and use the gradient for correlated inputs", input);
-            } else if (a !== null && typeof a === "object" && typeof a.value === "number" && typeof a.stdDev === "number") {
-                values.push(a.value);
-                sds.push(a.stdDev);
+            } else if (a !== null && typeof a === "object" && typeof (/** @type {{value?: unknown, stdDev?: unknown}} */ (a)).value === "number" && typeof (/** @type {{value?: unknown, stdDev?: unknown}} */ (a)).stdDev === "number") {
+                const record = /** @type {{value: number, stdDev: number}} */ (a);
+                values.push(record.value);
+                sds.push(record.stdDev);
             } else {
                 throw bad("an argument must be a number or a { value, stdDev } record of numbers", input);
             }
