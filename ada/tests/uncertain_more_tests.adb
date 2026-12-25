@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Enclosure;
+with Ricemath_Ht_Conv.Fin;
 with Ricemath_Ht_Conv.Flat_Plate;
 with Ricemath_Ht_Conv.Internal_Laminar;
 with Ricemath_Ht_Conv.Internal_Turbulent;
@@ -20,6 +21,7 @@ procedure Uncertain_More_Tests is
    package An is new Ricemath_Ht_Conv.Annulus (Double);
    package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
    package En is new Ricemath_Ht_Conv.Enclosure (Double);
+   package Fi is new Ricemath_Ht_Conv.Fin (Double);
    package Fp is new Ricemath_Ht_Conv.Flat_Plate (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    package It is new Ricemath_Ht_Conv.Internal_Turbulent (Double);
@@ -80,7 +82,10 @@ procedure Uncertain_More_Tests is
          or Name = "catton_vertical_enclosure_nusselt"
        then 3
        elsif Name = "colebrook_friction_factor"
+         or Name = "annular_fin_efficiency_adiabatic_tip"
        then 2
+       elsif Name = "annular_fin_efficiency_convective_tip"
+       then 3
        elsif Name = "hollands_horizontal_enclosure_nusselt"
        then 1
        elsif Name = "churchill_ozoe_flat_plate_local_nusselt"
@@ -148,6 +153,19 @@ procedure Uncertain_More_Tests is
              R.Std_Dev,
              [R.Gradient (1), R.Gradient (2), 0.0, 0.0])
           else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
+      function Q (K : Positive) return Fi.U.Measured
+      is (Fi.U.Measure (M (2 * K - 1), M (2 * K)));
+      function Of_Fi (R : Fi.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1),
+              R.Gradient (2),
+              (if R.Count > 2 then R.Gradient (3) else 0.0),
+              0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function F (K : Positive) return Fp.U.Measured
       is (Fp.U.Measure (M (2 * K - 1), M (2 * K)));
       function Of_Fp (R : Fp.U.Result) return Out_Rec
@@ -205,6 +223,12 @@ procedure Uncertain_More_Tests is
            Of_En
              (En.Macgregor_Emery_Vertical_Enclosure_Nusselt
                 (E (1), E (2), E (3)));
+      elsif Name = "annular_fin_efficiency_adiabatic_tip" then
+         return Of_Fi (Fi.Annular_Fin_Efficiency_Adiabatic_Tip (Q (1), Q (2)));
+      elsif Name = "annular_fin_efficiency_convective_tip" then
+         return
+           Of_Fi
+             (Fi.Annular_Fin_Efficiency_Convective_Tip (Q (1), Q (2), Q (3)));
       elsif Name = "colebrook_friction_factor" then
          return Of_It (It.Colebrook_Friction_Factor (T (1), T (2)));
       elsif Name = "hollands_horizontal_enclosure_nusselt" then
@@ -281,7 +305,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 36, "rows of this file");
+   Assert (Rows = 40, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio

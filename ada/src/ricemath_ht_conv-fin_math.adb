@@ -178,8 +178,6 @@ package body Ricemath_Ht_Conv.Fin_Math is
         [(A.D (1) * B.V - A.V * B.D (1)) / (B.V * B.V),
          (A.D (2) * B.V - A.V * B.D (2)) / (B.V * B.V),
          (A.D (3) * B.V - A.V * B.D (3)) / (B.V * B.V)]));
-   function "+" (A : Dual; B : Long_Float) return Dual
-   is (A + Const (B));
    function "*" (A : Long_Float; B : Dual) return Dual
    is (Const (A) * B);
    function Exp_D (A : Dual) return Dual;
