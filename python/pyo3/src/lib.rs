@@ -1005,97 +1005,18 @@ mod flat {
     flat!(nusselt_film_local_coefficient, [x, delta_t]);
     flat!(nusselt_film_condensation_plate, [length, delta_t]);
 }
-reals!(wide
-    rohsenow_heat_flux,
-    rohsenow_heat_flux_f32,
-    flat::rohsenow_heat_flux,
-    rl,
-    rv,
-    ml,
-    kl,
-    cpl,
-    hfg,
-    st,
-    g,
-    csf,
-    n,
-    delta_t
-);
-reals!(wide
-    rohsenow_excess_temperature,
-    rohsenow_excess_temperature_f32,
-    flat::rohsenow_excess_temperature,
-    rl,
-    rv,
-    ml,
-    kl,
-    cpl,
-    hfg,
-    st,
-    g,
-    csf,
-    n,
-    heat_flux
-);
-reals!(wide
-    zuber_critical_heat_flux,
-    zuber_critical_heat_flux_f32,
-    flat::zuber_critical_heat_flux,
-    rl,
-    rv,
-    ml,
-    kl,
-    cpl,
-    hfg,
-    st,
-    g,
-    constant
-);
-reals!(wide
-    nusselt_film_thickness,
-    nusselt_film_thickness_f32,
-    flat::nusselt_film_thickness,
-    rl,
-    rv,
-    ml,
-    kl,
-    cpl,
-    hfg,
-    st,
-    g,
-    x,
-    delta_t
-);
-reals!(wide
-    nusselt_film_local_coefficient,
-    nusselt_film_local_coefficient_f32,
-    flat::nusselt_film_local_coefficient,
-    rl,
-    rv,
-    ml,
-    kl,
-    cpl,
-    hfg,
-    st,
-    g,
-    x,
-    delta_t
-);
-reals!(wide
-    nusselt_film_condensation_plate,
-    nusselt_film_condensation_plate_f32,
-    flat::nusselt_film_condensation_plate,
-    rl,
-    rv,
-    ml,
-    kl,
-    cpl,
-    hfg,
-    st,
-    g,
-    length,
-    delta_t
-);
+#[rustfmt::skip]
+reals!(wide rohsenow_heat_flux, rohsenow_heat_flux_f32, flat::rohsenow_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t);
+#[rustfmt::skip]
+reals!(wide rohsenow_excess_temperature, rohsenow_excess_temperature_f32, flat::rohsenow_excess_temperature, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux);
+#[rustfmt::skip]
+reals!(wide zuber_critical_heat_flux, zuber_critical_heat_flux_f32, flat::zuber_critical_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, constant);
+#[rustfmt::skip]
+reals!(wide nusselt_film_thickness, nusselt_film_thickness_f32, flat::nusselt_film_thickness, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t);
+#[rustfmt::skip]
+reals!(wide nusselt_film_local_coefficient, nusselt_film_local_coefficient_f32, flat::nusselt_film_local_coefficient, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t);
+#[rustfmt::skip]
+reals!(wide nusselt_film_condensation_plate, nusselt_film_condensation_plate_f32, flat::nusselt_film_condensation_plate, rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t);
 reals!(
     condensate_flow_per_width,
     condensate_flow_per_width_f32,
