@@ -22,22 +22,22 @@
        01  WS-PREC                    PIC X(8).
        01  WS-NAME                    PIC X(64).
        01  WS-ID                      PIC X(64).
-       01  WS-ARGHEX                  PIC X(128).
+       01  WS-ARGHEX                  PIC X(224).
        01  WS-CODE-TEXT               PIC X(8).
        01  WS-RESHEX                  PIC X(64).
        01  WS-FIELD                   PIC X(64).
        01  HEX-ARGS.
-           05  HEX-ARG                PIC X(16) OCCURS 5.
+           05  HEX-ARG                PIC X(16) OCCURS 12.
        01  HEX-RES.
            05  HEX-RES-1              PIC X(16).
            05  HEX-RES-2              PIC X(16).
        01  ARGS.
-           05  ARG-X                  PIC X(8) OCCURS 5.
+           05  ARG-X                  PIC X(8) OCCURS 12.
        01  ARGS-D REDEFINES ARGS.
-           05  ARG-D                  COMP-2 OCCURS 5.
-       01  F32-ARG                    COMP-1 OCCURS 5.
-       01  I32-ARG                    BINARY-LONG OCCURS 5.
-       01  U32-ARG                    BINARY-LONG UNSIGNED OCCURS 5.
+           05  ARG-D                  COMP-2 OCCURS 12.
+       01  F32-ARG                    COMP-1 OCCURS 12.
+       01  I32-ARG                    BINARY-LONG OCCURS 12.
+       01  U32-ARG                    BINARY-LONG UNSIGNED OCCURS 12.
        01  WANT.
            05  WANT-X                 PIC X(8).
        01  WANT-D REDEFINES WANT      COMP-2.
@@ -116,8 +116,9 @@
                ADD 1 TO WS-ROWS-F32
            END-IF
            UNSTRING WS-ARGHEX DELIMITED BY "," OR SPACE INTO HEX-ARG(1) HEX-ARG(2)
-               HEX-ARG(3) HEX-ARG(4) HEX-ARG(5)
-           PERFORM VARYING WS-K FROM 1 BY 1 UNTIL WS-K > 5
+               HEX-ARG(3) HEX-ARG(4) HEX-ARG(5) HEX-ARG(6) HEX-ARG(7) HEX-ARG(8)
+               HEX-ARG(9) HEX-ARG(10) HEX-ARG(11) HEX-ARG(12)
+           PERFORM VARYING WS-K FROM 1 BY 1 UNTIL WS-K > 12
                IF HEX-ARG(WS-K) NOT = SPACES AND HEX-ARG(WS-K) NOT = "-"
                    MOVE HEX-ARG(WS-K) TO WS-HEX
                    PERFORM HEX-TO-BYTES

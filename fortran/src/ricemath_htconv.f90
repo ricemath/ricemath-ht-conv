@@ -133,6 +133,24 @@ module ricemath_htconv
   public :: annular_fin_efficiency_adiabatic_tip_f32
   public :: annular_fin_efficiency_convective_tip
   public :: annular_fin_efficiency_convective_tip_f32
+  public :: rohsenow_heat_flux
+  public :: rohsenow_heat_flux_f32
+  public :: rohsenow_excess_temperature
+  public :: rohsenow_excess_temperature_f32
+  public :: zuber_critical_heat_flux
+  public :: zuber_critical_heat_flux_f32
+  public :: nusselt_film_thickness
+  public :: nusselt_film_thickness_f32
+  public :: nusselt_film_local_coefficient
+  public :: nusselt_film_local_coefficient_f32
+  public :: nusselt_film_condensation_plate
+  public :: nusselt_film_condensation_plate_f32
+  public :: condensate_flow_per_width
+  public :: condensate_flow_per_width_f32
+  public :: film_reynolds_number
+  public :: film_reynolds_number_f32
+  public :: inclined_plate_gravity
+  public :: inclined_plate_gravity_f32
   integer(c_int32_t), parameter, public :: HTCONV_OK = 0_c_int32_t
   integer(c_int32_t), parameter, public :: HTCONV_INVALID_INPUT = 1_c_int32_t
   integer(c_int32_t), parameter, public :: HTCONV_NO_VALUE = 2_c_int32_t
@@ -1356,6 +1374,160 @@ module ricemath_htconv
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
     end function c_annular_fin_efficiency_convective_tip_f32
+    function c_rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, out, detail) &
+        bind(C, name="rm_htconv_rohsenow_heat_flux") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_rohsenow_heat_flux
+    function c_rohsenow_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, out, detail) &
+        bind(C, name="rm_htconv_rohsenow_heat_flux_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_rohsenow_heat_flux_f32
+    function c_rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, out, detail) &
+        bind(C, name="rm_htconv_rohsenow_excess_temperature") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_rohsenow_excess_temperature
+    function c_rohsenow_excess_temperature_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, out, detail) &
+        bind(C, name="rm_htconv_rohsenow_excess_temperature_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_rohsenow_excess_temperature_f32
+    function c_zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant, out, detail) &
+        bind(C, name="rm_htconv_zuber_critical_heat_flux") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, constant
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_zuber_critical_heat_flux
+    function c_zuber_critical_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, constant, out, detail) &
+        bind(C, name="rm_htconv_zuber_critical_heat_flux_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, constant
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_zuber_critical_heat_flux_f32
+    function c_nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
+        bind(C, name="rm_htconv_nusselt_film_thickness") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_nusselt_film_thickness
+    function c_nusselt_film_thickness_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
+        bind(C, name="rm_htconv_nusselt_film_thickness_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_nusselt_film_thickness_f32
+    function c_nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
+        bind(C, name="rm_htconv_nusselt_film_local_coefficient") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_nusselt_film_local_coefficient
+    function c_nusselt_film_local_coefficient_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
+        bind(C, name="rm_htconv_nusselt_film_local_coefficient_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_nusselt_film_local_coefficient_f32
+    function c_nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, out, detail) &
+        bind(C, name="rm_htconv_nusselt_film_condensation_plate") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_nusselt_film_condensation_plate
+    function c_nusselt_film_condensation_plate_f32(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, out, detail) &
+        bind(C, name="rm_htconv_nusselt_film_condensation_plate_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_nusselt_film_condensation_plate_f32
+    function c_condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat, out, detail) &
+        bind(C, name="rm_htconv_condensate_flow_per_width") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: mean_coefficient
+      real(c_double), value :: delta_t
+      real(c_double), value :: length
+      real(c_double), value :: latent_heat
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_condensate_flow_per_width
+    function c_condensate_flow_per_width_f32(mean_coefficient, delta_t, length, latent_heat, out, detail) &
+        bind(C, name="rm_htconv_condensate_flow_per_width_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: mean_coefficient
+      real(c_float), value :: delta_t
+      real(c_float), value :: length
+      real(c_float), value :: latent_heat
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_condensate_flow_per_width_f32
+    function c_film_reynolds_number(flow, liquid_viscosity, out, detail) &
+        bind(C, name="rm_htconv_film_reynolds_number") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: flow
+      real(c_double), value :: liquid_viscosity
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_film_reynolds_number
+    function c_film_reynolds_number_f32(flow, liquid_viscosity, out, detail) &
+        bind(C, name="rm_htconv_film_reynolds_number_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: flow
+      real(c_float), value :: liquid_viscosity
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_film_reynolds_number_f32
+    function c_inclined_plate_gravity(g, angle, out, detail) &
+        bind(C, name="rm_htconv_inclined_plate_gravity") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
+      real(c_double), value :: g
+      real(c_double), value :: angle
+      type(htconv_estimate), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_inclined_plate_gravity
+    function c_inclined_plate_gravity_f32(g, angle, out, detail) &
+        bind(C, name="rm_htconv_inclined_plate_gravity_f32") result(code)
+      import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
+      real(c_float), value :: g
+      real(c_float), value :: angle
+      type(htconv_estimate_f32), intent(inout) :: out
+      type(htconv_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: code
+    end function c_inclined_plate_gravity_f32
   end interface
   abstract interface
     function prop64(value, std_dev, corr, ov, os, note, grad, detail) &
@@ -3508,6 +3680,232 @@ contains
     status = c_annular_fin_efficiency_convective_tip_f32(inner_mr, outer_mr, tip_parameter, result, local)
     if (present(detail)) detail = local
   end subroutine annular_fin_efficiency_convective_tip_f32
+
+  !> rohsenow_heat_flux: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, result, status, detail)
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine rohsenow_heat_flux
+
+  !> rohsenow_heat_flux_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine rohsenow_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, result, status, detail)
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_rohsenow_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine rohsenow_heat_flux_f32
+
+  !> rohsenow_excess_temperature: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, result, status, detail)
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, result, local)
+    if (present(detail)) detail = local
+  end subroutine rohsenow_excess_temperature
+
+  !> rohsenow_excess_temperature_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine rohsenow_excess_temperature_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, result, status, detail)
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_rohsenow_excess_temperature_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, result, local)
+    if (present(detail)) detail = local
+  end subroutine rohsenow_excess_temperature_f32
+
+  !> zuber_critical_heat_flux: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant, result, status, detail)
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, constant
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant, result, local)
+    if (present(detail)) detail = local
+  end subroutine zuber_critical_heat_flux
+
+  !> zuber_critical_heat_flux_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine zuber_critical_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, constant, result, status, detail)
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, constant
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_zuber_critical_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, constant, result, local)
+    if (present(detail)) detail = local
+  end subroutine zuber_critical_heat_flux_f32
+
+  !> nusselt_film_thickness: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine nusselt_film_thickness
+
+  !> nusselt_film_thickness_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine nusselt_film_thickness_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_nusselt_film_thickness_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine nusselt_film_thickness_f32
+
+  !> nusselt_film_local_coefficient: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine nusselt_film_local_coefficient
+
+  !> nusselt_film_local_coefficient_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine nusselt_film_local_coefficient_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_nusselt_film_local_coefficient_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine nusselt_film_local_coefficient_f32
+
+  !> nusselt_film_condensation_plate: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, result, status, detail)
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine nusselt_film_condensation_plate
+
+  !> nusselt_film_condensation_plate_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine nusselt_film_condensation_plate_f32(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, result, status, detail)
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_nusselt_film_condensation_plate_f32(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, result, local)
+    if (present(detail)) detail = local
+  end subroutine nusselt_film_condensation_plate_f32
+
+  !> condensate_flow_per_width: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat, result, status, detail)
+    real(c_double), intent(in) :: mean_coefficient
+    real(c_double), intent(in) :: delta_t
+    real(c_double), intent(in) :: length
+    real(c_double), intent(in) :: latent_heat
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat, result, local)
+    if (present(detail)) detail = local
+  end subroutine condensate_flow_per_width
+
+  !> condensate_flow_per_width_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine condensate_flow_per_width_f32(mean_coefficient, delta_t, length, latent_heat, result, status, detail)
+    real(c_float), intent(in) :: mean_coefficient
+    real(c_float), intent(in) :: delta_t
+    real(c_float), intent(in) :: length
+    real(c_float), intent(in) :: latent_heat
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_condensate_flow_per_width_f32(mean_coefficient, delta_t, length, latent_heat, result, local)
+    if (present(detail)) detail = local
+  end subroutine condensate_flow_per_width_f32
+
+  !> film_reynolds_number: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine film_reynolds_number(flow, liquid_viscosity, result, status, detail)
+    real(c_double), intent(in) :: flow
+    real(c_double), intent(in) :: liquid_viscosity
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_film_reynolds_number(flow, liquid_viscosity, result, local)
+    if (present(detail)) detail = local
+  end subroutine film_reynolds_number
+
+  !> film_reynolds_number_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine film_reynolds_number_f32(flow, liquid_viscosity, result, status, detail)
+    real(c_float), intent(in) :: flow
+    real(c_float), intent(in) :: liquid_viscosity
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_film_reynolds_number_f32(flow, liquid_viscosity, result, local)
+    if (present(detail)) detail = local
+  end subroutine film_reynolds_number_f32
+
+  !> inclined_plate_gravity: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine inclined_plate_gravity(g, angle, result, status, detail)
+    real(c_double), intent(in) :: g
+    real(c_double), intent(in) :: angle
+    type(htconv_estimate), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_inclined_plate_gravity(g, angle, result, local)
+    if (present(detail)) detail = local
+  end subroutine inclined_plate_gravity
+
+  !> inclined_plate_gravity_f32: status 0 is success; else a code (see htconv_error_kind).
+  !> On an error, result is untouched.
+  subroutine inclined_plate_gravity_f32(g, angle, result, status, detail)
+    real(c_float), intent(in) :: g
+    real(c_float), intent(in) :: angle
+    type(htconv_estimate_f32), intent(inout) :: result
+    integer(c_int32_t), intent(out) :: status
+    type(htconv_error_detail), intent(out), optional :: detail
+    type(htconv_error_detail) :: local
+    status = c_inclined_plate_gravity_f32(g, angle, result, local)
+    if (present(detail)) detail = local
+  end subroutine inclined_plate_gravity_f32
 
   !> dittus_boelter_nusselt with measured inputs and an optional n by n correlation matrix.
   subroutine dittus_boelter_nusselt_measured(re, pr, heat_flow, result, status, detail, corr)

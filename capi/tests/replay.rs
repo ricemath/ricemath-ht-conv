@@ -495,6 +495,20 @@ functions! {
         );
     }
 
+    fn phase_change_names() -> [&'static str; 9] {
+        [
+            "rohsenow_heat_flux",
+            "rohsenow_excess_temperature",
+            "zuber_critical_heat_flux",
+            "nusselt_film_thickness",
+            "nusselt_film_local_coefficient",
+            "nusselt_film_condensation_plate",
+            "condensate_flow_per_width",
+            "film_reynolds_number",
+            "inclined_plate_gravity",
+        ]
+    }
+
     fn fin_names() -> [&'static str; 8] {
         [
             "straight_fin_efficiency_adiabatic_tip",
@@ -522,7 +536,11 @@ functions! {
             .filter(|n| !n.starts_with("rm_htconv_") && !n.starts_with('_'))
             .collect();
         assert_eq!(names.len(), 54);
-        let names: Vec<_> = names.into_iter().chain(fin_names()).collect();
+        let names: Vec<_> = names
+            .into_iter()
+            .chain(fin_names())
+            .chain(phase_change_names())
+            .collect();
         for n in &names {
             for suffix in ["", "_f32"] {
                 let decl = format!(" rm_htconv_{n}{suffix}(");

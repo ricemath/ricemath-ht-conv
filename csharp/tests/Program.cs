@@ -39,6 +39,9 @@ internal static class Program
             ("header coverage", Coverage),
             ("replay f64", () => Replay(false)),
             ("replay f32", () => Replay(true)),
+            ("phase change replay f64", () => PhaseChange(false)),
+            ("phase change replay f32", () => PhaseChange(true)),
+            ("phase change invalid input", PhaseChangeInvalid),
             ("errors", Errors),
             ("plain overloads not ambiguous", PlainOverloads),
             ("uncertain replay", UncertainReplay),
@@ -189,6 +192,72 @@ internal static class Program
         }
 
         Check(count > 3000, "rows replayed: " + count);
+    }
+
+    private static void PhaseChange(bool f32)
+    {
+        string file = Path.Combine(Root, "tests", "data", "phase_change", "phase_change.tsv");
+        double eps = Math.Pow(2, f32 ? -23 : -52);
+        int count = 0;
+        foreach (string line in File.ReadLines(file).Where(l => !l.StartsWith('#') && !l.StartsWith("function", StringComparison.Ordinal)))
+        {
+            string[] row = line.Split('\t');
+            double[] v = row.Skip(1).Take(11).Select(Num).ToArray();
+            double actual = PhaseCall(row[0], v, f32);
+            double expected = Num(row[12]);
+            Check(Math.Abs(actual - expected) <= Num(row[13]) * eps * Math.Abs(expected), $"{row[0]} value {actual} oracle {expected}");
+            count++;
+        }
+
+        Check(count >= 90, "rows replayed: " + count);
+    }
+
+    private static double PhaseCall(string name, double[] v, bool f32)
+    {
+        double a = v[8], b = v[9], c = v[10];
+        double[] f = v[..8];
+        if (f32)
+        {
+            float[] g = f.Select(x => (float)x).ToArray();
+            float fa = (float)a, fb = (float)b, fc = (float)c;
+            return name switch
+            {
+                "rohsenow_heat_flux" => HtConv.RohsenowHeatFlux(g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], fa, fb, fc).Value,
+                "rohsenow_excess_temperature" => HtConv.RohsenowExcessTemperature(g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], fa, fb, fc).Value,
+                "zuber_critical_heat_flux" => HtConv.ZuberCriticalHeatFlux(g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], fa).Value,
+                "zuber_large_plate_constant" => HtConv.ZuberLargePlateConstantF32(),
+                "inclined_plate_gravity" => HtConv.InclinedPlateGravity(g[7], fa).Value,
+                "nusselt_film_thickness" => HtConv.NusseltFilmThickness(g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], fa, fb).Value,
+                "nusselt_film_local_coefficient" => HtConv.NusseltFilmLocalCoefficient(g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], fa, fb).Value,
+                "nusselt_film_condensation_plate" => HtConv.NusseltFilmCondensationPlate(g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7], fa, fb).Value,
+                "condensate_flow_per_width" => HtConv.CondensateFlowPerWidth(fa, fb, fc, g[5]).Value,
+                "film_reynolds_number" => HtConv.FilmReynoldsNumber(fa, g[2]).Value,
+                _ => throw new InvalidOperationException("unknown function " + name),
+            };
+        }
+
+        return name switch
+        {
+            "rohsenow_heat_flux" => HtConv.RohsenowHeatFlux(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, c).Value,
+            "rohsenow_excess_temperature" => HtConv.RohsenowExcessTemperature(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b, c).Value,
+            "zuber_critical_heat_flux" => HtConv.ZuberCriticalHeatFlux(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a).Value,
+            "zuber_large_plate_constant" => HtConv.ZuberLargePlateConstant(),
+            "inclined_plate_gravity" => HtConv.InclinedPlateGravity(f[7], a).Value,
+            "nusselt_film_thickness" => HtConv.NusseltFilmThickness(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b).Value,
+            "nusselt_film_local_coefficient" => HtConv.NusseltFilmLocalCoefficient(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b).Value,
+            "nusselt_film_condensation_plate" => HtConv.NusseltFilmCondensationPlate(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], a, b).Value,
+            "condensate_flow_per_width" => HtConv.CondensateFlowPerWidth(a, b, c, f[5]).Value,
+            "film_reynolds_number" => HtConv.FilmReynoldsNumber(a, f[2]).Value,
+            _ => throw new InvalidOperationException("unknown function " + name),
+        };
+    }
+
+    private static void PhaseChangeInvalid()
+    {
+        HtConvException e = Capture(() => HtConv.RohsenowHeatFlux(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, -1.0));
+        Check(e.Kind == ErrorKind.InvalidInput, "rohsenow kind " + e.Kind);
+        HtConvException g = Capture(() => HtConv.InclinedPlateGravity(9.75f, 2.0f));
+        Check(g.Kind == ErrorKind.InvalidInput, "inclined kind " + g.Kind);
     }
 
     private static void Errors()

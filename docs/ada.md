@@ -1902,7 +1902,9 @@ function Checked (Item : Estimate) return Scalar_Result;
 Strict : constant Scalar_Result := Checked (Item.Value);
 ```
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, rohsenow_heat_flux, rohsenow_excess_temperature, zuber_critical_heat_flux, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number, inclined_plate_gravity, zuber_large_plate_constant
+
+The Ada package does not bind the boiling and film condensation functions yet; they are not in the work list of this change.
 
 ## Uncertainty
 

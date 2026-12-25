@@ -58,6 +58,7 @@ solved with `odefun` (u = d^4, u' = 4K) and quadrature; both agree with the clos
   functions take a `Saturation` struct (7 properties). A continuation task can add flat wrappers;
   the first-order rule is the derivative of each power law, the functions are smooth.
 - `inclined_plate_gravity` has no uncertain form: the cosine goes through `f64`.
-- Pages and bindings of other languages (`capi/`, language folders): later tasks. Until then
-  `tools/check_pages.py` skips these functions for every page except `README.md`
-  (`RUST_ONLY_MODULES`).
+- Pages and bindings of other languages: done by row HTCONV-BOILING-AND-FILM-CONDENSATION-C-BINDINGS.
+  Languages that have the functions now: C, Python (ctypes and pyo3), C#, Java, Perl, MATLAB and
+  Octave, R, Fortran and COBOL. Go, JavaScript, Ada and Excel (add-in and XLL) name them as not
+  offered, with the reason, on their pages; `RUST_ONLY_MODULES` of `tools/check_pages.py` is empty.

@@ -49,6 +49,17 @@ _ARGS += (
     ";re rel_roughness;re rel_roughness;re rel_roughness;pe;pe;pe"
     ";re pr d_over_l;re pr d_over_l;aspect;aspect;width height"
 )
+_ARGS += (
+    ";rl rv ml kl cpl hfg st g csf n delta_t"
+    ";rl rv ml kl cpl hfg st g csf n heat_flux"
+    ";rl rv ml kl cpl hfg st g constant"
+    ";rl rv ml kl cpl hfg st g x delta_t"
+    ";rl rv ml kl cpl hfg st g x delta_t"
+    ";rl rv ml kl cpl hfg st g length delta_t"
+    ";mean_coefficient delta_t length latent_heat"
+    ";flow liquid_viscosity"
+    ";g angle"
+)
 FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 
@@ -98,3 +109,20 @@ def _factory(name: str, parameters: tuple[str, ...]) -> Callable[..., Estimate]:
 for _name, _parameters in FUNCTIONS.items():
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _factory(_name + _suffix, _parameters)
+
+
+def _constant_factory(name: str) -> Callable[[], Estimate]:
+    """Build the function with no input: the C call returns the bare value."""
+
+    def function() -> Estimate:
+        return Estimate(getattr(LIB, "rm_htconv_" + name)(), None)
+
+    function.__name__ = name
+    function.__doc__ = f"Give {name}, a constant with no input and no range flag."
+    return function
+
+
+for _suffix in ("", "_f32"):
+    globals()["zuber_large_plate_constant" + _suffix] = _constant_factory(
+        "zuber_large_plate_constant" + _suffix
+    )
