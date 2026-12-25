@@ -44,19 +44,26 @@ fn plain_header_is_included_and_unchanged() {
     ))
     .expect("header");
     assert!(new.contains("#include \"ricemath_htconv.h\""));
+    // Later tasks may add exports. No line of the base header may change or go.
     let out = Command::new("git")
         .args([
             "diff",
-            "--quiet",
+            "--unified=0",
             "cfc2f6f6",
             "--",
             concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_htconv.h"),
         ])
-        .status()
+        .output()
         .expect("git");
-    assert!(
-        out.success(),
-        "plain header differs from the base commit cfc2f6f6"
+    assert!(out.status.success());
+    let diff = String::from_utf8_lossy(&out.stdout);
+    let removed = diff
+        .lines()
+        .filter(|l| l.starts_with('-') && !l.starts_with("---"))
+        .count();
+    assert_eq!(
+        removed, 0,
+        "plain header lost or changed a line of the base commit cfc2f6f6"
     );
 }
 
