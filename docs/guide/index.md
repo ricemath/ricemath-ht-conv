@@ -20,6 +20,10 @@ The groups below follow [README task order](../../README.md#what-you-can-compute
 - [Natural convection in enclosures](natural-convection-enclosure-nusselt-number.md): Compute Hollands or Globe-Dropkin horizontal-layer Nu, or Catton or MacGregor-Emery vertical-cavity Nu.
 - [Natural convection between concentric cylinders and spheres](natural-convection-concentric-cylinders-spheres.md): Compute the Raithby-Hollands effective conductivity ratio for a concentric gap.
 
+## Numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a value and a `std_dev` and get the result with its `std_dev`. The plain calls above do not change.
+
 ## Which function do I need?
 
 | Question or search terms | Function and guide |

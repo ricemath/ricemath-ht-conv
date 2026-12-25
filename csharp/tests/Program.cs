@@ -40,6 +40,10 @@ internal static class Program
             ("replay f64", () => Replay(false)),
             ("replay f32", () => Replay(true)),
             ("errors", Errors),
+            ("plain overloads not ambiguous", PlainOverloads),
+            ("uncertain replay", UncertainReplay),
+            ("readme uncertain example", ReadmeUncertain),
+            ("uncertain warnings and errors", UncertainEdges),
             ("four threads", Threads),
             ("version", () => Check(HtConv.Version().Length > 0, "version")),
         })
@@ -209,6 +213,134 @@ internal static class Program
         }
 
         throw new InvalidOperationException("missing error");
+    }
+
+    private static void PlainOverloads()
+    {
+        double d = HtConv.ColburnNusselt(5000.0, 0.7).Value;
+        float f = HtConv.ColburnNusselt(5000.0f, 0.7f).Value;
+        Check(d > 0.0 && f > 0.0f, "plain calls");
+        Check(HtConv.DittusBoelterNusselt(1e5, 4.0, HeatFlow.ToFluid).Value > 0.0, "plain double with choice");
+        Check(HtConv.DittusBoelterNusselt(1e5f, 4.0f, HeatFlow.ToFluid).Value > 0.0f, "plain float with choice");
+    }
+
+    private static void UncertainReplay()
+    {
+        int rows = 0;
+        foreach (string line in File.ReadLines(Path.Combine(Root, "tests", "data", "uncertain_reference.tsv")).Skip(1))
+        {
+            string[] c = line.Split('\t');
+            string[] parts = c[0].Split(':');
+            double[] x = c[1].Split(',').Select(Num).ToArray();
+            double[] want = c[3].Split(',').Select(Num).ToArray();
+            object? choice = parts.Length == 1 ? null : parts[1] switch
+            {
+                "to_fluid" => HeatFlow.ToFluid,
+                "from_fluid" => HeatFlow.FromFluid,
+                "aligned" => TubeLayout.Aligned,
+                "staggered" => TubeLayout.Staggered,
+                "assisting" => true,
+                "opposing" => false,
+                _ => throw new InvalidOperationException("choice " + parts[1]),
+            };
+            string name = Pascal(parts[0]);
+            var all = typeof(HtConv).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == name).ToList();
+            var plainMethod = all.Single(m => m.ReturnType == typeof(Estimate));
+            var uncertainMethod = all.Single(m => m.ReturnType == typeof(UncertainEstimate));
+            object?[] plainArgs = Arguments(plainMethod, x, choice, exact: false, uncertain: false);
+            double plain = ((Estimate)plainMethod.Invoke(null, plainArgs)!).Value;
+            var u = (UncertainEstimate)uncertainMethod.Invoke(null, Arguments(uncertainMethod, x, choice, exact: true, uncertain: true))!;
+            Check(BitConverter.DoubleToInt64Bits(u.Value) == BitConverter.DoubleToInt64Bits(plain), "bits " + c[0]);
+            Check(u.StdDev == 0.0, "exact std_dev " + c[0]);
+            Check(Math.Abs(u.Value / Num(c[2]) - 1.0) <= 1e-9, "value " + line);
+            Check(u.Gradient.Count == want.Length, "gradient length " + c[0]);
+            for (int i = 0; i < want.Length; i++)
+            {
+                Check(Math.Abs(u.Gradient[i] - want[i]) <= 1e-9 * Math.Max(Math.Abs(want[i]), 1e-300), "gradient " + line);
+            }
+
+            rows++;
+        }
+
+        Check(rows >= 100, "rows replayed: " + rows);
+    }
+
+    private static void ReadmeUncertain()
+    {
+        double plain = HtConv.ColburnNusselt(20000.0, 0.8).Value;
+        UncertainEstimate r = HtConv.ColburnNusselt(new Measured(20000.0, 200.0), new Measured(0.8, 0.06));
+        string output = $"plain = {plain:F4}\nvalue = {r.Value:F4}, std_dev = {r.StdDev:F4}\n" + string.Concat(r.Warnings.Select(w => w + "\n"));
+        string readme = File.ReadAllText(Path.Combine(Root, "csharp", "README.md")).Replace("\r\n", "\n");
+        int at = readme.IndexOf("## Numbers with an uncertainty", StringComparison.Ordinal);
+        Check(at >= 0, "readme section");
+        string block = readme[(readme.IndexOf("Output:\n\n```\n", at, StringComparison.Ordinal) + "Output:\n\n```\n".Length)..];
+        block = block[..block.IndexOf("```", StringComparison.Ordinal)];
+        Check(block == output, "readme output differs: " + output);
+        Check(readme.Contains("Plain calls do not change.", StringComparison.Ordinal), "sentence");
+    }
+
+    private static object?[] Arguments(MethodInfo method, double[] x, object? choice, bool exact, bool uncertain)
+    {
+        int next = 0;
+        return method.GetParameters().Select(p =>
+            p.ParameterType == typeof(double) ? x[next++]
+            : p.ParameterType == typeof(Measured) ? (object)Measured.Exact(x[next++])
+            : choice).ToArray();
+    }
+
+    private static void UncertainEdges()
+    {
+        // The input pr is within 2 std_dev of its lower limit 0.7: the result is complete and the warning names it.
+        UncertainEstimate near = HtConv.ColburnNusselt(new Measured(20000.0, 10.0), new Measured(0.8, 0.06));
+        Check(near.IsAvailable, "available");
+        Check(near.Warnings.Count > 0 && near.Warnings[0].Contains("pr", StringComparison.Ordinal), "near_limit names pr");
+        Check(near.ToString().Contains("near_limit", StringComparison.Ordinal), "ToString shows the warning");
+        Check(near.StdDev > 0.0, "std_dev positive");
+
+        UncertainEstimate quiet = HtConv.ColburnNusselt(new Measured(20000.0, 10.0), new Measured(0.9, 0.001));
+        Check(quiet.Warnings.Count == 0, "no warning inside the range");
+
+        // Correlation: full correlation of two inputs changes the std_dev from the independent one.
+        double[] value = { 20000.0, 0.9 };
+        double[] sd = { 50.0, 0.05 };
+        var independent = HtConv.ColburnNusseltPropagate(value, sd, default);
+        var linked = HtConv.ColburnNusseltPropagate(value, sd, new[] { 1.0, 1.0, 1.0, 1.0 });
+        double g0 = independent.Gradient[0] * sd[0];
+        double g1 = independent.Gradient[1] * sd[1];
+        Check(Math.Abs(independent.StdDev - Math.Sqrt((g0 * g0) + (g1 * g1))) <= 1e-12 * independent.StdDev, "variance sum");
+        Check(Math.Abs(linked.StdDev - Math.Abs(g0 + g1)) <= 1e-12 * linked.StdDev, "linked variance");
+
+        foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
+        {
+            try
+            {
+                HtConv.ColburnNusselt(new Measured(20000.0, bad), Measured.Exact(0.9));
+                throw new InvalidOperationException("no error for std_dev " + bad);
+            }
+            catch (HtConvException e)
+            {
+                Check(e.Kind == ErrorKind.BadStdDev && e.Message.Contains("std_dev", StringComparison.Ordinal), "bad std_dev message: " + e.Message);
+            }
+
+            try
+            {
+                new Measured(1.0, bad).Check();
+                throw new InvalidOperationException("Check accepted " + bad);
+            }
+            catch (HtConvException e)
+            {
+                Check(e.Kind == ErrorKind.BadStdDev, "Check kind");
+            }
+        }
+
+        try
+        {
+            HtConv.ColburnNusselt(Measured.Exact(-1.0), Measured.Exact(0.7));
+            throw new InvalidOperationException("no error for a nominal value outside the range");
+        }
+        catch (HtConvException)
+        {
+        }
     }
 
     private static void Threads()
