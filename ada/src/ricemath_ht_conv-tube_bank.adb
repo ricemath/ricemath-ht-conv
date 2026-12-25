@@ -181,7 +181,8 @@ package body Ricemath_Ht_Conv.Tube_Bank is
       return U.Result
    is
       Plain : constant Estimate_Result :=
-        Tube_Bank_Max_Velocity_Ratio (Layout, St_Over_D.Value, Sl_Over_D.Value);
+        Tube_Bank_Max_Velocity_Ratio
+          (Layout, St_Over_D.Value, Sl_Over_D.Value);
    begin
       if Plain.Kind /= Success then
          return U.Fail (Plain);
@@ -236,7 +237,8 @@ package body Ricemath_Ht_Conv.Tube_Bank is
                          else Corr (Corr'First + (I - 1) * 2 + J - 1));
                end loop;
             end loop;
-            if abs (Gd - Gap) <= Two * (if Var > Zero then Sqrt (Var) else Zero)
+            if abs (Gd - Gap)
+              <= Two * (if Var > Zero then Sqrt (Var) else Zero)
             then
                declare
                   Note : constant String :=
