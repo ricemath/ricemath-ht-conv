@@ -8,7 +8,7 @@ with Ricemath_Ht_Conv.Tube_Bank;
 with Ricemath_Ht_Conv.Uncertain;
 
 --  Tests of the Measured forms of Zukauskas (cylinder and tube bank) and the
---  Shah entry mean Nusselt number: the rows of tests/data/uncertain_reference.tsv
+--  Shah entry mean Nusselt number: the rows of the reference file
 --  (value, gradient, std_dev with a relative input std_dev of 1 %), read from
 --  the file, never typed here. Rows far from a seam only. A row near a seam is
 --  tested for the note or the No_Value result.
@@ -60,6 +60,8 @@ procedure Uncertain_Seam_Tests is
    function Near (A, B : Real) return Boolean
    is (abs (A - B) <= 1.0E-9 * abs (B) + 1.0E-300);
 
+   function MC (V, S : Real) return Cs.U.Measured renames Cs.U.Measure;
+   function MI (V, S : Real) return Il.U.Measured renames Il.U.Measure;
    function Rel_C (X : Real) return Cs.U.Measured
    is (Cs.U.Measure (X, 0.01 * X));
    function Rel_I (X : Real) return Il.U.Measured
@@ -69,15 +71,18 @@ procedure Uncertain_Seam_Tests is
 
    generic
       with package P is new Ricemath_Ht_Conv.Uncertain (<>);
-   procedure Check (Name : String; R : P.Result; Xs, Gs : String; Value : Real);
-   procedure Check (Name : String; R : P.Result; Xs, Gs : String; Value : Real)
+   procedure Check
+     (Name : String; R : P.Result; Xs, Gs : String; Value : Real);
+   procedure Check
+     (Name : String; R : P.Result; Xs, Gs : String; Value : Real)
    is
       Sum : Real := 0.0;
    begin
       Assert (R.Kind = Success, Name & " succeeds");
       Assert (Near (Real (R.Value), Value), Name & " value");
       for K in 1 .. R.Count loop
-         Assert (Near (Real (R.Gradient (K)), Item (Gs, K)), Name & " gradient");
+         Assert
+           (Near (Real (R.Gradient (K)), Item (Gs, K)), Name & " gradient");
          Sum := Sum + (Real (R.Gradient (K)) * 0.01 * Item (Xs, K))**2;
       end loop;
       Assert (Near (Real (R.Std_Dev), Sqrt (Sum)), Name & " sd");
@@ -113,14 +118,16 @@ begin
             Check_C
               (Name,
                Cs.Zukauskas_Cylinder_Nusselt
-                 (Rel_C (Item (Xs, 1)), Rel_C (Item (Xs, 2)), Rel_C (Item (Xs, 3))),
+                 (Rel_C (Item (Xs, 1)), Rel_C (Item (Xs, 2)),
+                  Rel_C (Item (Xs, 3))),
                Xs, Gs, V);
             Rows := Rows + 1;
          elsif Name = "shah_entry_mean_nusselt_t" then
             Check_I
               (Name,
                Il.Shah_Entry_Mean_Nusselt_T
-                 (Rel_I (Item (Xs, 1)), Rel_I (Item (Xs, 2)), Rel_I (Item (Xs, 3))),
+                 (Rel_I (Item (Xs, 1)), Rel_I (Item (Xs, 2)),
+                  Rel_I (Item (Xs, 3))),
                Xs, Gs, V);
             Rows := Rows + 1;
          elsif Name = "zukauskas_tube_bank_nusselt:aligned"
@@ -145,12 +152,12 @@ begin
    --  Invalid input keeps the plain error.
    Assert
      (Cs.Zukauskas_Cylinder_Nusselt
-        (Cs.U.Measure (-1.0, 0.1), Cs.U.Measure (1.0, 0.1), Cs.U.Measure (1.0, 0.1)).Kind
+        (MC (-1.0, 0.1), MC (1.0, 0.1), MC (1.0, 0.1)).Kind
       = Invalid_Input,
       "zukauskas cylinder invalid input");
    Assert
      (Il.Shah_Entry_Mean_Nusselt_T
-        (Il.U.Measure (1000.0, 1.0), Il.U.Measure (-7.0, 0.1), Il.U.Measure (0.1, 0.01)).Kind
+        (MI (1000.0, 1.0), MI (-7.0, 0.1), MI (0.1, 0.01)).Kind
       = Invalid_Input,
       "shah invalid input");
    Assert
@@ -163,7 +170,7 @@ begin
    --  On a seam the jump is larger than 1 % of the std_dev: No_Value.
    Assert
      (Cs.Zukauskas_Cylinder_Nusselt
-        (Cs.U.Measure (40.0, 0.5), Cs.U.Measure (1.0, 0.0), Cs.U.Measure (1.0, 0.0)).Kind
+        (MC (40.0, 0.5), MC (1.0, 0.0), MC (1.0, 0.0)).Kind
       = No_Value,
       "zukauskas cylinder on a seam");
    Assert
