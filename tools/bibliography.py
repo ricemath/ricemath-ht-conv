@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Bibliography register: check it, or write the files that come from it.
 
     python3 -I tools/bibliography.py --check [--root DIR]
@@ -67,7 +66,8 @@ def src_files(root: Path) -> list[Path]:
 def public_names(root: Path) -> dict[str, Path]:
     """The public functions: `pub fn` at column 0 and the names that the form macros make."""
     found: dict[str, Path] = {}
-    macro = re.compile(r"^(?:%s)!\(\s*(\w+)\s*,\s*(\w+)" % "|".join(MACROS), re.MULTILINE)
+    names = "|".join(MACROS)
+    macro = re.compile(rf"^(?:{names})!\(\s*(\w+)\s*,\s*(\w+)", re.MULTILINE)
     for path in src_files(root):
         text = path.read_text(encoding="utf-8")
         text = text.split("#[cfg(test)]", 1)[0]
@@ -86,15 +86,14 @@ def exists_in_src(root: Path, name: str, public: dict[str, Path]) -> bool:
         return False
     owner, _, method = name.partition("::")
     text = "\n".join(p.read_text(encoding="utf-8") for p in src_files(root))
-    if not re.search(r"\b(?:struct|enum|trait)\s+%s\b" % re.escape(owner), text):
+    if not re.search(rf"\b(?:struct|enum|trait)\s+{re.escape(owner)}\b", text):
         return False
-    return method == "*" or re.search(r"\bfn\s+%s\b" % re.escape(method), text) is not None
+    return method == "*" or re.search(rf"\bfn\s+{re.escape(method)}\b", text) is not None
 
 
 def slug(heading: str) -> str:
     text = re.sub(r"[`*_]", lambda m: "_" if m.group() == "_" else "", heading.strip().lower())
-    text = re.sub(r"[^\w\- ]", "", text)
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
 
 
 def headings(root: Path, rel: str) -> set[str] | None:
