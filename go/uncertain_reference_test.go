@@ -79,7 +79,11 @@ func TestReferenceGradientsPerInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if cerr := f.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	sc := bufio.NewScanner(f)
 	sc.Scan()
 	seen := map[string]bool{}
@@ -126,7 +130,11 @@ func TestReferenceValueGradientReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if cerr := f.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	sc := bufio.NewScanner(f)
 	sc.Scan()
 	rows := 0

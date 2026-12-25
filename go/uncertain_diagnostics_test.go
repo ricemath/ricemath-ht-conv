@@ -49,7 +49,10 @@ func TestUncertainDiagnosticsStdDevAndCorrelation(t *testing.T) {
 func TestUncertainDiagnosticsWarningsAndRange(t *testing.T) {
 	m := diagM
 	// A +/- 2 sd interval that leaves the Re range [1, 1e6]: warning on re, nil err, nominal bits unchanged.
-	plain, _ := ZukauskasCylinderNusselt(1.05, 1.0, 1.0)
+	plain, perr := ZukauskasCylinderNusselt(1.05, 1.0, 1.0)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	u, err := ZukauskasCylinderNusseltU(m(1.05, 0.05), m(1, 0), m(1, 0))
 	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit || u.Warning.Input != "re" || !strings.Contains(u.String(), "near_limit: re") {
 		t.Fatalf("warning: %v %v", u, err)
