@@ -44,4 +44,13 @@ is
      (Fin_Efficiency, Fin_Area, Total_Area : U.Measured;
       Corr                                 : U.Correlation := U.No_Correlation)
       return U.Result;
+   function Straight_Fin_Efficiency_Adiabatic_Tip
+     (Ml : U.Measured) return U.Result;
+   function Straight_Fin_Efficiency_Convective_Tip
+     (Ml, Tip_Parameter : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Pin_Fin_Efficiency_Adiabatic_Tip (Ml : U.Measured) return U.Result;
+   function Pin_Fin_Efficiency_Convective_Tip
+     (Ml, Tip_Parameter : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Fin;
