@@ -348,10 +348,8 @@ def check_specs(root: Path, works: dict, functions: dict, faults: list[str]) -> 
 def render_bib(works: dict) -> str:
     """Return the text of works.bib."""
     kinds = {"paper": "article", "book": "book"}
-    out = [
-        "% Written by tools/bibliography.py --write from docs/bibliography/works.toml. "
-        "Do not edit.\n"
-    ]
+    head = "% Written by tools/bibliography.py --write from docs/bibliography/works.toml. "
+    out = [head + "Do not edit.\n"]
     for key in sorted(works):
         w = works[key]
         fields = [
