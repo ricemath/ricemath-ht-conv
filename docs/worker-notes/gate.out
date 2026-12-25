@@ -4241,3 +4241,256 @@ warning: called from
     test_pkg at line 14 column 5
 
 test_pkg: 2 of 2 passed
+replayed 8052 lines (f64 4026, f32 4026), 0 differences, 16.2 s
+40 bound functions without a line in the results file
+test_replay: 2 of 2 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches JSDoc, lists 123 functions and exactly the registration map
+ok 1 - functions.json matches JSDoc, lists 123 functions and exactly the registration map
+  ---
+  duration_ms: 138.738174
+  type: 'test'
+  ...
+# Subtest: rejects TUBE_BANK_MAX_VELOCITY_RATIO (functions-json --check)
+ok 2 - rejects TUBE_BANK_MAX_VELOCITY_RATIO (functions-json --check)
+  ---
+  duration_ms: 79.309257
+  type: 'test'
+  ...
+# Subtest: rejects LYON_NUSSELT: missing description (functions-json)
+ok 3 - rejects LYON_NUSSELT: missing description (functions-json)
+  ---
+  duration_ms: 79.657411
+  type: 'test'
+  ...
+# Subtest: rejects CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text (functions-json)
+ok 4 - rejects CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT.*no text (functions-json)
+  ---
+  duration_ms: 68.088194
+  type: 'test'
+  ...
+# Subtest: rejects namespace (check-manifest)
+ok 5 - rejects namespace (check-manifest)
+  ---
+  duration_ms: 61.83714
+  type: 'test'
+  ...
+# Subtest: rejects excel\\/missing.js (check-manifest)
+ok 6 - rejects excel\\/missing.js (check-manifest)
+  ---
+  duration_ms: 70.310168
+  type: 'test'
+  ...
+# Subtest: rejects excel\\/missing.js (build dist)
+ok 7 - rejects excel\\/missing.js (build dist)
+  ---
+  duration_ms: 93.872659
+  type: 'test'
+  ...
+# Subtest: rejects not well formed (check-manifest)
+ok 8 - rejects not well formed (check-manifest)
+  ---
+  duration_ms: 62.495765
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 9 - engine requires initialization
+  ---
+  duration_ms: 1.520765
+  type: 'test'
+  ...
+# Subtest: custom functions return the exact f64 wrapper value
+ok 10 - custom functions return the exact f64 wrapper value
+  ---
+  duration_ms: 3.088688
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to NUM and name the input
+ok 11 - invalid inputs map to NUM and name the input
+  ---
+  duration_ms: 0.948292
+  type: 'test'
+  ...
+# Subtest: error kinds use the configured Excel factory; other errors pass through
+ok 12 - error kinds use the configured Excel factory; other errors pass through
+  ---
+  duration_ms: 0.67205
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects unavailable tools and does not change package files
+ok 13 - Excel gate rejects unavailable tools and does not change package files
+  ---
+  duration_ms: 2258.253249
+  type: 'test'
+  ...
+# Subtest: gate rejects lint exceptions without a named rule and reason
+ok 14 - gate rejects lint exceptions without a named rule and reason
+  ---
+  duration_ms: 235.303701
+  type: 'test'
+  ...
+# Subtest: gate accepts lint examples as string data and valid exceptions
+ok 15 - gate accepts lint examples as string data and valid exceptions
+  ---
+  duration_ms: 63.351829
+  type: 'test'
+  ...
+# Subtest: documented Excel example matches the wasm results and source
+ok 16 - documented Excel example matches the wasm results and source
+  ---
+  duration_ms: 259.433586
+  type: 'test'
+  ...
+# Subtest: changed output lines fail with the document line number
+ok 17 - changed output lines fail with the document line number
+  ---
+  duration_ms: 10.234822
+  type: 'test'
+  ...
+# Subtest: guide names every generated function and its arguments
+ok 18 - guide names every generated function and its arguments
+  ---
+  duration_ms: 36.870782
+  type: 'test'
+  ...
+# Subtest: guide contains user sections and marks owner sideload checks
+ok 19 - guide contains user sections and marks owner sideload checks
+  ---
+  duration_ms: 3.626331
+  type: 'test'
+  ...
+# Subtest: each function example replays to the printed cell value
+ok 20 - each function example replays to the printed cell value
+  ---
+  duration_ms: 45.393267
+  type: 'test'
+  ...
+# Subtest: Given fin references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM
+ok 21 - Given fin references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM
+  ---
+  duration_ms: 18.84642
+  type: 'test'
+  ...
+# Subtest: Given two inputs per new function, when called, then Excel and wasm equal direct Rust bits
+ok 22 - Given two inputs per new function, when called, then Excel and wasm equal direct Rust bits
+  ---
+  duration_ms: 128.97073
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel reports NUM or VALUE
+ok 23 - Given invalid inputs in each module, when called, then Excel reports NUM or VALUE
+  ---
+  duration_ms: 2.181881
+  type: 'test'
+  ...
+# Subtest: Given domain limits, when called, then integer bounds and no-value errors are preserved
+ok 24 - Given domain limits, when called, then integer bounds and no-value errors are preserved
+  ---
+  duration_ms: 0.505314
+  type: 'test'
+  ...
+# Subtest: Given extrapolated inputs, when called, then Excel returns the wrapper value
+ok 25 - Given extrapolated inputs, when called, then Excel returns the wrapper value
+  ---
+  duration_ms: 0.538176
+  type: 'test'
+  ...
+# Subtest: Given phase change references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM
+ok 26 - Given phase change references, when Excel calls each function, then results meet Rust bounds and invalid inputs report NUM
+  ---
+  duration_ms: 12.020641
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the wrapper member
+ok 27 - Given a missing custom function, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 42.878169
+  type: 'test'
+  ...
+# Subtest: Given a noncallable export, when coverage runs, then it names the wrapper member
+ok 28 - Given a noncallable export, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 0.648642
+  type: 'test'
+  ...
+# Subtest: Given fixture files, when parsed, then rows stay inside the checkout and retain arguments
+ok 29 - Given fixture files, when parsed, then rows stay inside the checkout and retain arguments
+  ---
+  duration_ms: 24.312976
+  type: 'test'
+  ...
+# Excel replay: 5508 f64 rows with equal bits/errors; 0 unbound fixture rows
+# Subtest: Given all fixtures, when Excel replays native R rows, then bits and errors match
+ok 30 - Given all fixtures, when Excel replays native R rows, then bits and errors match
+  ---
+  duration_ms: 364.14988
+  type: 'test'
+  ...
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv zukauskasCylinderNusselt: near_limit on input pr
+# htconv siederTateTurbulentNusselt: near_limit on input pr
+# htconv colburnNusselt: near_limit on input pr
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv colburnNusselt: near_limit on input re
+# Subtest: Given the reference table, when the _U functions run, then value and std_dev agree with it
+ok 31 - Given the reference table, when the _U functions run, then value and std_dev agree with it
+  ---
+  duration_ms: 35.540982
+  type: 'test'
+  ...
+# Subtest: Given exact inputs or empty cells, when a _U function runs, then std_dev is 0
+ok 32 - Given exact inputs or empty cells, when a _U function runs, then std_dev is 0
+  ---
+  duration_ms: 0.333667
+  type: 'test'
+  ...
+# Subtest: Given a bad std_dev, when a _U function runs, then the error is \#NUM! and names std_dev
+ok 33 - Given a bad std_dev, when a _U function runs, then the error is \#NUM! and names std_dev
+  ---
+  duration_ms: 1.058651
+  type: 'test'
+  ...
+# Subtest: Given an interval that leaves the range, when a _U function runs, then the note has near_limit
+ok 34 - Given an interval that leaves the range, when a _U function runs, then the note has near_limit
+  ---
+  duration_ms: 0.74756
+  type: 'test'
+  ...
+# Subtest: Given the guide, when its _U example is replayed, then the printed row is the one the function gives
+ok 35 - Given the guide, when its _U example is replayed, then the printed row is the one the function gives
+  ---
+  duration_ms: 8.205957
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2773.304364
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work)
+   Compiling ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/capi)
