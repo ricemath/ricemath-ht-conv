@@ -60,6 +60,7 @@ pub mod internal_classic;
 pub mod internal_laminar;
 pub mod internal_turbulent;
 pub mod natural_external;
+pub mod phase_change;
 pub mod tube_bank;
 
 pub use batch::{

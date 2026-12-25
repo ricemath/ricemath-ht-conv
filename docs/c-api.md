@@ -62,6 +62,14 @@ Get versioned archives from [GitHub Releases](https://github.com/ricemath/ricema
 The archive name is `ricemath-ht-conv-capi-<version>-<target>.tar.gz`.
 Windows archives use `ricemath-ht-conv-capi-<version>-<target>.zip`.
 
+| Archive | Target | Level | Use |
+|---|---|---|---|
+| Normal, recommended | `<target>` for the six targets below | baseline | Runs on every processor of its target. |
+| Fixed level | `x86_64-unknown-linux-gnu-x86-64-v3`, `x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Needs AVX2, BMI2, FMA and the related features. |
+| Fixed level | `x86_64-unknown-linux-gnu-x86-64-v4`, `x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Needs the AVX-512 features F, BW, CD, DQ and VL. |
+
+The six normal targets are:
+
 | System | Target |
 |---|---|
 | Linux, x86-64 | `x86_64-unknown-linux-gnu` |
@@ -69,6 +77,14 @@ Windows archives use `ricemath-ht-conv-capi-<version>-<target>.zip`.
 | macOS, x86-64 | `x86_64-apple-darwin` |
 | macOS, ARM64 | `aarch64-apple-darwin` |
 | Windows, x86-64 MSVC | `x86_64-pc-windows-msvc` |
+| Windows, ARM64 MSVC | `aarch64-pc-windows-msvc` |
+
+The fixed-level archives are named `ricemath-ht-conv-capi-<version>-<target>-<level>`.
+They are built with fused multiply-add off, so each result has the bits of the normal archive.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+It lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
+A program from a fixed-level archive stops on a processor below that level.
+If the release builder had no processor with v4, the release text says `<target> x86-64-v4: built and not run`.
 
 The `include/` folder has the C99 header `ricemath_htconv.h`.
 The `lib/` folder has the shared and static libraries on Linux and macOS.
@@ -77,7 +93,7 @@ It also has the static `.lib` library when the build produces it.
 The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 Linux builds use Ubuntu 24.04 and require a compatible system C library.
 
-Download `SHA256SUMS.txt` and all five archives to the same folder.
+Download `SHA256SUMS.txt` and all ten archives to the same folder.
 Check all files before you extract them:
 
 ```sh

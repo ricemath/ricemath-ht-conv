@@ -308,6 +308,7 @@ fn fresh_points_cover_spec_inventory() {
     for data in [
         include_str!("data/fin/fin.tsv"),
         include_str!("data/fin/bessel_mod.tsv"),
+        include_str!("data/phase_change/phase_change.tsv"),
     ] {
         covered.extend(
             data.lines()

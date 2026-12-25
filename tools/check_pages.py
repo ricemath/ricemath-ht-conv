@@ -36,6 +36,7 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 LABELS = ("**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
+RUST_ONLY_MODULES = ("phase_change",)
 SPECIAL = ("functions.md", "under-construction.md")
 
 
@@ -261,6 +262,12 @@ def run(root: Path) -> list[str]:
         public.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
         if module == "float":
             public.update(re.findall(r"(?m)^    fn (\w+).*;", source))
+    # Functions of a module that only Rust has so far; the page of each language adds them later.
+    rust_only = set()
+    for module in RUST_ONLY_MODULES:
+        path = root / f"src/{module}.rs"
+        source = path.read_text(encoding="utf-8") if path.is_file() else ""
+        rust_only.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     faults = check_functions(text, sorted(public))
     faults += check_explanations(text)
@@ -275,7 +282,9 @@ def run(root: Path) -> list[str]:
     for page in pages:
         if page.is_file():
             body = page.read_text(encoding="utf-8")
-            faults += check_page(body, str(page.relative_to(root)), sorted(public), plain)
+            is_rust_page = page.name == "README.md" and page.parent == root
+            wanted = public if is_rust_page else public - rust_only
+            faults += check_page(body, str(page.relative_to(root)), sorted(wanted), plain)
     return faults
 
 

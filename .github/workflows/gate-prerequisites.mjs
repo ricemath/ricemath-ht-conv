@@ -714,9 +714,11 @@ test("Maven jar workflow publishes only pushed v tags after every native replay"
   assert.doesNotMatch(workflow, /uses:.*\.github\/workflows\/|uses: ricemath\//);
   const c = readFileSync(join(repo, ".github/workflows/c-release.yml"), "utf8");
   const pairs = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(pairs(workflow), pairs(c));
+  // The C archives add level builds (same target and runner) and Windows on ARM64; the Java jar has neither.
+  const javaPairs = (text) => pairs(text).filter(([target], i, all) => target !== "aarch64-pc-windows-msvc" && all.findIndex((p) => p[0] === target) === i);
+  assert.deepEqual(javaPairs(workflow), javaPairs(c));
   const replay = workflow.slice(workflow.indexOf("\n  replay:\n"), workflow.indexOf("\n  publish:\n"));
-  for (const [, runner] of pairs(c)) assert.ok(replay.includes(runner), runner);
+  for (const [, runner] of javaPairs(c)) assert.ok(replay.includes(runner), runner);
   assert.match(replay, /name: java-jar/);
   assert.match(replay, /-Djava.library.path=/);
   assert.match(replay, /env -u RICEMATH_HT_CONV_LIB/);

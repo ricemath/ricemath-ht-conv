@@ -3195,6 +3195,50 @@ assert_eq!(plain.value, uncertain.value);
 ```
 
 The value is the same. The `std_dev` of the result is 0.4508. Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+## Boiling and film condensation (Rust)
+
+Units, limits, errors, and examples: [Boiling and film condensation](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#boiling-and-film-condensation).
+
+### rohsenow_heat_flux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+### rohsenow_excess_temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+### zuber_large_plate_constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+### zuber_critical_heat_flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+### inclined_plate_gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+### nusselt_film_thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+### nusselt_film_local_coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+### nusselt_film_condensation_plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+### condensate_flow_per_width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+### film_reynolds_number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
 
 ## Numbers with an uncertainty (Rust)
 

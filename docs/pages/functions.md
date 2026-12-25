@@ -1927,6 +1927,272 @@ assert!(value.in_range());
 ```
 
 
+## Boiling and film condensation
+
+These functions are in the module `phase_change`. They are not re-exported at the crate root. All units are SI, and the caller gives the fluid properties; no property table is built in.
+
+### rohsenow_heat_flux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**More detail:** The [rohsenow heat flux method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L122) is written new from the equations of the task. Bubbles form on the hot surface and stir the liquid. The Rohsenow correlation gives the heat flux as the cube of the excess temperature. The constant Csf depends on the pair of liquid and surface, and the error in the heat flux can be 100 percent.
+
+**How it fits:** Use [rohsenow_excess_temperature](#rohsenow_excess_temperature) for the inverse, and compare with [zuber_critical_heat_flux](#zuber_critical_heat_flux) as the upper limit.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the constant Csf (dimensionless, for water on copper 0.013, on nickel 0.006, on polished stainless steel 0.0132); the exponent n (1.0 for water, 1.7 for other fluids as a rule); and the excess temperature |Tw - Tsat| [K].
+
+**Result:** Heat flux [W/m²]; it is 8 times larger when the excess temperature doubles.
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+**Method:** The Rohsenow correlation q = ml hfg sqrt(g (rl - rv)/st) (cpl dT/(Csf hfg Prl^n))^3.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::rohsenow_heat_flux(&water, 9.81, 0.013, 1.0, 10.0).unwrap();
+assert!(value.in_range());
+```
+
+### rohsenow_excess_temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**More detail:** The [rohsenow excess temperature method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L164) is written new from the equations of the task. It is the inverse of the Rohsenow heat flux, written with a cube root. The same error of up to 100 percent in heat flux applies.
+
+**How it fits:** It reverses [rohsenow_heat_flux](#rohsenow_heat_flux).
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; Csf; n; and the heat flux q [W/m²].
+
+**Result:** Excess temperature [K].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+**Method:** The cube root of the Rohsenow correlation.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::rohsenow_excess_temperature(&water, 9.81, 0.013, 1.0, 5.0e5).unwrap();
+assert!(value.in_range());
+```
+
+### zuber_large_plate_constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**More detail:** The [zuber large plate constant method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L198) is written new from the equations of the task. The theory of the critical heat flux for a large flat plate has this constant. A caller may use another constant for another shape.
+
+**How it fits:** Give the result to [zuber_critical_heat_flux](#zuber_critical_heat_flux).
+
+**Inputs:** None.
+
+**Result:** The constant, dimensionless.
+
+**It fails when:** It does not fail.
+
+**Method:** The value pi/24.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f64>();
+let value = ricemath_ht_conv::Estimate { value, out_of_range: None };
+assert!(value.in_range());
+```
+
+### zuber_critical_heat_flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**More detail:** The [zuber critical heat flux method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L232) is written new from the equations of the task. Above this flux the surface can overheat quickly. The Zuber form depends on the latent heat, the vapour density and the fourth root of surface tension, gravity and the density difference.
+
+**How it fits:** It limits [rohsenow_heat_flux](#rohsenow_heat_flux); give it the constant from [zuber_large_plate_constant](#zuber_large_plate_constant).
+
+**Inputs:** The `Saturation` value (rl, rv, hfg and st are used), gravity g [m/s²] and the constant C (dimensionless, above 0).
+
+**Result:** Critical heat flux [W/m²].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+**Method:** q = C hfg sqrt(rv) (st g (rl - rv))^(1/4), with C = pi/24 for a large flat plate.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::zuber_critical_heat_flux(&water, 9.81, 0.1309).unwrap();
+assert!(value.in_range());
+```
+
+### inclined_plate_gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**More detail:** The [inclined plate gravity method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L269) is written new from the equations of the task. A condensate film on an inclined plate flows under g cos(angle), where the angle is measured from the vertical. The cosine is computed in f64 with libm.
+
+**How it fits:** Give the result as g to [nusselt_film_condensation_plate](#nusselt_film_condensation_plate).
+
+**Inputs:** Gravity g [m/s²] above 0 and the angle from the vertical in radians, from 0 up to but not including pi/2.
+
+**Result:** Effective gravity [m/s²].
+
+**It fails when:** The angle is outside its range or g is not above 0.
+
+**Method:** g cos(angle).
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::inclined_plate_gravity(9.81_f64, 0.5).unwrap();
+assert!(value.in_range());
+```
+
+### nusselt_film_thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**More detail:** The [nusselt film thickness method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L326) is written new from the equations of the task. The weight of the film balances the shear in it, and the heat from the vapour crosses the film by conduction. The film grows as the fourth root of the distance.
+
+**How it fits:** Divide the conductivity by it to get [nusselt_film_local_coefficient](#nusselt_film_local_coefficient).
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the distance x [m]; and the excess temperature [K].
+
+**Result:** Film thickness [m].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+**Method:** d = (4 ml kl dT x/(g rl (rl - rv) hfg))^(1/4).
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::nusselt_film_thickness(&water, 9.81, 0.5, 10.0).unwrap();
+assert!(value.in_range());
+```
+
+### nusselt_film_local_coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**More detail:** The [nusselt film local coefficient method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L365) is written new from the equations of the task. The coefficient is the conductivity of the liquid divided by the film thickness, so it falls down the plate. It is infinite at the top, so the distance must be above 0.
+
+**How it fits:** The mean over the plate is given by [nusselt_film_condensation_plate](#nusselt_film_condensation_plate).
+
+**Inputs:** The same arguments as the film thickness.
+
+**Result:** Local coefficient [W/(m² K)].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+**Method:** h = kl/d with the Nusselt film thickness.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::nusselt_film_local_coefficient(&water, 9.81, 0.5, 10.0).unwrap();
+assert!(value.in_range());
+```
+
+### nusselt_film_condensation_plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**More detail:** The [nusselt film condensation plate method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L407) is written new from the equations of the task. The film is laminar and the vapour is still. The mean coefficient is 4/3 of the local value at the bottom, about 0.9428 times the group in the formula. Above a film Reynolds number of 30, waves begin and the result is low; the range flag then names film_reynolds_number.
+
+**How it fits:** Use [condensate_flow_per_width](#condensate_flow_per_width) for the condensate flow; for an inclined plate give g from [inclined_plate_gravity](#inclined_plate_gravity).
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; plate length L [m]; and the excess temperature [K].
+
+**Result:** Mean coefficient [W/(m² K)], with a range flag above film Reynolds number 30.
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+**Method:** h = (4/3) kl/d(L) = 0.9428 (g rl (rl - rv) hfg kl^3/(ml L dT))^(1/4).
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::nusselt_film_condensation_plate(&water, 9.81, 0.2, 5.0).unwrap();
+assert!(value.in_range());
+```
+
+### condensate_flow_per_width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**More detail:** The [condensate flow per width method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L448) is written new from the equations of the task. The heat given by the plate is the latent heat of the condensate. The flow is the mean heat flux times the length divided by the latent heat.
+
+**How it fits:** Give the result to [film_reynolds_number](#film_reynolds_number).
+
+**Inputs:** The mean coefficient [W/(m² K)], the excess temperature [K], the length [m] and the latent heat [J/kg], all above 0.
+
+**Result:** Flow [kg/(s m)].
+
+**It fails when:** An argument is not finite and above 0.
+
+**Method:** flow = h dT L/hfg.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::condensate_flow_per_width(6000.0_f64, 5.0, 0.2, 2.257e6).unwrap();
+assert!(value.in_range());
+```
+
+### film_reynolds_number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**More detail:** The [film reynolds number method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L486) is written new from the equations of the task. The film Reynolds number is 4 times the flow per metre of width divided by the viscosity. The range flag names film_reynolds_number above 30, where waves begin.
+
+**How it fits:** It checks the assumption of [nusselt_film_condensation_plate](#nusselt_film_condensation_plate).
+
+**Inputs:** The flow per metre of width [kg/(s m)] and the liquid viscosity [Pa s], both above 0.
+
+**Result:** Reynolds number, dimensionless, with a range flag above 30.
+
+**It fails when:** An argument is not finite and above 0.
+
+**Method:** Re = 4 flow/ml.
+
+```rust
+let water = ricemath_ht_conv::phase_change::Saturation {
+    liquid_density: 958.0_f64, vapour_density: 0.6, liquid_viscosity: 2.8e-4,
+    liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6,
+    surface_tension: 0.059,
+};
+let value = ricemath_ht_conv::phase_change::film_reynolds_number(0.001_f64, 2.8e-4).unwrap();
+assert!(value.in_range());
+```
+
+
 ## Numbers with an uncertainty
 
 See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, a worked example and what a warning looks like.
