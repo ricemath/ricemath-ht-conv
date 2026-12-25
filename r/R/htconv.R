@@ -189,10 +189,15 @@
   ))
 }
 
-.htconv_try <- function(fn, ...) {
+# The generic is called from the caller's environment so that the caller's S3 methods
+# are found, also when they are defined below the top level.
+.htconv_try <- function(env, fn, ...) {
   if (is.null(fn)) return(NULL)
-  tryCatch(fn(...), error = function(e) NULL)
+  tryCatch(do.call(fn, list(...), envir = env), error = function(e) NULL)
 }
+
+# Operators run in the caller's environment, so the caller's S3 operator methods are found.
+.htconv_op <- function(env, op, a, b) do.call(op, list(a, b), envir = env)
 
 .htconv_uncertain <- function(name, args, use_f32, env) {
   sig <- .htconv_signature[[name]]
@@ -212,9 +217,9 @@
       ))
     }
     if (!is.object(a) || sig$kinds[[i]] != "number") next
-    nom <- .htconv_try(nominal_fn, a)
+    nom <- .htconv_try(env, nominal_fn, a)
     if (is.null(nom)) next
-    sd <- .htconv_try(std_fn, a)
+    sd <- .htconv_try(env, std_fn, a)
     if (is.null(sd)) next
     if (length(nom) != 1L || length(sd) != 1L) {
       .htconv_type_error(sprintf(
@@ -263,8 +268,8 @@
       if (std[[a]] > 0 && std[[b]] > 0) {
         xa <- args[[index[[a]]]]
         xb <- args[[index[[b]]]]
-        value <- .htconv_try(cov_fn, xa, xb)
-        if (is.null(value)) value <- .htconv_try(cov_fn, xb, xa)
+        value <- .htconv_try(env, cov_fn, xa, xb)
+        if (is.null(value)) value <- .htconv_try(env, cov_fn, xb, xa)
         if (!is.null(value)) {
           if (!is.numeric(value) || length(value) != 1L || !is.finite(value)) {
             .htconv_type_error("covariance must be one finite number")
@@ -303,7 +308,8 @@
   value <- plain$value
   for (p in which_m) {
     x <- args[[index[[p]]]]
-    value <- value + raw$grad[[p]] * (x - nominal[[p]])
+    delta <- .htconv_op(env, "-", x, nominal[[p]])
+    value <- .htconv_op(env, "+", value, .htconv_op(env, "*", raw$grad[[p]], delta))
   }
   structure(
     list(value = value, out_of_range = plain$out_of_range, unavailable = character()),
@@ -314,7 +320,8 @@
 .htconv_invoke <- function(name, args, use_f32) {
   for (a in args) {
     if (is.object(a) || is.list(a)) {
-      return(.htconv_uncertain(name, args, use_f32, parent.frame(2)))
+      caller <- parent.frame(2)
+      return(.htconv_uncertain(name, args, use_f32, caller))
     }
   }
   .htconv_plain(name, args, use_f32)
