@@ -59,3 +59,56 @@ fn full_coverage_passes() {
     );
     assert_eq!(run(&h, &a), (Some(0), String::new()));
 }
+
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
+    fs::create_dir_all(to).unwrap();
+    for e in fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        let dest = to.join(e.file_name());
+        if e.file_type().unwrap().is_dir() {
+            copy_dir(&e.path(), &dest);
+        } else {
+            fs::copy(e.path(), dest).unwrap();
+        }
+    }
+}
+
+/// Given a copy of the real ada/ tree, when one Measured form is removed from the copy,
+/// then the check exits 1 and prints that name; the real tree is the same before and after.
+#[test]
+fn removing_one_form_from_a_copy_of_ada_fails_the_check() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let dir = std::env::temp_dir().join(format!("ada_cov_real_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let copy = dir.join("ada");
+    copy_dir(&root.join("ada"), &copy);
+    let header = dir.join("calls.h");
+    fs::write(
+        &header,
+        "int32_t rm_ht_conv_gnielinski_nusselt_u(const rm_measured *re);\n",
+    )
+    .unwrap();
+    assert_eq!(run(&header, &copy), (Some(0), String::new()));
+    let spec = copy.join("src/ricemath_ht_conv-internal_turbulent.ads");
+    let text = fs::read_to_string(&spec).unwrap();
+    fs::write(&spec, text.replace("Measured", "Plain_Value")).unwrap();
+    assert_eq!(
+        run(&header, &copy),
+        (Some(1), "gnielinski_nusselt\n".to_string())
+    );
+    let real =
+        fs::read_to_string(root.join("ada/src/ricemath_ht_conv-internal_turbulent.ads")).unwrap();
+    assert_eq!(real, text);
+}
+
+/// Given tools/gate.sh, when it is read, then it runs the check on the header and ada/,
+/// and the script has `set -e`, so a non-zero exit of the check stops the gate.
+#[test]
+fn the_gate_runs_the_coverage_check() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let gate = fs::read_to_string(format!("{root}/tools/gate.sh")).unwrap();
+    assert!(gate.contains(
+        "\npython3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada\n"
+    ));
+    assert!(gate.contains("set -euo pipefail"));
+}
