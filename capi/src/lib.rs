@@ -370,6 +370,14 @@ macro_rules! export {
             ricemath_ht_conv::tube_bank::$core::<f32>(layout, $($a),+)
         });
     };
+    (sat, $doc:expr, $n64:ident, $n32:ident, $core:ident, $rl:ident, $rv:ident, $ml:ident, $kl:ident, $cpl:ident, $hfg:ident, $st:ident, $g:ident, $($a:ident),+) => {
+        emit!($doc, $n64, f64, [$rl: f64, $rv: f64, $ml: f64, $kl: f64, $cpl: f64, $hfg: f64, $st: f64, $g: f64, $($a: f64),+], {
+            ricemath_ht_conv::phase_change::$core(&saturation($rl, $rv, $ml, $kl, $cpl, $hfg, $st), $g, $($a),+)
+        });
+        emit!($doc, $n32, f32, [$rl: f32, $rv: f32, $ml: f32, $kl: f32, $cpl: f32, $hfg: f32, $st: f32, $g: f32, $($a: f32),+], {
+            ricemath_ht_conv::phase_change::$core(&saturation($rl, $rv, $ml, $kl, $cpl, $hfg, $st), $g, $($a),+)
+        });
+    };
     (@type $t:ty, float) => { $t };
     (@type $t:ty, rows) => { u32 };
 
@@ -430,43 +438,6 @@ export! { floats, "Sieder-Tate Nusselt number for laminar thermal entry flow.", 
 #[rustfmt::skip]
 fn saturation<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T) -> ricemath_ht_conv::phase_change::Saturation<T> {
     ricemath_ht_conv::phase_change::Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }
-}
-
-/// Flat forms of the `phase_change` functions that take a `Saturation`.
-mod flat {
-    use super::{Error, Estimate, Float, saturation};
-    use ricemath_ht_conv::phase_change as pc;
-    macro_rules! flat {
-        ($name:ident, $core:ident, [$($x:ident),*]) => {
-            #[rustfmt::skip]
-            #[expect(clippy::too_many_arguments, reason = "flat C form: seven fluid properties, gravity and the case inputs; stays because the export! macro passes the flat C arguments one by one, and an extern \"C\" form fails improper_ctypes on Result")]
-            pub(crate) fn $name<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, $($x: T),*) -> Result<Estimate<T>, Error> {
-                pc::$core(&saturation(rl, rv, ml, kl, cpl, hfg, st), g, $($x),*)
-            }
-        };
-    }
-    flat!(rohsenow_heat_flux, rohsenow_heat_flux, [csf, n, delta_t]);
-    flat!(
-        rohsenow_excess_temperature,
-        rohsenow_excess_temperature,
-        [csf, n, heat_flux]
-    );
-    flat!(
-        zuber_critical_heat_flux,
-        zuber_critical_heat_flux,
-        [constant]
-    );
-    flat!(nusselt_film_thickness, nusselt_film_thickness, [x, delta_t]);
-    flat!(
-        nusselt_film_local_coefficient,
-        nusselt_film_local_coefficient,
-        [x, delta_t]
-    );
-    flat!(
-        nusselt_film_condensation_plate,
-        nusselt_film_condensation_plate,
-        [length, delta_t]
-    );
 }
 
 /// The Zuber constant of a large flat plate, `f64`.
@@ -560,12 +531,12 @@ export! { floats, "Corrected fin length; see fin input units and limits.", rm_ht
 export! { floats, "Overall surface efficiency; see fin input units and limits.", rm_htconv_overall_surface_efficiency, rm_htconv_overall_surface_efficiency_f32, ricemath_ht_conv::fin::overall_surface_efficiency, fin_efficiency, fin_area, total_area }
 export! { floats, "Annular fin efficiency adiabatic tip; see fin input units and limits.", rm_htconv_annular_fin_efficiency_adiabatic_tip, rm_htconv_annular_fin_efficiency_adiabatic_tip_f32, ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip, inner_mr, outer_mr }
 export! { floats, "Annular fin efficiency convective tip; see fin input units and limits.", rm_htconv_annular_fin_efficiency_convective_tip, rm_htconv_annular_fin_efficiency_convective_tip_f32, ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip, inner_mr, outer_mr, tip_parameter }
-export! { floats, "Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`.", rm_htconv_rohsenow_heat_flux, rm_htconv_rohsenow_heat_flux_f32, flat::rohsenow_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t }
-export! { floats, "Rohsenow wall excess temperature for a given heat flux.", rm_htconv_rohsenow_excess_temperature, rm_htconv_rohsenow_excess_temperature_f32, flat::rohsenow_excess_temperature, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux }
-export! { floats, "Zuber critical heat flux with a given constant.", rm_htconv_zuber_critical_heat_flux, rm_htconv_zuber_critical_heat_flux_f32, flat::zuber_critical_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, constant }
-export! { floats, "Nusselt condensate film thickness at distance `x` from the top.", rm_htconv_nusselt_film_thickness, rm_htconv_nusselt_film_thickness_f32, flat::nusselt_film_thickness, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t }
-export! { floats, "Nusselt local film condensation coefficient at distance `x` from the top.", rm_htconv_nusselt_film_local_coefficient, rm_htconv_nusselt_film_local_coefficient_f32, flat::nusselt_film_local_coefficient, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t }
-export! { floats, "Nusselt mean film condensation coefficient of a plate of height `length`.", rm_htconv_nusselt_film_condensation_plate, rm_htconv_nusselt_film_condensation_plate_f32, flat::nusselt_film_condensation_plate, rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t }
+export! { sat, "Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`.", rm_htconv_rohsenow_heat_flux, rm_htconv_rohsenow_heat_flux_f32, rohsenow_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t }
+export! { sat, "Rohsenow wall excess temperature for a given heat flux.", rm_htconv_rohsenow_excess_temperature, rm_htconv_rohsenow_excess_temperature_f32, rohsenow_excess_temperature, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux }
+export! { sat, "Zuber critical heat flux with a given constant.", rm_htconv_zuber_critical_heat_flux, rm_htconv_zuber_critical_heat_flux_f32, zuber_critical_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, constant }
+export! { sat, "Nusselt condensate film thickness at distance `x` from the top.", rm_htconv_nusselt_film_thickness, rm_htconv_nusselt_film_thickness_f32, nusselt_film_thickness, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t }
+export! { sat, "Nusselt local film condensation coefficient at distance `x` from the top.", rm_htconv_nusselt_film_local_coefficient, rm_htconv_nusselt_film_local_coefficient_f32, nusselt_film_local_coefficient, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t }
+export! { sat, "Nusselt mean film condensation coefficient of a plate of height `length`.", rm_htconv_nusselt_film_condensation_plate, rm_htconv_nusselt_film_condensation_plate_f32, nusselt_film_condensation_plate, rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t }
 export! { floats, "Condensate mass flow per unit width of a plate.", rm_htconv_condensate_flow_per_width, rm_htconv_condensate_flow_per_width_f32, ricemath_ht_conv::phase_change::condensate_flow_per_width, mean_coefficient, delta_t, length, latent_heat }
 export! { floats, "Film Reynolds number of a condensate flow per unit width.", rm_htconv_film_reynolds_number, rm_htconv_film_reynolds_number_f32, ricemath_ht_conv::phase_change::film_reynolds_number, flow, liquid_viscosity }
 export! { floats, "Gravity component along an inclined plate; `angle` in radian from the vertical.", rm_htconv_inclined_plate_gravity, rm_htconv_inclined_plate_gravity_f32, ricemath_ht_conv::phase_change::inclined_plate_gravity, g, angle }
