@@ -5,14 +5,17 @@ import (
 	"testing"
 )
 
-// Given valid inputs for each numerical-gradient function, when the plain, U and Propagate forms run, then nominal bits agree, omitted and identity correlation agree and exact inputs give zero standard deviation.
-func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of every function
-	cases := []struct {
-		name  string
-		vals  []float64
-		plain func([]float64) (Estimate[float64], error)
-		prop  func(v, s []float64, c [][]float64) (Uncertain[float64], error)
-	}{
+// numericCase is one numerical-gradient function with its plain and Propagate forms.
+type numericCase struct {
+	name  string
+	vals  []float64
+	plain func([]float64) (Estimate[float64], error)
+	prop  func(v, s []float64, c [][]float64) (Uncertain[float64], error)
+}
+
+// numericCases0 lists part 1 of the numerical-gradient cases.
+func numericCases0() []numericCase {
+	return []numericCase{
 		{
 			"ConcentricCylindersConductivityRatio",
 			[]float64{100000.0, 0.7, 2.0},
@@ -53,6 +56,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			func(x []float64) (Estimate[float64], error) { return FandCylinderNusselt(x[0], x[1]) },
 			FandCylinderNusseltPropagate[float64],
 		},
+	}
+}
+
+// numericCases1 lists part 2 of the numerical-gradient cases.
+func numericCases1() []numericCase {
+	return []numericCase{
 		{
 			"PerkinsLeppertCylinderNusselt",
 			[]float64{5000.0, 0.7, 1.1},
@@ -93,6 +102,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			},
 			MacgregorEmeryVerticalEnclosureNusseltPropagate[float64],
 		},
+	}
+}
+
+// numericCases2 lists part 3 of the numerical-gradient cases.
+func numericCases2() []numericCase {
+	return []numericCase{
 		{
 			"StraightFinEfficiencyAdiabaticTip",
 			[]float64{1.2},
@@ -129,6 +144,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			func(x []float64) (Estimate[float64], error) { return OverallSurfaceEfficiency(x[0], x[1], x[2]) },
 			OverallSurfaceEfficiencyPropagate[float64],
 		},
+	}
+}
+
+// numericCases3 lists part 4 of the numerical-gradient cases.
+func numericCases3() []numericCase {
+	return []numericCase{
 		{
 			"AnnularFinEfficiencyAdiabaticTip",
 			[]float64{0.5, 1.5},
@@ -167,6 +188,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			func(x []float64) (Estimate[float64], error) { return ColburnNusselt(x[0], x[1]) },
 			ColburnNusseltPropagate[float64],
 		},
+	}
+}
+
+// numericCases4 lists part 5 of the numerical-gradient cases.
+func numericCases4() []numericCase {
+	return []numericCase{
 		{
 			"PetukhovNusselt",
 			[]float64{5000.0, 0.7, 0.03},
@@ -203,6 +230,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			func(x []float64) (Estimate[float64], error) { return SiederTateLaminarNusselt(x[0], x[1], x[2], x[3]) },
 			SiederTateLaminarNusseltPropagate[float64],
 		},
+	}
+}
+
+// numericCases5 lists part 6 of the numerical-gradient cases.
+func numericCases5() []numericCase {
+	return []numericCase{
 		{
 			"VdiLaminarMeanNusseltT",
 			[]float64{5000.0, 0.7, 0.05},
@@ -241,6 +274,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 				return DittusBoelterNusseltPropagate(v, s, c, HeatFlowToFluid)
 			},
 		},
+	}
+}
+
+// numericCases6 lists part 7 of the numerical-gradient cases.
+func numericCases6() []numericCase {
+	return []numericCase{
 		{
 			"GnielinskiNusselt",
 			[]float64{5000.0, 0.7, 0.03},
@@ -277,6 +316,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			func(x []float64) (Estimate[float64], error) { return ChurchillChuVerticalPlateNusselt(x[0], x[1]) },
 			ChurchillChuVerticalPlateNusseltPropagate[float64],
 		},
+	}
+}
+
+// numericCases7 lists part 8 of the numerical-gradient cases.
+func numericCases7() []numericCase {
+	return []numericCase{
 		{
 			"ChurchillChuVerticalPlateLaminarNusselt",
 			[]float64{100000.0, 0.7},
@@ -319,6 +364,12 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			},
 			PopielChurchillVerticalCylinderNusseltPropagate[float64],
 		},
+	}
+}
+
+// numericCases8 lists part 9 of the numerical-gradient cases.
+func numericCases8() []numericCase {
+	return []numericCase{
 		{
 			"KuehnGoldsteinHorizontalCylinderNusselt",
 			[]float64{100000.0, 0.7},
@@ -348,6 +399,19 @@ func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of e
 			},
 		},
 	}
+}
+
+// Given valid inputs for each numerical-gradient function, when the plain, U and Propagate forms run, then nominal bits agree, omitted and identity correlation agree and exact inputs give zero standard deviation.
+func TestNumericUncertainForms(t *testing.T) {
+	cases := numericCases0()
+	cases = append(cases, numericCases1()...)
+	cases = append(cases, numericCases2()...)
+	cases = append(cases, numericCases3()...)
+	cases = append(cases, numericCases4()...)
+	cases = append(cases, numericCases5()...)
+	cases = append(cases, numericCases6()...)
+	cases = append(cases, numericCases7()...)
+	cases = append(cases, numericCases8()...)
 	for _, tc := range cases {
 		want, err := tc.plain(tc.vals)
 		if err != nil {
