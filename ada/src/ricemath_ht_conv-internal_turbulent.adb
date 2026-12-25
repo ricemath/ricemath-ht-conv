@@ -244,8 +244,8 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
    end Petukhov_Friction_Factor;
 
    function Haaland_Friction_Factor
-     (Re, Rel_Roughness : U.Measured;
-      Corr              : U.Correlation := U.No_Correlation) return U.Result
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
    is
       P : constant Estimate_Result :=
         Haaland_Friction_Factor (Re.Value, Rel_Roughness.Value);
@@ -260,8 +260,7 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
          T    : constant Real := Powf (Rr / C (3.7), C (1.11));
          S    : constant Real := T + C (6.9) / Re.Value;
          K    : constant Real := -C (1.8) / (Ln (C (10.0)) * S);
-         D_Re : constant Real :=
-           K * (-(C (6.9) / (Re.Value * Re.Value)));
+         D_Re : constant Real := K * (-(C (6.9) / (Re.Value * Re.Value)));
          D_Rr : constant Real :=
            (if Rr > Zero then K * (C (1.11) * T / Rr) else Zero);
          F    : constant Real := -(Two * Fd) / Y;
@@ -280,8 +279,8 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
    end Haaland_Friction_Factor;
 
    function Swamee_Jain_Friction_Factor
-     (Re, Rel_Roughness : U.Measured;
-      Corr              : U.Correlation := U.No_Correlation) return U.Result
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
    is
       P : constant Estimate_Result :=
         Swamee_Jain_Friction_Factor (Re.Value, Rel_Roughness.Value);
@@ -297,8 +296,7 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
          L10  : constant Real := Ln (C (10.0));
          B    : constant Real := Ln (A) / L10;
          F    : constant Real := -(Two * Fd) / B;
-         D_Re : constant Real :=
-           F * ((-(C (0.9) * W) / Re.Value) / (A * L10));
+         D_Re : constant Real := F * ((-(C (0.9) * W) / Re.Value) / (A * L10));
          D_Rr : constant Real := F * ((One / C (3.7)) / (A * L10));
       begin
          return

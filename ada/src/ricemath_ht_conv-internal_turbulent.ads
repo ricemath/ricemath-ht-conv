@@ -47,9 +47,9 @@ is
       return U.Result;
    function Petukhov_Friction_Factor (Re : U.Measured) return U.Result;
    function Haaland_Friction_Factor
-     (Re, Rel_Roughness : U.Measured;
-      Corr              : U.Correlation := U.No_Correlation) return U.Result;
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
    function Swamee_Jain_Friction_Factor
-     (Re, Rel_Roughness : U.Measured;
-      Corr              : U.Correlation := U.No_Correlation) return U.Result;
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Internal_Turbulent;

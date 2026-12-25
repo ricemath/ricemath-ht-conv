@@ -166,7 +166,8 @@ begin
 
    --  Near the limit, and the plain errors that stay errors.
    declare
-      P  : constant Result := It.Petukhov_Friction_Factor (Measure (3030.0, 20.0));
+      P  : constant Result :=
+        It.Petukhov_Friction_Factor (Measure (3030.0, 20.0));
       D  : constant Result :=
         It.Dittus_Boelter_Nusselt
           (Measure (1.01E4, 100.0), Measure (4.0, 0.1), From_Fluid);
