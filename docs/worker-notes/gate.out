@@ -3635,3 +3635,56 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:03.37
+PASS header coverage
+PASS replay f64
+PASS replay f32
+PASS phase change replay f64
+PASS phase change replay f32
+PASS phase change invalid input
+PASS errors
+PASS plain overloads not ambiguous
+PASS uncertain replay
+PASS readme uncertain example
+PASS uncertain warnings and errors
+PASS four threads
+PASS version
+
+== C#: NuGet package for this platform, metadata, and replay from the local package
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/csharp/src/RiceMath.HtConv.csproj (in 159 ms).
+  RiceMath.HtConv -> /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/csharp/RiceMath.HtConv/bin/Release/net10.0/RiceMath.HtConv.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/csharp-pkg/RiceMath.HtConv.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/csharp/package-tests/RiceMath.HtConv.PackageTests.csproj (in 360 ms).
+  RiceMath.HtConv.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/csharp/RiceMath.HtConv.PackageTests/bin/Release/net10.0/RiceMath.HtConv.PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.21
+PASS header coverage
+PASS replay f64
+PASS replay f32
+PASS phase change replay f64
+PASS phase change replay f32
+PASS phase change invalid input
+PASS errors
+PASS plain overloads not ambiguous
+PASS uncertain replay
+PASS readme uncertain example
+PASS uncertain warnings and errors
+PASS four threads
+PASS version
+
+== C library: C99 smoke test
+607 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.02s
+types check: 5 exports, 11 declarations, 77 members match
