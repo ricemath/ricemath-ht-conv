@@ -38,8 +38,12 @@ is
    --  Overloads for numbers with an uncertainty (see Uncertain): one Measured
    --  for each input and an optional Correlation. The value has the bits of
    --  the plain result; the plain errors stay. The gradient is the closed
-   --  form of each term. Zukauskas has no Ada form yet (seam analysis).
+   --  form of each term. Zukauskas joins the forms of a near seam.
    package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Zukauskas_Cylinder_Nusselt
+     (Re, Pr, Pr_Wall : U.Measured;
+      Corr            : U.Correlation := U.No_Correlation)
+      return U.Result;
    function Whitaker_Sphere_Nusselt
      (Re, Pr, Viscosity_Ratio : U.Measured;
       Corr                    : U.Correlation := U.No_Correlation)

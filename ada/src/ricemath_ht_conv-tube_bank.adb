@@ -355,7 +355,7 @@ package body Ricemath_Ht_Conv.Tube_Bank is
       Own_Low : constant Boolean := St_Over_Sl.Value < C (2.0);
       On      : array (0 .. 3) of Boolean := [others => False];
       Step    : Real := Zero;
-      Seam    : String (1 .. 11) := (others => ' ');
+      Seam    : String (1 .. 11) := [others => ' '];
       Seam_Len : Natural := 0;
       Seam_At : constant array (0 .. 2) of Long_Float :=
         [100.0, 1000.0, 2.0E5];

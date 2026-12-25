@@ -283,12 +283,13 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
       end Form;
 
       --  Standard deviation of Gz, from the exact gradient of Gz.
+      function Gz_Std_Dev return Real;
       function Gz_Std_Dev return Real is
-         G  : constant Real_Array (1 .. 3) :=
+         G  : constant U.Real_Array (1 .. 3) :=
            [Pr.Value * D_Over_L.Value,
             Re.Value * D_Over_L.Value,
             Re.Value * Pr.Value];
-         Sd : constant Real_Array (1 .. 3) :=
+         Sd : constant U.Real_Array (1 .. 3) :=
            [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev];
          Sum : Real := Zero;
       begin

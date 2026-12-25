@@ -47,6 +47,10 @@ is
    function Hausen_Nusselt
      (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+   --  Shah entry mean Nu; near a seam (Gz 200, 1/0.03) the Gz std_dev decides.
+   function Shah_Entry_Mean_Nusselt_T
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
    --  Sieder-Tate (Nu=1.86 g, so each slope is a power of its input).
    function Sieder_Tate_Laminar_Nusselt
      (Re, Pr, D_Over_L, Viscosity_Ratio : U.Measured;
