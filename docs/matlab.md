@@ -167,8 +167,10 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`colebrook_friction_factor`](#colebrook_friction_factor) | `rm_htconv_colebrook_friction_factor` | `re, rel_roughness` |
 | [`concentric_cylinders_conductivity_ratio`](#concentric_cylinders_conductivity_ratio) | `rm_htconv_concentric_cylinders_conductivity_ratio` | `ra, pr, diameter_ratio` |
 | [`concentric_spheres_conductivity_ratio`](#concentric_spheres_conductivity_ratio) | `rm_htconv_concentric_spheres_conductivity_ratio` | `ra, pr, diameter_ratio` |
+| [`condensate_flow_per_width`](#condensate_flow_per_width) | `rm_htconv_condensate_flow_per_width` | `mean_coefficient, delta_t, length, latent_heat` |
 | [`dittus_boelter_nusselt`](#dittus_boelter_nusselt) | `rm_htconv_dittus_boelter_nusselt` | `re, pr, heat_flow` |
 | [`fand_cylinder_nusselt`](#fand_cylinder_nusselt) | `rm_htconv_fand_cylinder_nusselt` | `re, pr` |
+| [`film_reynolds_number`](#film_reynolds_number) | `rm_htconv_film_reynolds_number` | `flow, liquid_viscosity` |
 | [`flat_plate_laminar_average_nusselt`](#flat_plate_laminar_average_nusselt) | `rm_htconv_flat_plate_laminar_average_nusselt` | `re, pr` |
 | [`flat_plate_laminar_heat_flux_local_nusselt`](#flat_plate_laminar_heat_flux_local_nusselt) | `rm_htconv_flat_plate_laminar_heat_flux_local_nusselt` | `re, pr` |
 | [`flat_plate_laminar_local_nusselt`](#flat_plate_laminar_local_nusselt) | `rm_htconv_flat_plate_laminar_local_nusselt` | `re, pr` |
@@ -182,16 +184,22 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`hollands_horizontal_enclosure_nusselt`](#hollands_horizontal_enclosure_nusselt) | `rm_htconv_hollands_horizontal_enclosure_nusselt` | `ra` |
 | [`horizontal_plate_lower_hot_nusselt`](#horizontal_plate_lower_hot_nusselt) | `rm_htconv_horizontal_plate_lower_hot_nusselt` | `ra` |
 | [`horizontal_plate_upper_hot_nusselt`](#horizontal_plate_upper_hot_nusselt) | `rm_htconv_horizontal_plate_upper_hot_nusselt` | `ra` |
+| [`inclined_plate_gravity`](#inclined_plate_gravity) | `rm_htconv_inclined_plate_gravity` | `g, angle` |
 | [`kuehn_goldstein_horizontal_cylinder_nusselt`](#kuehn_goldstein_horizontal_cylinder_nusselt) | `rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt` | `ra, pr` |
 | [`lyon_nusselt`](#lyon_nusselt) | `rm_htconv_lyon_nusselt` | `pe` |
 | [`macgregor_emery_vertical_enclosure_nusselt`](#macgregor_emery_vertical_enclosure_nusselt) | `rm_htconv_macgregor_emery_vertical_enclosure_nusselt` | `ra, pr, h_over_l` |
 | [`mixed_convection_nusselt`](#mixed_convection_nusselt) | `rm_htconv_mixed_convection_nusselt` | `nu_forced, nu_natural, exponent, assisting` |
+| [`nusselt_film_condensation_plate`](#nusselt_film_condensation_plate) | `rm_htconv_nusselt_film_condensation_plate` | `rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t` |
+| [`nusselt_film_local_coefficient`](#nusselt_film_local_coefficient) | `rm_htconv_nusselt_film_local_coefficient` | `rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t` |
+| [`nusselt_film_thickness`](#nusselt_film_thickness) | `rm_htconv_nusselt_film_thickness` | `rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t` |
 | [`perkins_leppert_cylinder_nusselt`](#perkins_leppert_cylinder_nusselt) | `rm_htconv_perkins_leppert_cylinder_nusselt` | `re, pr, viscosity_ratio` |
 | [`petukhov_friction_factor`](#petukhov_friction_factor) | `rm_htconv_petukhov_friction_factor` | `re` |
 | [`petukhov_nusselt`](#petukhov_nusselt) | `rm_htconv_petukhov_nusselt` | `re, pr, fd` |
 | [`popiel_churchill_vertical_cylinder_nusselt`](#popiel_churchill_vertical_cylinder_nusselt) | `rm_htconv_popiel_churchill_vertical_cylinder_nusselt` | `ra, pr, l_over_d` |
 | [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter) | `rm_htconv_rectangular_hydraulic_diameter` | `width, height` |
 | [`richardson_number`](#richardson_number) | `rm_htconv_richardson_number` | `gr, re` |
+| [`rohsenow_excess_temperature`](#rohsenow_excess_temperature) | `rm_htconv_rohsenow_excess_temperature` | `rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux` |
+| [`rohsenow_heat_flux`](#rohsenow_heat_flux) | `rm_htconv_rohsenow_heat_flux` | `rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t` |
 | [`sanitjai_goldstein_cylinder_nusselt`](#sanitjai_goldstein_cylinder_nusselt) | `rm_htconv_sanitjai_goldstein_cylinder_nusselt` | `re, pr` |
 | [`seban_shimazaki_nusselt`](#seban_shimazaki_nusselt) | `rm_htconv_seban_shimazaki_nusselt` | `pe` |
 | [`shah_entry_mean_nusselt_t`](#shah_entry_mean_nusselt_t) | `rm_htconv_shah_entry_mean_nusselt_t` | `re, pr, d_over_l` |
@@ -206,6 +214,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`unheated_start_turbulent_factor`](#unheated_start_turbulent_factor) | `rm_htconv_unheated_start_turbulent_factor` | `xi_over_x` |
 | [`vdi_laminar_mean_nusselt_t`](#vdi_laminar_mean_nusselt_t) | `rm_htconv_vdi_laminar_mean_nusselt_t` | `re, pr, d_over_l` |
 | [`whitaker_sphere_nusselt`](#whitaker_sphere_nusselt) | `rm_htconv_whitaker_sphere_nusselt` | `re, pr, viscosity_ratio` |
+| [`zuber_critical_heat_flux`](#zuber_critical_heat_flux) | `rm_htconv_zuber_critical_heat_flux` | `rl, rv, ml, kl, cpl, hfg, st, g, constant` |
 | [`zukauskas_cylinder_nusselt`](#zukauskas_cylinder_nusselt) | `rm_htconv_zukauskas_cylinder_nusselt` | `re, pr, pr_wall` |
 | [`zukauskas_row_correction`](#zukauskas_row_correction) | `rm_htconv_zukauskas_row_correction` | `layout, rows` |
 | [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt) | `rm_htconv_zukauskas_tube_bank_nusselt` | `layout, re, pr, pr_wall, st_over_sl` |

@@ -42,7 +42,7 @@ end
 %! assert(ricemath.htconv.version(), tok{1});
 %!test
 %! names = ricemath_htconv_mex('functions');
-%! assert(numel(names), 62);
+%! assert(numel(names), 71);
 %! for k = 1:numel(names)
 %!   assert(~isempty(which(['ricemath.htconv.' names{k}])), names{k});
 %! end
