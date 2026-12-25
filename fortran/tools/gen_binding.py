@@ -426,10 +426,14 @@ def _measured_cases(base: list, ufuncs: dict) -> list:
                     ex.append(f"m({k})" if prec == "f64" else f"m32({k})")
                 else:
                     ex.append(f"int(v({k}), c_int32_t)")
-            out.append("      if (.not. single) then" if prec == "f64" else "      else")
-            out.append(f"        call {fname}({', '.join(ex)}, &")
             r, c = ("r64", "corr") if prec == "f64" else ("r32", "c32")
-            out.append(f"            {r}, status, detail, {c})")
+            out.extend(
+                (
+                    "      if (.not. single) then" if prec == "f64" else "      else",
+                    f"        call {fname}({', '.join(ex)}, &",
+                    f"            {r}, status, detail, {c})",
+                )
+            )
         out.append("      end if")
     return out
 
