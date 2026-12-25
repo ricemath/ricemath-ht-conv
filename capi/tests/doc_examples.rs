@@ -2,26 +2,17 @@
 //! the text block that follows it.
 #![cfg(all(unix, not(target_env = "musl")))]
 
-#[cfg(unix)]
 use std::fs;
-#[cfg(unix)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 mod tool_present;
 use tool_present::tool_present;
 
-#[cfg(unix)]
-mod tool_present;
-#[cfg(unix)]
-use tool_present::tool_present;
-
-#[cfg(unix)]
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-#[cfg(unix)]
 /// Pairs of (c source, expected output): a `c` block directly followed by a `text` block.
 fn pairs(page: &str) -> Vec<(String, String)> {
     let mut blocks: Vec<(String, String, usize, usize)> = Vec::new();
@@ -48,7 +39,6 @@ fn pairs(page: &str) -> Vec<(String, String)> {
     out
 }
 
-#[cfg(unix)]
 fn library() -> std::io::Result<PathBuf> {
     let lib = root().join("target/release/libricemath_ht_conv_capi.a");
     if !lib.exists() {
@@ -70,13 +60,8 @@ fn library() -> std::io::Result<PathBuf> {
     Ok(lib)
 }
 
-#[cfg(unix)]
-#[cfg(not(target_env = "musl"))]
 #[test]
 fn c_api_page_examples_print_what_the_page_shows() {
-    if !tool_present("cc", "--version") {
-        return;
-    }
     if !tool_present("cc", "--version") {
         return;
     }
