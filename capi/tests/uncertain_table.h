@@ -7,6 +7,15 @@ FN(colburn_nusselt, 2, N)
 FN(petukhov_nusselt, 3, N)
 FN(hausen_nusselt, 3, N)
 FN(sieder_tate_laminar_nusselt, 4, N)
+FN(rohsenow_heat_flux, 11, N)
+FN(rohsenow_excess_temperature, 11, N)
+FN(zuber_critical_heat_flux, 9, N)
+FN(nusselt_film_thickness, 10, N)
+FN(nusselt_film_local_coefficient, 10, N)
+FN(nusselt_film_condensation_plate, 10, N)
+FN(condensate_flow_per_width, 4, N)
+FN(film_reynolds_number, 2, N)
+FN(inclined_plate_gravity, 2, N)
 FN(flat_plate_laminar_local_nusselt, 2, N)
 FN(flat_plate_laminar_average_nusselt, 2, N)
 FN(flat_plate_turbulent_local_nusselt, 2, N)
@@ -69,6 +78,15 @@ FN(annular_fin_efficiency_convective_tip, 3, N)
     { "petukhov_nusselt", 3, plain_petukhov_nusselt, u_petukhov_nusselt, prop_petukhov_nusselt }, \
     { "hausen_nusselt", 3, plain_hausen_nusselt, u_hausen_nusselt, prop_hausen_nusselt }, \
     { "sieder_tate_laminar_nusselt", 4, plain_sieder_tate_laminar_nusselt, u_sieder_tate_laminar_nusselt, prop_sieder_tate_laminar_nusselt }, \
+    { "rohsenow_heat_flux", 11, plain_rohsenow_heat_flux, u_rohsenow_heat_flux, prop_rohsenow_heat_flux }, \
+    { "rohsenow_excess_temperature", 11, plain_rohsenow_excess_temperature, u_rohsenow_excess_temperature, prop_rohsenow_excess_temperature }, \
+    { "zuber_critical_heat_flux", 9, plain_zuber_critical_heat_flux, u_zuber_critical_heat_flux, prop_zuber_critical_heat_flux }, \
+    { "nusselt_film_thickness", 10, plain_nusselt_film_thickness, u_nusselt_film_thickness, prop_nusselt_film_thickness }, \
+    { "nusselt_film_local_coefficient", 10, plain_nusselt_film_local_coefficient, u_nusselt_film_local_coefficient, prop_nusselt_film_local_coefficient }, \
+    { "nusselt_film_condensation_plate", 10, plain_nusselt_film_condensation_plate, u_nusselt_film_condensation_plate, prop_nusselt_film_condensation_plate }, \
+    { "condensate_flow_per_width", 4, plain_condensate_flow_per_width, u_condensate_flow_per_width, prop_condensate_flow_per_width }, \
+    { "film_reynolds_number", 2, plain_film_reynolds_number, u_film_reynolds_number, prop_film_reynolds_number }, \
+    { "inclined_plate_gravity", 2, plain_inclined_plate_gravity, u_inclined_plate_gravity, prop_inclined_plate_gravity }, \
     { "flat_plate_laminar_local_nusselt", 2, plain_flat_plate_laminar_local_nusselt, u_flat_plate_laminar_local_nusselt, prop_flat_plate_laminar_local_nusselt }, \
     { "flat_plate_laminar_average_nusselt", 2, plain_flat_plate_laminar_average_nusselt, u_flat_plate_laminar_average_nusselt, prop_flat_plate_laminar_average_nusselt }, \
     { "flat_plate_turbulent_local_nusselt", 2, plain_flat_plate_turbulent_local_nusselt, u_flat_plate_turbulent_local_nusselt, prop_flat_plate_turbulent_local_nusselt }, \
