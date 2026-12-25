@@ -90,6 +90,12 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 /// - [`catton_vertical_enclosure_nusselt`](crate::catton_vertical_enclosure_nusselt):
 ///   natural convection in a plane vertical cavity.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Raithby and Hollands (1975), missing (not read).
+/// - Method inside the function: [docs/methods/annulus.md#concentric_cylinders_conductivity_ratio](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/annulus.md#concentric_cylinders_conductivity_ratio).
+/// - Status: not complete: no source with a locator was read.
 pub fn concentric_cylinders_conductivity_ratio<T: Float>(
     ra: T,
     pr: T,
@@ -153,6 +159,12 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 /// - [`churchill_sphere_natural_nusselt`](crate::churchill_sphere_natural_nusselt):
 ///   natural convection from a single sphere in open fluid.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Raithby and Hollands (1975), missing (not read).
+/// - Method inside the function: [docs/methods/annulus.md#concentric_spheres_conductivity_ratio](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/annulus.md#concentric_spheres_conductivity_ratio).
+/// - Status: not complete: no source with a locator was read.
 pub fn concentric_spheres_conductivity_ratio<T: Float>(
     ra: T,
     pr: T,

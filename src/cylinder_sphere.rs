@@ -93,6 +93,13 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// - [`churchill_chu_horizontal_cylinder_nusselt`](crate::churchill_chu_horizontal_cylinder_nusselt):
 ///   natural convection from a horizontal cylinder.
 /// - Reading aid, not a source: [Churchill–Bernstein equation](https://en.wikipedia.org/wiki/Churchill–Bernstein_equation) on English Wikipedia.
+///
+/// # References
+///
+/// - Churchill and Bernstein (1977), eq. (7.65), p. 390 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Lienhard and Lienhard (2024), eq. (7.65), p. 390 (read directly).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#churchill_bernstein_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#churchill_bernstein_cylinder_nusselt).
+/// - Status: complete.
 pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -144,6 +151,12 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
 /// - [`zukauskas_tube_bank_nusselt`](crate::zukauskas_tube_bank_nusselt): a bank of tubes.
 /// - [`whitaker_sphere_nusselt`]: forced flow over a sphere.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Žukauskas (1972), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#zukauskas_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#zukauskas_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn zukauskas_cylinder_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -207,6 +220,12 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
 /// - [`churchill_sphere_natural_nusselt`](crate::churchill_sphere_natural_nusselt):
 ///   a sphere in natural convection.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Whitaker (1972), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#whitaker_sphere_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#whitaker_sphere_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn whitaker_sphere_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -243,6 +262,12 @@ pub fn whitaker_sphere_nusselt<T: Float>(
 /// # See also
 /// [`perkins_leppert_cylinder_nusselt`] for a viscosity correction.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Fand (1965), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#fand_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#fand_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -271,6 +296,12 @@ pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Erro
 /// # See also
 /// [`whitaker_sphere_nusselt`] uses the same viscosity ratio for a sphere.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Perkins and Leppert (1964), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#perkins_leppert_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#perkins_leppert_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn perkins_leppert_cylinder_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -306,6 +337,12 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(
 /// # See also
 /// [`fand_cylinder_nusselt`] for another cylinder cross-flow form.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Sanitjai and Goldstein (2004), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#sanitjai_goldstein_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#sanitjai_goldstein_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;

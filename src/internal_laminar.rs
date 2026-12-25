@@ -83,6 +83,12 @@ use crate::uncertain::{Analysis, near, seed, uncertain_fn, uncertain_smooth};
 /// - [`sieder_tate_laminar_nusselt`]: includes the bulk-to-wall viscosity ratio.
 /// - [`crate::colburn_nusselt`]: turbulent tube flow instead of laminar entry flow.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#hausen_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#hausen_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -127,6 +133,12 @@ pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>
 /// - [`hausen_nusselt`]: developed velocity profile and a finite fully developed limit.
 /// - [`crate::sieder_tate_turbulent_nusselt`]: viscosity-corrected turbulent tube flow.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Sieder and Tate (1936), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#sieder_tate_laminar_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#sieder_tate_laminar_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn sieder_tate_laminar_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -177,6 +189,12 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 ///
 /// - [`hausen_nusselt`]: developed velocity profile, thermal entry only.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t).
+/// - Status: not complete: no source with a locator was read.
 pub fn vdi_laminar_mean_nusselt_t<T: Float>(
     re: T,
     pr: T,
@@ -225,6 +243,12 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 ///
 /// - [`vdi_laminar_mean_nusselt_t`]: developing velocity and temperature profiles.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t).
+/// - Status: not complete: no source with a locator was read.
 pub fn shah_entry_mean_nusselt_t<T: Float>(
     re: T,
     pr: T,
@@ -272,6 +296,12 @@ pub fn shah_entry_mean_nusselt_t<T: Float>(
 /// - [`shah_london_rectangular_nusselt_h1`]: the constant-heat-flux form.
 /// - [`rectangular_hydraulic_diameter`]: the length scale for `Nu` and `Re`.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_t](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_t).
+/// - Status: not complete: no source with a locator was read.
 pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
@@ -316,6 +346,12 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 /// - [`shah_london_rectangular_nusselt_t`]: the constant-wall-temperature form.
 /// - [`rectangular_hydraulic_diameter`]: the length scale for `Nu` and `Re`.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_h1](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_h1).
+/// - Status: not complete: no source with a locator was read.
 pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
     check_input("aspect", aspect, true)?;
     if aspect > T::ONE {
@@ -362,6 +398,11 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
 ///   temperature.
 /// - [`shah_london_rectangular_nusselt_h1`]: fully developed Nusselt number at constant heat flux.
 /// - Reading aid, not a source: [hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter) on English Wikipedia.
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/internal_laminar.md#rectangular_hydraulic_diameter](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#rectangular_hydraulic_diameter).
+/// - Status: complete.
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_input("width", width, false)?;
     check_input("height", height, false)?;
