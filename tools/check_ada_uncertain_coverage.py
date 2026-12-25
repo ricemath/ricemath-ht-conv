@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """List the htconv functions that have an uncertainty form in C but none in ada/.
 
 Usage: check_ada_uncertain_coverage.py [HEADER] [ADA_DIR]
@@ -17,11 +16,11 @@ from pathlib import Path
 NOT_POSSIBLE = {}
 
 C_FORM = re.compile(r"\brm_ht_conv_(\w+?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+(\w+)\b([^;]*?);", re.S | re.I)
+ADA_FUNC = re.compile(r"\bfunction\s+(\w+)\b([^;]*?);", re.DOTALL | re.IGNORECASE)
 
 
 def c_names(header: Path) -> set:
-    """Base names (the _f32 form counts with its f64 form) from the header."""
+    """Return the base names of the header (the _f32 form counts with its f64 form)."""
     return set(C_FORM.findall(header.read_text(encoding="utf-8")))
 
 
@@ -37,12 +36,15 @@ def ada_names(ada_dir: Path) -> set:
 
 
 def missing(header: Path, ada_dir: Path) -> list:
+    """Return the sorted names that have a C form and no Ada form."""
     have = ada_names(ada_dir)
     return sorted(n for n in c_names(header) if n not in have and n not in NOT_POSSIBLE)
 
 
-def main(argv) -> int:
-    header = Path(argv[1]) if len(argv) > 1 else Path("capi/include/ricemath_ht_conv_uncertain_calls.h")
+def main(argv: list) -> int:
+    """Run the check; return the exit code."""
+    default = "capi/include/ricemath_ht_conv_uncertain_calls.h"
+    header = Path(argv[1]) if len(argv) > 1 else Path(default)
     ada_dir = Path(argv[2]) if len(argv) > 2 else Path("ada")
     if not header.is_file() or not ada_dir.is_dir():
         print("usage: check_ada_uncertain_coverage.py [HEADER] [ADA_DIR]", file=sys.stderr)
