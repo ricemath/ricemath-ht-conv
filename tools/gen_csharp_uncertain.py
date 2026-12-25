@@ -11,6 +11,9 @@ HEADER = ROOT / "capi/include/ricemath_ht_conv_uncertain_calls.h"
 PLAIN = ROOT / "csharp/src/HtConv.cs"
 OUT = ROOT / "csharp/src/HtConv.Uncertain.cs"
 NATIVE = ROOT / "csharp/src/Native.Uncertain.cs"
+IN = "in MemoryMarshal.GetReference"
+SPANS = ("ReadOnlySpan<double> value", "ReadOnlySpan<double> stdDev",
+         "ReadOnlySpan<double> correlation")
 
 
 def pascal(name: str) -> str:
@@ -19,8 +22,68 @@ def pascal(name: str) -> str:
 
 
 def choice_arg(typ: str, name: str) -> str:
-    """Return the C expression that turns a fixed choice into an int."""
+    """Return the C# expression that turns a fixed choice into an int."""
     return f"({name} ? 1 : 0)" if typ == "bool" else f"(int){name}"
+
+
+def render(name: str, args: str, header: str, plain: dict[str, str]) -> tuple[str, str]:
+    """Return the C# methods and the native import of one propagate function."""
+    found = re.search(f"rm_ht_conv_{name}_u\\(([^)]*)\\);", header)
+    assert found, name
+    inputs = re.findall(r"const rm_measured \*(\w+)", found.group(1))
+    cname = pascal(name)
+    params = [p.rsplit(" ", 1) for p in plain[cname].split(", ")]
+    choice = [p for p in params if p[0] != "double"]
+    assert len(choice) <= 1, name
+    assert len(params) - len(choice) == len(inputs), name
+    first = bool(choice) and args.startswith("int32_t " + choice[0][1] + ",")
+    last = bool(choice) and not first
+    n = len(inputs)
+    sig = ", ".join(f"Measured {p[1]}" if p[0] == "double" else f"{p[0]} {p[1]}" for p in params)
+    reals = [p[1] for p in params if p[0] == "double"]
+    vals = ", ".join(r + ".Value" for r in reals)
+    devs = ", ".join(r + ".StdDev" for r in reals)
+    decl = [f"{choice[0][0]} {choice[0][1]}"] if choice else []
+    name_c = [choice[0][1]] if choice else []
+    sig_p = ", ".join([*decl, *SPANS] if first else [*SPANS, *decl])
+    call = ", ".join([*name_c, f"[{vals}]", f"[{devs}]", "default"] if first
+                     else [f"[{vals}]", f"[{devs}]", "default", *name_c])
+    names = ", ".join(f'"{i}"' for i in inputs)
+    fixed_arg = ", " + choice_arg(*choice[0]) if last else ""
+    first_arg = choice_arg(*choice[0]) + ", " if first else ""
+    native_call = (f"Native.rm_ht_conv_{name}_propagate({first_arg}{IN}(value), {IN}(stdDev), "
+                   f"in Uncertain.Matrix(correlation), out double outValue, "
+                   f"out double outStdDev, out int note, out gradient[0]{fixed_arg}, "
+                   "ref detail)")
+    methods = f"""
+    /// <summary>The {name} with measured inputs.</summary>
+    /// <returns>The uncertain result.</returns>
+    public static UncertainEstimate {cname}({sig}) =>
+        {cname}Propagate({call});
+
+    /// <summary>The {name} with spans and a correlation matrix (empty for none).</summary>
+    /// <returns>The uncertain result.</returns>
+    public static UncertainEstimate {cname}Propagate({sig_p})
+    {{
+        Uncertain.CheckShape(value, stdDev, correlation, {n});
+        double[] gradient = new double[{n}];
+        NativeDetail detail = default;
+        int status = {native_call};
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] {{ {names} }});
+    }}
+"""
+    nat = ["int choice"] if first else []
+    nat += ["in double value", "in double stdDev", "in double correlation", "out double outValue",
+            "out double outStdDev", "out int note", "out double gradient"]
+    nat += ["int choice"] if last else []
+    nat += ["ref NativeDetail detail"]
+    native = f"""
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] {{ typeof(CallConvCdecl) }})]
+    internal static partial int rm_ht_conv_{name}_propagate({", ".join(nat)});
+"""
+    return methods, native
 
 
 def main() -> None:
@@ -28,73 +91,21 @@ def main() -> None:
     header = HEADER.read_text()
     plain = {m.group(1): m.group(2)
              for m in re.finditer(r"public static Estimate (\w+)\(([^)]*)\)", PLAIN.read_text())}
-    methods, natives = [], []
-    for m in re.finditer(r"int32_t rm_ht_conv_(\w+?)_propagate\(([^)]*)\);", header):
-        name, args = m.group(1), m.group(2)
-        if name.endswith("_f32"):
-            continue
-        found = re.search(f"rm_ht_conv_{name}_u\\(([^)]*)\\);", header)
-        assert found, name
-        inputs = re.findall(r"const rm_measured \*(\w+)", found.group(1))
-        cname = pascal(name)
-        params = [p.rsplit(" ", 1) for p in plain[cname].split(", ")]
-        choice = [p for p in params if p[0] != "double"]
-        assert len(choice) <= 1 and len(params) - len(choice) == len(inputs), name
-        first = bool(choice) and args.startswith("int32_t " + choice[0][1] + ",")
-        n = len(inputs)
-        sig = ", ".join("Measured " + p[1] if p[0] == "double" else f"{p[0]} {p[1]}" for p in params)
-        reals = [p[1] for p in params if p[0] == "double"]
-        vals = ", ".join(r + ".Value" for r in reals)
-        devs = ", ".join(r + ".StdDev" for r in reals)
-        pre = [f"{choice[0][0]} {choice[0][1]}"] if first else []
-        post = [f"{choice[0][0]} {choice[0][1]}"] if choice and not first else []
-        sig_p = ", ".join(pre + ["ReadOnlySpan<double> value", "ReadOnlySpan<double> stdDev",
-                                 "ReadOnlySpan<double> correlation"] + post)
-        call_choice = ", ".join([choice[0][1]] if choice else [])
-        call = ", ".join(([call_choice] if first else []) + [f"[{vals}]", f"[{devs}]", "default"]
-                         + ([call_choice] if post else []))
-        nat_choice = ["int " + "choice"] if choice else []
-        names = ", ".join(f'"{i}"' for i in inputs)
-        fixed_arg = ", " + choice_arg(*choice[0]) if choice and not first else ""
-        first_arg = choice_arg(*choice[0]) + ", " if first else ""
-        methods.append(f"""
-    /// <summary>The {name} with measured inputs.</summary>
-    /// <returns>The uncertain result.</returns>
-    public static UncertainEstimate {cname}({sig}) =>
-        {cname}Propagate({call});
-
-    /// <summary>The {name} with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
-    /// <returns>The uncertain result.</returns>
-    public static UncertainEstimate {cname}Propagate({sig_p})
-    {{
-        Uncertain.CheckShape(value, stdDev, correlation, {n});
-        double[] gradient = new double[{n}];
-        NativeDetail detail = default;
-        int status = Native.rm_ht_conv_{name}_propagate({first_arg}in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0]{fixed_arg}, ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] {{ {names} }});
-    }}
-""")
-        nat_sig = ", ".join(
-            (["int choice"] if first else [])
-            + ["in double value", "in double stdDev", "in double correlation", "out double outValue",
-               "out double outStdDev", "out int note", "out double gradient"]
-            + (["int choice"] if post else [])
-            + ["ref NativeDetail detail"])
-        natives.append(f"""
-    [LibraryImport(Library)]
-    [UnmanagedCallConv(CallConvs = new[] {{ typeof(CallConvCdecl) }})]
-    internal static partial int rm_ht_conv_{name}_propagate({nat_sig});
-""")
+    pairs = [render(m.group(1), m.group(2), header, plain)
+             for m in re.finditer(r"int32_t rm_ht_conv_(\w+?)_propagate\(([^)]*)\);", header)
+             if not m.group(1).endswith("_f32")]
     OUT.write_text(
         "// Generated by tools/gen_csharp_uncertain.py. Do not edit by hand.\n"
         "using System;\nusing System.Runtime.InteropServices;\n\n"
         "namespace RiceMath.HtConv;\n\n"
-        "public static partial class HtConv\n{" + "".join(methods).rstrip("\n") + "\n}\n")
+        "public static partial class HtConv\n{"
+        + "".join(p[0] for p in pairs).rstrip("\n") + "\n}\n")
     NATIVE.write_text(
         "// Generated by tools/gen_csharp_uncertain.py. Do not edit by hand.\n"
         "using System.Runtime.CompilerServices;\nusing System.Runtime.InteropServices;\n\n"
         "namespace RiceMath.HtConv;\n\n"
-        "internal static partial class Native\n{" + "".join(natives).rstrip("\n") + "\n}\n")
+        "internal static partial class Native\n{"
+        + "".join(p[1] for p in pairs).rstrip("\n") + "\n}\n")
 
 
 main()

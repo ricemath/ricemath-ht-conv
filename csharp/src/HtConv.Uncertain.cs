@@ -11,7 +11,7 @@ public static partial class HtConv
     public static UncertainEstimate DittusBoelterNusselt(Measured re, Measured pr, HeatFlow heatFlow) =>
         DittusBoelterNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default, heatFlow);
 
-    /// <summary>The dittus_boelter_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The dittus_boelter_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate DittusBoelterNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, HeatFlow heatFlow)
     {
@@ -19,7 +19,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_dittus_boelter_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], (int)heatFlow, ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The gnielinski_nusselt with measured inputs.</summary>
@@ -27,7 +28,7 @@ public static partial class HtConv
     public static UncertainEstimate GnielinskiNusselt(Measured re, Measured pr, Measured fd) =>
         GnielinskiNusseltPropagate([re.Value, pr.Value, fd.Value], [re.StdDev, pr.StdDev, fd.StdDev], default);
 
-    /// <summary>The gnielinski_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The gnielinski_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate GnielinskiNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -35,7 +36,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_gnielinski_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "fd" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "fd" });
     }
 
     /// <summary>The petukhov_friction_factor with measured inputs.</summary>
@@ -43,7 +45,7 @@ public static partial class HtConv
     public static UncertainEstimate PetukhovFrictionFactor(Measured re) =>
         PetukhovFrictionFactorPropagate([re.Value], [re.StdDev], default);
 
-    /// <summary>The petukhov_friction_factor with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The petukhov_friction_factor with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate PetukhovFrictionFactorPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -51,7 +53,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_petukhov_friction_factor_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re" });
     }
 
     /// <summary>The sieder_tate_turbulent_nusselt with measured inputs.</summary>
@@ -59,7 +62,7 @@ public static partial class HtConv
     public static UncertainEstimate SiederTateTurbulentNusselt(Measured re, Measured pr, Measured viscosityRatio) =>
         SiederTateTurbulentNusseltPropagate([re.Value, pr.Value, viscosityRatio.Value], [re.StdDev, pr.StdDev, viscosityRatio.StdDev], default);
 
-    /// <summary>The sieder_tate_turbulent_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The sieder_tate_turbulent_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate SiederTateTurbulentNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -67,7 +70,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_sieder_tate_turbulent_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "viscosity_ratio" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "viscosity_ratio" });
     }
 
     /// <summary>The colburn_nusselt with measured inputs.</summary>
@@ -75,7 +79,7 @@ public static partial class HtConv
     public static UncertainEstimate ColburnNusselt(Measured re, Measured pr) =>
         ColburnNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The colburn_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The colburn_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ColburnNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -83,7 +87,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_colburn_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The petukhov_nusselt with measured inputs.</summary>
@@ -91,7 +96,7 @@ public static partial class HtConv
     public static UncertainEstimate PetukhovNusselt(Measured re, Measured pr, Measured fd) =>
         PetukhovNusseltPropagate([re.Value, pr.Value, fd.Value], [re.StdDev, pr.StdDev, fd.StdDev], default);
 
-    /// <summary>The petukhov_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The petukhov_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate PetukhovNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -99,7 +104,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_petukhov_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "fd" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "fd" });
     }
 
     /// <summary>The hausen_nusselt with measured inputs.</summary>
@@ -107,7 +113,7 @@ public static partial class HtConv
     public static UncertainEstimate HausenNusselt(Measured re, Measured pr, Measured dOverL) =>
         HausenNusseltPropagate([re.Value, pr.Value, dOverL.Value], [re.StdDev, pr.StdDev, dOverL.StdDev], default);
 
-    /// <summary>The hausen_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The hausen_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate HausenNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -115,7 +121,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_hausen_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "d_over_l" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "d_over_l" });
     }
 
     /// <summary>The sieder_tate_laminar_nusselt with measured inputs.</summary>
@@ -123,7 +130,7 @@ public static partial class HtConv
     public static UncertainEstimate SiederTateLaminarNusselt(Measured re, Measured pr, Measured dOverL, Measured viscosityRatio) =>
         SiederTateLaminarNusseltPropagate([re.Value, pr.Value, dOverL.Value, viscosityRatio.Value], [re.StdDev, pr.StdDev, dOverL.StdDev, viscosityRatio.StdDev], default);
 
-    /// <summary>The sieder_tate_laminar_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The sieder_tate_laminar_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate SiederTateLaminarNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -131,7 +138,8 @@ public static partial class HtConv
         double[] gradient = new double[4];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_sieder_tate_laminar_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "d_over_l", "viscosity_ratio" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "d_over_l", "viscosity_ratio" });
     }
 
     /// <summary>The flat_plate_laminar_local_nusselt with measured inputs.</summary>
@@ -139,7 +147,7 @@ public static partial class HtConv
     public static UncertainEstimate FlatPlateLaminarLocalNusselt(Measured re, Measured pr) =>
         FlatPlateLaminarLocalNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The flat_plate_laminar_local_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The flat_plate_laminar_local_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FlatPlateLaminarLocalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -147,7 +155,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_flat_plate_laminar_local_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The flat_plate_laminar_average_nusselt with measured inputs.</summary>
@@ -155,7 +164,7 @@ public static partial class HtConv
     public static UncertainEstimate FlatPlateLaminarAverageNusselt(Measured re, Measured pr) =>
         FlatPlateLaminarAverageNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The flat_plate_laminar_average_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The flat_plate_laminar_average_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FlatPlateLaminarAverageNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -163,7 +172,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_flat_plate_laminar_average_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The flat_plate_turbulent_local_nusselt with measured inputs.</summary>
@@ -171,7 +181,7 @@ public static partial class HtConv
     public static UncertainEstimate FlatPlateTurbulentLocalNusselt(Measured re, Measured pr) =>
         FlatPlateTurbulentLocalNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The flat_plate_turbulent_local_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The flat_plate_turbulent_local_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FlatPlateTurbulentLocalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -179,7 +189,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_flat_plate_turbulent_local_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The flat_plate_mixed_average_nusselt with measured inputs.</summary>
@@ -187,7 +198,7 @@ public static partial class HtConv
     public static UncertainEstimate FlatPlateMixedAverageNusselt(Measured re, Measured pr, Measured reC) =>
         FlatPlateMixedAverageNusseltPropagate([re.Value, pr.Value, reC.Value], [re.StdDev, pr.StdDev, reC.StdDev], default);
 
-    /// <summary>The flat_plate_mixed_average_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The flat_plate_mixed_average_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FlatPlateMixedAverageNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -195,7 +206,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_flat_plate_mixed_average_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "re_c" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "re_c" });
     }
 
     /// <summary>The churchill_ozoe_flat_plate_local_nusselt with measured inputs.</summary>
@@ -203,7 +215,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillOzoeFlatPlateLocalNusselt(Measured re, Measured pr) =>
         ChurchillOzoeFlatPlateLocalNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_ozoe_flat_plate_local_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_ozoe_flat_plate_local_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillOzoeFlatPlateLocalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -211,7 +223,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_ozoe_flat_plate_local_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The churchill_bernstein_cylinder_nusselt with measured inputs.</summary>
@@ -219,7 +232,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillBernsteinCylinderNusselt(Measured re, Measured pr) =>
         ChurchillBernsteinCylinderNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_bernstein_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_bernstein_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillBernsteinCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -227,7 +240,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_bernstein_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The zukauskas_cylinder_nusselt with measured inputs.</summary>
@@ -235,7 +249,7 @@ public static partial class HtConv
     public static UncertainEstimate ZukauskasCylinderNusselt(Measured re, Measured pr, Measured prWall) =>
         ZukauskasCylinderNusseltPropagate([re.Value, pr.Value, prWall.Value], [re.StdDev, pr.StdDev, prWall.StdDev], default);
 
-    /// <summary>The zukauskas_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The zukauskas_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ZukauskasCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -243,7 +257,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_zukauskas_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "pr_wall" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "pr_wall" });
     }
 
     /// <summary>The whitaker_sphere_nusselt with measured inputs.</summary>
@@ -251,7 +266,7 @@ public static partial class HtConv
     public static UncertainEstimate WhitakerSphereNusselt(Measured re, Measured pr, Measured viscosityRatio) =>
         WhitakerSphereNusseltPropagate([re.Value, pr.Value, viscosityRatio.Value], [re.StdDev, pr.StdDev, viscosityRatio.StdDev], default);
 
-    /// <summary>The whitaker_sphere_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The whitaker_sphere_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate WhitakerSphereNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -259,7 +274,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_whitaker_sphere_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "viscosity_ratio" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "viscosity_ratio" });
     }
 
     /// <summary>The churchill_chu_vertical_plate_nusselt with measured inputs.</summary>
@@ -267,7 +283,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillChuVerticalPlateNusselt(Measured ra, Measured pr) =>
         ChurchillChuVerticalPlateNusseltPropagate([ra.Value, pr.Value], [ra.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_chu_vertical_plate_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_chu_vertical_plate_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillChuVerticalPlateNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -275,7 +291,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_chu_vertical_plate_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr" });
     }
 
     /// <summary>The churchill_chu_vertical_plate_laminar_nusselt with measured inputs.</summary>
@@ -283,7 +300,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillChuVerticalPlateLaminarNusselt(Measured ra, Measured pr) =>
         ChurchillChuVerticalPlateLaminarNusseltPropagate([ra.Value, pr.Value], [ra.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_chu_vertical_plate_laminar_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_chu_vertical_plate_laminar_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillChuVerticalPlateLaminarNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -291,7 +308,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_chu_vertical_plate_laminar_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr" });
     }
 
     /// <summary>The churchill_chu_horizontal_cylinder_nusselt with measured inputs.</summary>
@@ -299,7 +317,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillChuHorizontalCylinderNusselt(Measured ra, Measured pr) =>
         ChurchillChuHorizontalCylinderNusseltPropagate([ra.Value, pr.Value], [ra.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_chu_horizontal_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_chu_horizontal_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillChuHorizontalCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -307,7 +325,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_chu_horizontal_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr" });
     }
 
     /// <summary>The churchill_sphere_natural_nusselt with measured inputs.</summary>
@@ -315,7 +334,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillSphereNaturalNusselt(Measured ra, Measured pr) =>
         ChurchillSphereNaturalNusseltPropagate([ra.Value, pr.Value], [ra.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_sphere_natural_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_sphere_natural_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillSphereNaturalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -323,7 +342,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_sphere_natural_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr" });
     }
 
     /// <summary>The horizontal_plate_upper_hot_nusselt with measured inputs.</summary>
@@ -331,7 +351,7 @@ public static partial class HtConv
     public static UncertainEstimate HorizontalPlateUpperHotNusselt(Measured ra) =>
         HorizontalPlateUpperHotNusseltPropagate([ra.Value], [ra.StdDev], default);
 
-    /// <summary>The horizontal_plate_upper_hot_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The horizontal_plate_upper_hot_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate HorizontalPlateUpperHotNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -339,7 +359,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_horizontal_plate_upper_hot_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra" });
     }
 
     /// <summary>The horizontal_plate_lower_hot_nusselt with measured inputs.</summary>
@@ -347,7 +368,7 @@ public static partial class HtConv
     public static UncertainEstimate HorizontalPlateLowerHotNusselt(Measured ra) =>
         HorizontalPlateLowerHotNusseltPropagate([ra.Value], [ra.StdDev], default);
 
-    /// <summary>The horizontal_plate_lower_hot_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The horizontal_plate_lower_hot_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate HorizontalPlateLowerHotNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -355,7 +376,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_horizontal_plate_lower_hot_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra" });
     }
 
     /// <summary>The hollands_horizontal_enclosure_nusselt with measured inputs.</summary>
@@ -363,7 +385,7 @@ public static partial class HtConv
     public static UncertainEstimate HollandsHorizontalEnclosureNusselt(Measured ra) =>
         HollandsHorizontalEnclosureNusseltPropagate([ra.Value], [ra.StdDev], default);
 
-    /// <summary>The hollands_horizontal_enclosure_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The hollands_horizontal_enclosure_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate HollandsHorizontalEnclosureNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -371,7 +393,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_hollands_horizontal_enclosure_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra" });
     }
 
     /// <summary>The globe_dropkin_horizontal_enclosure_nusselt with measured inputs.</summary>
@@ -379,7 +402,7 @@ public static partial class HtConv
     public static UncertainEstimate GlobeDropkinHorizontalEnclosureNusselt(Measured ra, Measured pr) =>
         GlobeDropkinHorizontalEnclosureNusseltPropagate([ra.Value, pr.Value], [ra.StdDev, pr.StdDev], default);
 
-    /// <summary>The globe_dropkin_horizontal_enclosure_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The globe_dropkin_horizontal_enclosure_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate GlobeDropkinHorizontalEnclosureNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -387,7 +410,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_globe_dropkin_horizontal_enclosure_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr" });
     }
 
     /// <summary>The catton_vertical_enclosure_nusselt with measured inputs.</summary>
@@ -395,7 +419,7 @@ public static partial class HtConv
     public static UncertainEstimate CattonVerticalEnclosureNusselt(Measured ra, Measured pr, Measured hOverL) =>
         CattonVerticalEnclosureNusseltPropagate([ra.Value, pr.Value, hOverL.Value], [ra.StdDev, pr.StdDev, hOverL.StdDev], default);
 
-    /// <summary>The catton_vertical_enclosure_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The catton_vertical_enclosure_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate CattonVerticalEnclosureNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -403,7 +427,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_catton_vertical_enclosure_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr", "h_over_l" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr", "h_over_l" });
     }
 
     /// <summary>The macgregor_emery_vertical_enclosure_nusselt with measured inputs.</summary>
@@ -411,7 +436,7 @@ public static partial class HtConv
     public static UncertainEstimate MacgregorEmeryVerticalEnclosureNusselt(Measured ra, Measured pr, Measured hOverL) =>
         MacgregorEmeryVerticalEnclosureNusseltPropagate([ra.Value, pr.Value, hOverL.Value], [ra.StdDev, pr.StdDev, hOverL.StdDev], default);
 
-    /// <summary>The macgregor_emery_vertical_enclosure_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The macgregor_emery_vertical_enclosure_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate MacgregorEmeryVerticalEnclosureNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -419,7 +444,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_macgregor_emery_vertical_enclosure_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr", "h_over_l" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr", "h_over_l" });
     }
 
     /// <summary>The concentric_cylinders_conductivity_ratio with measured inputs.</summary>
@@ -427,7 +453,7 @@ public static partial class HtConv
     public static UncertainEstimate ConcentricCylindersConductivityRatio(Measured ra, Measured pr, Measured diameterRatio) =>
         ConcentricCylindersConductivityRatioPropagate([ra.Value, pr.Value, diameterRatio.Value], [ra.StdDev, pr.StdDev, diameterRatio.StdDev], default);
 
-    /// <summary>The concentric_cylinders_conductivity_ratio with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The concentric_cylinders_conductivity_ratio with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ConcentricCylindersConductivityRatioPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -435,7 +461,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_concentric_cylinders_conductivity_ratio_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr", "diameter_ratio" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr", "diameter_ratio" });
     }
 
     /// <summary>The concentric_spheres_conductivity_ratio with measured inputs.</summary>
@@ -443,7 +470,7 @@ public static partial class HtConv
     public static UncertainEstimate ConcentricSpheresConductivityRatio(Measured ra, Measured pr, Measured diameterRatio) =>
         ConcentricSpheresConductivityRatioPropagate([ra.Value, pr.Value, diameterRatio.Value], [ra.StdDev, pr.StdDev, diameterRatio.StdDev], default);
 
-    /// <summary>The concentric_spheres_conductivity_ratio with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The concentric_spheres_conductivity_ratio with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ConcentricSpheresConductivityRatioPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -451,7 +478,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_concentric_spheres_conductivity_ratio_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr", "diameter_ratio" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr", "diameter_ratio" });
     }
 
     /// <summary>The zukauskas_tube_bank_nusselt with measured inputs.</summary>
@@ -459,7 +487,7 @@ public static partial class HtConv
     public static UncertainEstimate ZukauskasTubeBankNusselt(TubeLayout layout, Measured re, Measured pr, Measured prWall, Measured stOverSl) =>
         ZukauskasTubeBankNusseltPropagate(layout, [re.Value, pr.Value, prWall.Value, stOverSl.Value], [re.StdDev, pr.StdDev, prWall.StdDev, stOverSl.StdDev], default);
 
-    /// <summary>The zukauskas_tube_bank_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The zukauskas_tube_bank_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ZukauskasTubeBankNusseltPropagate(TubeLayout layout, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -467,7 +495,8 @@ public static partial class HtConv
         double[] gradient = new double[4];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_zukauskas_tube_bank_nusselt_propagate((int)layout, in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "pr_wall", "st_over_sl" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "pr_wall", "st_over_sl" });
     }
 
     /// <summary>The tube_bank_max_velocity_ratio with measured inputs.</summary>
@@ -475,7 +504,7 @@ public static partial class HtConv
     public static UncertainEstimate TubeBankMaxVelocityRatio(TubeLayout layout, Measured stOverD, Measured slOverD) =>
         TubeBankMaxVelocityRatioPropagate(layout, [stOverD.Value, slOverD.Value], [stOverD.StdDev, slOverD.StdDev], default);
 
-    /// <summary>The tube_bank_max_velocity_ratio with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The tube_bank_max_velocity_ratio with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate TubeBankMaxVelocityRatioPropagate(TubeLayout layout, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -483,7 +512,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_tube_bank_max_velocity_ratio_propagate((int)layout, in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "st_over_d", "sl_over_d" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "st_over_d", "sl_over_d" });
     }
 
     /// <summary>The fand_cylinder_nusselt with measured inputs.</summary>
@@ -491,7 +521,7 @@ public static partial class HtConv
     public static UncertainEstimate FandCylinderNusselt(Measured re, Measured pr) =>
         FandCylinderNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The fand_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The fand_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FandCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -499,7 +529,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_fand_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The perkins_leppert_cylinder_nusselt with measured inputs.</summary>
@@ -507,7 +538,7 @@ public static partial class HtConv
     public static UncertainEstimate PerkinsLeppertCylinderNusselt(Measured re, Measured pr, Measured viscosityRatio) =>
         PerkinsLeppertCylinderNusseltPropagate([re.Value, pr.Value, viscosityRatio.Value], [re.StdDev, pr.StdDev, viscosityRatio.StdDev], default);
 
-    /// <summary>The perkins_leppert_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The perkins_leppert_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate PerkinsLeppertCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -515,7 +546,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_perkins_leppert_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "viscosity_ratio" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "viscosity_ratio" });
     }
 
     /// <summary>The sanitjai_goldstein_cylinder_nusselt with measured inputs.</summary>
@@ -523,7 +555,7 @@ public static partial class HtConv
     public static UncertainEstimate SanitjaiGoldsteinCylinderNusselt(Measured re, Measured pr) =>
         SanitjaiGoldsteinCylinderNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The sanitjai_goldstein_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The sanitjai_goldstein_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate SanitjaiGoldsteinCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -531,7 +563,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_sanitjai_goldstein_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The flat_plate_laminar_heat_flux_local_nusselt with measured inputs.</summary>
@@ -539,7 +572,7 @@ public static partial class HtConv
     public static UncertainEstimate FlatPlateLaminarHeatFluxLocalNusselt(Measured re, Measured pr) =>
         FlatPlateLaminarHeatFluxLocalNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The flat_plate_laminar_heat_flux_local_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The flat_plate_laminar_heat_flux_local_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FlatPlateLaminarHeatFluxLocalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -547,7 +580,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_flat_plate_laminar_heat_flux_local_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The flat_plate_turbulent_heat_flux_local_nusselt with measured inputs.</summary>
@@ -555,7 +589,7 @@ public static partial class HtConv
     public static UncertainEstimate FlatPlateTurbulentHeatFluxLocalNusselt(Measured re, Measured pr) =>
         FlatPlateTurbulentHeatFluxLocalNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The flat_plate_turbulent_heat_flux_local_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The flat_plate_turbulent_heat_flux_local_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate FlatPlateTurbulentHeatFluxLocalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -563,7 +597,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_flat_plate_turbulent_heat_flux_local_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The churchill_ozoe_heat_flux_local_nusselt with measured inputs.</summary>
@@ -571,7 +606,7 @@ public static partial class HtConv
     public static UncertainEstimate ChurchillOzoeHeatFluxLocalNusselt(Measured re, Measured pr) =>
         ChurchillOzoeHeatFluxLocalNusseltPropagate([re.Value, pr.Value], [re.StdDev, pr.StdDev], default);
 
-    /// <summary>The churchill_ozoe_heat_flux_local_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The churchill_ozoe_heat_flux_local_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ChurchillOzoeHeatFluxLocalNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -579,7 +614,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_churchill_ozoe_heat_flux_local_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr" });
     }
 
     /// <summary>The unheated_start_laminar_factor with measured inputs.</summary>
@@ -587,7 +623,7 @@ public static partial class HtConv
     public static UncertainEstimate UnheatedStartLaminarFactor(Measured xiOverX) =>
         UnheatedStartLaminarFactorPropagate([xiOverX.Value], [xiOverX.StdDev], default);
 
-    /// <summary>The unheated_start_laminar_factor with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The unheated_start_laminar_factor with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate UnheatedStartLaminarFactorPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -595,7 +631,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_unheated_start_laminar_factor_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "xi_over_x" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "xi_over_x" });
     }
 
     /// <summary>The unheated_start_turbulent_factor with measured inputs.</summary>
@@ -603,7 +640,7 @@ public static partial class HtConv
     public static UncertainEstimate UnheatedStartTurbulentFactor(Measured xiOverX) =>
         UnheatedStartTurbulentFactorPropagate([xiOverX.Value], [xiOverX.StdDev], default);
 
-    /// <summary>The unheated_start_turbulent_factor with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The unheated_start_turbulent_factor with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate UnheatedStartTurbulentFactorPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -611,7 +648,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_unheated_start_turbulent_factor_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "xi_over_x" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "xi_over_x" });
     }
 
     /// <summary>The seban_shimazaki_nusselt with measured inputs.</summary>
@@ -619,7 +657,7 @@ public static partial class HtConv
     public static UncertainEstimate SebanShimazakiNusselt(Measured pe) =>
         SebanShimazakiNusseltPropagate([pe.Value], [pe.StdDev], default);
 
-    /// <summary>The seban_shimazaki_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The seban_shimazaki_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate SebanShimazakiNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -627,7 +665,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_seban_shimazaki_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "pe" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "pe" });
     }
 
     /// <summary>The skupinski_nusselt with measured inputs.</summary>
@@ -635,7 +674,7 @@ public static partial class HtConv
     public static UncertainEstimate SkupinskiNusselt(Measured pe) =>
         SkupinskiNusseltPropagate([pe.Value], [pe.StdDev], default);
 
-    /// <summary>The skupinski_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The skupinski_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate SkupinskiNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -643,7 +682,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_skupinski_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "pe" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "pe" });
     }
 
     /// <summary>The lyon_nusselt with measured inputs.</summary>
@@ -651,7 +691,7 @@ public static partial class HtConv
     public static UncertainEstimate LyonNusselt(Measured pe) =>
         LyonNusseltPropagate([pe.Value], [pe.StdDev], default);
 
-    /// <summary>The lyon_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The lyon_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate LyonNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -659,7 +699,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_lyon_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "pe" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "pe" });
     }
 
     /// <summary>The vdi_laminar_mean_nusselt_t with measured inputs.</summary>
@@ -667,7 +708,7 @@ public static partial class HtConv
     public static UncertainEstimate VdiLaminarMeanNusseltT(Measured re, Measured pr, Measured dOverL) =>
         VdiLaminarMeanNusseltTPropagate([re.Value, pr.Value, dOverL.Value], [re.StdDev, pr.StdDev, dOverL.StdDev], default);
 
-    /// <summary>The vdi_laminar_mean_nusselt_t with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The vdi_laminar_mean_nusselt_t with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate VdiLaminarMeanNusseltTPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -675,7 +716,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_vdi_laminar_mean_nusselt_t_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "d_over_l" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "d_over_l" });
     }
 
     /// <summary>The shah_entry_mean_nusselt_t with measured inputs.</summary>
@@ -683,7 +725,7 @@ public static partial class HtConv
     public static UncertainEstimate ShahEntryMeanNusseltT(Measured re, Measured pr, Measured dOverL) =>
         ShahEntryMeanNusseltTPropagate([re.Value, pr.Value, dOverL.Value], [re.StdDev, pr.StdDev, dOverL.StdDev], default);
 
-    /// <summary>The shah_entry_mean_nusselt_t with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The shah_entry_mean_nusselt_t with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ShahEntryMeanNusseltTPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -691,7 +733,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_shah_entry_mean_nusselt_t_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "pr", "d_over_l" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "pr", "d_over_l" });
     }
 
     /// <summary>The shah_london_rectangular_nusselt_t with measured inputs.</summary>
@@ -699,7 +742,7 @@ public static partial class HtConv
     public static UncertainEstimate ShahLondonRectangularNusseltT(Measured aspect) =>
         ShahLondonRectangularNusseltTPropagate([aspect.Value], [aspect.StdDev], default);
 
-    /// <summary>The shah_london_rectangular_nusselt_t with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The shah_london_rectangular_nusselt_t with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ShahLondonRectangularNusseltTPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -707,7 +750,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_shah_london_rectangular_nusselt_t_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "aspect" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "aspect" });
     }
 
     /// <summary>The shah_london_rectangular_nusselt_h1 with measured inputs.</summary>
@@ -715,7 +759,7 @@ public static partial class HtConv
     public static UncertainEstimate ShahLondonRectangularNusseltH1(Measured aspect) =>
         ShahLondonRectangularNusseltH1Propagate([aspect.Value], [aspect.StdDev], default);
 
-    /// <summary>The shah_london_rectangular_nusselt_h1 with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The shah_london_rectangular_nusselt_h1 with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ShahLondonRectangularNusseltH1Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -723,7 +767,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_shah_london_rectangular_nusselt_h1_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "aspect" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "aspect" });
     }
 
     /// <summary>The rectangular_hydraulic_diameter with measured inputs.</summary>
@@ -731,7 +776,7 @@ public static partial class HtConv
     public static UncertainEstimate RectangularHydraulicDiameter(Measured width, Measured height) =>
         RectangularHydraulicDiameterPropagate([width.Value, height.Value], [width.StdDev, height.StdDev], default);
 
-    /// <summary>The rectangular_hydraulic_diameter with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The rectangular_hydraulic_diameter with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate RectangularHydraulicDiameterPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -739,7 +784,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_rectangular_hydraulic_diameter_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "width", "height" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "width", "height" });
     }
 
     /// <summary>The haaland_friction_factor with measured inputs.</summary>
@@ -747,7 +793,7 @@ public static partial class HtConv
     public static UncertainEstimate HaalandFrictionFactor(Measured re, Measured relRoughness) =>
         HaalandFrictionFactorPropagate([re.Value, relRoughness.Value], [re.StdDev, relRoughness.StdDev], default);
 
-    /// <summary>The haaland_friction_factor with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The haaland_friction_factor with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate HaalandFrictionFactorPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -755,7 +801,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_haaland_friction_factor_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "rel_roughness" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "rel_roughness" });
     }
 
     /// <summary>The swamee_jain_friction_factor with measured inputs.</summary>
@@ -763,7 +810,7 @@ public static partial class HtConv
     public static UncertainEstimate SwameeJainFrictionFactor(Measured re, Measured relRoughness) =>
         SwameeJainFrictionFactorPropagate([re.Value, relRoughness.Value], [re.StdDev, relRoughness.StdDev], default);
 
-    /// <summary>The swamee_jain_friction_factor with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The swamee_jain_friction_factor with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate SwameeJainFrictionFactorPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -771,7 +818,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_swamee_jain_friction_factor_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "rel_roughness" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "rel_roughness" });
     }
 
     /// <summary>The colebrook_friction_factor with measured inputs.</summary>
@@ -779,7 +827,7 @@ public static partial class HtConv
     public static UncertainEstimate ColebrookFrictionFactor(Measured re, Measured relRoughness) =>
         ColebrookFrictionFactorPropagate([re.Value, relRoughness.Value], [re.StdDev, relRoughness.StdDev], default);
 
-    /// <summary>The colebrook_friction_factor with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The colebrook_friction_factor with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate ColebrookFrictionFactorPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -787,7 +835,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_colebrook_friction_factor_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "re", "rel_roughness" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "re", "rel_roughness" });
     }
 
     /// <summary>The mixed_convection_nusselt with measured inputs.</summary>
@@ -795,7 +844,7 @@ public static partial class HtConv
     public static UncertainEstimate MixedConvectionNusselt(Measured nuForced, Measured nuNatural, Measured exponent, bool assisting) =>
         MixedConvectionNusseltPropagate([nuForced.Value, nuNatural.Value, exponent.Value], [nuForced.StdDev, nuNatural.StdDev, exponent.StdDev], default, assisting);
 
-    /// <summary>The mixed_convection_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The mixed_convection_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate MixedConvectionNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, bool assisting)
     {
@@ -803,7 +852,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_mixed_convection_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], (assisting ? 1 : 0), ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "nu_forced", "nu_natural", "exponent" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "nu_forced", "nu_natural", "exponent" });
     }
 
     /// <summary>The richardson_number with measured inputs.</summary>
@@ -811,7 +861,7 @@ public static partial class HtConv
     public static UncertainEstimate RichardsonNumber(Measured gr, Measured re) =>
         RichardsonNumberPropagate([gr.Value, re.Value], [gr.StdDev, re.StdDev], default);
 
-    /// <summary>The richardson_number with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The richardson_number with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate RichardsonNumberPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -819,7 +869,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_richardson_number_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "gr", "re" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "gr", "re" });
     }
 
     /// <summary>The popiel_churchill_vertical_cylinder_nusselt with measured inputs.</summary>
@@ -827,7 +878,7 @@ public static partial class HtConv
     public static UncertainEstimate PopielChurchillVerticalCylinderNusselt(Measured ra, Measured pr, Measured lOverD) =>
         PopielChurchillVerticalCylinderNusseltPropagate([ra.Value, pr.Value, lOverD.Value], [ra.StdDev, pr.StdDev, lOverD.StdDev], default);
 
-    /// <summary>The popiel_churchill_vertical_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The popiel_churchill_vertical_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate PopielChurchillVerticalCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -835,7 +886,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_popiel_churchill_vertical_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr", "l_over_d" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr", "l_over_d" });
     }
 
     /// <summary>The kuehn_goldstein_horizontal_cylinder_nusselt with measured inputs.</summary>
@@ -843,7 +895,7 @@ public static partial class HtConv
     public static UncertainEstimate KuehnGoldsteinHorizontalCylinderNusselt(Measured ra, Measured pr) =>
         KuehnGoldsteinHorizontalCylinderNusseltPropagate([ra.Value, pr.Value], [ra.StdDev, pr.StdDev], default);
 
-    /// <summary>The kuehn_goldstein_horizontal_cylinder_nusselt with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The kuehn_goldstein_horizontal_cylinder_nusselt with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate KuehnGoldsteinHorizontalCylinderNusseltPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -851,7 +903,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_kuehn_goldstein_horizontal_cylinder_nusselt_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ra", "pr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ra", "pr" });
     }
 
     /// <summary>The straight_fin_efficiency_adiabatic_tip with measured inputs.</summary>
@@ -859,7 +912,7 @@ public static partial class HtConv
     public static UncertainEstimate StraightFinEfficiencyAdiabaticTip(Measured ml) =>
         StraightFinEfficiencyAdiabaticTipPropagate([ml.Value], [ml.StdDev], default);
 
-    /// <summary>The straight_fin_efficiency_adiabatic_tip with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The straight_fin_efficiency_adiabatic_tip with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate StraightFinEfficiencyAdiabaticTipPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -867,7 +920,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_straight_fin_efficiency_adiabatic_tip_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ml" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ml" });
     }
 
     /// <summary>The straight_fin_efficiency_convective_tip with measured inputs.</summary>
@@ -875,7 +929,7 @@ public static partial class HtConv
     public static UncertainEstimate StraightFinEfficiencyConvectiveTip(Measured ml, Measured tipParameter) =>
         StraightFinEfficiencyConvectiveTipPropagate([ml.Value, tipParameter.Value], [ml.StdDev, tipParameter.StdDev], default);
 
-    /// <summary>The straight_fin_efficiency_convective_tip with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The straight_fin_efficiency_convective_tip with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate StraightFinEfficiencyConvectiveTipPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -883,7 +937,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_straight_fin_efficiency_convective_tip_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ml", "tip_parameter" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ml", "tip_parameter" });
     }
 
     /// <summary>The pin_fin_efficiency_adiabatic_tip with measured inputs.</summary>
@@ -891,7 +946,7 @@ public static partial class HtConv
     public static UncertainEstimate PinFinEfficiencyAdiabaticTip(Measured ml) =>
         PinFinEfficiencyAdiabaticTipPropagate([ml.Value], [ml.StdDev], default);
 
-    /// <summary>The pin_fin_efficiency_adiabatic_tip with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The pin_fin_efficiency_adiabatic_tip with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate PinFinEfficiencyAdiabaticTipPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -899,7 +954,8 @@ public static partial class HtConv
         double[] gradient = new double[1];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_pin_fin_efficiency_adiabatic_tip_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ml" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ml" });
     }
 
     /// <summary>The pin_fin_efficiency_convective_tip with measured inputs.</summary>
@@ -907,7 +963,7 @@ public static partial class HtConv
     public static UncertainEstimate PinFinEfficiencyConvectiveTip(Measured ml, Measured tipParameter) =>
         PinFinEfficiencyConvectiveTipPropagate([ml.Value, tipParameter.Value], [ml.StdDev, tipParameter.StdDev], default);
 
-    /// <summary>The pin_fin_efficiency_convective_tip with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The pin_fin_efficiency_convective_tip with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate PinFinEfficiencyConvectiveTipPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -915,7 +971,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_pin_fin_efficiency_convective_tip_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "ml", "tip_parameter" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "ml", "tip_parameter" });
     }
 
     /// <summary>The corrected_fin_length with measured inputs.</summary>
@@ -923,7 +980,7 @@ public static partial class HtConv
     public static UncertainEstimate CorrectedFinLength(Measured length, Measured areaOverPerimeter) =>
         CorrectedFinLengthPropagate([length.Value, areaOverPerimeter.Value], [length.StdDev, areaOverPerimeter.StdDev], default);
 
-    /// <summary>The corrected_fin_length with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The corrected_fin_length with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate CorrectedFinLengthPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -931,7 +988,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_corrected_fin_length_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "length", "area_over_perimeter" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "length", "area_over_perimeter" });
     }
 
     /// <summary>The overall_surface_efficiency with measured inputs.</summary>
@@ -939,7 +997,7 @@ public static partial class HtConv
     public static UncertainEstimate OverallSurfaceEfficiency(Measured finEfficiency, Measured finArea, Measured totalArea) =>
         OverallSurfaceEfficiencyPropagate([finEfficiency.Value, finArea.Value, totalArea.Value], [finEfficiency.StdDev, finArea.StdDev, totalArea.StdDev], default);
 
-    /// <summary>The overall_surface_efficiency with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The overall_surface_efficiency with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate OverallSurfaceEfficiencyPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -947,7 +1005,8 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_overall_surface_efficiency_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "fin_efficiency", "fin_area", "total_area" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "fin_efficiency", "fin_area", "total_area" });
     }
 
     /// <summary>The annular_fin_efficiency_adiabatic_tip with measured inputs.</summary>
@@ -955,7 +1014,7 @@ public static partial class HtConv
     public static UncertainEstimate AnnularFinEfficiencyAdiabaticTip(Measured innerMr, Measured outerMr) =>
         AnnularFinEfficiencyAdiabaticTipPropagate([innerMr.Value, outerMr.Value], [innerMr.StdDev, outerMr.StdDev], default);
 
-    /// <summary>The annular_fin_efficiency_adiabatic_tip with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The annular_fin_efficiency_adiabatic_tip with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate AnnularFinEfficiencyAdiabaticTipPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -963,7 +1022,8 @@ public static partial class HtConv
         double[] gradient = new double[2];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_annular_fin_efficiency_adiabatic_tip_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "inner_mr", "outer_mr" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "inner_mr", "outer_mr" });
     }
 
     /// <summary>The annular_fin_efficiency_convective_tip with measured inputs.</summary>
@@ -971,7 +1031,7 @@ public static partial class HtConv
     public static UncertainEstimate AnnularFinEfficiencyConvectiveTip(Measured innerMr, Measured outerMr, Measured tipParameter) =>
         AnnularFinEfficiencyConvectiveTipPropagate([innerMr.Value, outerMr.Value, tipParameter.Value], [innerMr.StdDev, outerMr.StdDev, tipParameter.StdDev], default);
 
-    /// <summary>The annular_fin_efficiency_convective_tip with spans of values and standard deviations and a correlation matrix (row-major, empty for independent inputs).</summary>
+    /// <summary>The annular_fin_efficiency_convective_tip with spans and a correlation matrix (empty for none).</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainEstimate AnnularFinEfficiencyConvectiveTipPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
     {
@@ -979,6 +1039,7 @@ public static partial class HtConv
         double[] gradient = new double[3];
         NativeDetail detail = default;
         int status = Native.rm_ht_conv_annular_fin_efficiency_convective_tip_propagate(in MemoryMarshal.GetReference(value), in MemoryMarshal.GetReference(stdDev), in Uncertain.Matrix(correlation), out double outValue, out double outStdDev, out int note, out gradient[0], ref detail);
-        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient, new[] { "inner_mr", "outer_mr", "tip_parameter" });
+        return Uncertain.Finish(status, in detail, outValue, outStdDev, note, gradient,
+            new[] { "inner_mr", "outer_mr", "tip_parameter" });
     }
 }
