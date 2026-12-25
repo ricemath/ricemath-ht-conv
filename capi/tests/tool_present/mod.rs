@@ -1,6 +1,10 @@
 //! Test helper: skip a test when the program it needs is not installed.
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
+#[expect(
+    clippy::print_stderr,
+    reason = "the SKIP line tells a user why a test did not run"
+)]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
