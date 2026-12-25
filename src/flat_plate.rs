@@ -95,6 +95,12 @@ use crate::uncertain::uncertain_smooth;
 /// - [`churchill_ozoe_flat_plate_local_nusselt`]: local laminar form that also covers low `pr`.
 /// - [`flat_plate_turbulent_local_nusselt`]: local value after transition.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (6.58), p. 306 (read directly).
+/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_laminar_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_local_nusselt).
+/// - Status: complete.
 pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -139,6 +145,12 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
 /// - [`flat_plate_laminar_local_nusselt`]: the local value at one position.
 /// - [`flat_plate_mixed_average_nusselt`]: the mean with a turbulent downstream part.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (6.68), p. 309 (read directly).
+/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_laminar_average_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_average_nusselt).
+/// - Status: complete.
 pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -183,6 +195,12 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// - [`flat_plate_laminar_local_nusselt`]: local value before transition.
 /// - [`flat_plate_mixed_average_nusselt`]: the mean over laminar and turbulent parts.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (6.112), p. 326 (read directly).
+/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_turbulent_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_local_nusselt).
+/// - Status: not complete: the book has Pr^0.6 (eq. 6.112); the crate has Pr^(1/3).
 pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -232,6 +250,12 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// - [`flat_plate_laminar_average_nusselt`]: the mean of a fully laminar plate.
 /// - [`flat_plate_turbulent_local_nusselt`]: the local turbulent value.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn flat_plate_mixed_average_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -286,6 +310,13 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(
 /// - [`flat_plate_laminar_local_nusselt`]: the simpler local form for `pr >= 0.6`.
 /// - [`flat_plate_laminar_average_nusselt`]: the laminar mean over the length.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Churchill and Ozoe (1973), eq. (6.63), p. 308 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Lienhard and Lienhard (2024), eq. (6.63), p. 308 (read directly).
+/// - Method inside the function: [docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt).
+/// - Status: complete.
 pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -330,6 +361,12 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
 /// - [`flat_plate_laminar_local_nusselt`]: the isothermal form.
 /// - [`churchill_ozoe_heat_flux_local_nusselt`]: the form for every Prandtl number.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (6.71) (read directly).
+/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt).
+/// - Status: not complete: the book has 0.4587 (eq. 6.71); the crate has 0.453.
 pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -375,6 +412,12 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
 /// - [`flat_plate_turbulent_local_nusselt`]: the isothermal form.
 /// - [`flat_plate_laminar_heat_flux_local_nusselt`]: the laminar form.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -419,6 +462,12 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
 /// - [`churchill_ozoe_flat_plate_local_nusselt`]: the isothermal form.
 /// - [`flat_plate_laminar_heat_flux_local_nusselt`]: the simpler form for `pr >= 0.6`.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Churchill and Ozoe (1973), missing (not read).
+/// - Method inside the function: [docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -459,6 +508,12 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
 ///
 /// - [`unheated_start_turbulent_factor`]: the turbulent factor.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (6.64), p. 308 (read directly).
+/// - Method inside the function: [docs/methods/flat_plate.md#unheated_start_laminar_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_laminar_factor).
+/// - Status: complete.
 pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error> {
     unheated_factor(xi_over_x, 0.75, -1.0 / 3.0)
 }
@@ -489,6 +544,12 @@ pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
 ///
 /// - [`unheated_start_laminar_factor`]: the laminar factor.
 /// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/flat_plate.md#unheated_start_turbulent_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_turbulent_factor).
+/// - Status: not complete: no source with a locator was read.
 pub fn unheated_start_turbulent_factor<T: Float>(xi_over_x: T) -> Result<T, Error> {
     unheated_factor(xi_over_x, 0.9, -1.0 / 9.0)
 }

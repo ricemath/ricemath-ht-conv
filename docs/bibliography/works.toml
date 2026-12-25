@@ -1,0 +1,62 @@
+# The works that the functions cite. One table for each work; see README.md in this folder.
+# `checked` says where the publication data were checked; it does not say that the work was read.
+
+[lienhard2024]
+kind = "book"
+authors = ["Lienhard, J. H. V", "Lienhard, J. H. IV"]
+title = "A Heat Transfer Textbook"
+year = 2024
+publisher = "Phlogiston Press"
+edition = "6th edition"
+url = "https://ahtt.mit.edu/"
+checked = "book read directly on 2026-12-25 (free book)"
+
+[churchill1973b]
+kind = "paper"
+authors = ["Churchill, S. W.", "Ozoe, H."]
+title = "Correlations for Laminar Forced Convection in Flow Over an Isothermal Flat Plate and in Developing and Fully Developed Flow in an Isothermal Tube"
+year = 1973
+container = "Journal of Heat Transfer"
+volume = "95"
+issue = "3"
+pages = "416-419"
+doi = "10.1115/1.3450078"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1973c]
+kind = "paper"
+authors = ["Churchill, S. W.", "Ozoe, H."]
+title = "Correlations for Laminar Forced Convection with Uniform Heating in Flow over a Plate and in Developing and Fully Developed Flow in a Tube"
+year = 1973
+container = "Journal of Heat Transfer"
+volume = "95"
+issue = "1"
+pages = "78-84"
+doi = "10.1115/1.3450009"
+checked = "Crossref register, 2026-12-25"
+
+[dittus1985]
+kind = "paper"
+authors = ["Dittus, F. W.", "Boelter, L. M. K."]
+title = "Heat transfer in automobile radiators of the tubular type"
+year = 1985
+container = "International Communications in Heat and Mass Transfer"
+volume = "12"
+issue = "1"
+pages = "3-22"
+doi = "10.1016/0735-1933(85)90003-x"
+checked = "Crossref register, 2026-12-25 (the spec cites the original of 1930; this is the reprint)"
+
+[gnielinski1976]
+kind = "paper"
+authors = ["Gnielinski, V."]
+title = "New equations for heat and mass transfer in turbulent pipe and channel flow"
+year = 1976
+checked = "no (the data are those of spec/internal_turbulent.yaml)"
+
+[petukhov1970]
+kind = "paper"
+authors = ["Petukhov, B. S."]
+title = "Heat transfer and friction in turbulent pipe flow with variable physical properties"
+year = 1970
+checked = "no (the data are those of spec/internal_turbulent.yaml)"
