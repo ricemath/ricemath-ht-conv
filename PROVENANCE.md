@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | ht | 1.2.0 | MIT | documentation | route X values: the generator calls its public functions (`tools/oracle/formulas.py`, `X_TABLE`); source not read |
 | fluids, scipy | 1.3.1, 1.18.1 | MIT, BSD-3-Clause | documentation | called by `ht` only; not called directly; source not read |
 | Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer | as published | book (cite, no text copied) | text | named by the plan as a source; not read for the seed (`read: none`), not on the machine of the seed session |
+| Wikipedia, article "Nucleate boiling" | read 2026-12-24 | CC BY-SA (equations only, no text copied) | text | Rohsenow form and the `Csf` examples of `src/phase_change.rs`, taken from the task text (`read: via`) |
 | The papers in `spec/*.yaml` | as published | papers (cite, no text copied) | text | the original sources of the correlations; not read for the seed (`read: none`) |
 
 The Rust code is written new from the correlations as the textbooks give them. No upstream code is
