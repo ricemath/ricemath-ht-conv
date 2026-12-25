@@ -49,7 +49,17 @@ _ARGS += (
     ";re rel_roughness;re rel_roughness;re rel_roughness;pe;pe;pe"
     ";re pr d_over_l;re pr d_over_l;aspect;aspect;width height"
 )
-_ARGS += ";rl rv ml kl cpl hfg st g csf n delta_t;rl rv ml kl cpl hfg st g csf n heat_flux;rl rv ml kl cpl hfg st g constant;rl rv ml kl cpl hfg st g x delta_t;rl rv ml kl cpl hfg st g x delta_t;rl rv ml kl cpl hfg st g length delta_t;mean_coefficient delta_t length latent_heat;flow liquid_viscosity;g angle"
+_ARGS += (
+    ";rl rv ml kl cpl hfg st g csf n delta_t"
+    ";rl rv ml kl cpl hfg st g csf n heat_flux"
+    ";rl rv ml kl cpl hfg st g constant"
+    ";rl rv ml kl cpl hfg st g x delta_t"
+    ";rl rv ml kl cpl hfg st g x delta_t"
+    ";rl rv ml kl cpl hfg st g length delta_t"
+    ";mean_coefficient delta_t length latent_heat"
+    ";flow liquid_viscosity"
+    ";g angle"
+)
 FUNCTIONS = {tuple(PROTOTYPES)[i]: tuple(p.split()) for i, p in enumerate(_ARGS.split(";"))}
 
 
