@@ -55,16 +55,6 @@ as the table says. A jump is not smoothed by a std_dev of this size.
 | `overall_surface_efficiency` | fin | in scope | fin_efficiency finite, >= 0; fin_area finite, >= 0; total_area finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
 | `annular_fin_efficiency_adiabatic_tip` | fin | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
 | `annular_fin_efficiency_convective_tip` | fin | in scope | inner_mr finite, > 0; outer_mr finite, > 0; tip_parameter finite, >= 0 | none found in the code (a domain edge is not a seam; see below) |
-| `rohsenow_heat_flux` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `rohsenow_excess_temperature` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `zuber_large_plate_constant` | phase_change | not in scope: it has no input | none | none |
-| `zuber_critical_heat_flux` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `inclined_plate_gravity` | phase_change | not in scope: the cosine goes through f64, so no derivative is kept | see the function | none |
-| `nusselt_film_thickness` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `nusselt_film_local_coefficient` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `nusselt_film_condensation_plate` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `condensate_flow_per_width` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
-| `film_reynolds_number` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
 | `flat_plate_laminar_local_nusselt` | flat_plate | in scope | re finite, > 0; pr finite, > 0; re <= 5e5; pr >= 0.6 | none found in the code (a domain edge is not a seam; see below) |
 | `flat_plate_laminar_average_nusselt` | flat_plate | in scope | re finite, > 0; pr finite, > 0; re <= 5e5; pr >= 0.6 | none found in the code (a domain edge is not a seam; see below) |
 | `flat_plate_turbulent_local_nusselt` | flat_plate | in scope | re finite, > 0; pr finite, > 0; re in [5e5, 1e8]; pr in [0.6, 60.0] | none found in the code (a domain edge is not a seam; see below) |
@@ -104,6 +94,16 @@ as the table says. A jump is not smoothed by a std_dev of this size.
 | `richardson_number` | natural_external | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
 | `popiel_churchill_vertical_cylinder_nusselt` | natural_external | in scope | ra finite, > 0; pr finite, > 0; l_over_d finite, > 0; ra <= 1e12; pr in [0.01, 100.0] | none found in the code (a domain edge is not a seam; see below) |
 | `kuehn_goldstein_horizontal_cylinder_nusselt` | natural_external | in scope | ra finite, > 0; pr finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
+| `rohsenow_heat_flux` | phase_change | in scope | delta_t finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
+| `rohsenow_excess_temperature` | phase_change | in scope | heat_flux finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
+| `zuber_large_plate_constant` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `zuber_critical_heat_flux` | phase_change | in scope | g finite, > 0; constant finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
+| `inclined_plate_gravity` | phase_change | in scope | g finite, > 0; angle finite, >= 0 | none found in the code (a domain edge is not a seam; see below) |
+| `nusselt_film_thickness` | phase_change | in scope | x finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
+| `nusselt_film_local_coefficient` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `nusselt_film_condensation_plate` | phase_change | in scope | length finite, > 0; film_reynolds_number <= WAVE_REYNOLDS | none found in the code (a domain edge is not a seam; see below) |
+| `condensate_flow_per_width` | phase_change | in scope | mean_coefficient finite, > 0; delta_t finite, > 0; length finite, > 0; latent_heat finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
+| `film_reynolds_number` | phase_change | in scope | flow finite, > 0; liquid_viscosity finite, > 0; film_reynolds_number <= WAVE_REYNOLDS | none found in the code (a domain edge is not a seam; see below) |
 | `zukauskas_tube_bank_nusselt` | tube_bank | in scope | re finite, > 0; pr finite, > 0; pr_wall finite, > 0; st_over_sl finite, > 0; re in [10.0, 2e6]; pr in [0.7, 500.0]; st_over_sl >= 0.7 | see the seam table |
 | `zukauskas_row_correction` | tube_bank | not in scope: integer function: the input is a row count (u32), the value is a table interpolation | | |
 | `tube_bank_max_velocity_ratio` | tube_bank | in scope | sl_over_d finite, > 0 | see the seam table |
@@ -165,6 +165,3 @@ domain, so the plain function has no value on the other side:
 - The short-gap branch of `annular_fin_efficiency_*` (`delta < min(0.01, 0.01 outer_mr)`, `src/fin.rs`) is a series form of the same Bessel formula. The `_u` forms calculate the step at run time (rounding only, so a corner). At `inner_mr == outer_mr` the plain value is 1; the slope there is a one-sided limit that is not calculated, so an input with a standard deviation makes the output unavailable.
 - `dittus_boelter_nusselt` selects the exponent by `HeatFlow` (0.4 or 0.3, `src/internal_turbulent.rs:76`); this is a choice of the caller, not a seam of a real input.
 
-## Excel
-
-The Excel add-in and the XLL have a twin with `_U` at the end of its name for each in-scope function that Excel already has (61 of 62). A cell holds one number, so the same name cannot return a standard deviation. `ZUKAUSKAS_ROW_CORRECTION` takes only a whole row count, so it has no `_U` twin. The functions are written by `tools/excel/gen_excel_u.mjs` and checked against `tests/data/uncertain_reference.tsv` in `excel/tests/uncertain.test.ts` and in the XLL harness.
