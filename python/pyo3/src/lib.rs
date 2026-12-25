@@ -973,7 +973,7 @@ mod flat {
     use ricemath_ht_conv::{Error, Estimate, Float};
     macro_rules! flat {
         ($name:ident, [$($x:ident),*]) => {
-            #[allow(clippy::too_many_arguments)]
+            #[expect(clippy::too_many_arguments, reason = "flat form of a function with a property record")]
             pub(crate) fn $name<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, $($x: T),*) -> Result<Estimate<T>, Error> {
                 let fluid = pc::Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st };
                 pc::$name(&fluid, g, $($x),*)
