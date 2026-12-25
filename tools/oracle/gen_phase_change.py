@@ -85,7 +85,7 @@ def generate(date: str) -> None:
                         rohsenow_inverse(f, mp.mpf(csf), mp.mpf(n), mp.mpf(q)), 4096)
             for c in (0.125, 0.1875):
                 add("zuber_critical_heat_flux", f, (c, 0, 0), zuber(f, mp.mpf(c)))
-            add("zuber_pi24", f, (0, 0, 0), zuber(f, mp.pi / 24))
+            add("zuber_large_plate_constant", f, (0, 0, 0), mp.pi / 24, 4)
             for x, dt in ((0.0625, 1), (0.5, 4), (2, 16)):
                 d = film_thickness(f, mp.mpf(x), mp.mpf(dt))
                 add("nusselt_film_thickness", f, (x, dt, 0), d, 4096)

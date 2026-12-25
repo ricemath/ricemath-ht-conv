@@ -29,7 +29,10 @@ fn call<T: Float>(name: &str, v: &[T]) -> Out<T> {
         "rohsenow_heat_flux" => rohsenow_heat_flux(&f, g, a, b, c),
         "rohsenow_excess_temperature" => rohsenow_excess_temperature(&f, g, a, b, c),
         "zuber_critical_heat_flux" => zuber_critical_heat_flux(&f, g, a),
-        "zuber_pi24" => zuber_critical_heat_flux(&f, g, zuber_large_plate_constant()),
+        "zuber_large_plate_constant" => Ok(Estimate {
+            value: zuber_large_plate_constant(),
+            out_of_range: None,
+        }),
         "nusselt_film_thickness" => nusselt_film_thickness(&f, g, a, b),
         "nusselt_film_local_coefficient" => nusselt_film_local_coefficient(&f, g, a, b),
         "nusselt_film_condensation_plate" => nusselt_film_condensation_plate(&f, g, a, b),
@@ -144,7 +147,7 @@ fn wave_flag_above_reynolds_30() {
 fn inclined_gravity() {
     let g = inclined_plate_gravity(9.75_f64, 1.0).unwrap().value;
     assert!((g - 9.75 * 1.0_f64.cos()).abs() < 1e-14);
-    for bad in [-0.5, 1.5707963267948966, 2.0, f64::NAN] {
+    for bad in [-0.5, core::f64::consts::FRAC_PI_2, 2.0, f64::NAN] {
         assert!(matches!(
             inclined_plate_gravity(9.75_f64, bad),
             Err(Error::InvalidInput { name: "angle", .. })
@@ -200,4 +203,12 @@ fn invalid_inputs_name_the_argument() {
         bad[i] = 0.0;
         is_invalid(call("rohsenow_heat_flux", &bad), name);
     }
+}
+
+#[test]
+fn zuber_with_the_constant_of_the_theory() {
+    let c = zuber_large_plate_constant::<f64>();
+    let a = zuber_critical_heat_flux(&water(), 9.75, c).unwrap().value;
+    let b = zuber_critical_heat_flux(&water(), 9.75, 0.125).unwrap().value;
+    assert!((a / b - c / 0.125).abs() < 1e-13);
 }
