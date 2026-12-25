@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Copyright (c) 2026 Kevin J. Rice. Four threads keep serial bits; the GIL state is kept."""
 
 import subprocess
@@ -20,7 +19,7 @@ def test_four_threads_equal_serial_bits() -> None:
 
 
 def test_import_keeps_gil_state() -> None:
-    """Given a GIL that is off before the import, when the package is imported, then it stays off."""
+    """Given a GIL off before the import, when the package is imported, then it stays off."""
     code = (
         "import sys\n"
         "check = getattr(sys, '_is_gil_enabled', None)\n"
@@ -29,7 +28,7 @@ def test_import_keeps_gil_state() -> None:
         "if before is False:\n"
         "    assert check() is False, 'the import turned the GIL on'\n"
     )
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [sys.executable, "-X", "gil=0", "-c", code],
         capture_output=True,
         text=True,
