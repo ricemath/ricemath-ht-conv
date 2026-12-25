@@ -475,6 +475,13 @@ fn exact_propagate(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
                 .map(|p| (p.output.value, p.gradient.to_vec()))
                     .unwrap()
         }
+        _ => exact_propagate_fins(name, x),
+    }
+}
+
+/// The fin rows of [`exact_propagate`].
+fn exact_propagate_fins(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
+    match (name, x) {
         ("straight_fin_efficiency_adiabatic_tip", &[a]) => {
             straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
