@@ -26,7 +26,7 @@ citations:
     locator: "eq. (7.42), p. 369 of lienhard2024"
     read: via
     via: "lienhard2024 (the book gives the formula; the paper was not read)"
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not on the machine of the seed session)"
     locator: "missing"
     read: none
   - source: "ht (Python package, MIT), version 1.2.0"

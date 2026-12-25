@@ -116,6 +116,11 @@ pub(crate) fn run3<T: Float>(
 /// # See also
 ///
 /// - [`batch_kernel`]: the name of the selected kernel.
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/batch.md#force_scalar_kernel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/batch.md#force_scalar_kernel).
+/// - Status: complete.
 #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub fn force_scalar_kernel(on: bool) {
     #[cfg(target_arch = "x86_64")]

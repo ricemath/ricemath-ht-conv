@@ -149,6 +149,7 @@ def complete(name: str, functions: dict, seen: tuple = ()) -> bool:
 def surname_list(work: dict) -> str:
     """Return the surnames of the authors of a work as short text."""
     names = [a.split(",")[0].strip() for a in work.get("authors", [])]
+    names = [f"`{n}`" if n[1:] != n[1:].lower() and n[1:].isalpha() else n for n in names]
     if not names:
         return "Anonymous"
     if len(names) == 1:
