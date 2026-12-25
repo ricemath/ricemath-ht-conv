@@ -172,4 +172,102 @@ package body Ricemath_Ht_Conv.Flat_Plate is
           Xi_Over_X,
           0.9,
           -1.0 / 9.0));
+
+   function Flat_Plate_Mixed_Average_Nusselt
+     (Re, Pr, Re_C : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Result :=
+        Flat_Plate_Mixed_Average_Nusselt (Re.Value, Pr.Value, Re_C.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         R  : constant Real := Re.Value;
+         P  : constant Real := Pr.Value;
+         Rc : constant Real := Re_C.Value;
+         Nu : constant Real := Plain.Value.Value;
+         Q  : constant Real := Ops.Powf (P, C (1.0 / 3.0));
+      begin
+         return
+           U.Combine
+             (Nu,
+              "re,pr,re_c",
+              [R, P, Rc],
+              [Re.Std_Dev, Pr.Std_Dev, Re_C.Std_Dev],
+              [-C (Top), C (0.6), C (1.0E5)],
+              [C (1.0E8), C (60.0), C (3.0E6)],
+              [C (0.0296) * Ops.Powf (R, -C (0.2)) * Q,
+               Nu / (C (3.0) * P),
+               (C (0.332)
+                / Ops.Sqrt (Rc)
+                - C (0.0296) * Ops.Powf (Rc, -C (0.2)))
+               * Q],
+              Corr);
+      end;
+   end Flat_Plate_Mixed_Average_Nusselt;
+
+   --  Churchill-Ozoe: the Pr slope is Nu (A - Sign w2 / (6 (1 + w2))) / Pr,
+   --  with A the Pr power of the numerator and w2 the squared ratio.
+   function Ozoe
+     (Plain  : Result;
+      Re, Pr : U.Measured;
+      Corr   : U.Correlation;
+      A      : Long_Float;
+      W2     : Real;
+      Sign   : Long_Float) return U.Result;
+   function Ozoe
+     (Plain  : Result;
+      Re, Pr : U.Measured;
+      Corr   : U.Correlation;
+      A      : Long_Float;
+      W2     : Real;
+      Sign   : Long_Float) return U.Result is
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         Nu : constant Real := Plain.Value.Value;
+      begin
+         return
+           U.Combine
+             (Nu,
+              "re,pr",
+              [Re.Value, Pr.Value],
+              [Re.Std_Dev, Pr.Std_Dev],
+              [-C (Top), -C (Top)],
+              [C (5.0E5), C (Top)],
+              [C (0.5) * Nu / Re.Value,
+               Nu
+               * (C (A) + C (Sign) * W2 / (C (6.0) * (One + W2)))
+               / Pr.Value],
+              Corr);
+      end;
+   end Ozoe;
+
+   function Churchill_Ozoe_Flat_Plate_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Ozoe
+         (Churchill_Ozoe_Flat_Plate_Local_Nusselt (Re.Value, Pr.Value),
+          Re,
+          Pr,
+          Corr,
+          1.0 / 3.0,
+          Ops.Powf (C (0.0468) / Pr.Value, C (2.0 / 3.0)),
+          1.0));
+
+   function Churchill_Ozoe_Heat_Flux_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Ozoe
+         (Churchill_Ozoe_Heat_Flux_Local_Nusselt (Re.Value, Pr.Value),
+          Re,
+          Pr,
+          Corr,
+          0.5,
+          Ops.Powf (Pr.Value / C (0.0207), C (2.0 / 3.0)),
+          -1.0));
 end Ricemath_Ht_Conv.Flat_Plate;

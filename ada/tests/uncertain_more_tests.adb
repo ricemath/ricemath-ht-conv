@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Enclosure;
+with Ricemath_Ht_Conv.Flat_Plate;
 with Ricemath_Ht_Conv.Internal_Laminar;
 with Ricemath_Ht_Conv.Natural_External;
 
@@ -18,6 +19,7 @@ procedure Uncertain_More_Tests is
    package An is new Ricemath_Ht_Conv.Annulus (Double);
    package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
    package En is new Ricemath_Ht_Conv.Enclosure (Double);
+   package Fp is new Ricemath_Ht_Conv.Flat_Plate (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
@@ -74,6 +76,11 @@ procedure Uncertain_More_Tests is
        then 2
        elsif Name = "macgregor_emery_vertical_enclosure_nusselt"
        then 3
+       elsif Name = "churchill_ozoe_flat_plate_local_nusselt"
+         or Name = "churchill_ozoe_heat_flux_local_nusselt"
+       then 2
+       elsif Name = "flat_plate_mixed_average_nusselt"
+       then 3
        elsif Name = "sieder_tate_laminar_nusselt"
        then 4
        elsif Name = "vdi_laminar_mean_nusselt_t"
@@ -114,6 +121,19 @@ procedure Uncertain_More_Tests is
       function E (K : Positive) return En.U.Measured
       is (En.U.Measure (M (2 * K - 1), M (2 * K)));
       function Of_En (R : En.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1),
+              R.Gradient (2),
+              (if R.Count > 2 then R.Gradient (3) else 0.0),
+              0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
+      function F (K : Positive) return Fp.U.Measured
+      is (Fp.U.Measure (M (2 * K - 1), M (2 * K)));
+      function Of_Fp (R : Fp.U.Result) return Out_Rec
       is (if R.Kind = Success
           then
             (True,
@@ -168,6 +188,15 @@ procedure Uncertain_More_Tests is
            Of_En
              (En.Macgregor_Emery_Vertical_Enclosure_Nusselt
                 (E (1), E (2), E (3)));
+      elsif Name = "flat_plate_mixed_average_nusselt" then
+         return
+           Of_Fp (Fp.Flat_Plate_Mixed_Average_Nusselt (F (1), F (2), F (3)));
+      elsif Name = "churchill_ozoe_flat_plate_local_nusselt" then
+         return
+           Of_Fp (Fp.Churchill_Ozoe_Flat_Plate_Local_Nusselt (F (1), F (2)));
+      elsif Name = "churchill_ozoe_heat_flux_local_nusselt" then
+         return
+           Of_Fp (Fp.Churchill_Ozoe_Heat_Flux_Local_Nusselt (F (1), F (2)));
       elsif Name = "sieder_tate_laminar_nusselt" then
          return
            Of_Il (Il.Sieder_Tate_Laminar_Nusselt (I (1), I (2), I (3), I (4)));
@@ -228,7 +257,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 24, "rows of this file");
+   Assert (Rows = 30, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio

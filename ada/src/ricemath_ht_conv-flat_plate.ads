@@ -85,4 +85,15 @@ is
      (Xi_Over_X : U.Measured) return U.Result;
    function Unheated_Start_Turbulent_Factor
      (Xi_Over_X : U.Measured) return U.Result;
+   --  Mixed average: Nu=(0.037 (Re^0.8-Re_c^0.8)+0.664 Re_c^0.5) Pr^(1/3).
+   function Flat_Plate_Mixed_Average_Nusselt
+     (Re, Pr, Re_C : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   --  Churchill-Ozoe: Nu = K Re^0.5 Pr^p / (1+w^2)^(1/4).
+   function Churchill_Ozoe_Flat_Plate_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Churchill_Ozoe_Heat_Flux_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Flat_Plate;
