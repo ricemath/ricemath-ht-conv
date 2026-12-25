@@ -245,6 +245,16 @@ To check a range in Perl, test that `out_of_range` is 0.
 | [`shah_london_rectangular_nusselt_t`](#shah_london_rectangular_nusselt_t), `shah_london_rectangular_nusselt_t_f32` | `aspect` | Nusselt number |
 | [`shah_london_rectangular_nusselt_h1`](#shah_london_rectangular_nusselt_h1), `shah_london_rectangular_nusselt_h1_f32` | `aspect` | Nusselt number |
 | [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter), `rectangular_hydraulic_diameter_f32` | `width, height` | Hydraulic diameter |
+| `rohsenow_heat_flux`, `rohsenow_heat_flux_f32` | `rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t` | Heat flux |
+| `rohsenow_excess_temperature`, `rohsenow_excess_temperature_f32` | `rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux` | Excess temperature |
+| `zuber_critical_heat_flux`, `zuber_critical_heat_flux_f32` | `rl, rv, ml, kl, cpl, hfg, st, g, constant` | Critical heat flux |
+| `nusselt_film_thickness`, `nusselt_film_thickness_f32` | `rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t` | Film thickness |
+| `nusselt_film_local_coefficient`, `nusselt_film_local_coefficient_f32` | `rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t` | Local coefficient |
+| `nusselt_film_condensation_plate`, `nusselt_film_condensation_plate_f32` | `rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t` | Mean coefficient |
+| `condensate_flow_per_width`, `condensate_flow_per_width_f32` | `mean_coefficient, delta_t, length, latent_heat` | Flow per width |
+| `film_reynolds_number`, `film_reynolds_number_f32` | `flow, liquid_viscosity` | Film Reynolds number |
+| `inclined_plate_gravity`, `inclined_plate_gravity_f32` | `g, angle` | Gravity along the plate |
+| `zuber_large_plate_constant`, `zuber_large_plate_constant_f32` | none | Constant pi/24 |
 | [`dittus_boelter_nusselt`](#dittus_boelter_nusselt), `dittus_boelter_nusselt_f32` | `re, pr, heat_flow` | Nusselt number |
 | [`gnielinski_nusselt`](#gnielinski_nusselt), `gnielinski_nusselt_f32` | `re, pr, fd` | Nusselt number |
 | [`petukhov_friction_factor`](#petukhov_friction_factor), `petukhov_friction_factor_f32` | `re` | Darcy friction factor |

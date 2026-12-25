@@ -323,3 +323,13 @@ corrected_fin_length fin length area_over_perimeter extra
 overall_surface_efficiency fin fin_efficiency fin_area total_area extra
 annular_fin_efficiency_adiabatic_tip fin inner_mr outer_mr extra
 annular_fin_efficiency_convective_tip fin inner_mr outer_mr tip_parameter extra
+rohsenow_heat_flux phase_change rl rv ml kl cpl hfg st g csf n delta_t phase
+rohsenow_excess_temperature phase_change rl rv ml kl cpl hfg st g csf n heat_flux phase
+zuber_critical_heat_flux phase_change rl rv ml kl cpl hfg st g constant phase
+nusselt_film_thickness phase_change rl rv ml kl cpl hfg st g x delta_t phase
+nusselt_film_local_coefficient phase_change rl rv ml kl cpl hfg st g x delta_t phase
+nusselt_film_condensation_plate phase_change rl rv ml kl cpl hfg st g length delta_t phase
+condensate_flow_per_width phase_change mean_coefficient delta_t length latent_heat phase
+film_reynolds_number phase_change flow liquid_viscosity phase
+inclined_plate_gravity phase_change g angle phase
+zuber_large_plate_constant phase_change phase
