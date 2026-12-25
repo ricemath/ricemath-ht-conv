@@ -194,4 +194,27 @@ begin
       Assert (Near (Cr.Std_Dev * Cr.Std_Dev, Var), "fp correlated");
       Assert (Nr.Note = "near_limit: re", "fp near limit");
    end;
+
+   --  Unheated start factors: rows of tests/data/uncertain_reference.tsv, the
+   --  near-limit note (r + 2 sd >= 1) and the plain error.
+   declare
+      L1 : constant FP.U.Result :=
+        FP.Unheated_Start_Laminar_Factor (FP.U.Measure (0.8, 0.0));
+      T1 : constant FP.U.Result :=
+        FP.Unheated_Start_Turbulent_Factor (FP.U.Measure (0.3, 0.0));
+      N1 : constant FP.U.Result :=
+        FP.Unheated_Start_Laminar_Factor (FP.U.Measure (0.9, 0.06));
+      E1 : constant FP.U.Result :=
+        FP.Unheated_Start_Laminar_Factor (FP.U.Measure (1.0, 0.0));
+   begin
+      Assert (L1.Kind = Success, "unheated laminar");
+      Assert
+        (L1.Value = FP.Unheated_Start_Laminar_Factor (0.8).Value, "uh bits");
+      Assert (Near (L1.Value, 1.8652182049916513), "uh value");
+      Assert (Near (L1.Gradient (1), 3.1995293206743162), "uh gradient");
+      Assert (Near (T1.Value, 1.0469661186351749), "uht value");
+      Assert (Near (T1.Gradient (1), 0.17849010684032622), "uht gradient");
+      Assert (N1.Note = "near_limit: xi_over_x", "uh near limit");
+      Assert (E1.Kind = Invalid_Input, "uh plain error");
+   end;
 end Uncertain_Part2_Tests;

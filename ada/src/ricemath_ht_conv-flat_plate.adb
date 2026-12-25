@@ -80,7 +80,10 @@ package body Ricemath_Ht_Conv.Flat_Plate is
          (Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (Re.Value, Pr.Value),
           Re, Pr, 0.8, 5.0E5, 1.0E8, 60.0, Corr));
 
-   --  Gradient of (1-r^p)^q: -p q r^(p-1) (1-r^p)^(q-1) = -p q r^(p-1) f/(1-r^p).
+   --  Gradient of (1-r^p)^q: -p q r^(p-1) f/(1-r^p).
+   function Unheated
+     (Plain : Scalar_Result; R : U.Measured; P, Q : Long_Float)
+      return U.Result;
    function Unheated
      (Plain : Scalar_Result; R : U.Measured; P, Q : Long_Float)
       return U.Result is
@@ -91,14 +94,14 @@ package body Ricemath_Ht_Conv.Flat_Plate is
                F : constant Real := Plain.Value;
                Rp : constant Real := Ops.Powf (R.Value, C (P));
                G : constant Real :=
-                 (if R.Value = Ops.Zero
-                  then Ops.Zero
-                  else -(C (P * Q) * Rp / R.Value) * F / (Ops.One - Rp));
+                 (if R.Value = Zero
+                  then Zero
+                  else -(C (P * Q) * Rp / R.Value) * F / (One - Rp));
             begin
                return
                  U.Combine
                    (F, "xi_over_x", [R.Value], [R.Std_Dev],
-                    [-C (Long_Float'Last)], [Ops.One], [G], U.No_Correlation);
+                    [-C (Long_Float'Last)], [One], [G], U.No_Correlation);
             end;
 
          when Invalid_Input =>
