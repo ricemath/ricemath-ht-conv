@@ -1,2 +1,3 @@
 Start: gate fails (prettier on excel/src/functions.ts; 'manifest path Cargo.toml does not exist'). Plan: run prettier --write, rerun gate.
 - 2026-12-25T12:39:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/tests/run_tests.adb, ada/tests/uncertain_plate_tests.adb, docs/worker-notes/demand-92341baed2ec42b9a3e11ce5b2ed48b2.md, excel/src/functions.ts, tests/ada_uncertain_gate.rs.
+- 2026-12-25T12:40:03Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: ada/tests/run_tests.adb, ada/tests/uncertain_plate_tests.adb, docs/worker-notes/demand-92341baed2ec42b9a3e11ce5b2ed48b2.md, excel/src/functions.ts, tests/ada_uncertain_gate.rs.
