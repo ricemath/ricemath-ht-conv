@@ -4,3 +4,4 @@ R generator run (r/tools/gen_package.py). Next matlab, fortran, csharp gens.
 committed generated R/matlab/fortran/cobol. Next: csharp, java, perl, xll, tests, docs.
 csharp bindings+test written (untested). next: build check, java
 java written; running java+csharp tests
+csharp+java pass. next perl, xll, docs, gate
