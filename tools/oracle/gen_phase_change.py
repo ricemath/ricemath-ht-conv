@@ -31,13 +31,17 @@ def rohsenow(f: tuple, csf: Mpf, n: Mpf, dt: Mpf) -> Mpf:
     """Heat flux of the Rohsenow equation."""
     rl, rv, ml, kl, cpl, hfg, st, g = (mp.mpf(v) for v in f)
     prl = cpl * ml / kl
-    return ml * hfg * mp.sqrt(g * (rl - rv) / st) * (cpl * dt / (csf * hfg * prl**n)) ** 3
+    return (
+        ml * hfg * mp.sqrt(g * (rl - rv) / st) * (cpl * dt / (csf * hfg * prl**n)) ** 3
+    )
 
 
 def rohsenow_inverse(f: tuple, csf: Mpf, n: Mpf, q: Mpf) -> Mpf:
     """Solve the forward equation for dT with a root finder (no closed-form inverse)."""
     root = mp.findroot(
-        lambda s: mp.log(rohsenow(f, csf, n, mp.exp(s)) / q), mp.mpf(0), tol=mp.mpf("1e-50")
+        lambda s: mp.log(rohsenow(f, csf, n, mp.exp(s)) / q),
+        mp.mpf(0),
+        tol=mp.mpf("1e-50"),
     )
     return mp.exp(root)
 
@@ -73,11 +77,20 @@ def boiling_rows(add: Mpf) -> None:
     for f in FLUIDS:
         for csf, n in ((0.015625, 1), (0.0078125, 1.5)):
             for dt in (0.5, 4, 16):
-                add("rohsenow_heat_flux", f, (csf, n, dt),
-                    rohsenow(f, mp.mpf(csf), mp.mpf(n), mp.mpf(dt)))
+                add(
+                    "rohsenow_heat_flux",
+                    f,
+                    (csf, n, dt),
+                    rohsenow(f, mp.mpf(csf), mp.mpf(n), mp.mpf(dt)),
+                )
             for q in (1024, 524288):
-                add("rohsenow_excess_temperature", f, (csf, n, q),
-                    rohsenow_inverse(f, mp.mpf(csf), mp.mpf(n), mp.mpf(q)), 4096)
+                add(
+                    "rohsenow_excess_temperature",
+                    f,
+                    (csf, n, q),
+                    rohsenow_inverse(f, mp.mpf(csf), mp.mpf(n), mp.mpf(q)),
+                    4096,
+                )
         for c in (0.125, 0.1875):
             add("zuber_critical_heat_flux", f, (c, 0, 0), zuber(f, mp.mpf(c)))
         add("zuber_large_plate_constant", f, (0, 0, 0), mp.pi / 24, 4)
@@ -92,16 +105,27 @@ def film_rows(add: Mpf) -> None:
             add("nusselt_film_local_coefficient", f, (x, dt, 0), mp.mpf(f[3]) / d, 4096)
         for length, dt in ((0.125, 1), (1, 4), (4, 16)):
             mean = film_mean(f, mp.mpf(length), mp.mpf(dt))
-            closed = mp.mpf(4) / 3 * mp.mpf(f[3]) / (
-                4 * film_k(f, mp.mpf(dt)) * length) ** mp.mpf("0.25")
+            closed = (
+                mp.mpf(4)
+                / 3
+                * mp.mpf(f[3])
+                / (4 * film_k(f, mp.mpf(dt)) * length) ** mp.mpf("0.25")
+            )
             assert abs(mean / closed - 1) < mp.mpf("1e-30")
             add("nusselt_film_condensation_plate", f, (length, dt, 0), mean, 4096)
         for h, dt, length in ((2048, 1, 0.5), (8192, 4, 2)):
-            add("condensate_flow_per_width", f, (h, dt, length), mp.mpf(h) * dt * length / f[5])
+            add(
+                "condensate_flow_per_width",
+                f,
+                (h, dt, length),
+                mp.mpf(h) * dt * length / f[5],
+            )
         for flow in (0.0009765625, 0.0078125):
             add("film_reynolds_number", f, (flow, 0, 0), 4 * mp.mpf(flow) / f[2])
         for angle in (0, 0.5, 1, 1.5):
-            add("inclined_plate_gravity", f, (angle, 0, 0), mp.mpf(f[7]) * mp.cos(angle))
+            add(
+                "inclined_plate_gravity", f, (angle, 0, 0), mp.mpf(f[7]) * mp.cos(angle)
+            )
 
 
 def generate(date: str) -> None:
@@ -126,7 +150,9 @@ def generate(date: str) -> None:
     cols = "function\trl\trv\tml\tkl\tcpl\thfg\tst\tg\tp1\tp2\tp3\to\tk\n"
     out = ROOT / "tests/data/phase_change"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "phase_change.tsv").write_text(header + cols + "\n".join(rows) + "\n", encoding="utf-8")
+    (out / "phase_change.tsv").write_text(
+        header + cols + "\n".join(rows) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
