@@ -414,8 +414,10 @@ def _by_name_cases(base: list) -> list:
             est = "e64" if prec == "f64" else "e32"
             out.append(f"        call {fname}( &")
             step = 1 if len(exprs) < 9 else 3  # long calls: three arguments to a line
-            for i in range(0, len(exprs), step):
-                out.append("            " + ", ".join(exprs[i:i + step]) + ", &")
+            out.extend(
+                "            " + ", ".join(exprs[i:i + step]) + ", &"
+                for i in range(0, len(exprs), step)
+            )
             out.extend((f"            {est}, status, detail)",
                       f"        value = real({est}%value, c_double)",
                       f"        out_of_range = {est}%out_of_range"))

@@ -204,7 +204,7 @@ func buildCov[T Float](sd []float64, correlation [][]T) (cov [][]float64, exact 
 				r[i][j] = toF64(correlation[i][j])
 			}
 		}
-		if err = checkCorrelation(r); err != nil {
+		if err := checkCorrelation(r); err != nil {
 			return nil, false, err
 		}
 	}
