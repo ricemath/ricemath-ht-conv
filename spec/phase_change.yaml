@@ -1,0 +1,39 @@
+name: phase_change
+module: phase_change
+status: implemented
+row: HTCONV-BOILING-AND-FILM-CONDENSATION-RS
+functions: [rohsenow_heat_flux, rohsenow_excess_temperature, zuber_large_plate_constant, zuber_critical_heat_flux, inclined_plate_gravity, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number]
+signatures: |
+  pub fn rohsenow_heat_flux<T: Float>(fluid: &Saturation<T>, g: T, csf: T, n: T, delta_t: T) -> Result<Estimate<T>, Error>
+  pub fn rohsenow_excess_temperature<T: Float>(fluid: &Saturation<T>, g: T, csf: T, n: T, heat_flux: T) -> Result<Estimate<T>, Error>
+  pub fn zuber_large_plate_constant<T: Float>() -> T
+  pub fn zuber_critical_heat_flux<T: Float>(fluid: &Saturation<T>, g: T, constant: T) -> Result<Estimate<T>, Error>
+  pub fn inclined_plate_gravity<T: Float>(g: T, angle: T) -> Result<Estimate<T>, Error>
+  pub fn nusselt_film_thickness<T: Float>(fluid: &Saturation<T>, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error>
+  pub fn nusselt_film_local_coefficient<T: Float>(fluid: &Saturation<T>, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error>
+  pub fn nusselt_film_condensation_plate<T: Float>(fluid: &Saturation<T>, g: T, length: T, delta_t: T) -> Result<Estimate<T>, Error>
+  pub fn condensate_flow_per_width<T: Float>(mean_coefficient: T, delta_t: T, length: T, latent_heat: T) -> Result<Estimate<T>, Error>
+  pub fn film_reynolds_number<T: Float>(flow: T, liquid_viscosity: T) -> Result<Estimate<T>, Error>
+summary: "Rohsenow nucleate boiling, Zuber critical heat flux, Nusselt laminar film condensation on a plate"
+fixture: ../data/phase_change/phase_change.tsv all
+formula: "q=ml hfg sqrt(g(rl-rv)/st) (cpl dT/(Csf hfg Prl^n))^3; q_crit=C hfg sqrt(rv) (st g (rl-rv))^(1/4), C=pi/24; film d=(4 ml kl dT x/(g rl (rl-rv) hfg))^(1/4), h=kl/d, h_mean=(4/3)h(L); Re=4 flow/ml, flag above 30. Derivation in src/phase_change.rs."
+range_note: "All inputs finite and >0; rl>rv (InvalidInput on liquid_density otherwise). Range flag film_reynolds_number when the film Reynolds number is above 30. Rohsenow error can be 100 percent in q. The latent heat with subcooling (factor 0.68) is not implemented."
+citations:
+  - source: "Wikipedia, article Nucleate boiling (Rohsenow form and the Csf examples), read 2026-12-24"
+    locator: "missing"
+    read: via
+    via: "task HTCONV-BOILING-AND-FILM-CONDENSATION-RS (equations quoted in the task text; the article itself was not opened)"
+  - source: "Nusselt film condensation theory, derived from the balance of weight and shear in the film"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed forms; binary-exact input grid in both types; declared roundoff budget per row"
+    test: tests/phase_change.rs
+  - route: X
+    what: "Independent mpmath root finder for the Rohsenow inverse; film equation solved by odefun and quadrature in gen_phase_change.py, checked against the closed form; no crate code called"
+    test: tests/phase_change.rs
+  - route: P
+    what: "Scaling laws (cube of dT, g^(1/4), L^(-1/4)), round trip of the inverse, 4/3 mean to end value, wave flag, invalid input for each limited argument"
+    test: tests/phase_change.rs
+types: [f32, f64]

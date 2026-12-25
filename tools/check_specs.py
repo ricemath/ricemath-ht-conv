@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "phase_change",
     "internal_turbulent",
     "internal_laminar",
     "internal_classic",
