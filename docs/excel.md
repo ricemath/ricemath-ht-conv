@@ -12,9 +12,9 @@ The library returns a value and warns you when an input is outside the range of 
 
 This page is for the Excel worksheet. You type a formula such as `=HTCONV.COLBURN_NUSSELT(A1, B1)` in a cell. The Excel add-in sends the numbers to the library and shows the result in the cell. The add-in has 62 functions. Each function has its own section in [Functions](#functions).
 
-Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`, `new`, `exact`, `value`, `std_dev`, `dittus_boelter_nusselt_u`, `dittus_boelter_nusselt_propagate`, `rohsenow_heat_flux`, `rohsenow_excess_temperature`, `zuber_critical_heat_flux`, `nusselt_film_thickness`, `nusselt_film_local_coefficient`, `nusselt_film_condensation_plate`, `condensate_flow_per_width`, `film_reynolds_number`, `inclined_plate_gravity`, `zuber_large_plate_constant`
+Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`, `new`, `exact`, `value`, `std_dev`, `dittus_boelter_nusselt_u`, `dittus_boelter_nusselt_propagate`, `zuber_large_plate_constant`
 
-The Excel add-in over the wasm module does not offer the boiling and film condensation functions. The XLL registers call shapes of one to three numbers, and these functions take 4 to 11.
+The Excel add-in has the nine boiling and film condensation functions that take arguments. It does not offer `zuber_large_plate_constant` (pi/24 = 0.1309): the wasm module calls only functions with at least one argument. Give 0.1309 as the constant of `HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. The wave flag (film Reynolds number above 30) is not shown in a cell. The XLL (`excel-xll/`) does not offer these functions: it registers call shapes of one to three numbers, and these functions take 2 to 11.
 
 The batch functions are in the Rust library only.
 
@@ -155,6 +155,15 @@ The table is the index. It gives the input limits and the validity range of each
 | `HTCONV.OVERALL_SURFACE_EFFICIENCY` | `overall_surface_efficiency` | `fin_efficiency`, `fin_area`, `total_area` |
 | `HTCONV.ANNULAR_FIN_EFFICIENCY_ADIABATIC_TIP` | `annular_fin_efficiency_adiabatic_tip` | `inner_mr`, `outer_mr` |
 | `HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP` | `annular_fin_efficiency_convective_tip` | `inner_mr`, `outer_mr`, `tip_parameter` |
+| `HTCONV.ROHSENOW_HEAT_FLUX` | `rohsenow_heat_flux` | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g`, `csf`, `n`, `delta_t` |
+| `HTCONV.ROHSENOW_EXCESS_TEMPERATURE` | `rohsenow_excess_temperature` | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g`, `csf`, `n`, `heat_flux` |
+| `HTCONV.ZUBER_CRITICAL_HEAT_FLUX` | `zuber_critical_heat_flux` | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g`, `constant` |
+| `HTCONV.NUSSELT_FILM_THICKNESS` | `nusselt_film_thickness` | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g`, `x`, `delta_t` |
+| `HTCONV.NUSSELT_FILM_LOCAL_COEFFICIENT` | `nusselt_film_local_coefficient` | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g`, `x`, `delta_t` |
+| `HTCONV.NUSSELT_FILM_CONDENSATION_PLATE` | `nusselt_film_condensation_plate` | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g`, `length`, `delta_t` |
+| `HTCONV.CONDENSATE_FLOW_PER_WIDTH` | `condensate_flow_per_width` | `mean_coefficient`, `delta_t`, `length`, `latent_heat` |
+| `HTCONV.FILM_REYNOLDS_NUMBER` | `film_reynolds_number` | `flow`, `liquid_viscosity` |
+| `HTCONV.INCLINED_PLATE_GRAVITY` | `inclined_plate_gravity` | `g`, `angle` |
 
 Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 aligned or 1 staggered; `assisting` is 0 opposing or 1 assisting. These values must be whole numbers. `rows` is an integer from 1 to 4294967295.
 
@@ -2052,6 +2061,336 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
   ```text
   0.637204776010
   ```
+
+### `ROHSENOW_HEAT_FLUX`
+
+- **In plain words:** Rohsenow nucleate boiling heat flux; the error can be 100 percent.
+
+- **Call:** `=HTCONV.ROHSENOW_HEAT_FLUX(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `rl` | number | Liquid density in kg/m3, finite and > 0, above the vapour density |
+  | `rv` | number | Vapour density in kg/m3, finite and > 0 |
+  | `ml` | number | Liquid viscosity in Pa s, finite and > 0 |
+  | `kl` | number | Liquid conductivity in W/(m K), finite and > 0 |
+  | `cpl` | number | Liquid heat capacity in J/(kg K), finite and > 0 |
+  | `hfg` | number | Latent heat in J/kg, finite and > 0 |
+  | `st` | number | Surface tension in N/m, finite and > 0 |
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `csf` | number | Surface-liquid constant Csf, finite and > 0 |
+  | `n` | number | Prandtl exponent n, finite and > 0 (1.0 for water) |
+  | `delta_t` | number | Excess temperature in K, finite and > 0 |
+
+- **Result:** one number. Heat flux in W/m2. Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.ROHSENOW_HEAT_FLUX(960,0.5,0.000244140625,0.625,4224,2257000,0.0625,9.81,0.013,1,10)
+  ```
+
+  Result in the cell:
+
+  ```text
+  142031.200358
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `ROHSENOW_EXCESS_TEMPERATURE`
+
+- **In plain words:** Rohsenow excess temperature for a required heat flux.
+
+- **Call:** `=HTCONV.ROHSENOW_EXCESS_TEMPERATURE(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `rl` | number | Liquid density in kg/m3, finite and > 0, above the vapour density |
+  | `rv` | number | Vapour density in kg/m3, finite and > 0 |
+  | `ml` | number | Liquid viscosity in Pa s, finite and > 0 |
+  | `kl` | number | Liquid conductivity in W/(m K), finite and > 0 |
+  | `cpl` | number | Liquid heat capacity in J/(kg K), finite and > 0 |
+  | `hfg` | number | Latent heat in J/kg, finite and > 0 |
+  | `st` | number | Surface tension in N/m, finite and > 0 |
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `csf` | number | Surface-liquid constant Csf, finite and > 0 |
+  | `n` | number | Prandtl exponent n, finite and > 0 (1.0 for water) |
+  | `heat_flux` | number | Heat flux in W/m2, finite and > 0 |
+
+- **Result:** one number. Excess temperature in K. Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.ROHSENOW_EXCESS_TEMPERATURE(960,0.5,0.000244140625,0.625,4224,2257000,0.0625,9.81,0.013,1,500000)
+  ```
+
+  Result in the cell:
+
+  ```text
+  15.2123187095
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `ZUBER_CRITICAL_HEAT_FLUX`
+
+- **In plain words:** Zuber critical heat flux of nucleate boiling.
+
+- **Call:** `=HTCONV.ZUBER_CRITICAL_HEAT_FLUX(rl, rv, ml, kl, cpl, hfg, st, g, constant)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `rl` | number | Liquid density in kg/m3, finite and > 0, above the vapour density |
+  | `rv` | number | Vapour density in kg/m3, finite and > 0 |
+  | `ml` | number | Liquid viscosity in Pa s, finite and > 0 |
+  | `kl` | number | Liquid conductivity in W/(m K), finite and > 0 |
+  | `cpl` | number | Liquid heat capacity in J/(kg K), finite and > 0 |
+  | `hfg` | number | Latent heat in J/kg, finite and > 0 |
+  | `st` | number | Surface tension in N/m, finite and > 0 |
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `constant` | number | Zuber constant, finite and > 0 (0.1309 for a large flat plate) |
+
+- **Result:** one number. Critical heat flux in W/m2. Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.ZUBER_CRITICAL_HEAT_FLUX(960,0.5,0.000244140625,0.625,4224,2257000,0.0625,9.81,0.1309)
+  ```
+
+  Result in the cell:
+
+  ```text
+  1028856.27040
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `NUSSELT_FILM_THICKNESS`
+
+- **In plain words:** Nusselt condensate film thickness at a distance from the top.
+
+- **Call:** `=HTCONV.NUSSELT_FILM_THICKNESS(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `rl` | number | Liquid density in kg/m3, finite and > 0, above the vapour density |
+  | `rv` | number | Vapour density in kg/m3, finite and > 0 |
+  | `ml` | number | Liquid viscosity in Pa s, finite and > 0 |
+  | `kl` | number | Liquid conductivity in W/(m K), finite and > 0 |
+  | `cpl` | number | Liquid heat capacity in J/(kg K), finite and > 0 |
+  | `hfg` | number | Latent heat in J/kg, finite and > 0 |
+  | `st` | number | Surface tension in N/m, finite and > 0 |
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `x` | number | Distance from the top in m, finite and > 0 |
+  | `delta_t` | number | Temperature difference in K, finite and > 0 |
+
+- **Result:** one number. Film thickness in m. Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.NUSSELT_FILM_THICKNESS(960,0.5,0.000244140625,0.625,4224,2257000,0.0625,9.81,0.5,10)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.000110600813571
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `NUSSELT_FILM_LOCAL_COEFFICIENT`
+
+- **In plain words:** Nusselt local film condensation coefficient.
+
+- **Call:** `=HTCONV.NUSSELT_FILM_LOCAL_COEFFICIENT(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `rl` | number | Liquid density in kg/m3, finite and > 0, above the vapour density |
+  | `rv` | number | Vapour density in kg/m3, finite and > 0 |
+  | `ml` | number | Liquid viscosity in Pa s, finite and > 0 |
+  | `kl` | number | Liquid conductivity in W/(m K), finite and > 0 |
+  | `cpl` | number | Liquid heat capacity in J/(kg K), finite and > 0 |
+  | `hfg` | number | Latent heat in J/kg, finite and > 0 |
+  | `st` | number | Surface tension in N/m, finite and > 0 |
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `x` | number | Distance from the top in m, finite and > 0 |
+  | `delta_t` | number | Temperature difference in K, finite and > 0 |
+
+- **Result:** one number. Local coefficient in W/(m2 K). Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.NUSSELT_FILM_LOCAL_COEFFICIENT(960,0.5,0.000244140625,0.625,4224,2257000,0.0625,9.81,0.5,10)
+  ```
+
+  Result in the cell:
+
+  ```text
+  5650.95300676
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `NUSSELT_FILM_CONDENSATION_PLATE`
+
+- **In plain words:** Nusselt mean film condensation coefficient of a vertical plate; a film Reynolds number above 30 is not flagged in a cell.
+
+- **Call:** `=HTCONV.NUSSELT_FILM_CONDENSATION_PLATE(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `rl` | number | Liquid density in kg/m3, finite and > 0, above the vapour density |
+  | `rv` | number | Vapour density in kg/m3, finite and > 0 |
+  | `ml` | number | Liquid viscosity in Pa s, finite and > 0 |
+  | `kl` | number | Liquid conductivity in W/(m K), finite and > 0 |
+  | `cpl` | number | Liquid heat capacity in J/(kg K), finite and > 0 |
+  | `hfg` | number | Latent heat in J/kg, finite and > 0 |
+  | `st` | number | Surface tension in N/m, finite and > 0 |
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `length` | number | Plate height in m, finite and > 0 |
+  | `delta_t` | number | Temperature difference in K, finite and > 0 |
+
+- **Result:** one number. Mean coefficient in W/(m2 K). Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.NUSSELT_FILM_CONDENSATION_PLATE(960,0.5,0.000244140625,0.625,4224,2257000,0.0625,9.81,0.2,5)
+  ```
+
+  Result in the cell:
+
+  ```text
+  11266.8609219
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `CONDENSATE_FLOW_PER_WIDTH`
+
+- **In plain words:** Condensate flow per metre of plate width.
+
+- **Call:** `=HTCONV.CONDENSATE_FLOW_PER_WIDTH(mean_coefficient, delta_t, length, latent_heat)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `mean_coefficient` | number | Mean coefficient in W/(m2 K), finite and > 0 |
+  | `delta_t` | number | Temperature difference in K, finite and > 0 |
+  | `length` | number | Plate height in m, finite and > 0 |
+  | `latent_heat` | number | Latent heat in J/kg, finite and > 0 |
+
+- **Result:** one number. Flow per width in kg/(m s). Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.CONDENSATE_FLOW_PER_WIDTH(2000,5,0.2,2257000)
+  ```
+
+  Result in the cell:
+
+  ```text
+  0.000886132033673
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `FILM_REYNOLDS_NUMBER`
+
+- **In plain words:** Film Reynolds number of a condensate flow.
+
+- **Call:** `=HTCONV.FILM_REYNOLDS_NUMBER(flow, liquid_viscosity)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `flow` | number | Flow per width in kg/(m s), finite and > 0 |
+  | `liquid_viscosity` | number | Liquid viscosity in Pa s, finite and > 0 |
+
+- **Result:** one number. Dimensionless film Reynolds number, 4 flow / viscosity. Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.FILM_REYNOLDS_NUMBER(0.02,0.000244140625)
+  ```
+
+  Result in the cell:
+
+  ```text
+  327.680000000
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
+
+### `INCLINED_PLATE_GRAVITY`
+
+- **In plain words:** Gravity along an inclined plate, g cos(angle).
+
+- **Call:** `=HTCONV.INCLINED_PLATE_GRAVITY(g, angle)`
+- **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
+
+  | Name | Type | Meaning and limits |
+  |---|---|---|
+  | `g` | number | Gravity in m/s2, finite and > 0 |
+  | `angle` | number | Angle from the vertical in rad, finite, from 0 up to but not including pi/2 |
+
+- **Result:** one number. Effective gravity in m/s2. Excel shows only the value and not the range warning.
+- **Errors:**
+  - `#NUM!`: an input is not finite or not above its limit, or the density of the liquid is not above the density of the vapour. Correct the input value.
+  - `#VALUE!`: the call has the wrong number of arguments. Correct the call.
+
+- **Example:**
+
+  ```excel
+  =HTCONV.INCLINED_PLATE_GRAVITY(9.81,0.5)
+  ```
+
+  Result in the cell:
+
+  ```text
+  8.60908493214
+  ```
+
+- **Method:** Calls the same function of the wasm module as the JavaScript package, which calls the C library.
 
 ## Errors
 
