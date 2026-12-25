@@ -659,7 +659,7 @@ python3 -I tools/gen_keep.py --check
 # The licence files of the root crate go into the source package; a copy in python/ would clash.
 rm -rf target/sdist-out python/LICENSE-MIT python/LICENSE-APACHE python/pyrmathhtconv/_lib
 mkdir -p target/sdist-out
-(cd python && maturin sdist --quiet --out ../target/sdist-out)
+(cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'SDIST_CONTENTS'
 import pathlib
 import sys
