@@ -14,7 +14,7 @@ This page is for the Excel worksheet. You type a formula such as `=HTCONV.COLBUR
 
 Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`, `new`, `exact`, `value`, `std_dev`, `dittus_boelter_nusselt_u`, `dittus_boelter_nusselt_propagate`, `zuber_large_plate_constant`
 
-The Excel add-in has the nine boiling and film condensation functions that take arguments. It does not offer `zuber_large_plate_constant` (pi/24 = 0.1309): the wasm module calls only functions with at least one argument. Give 0.1309 as the constant of `HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. The wave flag (film Reynolds number above 30) is not shown in a cell. The XLL (`excel-xll/`) does not offer these functions: it registers call shapes of one to three numbers, and these functions take 2 to 11.
+The Excel add-in has the nine boiling and film condensation functions that take arguments. It does not offer `zuber_large_plate_constant` (pi/24 = 0.1309): the wasm module calls only functions with at least one argument. Give 0.1309 as the constant of `HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. The wave flag (film Reynolds number above 30) is not shown in a cell. The XLL (`excel-xll/`) has the nine functions that take arguments (2 to 11 numbers); it does not offer `zuber_large_plate_constant`, because each XLL function has at least one argument.
 
 The batch functions are in the Rust library only.
 
