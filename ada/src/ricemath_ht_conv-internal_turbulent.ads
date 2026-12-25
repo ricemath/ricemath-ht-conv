@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Internal_Turbulent with
@@ -30,4 +32,24 @@ is
    --  most 50. No_Value when it does not converge. Flags as Haaland.
    function Colebrook_Friction_Factor
      (Re, Rel_Roughness : Real_Type) return Estimate_Result;
+   --  Overloads for numbers with an uncertainty: one Measured for each real
+   --  input, in the order of the plain function, and an optional Correlation.
+   --  The value has the bits of the plain result. The errors of the plain call
+   --  stay; a negative or nonfinite Std_Dev gives Invalid_Input "std_dev". The
+   --  Note names each input whose value +/- 2 Std_Dev leaves the range.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Dittus_Boelter_Nusselt
+     (Re, Pr : U.Measured;
+      Flow   : Heat_Flow;
+      Corr   : U.Correlation := U.No_Correlation) return U.Result;
+   function Gnielinski_Nusselt
+     (Re, Pr, Fd : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Petukhov_Friction_Factor (Re : U.Measured) return U.Result;
+   function Haaland_Friction_Factor
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Swamee_Jain_Friction_Factor
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Internal_Turbulent;
