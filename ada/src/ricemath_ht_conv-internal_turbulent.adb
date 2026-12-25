@@ -149,4 +149,168 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
       end loop;
       return (No_Value, 0, Why'Length, No_Result (Why));
    end Colebrook_Friction_Factor;
+
+   --  Numbers with an uncertainty. The value is the plain value; the
+   --  gradient is the closed form of each correlation above.
+   No_Low  : constant Real := -Max;
+   No_High : constant Real := Max;
+
+   function Dittus_Boelter_Nusselt
+     (Re, Pr : U.Measured;
+      Flow   : Heat_Flow;
+      Corr   : U.Correlation := U.No_Correlation) return U.Result
+   is
+      P : constant Estimate_Result :=
+        Dittus_Boelter_Nusselt (Re.Value, Pr.Value, Flow);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         Nu : constant Real := P.Value.Value;
+         N  : constant Real := (if Flow = To_Fluid then C (0.4) else C (0.3));
+      begin
+         return
+           U.Combine
+             (Nu,
+              "re,pr",
+              [Re.Value, Pr.Value],
+              [Re.Std_Dev, Pr.Std_Dev],
+              [C (1.0E4), C (0.6)],
+              [No_High, C (160.0)],
+              [C (0.8) * Nu / Re.Value, N * Nu / Pr.Value],
+              Corr);
+      end;
+   end Dittus_Boelter_Nusselt;
+
+   function Gnielinski_Nusselt
+     (Re, Pr, Fd : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      P : constant Estimate_Result :=
+        Gnielinski_Nusselt (Re.Value, Pr.Value, Fd.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         Nu   : constant Real := P.Value.Value;
+         F8   : constant Real := Fd.Value / C (8.0);
+         S8   : constant Real := Sqrt (F8);
+         Q    : constant Real := Powf (Pr.Value, C (Long_Float'(2.0) / 3.0));
+         Den  : constant Real := One + (C (12.7) * S8) * (Q - One);
+         D_Pr : constant Real :=
+           Nu
+           / Pr.Value
+           - (Nu / Den)
+             * ((C (12.7) * S8) * (C (Long_Float'(2.0) / 3.0) * Q / Pr.Value));
+         D_F8 : constant Real :=
+           Nu / F8 - (Nu / Den) * (C (12.7) * (Q - One) * Half / S8);
+      begin
+         return
+           U.Combine
+             (Nu,
+              "re,pr,fd",
+              [Re.Value, Pr.Value, Fd.Value],
+              [Re.Std_Dev, Pr.Std_Dev, Fd.Std_Dev],
+              [C (3000.0), C (0.5), No_Low],
+              [C (5.0E6), C (2000.0), No_High],
+              [Nu / (Re.Value - C (1000.0)), D_Pr, D_F8 / C (8.0)],
+              Corr);
+      end;
+   end Gnielinski_Nusselt;
+
+   function Petukhov_Friction_Factor (Re : U.Measured) return U.Result is
+      P : constant Estimate_Result := Petukhov_Friction_Factor (Re.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         Fd : constant Real := P.Value.Value;
+         B  : constant Real := C (0.790) * Ln (Re.Value) - C (1.64);
+      begin
+         return
+           U.Combine
+             (Fd,
+              "re",
+              [Re.Value],
+              [Re.Std_Dev],
+              [C (3000.0)],
+              [C (5.0E6)],
+              [-(Two * Fd * C (0.790)) / (B * Re.Value)],
+              U.No_Correlation);
+      end;
+   end Petukhov_Friction_Factor;
+
+   function Haaland_Friction_Factor
+     (Re, Rel_Roughness : U.Measured;
+      Corr              : U.Correlation := U.No_Correlation) return U.Result
+   is
+      P : constant Estimate_Result :=
+        Haaland_Friction_Factor (Re.Value, Rel_Roughness.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         Fd   : constant Real := P.Value.Value;
+         Rr   : constant Real := Rel_Roughness.Value;
+         Y    : constant Real := Haaland_Y (Re.Value, Rr);
+         T    : constant Real := Powf (Rr / C (3.7), C (1.11));
+         S    : constant Real := T + C (6.9) / Re.Value;
+         K    : constant Real := -C (1.8) / (Ln (C (10.0)) * S);
+         D_Re : constant Real :=
+           K * (-(C (6.9) / (Re.Value * Re.Value)));
+         D_Rr : constant Real :=
+           (if Rr > Zero then K * (C (1.11) * T / Rr) else Zero);
+         F    : constant Real := -(Two * Fd) / Y;
+      begin
+         return
+           U.Combine
+             (Fd,
+              "re,rel_roughness",
+              [Re.Value, Rr],
+              [Re.Std_Dev, Rel_Roughness.Std_Dev],
+              [C (4000.0), Zero],
+              [C (1.0E8), C (0.05)],
+              [F * D_Re, F * D_Rr],
+              Corr);
+      end;
+   end Haaland_Friction_Factor;
+
+   function Swamee_Jain_Friction_Factor
+     (Re, Rel_Roughness : U.Measured;
+      Corr              : U.Correlation := U.No_Correlation) return U.Result
+   is
+      P : constant Estimate_Result :=
+        Swamee_Jain_Friction_Factor (Re.Value, Rel_Roughness.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         Fd   : constant Real := P.Value.Value;
+         Rr   : constant Real := Rel_Roughness.Value;
+         W    : constant Real := C (5.74) / Powf (Re.Value, C (0.9));
+         A    : constant Real := Rr / C (3.7) + W;
+         L10  : constant Real := Ln (C (10.0));
+         B    : constant Real := Ln (A) / L10;
+         F    : constant Real := -(Two * Fd) / B;
+         D_Re : constant Real :=
+           F * ((-(C (0.9) * W) / Re.Value) / (A * L10));
+         D_Rr : constant Real := F * ((One / C (3.7)) / (A * L10));
+      begin
+         return
+           U.Combine
+             (Fd,
+              "re,rel_roughness",
+              [Re.Value, Rr],
+              [Re.Std_Dev, Rel_Roughness.Std_Dev],
+              [C (5000.0), C (1.0E-6)],
+              [C (1.0E8), C (0.05)],
+              [D_Re, D_Rr],
+              Corr);
+      end;
+   end Swamee_Jain_Friction_Factor;
 end Ricemath_Ht_Conv.Internal_Turbulent;
