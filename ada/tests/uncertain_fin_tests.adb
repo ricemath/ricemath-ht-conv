@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Fin;
@@ -12,17 +13,19 @@ procedure Uncertain_Fin_Tests is
    package F is new Ricemath_Ht_Conv.Fin (Double);
    subtype Real is Long_Float;
    use F.U;
+   use Ada.Numerics.Long_Elementary_Functions;
 
    function Near (A, B : Real) return Boolean
    is (abs (A - B) <= 1.0E-9 * abs (B) + 1.0E-300);
 
    L  : constant Result :=
      F.Corrected_Fin_Length (Measure (0.05, 0.001), Measure (0.002, 0.0001));
-   Lp : constant F.Estimate_Result := F.Corrected_Fin_Length (0.05, 0.002);
+   Lp : constant Double.Estimate_Result :=
+     F.Corrected_Fin_Length (0.05, 0.002);
    O  : constant Result :=
      F.Overall_Surface_Efficiency
        (Measure (0.8, 0.01), Measure (0.75, 0.01), Measure (1.0, 0.01));
-   Op : constant F.Estimate_Result :=
+   Op : constant Double.Estimate_Result :=
      F.Overall_Surface_Efficiency (0.8, 0.75, 1.0);
 begin
    Assert (L.Kind = Success and then O.Kind = Success, "success");
@@ -32,7 +35,7 @@ begin
    Assert
      (Near (L.Gradient (1), 1.0) and then Near (L.Gradient (2), 1.0),
       "length gradient");
-   Assert (Near (L.Std_Dev, (0.001**2 + 0.0001**2)**0.5), "length sd");
+   Assert (Near (L.Std_Dev, Sqrt (0.001**2 + 0.0001**2)), "length sd");
    Assert (Near (O.Value, 0.85000000000000003), "efficiency value");
    Assert (Near (O.Gradient (1), 0.75), "gradient 1");
    Assert (Near (O.Gradient (2), -0.19999999999999996), "gradient 2");
