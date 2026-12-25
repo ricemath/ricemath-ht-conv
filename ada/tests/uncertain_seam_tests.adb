@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Cylinder_Sphere;
 with Ricemath_Ht_Conv.Internal_Laminar;
+with Ricemath_Ht_Conv.Natural_External;
 with Ricemath_Ht_Conv.Tube_Bank;
 with Ricemath_Ht_Conv.Uncertain;
 
@@ -19,6 +20,7 @@ procedure Uncertain_Seam_Tests is
    package Cs is new Ricemath_Ht_Conv.Cylinder_Sphere (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    package Tb is new Ricemath_Ht_Conv.Tube_Bank (Double);
+   package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
    Path : constant String := "tests/data/uncertain_reference.tsv";
