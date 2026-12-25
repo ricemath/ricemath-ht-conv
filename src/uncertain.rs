@@ -14,7 +14,7 @@
 
 #![expect(
     clippy::indexing_slicing,
-    reason = "fixed-size arrays indexed by the input number, which is below N by construction; a checked get at each site would add an unreachable error path"
+    reason = "fixed-size arrays indexed by the input number, which is below N by construction; a checked get at each site would add an unreachable error path; stays because removing it fires at 72 sites of the arithmetic core and the rewrite risks changing results"
 )]
 
 use core::cmp::Ordering;
