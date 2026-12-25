@@ -3,6 +3,7 @@
 //! propagates and seams classify.
 use core::ffi::CStr;
 use ricemath_ht_conv_capi::uncertain::*;
+#[cfg(unix)]
 use std::fs;
 #[cfg(unix)]
 use std::{path::Path, process::Command};
