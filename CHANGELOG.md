@@ -1,5 +1,6 @@
 # Release notes
 
+- Ada: the user page `docs/ada.md` names the 25 functions that have a `Measured` form and shows a plain call and a call with an uncertainty with their results. `docs/uncertainty-scope.md` has an Ada section with the same coverage. The plain calls do not change.
 - Ada: the flat-plate package has Measured overloads for the laminar local, laminar average, turbulent local and both heat-flux power-law forms, and for the two unheated-start factors. The plain calls do not change.
 - Python: the wheels workflow builds a source package (no built C library; the pyo3 module holds the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts. The wheels on PyPI do not change.
 - C#: every in-scope method has an overload with the same name that takes `Measured` inputs and returns `UncertainEstimate` (value, std_dev, gradient, warnings), and a `Propagate` method with spans and a correlation matrix. The plain calls do not change.

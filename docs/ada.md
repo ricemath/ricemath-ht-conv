@@ -1908,7 +1908,7 @@ Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, 
 
 This section is for a caller who has a standard deviation for each input. A caller who does not can skip it: the plain calls above do not change, and their results, errors and types stay the same.
 
-Package `Ricemath_Ht_Conv.Uncertain` (an instance is `U` in each generic package that has the overloads) has `Measured` (a `Value` and a `Std_Dev`), `Measure`, `Exact` and `Result`. A function with the same name takes one `Measured` for each input, in the order of the plain call, and an optional `Correlation` (a flat array of N times N entries; the default is the identity). The first Ada release of this form covers the six functions of `Internal_Classic`: `Sieder_Tate_Turbulent_Nusselt`, `Colburn_Nusselt`, `Petukhov_Nusselt`, `Seban_Shimazaki_Nusselt`, `Skupinski_Nusselt` and `Lyon_Nusselt`.
+Package `Ricemath_Ht_Conv.Uncertain` (an instance is `U` in each generic package that has the overloads) has `Measured` (a `Value` and a `Std_Dev`), `Measure`, `Exact` and `Result`. A function with the same name takes one `Measured` for each input, in the order of the plain call, and an optional `Correlation` (a flat array of N times N entries; the default is the identity). These functions have the `Measured` form: `Colburn_Nusselt`, `Corrected_Fin_Length`, `Dittus_Boelter_Nusselt`, `Flat_Plate_Laminar_Average_Nusselt`, `Flat_Plate_Laminar_Heat_Flux_Local_Nusselt`, `Flat_Plate_Laminar_Local_Nusselt`, `Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt`, `Flat_Plate_Turbulent_Local_Nusselt`, `Gnielinski_Nusselt`, `Haaland_Friction_Factor`, `Lyon_Nusselt`, `Overall_Surface_Efficiency`, `Petukhov_Friction_Factor`, `Petukhov_Nusselt`, `Pin_Fin_Efficiency_Adiabatic_Tip`, `Pin_Fin_Efficiency_Convective_Tip`, `Rectangular_Hydraulic_Diameter`, `Seban_Shimazaki_Nusselt`, `Sieder_Tate_Turbulent_Nusselt`, `Skupinski_Nusselt`, `Straight_Fin_Efficiency_Adiabatic_Tip`, `Straight_Fin_Efficiency_Convective_Tip`, `Swamee_Jain_Friction_Factor`, `Unheated_Start_Laminar_Factor`, `Unheated_Start_Turbulent_Factor`.
 
 Plain call and call with an uncertainty, side by side:
 
@@ -1916,8 +1916,8 @@ Plain call and call with an uncertainty, side by side:
 Plain : constant Double.Estimate_Result := Ic.Colburn_Nusselt (1.0E5, 0.7);
 Meas  : constant Ic.U.Result :=
   Ic.Colburn_Nusselt (Ic.U.Measure (1.0E5, 1.0E3), Ic.U.Measure (0.7, 0.02));
---  Meas.Value is the bits of Plain.Value.Value; Meas.Std_Dev is the
---  standard deviation; Meas.Gradient (1 .. 2) is d Nu / d input.
+--  Plain.Value.Value is 204.217920400798 and Meas.Value is the same bits.
+--  Meas.Std_Dev is 2.54005513701431; Meas.Gradient (1 .. 2) is d Nu / d input.
 ```
 
 The variance is the sum over i and j of g(i) g(j) u(i) u(j) r(i, j), with g the gradient, u the standard deviations and r the correlation. All-exact inputs give a `Std_Dev` of 0. A negative or nonfinite `Std_Dev` gives `Invalid_Input` with the name `std_dev`; a plain error stays the plain error.

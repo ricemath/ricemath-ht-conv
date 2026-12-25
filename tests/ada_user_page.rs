@@ -1,0 +1,172 @@
+//! Given/When/Then tests of the Ada user page `docs/ada.md`, the scope page and the changelog.
+
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+
+fn read(p: &str) -> String {
+    fs::read_to_string(format!("{ROOT}/{p}")).unwrap()
+}
+
+/// The base names that the coverage script finds as Ada Measured forms, by the same script.
+fn ada_covered() -> Vec<String> {
+    let header = read("capi/include/ricemath_ht_conv_uncertain_calls.h");
+    let mut names: Vec<String> = Vec::new();
+    for w in header.split("rm_ht_conv_").skip(1) {
+        let id: String = w
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
+        if let Some(b) = id.strip_suffix("_u").or(id.strip_suffix("_propagate")) {
+            let b = b.strip_suffix("_f32").unwrap_or(b);
+            if !names.iter().any(|n| n == b) {
+                names.push(b.to_string());
+            }
+        }
+    }
+    // Keep the names that the script does not report as missing.
+    let out = Command::new("python3")
+        .args([
+            "-I",
+            &format!("{ROOT}/tools/check_ada_uncertain_coverage.py"),
+        ])
+        .arg(format!(
+            "{ROOT}/capi/include/ricemath_ht_conv_uncertain_calls.h"
+        ))
+        .arg(format!("{ROOT}/ada"))
+        .output()
+        .unwrap();
+    let missing = String::from_utf8_lossy(&out.stdout).into_owned();
+    let missing: Vec<&str> = missing.lines().collect();
+    names.retain(|n| !missing.contains(&n.as_str()));
+    names
+}
+
+fn title_case(n: &str) -> String {
+    n.split('_')
+        .map(|w| {
+            let mut c = w.chars();
+            c.next()
+                .map(|f| f.to_ascii_uppercase().to_string() + c.as_str())
+                .unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join("_")
+}
+
+/// Given the C header and docs/ada.md, when they are compared, then each function with an
+/// Ada uncertainty form is named on the page, and the scope page names it too.
+#[test]
+fn the_user_page_names_each_function() {
+    let names = ada_covered();
+    assert!(names.len() >= 25, "found {} names", names.len());
+    let page = read("docs/ada.md");
+    let section = &page[page.find("## Uncertainty").unwrap()..];
+    let scope = read("docs/uncertainty-scope.md");
+    for n in &names {
+        assert!(
+            section.contains(&format!("`{}`", title_case(n))),
+            "page lacks {n}"
+        );
+        assert!(scope.contains(&format!("`{n}`")), "scope page lacks {n}");
+    }
+}
+
+/// Given the two examples in docs/ada.md, when they are compiled and run with the Ada
+/// toolchain, then each gives the result that the page shows (skipped without gnatmake).
+#[test]
+fn the_page_examples_run() {
+    let page = read("docs/ada.md");
+    let start = page
+        .find("Plain call and call with an uncertainty")
+        .unwrap();
+    let block = &page[start..];
+    let a = block.find("```ada\n").unwrap() + 7;
+    let code = &block[a..a + block[a..].find("```").unwrap()];
+    let code_only: String = code
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("--"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let comments = code
+        .lines()
+        .filter(|l| l.trim_start().starts_with("--"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let prog = format!(
+        "with Ada.Text_IO; with Ricemath_Ht_Conv; use Ricemath_Ht_Conv;\n\
+         with Ricemath_Ht_Conv.Internal_Classic;\nprocedure Page_Ex is\n\
+         package Ic is new Ricemath_Ht_Conv.Internal_Classic (Double);\n{code_only}\n\
+         begin\nAda.Text_IO.Put_Line (Long_Float'Image (Plain.Value.Value));\n\
+         Ada.Text_IO.Put_Line (Long_Float'Image (Meas.Value));\n\
+         Ada.Text_IO.Put_Line (Long_Float'Image (Meas.Std_Dev));\nend Page_Ex;\n"
+    );
+    if Command::new("gnatmake").arg("--version").output().is_err() {
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!("ada_page_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("page_ex.adb"), prog).unwrap();
+    let b = Command::new("gnatmake")
+        .current_dir(&dir)
+        .args([
+            "-q",
+            "-gnat2022",
+            &format!("-I{ROOT}/ada/src"),
+            "page_ex.adb",
+        ])
+        .output()
+        .unwrap();
+    assert!(b.status.success(), "{}", String::from_utf8_lossy(&b.stderr));
+    let r = Command::new(dir.join("page_ex")).output().unwrap();
+    let out = String::from_utf8_lossy(&r.stdout).into_owned();
+    let v: Vec<f64> = out.lines().map(|l| l.trim().parse().unwrap()).collect();
+    let shown = |label: &str| -> f64 {
+        let i = comments.find(label).unwrap() + label.len();
+        let s: String = comments[i..]
+            .chars()
+            .skip_while(|c| !c.is_ascii_digit())
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .collect();
+        s.parse().unwrap()
+    };
+    assert!((v[0] - shown("Plain.Value.Value is")).abs() < 1e-9);
+    assert_eq!(v[0].to_bits(), v[1].to_bits());
+    assert!((v[2] - shown("Meas.Std_Dev is")).abs() < 1e-9);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// Given the finished tree, when the page check runs, then it passes and no file of
+/// docs/pages/ is written (no generator writes that folder).
+#[test]
+fn generated_pages_are_current() {
+    let before = fs::read(format!("{ROOT}/docs/pages/functions.md")).unwrap();
+    let o = Command::new("python3")
+        .args(["-I", &format!("{ROOT}/tools/check_pages.py")])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stdout));
+    assert_eq!(
+        before,
+        fs::read(format!("{ROOT}/docs/pages/functions.md")).unwrap()
+    );
+    assert!(Path::new(&format!("{ROOT}/docs/pages")).is_dir());
+}
+
+/// Given docs/uncertainty-scope.md and the coverage check, when compared, then the page lists
+/// the same count as the check and CHANGELOG.md has an Ada entry for it.
+#[test]
+fn the_scope_page_agrees_with_the_ada_coverage() {
+    let n = ada_covered().len();
+    let scope = read("docs/uncertainty-scope.md");
+    let ada = &scope[scope.find("## Ada").unwrap()..];
+    assert!(ada.contains(&format!("for {n} functions")), "count {n}");
+    let log = read("CHANGELOG.md");
+    assert!(log.contains(&format!(
+        "names the {n} functions that have a `Measured` form"
+    )));
+}
