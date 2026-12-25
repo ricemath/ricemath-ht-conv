@@ -17,10 +17,10 @@
        01 fields.
            05 raw-field pic x(128) occurs 5.
        01 args.
-           05 arg-d comp-2 occurs 5.
-       01 f32-arg comp-1 occurs 5.
-       01 i32-arg binary-long occurs 5.
-       01 u32-arg binary-long unsigned occurs 5.
+           05 arg-d comp-2 occurs 12.
+       01 f32-arg comp-1 occurs 12.
+       01 i32-arg binary-long occurs 12.
+       01 u32-arg binary-long unsigned occurs 12.
        01 ws-status binary-long.
        01 ws-pass binary-long.
        01 ws-precision binary-long.
