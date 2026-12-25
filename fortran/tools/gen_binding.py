@@ -204,10 +204,8 @@ def parse(text: str) -> list[tuple[str, list[tuple[str, str]], str]]:
         name, params = m.groups()
         if name in HAND:
             continue
-        args = []
-        for p in params.split(", "):
-            ctype, arg = p.rsplit(" ", 1)
-            args.append((ctype.strip(), arg.lstrip("*")))
+        pairs = (p.rsplit(" ", 1) for p in params.split(", "))
+        args = [(ctype.strip(), arg.lstrip("*")) for ctype, arg in pairs]
         out.append((name, args[:-2], "f32" if name.endswith("_f32") else "f64"))
     return out
 
