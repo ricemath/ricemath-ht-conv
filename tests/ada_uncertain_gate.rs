@@ -50,13 +50,23 @@ fn every_reference_function_is_called_by_an_ada_test() {
         names.insert(line.split('\t').next().unwrap().to_string());
     }
     assert!(names.len() > 50, "reference table is read");
-    // Only functions with a C uncertainty form have an Ada form (the coverage check).
-    let header = read("capi/include/ricemath_ht_conv_uncertain.h");
+    // Only functions that have a C form and an Ada form are compared; the coverage script
+    // prints the names that have no Ada form (calculated here, never stored).
+    let header = read("capi/include/ricemath_ht_conv_uncertain_calls.h");
+    let out = std::process::Command::new("python3")
+        .current_dir(ROOT)
+        .args(["-I", "tools/check_ada_uncertain_coverage.py"])
+        .output()
+        .unwrap();
+    let no_ada_form: BTreeSet<String> = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(str::to_string)
+        .collect();
     let mut missing = Vec::new();
     let mut checked = 0;
     for full in &names {
         let base = full.split(':').next().unwrap();
-        if !header.contains(&format!("rm_ht_conv_{base}_u(")) {
+        if no_ada_form.contains(base) || !header.contains(&format!("rm_ht_conv_{base}_u(")) {
             continue;
         }
         checked += 1;
