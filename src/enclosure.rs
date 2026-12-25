@@ -264,7 +264,7 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 ///
 /// # References
 ///
-/// - `MacGregor` and Emery (1969), missing (not read).
+/// - MacGregor and Emery (1969), missing (not read).
 /// - Method inside the function: [docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt).
 /// - Status: not complete: no source with a locator was read.
 pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
