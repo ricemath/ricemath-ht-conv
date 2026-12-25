@@ -1074,7 +1074,7 @@ Estimate(value=0.000110770577407066, out_of_range=None)
 
 ### `nusselt_film_local_coefficient`
 
-- **In plain words:** Tells you the local heat transfer coefficient of a condensing film at a given distance from the top.
+- **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
 - **Call:** `nusselt_film_local_coefficient(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate`. The `nusselt_film_local_coefficient_f32` function has the same arguments and calculates in binary32.
 
@@ -1119,7 +1119,7 @@ Estimate(value=5642.292516930868, out_of_range=None)
 
 ### `nusselt_film_condensation_plate`
 
-- **In plain words:** Tells you the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+- **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
 - **Call:** `nusselt_film_condensation_plate(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, length: float, delta_t: float) -> Estimate`. The `nusselt_film_condensation_plate_f32` function has the same arguments and calculates in binary32.
 
@@ -1164,7 +1164,7 @@ Estimate(value=6326.1114017333675, out_of_range='other')
 
 ### `condensate_flow_per_width`
 
-- **In plain words:** Tells you how much liquid runs off one metre of plate width.
+- **In plain words:** Tells how much liquid runs off one metre of plate width.
 
 - **Call:** `condensate_flow_per_width(mean_coefficient: float, delta_t: float, length: float, latent_heat: float) -> Estimate`. The `condensate_flow_per_width_f32` function has the same arguments and calculates in binary32.
 
@@ -1203,7 +1203,7 @@ Estimate(value=0.022153300841825433, out_of_range=None)
 
 ### `film_reynolds_number`
 
-- **In plain words:** Tells you whether the condensate film is smooth or has begun to form waves.
+- **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 
 - **Call:** `film_reynolds_number(flow: float, liquid_viscosity: float) -> Estimate`. The `film_reynolds_number_f32` function has the same arguments and calculates in binary32.
 
