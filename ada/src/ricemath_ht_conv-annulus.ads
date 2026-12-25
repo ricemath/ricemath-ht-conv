@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Annulus with
@@ -17,4 +19,16 @@ is
    --  Ra_s=x ra/(r^4 (1+r^-1.4)^5); Ra_s in [1e2,1e4].
    function Concentric_Spheres_Conductivity_Ratio
      (Ra, Pr, Diameter_Ratio : Real_Type) return Estimate_Result;
+
+   --  Overloads for numbers with an uncertainty (see Uncertain). The gradient
+   --  is the closed form. The range note of Ra_c and Ra_s is not given here.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Concentric_Cylinders_Conductivity_Ratio
+     (Ra, Pr, Diameter_Ratio : U.Measured;
+      Corr                   : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Concentric_Spheres_Conductivity_Ratio
+     (Ra, Pr, Diameter_Ratio : U.Measured;
+      Corr                   : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Annulus;

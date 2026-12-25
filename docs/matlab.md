@@ -215,6 +215,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`vdi_laminar_mean_nusselt_t`](#vdi_laminar_mean_nusselt_t) | `rm_htconv_vdi_laminar_mean_nusselt_t` | `re, pr, d_over_l` |
 | [`whitaker_sphere_nusselt`](#whitaker_sphere_nusselt) | `rm_htconv_whitaker_sphere_nusselt` | `re, pr, viscosity_ratio` |
 | [`zuber_critical_heat_flux`](#zuber_critical_heat_flux) | `rm_htconv_zuber_critical_heat_flux` | `rl, rv, ml, kl, cpl, hfg, st, g, constant` |
+| [`zuber_large_plate_constant`](#zuber_large_plate_constant) | `rm_htconv_zuber_large_plate_constant` | none |
 | [`zukauskas_cylinder_nusselt`](#zukauskas_cylinder_nusselt) | `rm_htconv_zukauskas_cylinder_nusselt` | `re, pr, pr_wall` |
 | [`zukauskas_row_correction`](#zukauskas_row_correction) | `rm_htconv_zukauskas_row_correction` | `layout, rows` |
 | [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt) | `rm_htconv_zukauskas_tube_bank_nusselt` | `layout, re, pr, pr_wall, st_over_sl` |

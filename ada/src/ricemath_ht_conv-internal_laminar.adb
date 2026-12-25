@@ -209,4 +209,284 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
               Corr);
       end;
    end Rectangular_Hydraulic_Diameter;
+
+   function Hausen_Nusselt
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Hausen_Nusselt (Re.Value, Pr.Value, D_Over_L.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         Gz    : constant Real := (D_Over_L.Value * Re.Value) * Pr.Value;
+         G23   : constant Real := Powf (Gz, C (2.0 / 3.0));
+         Den   : constant Real := One + C (0.04) * G23;
+         --  d Nu / d Gz = 0.0668 (1 + 0.04 Gz^(2/3) / 3) / Den^2.
+         Slope : constant Real :=
+           C (0.0668) * (One + C (0.04) * G23 / C (3.0)) / (Den * Den);
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "re,pr,d_over_l",
+              [Re.Value, Pr.Value, D_Over_L.Value],
+              [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev],
+              [-C (Top), -C (Top), -C (Top)],
+              [C (2300.0), C (Top), C (Top)],
+              [Slope * D_Over_L.Value * Pr.Value,
+               Slope * D_Over_L.Value * Re.Value,
+               Slope * Re.Value * Pr.Value],
+              Corr);
+      end;
+   end Hausen_Nusselt;
+
+   function Shah_Entry_Mean_Nusselt_T
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain   : constant Estimate_Result :=
+        Shah_Entry_Mean_Nusselt_T (Re.Value, Pr.Value, D_Over_L.Value);
+      Gz      : constant Real := (Re.Value * Pr.Value) * D_Over_L.Value;
+      Seam_At : constant array (0 .. 1) of Real := [C (200.0), One / C (0.03)];
+
+      function Branch_Value (G : Real; Branch : Natural) return Real
+      is (case Branch is
+            when 0      => C (1.615) * Cbrt (G) - C (0.7),
+            when 1      => C (1.615) * Cbrt (G) - C (0.2),
+            when others => C (3.657) + C (0.0499) * G);
+
+      function Slope (Branch : Natural) return Real
+      is (if Branch < 2
+          then C (1.615) / (C (3.0) * Powf (Gz, C (2.0 / 3.0)))
+          else C (0.0499));
+
+      function Form (Branch : Natural) return U.Result;
+      function Form (Branch : Natural) return U.Result is
+         S : constant Real := Slope (Branch);
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "re,pr,d_over_l",
+              [Re.Value, Pr.Value, D_Over_L.Value],
+              [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev],
+              [-C (Top), -C (Top), -C (Top)],
+              [C (2300.0), C (Top), C (Top)],
+              [S * Pr.Value * D_Over_L.Value,
+               S * Re.Value * D_Over_L.Value,
+               S * Re.Value * Pr.Value],
+              Corr);
+      end Form;
+
+      --  Standard deviation of Gz, from the exact gradient of Gz.
+      function Gz_Std_Dev return Real;
+      function Gz_Std_Dev return Real is
+         G   : constant U.Real_Array (1 .. 3) :=
+           [Pr.Value * D_Over_L.Value,
+            Re.Value * D_Over_L.Value,
+            Re.Value * Pr.Value];
+         Sd  : constant U.Real_Array (1 .. 3) :=
+           [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev];
+         Sum : Real := Zero;
+      begin
+         for I in 1 .. 3 loop
+            for J in 1 .. 3 loop
+               Sum :=
+                 Sum
+                 + G (I)
+                   * G (J)
+                   * Sd (I)
+                   * Sd (J)
+                   * (if Corr'Length = 0
+                      then (if I = J then One else Zero)
+                      else Corr (Corr'First + (I - 1) * 3 + (J - 1)));
+            end loop;
+         end loop;
+         return (if Sum > Zero then Sqrt (Sum) else Zero);
+      end Gz_Std_Dev;
+
+      Own  : constant Natural :=
+        (if Gz > Zero and then One / Gz <= C (0.005)
+         then 0
+         elsif Gz > Zero and then One / Gz < C (0.03)
+         then 1
+         else 2);
+      Best : U.Result :=
+        (if Plain.Kind /= Success then U.Fail (Plain) else Form (Own));
+      Step : Real := Zero;
+      Near : Boolean := False;
+   begin
+      if Plain.Kind /= Success
+        or else Gz <= Zero
+        or else not (Gz_Std_Dev > Zero)
+      then
+         return Best;
+      end if;
+      declare
+         Sd : constant Real := Gz_Std_Dev;
+         Lo : constant array (0 .. 1) of Natural := [0, 1];
+      begin
+         for K in Seam_At'Range loop
+            if abs (Gz - Seam_At (K)) <= Two * Sd then
+               Near := True;
+               Best := U.Larger (Best, Form (Lo (K)));
+               Best := U.Larger (Best, Form (Lo (K) + 1));
+               Step :=
+                 Real'Max
+                   (Step,
+                    abs (Branch_Value (Seam_At (K), Lo (K))
+                         - Branch_Value (Seam_At (K), Lo (K) + 1)));
+            end if;
+         end loop;
+      end;
+      if Near then
+         return U.Across_Seam (Best, Step, "d_over_l");
+      end if;
+      return Best;
+   end Shah_Entry_Mean_Nusselt_T;
+
+   function Sieder_Tate_Laminar_Nusselt
+     (Re, Pr, D_Over_L, Viscosity_Ratio : U.Measured;
+      Corr                              : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Sieder_Tate_Laminar_Nusselt
+          (Re.Value, Pr.Value, D_Over_L.Value, Viscosity_Ratio.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         Nu : constant Real := Plain.Value.Value;
+         Th : constant Real := Nu / C (3.0);
+      begin
+         return
+           U.Combine
+             (Nu,
+              "re,pr,d_over_l,viscosity_ratio",
+              [Re.Value, Pr.Value, D_Over_L.Value, Viscosity_Ratio.Value],
+              [Re.Std_Dev,
+               Pr.Std_Dev,
+               D_Over_L.Std_Dev,
+               Viscosity_Ratio.Std_Dev],
+              [-C (Top), C (0.48), -C (Top), C (0.0044)],
+              [C (2300.0), C (16700.0), C (Top), C (9.75)],
+              [Th / Re.Value,
+               Th / Pr.Value,
+               Th / D_Over_L.Value,
+               C (0.14) * Nu / Viscosity_Ratio.Value],
+              Corr);
+      end;
+   end Sieder_Tate_Laminar_Nusselt;
+
+   function Vdi_Laminar_Mean_Nusselt_T
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Vdi_Laminar_Mean_Nusselt_T (Re.Value, Pr.Value, D_Over_L.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         R   : constant Real := Re.Value;
+         P   : constant Real := Pr.Value;
+         L   : constant Real := D_Over_L.Value;
+         Gz  : constant Real := R * P * L;
+         A   : constant Real :=
+           C (1.615) * Ops.Powf (Gz, C (1.0 / 3.0)) - C (0.7);
+         K   : constant Real :=
+           Ops.Powf (C (2.0) / (One + C (22.0) * P), C (1.0 / 6.0));
+         B   : constant Real := K * Ops.Sqrt (Gz);
+         Sum : constant Real :=
+           C (3.66)
+           * C (3.66)
+           * C (3.66)
+           + C (0.7) * C (0.7) * C (0.7)
+           + A * A * A
+           + B * B * B;
+         F   : constant Real := Ops.Powf (Sum, -C (2.0 / 3.0));
+         Da  : constant Real :=
+           C (1.615) / C (3.0) * Ops.Powf (Gz, -C (2.0 / 3.0));
+         Db  : constant Real := K / (C (2.0) * Ops.Sqrt (Gz));
+         Sg  : constant Real := A * A * Da + B * B * Db;
+         Dk  : constant Real := -C (22.0) / (C (6.0) * (One + C (22.0) * P));
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "re,pr,d_over_l",
+              [R, P, L],
+              [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev],
+              [-C (Top), C (0.1), -C (Top)],
+              [C (2300.0), C (1000.0), C (Top)],
+              [F * Sg * Gz / R,
+               F * (Sg * Gz / P + B * B * B * Dk),
+               F * Sg * Gz / L],
+              Corr);
+      end;
+   end Vdi_Laminar_Mean_Nusselt_T;
+
+   --  Nu = Lead (1 + c1 a + c2 a^2 + ...): the slope from Coef (c1 first).
+   function Shah_Poly
+     (Plain  : Estimate_Result;
+      Aspect : U.Measured;
+      Corr   : U.Correlation;
+      Lead   : Long_Float;
+      Coef   : U.Real_Array) return U.Result;
+   function Shah_Poly
+     (Plain  : Estimate_Result;
+      Aspect : U.Measured;
+      Corr   : U.Correlation;
+      Lead   : Long_Float;
+      Coef   : U.Real_Array) return U.Result is
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         A : constant Real := Aspect.Value;
+         S : Real := Zero;
+      begin
+         --  Slope of 1 + c1 a + c2 a^2 + ...; Coef (1) is c1.
+         for K in reverse Coef'Range loop
+            S := S * A + C (Long_Float (K)) * Coef (K);
+         end loop;
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "aspect",
+              [A],
+              [Aspect.Std_Dev],
+              [-C (Top)],
+              [C (Top)],
+              [C (Lead) * S],
+              Corr);
+      end;
+   end Shah_Poly;
+
+   function Shah_London_Rectangular_Nusselt_T
+     (Aspect : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Shah_Poly
+         (Shah_London_Rectangular_Nusselt_T (Aspect.Value),
+          Aspect,
+          Corr,
+          7.541,
+          [C (-2.610), C (4.970), C (-5.119), C (2.702), C (-0.548)]));
+
+   function Shah_London_Rectangular_Nusselt_H1
+     (Aspect : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Shah_Poly
+         (Shah_London_Rectangular_Nusselt_H1 (Aspect.Value),
+          Aspect,
+          Corr,
+          8.235,
+          [C (-2.0421), C (3.0853), C (-2.4765), C (1.0578), C (-0.1861)]));
 end Ricemath_Ht_Conv.Internal_Laminar;

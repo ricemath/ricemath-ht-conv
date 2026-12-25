@@ -72,6 +72,9 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 JS_PINS
 
+step "bibliography register: every public function has its sources and method, or a visible gap (standard library)"
+python3 -I tools/bibliography.py --check
+
 step "action pin check: old publish pin and short shas"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
@@ -369,6 +372,10 @@ CRATE_PACKAGE
 step "Ada: each C uncertainty form has an Ada form (standard-library check; a name printed fails the gate)"
 python3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada
 
+step "Bindings: Fortran, MATLAB and Excel XLL contain each C function (coverage test, names the missing function)"
+python3 -I tools/check_binding_coverage.py --self-test
+python3 -I tools/check_binding_coverage.py --skip ada
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -377,6 +384,10 @@ python3 -I tools/check_specs.py
 
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
+
+step "user text: no plan-row words, task names or task-row words (standard-library check with self-test)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "user pages: plain words, Languages line and footer (standard-library check with self-test)"
 python3 -I tools/check_pages.py --self-test

@@ -15,7 +15,7 @@ citations:
   - source: "Raithby, G. D. and Hollands, K. G. T. (1975), a general method of obtaining approximate solutions to laminar and turbulent free convection problems (paper)"
     locator: "missing"
     read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not read)"
     locator: "missing"
     read: none
 validation:

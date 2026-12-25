@@ -1,0 +1,284 @@
+# The works that the functions cite. One table for each work; see README.md in this folder.
+# `checked` says where the publication data were checked; it does not say that the work was read.
+
+[lienhard2024]
+kind = "book"
+authors = ["Lienhard, J. H. V", "Lienhard, J. H. IV"]
+title = "A Heat Transfer Textbook"
+year = 2024
+publisher = "Phlogiston Press"
+edition = "6th edition"
+url = "https://ahtt.mit.edu/"
+checked = "book read directly on 2026-12-25 (free book)"
+
+[churchill1973b]
+kind = "paper"
+authors = ["Churchill, S. W.", "Ozoe, H."]
+title = "Correlations for Laminar Forced Convection in Flow Over an Isothermal Flat Plate and in Developing and Fully Developed Flow in an Isothermal Tube"
+year = 1973
+container = "Journal of Heat Transfer"
+volume = "95"
+issue = "3"
+pages = "416-419"
+doi = "10.1115/1.3450078"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1973c]
+kind = "paper"
+authors = ["Churchill, S. W.", "Ozoe, H."]
+title = "Correlations for Laminar Forced Convection with Uniform Heating in Flow over a Plate and in Developing and Fully Developed Flow in a Tube"
+year = 1973
+container = "Journal of Heat Transfer"
+volume = "95"
+issue = "1"
+pages = "78-84"
+doi = "10.1115/1.3450009"
+checked = "Crossref register, 2026-12-25"
+
+[dittus1985]
+kind = "paper"
+authors = ["Dittus, F. W.", "Boelter, L. M. K."]
+title = "Heat transfer in automobile radiators of the tubular type"
+year = 1985
+container = "International Communications in Heat and Mass Transfer"
+volume = "12"
+issue = "1"
+pages = "3-22"
+doi = "10.1016/0735-1933(85)90003-x"
+checked = "Crossref register, 2026-12-25 (the spec cites the original of 1930; this is the reprint)"
+
+[gnielinski1976]
+kind = "paper"
+authors = ["Gnielinski, V."]
+title = "New equations for heat and mass transfer in turbulent pipe and channel flow"
+year = 1976
+checked = "no (the data are those of spec/internal_turbulent.yaml)"
+
+[petukhov1970]
+kind = "paper"
+authors = ["Petukhov, B. S."]
+title = "Heat transfer and friction in turbulent pipe flow with variable physical properties"
+year = 1970
+checked = "no (the data are those of spec/internal_turbulent.yaml)"
+
+[seban1951]
+kind = "paper"
+authors = ["Seban, R. A.", "Shimazaki, T. T."]
+title = "Heat Transfer to a Fluid Flowing Turbulently in a Smooth Pipe With Walls at Constant Temperature"
+year = 1951
+container = "Journal of Fluids Engineering"
+volume = "73"
+issue = "6"
+pages = "803-807"
+doi = "10.1115/1.4016437"
+checked = "Crossref register, 2026-12-25"
+
+[sieder1936]
+kind = "paper"
+authors = ["Sieder, E. N.", "Tate, G. E."]
+title = "Heat Transfer and Pressure Drop of Liquids in Tubes"
+year = 1936
+container = "Industrial & Engineering Chemistry"
+volume = "28"
+issue = "12"
+pages = "1429-1435"
+doi = "10.1021/ie50324a027"
+checked = "Crossref register, 2026-12-25"
+
+[skupinski1965]
+kind = "paper"
+authors = ["Skupinski, E.", "Tortel, J.", "Vautrey, L."]
+title = "Determination des coefficients de convection d'un alliage sodium-potassium dans un tube circulaire"
+year = 1965
+container = "International Journal of Heat and Mass Transfer"
+volume = "8"
+issue = "6"
+pages = "937-951"
+doi = "10.1016/0017-9310(65)90077-3"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1977]
+kind = "paper"
+authors = ["Churchill, S. W.", "Bernstein, M."]
+title = "A Correlating Equation for Forced Convection From Gases and Liquids to a Circular Cylinder in Crossflow"
+year = 1977
+container = "Journal of Heat Transfer"
+volume = "99"
+issue = "2"
+pages = "300-306"
+doi = "10.1115/1.3450685"
+checked = "Crossref register, 2026-12-25"
+
+[fand1965]
+kind = "paper"
+authors = ["Fand, R. M."]
+title = "Heat transfer by forced convection from a cylinder to water in crossflow"
+year = 1965
+container = "International Journal of Heat and Mass Transfer"
+volume = "8"
+issue = "7"
+pages = "995-1010"
+doi = "10.1016/0017-9310(65)90084-0"
+checked = "Crossref register, 2026-12-25"
+
+[perkins1964]
+kind = "paper"
+authors = ["Perkins, H. C.", "Leppert, G."]
+title = "Local heat-transfer coefficients on a uniformly heated cylinder"
+year = 1964
+container = "International Journal of Heat and Mass Transfer"
+volume = "7"
+issue = "2"
+pages = "143-158"
+doi = "10.1016/0017-9310(64)90079-1"
+checked = "Crossref register, 2026-12-25"
+
+[sanitjai2004]
+kind = "paper"
+authors = ["Sanitjai, S.", "Goldstein, R. J."]
+title = "Forced convection heat transfer from a circular cylinder in crossflow to air and liquids"
+year = 2004
+container = "International Journal of Heat and Mass Transfer"
+volume = "47"
+issue = "22"
+pages = "4795-4805"
+doi = "10.1016/j.ijheatmasstransfer.2004.05.012"
+checked = "Crossref register, 2026-12-25"
+
+[whitaker1972]
+kind = "paper"
+authors = ["Whitaker, S."]
+title = "Forced convection heat transfer correlations for flow in pipes, past flat plates, single cylinders, single spheres, and for flow in packed beds and tube bundles"
+year = 1972
+container = "AIChE Journal"
+volume = "18"
+issue = "2"
+pages = "361-371"
+doi = "10.1002/aic.690180219"
+checked = "Crossref register, 2026-12-25"
+
+[zukauskas1972]
+kind = "paper"
+authors = ["Žukauskas, A."]
+title = "Heat Transfer from Tubes in Crossflow"
+year = 1972
+container = "Advances in Heat Transfer"
+pages = "93-160"
+doi = "10.1016/s0065-2717(08)70038-8"
+checked = "Crossref register, 2026-12-25"
+
+[raithby1975]
+kind = "paper"
+authors = ["Raithby, G. D.", "Hollands, K. G. T."]
+title = "A General Method of Obtaining Approximate Solutions to Laminar and Turbulent Free Convection Problems"
+year = 1975
+container = "Advances in Heat Transfer"
+pages = "265-315"
+doi = "10.1016/s0065-2717(08)70076-5"
+checked = "Crossref register, 2026-12-25"
+
+[catton1978]
+kind = "paper"
+authors = ["Catton, I."]
+title = "NATURAL CONVECTION IN ENCLOSURES"
+year = 1978
+container = "Proceeding of International Heat Transfer Conference 6"
+pages = "13-31"
+doi = "10.1615/ihtc6.2350"
+checked = "Crossref register, 2026-12-25"
+
+[globe1959]
+kind = "paper"
+authors = ["Globe, S.", "Dropkin, D."]
+title = "Natural-Convection Heat Transfer in Liquids Confined by Two Horizontal Plates and Heated From Below"
+year = 1959
+container = "Journal of Heat Transfer"
+volume = "81"
+issue = "1"
+pages = "24-28"
+doi = "10.1115/1.4008124"
+checked = "Crossref register, 2026-12-25"
+
+[hollands1976]
+kind = "paper"
+authors = ["Hollands, K. G. T.", "Unny, T. E.", "Raithby, G. D.", "Konicek, L."]
+title = "Free Convective Heat Transfer Across Inclined Air Layers"
+year = 1976
+container = "Journal of Heat Transfer"
+volume = "98"
+issue = "2"
+pages = "189-193"
+doi = "10.1115/1.3450517"
+checked = "Crossref register, 2026-12-25"
+
+[macgregor1969]
+kind = "paper"
+authors = ["MacGregor, R. K.", "Emery, A. F."]
+title = "Free Convection Through Vertical Plane Layers—Moderate and High Prandtl Number Fluids"
+year = 1969
+container = "Journal of Heat Transfer"
+volume = "91"
+issue = "3"
+pages = "391-401"
+doi = "10.1115/1.3580194"
+checked = "Crossref register, 2026-12-25"
+
+[lloyd1974]
+kind = "paper"
+authors = ["Lloyd, J. R.", "Moran, W. R."]
+title = "Natural Convection Adjacent to Horizontal Surface of Various Planforms"
+year = 1974
+container = "Journal of Heat Transfer"
+volume = "96"
+issue = "4"
+pages = "443-447"
+doi = "10.1115/1.3450224"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1975]
+kind = "paper"
+authors = ["Churchill, S. W.", "Chu, H. H. S."]
+title = "Correlating equations for laminar and turbulent free convection from a horizontal cylinder"
+year = 1975
+container = "International Journal of Heat and Mass Transfer"
+volume = "18"
+issue = "9"
+pages = "1049-1053"
+doi = "10.1016/0017-9310(75)90222-7"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1975b]
+kind = "paper"
+authors = ["Churchill, S. W.", "Chu, H. H. S."]
+title = "Correlating equations for laminar and turbulent free convection from a vertical plate"
+year = 1975
+container = "International Journal of Heat and Mass Transfer"
+volume = "18"
+issue = "11"
+pages = "1323-1329"
+doi = "10.1016/0017-9310(75)90243-4"
+checked = "Crossref register, 2026-12-25"
+
+[kuehn1976]
+kind = "paper"
+authors = ["Kuehn, T. H.", "Goldstein, R. J."]
+title = "Correlating equations for natural convection heat transfer between horizontal circular cylinders"
+year = 1976
+container = "International Journal of Heat and Mass Transfer"
+volume = "19"
+issue = "10"
+pages = "1127-1134"
+doi = "10.1016/0017-9310(76)90145-9"
+checked = "Crossref register, 2026-12-25"
+
+[popiel2007]
+kind = "paper"
+authors = ["Popiel, C. O.", "Wojtkowiak, J.", "Bober, K."]
+title = "Laminar free convective heat transfer from isothermal vertical slender cylinder"
+year = 2007
+container = "Experimental Thermal and Fluid Science"
+volume = "32"
+issue = "2"
+pages = "607-613"
+doi = "10.1016/j.expthermflusci.2007.07.003"
+checked = "Crossref register, 2026-12-25"

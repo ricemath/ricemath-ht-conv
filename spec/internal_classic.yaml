@@ -22,7 +22,7 @@ citations:
   - source: "Petukhov, B. S. (1970), heat transfer and friction in turbulent pipe flow with variable physical properties (paper)"
     locator: "missing"
     read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not read)"
     locator: "missing"
     read: none
   - source: "ht (Python package, MIT), version 1.2.0"

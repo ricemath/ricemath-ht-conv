@@ -17,17 +17,25 @@ citations:
     locator: "missing"
     read: none
   - source: "Gnielinski, V. (1976), new equations for heat and mass transfer in turbulent pipe and channel flow (paper)"
-    locator: "missing"
-    read: none
+    work: gnielinski1976
+    locator: "eq. (7.41), p. 369 of lienhard2024"
+    read: via
+    via: "lienhard2024 (the book gives the formula; the paper was not read)"
   - source: "Petukhov, B. S. (1970), heat transfer and friction in turbulent pipe flow with variable physical properties (paper)"
-    locator: "missing"
-    read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+    work: petukhov1970
+    locator: "eq. (7.42), p. 369 of lienhard2024"
+    read: via
+    via: "lienhard2024 (the book gives the formula; the paper was not read)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not on the machine of the seed session)"
     locator: "missing"
     read: none
   - source: "ht (Python package, MIT), version 1.2.0"
     locator: "route X values only (turbulent_Dittus_Boelter with revised=True, turbulent_Gnielinski; none for the friction factor); the public functions were called, the source was not read"
     read: none
+  - source: "Lienhard, J. H. V and Lienhard, J. H. IV (2024), A Heat Transfer Textbook, 6th edition, Phlogiston Press, https://ahtt.mit.edu/ (free book)"
+    work: lienhard2024
+    locator: "Gnielinski eq. (7.41) p. 369; smooth friction factor eq. (7.42) p. 369; Haaland eq. (7.50) p. 373; Dittus-Boelter differs from the crate (see docs/bibliography/functions.toml)"
+    read: direct
 validation:
   - route: O
     what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the range column (Estimate::out_of_range); the error rows (NoValue, InvalidInput with its name)"

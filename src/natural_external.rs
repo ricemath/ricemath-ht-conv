@@ -67,6 +67,13 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// - [`churchill_chu_vertical_plate_laminar_nusselt`]: laminar plate form with a lower `ra` limit.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`]: horizontal cylinder geometry.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Churchill and Chu (1975), eq. (8.13b), p. 420 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Lienhard and Lienhard (2024), eq. (8.13b), p. 420 (read directly).
+/// - Method inside the function: [docs/methods/natural_external.md#churchill_chu_vertical_plate_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_vertical_plate_nusselt).
+/// - Status: complete.
 pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
@@ -108,6 +115,13 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 /// - [`churchill_chu_vertical_plate_nusselt`]: covers laminar and turbulent plate flow.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`]: horizontal cylinder geometry.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Churchill and Chu (1975), eq. (8.13a), p. 419 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Lienhard and Lienhard (2024), eq. (8.13a), p. 419 (read directly).
+/// - Method inside the function: [docs/methods/natural_external.md#churchill_chu_vertical_plate_laminar_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_vertical_plate_laminar_nusselt).
+/// - Status: complete.
 pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -151,6 +165,13 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 /// - [`crate::churchill_bernstein_cylinder_nusselt`]: forced cross flow over a cylinder.
 /// - [`churchill_sphere_natural_nusselt`]: natural convection on a sphere.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Churchill and Chu (1975), eq. (8.29), p. 430 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Lienhard and Lienhard (2024), eq. (8.29), p. 430 (read directly).
+/// - Method inside the function: [docs/methods/natural_external.md#churchill_chu_horizontal_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_horizontal_cylinder_nusselt).
+/// - Status: complete.
 pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -195,6 +216,12 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 /// - [`crate::whitaker_sphere_nusselt`]: forced convection on a sphere.
 /// - [`churchill_chu_horizontal_cylinder_nusselt`]: natural convection on a horizontal cylinder.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/natural_external.md#churchill_sphere_natural_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_sphere_natural_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
@@ -236,6 +263,12 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 ///
 /// - [`richardson_number`]: the ratio that tells when to use a mixed correlation.
 /// - Reading aid, not a source: [convection](https://en.wikipedia.org/wiki/Convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/natural_external.md#mixed_convection_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#mixed_convection_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn mixed_convection_nusselt<T: Float>(
     nu_forced: T,
     nu_natural: T,
@@ -295,6 +328,12 @@ pub fn mixed_convection_nusselt<T: Float>(
 ///
 /// - [`mixed_convection_nusselt`]: combines forced and natural Nusselt numbers.
 /// - Reading aid, not a source: [Richardson number](https://en.wikipedia.org/wiki/Richardson_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (8.45), p. 440 (read directly).
+/// - Method inside the function: [docs/methods/natural_external.md#richardson_number](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#richardson_number).
+/// - Status: complete.
 pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error> {
     richardson_lane(gr, re, gr / (re * re))
 }
@@ -335,6 +374,12 @@ pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<
 ///
 /// [`churchill_chu_vertical_plate_nusselt`]: the plate value used by the correction.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Popiel et al. (2007), missing (not read).
+/// - Method inside the function: [docs/methods/natural_external.md#popiel_churchill_vertical_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#popiel_churchill_vertical_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read (Popiel et al. 2007 was not read).
 pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -386,6 +431,12 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 ///
 /// [`churchill_chu_horizontal_cylinder_nusselt`]: another horizontal-cylinder form.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Kuehn and Goldstein (1976), missing (not read).
+/// - Method inside the function: [docs/methods/natural_external.md#kuehn_goldstein_horizontal_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#kuehn_goldstein_horizontal_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read (Kuehn and Goldstein 1976 was not read).
 pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(
     ra: T,
     pr: T,

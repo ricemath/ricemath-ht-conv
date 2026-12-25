@@ -16,7 +16,7 @@ citations:
   - source: "Zukauskas, A. (1972), heat transfer from tubes in crossflow (paper; the tables of C, m and of the row correction as the textbooks give them; the values were written from memory of the printed tables and were not checked against the paper: PLAN.md)"
     locator: "missing"
     read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not read)"
     locator: "missing"
     read: none
 validation:

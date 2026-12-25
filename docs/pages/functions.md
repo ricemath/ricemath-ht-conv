@@ -187,6 +187,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling).
 
+**Sources:** Dittus and Boelter (1985), missing (not read). Status: not complete: the book has 0.0243; the crate has 0.023. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#dittus_boelter_nusselt).
+
 ### gnielinski_nusselt
 
 **In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
@@ -209,6 +211,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Gnielinski formula, which is built from the friction factor, the Reynolds number minus 1 000, and the Prandtl number.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (7.41), p. 369 (read directly); Gnielinski (1976), eq. (7.41), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#gnielinski_nusselt).
+
 ### petukhov_friction_factor
 
 **In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
@@ -228,6 +232,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `petukhov_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3000.0 to 5e6. No corner and no jump.
 
 **Method:** Uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `re`, minus 1.64).
+
+**Sources:** Lienhard and Lienhard (2024), eq. (7.42), p. 369 (read directly); Petukhov (1970), eq. (7.42), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#petukhov_friction_factor).
 
 ### sieder_tate_turbulent_nusselt
 
@@ -251,6 +257,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.027, the Reynolds number to the power 0.8, the Prandtl number to the power one third and the viscosity ratio to the power 0.14.
 
+**Sources:** Sieder and Tate (1936), eq. (7.40), p. 368 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (7.40), p. 368 (read directly). Status: not complete: the book has 0.023 (eq. 7.40, p. 368); the crate has 0.027. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#sieder_tate_turbulent_nusselt).
+
 ### colburn_nusselt
 
 **In plain words:** Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids.
@@ -271,6 +279,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `colburn_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.7 to 160.0. No corner and no jump.
 
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power one third.
+
+**Sources:** Lienhard and Lienhard (2024), eq. (7.39a), p. 368 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#colburn_nusselt).
 
 ### petukhov_nusselt
 
@@ -293,6 +303,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `petukhov_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 1e4 to 5e6; `pr` from 0.5 to 2000.0. No corner and no jump.
 
 **Method:** Uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number.
+
+**Sources:** Petukhov (1970), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#petukhov_nusselt).
 
 ## Forced convection in a tube, smooth laminar flow
 
@@ -318,6 +330,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Adds an entry-length term to the long-tube value 3.66, as in the Hausen formula.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#hausen_nusselt).
+
 ### sieder_tate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes.
@@ -340,6 +354,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `sieder_tate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.48 to 16700.0; `viscosity_ratio` from 0.0044 to 9.75; `gz` of 2.0 or more. No corner and no jump.
 
 **Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14.
+
+**Sources:** Sieder and Tate (1936), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#sieder_tate_laminar_nusselt).
 
 ## Forced convection over a flat plate
 
@@ -364,6 +380,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.58), p. 306 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_local_nusselt).
+
 ### flat_plate_laminar_average_nusselt
 
 **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
@@ -385,6 +403,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.68), p. 309 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_average_nusselt).
+
 ### flat_plate_turbulent_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
@@ -405,6 +425,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `flat_plate_turbulent_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 **Method:** Multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number.
+
+**Sources:** Lienhard and Lienhard (2024), eq. (6.112), p. 326 (read directly). Status: not complete: the book has Pr^0.6 (eq. 6.112); the crate has Pr^(1/3). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_local_nusselt).
 
 ### flat_plate_mixed_average_nusselt
 
@@ -428,6 +450,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Joins the smooth part and the rough part of the plate with one formula for the mean.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt).
+
 ### churchill_ozoe_flat_plate_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
@@ -448,6 +472,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `churchill_ozoe_flat_plate_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 100.0 or more. No corner and no jump.
 
 **Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
+
+**Sources:** Churchill and Ozoe (1973), eq. (6.63), p. 308 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (6.63), p. 308 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt).
 
 ## Forced convection over a cylinder or a sphere
 
@@ -472,6 +498,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Churchill and Bernstein formula, which fits all flow speeds with one curve.
 
+**Sources:** Churchill and Bernstein (1977), eq. (7.65), p. 390 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (7.65), p. 390 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#churchill_bernstein_cylinder_nusselt).
+
 ### zukauskas_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences.
@@ -494,6 +522,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies a constant, a power of the Reynolds number and a power of the Prandtl number, taken from a table for the flow range, and a factor for `pr` over `pr_wall`.
 
+**Sources:** Žukauskas (1972), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#zukauskas_cylinder_nusselt).
+
 ### whitaker_sphere_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream.
@@ -515,6 +545,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `whitaker_sphere_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3.5 to 7.6e4; `pr` from 0.71 to 380.0; `viscosity_ratio` from 1.0 to 3.2. No corner and no jump.
 
 **Method:** Uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio.
+
+**Sources:** Whitaker (1972), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#whitaker_sphere_nusselt).
 
 ## Forced convection over a bank of tubes
 
@@ -542,6 +574,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies a constant and a power of the Reynolds number, taken from a table for the layout, by a power of the Prandtl number and a factor for `pr` over `pr_wall`.
 
+**Sources:** Lienhard and Lienhard (2024), eqs. (7.72), p. 393, and (7.73a-h), p. 395 (read directly); Žukauskas (1972), missing (not read). Status: not complete: the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#zukauskas_tube_bank_nusselt).
+
 ### zukauskas_row_correction
 
 **In plain words:** Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of `zukauskas_tube_bank_nusselt` by this factor.
@@ -562,6 +596,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Reads the factor from a table of row counts and interpolates in a straight line between the table points.
+
+**Sources:** Žukauskas (1972), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#zukauskas_row_correction).
 
 ### tube_bank_max_velocity_ratio
 
@@ -584,6 +620,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `tube_bank_max_velocity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `longitudinal_pitch` near 1.224744871.
 
 **Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
+
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#tube_bank_max_velocity_ratio).
 
 ## Natural convection on plates, cylinders and spheres
 
@@ -608,6 +646,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers.
 
+**Sources:** Churchill and Chu (1975), eq. (8.13b), p. 420 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (8.13b), p. 420 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_vertical_plate_nusselt).
+
 ### churchill_chu_vertical_plate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
@@ -628,6 +668,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `churchill_chu_vertical_plate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the laminar form of the Churchill and Chu formula.
+
+**Sources:** Churchill and Chu (1975), eq. (8.13a), p. 419 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (8.13a), p. 419 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_vertical_plate_laminar_nusselt).
 
 ### churchill_chu_horizontal_cylinder_nusselt
 
@@ -650,6 +692,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Churchill and Chu formula for a horizontal cylinder.
 
+**Sources:** Churchill and Chu (1975), eq. (8.29), p. 430 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (8.29), p. 430 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_horizontal_cylinder_nusselt).
+
 ### churchill_sphere_natural_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
@@ -670,6 +714,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `churchill_sphere_natural_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.7 or more. No corner and no jump.
 
 **Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_sphere_natural_nusselt).
 
 ## Natural convection on a horizontal plate
 
@@ -693,6 +739,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
 
+**Sources:** Lloyd and Moran (1974), missing (not read). Status: not complete: no source with a locator was read (Lloyd and Moran 1974 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/horizontal_plate.md#horizontal_plate_upper_hot_nusselt).
+
 ### horizontal_plate_lower_hot_nusselt
 
 **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
@@ -712,6 +760,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `horizontal_plate_lower_hot_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e5 to 1e10. No corner and no jump.
 
 **Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
+
+**Sources:** Lloyd and Moran (1974), missing (not read). Status: not complete: no source with a locator was read (Lloyd and Moran 1974 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/horizontal_plate.md#horizontal_plate_lower_hot_nusselt).
 
 ## Natural convection in a closed box
 
@@ -735,6 +785,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Hollands formula, a sum of terms in the Rayleigh number.
 
+**Sources:** Hollands et al. (1976), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#hollands_horizontal_enclosure_nusselt).
+
 ### globe_dropkin_horizontal_enclosure_nusselt
 
 **In plain words:** Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers.
@@ -755,6 +807,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `globe_dropkin_horizontal_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 3e5 to 7e9. No corner and no jump.
 
 **Method:** Multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074.
+
+**Sources:** Globe and Dropkin (1959), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#globe_dropkin_horizontal_enclosure_nusselt).
 
 ### catton_vertical_enclosure_nusselt
 
@@ -778,6 +832,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Catton formula, which joins a low-flow and a high-flow form.
 
+**Sources:** Catton (1978), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#catton_vertical_enclosure_nusselt).
+
 ### macgregor_emery_vertical_enclosure_nusselt
 
 **In plain words:** Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap.
@@ -799,6 +855,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `macgregor_emery_vertical_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e4 to 1e7; `pr` from 1.0 to 2e4; `h_over_l` from 10.0 to 40.0. No corner and no jump.
 
 **Method:** Multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap.
+
+**Sources:** `MacGregor` and Emery (1969), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt).
 
 ## Natural convection between round shells
 
@@ -828,6 +886,8 @@ With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-3/5)`,
 `Ra_c = ln(r)^4 * ra / (x^3 * s^5)`.
 The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
 
+**Sources:** Raithby and Hollands (1975), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/annulus.md#concentric_cylinders_conductivity_ratio).
+
 ### concentric_spheres_conductivity_ratio
 
 **In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
@@ -854,6 +914,8 @@ With `r = diameter_ratio`, `x = (r - 1) / 2`, and `s = 1 + r^(-7/5)`,
 `Ra_s = x * ra / (r^4 * s^5)`.
 The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
+**Sources:** Raithby and Hollands (1975), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/annulus.md#concentric_spheres_conductivity_ratio).
+
 ## More tube flow functions
 
 These functions are available through their module paths, such as `internal_turbulent::colebrook_friction_factor`.
@@ -879,6 +941,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the explicit Haaland formula.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (7.50), p. 373 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#haaland_friction_factor).
+
 ### swamee_jain_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
@@ -900,6 +964,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the explicit Swamee-Jain formula.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#swamee_jain_friction_factor).
+
 ### colebrook_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
@@ -920,6 +986,8 @@ These functions are available through their module paths, such as `internal_turb
 **Uncertain form:** `colebrook_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 4000.0 to 1e8; `rel_roughness` from 0.0 to 0.05. No corner and no jump.
 
 **Method:** Solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#colebrook_friction_factor).
 
 ### vdi_laminar_mean_nusselt_t
 
@@ -943,6 +1011,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the VDI entry formula for a wall at a fixed temperature.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t).
+
 ### shah_entry_mean_nusselt_t
 
 **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
@@ -965,6 +1035,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the three Shah entry formulas, selected by the inverse of the Graetz number.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t).
+
 ### shah_london_rectangular_nusselt_t
 
 **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
@@ -985,6 +1057,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the Shah-London polynomial for this wall condition.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_t).
+
 ### shah_london_rectangular_nusselt_h1
 
 **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
@@ -1004,6 +1078,8 @@ These functions are available through their module paths, such as `internal_turb
 **Uncertain form:** `shah_london_rectangular_nusselt_h1_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the Shah-London polynomial for this wall condition.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_h1).
 
 ### rectangular_hydraulic_diameter
 
@@ -1026,6 +1102,8 @@ These functions are available through their module paths, such as `internal_turb
 **Uncertain form:** `rectangular_hydraulic_diameter_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Divides twice the width times the height by their sum.
+
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#rectangular_hydraulic_diameter).
 
 ## Heat transfer in liquid metals
 
@@ -1051,6 +1129,8 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 
 **Method:** Uses the Seban-Shimazaki formula, 5 plus 0.025 times Pe to the power 0.8.
 
+**Sources:** Seban and Shimazaki (1951), eq. (7.54), p. 377 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (7.54), p. 377 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#seban_shimazaki_nusselt).
+
 ### skupinski_nusselt
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
@@ -1071,6 +1151,8 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 
 **Method:** Uses the Skupinski formula, 4.82 plus 0.0185 times Pe to the power 0.827.
 
+**Sources:** Skupinski et al. (1965), eq. (7.55), p. 378 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (7.55), p. 378 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#skupinski_nusselt).
+
 ### lyon_nusselt
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
@@ -1090,6 +1172,8 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 **Uncertain form:** `lyon_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
 
 **Method:** Uses the Lyon formula, 7 plus 0.025 times Pe to the power 0.8.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#lyon_nusselt).
 
 ## More flat plate functions
 
@@ -1117,6 +1201,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **Method:** Multiplies 0.453 by the square root of Re and the cube root of Pr.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.71) (read directly). Status: not complete: the book has 0.4587 (eq. 6.71); the crate has 0.453. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt).
+
 ### flat_plate_turbulent_heat_flux_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
@@ -1138,6 +1224,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 **Uncertain form:** `flat_plate_turbulent_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 **Method:** Multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt).
 
 ### churchill_ozoe_heat_flux_local_nusselt
 
@@ -1161,6 +1249,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **Method:** Uses the Churchill-Ozoe formula for a fixed heat flux.
 
+**Sources:** Churchill and Ozoe (1973), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt).
+
 ### unheated_start_laminar_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
@@ -1181,6 +1271,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **Method:** Uses the laminar unheated-start power correction.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.64), p. 308 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_laminar_factor).
+
 ### unheated_start_turbulent_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
@@ -1200,6 +1292,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 **Uncertain form:** `unheated_start_turbulent_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the turbulent unheated-start power correction.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_turbulent_factor).
 
 ## More cylinder functions
 
@@ -1226,6 +1320,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **Method:** Uses the Fand cylinder formula.
 
+**Sources:** Fand (1965), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#fand_cylinder_nusselt).
+
 ### perkins_leppert_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
@@ -1248,6 +1344,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **Method:** Uses the Perkins-Leppert formula with the free-stream to wall viscosity ratio.
 
+**Sources:** Perkins and Leppert (1964), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#perkins_leppert_cylinder_nusselt).
+
 ### sanitjai_goldstein_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
@@ -1268,6 +1366,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 **Uncertain form:** `sanitjai_goldstein_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 2e3 to 9e4; `pr` from 0.7 to 176.0. No corner and no jump.
 
 **Method:** Uses the Sanitjai-Goldstein formula with a stable exponential term.
+
+**Sources:** Sanitjai and Goldstein (2004), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#sanitjai_goldstein_cylinder_nusselt).
 
 ### popiel_churchill_vertical_cylinder_nusselt
 
@@ -1291,6 +1391,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **Method:** Multiplies the Churchill-Chu vertical plate value by the Popiel-Churchill curvature correction.
 
+**Sources:** Popiel et al. (2007), missing (not read). Status: not complete: no source with a locator was read (Popiel et al. 2007 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#popiel_churchill_vertical_cylinder_nusselt).
+
 ### kuehn_goldstein_horizontal_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
@@ -1311,6 +1413,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 **Uncertain form:** `kuehn_goldstein_horizontal_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the Kuehn-Goldstein formula with a scaled power sum to avoid overflow.
+
+**Sources:** Kuehn and Goldstein (1976), missing (not read). Status: not complete: no source with a locator was read (Kuehn and Goldstein 1976 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#kuehn_goldstein_horizontal_cylinder_nusselt).
 
 ## Combined natural and forced flow
 
@@ -1339,6 +1443,8 @@ These functions are in `natural_external`.
 
 **Method:** Combines the Nusselt numbers with a power sum for assisting flow or a power difference for opposing flow.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#mixed_convection_nusselt).
+
 ### richardson_number
 
 **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
@@ -1359,6 +1465,8 @@ These functions are in `natural_external`.
 **Uncertain form:** `richardson_number_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Divides the Grashof number by the square of the Reynolds number.
+
+**Sources:** Lienhard and Lienhard (2024), eq. (8.45), p. 440 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#richardson_number).
 
 ## Batch functions
 
@@ -1381,6 +1489,8 @@ These functions are in the Rust library only.
 **Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Returns a fixed name.
+
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/batch.md#batch_kernel).
 
 ### flat_plate_laminar_local_nusselt_batch
 
@@ -1765,6 +1875,8 @@ let value = ricemath_ht_conv::straight_fin_efficiency_adiabatic_tip(1.0_f64).unw
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (4.53), p. 174 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#straight_fin_efficiency_adiabatic_tip).
+
 ### straight_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
@@ -1787,6 +1899,8 @@ assert!(value.in_range());
 let value = ricemath_ht_conv::straight_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (4.49), p. 171 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#straight_fin_efficiency_convective_tip).
 
 ### pin_fin_efficiency_adiabatic_tip
 
@@ -1811,6 +1925,8 @@ let value = ricemath_ht_conv::pin_fin_efficiency_adiabatic_tip(1.0_f64).unwrap()
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (4.53), p. 174 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#pin_fin_efficiency_adiabatic_tip).
+
 ### pin_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
@@ -1833,6 +1949,8 @@ assert!(value.in_range());
 let value = ricemath_ht_conv::pin_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (4.49), p. 171 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#pin_fin_efficiency_convective_tip).
 
 ### corrected_fin_length
 
@@ -1857,6 +1975,8 @@ let value = ricemath_ht_conv::corrected_fin_length(0.02_f64, 0.001).unwrap();
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#corrected_fin_length).
+
 ### overall_surface_efficiency
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
@@ -1879,6 +1999,8 @@ assert!(value.in_range());
 let value = ricemath_ht_conv::overall_surface_efficiency(0.8_f64, 0.75, 1.0).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#overall_surface_efficiency).
 
 ### annular_fin_efficiency_adiabatic_tip
 
@@ -1903,6 +2025,8 @@ let value = ricemath_ht_conv::annular_fin_efficiency_adiabatic_tip(1.0_f64, 2.0)
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#annular_fin_efficiency_adiabatic_tip).
+
 ### annular_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
@@ -1926,10 +2050,11 @@ let value = ricemath_ht_conv::annular_fin_efficiency_convective_tip(1.0_f64, 2.0
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#annular_fin_efficiency_convective_tip).
 
 ## Boiling and film condensation
 
-These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL, Go, JavaScript, Ada and the Excel add-in. The constant `zuber_large_plate_constant` is not in JavaScript and the Excel add-in (the module calls only functions with arguments; give 0.1309). The XLL does not offer these functions. All units are SI, and the caller gives the fluid properties; no property table is built in.
+These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL, Go, JavaScript, Ada and the Excel add-in. The constant `zuber_large_plate_constant` is not in JavaScript, the Excel add-in and the XLL (each of them calls only functions with arguments; give 0.1309). The XLL has the other nine functions. All units are SI, and the caller gives the fluid properties; no property table is built in.
 
 ### rohsenow_heat_flux
 
@@ -1957,6 +2082,8 @@ let value = ricemath_ht_conv::phase_change::rohsenow_heat_flux(&water, 9.81, 0.0
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly). Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 3. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_heat_flux).
+
 ### rohsenow_excess_temperature
 
 **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
@@ -1982,6 +2109,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::rohsenow_excess_temperature(&water, 9.81, 0.013, 1.0, 5.0e5).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly). Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 1/3. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_excess_temperature).
 
 ### zuber_large_plate_constant
 
@@ -2010,6 +2139,8 @@ let value = ricemath_ht_conv::Estimate { value, out_of_range: None };
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), p. 495 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_large_plate_constant).
+
 ### zuber_critical_heat_flux
 
 **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
@@ -2035,6 +2166,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::zuber_critical_heat_flux(&water, 9.81, 0.1309).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (9.12), p. 495 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_critical_heat_flux).
 
 ### inclined_plate_gravity
 
@@ -2062,6 +2195,8 @@ let value = ricemath_ht_conv::phase_change::inclined_plate_gravity(9.81_f64, 0.5
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#inclined_plate_gravity).
+
 ### nusselt_film_thickness
 
 **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
@@ -2087,6 +2222,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::nusselt_film_thickness(&water, 9.81, 0.5, 10.0).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (8.56), p. 445 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_thickness).
 
 ### nusselt_film_local_coefficient
 
@@ -2114,6 +2251,8 @@ let value = ricemath_ht_conv::phase_change::nusselt_film_local_coefficient(&wate
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (8.57), p. 445 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_local_coefficient).
+
 ### nusselt_film_condensation_plate
 
 **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
@@ -2139,6 +2278,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::nusselt_film_condensation_plate(&water, 9.81, 0.2, 5.0).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (8.62a), p. 448 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_condensation_plate).
 
 ### condensate_flow_per_width
 
@@ -2166,6 +2307,8 @@ let value = ricemath_ht_conv::phase_change::condensate_flow_per_width(6000.0_f64
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#condensate_flow_per_width).
+
 ### film_reynolds_number
 
 **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
@@ -2192,6 +2335,7 @@ let value = ricemath_ht_conv::phase_change::film_reynolds_number(0.001_f64, 2.8e
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#film_reynolds_number).
 
 ## Numbers with an uncertainty
 

@@ -193,6 +193,29 @@ HTCONV.HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT(10000) = 2.3910930132
 HTCONV.COLBURN_NUSSELT(-1,0.7) = #NUM!
 ```
 
+## Boiling and film condensation
+
+These functions take 2 to 11 numbers. All units are SI, and the caller gives the fluid properties; no
+property table is built in. The inputs `rl, rv, ml, kl, cpl, hfg, st, g` are the liquid density, the
+vapour density, the liquid viscosity, the liquid conductivity, the liquid specific heat, the latent
+heat, the surface tension and the gravity. An input outside the stated limits gives #NUM!.
+The function `zuber_large_plate_constant` (pi/24, about 0.1309) is not in the XLL: it has no
+argument, and each XLL function has at least one. Give 0.1309 as the constant of
+`HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. These functions have no `_U` twin, because the C library has no
+measured form for them.
+
+| Function | Arguments | C function |
+| --- | --- | --- |
+| `HTCONV.ROHSENOW_HEAT_FLUX` | rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t | `rm_htconv_rohsenow_heat_flux` |
+| `HTCONV.ROHSENOW_EXCESS_TEMPERATURE` | rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux | `rm_htconv_rohsenow_excess_temperature` |
+| `HTCONV.ZUBER_CRITICAL_HEAT_FLUX` | rl, rv, ml, kl, cpl, hfg, st, g, constant | `rm_htconv_zuber_critical_heat_flux` |
+| `HTCONV.NUSSELT_FILM_THICKNESS` | rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t | `rm_htconv_nusselt_film_thickness` |
+| `HTCONV.NUSSELT_FILM_LOCAL_COEFFICIENT` | rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t | `rm_htconv_nusselt_film_local_coefficient` |
+| `HTCONV.NUSSELT_FILM_CONDENSATION_PLATE` | rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t | `rm_htconv_nusselt_film_condensation_plate` |
+| `HTCONV.CONDENSATE_FLOW_PER_WIDTH` | mean_coefficient, delta_t, length, latent_heat | `rm_htconv_condensate_flow_per_width` |
+| `HTCONV.FILM_REYNOLDS_NUMBER` | flow, liquid_viscosity | `rm_htconv_film_reynolds_number` |
+| `HTCONV.INCLINED_PLATE_GRAVITY` | g, angle | `rm_htconv_inclined_plate_gravity` |
+
 ## Fin efficiencies
 
 Lengths use one common length unit. Areas use its square. Other inputs and efficiencies have no unit.

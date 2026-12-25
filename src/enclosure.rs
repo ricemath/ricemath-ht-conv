@@ -91,6 +91,12 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// - [`globe_dropkin_horizontal_enclosure_nusselt`]: higher `ra`, with a `pr` input.
 /// - [`catton_vertical_enclosure_nusselt`]: a vertical cavity instead of a horizontal layer.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Hollands et al. (1976), missing (not read).
+/// - Method inside the function: [docs/methods/enclosure.md#hollands_horizontal_enclosure_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#hollands_horizontal_enclosure_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let t1 = if ra > T::from_f64(1708.0) {
@@ -139,6 +145,12 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 /// - [`horizontal_plate_upper_hot_nusselt`](crate::horizontal_plate_upper_hot_nusselt):
 ///   a single plate in open fluid instead of an enclosed layer.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Globe and Dropkin (1959), missing (not read).
+/// - Method inside the function: [docs/methods/enclosure.md#globe_dropkin_horizontal_enclosure_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#globe_dropkin_horizontal_enclosure_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -187,6 +199,12 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 /// - [`churchill_chu_vertical_plate_nusselt`](crate::churchill_chu_vertical_plate_nusselt):
 ///   a single vertical plate in open fluid.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Catton (1978), missing (not read).
+/// - Method inside the function: [docs/methods/enclosure.md#catton_vertical_enclosure_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#catton_vertical_enclosure_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn catton_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,
@@ -243,6 +261,12 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 /// - [`catton_vertical_enclosure_nusselt`]: cavities of lower aspect ratio.
 /// - [`globe_dropkin_horizontal_enclosure_nusselt`]: a horizontal layer heated from below.
 /// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
+///
+/// # References
+///
+/// - `MacGregor` and Emery (1969), missing (not read).
+/// - Method inside the function: [docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt).
+/// - Status: not complete: no source with a locator was read.
 pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
     ra: T,
     pr: T,

@@ -16,7 +16,7 @@ from pathlib import Path
 NOT_POSSIBLE = {}
 
 C_FORM = re.compile(r"\brm_ht_conv_(\w+?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+(\w+)\b([^;]*?);", re.DOTALL | re.IGNORECASE)
+ADA_FUNC = re.compile(r"\bfunction\s+(\w+)\b(.*?\breturn\b[^;]*);", re.DOTALL | re.IGNORECASE)
 
 
 def c_names(header: Path) -> set:

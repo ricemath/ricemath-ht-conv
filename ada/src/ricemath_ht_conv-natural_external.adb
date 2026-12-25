@@ -86,4 +86,119 @@ package body Ricemath_Ht_Conv.Natural_External is
             then "pr"
             else ""));
    end Churchill_Sphere_Natural_Nusselt;
+
+   Top : constant Long_Float := Long_Float'Last;
+
+   --  Nu = T0 + K Ra^P / psi(A, E), or its square when Square. Hi_Ra is the
+   --  upper limit of Ra and Lo_Pr the lower limit of Pr.
+   function Measured_Form
+     (Plain          : Estimate_Result;
+      Ra, Pr         : U.Measured;
+      Corr           : U.Correlation;
+      T0, K, A, E, P : Long_Float;
+      Square         : Boolean;
+      Hi_Ra          : Long_Float;
+      Lo_Pr          : Long_Float) return U.Result;
+
+   function Measured_Form
+     (Plain          : Estimate_Result;
+      Ra, Pr         : U.Measured;
+      Corr           : U.Correlation;
+      T0, K, A, E, P : Long_Float;
+      Square         : Boolean;
+      Hi_Ra          : Long_Float;
+      Lo_Pr          : Long_Float) return U.Result is
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         R    : constant Real := Ra.Value;
+         Q    : constant Real := Pr.Value;
+         Uu   : constant Real := Ops.Powf (C (A) / Q, C (0.5625));
+         Z    : constant Real :=
+           C (K) * Ops.Powf (R, C (P)) / Ops.Powf (One + Uu, C (E));
+         Mul  : constant Real :=
+           (if Square then C (2.0) * (C (T0) + Z) * Z else Z);
+         D_Ra : constant Real := Mul * C (P) / R;
+         D_Pr : constant Real :=
+           Mul * C (E) * C (0.5625) * Uu / (Q * (One + Uu));
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "ra,pr",
+              [R, Q],
+              [Ra.Std_Dev, Pr.Std_Dev],
+              [-C (Top), C (Lo_Pr)],
+              [C (Hi_Ra), C (Top)],
+              [D_Ra, D_Pr],
+              Corr);
+      end;
+   end Measured_Form;
+
+   function Churchill_Chu_Vertical_Plate_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Measured_Form
+         (Churchill_Chu_Vertical_Plate_Nusselt (Ra.Value, Pr.Value),
+          Ra,
+          Pr,
+          Corr,
+          0.825,
+          0.387,
+          0.492,
+          8.0 / 27.0,
+          1.0 / 6.0,
+          True,
+          1.0E12,
+          -Top));
+   function Churchill_Chu_Vertical_Plate_Laminar_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Measured_Form
+         (Churchill_Chu_Vertical_Plate_Laminar_Nusselt (Ra.Value, Pr.Value),
+          Ra,
+          Pr,
+          Corr,
+          0.68,
+          0.670,
+          0.492,
+          4.0 / 9.0,
+          0.25,
+          False,
+          1.0E9,
+          -Top));
+   function Churchill_Chu_Horizontal_Cylinder_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Measured_Form
+         (Churchill_Chu_Horizontal_Cylinder_Nusselt (Ra.Value, Pr.Value),
+          Ra,
+          Pr,
+          Corr,
+          0.60,
+          0.387,
+          0.559,
+          8.0 / 27.0,
+          1.0 / 6.0,
+          True,
+          1.0E12,
+          -Top));
+   function Churchill_Sphere_Natural_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Measured_Form
+         (Churchill_Sphere_Natural_Nusselt (Ra.Value, Pr.Value),
+          Ra,
+          Pr,
+          Corr,
+          2.0,
+          0.589,
+          0.469,
+          4.0 / 9.0,
+          0.25,
+          False,
+          1.0E11,
+          0.7));
 end Ricemath_Ht_Conv.Natural_External;

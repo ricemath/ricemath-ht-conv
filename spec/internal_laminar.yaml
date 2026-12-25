@@ -18,7 +18,7 @@ citations:
   - source: "Sieder, E. N. and Tate, G. E. (1936), heat transfer and pressure drop of liquids in tubes (paper)"
     locator: "missing"
     read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not read)"
     locator: "missing"
     read: none
   - source: "ht (Python package, MIT), version 1.2.0"

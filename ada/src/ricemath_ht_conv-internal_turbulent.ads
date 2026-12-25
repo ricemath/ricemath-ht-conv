@@ -52,4 +52,8 @@ is
    function Swamee_Jain_Friction_Factor
      (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+   --  The slope is the implicit derivative of the Colebrook equation.
+   function Colebrook_Friction_Factor
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Internal_Turbulent;

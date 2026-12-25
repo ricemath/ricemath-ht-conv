@@ -1,4 +1,5 @@
 with Ricemath_Ht_Conv.Correlation;
+with Ricemath_Ht_Conv.Uncertain;
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 generic
@@ -32,4 +33,24 @@ is
    function Macgregor_Emery_Vertical_Enclosure_Nusselt
      (Ra, Pr, H_Over_L : Real) return Result
    is (Evaluate (Me, Ra, Pr, H_Over_L));
+
+   --  Overloads for numbers with an uncertainty (see Uncertain). Both laws
+   --  are products of powers, so the slope of an input is Nu times its
+   --  exponent over the input. Hollands has kinks at Ra=1708 and Ra=5830, and
+   --  Catton switches at H_Over_L=2. Within 2 standard deviations of a seam
+   --  the Std_Dev is the larger of the two forms, plus the step across the
+   --  seam, and the Note is "near_limit: ra" or "near_limit: h_over_l". A
+   --  step of more than 1 % of the Std_Dev gives No_Value.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Hollands_Horizontal_Enclosure_Nusselt
+     (Ra : U.Measured) return U.Result;
+   function Catton_Vertical_Enclosure_Nusselt
+     (Ra, Pr, H_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Globe_Dropkin_Horizontal_Enclosure_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Macgregor_Emery_Vertical_Enclosure_Nusselt
+     (Ra, Pr, H_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Enclosure;

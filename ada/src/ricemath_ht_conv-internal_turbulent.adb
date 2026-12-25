@@ -311,4 +311,39 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
               Corr);
       end;
    end Swamee_Jain_Friction_Factor;
+   function Colebrook_Friction_Factor
+     (Re, Rel_Roughness : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      P : constant Estimate_Result :=
+        Colebrook_Friction_Factor (Re.Value, Rel_Roughness.Value);
+   begin
+      if P.Kind /= Success then
+         return U.Fail (P);
+      end if;
+      declare
+         Fd   : constant Real := P.Value.Value;
+         Y    : constant Real := One / Sqrt (Fd);
+         L10  : constant Real := Ln (C (10.0));
+         A    : constant Real :=
+           Rel_Roughness.Value / C (3.7) + C (2.51) * Y / Re.Value;
+         K    : constant Real := Two / (L10 * A);
+         Fy   : constant Real := One + K * (C (2.51) / Re.Value);
+         F_Re : constant Real := -(K * (C (2.51) * Y / (Re.Value * Re.Value)));
+         F_Rr : constant Real := K / C (3.7);
+         S    : constant Real := -(Two / (Y * Y * Y));
+      begin
+         return
+           U.Combine
+             (Fd,
+              "re,rel_roughness",
+              [Re.Value, Rel_Roughness.Value],
+              [Re.Std_Dev, Rel_Roughness.Std_Dev],
+              [C (4000.0), Zero],
+              [C (1.0E8), C (0.05)],
+              [S * (-F_Re / Fy), S * (-F_Rr / Fy)],
+              Corr);
+      end;
+   end Colebrook_Friction_Factor;
+
 end Ricemath_Ht_Conv.Internal_Turbulent;

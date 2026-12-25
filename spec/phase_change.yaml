@@ -22,7 +22,7 @@ citations:
   - source: "Wikipedia, article Nucleate boiling (Rohsenow form and the Csf examples), read 2026-12-24"
     locator: "missing"
     read: via
-    via: "task HTCONV-BOILING-AND-FILM-CONDENSATION-RS (equations quoted in the task text; the article itself was not opened)"
+    via: "the text that asked for this function; the source was not read"
   - source: "Nusselt film condensation theory, derived from the balance of weight and shear in the film"
     locator: "missing"
     read: none

@@ -14,7 +14,7 @@ This page is for the Excel worksheet. You type a formula such as `=HTCONV.COLBUR
 
 Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`, `new`, `exact`, `value`, `std_dev`, `dittus_boelter_nusselt_u`, `dittus_boelter_nusselt_propagate`, `zuber_large_plate_constant`
 
-The Excel add-in has the nine boiling and film condensation functions that take arguments. It does not offer `zuber_large_plate_constant` (pi/24 = 0.1309): the wasm module calls only functions with at least one argument. Give 0.1309 as the constant of `HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. The wave flag (film Reynolds number above 30) is not shown in a cell. The XLL (`excel-xll/`) does not offer these functions: it registers call shapes of one to three numbers, and these functions take 2 to 11.
+The Excel add-in has the nine boiling and film condensation functions that take arguments. It does not offer `zuber_large_plate_constant` (pi/24 = 0.1309): the wasm module calls only functions with at least one argument. Give 0.1309 as the constant of `HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. The wave flag (film Reynolds number above 30) is not shown in a cell. The XLL (`excel-xll/`) has the nine functions that take arguments (2 to 11 numbers); it does not offer `zuber_large_plate_constant`, because each XLL function has at least one argument.
 
 The batch functions are in the Rust library only.
 
@@ -2415,7 +2415,7 @@ Each function section lists its own errors.
 
 The Excel functions call the same Rust code as the Rust library, through WebAssembly. A replay test runs the test cases through the Excel code and compares the bits of each result with the native Rust result. The largest difference is zero: the results are identical.
 
-The Rust library itself is checked against a 70-digit reference calculation (mpmath). The report is in [validation-report.json](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json). It covers 31 functions. The largest error is 6.160 times the allowed bound, for `dittus_boelter_nusselt` in `f64`. The report does not claim that the bound holds above 1.
+The Rust library itself is checked against a 70-digit reference calculation (mpmath). The report is in [validation-report.json](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json). It has the replay counts of each function that has reference rows, for `f64` and for `f32`. The field `worst` is the largest error of a row in units of the machine epsilon times the scale of that row. The replay fails when a row is outside its own bound. A function with no reference rows is not in the report; the list `NOT_IN_REPORT` in `tests/validation_report_coverage.rs` names each such function and gives the reason.
 
 ## Uncertainty
 

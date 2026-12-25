@@ -1,0 +1,112 @@
+catton_vertical_enclosure_nusselt	no source with a locator was read
+catton_vertical_enclosure_nusselt_propagate	same as catton_vertical_enclosure_nusselt, which is not complete
+catton_vertical_enclosure_nusselt_u	same as catton_vertical_enclosure_nusselt, which is not complete
+churchill_ozoe_heat_flux_local_nusselt	no source with a locator was read
+churchill_ozoe_heat_flux_local_nusselt_propagate	same as churchill_ozoe_heat_flux_local_nusselt, which is not complete
+churchill_ozoe_heat_flux_local_nusselt_u	same as churchill_ozoe_heat_flux_local_nusselt, which is not complete
+churchill_sphere_natural_nusselt	no source with a locator was read
+churchill_sphere_natural_nusselt_propagate	same as churchill_sphere_natural_nusselt, which is not complete
+churchill_sphere_natural_nusselt_u	same as churchill_sphere_natural_nusselt, which is not complete
+colebrook_friction_factor	no source with a locator was read
+colebrook_friction_factor_propagate	same as colebrook_friction_factor, which is not complete
+colebrook_friction_factor_u	same as colebrook_friction_factor, which is not complete
+concentric_cylinders_conductivity_ratio	no source with a locator was read
+concentric_cylinders_conductivity_ratio_propagate	same as concentric_cylinders_conductivity_ratio, which is not complete
+concentric_cylinders_conductivity_ratio_u	same as concentric_cylinders_conductivity_ratio, which is not complete
+concentric_spheres_conductivity_ratio	no source with a locator was read
+concentric_spheres_conductivity_ratio_propagate	same as concentric_spheres_conductivity_ratio, which is not complete
+concentric_spheres_conductivity_ratio_u	same as concentric_spheres_conductivity_ratio, which is not complete
+dittus_boelter_nusselt	the book has 0.0243; the crate has 0.023
+dittus_boelter_nusselt_propagate	same as dittus_boelter_nusselt, which is not complete
+dittus_boelter_nusselt_u	same as dittus_boelter_nusselt, which is not complete
+fand_cylinder_nusselt	no source with a locator was read
+fand_cylinder_nusselt_propagate	same as fand_cylinder_nusselt, which is not complete
+fand_cylinder_nusselt_u	same as fand_cylinder_nusselt, which is not complete
+flat_plate_laminar_heat_flux_local_nusselt	the book has 0.4587 (eq. 6.71); the crate has 0.453
+flat_plate_laminar_heat_flux_local_nusselt_propagate	same as flat_plate_laminar_heat_flux_local_nusselt, which is not complete
+flat_plate_laminar_heat_flux_local_nusselt_u	same as flat_plate_laminar_heat_flux_local_nusselt, which is not complete
+flat_plate_mixed_average_nusselt	no source with a locator was read
+flat_plate_mixed_average_nusselt_propagate	same as flat_plate_mixed_average_nusselt, which is not complete
+flat_plate_mixed_average_nusselt_u	same as flat_plate_mixed_average_nusselt, which is not complete
+flat_plate_turbulent_heat_flux_local_nusselt	no source with a locator was read
+flat_plate_turbulent_heat_flux_local_nusselt_propagate	same as flat_plate_turbulent_heat_flux_local_nusselt, which is not complete
+flat_plate_turbulent_heat_flux_local_nusselt_u	same as flat_plate_turbulent_heat_flux_local_nusselt, which is not complete
+flat_plate_turbulent_local_nusselt	the book has Pr^0.6 (eq. 6.112); the crate has Pr^(1/3)
+flat_plate_turbulent_local_nusselt_propagate	same as flat_plate_turbulent_local_nusselt, which is not complete
+flat_plate_turbulent_local_nusselt_u	same as flat_plate_turbulent_local_nusselt, which is not complete
+globe_dropkin_horizontal_enclosure_nusselt	no source with a locator was read
+globe_dropkin_horizontal_enclosure_nusselt_propagate	same as globe_dropkin_horizontal_enclosure_nusselt, which is not complete
+globe_dropkin_horizontal_enclosure_nusselt_u	same as globe_dropkin_horizontal_enclosure_nusselt, which is not complete
+hausen_nusselt	no source with a locator was read
+hausen_nusselt_propagate	same as hausen_nusselt, which is not complete
+hausen_nusselt_u	same as hausen_nusselt, which is not complete
+hollands_horizontal_enclosure_nusselt	no source with a locator was read
+hollands_horizontal_enclosure_nusselt_propagate	same as hollands_horizontal_enclosure_nusselt, which is not complete
+hollands_horizontal_enclosure_nusselt_u	same as hollands_horizontal_enclosure_nusselt, which is not complete
+horizontal_plate_lower_hot_nusselt	no source with a locator was read (Lloyd and Moran 1974 was not read)
+horizontal_plate_lower_hot_nusselt_propagate	same as horizontal_plate_lower_hot_nusselt, which is not complete
+horizontal_plate_lower_hot_nusselt_u	same as horizontal_plate_lower_hot_nusselt, which is not complete
+horizontal_plate_upper_hot_nusselt	no source with a locator was read (Lloyd and Moran 1974 was not read)
+horizontal_plate_upper_hot_nusselt_propagate	same as horizontal_plate_upper_hot_nusselt, which is not complete
+horizontal_plate_upper_hot_nusselt_u	same as horizontal_plate_upper_hot_nusselt, which is not complete
+kuehn_goldstein_horizontal_cylinder_nusselt	no source with a locator was read (Kuehn and Goldstein 1976 was not read)
+kuehn_goldstein_horizontal_cylinder_nusselt_propagate	same as kuehn_goldstein_horizontal_cylinder_nusselt, which is not complete
+kuehn_goldstein_horizontal_cylinder_nusselt_u	same as kuehn_goldstein_horizontal_cylinder_nusselt, which is not complete
+lyon_nusselt	no source with a locator was read
+lyon_nusselt_propagate	same as lyon_nusselt, which is not complete
+lyon_nusselt_u	same as lyon_nusselt, which is not complete
+macgregor_emery_vertical_enclosure_nusselt	no source with a locator was read
+macgregor_emery_vertical_enclosure_nusselt_propagate	same as macgregor_emery_vertical_enclosure_nusselt, which is not complete
+macgregor_emery_vertical_enclosure_nusselt_u	same as macgregor_emery_vertical_enclosure_nusselt, which is not complete
+mixed_convection_nusselt	no source with a locator was read
+mixed_convection_nusselt_propagate	same as mixed_convection_nusselt, which is not complete
+mixed_convection_nusselt_u	same as mixed_convection_nusselt, which is not complete
+perkins_leppert_cylinder_nusselt	no source with a locator was read
+perkins_leppert_cylinder_nusselt_propagate	same as perkins_leppert_cylinder_nusselt, which is not complete
+perkins_leppert_cylinder_nusselt_u	same as perkins_leppert_cylinder_nusselt, which is not complete
+petukhov_nusselt	no source with a locator was read
+petukhov_nusselt_batch	same as petukhov_nusselt, which is not complete
+petukhov_nusselt_propagate	same as petukhov_nusselt, which is not complete
+petukhov_nusselt_u	same as petukhov_nusselt, which is not complete
+popiel_churchill_vertical_cylinder_nusselt	no source with a locator was read (Popiel et al. 2007 was not read)
+popiel_churchill_vertical_cylinder_nusselt_propagate	same as popiel_churchill_vertical_cylinder_nusselt, which is not complete
+popiel_churchill_vertical_cylinder_nusselt_u	same as popiel_churchill_vertical_cylinder_nusselt, which is not complete
+rohsenow_excess_temperature	the book has the exponent 0.33 (eq. 9.4); the crate has 1/3
+rohsenow_heat_flux	the book has the exponent 0.33 (eq. 9.4); the crate has 3
+sanitjai_goldstein_cylinder_nusselt	no source with a locator was read
+sanitjai_goldstein_cylinder_nusselt_propagate	same as sanitjai_goldstein_cylinder_nusselt, which is not complete
+sanitjai_goldstein_cylinder_nusselt_u	same as sanitjai_goldstein_cylinder_nusselt, which is not complete
+shah_entry_mean_nusselt_t	no source with a locator was read
+shah_entry_mean_nusselt_t_propagate	same as shah_entry_mean_nusselt_t, which is not complete
+shah_entry_mean_nusselt_t_u	same as shah_entry_mean_nusselt_t, which is not complete
+shah_london_rectangular_nusselt_h1	no source with a locator was read
+shah_london_rectangular_nusselt_h1_propagate	same as shah_london_rectangular_nusselt_h1, which is not complete
+shah_london_rectangular_nusselt_h1_u	same as shah_london_rectangular_nusselt_h1, which is not complete
+shah_london_rectangular_nusselt_t	no source with a locator was read
+shah_london_rectangular_nusselt_t_propagate	same as shah_london_rectangular_nusselt_t, which is not complete
+shah_london_rectangular_nusselt_t_u	same as shah_london_rectangular_nusselt_t, which is not complete
+sieder_tate_laminar_nusselt	no source with a locator was read
+sieder_tate_laminar_nusselt_propagate	same as sieder_tate_laminar_nusselt, which is not complete
+sieder_tate_laminar_nusselt_u	same as sieder_tate_laminar_nusselt, which is not complete
+sieder_tate_turbulent_nusselt	the book has 0.023 (eq. 7.40, p. 368); the crate has 0.027
+sieder_tate_turbulent_nusselt_propagate	same as sieder_tate_turbulent_nusselt, which is not complete
+sieder_tate_turbulent_nusselt_u	same as sieder_tate_turbulent_nusselt, which is not complete
+swamee_jain_friction_factor	no source with a locator was read
+swamee_jain_friction_factor_propagate	same as swamee_jain_friction_factor, which is not complete
+swamee_jain_friction_factor_u	same as swamee_jain_friction_factor, which is not complete
+unheated_start_turbulent_factor	no source with a locator was read
+unheated_start_turbulent_factor_propagate	same as unheated_start_turbulent_factor, which is not complete
+unheated_start_turbulent_factor_u	same as unheated_start_turbulent_factor, which is not complete
+vdi_laminar_mean_nusselt_t	no source with a locator was read
+vdi_laminar_mean_nusselt_t_propagate	same as vdi_laminar_mean_nusselt_t, which is not complete
+vdi_laminar_mean_nusselt_t_u	same as vdi_laminar_mean_nusselt_t, which is not complete
+whitaker_sphere_nusselt	no source with a locator was read
+whitaker_sphere_nusselt_propagate	same as whitaker_sphere_nusselt, which is not complete
+whitaker_sphere_nusselt_u	same as whitaker_sphere_nusselt, which is not complete
+zukauskas_cylinder_nusselt	no source with a locator was read
+zukauskas_cylinder_nusselt_propagate	same as zukauskas_cylinder_nusselt, which is not complete
+zukauskas_cylinder_nusselt_u	same as zukauskas_cylinder_nusselt, which is not complete
+zukauskas_row_correction	no source with a locator was read
+zukauskas_tube_bank_nusselt	the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84)
+zukauskas_tube_bank_nusselt_propagate	same as zukauskas_tube_bank_nusselt, which is not complete
+zukauskas_tube_bank_nusselt_u	same as zukauskas_tube_bank_nusselt, which is not complete
