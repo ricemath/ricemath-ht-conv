@@ -202,9 +202,10 @@ begin
       = No_Value,
       "tube bank on a seam");
 
-   --  Natural convection forms with uncertainty: an exact input gives the plain
-   --  value; one invalid input gives Invalid_Input. The full set is replayed in
-   --  natural_replay_check.adb; these lines name each function for the gate.
+   --  Natural convection forms with uncertainty: an exact input gives the
+   --  plain value; one invalid input gives Invalid_Input. The full set is
+   --  replayed in natural_replay_check.adb; these lines name each function
+   --  for the gate.
    declare
       Rich : constant Ne.U.Result :=
         Ne.Richardson_Number (Ne.U.Exact (4.0), Ne.U.Exact (2.0));
@@ -219,11 +220,14 @@ begin
           (Ne.U.Exact (1.0E6), Ne.U.Exact (0.7));
    begin
       Assert
-        (abs (Rich.Value - Ne.Richardson_Number (4.0, 2.0).Value.Value) < 1.0E-12,
+        (abs (Rich.Value
+              - Ne.Richardson_Number (4.0, 2.0).Value.Value)
+           < 1.0E-12,
          "richardson number with uncertainty");
       Assert
         (abs (Mixed.Value
-              - Ne.Mixed_Convection_Nusselt (10.0, 20.0, 3.5, True).Value.Value)
+              - Ne.Mixed_Convection_Nusselt
+                  (10.0, 20.0, 3.5, True).Value.Value)
            < 1.0E-12,
          "mixed convection with uncertainty");
       Assert
