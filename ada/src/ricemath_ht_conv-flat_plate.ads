@@ -1,4 +1,5 @@
 with Ricemath_Ht_Conv.Correlation;
+with Ricemath_Ht_Conv.Uncertain;
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 generic
@@ -57,4 +58,25 @@ is
    function Unheated_Start_Turbulent_Factor
      (Xi_Over_X : Real) return Scalar_Result
    is (Factor (Xi_Over_X, 0.9, -1.0 / 9.0));
+
+   --  Overloads for numbers with an uncertainty (see Uncertain): one Measured
+   --  for each input and an optional Correlation. The value has the bits of
+   --  the plain result; the plain errors stay. The gradient is the closed form
+   --  of the power law (a Re^p Pr^(1/3)).
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Flat_Plate_Laminar_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Flat_Plate_Laminar_Average_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Flat_Plate_Turbulent_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Flat_Plate_Laminar_Heat_Flux_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Flat_Plate;

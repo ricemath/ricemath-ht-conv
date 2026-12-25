@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Internal_Laminar;
 with Ricemath_Ht_Conv.Tube_Bank;
+with Ricemath_Ht_Conv.Flat_Plate;
 
 --  Tests of the Measured overloads of Internal_Laminar (hydraulic diameter)
 --  and Tube_Bank (max velocity ratio): the rows of
@@ -14,6 +15,7 @@ procedure Uncertain_Part2_Tests is
    package L is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    package T is new Ricemath_Ht_Conv.Tube_Bank (Double);
    subtype Real is Long_Float;
+   package FP is new Ricemath_Ht_Conv.Flat_Plate (Double);
    use T.U;
 
    function Near (A, B : Real) return Boolean
@@ -150,4 +152,42 @@ begin
      (L.Rectangular_Hydraulic_Diameter (ML (-1.0, 0.01), ML (2.0, 0.01)).Kind
       /= Success,
       "invalid width");
+
+   --  Flat plate forms: rows of tests/data/uncertain_reference.tsv, the
+   --  correlated variance and the near-limit note (Re near 5e5).
+   declare
+      use type FP.U.Real_Array;
+      function MF (V, S : Real) return FP.U.Measured
+      is (FP.U.Measure (V, S));
+      R : constant FP.U.Result :=
+        FP.Flat_Plate_Laminar_Local_Nusselt (MF (1.0E5, 0.0), MF (0.7, 0.0));
+      A : constant FP.U.Result :=
+        FP.Flat_Plate_Laminar_Average_Nusselt (MF (2.0E4, 0.0), MF (7.0, 0.0));
+      H : constant FP.U.Result :=
+        FP.Flat_Plate_Laminar_Heat_Flux_Local_Nusselt
+          (MF (1.0E5, 0.0), MF (0.7, 0.0));
+      Cr : constant FP.U.Result :=
+        FP.Flat_Plate_Laminar_Local_Nusselt
+          (MF (1.0E5, 100.0), MF (0.7, 0.01), [1.0, 0.5, 0.5, 1.0]);
+      Nr : constant FP.U.Result :=
+        FP.Flat_Plate_Laminar_Local_Nusselt (MF (4.99E5, 1.0E3), MF (0.7, 0.0));
+      G1 : constant Real := 0.0004660946321880655;
+      G2 : constant Real := 44.389964970291955;
+      Var : constant Real :=
+        G1 * G1 * 1.0E4 + G2 * G2 * 1.0E-4 + 2.0 * 0.5 * G1 * G2 * 100.0 * 0.01;
+   begin
+      Assert (R.Kind = Success, "fp success");
+      Assert
+        (R.Value = FP.Flat_Plate_Laminar_Local_Nusselt (1.0E5, 0.7).Value.Value,
+         "fp bits");
+      Assert (Near (R.Value, 93.2189264376131), "fp value");
+      Assert (Near (R.Gradient (1), G1), "fp g1");
+      Assert (Near (R.Gradient (2), G2), "fp g2");
+      Assert (Near (A.Value, 179.63146997819107), "avg value");
+      Assert (Near (A.Gradient (2), 8.5538795227710035), "avg g2");
+      Assert (Near (H.Value, 127.19329420553836), "hf value");
+      Assert (Near (H.Gradient (1), 0.00063596647102769178), "hf g1");
+      Assert (Near (Cr.Std_Dev * Cr.Std_Dev, Var), "fp correlated");
+      Assert (Nr.Note = "near_limit: re", "fp near limit");
+   end;
 end Uncertain_Part2_Tests;
