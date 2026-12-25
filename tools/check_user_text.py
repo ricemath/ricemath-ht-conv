@@ -17,8 +17,12 @@ Not scanned: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/, do
 import pathlib
 import re
 import sys
+from collections.abc import Callable, Iterator
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent
+
+LineReader = Callable[[pathlib.Path], Iterator[tuple[int, str]]]
+Pair = tuple[pathlib.Path, LineReader]
 
 # Work notes in docs/ that no page links to. Each entry: relative path and the reason.
 WORK_NOTES = {
@@ -38,12 +42,12 @@ DOC_COMMENT_PREFIXES = ("///", "//!")
 MARKDOWN_FOLDERS = ["docs/pages", "docs/guide", "docs/validation"]
 
 
-def check_line(text):
+def check_line(text: str) -> list[str]:
     """Return a list of messages for one line of text."""
     return [label for pattern, label in PATTERNS if pattern.search(text)]
 
 
-def markdown_lines(path):
+def markdown_lines(path: pathlib.Path) -> Iterator[tuple[int, str]]:
     """Yield (line_number, text) for lines outside code fences."""
     in_fence = False
     for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -54,21 +58,21 @@ def markdown_lines(path):
             yield number, text
 
 
-def spec_lines(path):
+def spec_lines(path: pathlib.Path) -> Iterator[tuple[int, str]]:
     """Yield (line_number, text) for the citation fields of a spec file."""
     for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if CITATION_KEYS.match(text):
             yield number, text
 
 
-def source_lines(path):
+def source_lines(path: pathlib.Path) -> Iterator[tuple[int, str]]:
     """Yield (line_number, text) for the doc comments of a Rust file."""
     for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if text.lstrip().startswith(DOC_COMMENT_PREFIXES):
             yield number, text
 
 
-def top_level_markdown():
+def top_level_markdown() -> list[Pair]:
     """Return (path, reader) pairs for the root and per-crate Markdown pages."""
     out = [(ROOT / name, markdown_lines) for name in ("README.md", "CHANGELOG.md")
            if (ROOT / name).is_file()]
@@ -77,7 +81,7 @@ def top_level_markdown():
     return out
 
 
-def page_markdown():
+def page_markdown() -> list[Pair]:
     """Return (path, reader) pairs for the Markdown under the page folders."""
     out = []
     for folder in MARKDOWN_FOLDERS:
@@ -87,7 +91,7 @@ def page_markdown():
     return out
 
 
-def spec_citations():
+def spec_citations() -> list[Pair]:
     """Return (path, reader) pairs for the spec citation fields."""
     spec = ROOT / "spec"
     if not spec.is_dir():
@@ -95,7 +99,7 @@ def spec_citations():
     return [(path, spec_lines) for path in sorted(spec.glob("*.yaml"))]
 
 
-def source_doc_comments():
+def source_doc_comments() -> list[Pair]:
     """Return (path, reader) pairs for the Rust doc comments under src/."""
     src = ROOT / "src"
     if not src.is_dir():
@@ -103,12 +107,12 @@ def source_doc_comments():
     return [(path, source_lines) for path in sorted(src.rglob("*.rs"))]
 
 
-def targets():
+def targets() -> list[Pair]:
     """Return (path, reader) pairs for every scanned file."""
     return top_level_markdown() + page_markdown() + spec_citations() + source_doc_comments()
 
 
-def scan(pairs):
+def scan(pairs: list[Pair]) -> list[str]:
     """Return a list of 'file:line: message' strings for all failures."""
     failures = []
     for path, reader in pairs:
@@ -122,7 +126,7 @@ def scan(pairs):
     return failures
 
 
-def self_test():
+def self_test() -> list[str]:
     """Check the rules on sample lines; return a list of problems (empty when all pass)."""
     problems = []
     must_fail = [
@@ -137,16 +141,12 @@ def self_test():
         "Copybook HTCONV-U.cpy is a file name.",
         "The plan is in PLAN.md.",
     ]
-    for line in must_fail:
-        if not check_line(line):
-            problems.append(f"self-test: should fail: {line}")
-    for line in must_pass:
-        if check_line(line):
-            problems.append(f"self-test: should pass: {line}")
+    problems += [f"self-test: should fail: {line}" for line in must_fail if not check_line(line)]
+    problems += [f"self-test: should pass: {line}" for line in must_pass if check_line(line)]
     return problems
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the self-test (with --self-test) or the scan; return the exit status."""
     if "--self-test" in argv:
         problems = self_test()
