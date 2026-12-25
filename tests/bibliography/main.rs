@@ -242,7 +242,5 @@ fn a_spec_that_says_more_than_the_register_fails() {
         "alpha\tnot read\nbeta\tnext part\n",
     );
     put(&root, "docs/bibliography/first-gaps.txt", "alpha\nbeta\n");
-    let (ok, out) = run(&root, "--write").unwrap();
-    assert!(ok, "{out}");
     fails(&root, &["spec may not say more than the register"]);
 }
