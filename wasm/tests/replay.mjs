@@ -55,7 +55,7 @@ try {
     assert.equal(count, end, 'END count');
     assert.equal(count, 8052, 'fixture count');
     assert.deepEqual(counts, { f64: 4026, f32: 4026 }, 'precision counts');
-    assert.equal(m.functionNames.length, 62, 'function count');
+    assert.equal(m.functionNames.length, 71, 'function count');
     // This stream contains the original 31 functions; Excel replay covers appended bindings.
     for (const name of m.functionNames.slice(0, 31)) assert.ok(seen.has(name), `no rows for ${name}`);
     for (const type of ["f64", "f32"]) {

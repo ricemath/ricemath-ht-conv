@@ -159,6 +159,15 @@ export interface Functions {
     annularFinEfficiencyAdiabaticTip(inner_mr: number | Measured, outer_mr: number | Measured): MeasuredEstimate;
     annularFinEfficiencyConvectiveTip(inner_mr: number, outer_mr: number, tip_parameter: number): Estimate;
     annularFinEfficiencyConvectiveTip(inner_mr: number | Measured, outer_mr: number | Measured, tip_parameter: number | Measured): MeasuredEstimate;
+    rohsenowHeatFlux(rl: number, rv: number, ml: number, kl: number, cpl: number, hfg: number, st: number, g: number, csf: number, n: number, delta_t: number): Estimate;
+    rohsenowExcessTemperature(rl: number, rv: number, ml: number, kl: number, cpl: number, hfg: number, st: number, g: number, csf: number, n: number, heat_flux: number): Estimate;
+    zuberCriticalHeatFlux(rl: number, rv: number, ml: number, kl: number, cpl: number, hfg: number, st: number, g: number, constant: number): Estimate;
+    nusseltFilmThickness(rl: number, rv: number, ml: number, kl: number, cpl: number, hfg: number, st: number, g: number, x: number, delta_t: number): Estimate;
+    nusseltFilmLocalCoefficient(rl: number, rv: number, ml: number, kl: number, cpl: number, hfg: number, st: number, g: number, x: number, delta_t: number): Estimate;
+    nusseltFilmCondensationPlate(rl: number, rv: number, ml: number, kl: number, cpl: number, hfg: number, st: number, g: number, length: number, delta_t: number): Estimate;
+    condensateFlowPerWidth(mean_coefficient: number, delta_t: number, length: number, latent_heat: number): Estimate;
+    filmReynoldsNumber(flow: number, liquid_viscosity: number): Estimate;
+    inclinedPlateGravity(g: number, angle: number): Estimate;
 }
 export interface Htconv {
     version: string;
