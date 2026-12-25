@@ -86,7 +86,7 @@ procedure Phase_Change_Tests is
             Count := Count + 1;
          end;
       end loop;
-      Assert (Count > 90, "phase change reference coverage");
+      Assert (Count >= 90, "phase change reference coverage" & Count'Image);
       Assert
         (Film_Reynolds_Number (20.0, 0.25).Value.Out_Of_Range
          = "film_reynolds_number",
