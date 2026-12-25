@@ -97,6 +97,31 @@ await test("Given fixture files, when parsed, then rows stay inside the checkout
   assert.ok(metal.every((row: string[]): boolean => row[2] !== "-"));
 });
 
+// Phase-change columns: rl rv ml kl cpl hfg st g p1 p2 p3. Each cell function takes a subset.
+const phasePick: Record<string, (v: string[]) => string[]> = {
+  rohsenow_heat_flux: (v) => v.slice(0, 11),
+  rohsenow_excess_temperature: (v) => v.slice(0, 11),
+  zuber_critical_heat_flux: (v) => v.slice(0, 9),
+  nusselt_film_thickness: (v) => v.slice(0, 10),
+  nusselt_film_local_coefficient: (v) => v.slice(0, 10),
+  nusselt_film_condensation_plate: (v) => v.slice(0, 10),
+  condensate_flow_per_width: (v) => [v[8] ?? "0", v[9] ?? "0", v[10] ?? "0", v[5] ?? "0"],
+  film_reynolds_number: (v) => [v[8] ?? "0", v[2] ?? "0"],
+  inclined_plate_gravity: (v) => [v[7] ?? "0", v[8] ?? "0"],
+};
+async function phaseRequests(): Promise<string[]> {
+  const file = new URL("../../tests/data/phase_change/phase_change.tsv", import.meta.url);
+  const out: string[] = [];
+  (await readFile(file, "utf8")).split("\n").forEach((line: string, index: number): void => {
+    if (line.startsWith("#") || line.startsWith("function\t") || line === "") return;
+    const [name, ...fields] = line.split("\t");
+    const choose = name === undefined ? undefined : phasePick[name];
+    if (name === undefined || choose === undefined) return;
+    out.push(`${name}\tphase_change.tsv:${String(index + 1)}\t${choose(fields).join(",")}`);
+  });
+  return out;
+}
+
 await test("Given all fixtures, when Excel replays native R rows, then bits and errors match", async (): Promise<void> => {
   const rows = await results(source);
   const ids = new Set(rows.map((r: string[]): string | undefined => r[3]));
@@ -128,28 +153,7 @@ await test("Given all fixtures, when Excel replays native R rows, then bits and 
       return `${name}\t${id}\t${args.slice(0, fn.length).join(",")}`;
     }),
   );
-  // Phase-change columns: rl rv ml kl cpl hfg st g p1 p2 p3. Each cell function takes a subset.
-  const phasePick: Record<string, (v: string[]) => string[]> = {
-    rohsenow_heat_flux: (v) => v.slice(0, 11),
-    rohsenow_excess_temperature: (v) => v.slice(0, 11),
-    zuber_critical_heat_flux: (v) => v.slice(0, 9),
-    nusselt_film_thickness: (v) => v.slice(0, 10),
-    nusselt_film_local_coefficient: (v) => v.slice(0, 10),
-    nusselt_film_condensation_plate: (v) => v.slice(0, 10),
-    condensate_flow_per_width: (v) => [v[8] ?? "0", v[9] ?? "0", v[10] ?? "0", v[5] ?? "0"],
-    film_reynolds_number: (v) => [v[8] ?? "0", v[2] ?? "0"],
-    inclined_plate_gravity: (v) => [v[7] ?? "0", v[8] ?? "0"],
-  };
-  const phaseLines = (
-    await readFile(new URL("../../tests/data/phase_change/phase_change.tsv", import.meta.url), "utf8")
-  ).split("\n");
-  phaseLines.forEach((line: string, index: number): void => {
-    if (line.startsWith("#") || line.startsWith("function\t") || line === "") return;
-    const [name, ...fields] = line.split("\t");
-    const choose = name === undefined ? undefined : phasePick[name];
-    if (name === undefined || choose === undefined) return;
-    requests.push(`${name}\tphase_change.tsv:${String(index + 1)}\t${choose(fields).join(",")}`);
-  });
+  requests.push(...(await phaseRequests()));
   if (requests.length) rows.push(...supplement(requests));
   let replayed = 0;
   for (const [, , name, id, args, status, output] of rows) {
