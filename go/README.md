@@ -154,9 +154,24 @@ Every function takes dimensionless numbers (and a few enum or integer values) an
 | [`InRange`](#inrange) | Tells you whether the formula was used within its stated input range. |
 | [`Checked`](#checked) | Gives you the value only when the estimate has no range warning. |
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, rohsenow_heat_flux, rohsenow_excess_temperature, zuber_critical_heat_flux, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number, inclined_plate_gravity, zuber_large_plate_constant
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
-The Go package does not bind the boiling and film condensation functions yet; they are not in the work list of this change.
+## Boiling and film condensation
+
+The package has `RohsenowHeatFlux`, `RohsenowExcessTemperature`, `ZuberLargePlateConstant`, `ZuberCriticalHeatFlux`, `InclinedPlateGravity`, `NusseltFilmThickness`, `NusseltFilmLocalCoefficient`, `NusseltFilmCondensationPlate`, `CondensateFlowPerWidth` and `FilmReynoldsNumber`. They are written in Go from the Rust code. The units are SI: the plain call comes first, and the fluid is a `Saturation[T]` value with seven properties (liquid and vapour density, liquid viscosity, conductivity and heat capacity, latent heat and surface tension). A result is an `Estimate[T]`; above a film Reynolds number of 30, `OutOfRange` is `"film_reynolds_number"`. A bad input gives an `*InvalidInputError` that names the argument. The meaning of each function is in [the function list](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#boiling-and-film-condensation).
+
+```go
+water := htconv.Saturation[float64]{LiquidDensity: 960, VapourDensity: 0.5, LiquidViscosity: 0.000244140625,
+	LiquidConductivity: 0.625, LiquidHeatCapacity: 4224, LatentHeat: 2257000, SurfaceTension: 0.0625}
+q, err := htconv.RohsenowHeatFlux(water, 9.81, 0.013, 1.0, 10.0)
+fmt.Printf("%.12g %v\n", q.Value, err)
+```
+
+```text
+142031.200358 <nil>
+```
+
+The test `ExampleRohsenowHeatFlux` in `go/phase_change_test.go` checks this output.
 
 The batch functions are in the Rust library only.
 
@@ -171,6 +186,146 @@ Other names in the package:
 | `HeatFlow` | Heat direction for Dittus-Boelter: `HeatFlowToFluid`, `HeatFlowFromFluid`. |
 | `TubeLayout` | Tube-bank geometry: `TubeLayoutAligned`, `TubeLayoutStaggered`. |
 | `Version` | The version of the library, a string constant. |
+
+### `RohsenowHeatFlux`
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Call:** `htconv.RohsenowHeatFlux(water, 9.81, 0.013, 1.0, 10.0)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the constant Csf (dimensionless, for water on copper 0.013, on nickel 0.006, on polished stainless steel 0.0132); the exponent n (1.0 for water, 1.7 for other fluids as a rule); and the excess temperature |Tw - Tsat| [K].
+
+**Result:** Heat flux [W/m²]; it is 8 times larger when the excess temperature doubles. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `*InvalidInputError`.
+
+**Method:** The Rohsenow correlation q = ml hfg sqrt(g (rl - rv)/st) (cpl dT/(Csf hfg Prl^n))^3.
+
+### `RohsenowExcessTemperature`
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Call:** `htconv.RohsenowExcessTemperature(water, 9.81, 0.013, 1.0, 5.0e5)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; Csf; n; and the heat flux q [W/m²].
+
+**Result:** Excess temperature [K]. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `*InvalidInputError`.
+
+**Method:** The cube root of the Rohsenow correlation.
+
+### `ZuberLargePlateConstant`
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Call:** `htconv.ZuberLargePlateConstant[float64]()`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** None.
+
+**Result:** The constant, dimensionless. A bare `T`.
+
+**Errors:** It does not fail. The error is `*InvalidInputError`.
+
+**Method:** The value pi/24.
+
+### `ZuberCriticalHeatFlux`
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Call:** `htconv.ZuberCriticalHeatFlux(water, 9.81, 0.131)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** The `Saturation` value (rl, rv, hfg and st are used), gravity g [m/s²] and the constant C (dimensionless, above 0).
+
+**Result:** Critical heat flux [W/m²]. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `*InvalidInputError`.
+
+**Method:** q = C hfg sqrt(rv) (st g (rl - rv))^(1/4), with C = pi/24 for a large flat plate.
+
+### `InclinedPlateGravity`
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Call:** `htconv.InclinedPlateGravity(9.81, 0.5)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** Gravity g [m/s²] above 0 and the angle from the vertical in radians, from 0 up to but not including pi/2.
+
+**Result:** Effective gravity [m/s²]. An `Estimate[T]` and an `error`.
+
+**Errors:** The angle is outside its range or g is not above 0. The error is `*InvalidInputError`.
+
+**Method:** g cos(angle).
+
+### `NusseltFilmThickness`
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Call:** `htconv.NusseltFilmThickness(water, 9.81, 0.5, 10.0)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the distance x [m]; and the excess temperature [K].
+
+**Result:** Film thickness [m]. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `*InvalidInputError`.
+
+**Method:** d = (4 ml kl dT x/(g rl (rl - rv) hfg))^(1/4).
+
+### `NusseltFilmLocalCoefficient`
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Call:** `htconv.NusseltFilmLocalCoefficient(water, 9.81, 0.5, 10.0)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** The same arguments as the film thickness.
+
+**Result:** Local coefficient [W/(m² K)]. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `*InvalidInputError`.
+
+**Method:** h = kl/d with the Nusselt film thickness.
+
+### `NusseltFilmCondensationPlate`
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Call:** `htconv.NusseltFilmCondensationPlate(water, 9.81, 0.5, 10.0)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; plate length L [m]; and the excess temperature [K].
+
+**Result:** Mean coefficient [W/(m² K)], with a range flag above film Reynolds number 30. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `*InvalidInputError`.
+
+**Method:** h = (4/3) kl/d(L) = 0.9428 (g rl (rl - rv) hfg kl^3/(ml L dT))^(1/4).
+
+### `CondensateFlowPerWidth`
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Call:** `htconv.CondensateFlowPerWidth(5000.0, 10.0, 0.5, 2257000.0)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** The mean coefficient [W/(m² K)], the excess temperature [K], the length [m] and the latent heat [J/kg], all above 0.
+
+**Result:** Flow [kg/(s m)]. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0. The error is `*InvalidInputError`.
+
+**Method:** flow = h dT L/hfg.
+
+### `FilmReynoldsNumber`
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Call:** `htconv.FilmReynoldsNumber(0.01, 0.000244140625)`. The fluid is a `Saturation[T]` value.
+
+**Inputs:** The flow per metre of width [kg/(s m)] and the liquid viscosity [Pa s], both above 0.
+
+**Result:** Reynolds number, dimensionless, with a range flag above 30. An `Estimate[T]` and an `error`.
+
+**Errors:** An argument is not finite and above 0. The error is `*InvalidInputError`.
+
+**Method:** Re = 4 flow/ml.
 
 ### `ConcentricCylindersConductivityRatio`
 

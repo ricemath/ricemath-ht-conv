@@ -1,4 +1,5 @@
 with Fin_Tests;
+with Phase_Change_Tests;
 with Uncertain_Tests;
 with Uncertain_Turbulent_Tests;
 with Uncertain_Fin_Tests;
@@ -235,6 +236,7 @@ procedure Run_Tests is
          Tube_Bank_Tests;
          Docs_Tests;
          Fin_Tests;
+         Phase_Change_Tests;
          Uncertain_Tests;
          Uncertain_Turbulent_Tests;
          Uncertain_Fin_Tests;

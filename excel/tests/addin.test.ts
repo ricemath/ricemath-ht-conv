@@ -19,7 +19,7 @@ await test("functions.json matches JSDoc, lists 123 functions and exactly the re
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
-  assert.equal(metadata.functions.length, 123);
+  assert.equal(metadata.functions.length, 132);
   assert.deepEqual(
     Object.keys({ ...customFunctions, ...uncertainFunctions }).sort(),
     metadata.functions.map((f): string => f.id).sort(),

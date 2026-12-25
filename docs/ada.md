@@ -1902,9 +1902,181 @@ function Checked (Item : Estimate) return Scalar_Result;
 Strict : constant Scalar_Result := Checked (Item.Value);
 ```
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, rohsenow_heat_flux, rohsenow_excess_temperature, zuber_critical_heat_flux, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number, inclined_plate_gravity, zuber_large_plate_constant
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
-The Ada package does not bind the boiling and film condensation functions yet; they are not in the work list of this change.
+### Boiling and film condensation
+
+The generic package `Ricemath_Ht_Conv.Phase_Change` has `Rohsenow_Heat_Flux`, `Rohsenow_Excess_Temperature`, `Zuber_Large_Plate_Constant`, `Zuber_Critical_Heat_Flux`, `Inclined_Plate_Gravity`, `Nusselt_Film_Thickness`, `Nusselt_Film_Local_Coefficient`, `Nusselt_Film_Condensation_Plate`, `Condensate_Flow_Per_Width` and `Film_Reynolds_Number`. They are written in Ada from the Rust code. Units are SI. The fluid is a `Saturation` record with seven properties. Each function except the constant returns an `Estimate_Result`; a bad input gives `Invalid_Input` that names the argument. Above a film Reynolds number of 30, the flag `film_reynolds_number` is set. The meaning of each function is in the [function list](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#boiling-and-film-condensation).
+
+```ada
+Water : constant Phase.Saturation :=
+  (960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625);
+Q : constant Estimate_Result :=
+  Phase.Rohsenow_Heat_Flux (Water, 9.81, 0.013, 1.0, 10.0);
+--  Q.Value.Value = 142031.200358
+```
+
+`ada/tests/phase_change_tests.adb` replays the reference table of `tests/data/phase_change/` with the Rust tolerance and checks one invalid input per function.
+
+### Rohsenow_Heat_Flux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Call:** `Phase.Rohsenow_Heat_Flux (water, 9.81, 0.013, 1.0, 10.0)`
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the constant Csf (dimensionless, for water on copper 0.013, on nickel 0.006, on polished stainless steel 0.0132); the exponent n (1.0 for water, 1.7 for other fluids as a rule); and the excess temperature |Tw - Tsat| [K].
+
+**Result:** Heat flux [W/m²]; it is 8 times larger when the excess temperature doubles.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `Invalid_Input`.
+
+**Method:** The Rohsenow correlation q = ml hfg sqrt(g (rl - rv)/st) (cpl dT/(Csf hfg Prl^n))^3.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Rohsenow_Excess_Temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Call:** `Phase.Rohsenow_Excess_Temperature (water, 9.81, 0.013, 1.0, 5.0e5)`
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; Csf; n; and the heat flux q [W/m²].
+
+**Result:** Excess temperature [K].
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `Invalid_Input`.
+
+**Method:** The cube root of the Rohsenow correlation.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Zuber_Large_Plate_Constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Call:** `Phase.Zuber_Large_Plate_Constant`
+
+**Inputs:** None.
+
+**Result:** The constant, dimensionless.
+
+**Errors:** It does not fail. The error is `Invalid_Input`.
+
+**Method:** The value pi/24.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Zuber_Critical_Heat_Flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Call:** `Phase.Zuber_Critical_Heat_Flux (water, 9.81, 0.131)`
+
+**Inputs:** The `Saturation` value (rl, rv, hfg and st are used), gravity g [m/s²] and the constant C (dimensionless, above 0).
+
+**Result:** Critical heat flux [W/m²].
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `Invalid_Input`.
+
+**Method:** q = C hfg sqrt(rv) (st g (rl - rv))^(1/4), with C = pi/24 for a large flat plate.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Inclined_Plate_Gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Call:** `Phase.Inclined_Plate_Gravity (9.81, 0.5)`
+
+**Inputs:** Gravity g [m/s²] above 0 and the angle from the vertical in radians, from 0 up to but not including pi/2.
+
+**Result:** Effective gravity [m/s²].
+
+**Errors:** The angle is outside its range or g is not above 0. The error is `Invalid_Input`.
+
+**Method:** g cos(angle).
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Nusselt_Film_Thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Call:** `Phase.Nusselt_Film_Thickness (water, 9.81, 0.5, 10.0)`
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the distance x [m]; and the excess temperature [K].
+
+**Result:** Film thickness [m].
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `Invalid_Input`.
+
+**Method:** d = (4 ml kl dT x/(g rl (rl - rv) hfg))^(1/4).
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Nusselt_Film_Local_Coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Call:** `Phase.Nusselt_Film_Local_Coefficient (water, 9.81, 0.5, 10.0)`
+
+**Inputs:** The same arguments as the film thickness.
+
+**Result:** Local coefficient [W/(m² K)].
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `Invalid_Input`.
+
+**Method:** h = kl/d with the Nusselt film thickness.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Nusselt_Film_Condensation_Plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Call:** `Phase.Nusselt_Film_Condensation_Plate (water, 9.81, 0.5, 10.0)`
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; plate length L [m]; and the excess temperature [K].
+
+**Result:** Mean coefficient [W/(m² K)], with a range flag above film Reynolds number 30.
+
+**Errors:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed. The error is `Invalid_Input`.
+
+**Method:** h = (4/3) kl/d(L) = 0.9428 (g rl (rl - rv) hfg kl^3/(ml L dT))^(1/4).
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Condensate_Flow_Per_Width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Call:** `Phase.Condensate_Flow_Per_Width (5000.0, 10.0, 0.5, 2257000.0)`
+
+**Inputs:** The mean coefficient [W/(m² K)], the excess temperature [K], the length [m] and the latent heat [J/kg], all above 0.
+
+**Result:** Flow [kg/(s m)].
+
+**Errors:** An argument is not finite and above 0. The error is `Invalid_Input`.
+
+**Method:** flow = h dT L/hfg.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
+
+### Film_Reynolds_Number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Call:** `Phase.Film_Reynolds_Number (0.01, 0.000244140625)`
+
+**Inputs:** The flow per metre of width [kg/(s m)] and the liquid viscosity [Pa s], both above 0.
+
+**Result:** Reynolds number, dimensionless, with a range flag above 30.
+
+**Errors:** An argument is not finite and above 0. The error is `Invalid_Input`.
+
+**Method:** Re = 4 flow/ml.
+
+**Example:** The example of the group above uses `Rohsenow_Heat_Flux`; the test `ada/tests/phase_change_tests.adb` runs this function.
 
 ## Uncertainty
 

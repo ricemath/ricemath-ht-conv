@@ -20,6 +20,9 @@ macro_rules! table {
     };
     (@call scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::flat_plate::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
     (@call laminar_scalar, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::internal_laminar::$function($($arg),+).map(|value| Estimate { value, out_of_range: None }) };
+    (@call flat, $function:ident, $rl:ident, $rv:ident, $ml:ident, $kl:ident, $cpl:ident, $hfg:ident, $st:ident, $g:ident, $($rest:ident),+) => {
+        ricemath_ht_conv::phase_change::$function(&ricemath_ht_conv::phase_change::Saturation { liquid_density: $rl, vapour_density: $rv, liquid_viscosity: $ml, liquid_conductivity: $kl, liquid_heat_capacity: $cpl, latent_heat: $hfg, surface_tension: $st }, $g, $($rest),+)
+    };
     (@call $module:ident, $function:ident, $($arg:ident),+) => { ricemath_ht_conv::$module::$function($($arg),+) };
     (@arg $t:ident, float, $v:expr) => { $t::from_f64($v) };
     (@arg $t:ident, flow, $v:expr) => { if $v.to_bits() == 0 { HeatFlow::ToFluid } else { HeatFlow::FromFluid } };
@@ -91,6 +94,15 @@ table! {
     (fin, overall_surface_efficiency, [fin_efficiency: float, fin_area: float, total_area: float]),
     (fin, annular_fin_efficiency_adiabatic_tip, [inner_mr: float, outer_mr: float]),
     (fin, annular_fin_efficiency_convective_tip, [inner_mr: float, outer_mr: float, tip_parameter: float]),
+    (flat, rohsenow_heat_flux, [rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, delta_t: float]),
+    (flat, rohsenow_excess_temperature, [rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, heat_flux: float]),
+    (flat, zuber_critical_heat_flux, [rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, constant: float]),
+    (flat, nusselt_film_thickness, [rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float]),
+    (flat, nusselt_film_local_coefficient, [rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float]),
+    (flat, nusselt_film_condensation_plate, [rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, length: float, delta_t: float]),
+    (phase_change, condensate_flow_per_width, [mean_coefficient: float, delta_t: float, length: float, latent_heat: float]),
+    (phase_change, film_reynolds_number, [flow: float, liquid_viscosity: float]),
+    (phase_change, inclined_plate_gravity, [g: float, angle: float]),
 }
 #[rustfmt::skip]
 fn detail() -> RmHtconvErrorDetail {
