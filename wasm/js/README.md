@@ -11,7 +11,7 @@ You supply numbers that describe the flow, the fluid, and the shape.
 The library returns a value and warns you when an input is outside the range of its formula.
 
 This package is the JavaScript and TypeScript form of the library.
-It has 62 functions, each in `f64` (double precision) and in `f32` (single precision).
+It has 71 functions, each in `f64` (double precision) and in `f32` (single precision).
 Every number comes from the packaged `.wasm` file (a compiled WebAssembly module).
 The JavaScript code around it calculates nothing.
 The package has its own TypeScript types.
@@ -200,9 +200,9 @@ Index of the functions:
 | [`popielChurchillVerticalCylinderNusselt`](#popielchurchillverticalcylindernusselt) | Tells you how well heat moves between an upright pipe and still fluid around it. |
 | [`kuehnGoldsteinHorizontalCylinderNusselt`](#kuehngoldsteinhorizontalcylindernusselt) | Tells you how well heat moves between a horizontal pipe and still fluid around it. |
 
-Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, rohsenow_heat_flux, rohsenow_excess_temperature, zuber_critical_heat_flux, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number, inclined_plate_gravity, zuber_large_plate_constant
+Not in this language: in_range, checked, from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, zuber_large_plate_constant
 
-The JavaScript package over the wasm module does not bind the boiling and film condensation functions yet; they are not in the work list of this change.
+The package has the nine boiling and film condensation functions that take arguments. It does not offer `zuber_large_plate_constant` (pi/24 = 0.1309): the module calls only functions with at least one argument, and the JavaScript code around it calculates nothing. Pass 0.1309 as the constant of `zuberCriticalHeatFlux`. The wave flag of `nusseltFilmCondensationPlate` and `filmReynoldsNumber` shows as `outOfRange: "other"`, because the C library has no name for it in its table.
 
 The batch functions are in the Rust library only.
 
@@ -1993,6 +1993,231 @@ console.log(value.value.toPrecision(12));
 
 ```text
 0.637204776010
+```
+
+### `rohsenowHeatFlux`
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Call:** `htconv.f64.rohsenowHeatFlux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.013, 1.0, 10.0)`
+
+**Inputs:** Seven fluid properties, gravity g, the constant Csf, the exponent n and the excess temperature delta_t, all > 0 and finite. Units: liquid and vapour density kg/m³ (liquid above vapour), viscosity Pa s, conductivity W/(m K), heat capacity J/(kg K), latent heat J/kg, surface tension N/m, g m/s², delta_t K.
+
+**Result:** Heat flux in W/m².
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** Rohsenow: the flux is the cube of the excess temperature times a factor from the fluid. The error of the flux can be 100 percent.
+
+**Example:**
+
+```js
+const value = htconv.f64.rohsenowHeatFlux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.013, 1.0, 10.0);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+142031.200358
+```
+
+### `rohsenowExcessTemperature`
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Call:** `htconv.f64.rohsenowExcessTemperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.013, 1.0, 500000.0)`
+
+**Inputs:** The same fluid properties, g, Csf and n as for `rohsenowHeatFlux`, and the heat flux in W/m² (> 0).
+
+**Result:** Excess temperature in K.
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** The inverse of the Rohsenow form, with a cube root.
+
+**Example:**
+
+```js
+const value = htconv.f64.rohsenowExcessTemperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.013, 1.0, 500000.0);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+15.2123187095
+```
+
+### `zuberCriticalHeatFlux`
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Call:** `htconv.f64.zuberCriticalHeatFlux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.1309)`
+
+**Inputs:** The seven fluid properties, g and the constant (0.1309 for a large flat plate), all > 0.
+
+**Result:** Critical heat flux in W/m².
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** Zuber: the constant times the latent heat, the root of the vapour density and the fourth root of surface tension, g and the density difference.
+
+**Example:**
+
+```js
+const value = htconv.f64.zuberCriticalHeatFlux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.1309);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+1028856.27040
+```
+
+### `nusseltFilmThickness`
+
+**In plain words:** Tells how thick the condensate film is at a distance below the top of a vertical plate.
+
+**Call:** `htconv.f64.nusseltFilmThickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.5, 10.0)`
+
+**Inputs:** The seven fluid properties, g, the distance x from the top in m and delta_t in K, all > 0.
+
+**Result:** Film thickness in m.
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** The weight of the film balances its shear, and the heat crosses the film by conduction. The film grows as the fourth root of x.
+
+**Example:**
+
+```js
+const value = htconv.f64.nusseltFilmThickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.5, 10.0);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.000110600813571
+```
+
+### `nusseltFilmLocalCoefficient`
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a distance from the top.
+
+**Call:** `htconv.f64.nusseltFilmLocalCoefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.5, 10.0)`
+
+**Inputs:** The seven fluid properties, g, x in m and delta_t in K, all > 0.
+
+**Result:** Coefficient in W/(m² K).
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** The liquid conductivity divided by the film thickness.
+
+**Example:**
+
+```js
+const value = htconv.f64.nusseltFilmLocalCoefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.5, 10.0);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+5650.95300676
+```
+
+### `nusseltFilmCondensationPlate`
+
+**In plain words:** Tells the mean heat transfer coefficient of a condensing film on a vertical plate.
+
+**Call:** `htconv.f64.nusseltFilmCondensationPlate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.2, 5.0)`
+
+**Inputs:** The seven fluid properties, g, the plate height length in m and delta_t in K, all > 0. For an inclined plate, give g cos(angle) from the gravity function (not offered here, see below) or compute it.
+
+**Result:** Mean coefficient in W/(m² K). Above a film Reynolds number of 30, the wave flag is set: `outOfRange` is not `null`. The C library names this range input `"other"`.
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** The mean is 4/3 of the local value at the bottom. The film is laminar and the vapour is still.
+
+**Example:**
+
+```js
+const value = htconv.f64.nusseltFilmCondensationPlate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.2, 5.0);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+11266.8609219
+```
+
+### `condensateFlowPerWidth`
+
+**In plain words:** Tells how much condensate runs off a plate for each metre of its width.
+
+**Call:** `htconv.f64.condensateFlowPerWidth(2000.0, 5.0, 0.2, 2257000)`
+
+**Inputs:** The mean coefficient in W/(m² K), delta_t in K, the length in m and the latent heat in J/kg, all > 0.
+
+**Result:** Flow per width in kg/(m s).
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** The heat given by the plate divided by the latent heat.
+
+**Example:**
+
+```js
+const value = htconv.f64.condensateFlowPerWidth(2000.0, 5.0, 0.2, 2257000);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+0.000886132033673
+```
+
+### `filmReynoldsNumber`
+
+**In plain words:** Tells whether a condensate film is smooth or wavy.
+
+**Call:** `htconv.f64.filmReynoldsNumber(0.02, 0.000244140625)`
+
+**Inputs:** The flow per width in kg/(m s) and the liquid viscosity in Pa s, both > 0.
+
+**Result:** Dimensionless number, 4 flow / viscosity. Above 30 the wave flag is set: `outOfRange` is `"other"`.
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** Four times the flow per width divided by the viscosity.
+
+**Example:**
+
+```js
+const value = htconv.f64.filmReynoldsNumber(0.02, 0.000244140625);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+327.680000000
+```
+
+### `inclinedPlateGravity`
+
+**In plain words:** Tells the gravity that drives a condensate film down an inclined plate.
+
+**Call:** `htconv.f64.inclinedPlateGravity(9.81, 0.5)`
+
+**Inputs:** Gravity g in m/s² (> 0) and the angle in rad from the vertical, from 0 up to but not including pi/2.
+
+**Result:** g cos(angle) in m/s².
+
+**Errors:** An input that is not finite and above 0 fails with `invalid_input` and names the input. The liquid density must be above the vapour density. An unrepresentable result fails with no value.
+
+**Method:** The film flows under the component of gravity along the plate.
+
+**Example:**
+
+```js
+const value = htconv.f64.inclinedPlateGravity(9.81, 0.5);
+console.log(value.value.toPrecision(12));
+```
+
+```text
+8.60908493214
 ```
 
 ## Errors
