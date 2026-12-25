@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Annulus;
+with Ricemath_Ht_Conv.Enclosure;
 with Ricemath_Ht_Conv.Internal_Laminar;
 with Ricemath_Ht_Conv.Natural_External;
 
@@ -16,6 +17,7 @@ procedure Uncertain_More_Tests is
    use Ricemath_Ht_Conv;
    package An is new Ricemath_Ht_Conv.Annulus (Double);
    package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
+   package En is new Ricemath_Ht_Conv.Enclosure (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
@@ -68,6 +70,10 @@ procedure Uncertain_More_Tests is
          or Name = "churchill_chu_horizontal_cylinder_nusselt"
          or Name = "churchill_sphere_natural_nusselt"
        then 2
+       elsif Name = "globe_dropkin_horizontal_enclosure_nusselt"
+       then 2
+       elsif Name = "macgregor_emery_vertical_enclosure_nusselt"
+       then 3
        elsif Name = "sieder_tate_laminar_nusselt"
        then 4
        elsif Name = "vdi_laminar_mean_nusselt_t"
@@ -105,6 +111,19 @@ procedure Uncertain_More_Tests is
               (if R.Count > 2 then R.Gradient (3) else 0.0),
               (if R.Count > 3 then R.Gradient (4) else 0.0)])
           else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
+      function E (K : Positive) return En.U.Measured
+      is (En.U.Measure (M (2 * K - 1), M (2 * K)));
+      function Of_En (R : En.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1),
+              R.Gradient (2),
+              (if R.Count > 2 then R.Gradient (3) else 0.0),
+              0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function Of_An (R : An.U.Result) return Out_Rec
       is (if R.Kind = Success
           then
@@ -140,6 +159,15 @@ procedure Uncertain_More_Tests is
       elsif Name = "churchill_chu_horizontal_cylinder_nusselt" then
          return
            Of_Ne (Ne.Churchill_Chu_Horizontal_Cylinder_Nusselt (N (1), N (2)));
+      elsif Name = "globe_dropkin_horizontal_enclosure_nusselt" then
+         return
+           Of_En
+             (En.Globe_Dropkin_Horizontal_Enclosure_Nusselt (E (1), E (2)));
+      elsif Name = "macgregor_emery_vertical_enclosure_nusselt" then
+         return
+           Of_En
+             (En.Macgregor_Emery_Vertical_Enclosure_Nusselt
+                (E (1), E (2), E (3)));
       elsif Name = "sieder_tate_laminar_nusselt" then
          return
            Of_Il (Il.Sieder_Tate_Laminar_Nusselt (I (1), I (2), I (3), I (4)));
@@ -200,7 +228,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 20, "rows of this file");
+   Assert (Rows = 24, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio

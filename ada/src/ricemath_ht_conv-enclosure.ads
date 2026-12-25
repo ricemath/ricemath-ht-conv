@@ -1,4 +1,5 @@
 with Ricemath_Ht_Conv.Correlation;
+with Ricemath_Ht_Conv.Uncertain;
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 generic
@@ -32,4 +33,16 @@ is
    function Macgregor_Emery_Vertical_Enclosure_Nusselt
      (Ra, Pr, H_Over_L : Real) return Result
    is (Evaluate (Me, Ra, Pr, H_Over_L));
+
+   --  Overloads for numbers with an uncertainty (see Uncertain). Both laws
+   --  are products of powers, so the slope of an input is Nu times its
+   --  exponent over the input. Hollands and Catton have no Ada form yet
+   --  (seam analysis).
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Globe_Dropkin_Horizontal_Enclosure_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Macgregor_Emery_Vertical_Enclosure_Nusselt
+     (Ra, Pr, H_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Enclosure;
