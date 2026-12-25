@@ -208,6 +208,16 @@ Each row below names both Python functions and their C counterparts.
 | `shah_london_rectangular_nusselt_t`, `shah_london_rectangular_nusselt_t_f32` | aspect | Estimate |
 | `shah_london_rectangular_nusselt_h1`, `shah_london_rectangular_nusselt_h1_f32` | aspect | Estimate |
 | `rectangular_hydraulic_diameter`, `rectangular_hydraulic_diameter_f32` | width, height | Estimate |
+| `rohsenow_heat_flux`, `rohsenow_heat_flux_f32` | rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t | Estimate |
+| `rohsenow_excess_temperature`, `rohsenow_excess_temperature_f32` | rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux | Estimate |
+| `zuber_critical_heat_flux`, `zuber_critical_heat_flux_f32` | rl, rv, ml, kl, cpl, hfg, st, g, constant | Estimate |
+| `nusselt_film_thickness`, `nusselt_film_thickness_f32` | rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t | Estimate |
+| `nusselt_film_local_coefficient`, `nusselt_film_local_coefficient_f32` | rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t | Estimate |
+| `nusselt_film_condensation_plate`, `nusselt_film_condensation_plate_f32` | rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t | Estimate |
+| `condensate_flow_per_width`, `condensate_flow_per_width_f32` | mean_coefficient, delta_t, length, latent_heat | Estimate |
+| `film_reynolds_number`, `film_reynolds_number_f32` | flow, liquid_viscosity | Estimate |
+| `inclined_plate_gravity`, `inclined_plate_gravity_f32` | g, angle | Estimate |
+| `zuber_large_plate_constant`, `zuber_large_plate_constant_f32` | none | Estimate |
 
 ## Threads
 
