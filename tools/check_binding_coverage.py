@@ -114,7 +114,7 @@ def self_test() -> int:
 
 def main(argv: list) -> int:
     """Run the check; return the exit code."""
-    argv = list(argv)
+    argv = argv.copy()
     if "--self-test" in argv:
         return self_test()
     skip = ()
