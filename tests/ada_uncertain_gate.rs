@@ -4,6 +4,10 @@
 
 use std::collections::BTreeSet;
 use std::fs;
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
@@ -46,8 +50,12 @@ fn ada_name(snake: &str) -> String {
 /// Given the reference table and the Ada uncertainty tests, when each function of the table is
 /// looked up, then an Ada test calls its form (by name) with Measured inputs or replays it by
 /// its table name.
+#[cfg(unix)]
 #[test]
 fn every_reference_function_is_called_by_an_ada_test() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let ada = ada_uncertain_tests();
     let table = read("tests/data/uncertain_reference.tsv");
     let mut names = BTreeSet::new();

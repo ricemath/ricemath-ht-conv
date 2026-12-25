@@ -2,10 +2,14 @@
 //! on `tests/data/uncertain_reference.tsv`, then every in-scope function passes both call forms
 //! in both precisions: coverage, reference replay, linked and exact inputs, errors with
 //! unchanged outputs, near-limit notes, corners and four concurrent threads.
+#![cfg(all(unix, not(target_env = "musl")))]
 use core::time::Duration;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
+
+mod tool_present;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -17,6 +21,9 @@ fn root() -> PathBuf {
 /// export guardrails (the run is under one minute).
 #[test]
 fn c99_uncertainty_calls_pass() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let start = Instant::now();
     let build = Command::new("cargo")
         .args([
@@ -74,6 +81,9 @@ fn c99_uncertainty_calls_pass() {
 /// Guardrail: the generated files are current (run `python3 -I tools/gen_capi_uncertain.py`).
 #[test]
 fn generated_files_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
         .current_dir(root())

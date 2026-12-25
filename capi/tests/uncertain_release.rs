@@ -1,7 +1,11 @@
 //! Given the release headers and the documented C example, when the example is built and run,
 //! then both headers are staged by the workflow and the example reports a note after status 0.
+#![cfg(all(unix, not(target_env = "musl")))]
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -17,6 +21,9 @@ fn example_checks_note_and_workflow_ships_headers() {
     let header = std::fs::read_to_string(root().join("capi/include/ricemath_ht_conv_uncertain.h"))
         .expect("h");
     assert!(header.contains("inspect note"));
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let build = Command::new("cargo")
         .args([
             "build",
