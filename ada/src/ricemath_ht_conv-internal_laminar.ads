@@ -47,4 +47,19 @@ is
    function Hausen_Nusselt
      (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+   --  Sieder-Tate (Nu=1.86 g, so each slope is a power of its input).
+   function Sieder_Tate_Laminar_Nusselt
+     (Re, Pr, D_Over_L, Viscosity_Ratio : U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return U.Result;
+   --  VDI mean Nu for a constant wall temperature.
+   function Vdi_Laminar_Mean_Nusselt_T
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   --  Shah-London polynomials in the aspect ratio (slope of the polynomial).
+   function Shah_London_Rectangular_Nusselt_T
+     (Aspect : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Shah_London_Rectangular_Nusselt_H1
+     (Aspect : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Internal_Laminar;
