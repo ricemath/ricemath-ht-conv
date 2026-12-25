@@ -104,8 +104,9 @@ func TestPhaseChangeWaveFlagAndScaling(t *testing.T) {
 	require(t, err == nil && re.OutOfRange == "film_reynolds_number", re, err)
 	re, err = FilmReynoldsNumber(1.0, 0.25)
 	require(t, err == nil && re.InRange(), re, err)
-	a, _ := RohsenowHeatFlux(waterFluid(), 9.75, 0.015625, 1.0, 2.0)
-	b, _ := RohsenowHeatFlux(waterFluid(), 9.75, 0.015625, 1.0, 4.0)
+	a, errA := RohsenowHeatFlux(waterFluid(), 9.75, 0.015625, 1.0, 2.0)
+	b, errB := RohsenowHeatFlux(waterFluid(), 9.75, 0.015625, 1.0, 4.0)
+	require(t, errA == nil && errB == nil, errA, errB)
 	requireNear(t, b.Value/a.Value, 8, 1e-12)
 	requireNear(t, ZuberLargePlateConstant[float64](), math.Pi/24, 1e-15)
 }
