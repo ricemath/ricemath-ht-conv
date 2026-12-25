@@ -8,6 +8,7 @@ module ricemath_htconv
   public :: htconv_error_kind, htconv_error_kind_name, htconv_version
   public :: htconv_detail_field, htconv_detail_reason, htconv_note_text
   public :: htconv_measured, htconv_measured_f32
+  public :: zuber_large_plate_constant, zuber_large_plate_constant_f32
   public :: htconv_uncertain_result, htconv_uncertain_result_f32
   public :: dittus_boelter_nusselt
   public :: dittus_boelter_nusselt_f32
@@ -232,6 +233,16 @@ module ricemath_htconv
       import :: c_ptr
       type(c_ptr) :: text
     end function c_version
+    function c_zuber_large_plate_constant() bind(C, name="rm_htconv_zuber_large_plate_constant") &
+        result(value)
+      import :: c_double
+      real(c_double) :: value
+    end function c_zuber_large_plate_constant
+    function c_zuber_large_plate_constant_f32() &
+        bind(C, name="rm_htconv_zuber_large_plate_constant_f32") result(value)
+      import :: c_float
+      real(c_float) :: value
+    end function c_zuber_large_plate_constant_f32
     function c_dittus_boelter_nusselt(re, pr, heat_flow, out, detail) &
         bind(C, name="rm_htconv_dittus_boelter_nusselt") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
@@ -1986,6 +1997,18 @@ contains
       detail%reason(i) = reason(i:i)
     end do
   end subroutine set_bad_corr
+
+  !> The Zuber constant of a large flat plate, pi/24 (no input, no error).
+  function zuber_large_plate_constant() result(value)
+    real(c_double) :: value
+    value = c_zuber_large_plate_constant()
+  end function zuber_large_plate_constant
+
+  !> The Zuber constant of a large flat plate, single precision.
+  function zuber_large_plate_constant_f32() result(value)
+    real(c_float) :: value
+    value = c_zuber_large_plate_constant_f32()
+  end function zuber_large_plate_constant_f32
 
   !> The version of the C library.
   function htconv_version() result(text)
