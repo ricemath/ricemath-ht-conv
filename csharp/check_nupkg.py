@@ -10,23 +10,26 @@ import zipfile
 from pathlib import Path
 
 
-def report(faults):
+def report(faults: list[str]) -> int:
+    """Print each fault and return the exit code."""
     for fault in faults:
         print("check_nupkg:", fault)
     return 1 if faults else 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the package named by the arguments and return the exit code."""
     folder, cargo, rid, native = Path(argv[1]), Path(argv[2]), argv[3], argv[4]
     version = tomllib.loads(cargo.read_text(encoding="utf-8"))["package"]["version"]
     packages = sorted(folder.glob("*.nupkg"))
     if [p.name for p in packages] != [f"RiceMath.HtConv.{version}.nupkg"]:
-        return report([f"expected only RiceMath.HtConv.{version}.nupkg, found {[p.name for p in packages]}"])
+        found = [p.name for p in packages]
+        return report([f"expected only RiceMath.HtConv.{version}.nupkg, found {found}"])
     with zipfile.ZipFile(packages[0]) as archive:
         names = archive.namelist()
         nuspec = archive.read("RiceMath.HtConv.nuspec").decode("utf-8")
 
-    def field(tag):
+    def field(tag: str) -> str | None:
         found = re.search(rf"<{tag}(?: [^>]*)?>([^<]*)</{tag}>", nuspec)
         return found.group(1) if found else None
 
@@ -43,10 +46,9 @@ def main(argv):
         faults.append("nuspec repository url is missing")
     if "<dependency " in nuspec:
         faults.append("the package must have no dependency")
-    for needed in ("README.md", "lib/net10.0/RiceMath.HtConv.dll", "lib/net10.0/RiceMath.HtConv.xml",
-                   f"runtimes/{rid}/native/{native}"):
-        if needed not in names:
-            faults.append(f"package file missing: {needed}")
+    wanted = ("README.md", "lib/net10.0/RiceMath.HtConv.dll",
+              "lib/net10.0/RiceMath.HtConv.xml", f"runtimes/{rid}/native/{native}")
+    faults.extend(f"package file missing: {needed}" for needed in wanted if needed not in names)
     return report(faults)
 
 

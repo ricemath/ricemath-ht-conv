@@ -96,8 +96,11 @@ func TestUncertainPlateFunctions(t *testing.T) {
 			hi, lo := append([]float64(nil), c.x...), append([]float64(nil), c.x...)
 			hi[i] += h
 			lo[i] -= h
-			fh, _ := c.plain(hi)
-			fl, _ := c.plain(lo)
+			fh, herr := c.plain(hi)
+			fl, lerr := c.plain(lo)
+			if herr != nil || lerr != nil {
+				t.Fatal(herr, lerr)
+			}
 			fd := (fh - fl) / (2 * h)
 			if math.Abs(a.Gradient[i]-fd) > 1e-5*math.Abs(fd)+1e-12 {
 				t.Errorf("%s gradient[%d] = %v, difference %v", c.name, i, a.Gradient[i], fd)

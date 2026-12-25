@@ -39,7 +39,10 @@ func plateCall[T Float](f func(re, pr T) (Estimate[T], error), f64 func(re, pr f
 		func() (Estimate[T], error) { return f(v[0], v[1]) },
 		func(x []float64) (Estimate[float64], error) { return f64(x[0], x[1]) },
 		func(x []float64) []float64 {
-			e, _ := f64(x[0], x[1])
+			e, err := f64(x[0], x[1])
+			if err != nil {
+				return []float64{0, 0}
+			}
 			nu := float64(e.Value)
 			return []float64{reExp * nu / x[0], prExp(x[1]) * nu / x[1]}
 		})

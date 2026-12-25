@@ -96,7 +96,8 @@ func Combinations(name string, sides []int, step float64, grad func(choice []int
 		a.Grads = append(a.Grads, grad(append([]int(nil), choice...)))
 		i := 0
 		for ; i < len(sides); i++ {
-			if choice[i]++; choice[i] < sides[i] {
+			choice[i]++
+			if choice[i] < sides[i] {
 				break
 			}
 			choice[i] = 0
@@ -184,7 +185,7 @@ func limitWarning(names []string, x, sd []float64, flag string, plain func([]flo
 	return nil
 }
 
-func buildCov[T Float](sd []float64, correlation [][]T) ([][]float64, bool, error) {
+func buildCov[T Float](sd []float64, correlation [][]T) (cov [][]float64, exact bool, err error) {
 	n := len(sd)
 	r := make([][]float64, n)
 	for i := range r {
@@ -203,12 +204,12 @@ func buildCov[T Float](sd []float64, correlation [][]T) ([][]float64, bool, erro
 				r[i][j] = toF64(correlation[i][j])
 			}
 		}
-		if err := checkCorrelation(r); err != nil {
+		if err = checkCorrelation(r); err != nil {
 			return nil, false, err
 		}
 	}
-	cov := make([][]float64, n)
-	exact := true
+	cov = make([][]float64, n)
+	exact = true
 	for i := range cov {
 		cov[i] = make([]float64, n)
 		for j := range cov[i] {
@@ -223,7 +224,7 @@ func buildCov[T Float](sd []float64, correlation [][]T) ([][]float64, bool, erro
 
 // Propagate is the shared work of every uncertain function. ests holds the
 // plain results (one for each output), plain re-runs the plain function in
-// float64 for the range check, and analyse returns one Analysis for each
+// float64 for the range check, and analyze returns one Analysis for each
 // output at the nominal point and the covariance matrix. strict requires every
 // slope to be finite, also for an exact input. correlation may be nil (the
 // identity). An output with a jump or no finite slope gets NaN and Err; the
@@ -231,7 +232,7 @@ func buildCov[T Float](sd []float64, correlation [][]T) ([][]float64, bool, erro
 func Propagate[T Float](
 	ests []Estimate[T], names []string, values, stdDevs []T, correlation [][]T, strict bool,
 	plain func([]float64) (Estimate[float64], error),
-	analyse func(x []float64, cov [][]float64) ([]Analysis, error),
+	analyze func(x []float64, cov [][]float64) ([]Analysis, error),
 ) ([]Uncertain[T], error) {
 	n := len(values)
 	x := make([]float64, n)
@@ -246,7 +247,7 @@ func Propagate[T Float](
 	if err != nil {
 		return nil, err
 	}
-	ans, err := analyse(x, cov)
+	ans, err := analyze(x, cov)
 	if err != nil {
 		return nil, err
 	}
