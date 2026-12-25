@@ -1,8 +1,4 @@
 //! Boiling and film condensation C ABI: reference rows, one invalid input, null pointer.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "test rows have a fixed column count checked by the reader"
-)]
 use ricemath_ht_conv_capi::*;
 
 macro_rules! suite {
