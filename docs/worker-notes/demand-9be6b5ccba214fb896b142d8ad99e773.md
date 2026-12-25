@@ -5,3 +5,5 @@ committed generated R/matlab/fortran/cobol. Next: csharp, java, perl, xll, tests
 csharp bindings+test written (untested). next: build check, java
 java written; running java+csharp tests
 csharp+java pass. next perl, xll, docs, gate
+perl module edited; writing perl/t/05-phase-change.t
+perl: test written, cannot run (no FFI::Platypus); podcheck done. next xll
