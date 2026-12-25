@@ -21,6 +21,7 @@ fn ada_uncertain_tests() -> String {
         "uncertain_plate_tests",
         "uncertain_cylinder_tests",
         "uncertain_entry_tests",
+        "uncertain_more_tests",
     ] {
         all.push_str(&read(&format!("ada/tests/{name}.adb")));
     }
