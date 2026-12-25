@@ -29,9 +29,11 @@ is
       return Estimate_Result;
    --  pi/24, the constant of a large flat plate.
    function Zuber_Large_Plate_Constant return Real_Type;
-   --  Zuber critical heat flux in W/m2 (Constant is 0.1309 for a large plate).
+   --  Zuber critical heat flux in W/m2 (Plate_Constant is 0.1309
+   --  for a large plate).
    function Zuber_Critical_Heat_Flux
-     (Fluid : Saturation; G, Constant : Real_Type) return Estimate_Result;
+     (Fluid : Saturation; G, Plate_Constant : Real_Type)
+      return Estimate_Result;
    --  G cos(Angle) in m/s2; Angle in rad from the vertical, below pi/2.
    function Inclined_Plate_Gravity (G, Angle : Real_Type)
       return Estimate_Result;

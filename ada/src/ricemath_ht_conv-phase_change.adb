@@ -8,6 +8,18 @@ package body Ricemath_Ht_Conv.Phase_Change is
    use Chk;
    use Ops;
 
+   function Bad_Name (V : Real_Type) return Boolean;
+   function Density_Fault (F : Saturation) return String;
+   function Invalid_Density (Name : String) return Estimate_Result;
+   function Density_Result (F : Saturation) return Estimate_Result;
+   function Rohsenow_Setup
+     (Fluid : Saturation; G, Csf, N : Real_Type;
+      Factor, Scale : out Real_Type) return Estimate_Result;
+   function Film_Scale
+     (Fluid : Saturation; G, Delta_T : Real_Type;
+      Scale : out Real_Type) return Estimate_Result;
+   function Wave_Flag (Re : Real_Type) return String;
+
    function Bad_Name (V : Real_Type) return Boolean is (Is_Bad (V, False));
 
    function Density_Fault (F : Saturation) return String
@@ -117,7 +129,8 @@ package body Ricemath_Ht_Conv.Phase_Change is
    is (From_F64 (3.141592653589793238 / 24.0));
 
    function Zuber_Critical_Heat_Flux
-     (Fluid : Saturation; G, Constant : Real_Type) return Estimate_Result is
+     (Fluid : Saturation; G, Plate_Constant : Real_Type)
+      return Estimate_Result is
    begin
       if Density_Fault (Fluid) /= "" then
          return Density_Result (Fluid);
@@ -127,12 +140,12 @@ package body Ricemath_Ht_Conv.Phase_Change is
          return Bad ("surface_tension", False);
       elsif Bad_Name (G) then
          return Bad ("g", False);
-      elsif Bad_Name (Constant) then
+      elsif Bad_Name (Plate_Constant) then
          return Bad ("constant", False);
       end if;
       return
         Finish
-          (Constant * Fluid.Latent_Heat * Sqrt (Fluid.Vapour_Density)
+          (Plate_Constant * Fluid.Latent_Heat * Sqrt (Fluid.Vapour_Density)
            * Sqrt
                (Sqrt
                   (Fluid.Surface_Tension * G
