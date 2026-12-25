@@ -4500,3 +4500,63 @@ ok 35 - Given the guide, when its _U example is replayed, then the printed row i
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/excel-xll/src/xll.c.
+74706 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/excel-xll/tests/harness.c.
+150112 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/xll/wine'
+wine: failed to open L"C:\\windows\\syswow64\\rundll32.exe": c0000135
+wine: configuration in L"/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/xll/wine" has been updated.
+HTCONV.COLBURN_NUSSELT(10000,0.7) = 32.3663591822
+HTCONV.CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT(10000,0.7) = 53.3277886702
+HTCONV.HOLLANDS_HORIZONTAL_ENCLOSURE_NUSSELT(10000) = 2.3910930132
+HTCONV.COLBURN_NUSSELT(-1,0.7) = #NUM!
+XLL replay: 4026 f64 rows, 0 unregistered, 4026 f32 skipped, 0 differences
+XLL: 123 registrations and UDFs checked; 0 failures
+
+== R: ricemath.htconv calls the C library (.Call)
+    Finished `release` profile [optimized] target(s) in 0.01s
+* installing *source* package ‘ricemath.htconv’ ...
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-14ubuntu1~24~ppa1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/capi/include     -std=c99 -Wall -Wextra -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-FPSnzf/r-base-4.3.3=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-FPSnzf/r-base-4.3.3=/usr/src/r-base-4.3.3-2build2 -Wdate-time -D_FORTIFY_SOURCE=3  -c htconv.c -o htconv.o
+htconv.c:2331:35: warning: cast between incompatible function types from ‘struct SEXPREC * (*)(struct SEXPREC *, struct SEXPREC *, struct SEXPREC *, struct SEXPREC *, struct SEXPREC *, struct SEXPREC *)’ to ‘void * (*)(void)’ [-Wcast-function-type]
+ 2331 |     {"ricemath_htconv_propagate", (DL_FUNC) &ricemath_htconv_propagate, 6},
+      |                                   ^
+htconv.c:2332:39: warning: cast between incompatible function types from ‘struct SEXPREC * (*)(struct SEXPREC *)’ to ‘void * (*)(void)’ [-Wcast-function-type]
+ 2332 |     {"ricemath_htconv_has_propagate", (DL_FUNC) &ricemath_htconv_has_propagate, 1},
+      |                                       ^
+htconv.c:2333:30: warning: cast between incompatible function types from ‘struct SEXPREC * (*)(struct SEXPREC *, struct SEXPREC *, struct SEXPREC *)’ to ‘void * (*)(void)’ [-Wcast-function-type]
+ 2333 |     {"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3},
+      |                              ^
+htconv.c:2335:36: warning: cast between incompatible function types from ‘struct SEXPREC * (*)(struct SEXPREC *)’ to ‘void * (*)(void)’ [-Wcast-function-type]
+ 2335 |     {"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1},
+      |                                    ^
+htconv.c:2336:41: warning: cast between incompatible function types from ‘struct SEXPREC * (*)(struct SEXPREC *)’ to ‘void * (*)(void)’ [-Wcast-function-type]
+ 2336 |     {"ricemath_htconv_error_kind_name", (DL_FUNC) &ricemath_htconv_error_kind_name, 1},
+      |                                         ^
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemath.htconv.so htconv.o /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -L/usr/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/r-lib/00LOCK-r-package/00new/ricemath.htconv/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemath.htconv)
+✔ | F W  S  OK | Context
+
+⠏ |          0 | errors                                                         
+⠹ |          3 | errors                                                         
+✔ |         20 | errors
+
+⠏ |          0 | fin                                                            
+⠹ |          3 | fin                                                            
+⠋ |         21 | fin                                                            
+⠸ |         34 | fin                                                            
+⠏ |         50 | fin                                                            
