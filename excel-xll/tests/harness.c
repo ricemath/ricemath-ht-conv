@@ -218,7 +218,7 @@ static void replay(HMODULE library, const char *filename) {
 static int docs_example(HMODULE library, char output[4][256]) {
     static const struct {
         const char *procedure, *formula;
-        double args[5];
+        double args[11];
         size_t count;
     } examples[] = {
         {"xll_colburn_nusselt", "HTCONV.COLBURN_NUSSELT(10000,0.7)", {10000, 0.7}, 2},
@@ -435,7 +435,7 @@ static void (*const tests[])(HMODULE) = {
 #include "udf_list.h"
 };
 #undef UDF
-static void fin_reference(HMODULE library, const char *name, double args[5], double expected, double tolerance) {
+static void fin_reference(HMODULE library, const char *name, double args[11], double expected, double tolerance) {
     char procedure[128];
     (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
     size_t arity = 0;
@@ -453,7 +453,7 @@ static void fin_reference(HMODULE library, const char *name, double args[5], dou
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "fin invalid input");
 }
 static void fin_examples(HMODULE library) {
-    static const struct { const char *name; double args[5]; double expected; } examples[] = {
+    static const struct { const char *name; double args[11]; double expected; } examples[] = {
         {"straight_fin_efficiency_adiabatic_tip", {0.0}, 1.0},
         {"straight_fin_efficiency_convective_tip", {0.0, 0.0}, 1.0},
         {"pin_fin_efficiency_adiabatic_tip", {0.0}, 1.0},
@@ -464,7 +464,7 @@ static void fin_examples(HMODULE library) {
         {"annular_fin_efficiency_convective_tip", {1.0, 1.0, 1.0}, 1.0},
     };
     for (size_t i = 0; i < sizeof examples / sizeof examples[0]; ++i) {
-        double args[5];
+        double args[11];
         memcpy(args, examples[i].args, sizeof args);
         fin_reference(library, examples[i].name, args, examples[i].expected, 0);
     }
