@@ -4039,3 +4039,141 @@ warning: manifest has no documentation, homepage or repository
    Compiling ricemath-ht-conv v0.1.2 (/tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/src/pyrmathhtconv-0.1.2)
    Compiling once_cell v1.21.4
    Compiling ricemath-ht-conv-capi v0.1.2 (/tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/src/pyrmathhtconv-0.1.2/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhtconv-pyo3 v0.1.2 (/tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/src/pyrmathhtconv-0.1.2/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 17.67s
+📦 Including files matching "pyrmathhtconv/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/wheels/pyrmathhtconv-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+Looking in links: /tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/wheels
+Processing /tmp/skybuild-worker-demand-92341baed2ec42b9a3e11ce5b2ed48b2/tmp.QewIsgAYbr/wheels/pyrmathhtconv-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: pyrmathhtconv
+Successfully installed pyrmathhtconv-0.1.2
+....                                                                     [100%]
+4 passed in 0.20s
+sdist install check passed
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+
+== Perl: standalone CPAN tarball outside the checkout
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::HtConv
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-HtConv-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-HtConv-v0.1.2', 'best');"
+mkdir Math-RiceMath-HtConv-v0.1.2
+mkdir Math-RiceMath-HtConv-v0.1.2/t
+mkdir Math-RiceMath-HtConv-v0.1.2/t/lib
+mkdir Math-RiceMath-HtConv-v0.1.2/lib
+mkdir Math-RiceMath-HtConv-v0.1.2/lib/Math
+mkdir Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath/HtConv
+mkdir Math-RiceMath-HtConv-v0.1.2/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-HtConv-v0.1.2.tar Math-RiceMath-HtConv-v0.1.2
+Math-RiceMath-HtConv-v0.1.2/
+Math-RiceMath-HtConv-v0.1.2/META.json
+Math-RiceMath-HtConv-v0.1.2/META.yml
+Math-RiceMath-HtConv-v0.1.2/Makefile.PL
+Math-RiceMath-HtConv-v0.1.2/examples/
+Math-RiceMath-HtConv-v0.1.2/examples/example.pl
+Math-RiceMath-HtConv-v0.1.2/Changes
+Math-RiceMath-HtConv-v0.1.2/README.md
+Math-RiceMath-HtConv-v0.1.2/LICENSE
+Math-RiceMath-HtConv-v0.1.2/lib/
+Math-RiceMath-HtConv-v0.1.2/lib/Math/
+Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath/HtConv.pm
+Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath/HtConv/
+Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath/HtConv/FFI.pm
+Math-RiceMath-HtConv-v0.1.2/lib/Math/RiceMath/HtConv/Error.pm
+Math-RiceMath-HtConv-v0.1.2/MANIFEST
+Math-RiceMath-HtConv-v0.1.2/.perlcriticrc
+Math-RiceMath-HtConv-v0.1.2/.perltidyrc
+Math-RiceMath-HtConv-v0.1.2/t/
+Math-RiceMath-HtConv-v0.1.2/t/04-fin.t
+Math-RiceMath-HtConv-v0.1.2/t/03-part3.t
+Math-RiceMath-HtConv-v0.1.2/t/21-dist.t
+Math-RiceMath-HtConv-v0.1.2/t/00-dist.t
+Math-RiceMath-HtConv-v0.1.2/t/02-part2.t
+Math-RiceMath-HtConv-v0.1.2/t/30-measured.t
+Math-RiceMath-HtConv-v0.1.2/t/22-pod.t
+Math-RiceMath-HtConv-v0.1.2/t/01-smoke.t
+Math-RiceMath-HtConv-v0.1.2/t/10-replay.t
+Math-RiceMath-HtConv-v0.1.2/t/05-phase-change.t
+Math-RiceMath-HtConv-v0.1.2/t/lib/
+Math-RiceMath-HtConv-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-HtConv-v0.1.2/t/20-docs.t
+rm -rf Math-RiceMath-HtConv-v0.1.2
+gzip --best Math-RiceMath-HtConv-v0.1.2.tar
+Created Math-RiceMath-HtConv-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::HtConv
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/HtConv.pm blib/lib/Math/RiceMath/HtConv.pm
+cp lib/Math/RiceMath/HtConv/Error.pm blib/lib/Math/RiceMath/HtConv/Error.pm
+cp lib/Math/RiceMath/HtConv/FFI.pm blib/lib/Math/RiceMath/HtConv/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .......... ok
+t/01-smoke.t ......... ok
+t/02-part2.t ......... skipped: repository checkout required
+t/03-part3.t ......... skipped: repository checkout required
+t/04-fin.t ........... skipped: repository fin references required
+t/05-phase-change.t .. skipped: repository phase change references required
+t/10-replay.t ........ skipped: repository checkout required
+t/20-docs.t .......... skipped: repository checkout required
+t/21-dist.t .......... skipped: repository checkout required
+t/22-pod.t ........... ok
+t/30-measured.t ...... ok
+All tests successful.
+Files=11, Tests=226,  1 wallclock secs ( 0.05 usr  0.02 sys +  1.29 cusr  0.18 csys =  1.54 CPU)
+Result: PASS
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/HtConv.pm syntax OK
+perl/lib/Math/RiceMath/HtConv/Error.pm syntax OK
+perl/lib/Math/RiceMath/HtConv/FFI.pm syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-fin.t syntax OK
+perl/t/05-phase-change.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/30-measured.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/HtConv.pm source OK
+perl/lib/Math/RiceMath/HtConv/Error.pm source OK
+perl/lib/Math/RiceMath/HtConv/FFI.pm source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-fin.t source OK
+perl/t/05-phase-change.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/30-measured.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .......... ok
