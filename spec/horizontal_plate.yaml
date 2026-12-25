@@ -18,7 +18,7 @@ citations:
   - source: "Lloyd, J. R. and Moran, W. R. (1974), natural convection adjacent to horizontal surfaces of various planforms (paper; L = A / P)"
     locator: "missing"
     read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not read)"
     locator: "missing"
     read: none
   - source: "ht (Python package, MIT), version 1.2.0"

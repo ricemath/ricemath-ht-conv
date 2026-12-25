@@ -380,6 +380,10 @@ python3 -I tools/check_specs.py
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user text: no plan-row words, task names or task-row words (standard-library check with self-test)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "user pages: plain words, Languages line and footer (standard-library check with self-test)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
