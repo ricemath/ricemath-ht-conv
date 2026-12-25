@@ -1,8 +1,15 @@
 //! Given/When/Then tests of the Ada user page `docs/ada.md`, the scope page and the changelog.
 
 use std::fs;
+#[cfg(unix)]
 use std::path::Path;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
@@ -11,6 +18,7 @@ fn read(p: &str) -> String {
 }
 
 /// The base names that the coverage script finds as Ada Measured forms, by the same script.
+#[cfg(unix)]
 fn ada_covered() -> Vec<String> {
     let header = read("capi/include/ricemath_ht_conv_uncertain_calls.h");
     let mut names: Vec<String> = Vec::new();
@@ -44,6 +52,7 @@ fn ada_covered() -> Vec<String> {
     names
 }
 
+#[cfg(unix)]
 fn title_case(n: &str) -> String {
     n.split('_')
         .map(|w| {
@@ -58,8 +67,12 @@ fn title_case(n: &str) -> String {
 
 /// Given the C header and docs/ada.md, when they are compared, then each function with an
 /// Ada uncertainty form is named on the page, and the scope page names it too.
+#[cfg(unix)]
 #[test]
 fn the_user_page_names_each_function() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let names = ada_covered();
     assert!(names.len() >= 25, "found {} names", names.len());
     let page = read("docs/ada.md");
@@ -76,8 +89,12 @@ fn the_user_page_names_each_function() {
 
 /// Given the two examples in docs/ada.md, when they are compiled and run with the Ada
 /// toolchain, then each gives the result that the page shows (skipped without gnatmake).
+#[cfg(unix)]
 #[test]
 fn the_page_examples_run() {
+    if !tool_present("gnatmake", "--version") {
+        return;
+    }
     let page = read("docs/ada.md");
     let start = page
         .find("Plain call and call with an uncertainty")
@@ -103,9 +120,6 @@ fn the_page_examples_run() {
          Ada.Text_IO.Put_Line (Long_Float'Image (Meas.Value));\n\
          Ada.Text_IO.Put_Line (Long_Float'Image (Meas.Std_Dev));\nend Page_Ex;\n"
     );
-    if Command::new("gnatmake").arg("--version").output().is_err() {
-        return;
-    }
     let dir = std::env::temp_dir().join(format!("ada_page_{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
@@ -141,8 +155,12 @@ fn the_page_examples_run() {
 
 /// Given the finished tree, when the page check runs, then it passes and no file of
 /// docs/pages/ is written (no generator writes that folder).
+#[cfg(unix)]
 #[test]
 fn generated_pages_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let before = fs::read(format!("{ROOT}/docs/pages/functions.md")).unwrap();
     let o = Command::new("python3")
         .args(["-I", &format!("{ROOT}/tools/check_pages.py")])
@@ -159,8 +177,12 @@ fn generated_pages_are_current() {
 
 /// Given docs/uncertainty-scope.md and the coverage check, when compared, then the page lists
 /// the same count as the check and CHANGELOG.md has an Ada entry for it.
+#[cfg(unix)]
 #[test]
 fn the_scope_page_agrees_with_the_ada_coverage() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let n = ada_covered().len();
     let scope = read("docs/uncertainty-scope.md");
     let ada = &scope[scope.find("## Ada").unwrap()..];

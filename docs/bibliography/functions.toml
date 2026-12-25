@@ -338,7 +338,7 @@ method = "docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t"
 refs = [
   { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
 ]
-note = "No source with a locator was read for the VDI form (Nu_1, Nu_2, Nu_3 combination)."
+note = "only a paid standard; closed by the owner's decision of 2026-12-25. No source with a locator was read for the VDI form (Nu_1, Nu_2, Nu_3 combination)."
 
 ["shah_entry_mean_nusselt_t"]
 kind = "published"

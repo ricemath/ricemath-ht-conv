@@ -8,7 +8,13 @@
    text source was read for the correlations). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers and books may be read. Standards and reports
+   are governed by the owner decision below.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open
+   source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC,
+   ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or
+   Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a
+   source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the correlations in the spec and the stub
    doc. The Python package `ht` (MIT) is a validation route only: the seed session called its public
    functions for values (route X) and did not read its source. A row does not read `ht` code and does

@@ -1,9 +1,13 @@
 //! Given each C example block of docs/c-api.md, when it is built and run, then its output equals
 //! the text block that follows it.
+#![cfg(all(unix, not(target_env = "musl")))]
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -58,6 +62,9 @@ fn library() -> std::io::Result<PathBuf> {
 
 #[test]
 fn c_api_page_examples_print_what_the_page_shows() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let page = fs::read_to_string(root().join("docs/c-api.md")).expect("page");
     let found = pairs(&page);
     assert!(found.len() >= 50, "found {} example pairs", found.len());

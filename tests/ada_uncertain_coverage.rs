@@ -1,8 +1,12 @@
 //! Given/When/Then tests of `tools/check_ada_uncertain_coverage.py` on temporary copies.
+#![cfg(unix)]
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+
+mod tool_present;
+use tool_present::tool_present;
 
 fn setup(tag: &str, ada_spec: &str) -> (PathBuf, PathBuf) {
     let dir = std::env::temp_dir().join(format!("ada_cov_{}_{}", tag, std::process::id()));
@@ -42,6 +46,9 @@ fn run(header: &PathBuf, ada: &PathBuf) -> (Option<i32>, String) {
 /// when the script runs, then it prints the name one time and exits 1.
 #[test]
 fn a_missing_form_is_reported() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (h, a) = setup(
         "miss",
         "package P is\n   function Bar (X : Real) return Real;\nend P;\n",
@@ -53,6 +60,9 @@ fn a_missing_form_is_reported() {
 /// then it prints nothing and exits 0.
 #[test]
 fn full_coverage_passes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (h, a) = setup(
         "full",
         "package P is\n   function Foo_Nusselt (Re : U.Measured) return U.Result;\nend P;\n",
@@ -77,6 +87,9 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
 /// then the check exits 1 and prints that name; the real tree is the same before and after.
 #[test]
 fn removing_one_form_from_a_copy_of_ada_fails_the_check() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let dir = std::env::temp_dir().join(format!("ada_cov_real_{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);

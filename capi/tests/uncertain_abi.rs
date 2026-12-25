@@ -3,7 +3,15 @@
 //! propagates and seams classify.
 use core::ffi::CStr;
 use ricemath_ht_conv_capi::uncertain::*;
-use std::{fs, path::Path, process::Command};
+#[cfg(unix)]
+use std::fs;
+#[cfg(unix)]
+use std::{path::Path, process::Command};
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 fn text(note: i32) -> String {
     // SAFETY: the function returns a static zero-terminated string.
@@ -13,6 +21,7 @@ fn text(note: i32) -> String {
         .to_string()
 }
 
+#[cfg(unix)]
 fn syntax(compiler: &str, std: &str, dir: &Path, file: &str) -> Result<(), String> {
     let out = Command::new(compiler)
         .args([
@@ -36,6 +45,7 @@ fn syntax(compiler: &str, std: &str, dir: &Path, file: &str) -> Result<(), Strin
 }
 
 /// Scenario: Preserve the plain C ABI.
+#[cfg(unix)]
 #[test]
 fn plain_header_is_included_and_unchanged() {
     let new = fs::read_to_string(concat!(
@@ -45,6 +55,9 @@ fn plain_header_is_included_and_unchanged() {
     .expect("header");
     assert!(new.contains("#include \"ricemath_htconv.h\""));
     // Later tasks may add exports. No line of the base header may change or go.
+    if !tool_present("git", "--version") {
+        return;
+    }
     let out = Command::new("git")
         .args([
             "diff",
@@ -81,6 +94,7 @@ fn rust_layouts_are_frozen() {
     assert_eq!(offset_of!(RmMeasuredOutF32, note), 8);
 }
 
+#[cfg(unix)]
 const LAYOUT_C: &str = r#"#include "ricemath_ht_conv_uncertain.h"
 #include <stddef.h>
 typedef char s1[(sizeof(rm_measured) == 16 && offsetof(rm_measured, std_dev) == 8) ? 1 : -1];
@@ -90,14 +104,20 @@ typedef char s4[(sizeof(rm_measured_out_f32) == 12 && offsetof(rm_measured_out_f
 "#;
 
 /// Scenario: Verify frozen measured layouts (C99 compile-time size and offset checks).
+#[cfg(unix)]
+#[cfg(not(target_env = "musl"))]
 #[test]
 fn c99_layouts_match() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let dir = std::env::temp_dir().join("rm_htconv_layout");
     fs::create_dir_all(&dir).expect("dir");
     fs::write(dir.join("t.c"), LAYOUT_C).expect("write");
     syntax("cc", "-std=c99", &dir, "t.c").expect("layouts");
 }
 
+#[cfg(unix)]
 const OTHER_H: &str = r"#ifndef OTHER_H
 #define OTHER_H
 #include <stdint.h>
@@ -120,6 +140,7 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
 ";
 
+#[cfg(unix)]
 const BODY: &str = r"static double take(rm_measured m) { return m.value + m.std_dev; }
 int main(void) {
     rm_measured m = {1.0, 2.0}; rm_measured_out o = {1.0, 2.0, 0};
@@ -129,8 +150,13 @@ int main(void) {
 ";
 
 /// Scenario: Share measured types across libraries.
+#[cfg(unix)]
+#[cfg(not(target_env = "musl"))]
 #[test]
 fn two_headers_in_either_order_compile_in_c_and_cpp() {
+    if !tool_present("cc", "--version") || !tool_present("c++", "--version") {
+        return;
+    }
     let dir = std::env::temp_dir().join("rm_htconv_share");
     fs::create_dir_all(&dir).expect("dir");
     fs::write(dir.join("other.h"), OTHER_H).expect("write");

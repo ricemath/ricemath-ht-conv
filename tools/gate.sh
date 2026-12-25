@@ -9,6 +9,8 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
+# Tests that start another program fail, not skip, when it is missing (tests/tool_present).
+export RICEMATH_REPO_TESTS=1
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
@@ -562,7 +564,6 @@ step "WebAssembly: npm README example, sections and links"
 node --test wasm/tests/readme.mjs wasm/tests/fin.mjs wasm/tests/phase_change.mjs wasm/tests/uncertain.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

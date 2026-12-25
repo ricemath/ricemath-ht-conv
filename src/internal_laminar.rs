@@ -159,6 +159,7 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
         .value(nu)
 }
 
+// only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The mean VDI Nusselt number of laminar tube flow with a developing velocity profile and a
 /// constant wall temperature.
 ///
@@ -194,7 +195,7 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 ///
 /// - Lienhard and Lienhard (2024), missing (not read).
 /// - Method inside the function: [docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t).
-/// - Status: not complete: no source with a locator was read.
+/// - Status: not complete: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn vdi_laminar_mean_nusselt_t<T: Float>(
     re: T,
     pr: T,
