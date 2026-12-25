@@ -1,0 +1,1 @@
+- plan: fix the two retained gate failures: (1) docs/ada.md 'In plain words' text must match docs/pages/functions.md for 4 functions; (2) ada uncertain gate test every_reference_function_is_called_by_an_ada_test must see the 4 uncertain forms. Run only focused tests.
