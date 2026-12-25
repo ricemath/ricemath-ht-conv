@@ -217,8 +217,18 @@ def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) ->
         return faults
     if "## Release notes" not in text.splitlines():
         faults.append(f"{name}: '## Release notes' is missing")
+    return faults + check_coverage(text, name, names, plain)
+
+
+# Pages that must name every function even without the user-page marker.
+COVERAGE_PAGES = ("fortran/README.md", "cobol/README.md")
+
+
+def check_coverage(text: str, name: str, names: list[str], plain: dict[str, str]) -> list[str]:
+    """Require a section or a Not-in-this-language name for each function, with plain words."""
+    faults = []
     secs = sections(re.split(r"(?m)^## Technical notes\s*$", text)[0])
-    absent = {key(n.strip("`")) for line in text.splitlines()
+    absent = {key(n.strip("`.").rstrip("`.")) for line in text.splitlines()
               if line.startswith("Not in this language:")
               for n in re.split(r"[,\s]+", line.split(":", 1)[1]) if n}
     for fn in names:
@@ -280,6 +290,13 @@ def run(root: Path) -> list[str]:
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md", "csharp/README.md")]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
+    for rel in COVERAGE_PAGES:
+        page = root / rel
+        if not page.is_file():
+            faults.append(f"{rel}: language page is missing")
+        else:
+            body = page.read_text(encoding="utf-8")
+            faults += check_coverage(body, rel, sorted(public - rust_only), plain)
     for page in pages:
         if page.is_file():
             body = page.read_text(encoding="utf-8")
@@ -324,6 +341,16 @@ def self_test() -> None:
     assert check_page(page.replace("RafterLength", "NewRafterLength"), "p.md", names, plain)
     assert not check_page(page + f"\n{TECH}\nfixture\n", "p.md", names, plain)
     assert not check_page("no marker", "p.md", names, plain)
+    # A language page is strict without the marker: a missing function or changed words fails.
+    bare = page.replace(MARK, "")
+    assert not check_coverage(bare, "l.md", names, plain)
+    assert any("missing" in e for e in check_coverage(
+        bare.replace(section.replace("rafter_length", "RafterLength"), ""), "l.md", names, plain))
+    assert any("differs" in e for e in check_coverage(
+        bare.replace("Tells a length.", "Tells a size."), "l.md", names, plain))
+    assert not check_coverage(bare.replace(section.replace("rafter_length", "RafterLength"),
+                                           "Not in this language: rafter_length.\n"),
+                              "l.md", names, plain)
     assert root_functions("pub use a::{b_c, D};\npub use e::f_g;") == ["b_c", "f_g"]
     with TemporaryDirectory(dir=Path(__file__).resolve().parent) as folder:
         root = Path(folder)
