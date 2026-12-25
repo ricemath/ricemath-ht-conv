@@ -2679,6 +2679,8 @@ Read the [Python documentation](https://github.com/ricemath/ricemath-ht-conv/blo
 
 ## Measured inputs
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, a worked example and what a warning looks like.
+
 A function also accepts a measured number in place of a plain number. A measured number is an
 object with the attributes `nominal` and `std_dev`. Give one measured number for each uncertain
 input, in the original argument order. The plain call does not change: plain numbers give the same

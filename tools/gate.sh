@@ -442,6 +442,15 @@ cargo build --offline --locked $J --release -p ricemath-ht-conv-capi
 mkdir -p target/capi
 
 step "Java: required tools, compile for Java 22, replay and API documentation"
+if ! javac --release 22 -version >/dev/null 2>&1; then
+  for jdk in /usr/lib/jvm/*/; do
+    if [ -x "${jdk}bin/javac" ] && "${jdk}bin/javac" --release 22 -version >/dev/null 2>&1; then
+      PATH="${jdk}bin:$PATH"
+      export PATH
+      break
+    fi
+  done
+fi
 for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
