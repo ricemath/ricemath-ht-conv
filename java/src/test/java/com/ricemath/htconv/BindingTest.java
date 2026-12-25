@@ -133,7 +133,9 @@ public final class BindingTest {
                 if (line.startsWith("#") || line.startsWith("function")) continue;
                 String[] row = line.split("\t");
                 int[] pick = picks.get(row[0]);
-                String name = row[0].replaceAll("_(\\w)", "$1");
+                StringBuilder camel = new StringBuilder();
+                for (String part : row[0].split("_")) camel.append(camel.length() == 0 ? part : Character.toUpperCase(part.charAt(0)) + part.substring(1));
+                String name = camel.toString();
                 Method method = null;
                 Object[] values = new Object[pick.length];
                 for (int i = 0; i < pick.length; i++) {
@@ -142,7 +144,6 @@ public final class BindingTest {
                 }
                 Class<?>[] types = new Class<?>[pick.length];
                 java.util.Arrays.fill(types, f32 ? float.class : double.class);
-                name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
                 double actual;
                 if (row[0].equals("zuber_large_plate_constant")) {
                     actual = f32 ? HtConv.zuberLargePlateConstantF32() : HtConv.zuberLargePlateConstant();
