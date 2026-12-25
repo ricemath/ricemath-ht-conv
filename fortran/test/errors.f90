@@ -56,6 +56,14 @@ program errors
                               est, status, detail)
   call expect(status == 0 .and. est%out_of_range /= 0, 'range flag outside validity')
 
+  ! Given the Zuber constant (no input, so no invalid input exists), then it is pi/24 in both
+  ! precisions (the value of tests/data/phase_change/phase_change.tsv, 0.1308996938995747).
+  expected = acos(-1.0_c_double) / 24.0_c_double
+  call expect(abs(zuber_large_plate_constant() - expected) <= 1.0e-15_c_double, &
+              'zuber_large_plate_constant value')
+  call expect(abs(real(zuber_large_plate_constant_f32(), c_double) - expected) <= 1.0e-6_c_double, &
+              'zuber_large_plate_constant_f32 value')
+
   ! Given the library, then it has a version text.
   call expect(len(htconv_version()) > 0, 'version text')
 
