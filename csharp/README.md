@@ -1010,6 +1010,124 @@ Not in this language: new, exact, value, std_dev, dittus_boelter_nusselt_u, ditt
 
 These Rust helpers build or read an uncertain number. The C# binding has no matching function.
 
+### RohsenowHeatFlux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.RohsenowHeatFlux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10).Value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10` gives about 81 550 W/m².
+
+### RohsenowExcessTemperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.RohsenowExcessTemperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000).Value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000` gives about 10.70 K.
+
+### ZuberCriticalHeatFlux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.ZuberCriticalHeatFlux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131).Value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131` gives about 1.028e6 W/m².
+
+### NusseltFilmThickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.NusseltFilmThickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10).Value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 1.108e-4 m.
+
+### NusseltFilmLocalCoefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.NusseltFilmLocalCoefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10).Value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 5642 W/(m² K).
+
+### NusseltFilmCondensationPlate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.NusseltFilmCondensationPlate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10).Value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10` gives about 6326 W/(m² K), with the wave flag set.
+
+### CondensateFlowPerWidth
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.CondensateFlowPerWidth(5000, 10, 1, 2257000).Value` with `5000, 10, 1, 2257000` gives about 0.02215 kg/(m s).
+
+### FilmReynoldsNumber
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.FilmReynoldsNumber(0.02, 0.000244140625).Value` with `0.02, 0.000244140625` gives 327.68, with the wave flag set.
+
+### InclinedPlateGravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `HtConv.InclinedPlateGravity(9.75, 0.5).Value` with `9.75, 0.5` gives about 8.556 m/s².
+
+### ZuberLargePlateConstant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Inputs:** None.
+
+**Result:** The constant, dimensionless. It cannot fail.
+
+**Example:** `HtConv.ZuberLargePlateConstant()` with `` gives about 0.1309.
+
 ## Release notes
 
 - First release of the C# binding. It covers every function of the C library except the two named above.

@@ -2255,6 +2255,124 @@ The accuracy of the Rust crate was checked as follows. The report `docs/validati
 - 11 functions in `f64` and 9 in `f32` are inside the bound.
 - The largest value is 6.160 (`f64`, `dittus_boelter_nusselt`) and 3.887 (`f32`). The report does not claim that the bound holds above 1.
 
+### rohsenow_heat_flux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_rohsenow_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10, &out, &detail)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10` gives about 81 550 W/m².
+
+### rohsenow_excess_temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_rohsenow_excess_temperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000, &out, &detail)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000` gives about 10.70 K.
+
+### zuber_critical_heat_flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_zuber_critical_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131, &out, &detail)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131` gives about 1.028e6 W/m².
+
+### nusselt_film_thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_nusselt_film_thickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10, &out, &detail)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 1.108e-4 m.
+
+### nusselt_film_local_coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_nusselt_film_local_coefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10, &out, &detail)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 5642 W/(m² K).
+
+### nusselt_film_condensation_plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_nusselt_film_condensation_plate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10, &out, &detail)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10` gives about 6326 W/(m² K), with the wave flag set.
+
+### condensate_flow_per_width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_condensate_flow_per_width(5000, 10, 1, 2257000, &out, &detail)` with `5000, 10, 1, 2257000` gives about 0.02215 kg/(m s).
+
+### film_reynolds_number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_film_reynolds_number(0.02, 0.000244140625, &out, &detail)` with `0.02, 0.000244140625` gives 327.68, with the wave flag set.
+
+### inclined_plate_gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `rm_htconv_inclined_plate_gravity(9.75, 0.5, &out, &detail)` with `9.75, 0.5` gives about 8.556 m/s².
+
+### zuber_large_plate_constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Inputs:** None.
+
+**Result:** The constant, dimensionless. It cannot fail.
+
+**Example:** `rm_htconv_zuber_large_plate_constant()` with `` gives about 0.1309.
+
 ## Release notes
 
 Newest first. This list shows what a C user can see. For all changes, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md).

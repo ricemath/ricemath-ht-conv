@@ -1769,7 +1769,7 @@ assert!(value.in_range());
 
 ## Boiling and film condensation
 
-These functions are in the module `phase_change`. They are not re-exported at the crate root. All units are SI, and the caller gives the fluid properties; no property table is built in.
+These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran and COBOL. Go, JavaScript, Ada and Excel name them as not offered. All units are SI, and the caller gives the fluid properties; no property table is built in.
 
 ### rohsenow_heat_flux
 
