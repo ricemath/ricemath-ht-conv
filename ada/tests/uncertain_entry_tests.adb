@@ -5,9 +5,8 @@ with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Horizontal_Plate;
 with Ricemath_Ht_Conv.Internal_Laminar;
 
---  Tests of the Hausen and lower-hot horizontal plate Measured forms: the rows of
---  tests/data/uncertain_reference.tsv (value, gradient, std_dev with a
---  relative input std_dev of 1 %), read from the file, never typed here.
+--  Tests of the Hausen and lower-hot plate Measured forms: the rows of
+--  tests/data/uncertain_reference.tsv, read from the file, never typed here.
 
 procedure Uncertain_Entry_Tests is
    use AUnit.Assertions;

@@ -18,8 +18,8 @@ is
    --  [1e5,1e10]. Errors as for the upper-hot function.
    function Horizontal_Plate_Lower_Hot_Nusselt
      (Ra : Real_Type) return Estimate_Result;
-   --  Measured form of the lower-hot function (Nu=0.27 Ra^(1/4)). The upper-hot
-   --  function has a seam at Ra=1e7 and has no Ada Measured form yet.
+   --  Measured form of the lower-hot function (Nu=0.27 Ra^(1/4)). The
+   --  upper-hot function has a seam at Ra=1e7: no Measured form yet.
    package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
    function Horizontal_Plate_Lower_Hot_Nusselt
      (Ra : U.Measured; Corr : U.Correlation := U.No_Correlation)
