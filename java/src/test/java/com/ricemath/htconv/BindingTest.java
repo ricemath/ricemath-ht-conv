@@ -41,6 +41,7 @@ public final class BindingTest {
         replay(true);
         errors();
         finReplay();
+        phaseChangeReplay();
         if (System.getProperty("ricemath.ht-conv.lib") != null) directC(header);
         try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
             var barrier = new java.util.concurrent.CyclicBarrier(4);
@@ -111,6 +112,64 @@ public final class BindingTest {
             }
             if (count < 110) throw new AssertionError("incomplete fin replay");
             System.out.println("Java fin " + (f32 ? "f32" : "f64") + " references: " + count);
+        }
+    }
+
+    static void phaseChangeReplay() throws Exception {
+        java.util.Map<String, int[]> picks = new java.util.HashMap<>();
+        int[] eleven = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        picks.put("rohsenow_heat_flux", eleven);
+        picks.put("rohsenow_excess_temperature", eleven);
+        picks.put("zuber_critical_heat_flux", java.util.Arrays.copyOf(eleven, 9));
+        for (String f : new String[]{"nusselt_film_thickness", "nusselt_film_local_coefficient", "nusselt_film_condensation_plate"})
+            picks.put(f, java.util.Arrays.copyOf(eleven, 10));
+        picks.put("condensate_flow_per_width", new int[]{8, 9, 10, 5});
+        picks.put("film_reynolds_number", new int[]{8, 2});
+        picks.put("inclined_plate_gravity", new int[]{7, 8});
+        picks.put("zuber_large_plate_constant", new int[]{});
+        for (boolean f32 : new boolean[]{false, true}) {
+            int count = 0;
+            for (String line : Files.readAllLines(Path.of("tests/data/phase_change/phase_change.tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function")) continue;
+                String[] row = line.split("\t");
+                int[] pick = picks.get(row[0]);
+                String name = row[0].replaceAll("_(\\w)", "$1");
+                Method method = null;
+                Object[] values = new Object[pick.length];
+                for (int i = 0; i < pick.length; i++) {
+                    double v = Double.parseDouble(row[1 + pick[i]]);
+                    values[i] = f32 ? (Object) (float) v : (Object) v;
+                }
+                Class<?>[] types = new Class<?>[pick.length];
+                java.util.Arrays.fill(types, f32 ? float.class : double.class);
+                name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+                double actual;
+                if (row[0].equals("zuber_large_plate_constant")) {
+                    actual = f32 ? HtConv.zuberLargePlateConstantF32() : HtConv.zuberLargePlateConstant();
+                } else {
+                    method = HtConv.class.getMethod(name, types);
+                    Object result = method.invoke(null, values);
+                    actual = result instanceof HtConv.Estimate e ? e.value() : ((HtConv.EstimateF32) result).value();
+                }
+                double oracle = Double.parseDouble(row[12]);
+                double tolerance = Double.parseDouble(row[13]) * Math.scalb(1.0, f32 ? -23 : -52);
+                if (!(Math.abs(actual - oracle) <= tolerance * Math.abs(oracle))) throw new AssertionError(line);
+                count++;
+            }
+            if (count < 90) throw new AssertionError("incomplete phase change replay");
+            System.out.println("Java phase change " + (f32 ? "f32" : "f64") + " references: " + count);
+        }
+        try {
+            HtConv.rohsenowHeatFlux(960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, -1.0);
+            throw new AssertionError("missing phase change error");
+        } catch (HtConvException e) {
+            if (e.kind != HtConvException.Kind.INVALID_INPUT) throw new AssertionError(e);
+        }
+        try {
+            HtConv.inclinedPlateGravity(9.75f, 2.0f);
+            throw new AssertionError("missing inclined plate error");
+        } catch (HtConvException e) {
+            if (e.kind != HtConvException.Kind.INVALID_INPUT) throw new AssertionError(e);
         }
     }
 

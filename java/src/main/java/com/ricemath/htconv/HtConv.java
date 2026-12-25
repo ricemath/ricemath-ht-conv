@@ -130,6 +130,302 @@ public final class HtConv {
         }
     }
 
+    /** rohsenow heat flux.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param csf csf
+     * @param n n
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate rohsenowHeatFlux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double deltaT) {
+        return (Estimate) calculate("rohsenow_heat_flux", false, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, deltaT);
+    }
+
+    /** rohsenow heat flux.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param csf csf
+     * @param n n
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 rohsenowHeatFlux(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float deltaT) {
+        return (EstimateF32) calculate("rohsenow_heat_flux_f32", true, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, deltaT);
+    }
+
+    /** rohsenow excess temperature.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param csf csf
+     * @param n n
+     * @param heatFlux heat_flux
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate rohsenowExcessTemperature(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double heatFlux) {
+        return (Estimate) calculate("rohsenow_excess_temperature", false, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heatFlux);
+    }
+
+    /** rohsenow excess temperature.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param csf csf
+     * @param n n
+     * @param heatFlux heat_flux
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 rohsenowExcessTemperature(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float heatFlux) {
+        return (EstimateF32) calculate("rohsenow_excess_temperature_f32", true, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heatFlux);
+    }
+
+    /** zuber critical heat flux.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param constant constant
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate zuberCriticalHeatFlux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double constant) {
+        return (Estimate) calculate("zuber_critical_heat_flux", false, rl, rv, ml, kl, cpl, hfg, st, g, constant);
+    }
+
+    /** zuber critical heat flux.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param constant constant
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 zuberCriticalHeatFlux(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float constant) {
+        return (EstimateF32) calculate("zuber_critical_heat_flux_f32", true, rl, rv, ml, kl, cpl, hfg, st, g, constant);
+    }
+
+    /** nusselt film thickness.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param x x
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate nusseltFilmThickness(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double deltaT) {
+        return (Estimate) calculate("nusselt_film_thickness", false, rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT);
+    }
+
+    /** nusselt film thickness.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param x x
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 nusseltFilmThickness(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float deltaT) {
+        return (EstimateF32) calculate("nusselt_film_thickness_f32", true, rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT);
+    }
+
+    /** nusselt film local coefficient.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param x x
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate nusseltFilmLocalCoefficient(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double deltaT) {
+        return (Estimate) calculate("nusselt_film_local_coefficient", false, rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT);
+    }
+
+    /** nusselt film local coefficient.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param x x
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 nusseltFilmLocalCoefficient(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float deltaT) {
+        return (EstimateF32) calculate("nusselt_film_local_coefficient_f32", true, rl, rv, ml, kl, cpl, hfg, st, g, x, deltaT);
+    }
+
+    /** nusselt film condensation plate.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param length length
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate nusseltFilmCondensationPlate(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double length, double deltaT) {
+        return (Estimate) calculate("nusselt_film_condensation_plate", false, rl, rv, ml, kl, cpl, hfg, st, g, length, deltaT);
+    }
+
+    /** nusselt film condensation plate.
+     * @param rl rl
+     * @param rv rv
+     * @param ml ml
+     * @param kl kl
+     * @param cpl cpl
+     * @param hfg hfg
+     * @param st st
+     * @param g g
+     * @param length length
+     * @param deltaT delta_t
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 nusseltFilmCondensationPlate(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float length, float deltaT) {
+        return (EstimateF32) calculate("nusselt_film_condensation_plate_f32", true, rl, rv, ml, kl, cpl, hfg, st, g, length, deltaT);
+    }
+
+    /** condensate flow per width.
+     * @param meanCoefficient mean_coefficient
+     * @param deltaT delta_t
+     * @param length length
+     * @param latentHeat latent_heat
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate condensateFlowPerWidth(double meanCoefficient, double deltaT, double length, double latentHeat) {
+        return (Estimate) calculate("condensate_flow_per_width", false, meanCoefficient, deltaT, length, latentHeat);
+    }
+
+    /** condensate flow per width.
+     * @param meanCoefficient mean_coefficient
+     * @param deltaT delta_t
+     * @param length length
+     * @param latentHeat latent_heat
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 condensateFlowPerWidth(float meanCoefficient, float deltaT, float length, float latentHeat) {
+        return (EstimateF32) calculate("condensate_flow_per_width_f32", true, meanCoefficient, deltaT, length, latentHeat);
+    }
+
+    /** film reynolds number.
+     * @param flow flow
+     * @param liquidViscosity liquid_viscosity
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate filmReynoldsNumber(double flow, double liquidViscosity) {
+        return (Estimate) calculate("film_reynolds_number", false, flow, liquidViscosity);
+    }
+
+    /** film reynolds number.
+     * @param flow flow
+     * @param liquidViscosity liquid_viscosity
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 filmReynoldsNumber(float flow, float liquidViscosity) {
+        return (EstimateF32) calculate("film_reynolds_number_f32", true, flow, liquidViscosity);
+    }
+
+    /** inclined plate gravity.
+     * @param g g
+     * @param angle angle
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static Estimate inclinedPlateGravity(double g, double angle) {
+        return (Estimate) calculate("inclined_plate_gravity", false, g, angle);
+    }
+
+    /** inclined plate gravity.
+     * @param g g
+     * @param angle angle
+     * @return computed value and range code
+     * @throws HtConvException if an input is invalid or no finite result exists
+     */
+    public static EstimateF32 inclinedPlateGravity(float g, float angle) {
+        return (EstimateF32) calculate("inclined_plate_gravity_f32", true, g, angle);
+    }
+
+    /** The Zuber constant of a large flat plate.
+     * @return the constant, about 0.131
+     */
+    public static double zuberLargePlateConstant() {
+        return (Double) invoke(handle("zuber_large_plate_constant", ValueLayout.JAVA_DOUBLE));
+    }
+
+    /** The Zuber constant of a large flat plate, single precision.
+     * @return the constant, about 0.131
+     */
+    public static float zuberLargePlateConstantF32() {
+        return (Float) invoke(handle("zuber_large_plate_constant_f32", ValueLayout.JAVA_FLOAT));
+    }
+
     private static final System.Logger LOG = System.getLogger("com.ricemath.htconv");
 
     // Restricted FFM access is required at this native boundary; the gate enables native access.
