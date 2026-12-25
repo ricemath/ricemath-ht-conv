@@ -57,10 +57,6 @@ fn check<const N: usize>(name: &str, f: PlainFn<'_, N>, prop: PropFn<'_, N>, x: 
 }
 
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one table-driven test, split would repeat the setup"
-)]
 fn gradients_match_differences_and_bits_equal_plain() {
     check(
         "cyl",
@@ -116,6 +112,10 @@ fn gradients_match_differences_and_bits_equal_plain() {
         &|v, s| hollands_horizontal_enclosure_nusselt_propagate(v, s, None),
         [1e4],
     );
+}
+
+#[test]
+fn gradients_match_differences_part_2() {
     check(
         "holl_lo",
         &|[a]| hollands_horizontal_enclosure_nusselt(a),
@@ -146,6 +146,10 @@ fn gradients_match_differences_and_bits_equal_plain() {
         &|v, s| macgregor_emery_vertical_enclosure_nusselt_propagate(v, s, None),
         [1e5, 5.0, 20.0],
     );
+}
+
+#[test]
+fn gradients_match_differences_part_3() {
     check(
         "sfa",
         &|[a]| straight_fin_efficiency_adiabatic_tip(a),
@@ -368,129 +372,155 @@ fn f32_forms_keep_the_plain_bits() {
     assert!(u.std_dev > 0.0);
 }
 
+/// The rows replayed by another test file.
+fn replayed_elsewhere(name: &str) -> bool {
+    [
+        "annular_",
+        "corrected_",
+        "overall_",
+        "flat_plate_",
+        "churchill_ozoe",
+        "unheated_",
+        "horizontal_plate",
+        // Part 3 rows, replayed by tests/uncertain_part3.rs.
+        "sieder_tate_",
+        "colburn_",
+        "petukhov_",
+        "seban_",
+        "skupinski_",
+        "lyon_",
+        "hausen_",
+        "vdi_",
+        "shah_",
+        "rectangular_",
+        "dittus_",
+        "gnielinski_",
+        // Part 4 rows, replayed by tests/uncertain_part4.rs.
+        "haaland_",
+        "swamee_",
+        "colebrook_",
+        "churchill_chu",
+        "churchill_sphere",
+        "mixed_",
+        "richardson_",
+        "popiel_",
+        "kuehn_",
+        "zukauskas_tube",
+        "tube_bank_",
+    ]
+    .iter()
+    .any(|p| name.starts_with(p))
+}
+
+/// The value and the gradient of the exact-input propagate call named `name`.
+fn exact_propagate(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
+    match (name, x) {
+        ("concentric_cylinders_conductivity_ratio", &[a, b, d]) => {
+            concentric_cylinders_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("concentric_spheres_conductivity_ratio", &[a, b, d]) => {
+            concentric_spheres_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("churchill_bernstein_cylinder_nusselt", &[a, b]) => {
+            churchill_bernstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("zukauskas_cylinder_nusselt", &[a, b, d]) => {
+            zukauskas_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("whitaker_sphere_nusselt", &[a, b, d]) => {
+            whitaker_sphere_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("fand_cylinder_nusselt", &[a, b]) => {
+            fand_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("perkins_leppert_cylinder_nusselt", &[a, b, d]) => {
+            perkins_leppert_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("sanitjai_goldstein_cylinder_nusselt", &[a, b]) => {
+            sanitjai_goldstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("hollands_horizontal_enclosure_nusselt", &[a]) => {
+            hollands_horizontal_enclosure_nusselt_propagate(&[a], &[0.0], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("globe_dropkin_horizontal_enclosure_nusselt", &[a, b]) => {
+            globe_dropkin_horizontal_enclosure_nusselt_propagate(&[a, b], &[0.0; 2], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("catton_vertical_enclosure_nusselt", &[a, b, d]) => {
+            catton_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("macgregor_emery_vertical_enclosure_nusselt", &[a, b, d]) => {
+            macgregor_emery_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        _ => exact_propagate_fins(name, x),
+    }
+}
+
+/// The fin rows of [`exact_propagate`].
+fn exact_propagate_fins(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
+    match (name, x) {
+        ("straight_fin_efficiency_adiabatic_tip", &[a]) => {
+            straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("pin_fin_efficiency_adiabatic_tip", &[a]) => {
+            pin_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("straight_fin_efficiency_convective_tip", &[a, b]) => {
+            straight_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        ("pin_fin_efficiency_convective_tip", &[a, b]) => {
+            pin_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
+                .map(|p| (p.output.value, p.gradient.to_vec()))
+                .unwrap()
+        }
+        other => panic!("unknown row {other:?}"),
+    }
+}
+
 /// The derivatives agree with the mpmath values of `tools/oracle/uncertain_reference.py`.
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one table-driven test, split would repeat the setup"
-)]
 fn reference_derivatives_replay() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
-        if [
-            "annular_",
-            "corrected_",
-            "overall_",
-            "flat_plate_",
-            "churchill_ozoe",
-            "unheated_",
-            "horizontal_plate",
-            // Part 3 rows, replayed by tests/uncertain_part3.rs.
-            "sieder_tate_",
-            "colburn_",
-            "petukhov_",
-            "seban_",
-            "skupinski_",
-            "lyon_",
-            "hausen_",
-            "vdi_",
-            "shah_",
-            "rectangular_",
-            "dittus_",
-            "gnielinski_",
-            // Part 4 rows, replayed by tests/uncertain_part4.rs.
-            "haaland_",
-            "swamee_",
-            "colebrook_",
-            "churchill_chu",
-            "churchill_sphere",
-            "mixed_",
-            "richardson_",
-            "popiel_",
-            "kuehn_",
-            "zukauskas_tube",
-            "tube_bank_",
-        ]
-        .iter()
-        .any(|p| c[0].starts_with(p))
-        {
+        if replayed_elsewhere(c[0]) {
             continue; // replayed by tests/uncertain_part2.rs
         }
         let x: Vec<f64> = c[1].split(',').map(|v| v.parse().unwrap()).collect();
         let want: Vec<f64> = c[3].split(',').map(|v| v.parse().unwrap()).collect();
         let value: f64 = c[2].parse().unwrap();
-        let sd = vec![0.0; x.len()];
-        let got = match (c[0], x.as_slice()) {
-            ("concentric_cylinders_conductivity_ratio", &[a, b, d]) => {
-                concentric_cylinders_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("concentric_spheres_conductivity_ratio", &[a, b, d]) => {
-                concentric_spheres_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("churchill_bernstein_cylinder_nusselt", &[a, b]) => {
-                churchill_bernstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("zukauskas_cylinder_nusselt", &[a, b, d]) => {
-                zukauskas_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("whitaker_sphere_nusselt", &[a, b, d]) => {
-                whitaker_sphere_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("fand_cylinder_nusselt", &[a, b]) => {
-                fand_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("perkins_leppert_cylinder_nusselt", &[a, b, d]) => {
-                perkins_leppert_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("sanitjai_goldstein_cylinder_nusselt", &[a, b]) => {
-                sanitjai_goldstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("hollands_horizontal_enclosure_nusselt", &[a]) => {
-                hollands_horizontal_enclosure_nusselt_propagate(&[a], &[0.0], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("globe_dropkin_horizontal_enclosure_nusselt", &[a, b]) => {
-                globe_dropkin_horizontal_enclosure_nusselt_propagate(&[a, b], &[0.0; 2], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("catton_vertical_enclosure_nusselt", &[a, b, d]) => {
-                catton_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("macgregor_emery_vertical_enclosure_nusselt", &[a, b, d]) => {
-                macgregor_emery_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("straight_fin_efficiency_adiabatic_tip", &[a]) => {
-                straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("pin_fin_efficiency_adiabatic_tip", &[a]) => {
-                pin_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("straight_fin_efficiency_convective_tip", &[a, b]) => {
-                straight_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            ("pin_fin_efficiency_convective_tip", &[a, b]) => {
-                pin_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
-                    .map(|p| (p.output.value, p.gradient.to_vec()))
-            }
-            other => panic!("unknown row {other:?}"),
-        };
-        let _ = sd;
-        let (v, g) = got.unwrap();
+        let got = exact_propagate(c[0], &x);
+        let (v, g) = got;
         assert!(
             (v / value - 1.0).abs() < 1e-9,
             "{} value {v} vs {value}",

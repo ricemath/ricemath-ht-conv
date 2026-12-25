@@ -14,11 +14,7 @@
 
 #![expect(
     clippy::indexing_slicing,
-    clippy::needless_range_loop,
-    clippy::float_cmp,
-    clippy::type_complexity,
-    clippy::too_many_lines,
-    reason = "fixed-size arrays indexed by the input number; exact zero is the exact-input test"
+    reason = "fixed-size arrays indexed by the input number, which is below N by construction; a checked get at each site would add an unreachable error path"
 )]
 
 use core::cmp::Ordering;
@@ -490,11 +486,14 @@ pub(crate) fn gradient_of<const N: usize>(
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        if r[i][i].partial_cmp(&1.0) != Some(Ordering::Equal) {
             return bad("must have 1 on the diagonal");
         }
         for j in 0..N {
-            if !r[i][j].is_finite() || r[i][j] != r[j][i] || libm::fabs(r[i][j]) > 1.0 {
+            if !r[i][j].is_finite()
+                || r[i][j].partial_cmp(&r[j][i]) != Some(Ordering::Equal)
+                || libm::fabs(r[i][j]) > 1.0
+            {
                 return bad("must be symmetric with entries in [-1, 1]");
             }
         }
@@ -502,8 +501,8 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
         let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
+        for lk in l[j].iter().take(j) {
+            d -= lk * lk;
         }
         if d < -1e-12 {
             return bad("must be positive semidefinite");
@@ -596,6 +595,10 @@ fn limit_warning<const N: usize>(
     None
 }
 
+/// The analysis callback of [`engine`]: the nominal point and the covariance in, the gradients out.
+type AnalyseFn<'a, const N: usize> =
+    dyn Fn(&[f64; N], &[[f64; N]; N]) -> Result<Analysis<N>, Error> + 'a;
+
 /// The shared work of every `_u` and `_propagate` function. `strict` is the `_propagate`
 /// rule: every derivative must be finite, also of an exact input.
 pub(crate) fn engine<T: Float, const N: usize>(
@@ -606,7 +609,7 @@ pub(crate) fn engine<T: Float, const N: usize>(
     correlation: Option<&[[T; N]; N]>,
     strict: bool,
     plain: &dyn Fn([f64; N]) -> Result<Estimate<f64>, Error>,
-    analyse: &dyn Fn(&[f64; N], &[[f64; N]; N]) -> Result<Analysis<N>, Error>,
+    analyse: &AnalyseFn<'_, N>,
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut x = [0.0; N];
     let mut sd = [0.0; N];
@@ -618,8 +621,8 @@ pub(crate) fn engine<T: Float, const N: usize>(
         }
     }
     let mut r = [[0.0; N]; N];
-    for i in 0..N {
-        r[i][i] = 1.0;
+    for (i, row) in r.iter_mut().enumerate() {
+        row[i] = 1.0;
     }
     if let Some(c) = correlation {
         for i in 0..N {
@@ -640,8 +643,7 @@ pub(crate) fn engine<T: Float, const N: usize>(
     let unavailable = |reason| UncertainError::Unavailable(Unavailable { reason });
     let mut best = 0;
     let mut u = -1.0;
-    for k in 0..an.count {
-        let g = &an.grads[k];
+    for (k, g) in an.grads.iter().enumerate().take(an.count) {
         for i in 0..N {
             if !g[i].is_finite() && (strict || sd[i] > 0.0) {
                 return Err(unavailable(slope_reason(names[i])));
@@ -677,10 +679,7 @@ pub(crate) fn engine<T: Float, const N: usize>(
             });
         }
     }
-    let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(grad[i]);
-    }
+    let gradient = grad.map(T::from_f64);
     Ok(Propagated {
         output: Uncertain {
             value: est.value,

@@ -7,7 +7,7 @@
 #include "xll_abi.h"
 #include "ricemath_htconv.h"
 #include "ricemath_ht_conv_uncertain.h"
-#include "ricemath_ht_conv_uncertain_calls.h" // NOLINT(misc-include-cleaner): the _propagate calls are named by macros
+#include "ricemath_ht_conv_uncertain_calls.h" // NOLINT(misc-include-cleaner): the _propagate functions are named only by token pasting in the UDFU macros (clang-tidy cannot see that use); kept, no direct use exists
 
 typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 static Excel12v excel;
