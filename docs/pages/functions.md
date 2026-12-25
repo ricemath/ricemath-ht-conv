@@ -646,6 +646,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers.
 
+**Sources:** Churchill and Chu (1975), eq. (8.13b), p. 420 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (8.13b), p. 420 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_vertical_plate_nusselt).
+
 ### churchill_chu_vertical_plate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
@@ -666,6 +668,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `churchill_chu_vertical_plate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the laminar form of the Churchill and Chu formula.
+
+**Sources:** Churchill and Chu (1975), eq. (8.13a), p. 419 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (8.13a), p. 419 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_vertical_plate_laminar_nusselt).
 
 ### churchill_chu_horizontal_cylinder_nusselt
 
@@ -688,6 +692,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Churchill and Chu formula for a horizontal cylinder.
 
+**Sources:** Churchill and Chu (1975), eq. (8.29), p. 430 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (8.29), p. 430 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_chu_horizontal_cylinder_nusselt).
+
 ### churchill_sphere_natural_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
@@ -708,6 +714,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `churchill_sphere_natural_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.7 or more. No corner and no jump.
 
 **Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_sphere_natural_nusselt).
 
 ## Natural convection on a horizontal plate
 
@@ -731,6 +739,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
 
+**Sources:** Lloyd and Moran (1974), missing (not read). Status: not complete: no source with a locator was read (Lloyd and Moran 1974 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/horizontal_plate.md#horizontal_plate_upper_hot_nusselt).
+
 ### horizontal_plate_lower_hot_nusselt
 
 **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
@@ -750,6 +760,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `horizontal_plate_lower_hot_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e5 to 1e10. No corner and no jump.
 
 **Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
+
+**Sources:** Lloyd and Moran (1974), missing (not read). Status: not complete: no source with a locator was read (Lloyd and Moran 1974 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/horizontal_plate.md#horizontal_plate_lower_hot_nusselt).
 
 ## Natural convection in a closed box
 
@@ -1379,6 +1391,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **Method:** Multiplies the Churchill-Chu vertical plate value by the Popiel-Churchill curvature correction.
 
+**Sources:** Popiel et al. (2007), missing (not read). Status: not complete: no source with a locator was read (Popiel et al. 2007 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#popiel_churchill_vertical_cylinder_nusselt).
+
 ### kuehn_goldstein_horizontal_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
@@ -1399,6 +1413,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 **Uncertain form:** `kuehn_goldstein_horizontal_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the Kuehn-Goldstein formula with a scaled power sum to avoid overflow.
+
+**Sources:** Kuehn and Goldstein (1976), missing (not read). Status: not complete: no source with a locator was read (Kuehn and Goldstein 1976 was not read). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#kuehn_goldstein_horizontal_cylinder_nusselt).
 
 ## Combined natural and forced flow
 
@@ -1427,6 +1443,8 @@ These functions are in `natural_external`.
 
 **Method:** Combines the Nusselt numbers with a power sum for assisting flow or a power difference for opposing flow.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#mixed_convection_nusselt).
+
 ### richardson_number
 
 **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
@@ -1447,6 +1465,8 @@ These functions are in `natural_external`.
 **Uncertain form:** `richardson_number_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Divides the Grashof number by the square of the Reynolds number.
+
+**Sources:** Lienhard and Lienhard (2024), eq. (8.45), p. 440 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#richardson_number).
 
 ## Batch functions
 
@@ -1855,6 +1875,8 @@ let value = ricemath_ht_conv::straight_fin_efficiency_adiabatic_tip(1.0_f64).unw
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (4.53), p. 174 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#straight_fin_efficiency_adiabatic_tip).
+
 ### straight_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
@@ -1877,6 +1899,8 @@ assert!(value.in_range());
 let value = ricemath_ht_conv::straight_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (4.49), p. 171 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#straight_fin_efficiency_convective_tip).
 
 ### pin_fin_efficiency_adiabatic_tip
 
@@ -1901,6 +1925,8 @@ let value = ricemath_ht_conv::pin_fin_efficiency_adiabatic_tip(1.0_f64).unwrap()
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (4.53), p. 174 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#pin_fin_efficiency_adiabatic_tip).
+
 ### pin_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
@@ -1923,6 +1949,8 @@ assert!(value.in_range());
 let value = ricemath_ht_conv::pin_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (4.49), p. 171 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#pin_fin_efficiency_convective_tip).
 
 ### corrected_fin_length
 
@@ -1947,6 +1975,8 @@ let value = ricemath_ht_conv::corrected_fin_length(0.02_f64, 0.001).unwrap();
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#corrected_fin_length).
+
 ### overall_surface_efficiency
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
@@ -1969,6 +1999,8 @@ assert!(value.in_range());
 let value = ricemath_ht_conv::overall_surface_efficiency(0.8_f64, 0.75, 1.0).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#overall_surface_efficiency).
 
 ### annular_fin_efficiency_adiabatic_tip
 
@@ -1993,6 +2025,8 @@ let value = ricemath_ht_conv::annular_fin_efficiency_adiabatic_tip(1.0_f64, 2.0)
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#annular_fin_efficiency_adiabatic_tip).
+
 ### annular_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
@@ -2016,6 +2050,7 @@ let value = ricemath_ht_conv::annular_fin_efficiency_convective_tip(1.0_f64, 2.0
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/fin.md#annular_fin_efficiency_convective_tip).
 
 ## Boiling and film condensation
 
@@ -2047,6 +2082,8 @@ let value = ricemath_ht_conv::phase_change::rohsenow_heat_flux(&water, 9.81, 0.0
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly). Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 3. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_heat_flux).
+
 ### rohsenow_excess_temperature
 
 **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
@@ -2072,6 +2109,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::rohsenow_excess_temperature(&water, 9.81, 0.013, 1.0, 5.0e5).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly). Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 1/3. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_excess_temperature).
 
 ### zuber_large_plate_constant
 
@@ -2100,6 +2139,8 @@ let value = ricemath_ht_conv::Estimate { value, out_of_range: None };
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), p. 495 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_large_plate_constant).
+
 ### zuber_critical_heat_flux
 
 **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
@@ -2125,6 +2166,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::zuber_critical_heat_flux(&water, 9.81, 0.1309).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (9.12), p. 495 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_critical_heat_flux).
 
 ### inclined_plate_gravity
 
@@ -2152,6 +2195,8 @@ let value = ricemath_ht_conv::phase_change::inclined_plate_gravity(9.81_f64, 0.5
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#inclined_plate_gravity).
+
 ### nusselt_film_thickness
 
 **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
@@ -2177,6 +2222,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::nusselt_film_thickness(&water, 9.81, 0.5, 10.0).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (8.56), p. 445 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_thickness).
 
 ### nusselt_film_local_coefficient
 
@@ -2204,6 +2251,8 @@ let value = ricemath_ht_conv::phase_change::nusselt_film_local_coefficient(&wate
 assert!(value.in_range());
 ```
 
+**Sources:** Lienhard and Lienhard (2024), eq. (8.57), p. 445 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_local_coefficient).
+
 ### nusselt_film_condensation_plate
 
 **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
@@ -2229,6 +2278,8 @@ let water = ricemath_ht_conv::phase_change::Saturation {
 let value = ricemath_ht_conv::phase_change::nusselt_film_condensation_plate(&water, 9.81, 0.2, 5.0).unwrap();
 assert!(value.in_range());
 ```
+
+**Sources:** Lienhard and Lienhard (2024), eq. (8.62a), p. 448 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_condensation_plate).
 
 ### condensate_flow_per_width
 
@@ -2256,6 +2307,8 @@ let value = ricemath_ht_conv::phase_change::condensate_flow_per_width(6000.0_f64
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#condensate_flow_per_width).
+
 ### film_reynolds_number
 
 **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
@@ -2282,6 +2335,7 @@ let value = ricemath_ht_conv::phase_change::film_reynolds_number(0.001_f64, 2.8e
 assert!(value.in_range());
 ```
 
+**Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#film_reynolds_number).
 
 ## Numbers with an uncertainty
 
