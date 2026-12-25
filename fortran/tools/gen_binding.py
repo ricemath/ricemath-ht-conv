@@ -204,10 +204,8 @@ def parse(text: str) -> list[tuple[str, list[tuple[str, str]], str]]:
         name, params = m.groups()
         if name in HAND:
             continue
-        args = []
-        for p in params.split(", "):
-            ctype, arg = p.rsplit(" ", 1)
-            args.append((ctype.strip(), arg.lstrip("*")))
+        pairs = (p.rsplit(" ", 1) for p in params.split(", "))
+        args = [(ctype.strip(), arg.lstrip("*")) for ctype, arg in pairs]
         out.append((name, args[:-2], "f32" if name.endswith("_f32") else "f64"))
     return out
 
@@ -414,8 +412,10 @@ def _by_name_cases(base: list) -> list:
             est = "e64" if prec == "f64" else "e32"
             out.append(f"        call {fname}( &")
             step = 1 if len(exprs) < 9 else 3  # long calls: three arguments to a line
-            for i in range(0, len(exprs), step):
-                out.append("            " + ", ".join(exprs[i:i + step]) + ", &")
+            out.extend(
+                "            " + ", ".join(exprs[i:i + step]) + ", &"
+                for i in range(0, len(exprs), step)
+            )
             out.extend((f"            {est}, status, detail)",
                       f"        value = real({est}%value, c_double)",
                       f"        out_of_range = {est}%out_of_range"))

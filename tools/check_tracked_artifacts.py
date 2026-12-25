@@ -59,7 +59,7 @@ def tracked_files(root: str = ".") -> list[str]:
         return walk_files(root)
     try:
         out = subprocess.run(
-            [git, "ls-files", "-z"],
+            ["/usr/bin/git", "ls-files", "-z"],
             check=True,
             capture_output=True,
             cwd=root,
