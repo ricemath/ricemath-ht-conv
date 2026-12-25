@@ -34,7 +34,7 @@ For a build from a checkout, read the [install guide](https://github.com/ricemat
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 or later) | wheel (abi3) | built by the wheels workflow; not on PyPI yet |
 | Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheel (not abi3) | built on tags that end with .0.0 and on manual runs |
+| Free-threaded Python 3.14t | wheel (not abi3) | built on tags that end with .0.0 and on manual runs; not on PyPI yet |
 
 ## Quick start
 

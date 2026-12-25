@@ -6,10 +6,11 @@
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet. With Alire, use a copy of this repository. Replace `<path of the copy>` with the folder of the copy:
 
 ```sh
-alr with ricemath_ht_conv
+git clone https://github.com/ricemath/ricemath-ht-conv
+alr with ricemath_ht_conv --use=<path of the copy>/ada
 ```
 
 From a clone of the repository:

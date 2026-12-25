@@ -9,7 +9,21 @@ Most inputs and results have no unit. Geometry inputs use the same length unit t
 
 ## Install
 
-Use JDK 22 or later. Add one dependency; the jar includes the C library.
+Use JDK 22 or later. The package is not on Maven Central yet.
+
+Until then, build it from the source. Start in a clone of the repository:
+
+```
+cargo build --release -p ricemath-ht-conv-capi
+mkdir -p target/classes
+javac --release 22 -d target/classes $(find java/src/main/java -name '*.java')
+jar --create --file target/ricemath-ht-conv.jar -C target/classes .
+```
+
+Put `target/ricemath-ht-conv.jar` on your class path. Run your program with
+`-Dricemath.ht-conv.lib=<full path of the C library in target/release/>`.
+
+When the package is on Maven Central, this command installs it. The jar includes the C library.
 
 Maven:
 
