@@ -12,6 +12,7 @@ OUT = ROOT / "matlab" / "generated"
 WRAP = OUT / "+ricemath" / "+htconv"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SIG = re.compile(r"^int32_t (rm_htconv_(\w+?))\((.*?)\);$", re.MULTILINE)
+CONST = re.compile(r"^double (rm_htconv_(\w+?))\(void\);$", re.MULTILINE)
 KINDS = {"double": "d", "float": "d", "int32_t": "i", "uint32_t": "u"}
 
 
@@ -27,6 +28,11 @@ def parse(text: str) -> list[tuple[str, str, str, list[tuple[str, str]]]]:
         items = [i.strip().rsplit(" ", 1) for i in args.split(",")[:-2]]
         params = [(arg, KINDS[ctype]) for ctype, arg in items]
         found.append((name, full, doc, params))
+    for match in CONST.finditer(text):  # a constant: no input, no error, no range flag
+        full, name = match.groups()
+        before = text[: match.start()].rstrip().rsplit("\n", 1)[-1]
+        doc = before[3:-3] if before.startswith("/* ") and before.endswith(" */") else ""
+        found.append((name, full, doc, []))
     return found
 
 
@@ -70,6 +76,14 @@ def table(funcs: list, prop: dict) -> str:
     for name, full, _doc, params in funcs:
         if name in prop:
             lines += uncertain_call(name, params, prop[name])
+        if not params:
+            for suffix, cast in (("", ""), ("_f32", "(double)")):
+                lines += [f"static int32_t call_{name}{suffix}(const double *a, double *value,",
+                          "    int32_t *oor, rm_htconv_error_detail *detail)", "{",
+                          "    (void)a;", "    (void)detail;",
+                          f"    *value = {cast}{full}{suffix}();", "    *oor = 0;",
+                          "    return 0;", "}"]
+            continue
         for suffix, est, cast in (("", "rm_htconv_estimate", ""),
                                   ("_f32", "rm_htconv_estimate_f32", "(float)")):
             call = ", ".join((cast + f"a[{i}]") if k == "d" else

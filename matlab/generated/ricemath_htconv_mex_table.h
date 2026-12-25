@@ -1992,6 +1992,24 @@ static int32_t call_inclined_plate_gravity_f32(const double *a, double *value, i
     }
     return code;
 }
+static int32_t call_zuber_large_plate_constant(const double *a, double *value,
+    int32_t *oor, rm_htconv_error_detail *detail)
+{
+    (void)a;
+    (void)detail;
+    *value = rm_htconv_zuber_large_plate_constant();
+    *oor = 0;
+    return 0;
+}
+static int32_t call_zuber_large_plate_constant_f32(const double *a, double *value,
+    int32_t *oor, rm_htconv_error_detail *detail)
+{
+    (void)a;
+    (void)detail;
+    *value = (double)rm_htconv_zuber_large_plate_constant_f32();
+    *oor = 0;
+    return 0;
+}
 typedef int32_t (*rm_mex_fn)(const double *, double *, int32_t *,
     rm_htconv_error_detail *);
 typedef int32_t (*rm_mex_ufn)(const double *, const double *, double *,
@@ -2078,6 +2096,7 @@ static const rm_mex_entry rm_mex_table[] = {
     {"condensate_flow_per_width", 4, "dddd", "mean_coefficient,delta_t,length,latent_heat", call_condensate_flow_per_width, call_condensate_flow_per_width_f32, NULL, 0},
     {"film_reynolds_number", 2, "dd", "flow,liquid_viscosity", call_film_reynolds_number, call_film_reynolds_number_f32, NULL, 0},
     {"inclined_plate_gravity", 2, "dd", "g,angle", call_inclined_plate_gravity, call_inclined_plate_gravity_f32, NULL, 0},
+    {"zuber_large_plate_constant", 0, "", "", call_zuber_large_plate_constant, call_zuber_large_plate_constant_f32, NULL, 0},
 };
-#define RM_MEX_COUNT 71
+#define RM_MEX_COUNT 72
 #endif
