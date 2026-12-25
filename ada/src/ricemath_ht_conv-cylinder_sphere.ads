@@ -38,8 +38,7 @@ is
    --  Overloads for numbers with an uncertainty (see Uncertain): one Measured
    --  for each input and an optional Correlation. The value has the bits of
    --  the plain result; the plain errors stay. The gradient is the closed
-   --  form of each sum of power terms. Churchill-Bernstein, Zukauskas and
-   --  Sanitjai-Goldstein have no Ada form yet (seam analysis).
+   --  form of each term. Zukauskas has no Ada form yet (seam analysis).
    package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
    function Whitaker_Sphere_Nusselt
      (Re, Pr, Viscosity_Ratio : U.Measured;
@@ -51,5 +50,11 @@ is
    function Perkins_Leppert_Cylinder_Nusselt
      (Re, Pr, Viscosity_Ratio : U.Measured;
       Corr                    : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Churchill_Bernstein_Cylinder_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Sanitjai_Goldstein_Cylinder_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
 end Ricemath_Ht_Conv.Cylinder_Sphere;

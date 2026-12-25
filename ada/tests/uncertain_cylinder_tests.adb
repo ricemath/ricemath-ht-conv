@@ -69,6 +69,8 @@ begin
          Name : constant String := Field (Line, 1);
       begin
          if Name = "whitaker_sphere_nusselt"
+           or Name = "churchill_bernstein_cylinder_nusselt"
+           or Name = "sanitjai_goldstein_cylinder_nusselt"
            or Name = "fand_cylinder_nusselt"
            or Name = "perkins_leppert_cylinder_nusselt"
          then
@@ -79,7 +81,10 @@ begin
                Re    : constant Real := Item (Xs, 1);
                Pr    : constant Real := Item (Xs, 2);
                N     : constant Positive :=
-                 (if Name = "fand_cylinder_nusselt" then 2 else 3);
+                 (if Name = "whitaker_sphere_nusselt"
+                    or Name = "perkins_leppert_cylinder_nusselt"
+                  then 3
+                  else 2);
                Vr    : constant Real := (if N = 3 then Item (Xs, 3) else 1.0);
                A     : constant Measured := Measure (Re, 0.01 * Re);
                B     : constant Measured := Measure (Pr, 0.01 * Pr);
@@ -89,12 +94,20 @@ begin
                   then Cs.Whitaker_Sphere_Nusselt (A, B, V)
                   elsif Name = "fand_cylinder_nusselt"
                   then Cs.Fand_Cylinder_Nusselt (A, B)
+                  elsif Name = "churchill_bernstein_cylinder_nusselt"
+                  then Cs.Churchill_Bernstein_Cylinder_Nusselt (A, B)
+                  elsif Name = "sanitjai_goldstein_cylinder_nusselt"
+                  then Cs.Sanitjai_Goldstein_Cylinder_Nusselt (A, B)
                   else Cs.Perkins_Leppert_Cylinder_Nusselt (A, B, V));
                P     : constant Double.Estimate_Result :=
                  (if Name = "whitaker_sphere_nusselt"
                   then Cs.Whitaker_Sphere_Nusselt (Re, Pr, Vr)
                   elsif Name = "fand_cylinder_nusselt"
                   then Cs.Fand_Cylinder_Nusselt (Re, Pr)
+                  elsif Name = "churchill_bernstein_cylinder_nusselt"
+                  then Cs.Churchill_Bernstein_Cylinder_Nusselt (Re, Pr)
+                  elsif Name = "sanitjai_goldstein_cylinder_nusselt"
+                  then Cs.Sanitjai_Goldstein_Cylinder_Nusselt (Re, Pr)
                   else Cs.Perkins_Leppert_Cylinder_Nusselt (Re, Pr, Vr));
                Sum   : Real :=
                  (R.Gradient (1) * 0.01 * Re)**2
@@ -116,7 +129,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 6, "cylinder and sphere rows");
+   Assert (Rows = 10, "cylinder and sphere rows");
    --  An invalid input keeps the plain error.
    Assert
      (Cs.Fand_Cylinder_Nusselt (Measure (-1.0, 0.1), Measure (1.0, 0.1)).Kind
