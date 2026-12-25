@@ -60,5 +60,7 @@ solved with `odefun` (u = d^4, u' = 4K) and quadrature; both agree with the clos
 - `inclined_plate_gravity` has no uncertain form: the cosine goes through `f64`.
 - Pages and bindings of other languages: done by row HTCONV-BOILING-AND-FILM-CONDENSATION-C-BINDINGS.
   Languages that have the functions now: C, Python (ctypes and pyo3), C#, Java, Perl, MATLAB and
-  Octave, R, Fortran and COBOL. Go, JavaScript, Ada and Excel (add-in and XLL) name them as not
-  offered, with the reason, on their pages; `RUST_ONLY_MODULES` of `tools/check_pages.py` is empty.
+  Octave, R, Fortran, COBOL, Go, Ada, JavaScript (wasm) and the Excel add-in. JavaScript and the
+  Excel add-in lack `zuber_large_plate_constant` (the wasm module calls only functions with
+  arguments). The XLL names the functions as not offered, with the reason, on its page;
+  `RUST_ONLY_MODULES` of `tools/check_pages.py` is empty.

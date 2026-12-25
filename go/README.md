@@ -154,9 +154,24 @@ Every function takes dimensionless numbers (and a few enum or integer values) an
 | [`InRange`](#inrange) | Tells you whether the formula was used within its stated input range. |
 | [`Checked`](#checked) | Gives you the value only when the estimate has no range warning. |
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, rohsenow_heat_flux, rohsenow_excess_temperature, zuber_critical_heat_flux, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number, inclined_plate_gravity, zuber_large_plate_constant
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
-The Go package does not bind the boiling and film condensation functions yet; they are not in the work list of this change.
+## Boiling and film condensation
+
+The package has `RohsenowHeatFlux`, `RohsenowExcessTemperature`, `ZuberLargePlateConstant`, `ZuberCriticalHeatFlux`, `InclinedPlateGravity`, `NusseltFilmThickness`, `NusseltFilmLocalCoefficient`, `NusseltFilmCondensationPlate`, `CondensateFlowPerWidth` and `FilmReynoldsNumber`. They are written in Go from the Rust code. The units are SI: the plain call comes first, and the fluid is a `Saturation[T]` value with seven properties (liquid and vapour density, liquid viscosity, conductivity and heat capacity, latent heat and surface tension). A result is an `Estimate[T]`; above a film Reynolds number of 30, `OutOfRange` is `"film_reynolds_number"`. A bad input gives an `*InvalidInputError` that names the argument. The meaning of each function is in [the function list](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#boiling-and-film-condensation).
+
+```go
+water := htconv.Saturation[float64]{LiquidDensity: 960, VapourDensity: 0.5, LiquidViscosity: 0.000244140625,
+	LiquidConductivity: 0.625, LiquidHeatCapacity: 4224, LatentHeat: 2257000, SurfaceTension: 0.0625}
+q, err := htconv.RohsenowHeatFlux(water, 9.81, 0.013, 1.0, 10.0)
+fmt.Printf("%.12g %v\n", q.Value, err)
+```
+
+```text
+142031.200358 <nil>
+```
+
+The test `ExampleRohsenowHeatFlux` in `go/phase_change_test.go` checks this output.
 
 The batch functions are in the Rust library only.
 

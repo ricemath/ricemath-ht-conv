@@ -1902,9 +1902,21 @@ function Checked (Item : Estimate) return Scalar_Result;
 Strict : constant Scalar_Result := Checked (Item.Value);
 ```
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, rohsenow_heat_flux, rohsenow_excess_temperature, zuber_critical_heat_flux, nusselt_film_thickness, nusselt_film_local_coefficient, nusselt_film_condensation_plate, condensate_flow_per_width, film_reynolds_number, inclined_plate_gravity, zuber_large_plate_constant
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
-The Ada package does not bind the boiling and film condensation functions yet; they are not in the work list of this change.
+### Boiling and film condensation
+
+The generic package `Ricemath_Ht_Conv.Phase_Change` has `Rohsenow_Heat_Flux`, `Rohsenow_Excess_Temperature`, `Zuber_Large_Plate_Constant`, `Zuber_Critical_Heat_Flux`, `Inclined_Plate_Gravity`, `Nusselt_Film_Thickness`, `Nusselt_Film_Local_Coefficient`, `Nusselt_Film_Condensation_Plate`, `Condensate_Flow_Per_Width` and `Film_Reynolds_Number`. They are written in Ada from the Rust code. Units are SI. The fluid is a `Saturation` record with seven properties. Each function except the constant returns an `Estimate_Result`; a bad input gives `Invalid_Input` that names the argument. Above a film Reynolds number of 30, the flag `film_reynolds_number` is set. The meaning of each function is in the [function list](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#boiling-and-film-condensation).
+
+```ada
+Water : constant Phase.Saturation :=
+  (960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625);
+Q : constant Estimate_Result :=
+  Phase.Rohsenow_Heat_Flux (Water, 9.81, 0.013, 1.0, 10.0);
+--  Q.Value.Value = 142031.200358
+```
+
+`ada/tests/phase_change_tests.adb` replays the reference table of `tests/data/phase_change/` with the Rust tolerance and checks one invalid input per function.
 
 ## Uncertainty
 

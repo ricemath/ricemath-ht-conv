@@ -2,6 +2,7 @@ package htconv
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -107,4 +108,11 @@ func TestPhaseChangeWaveFlagAndScaling(t *testing.T) {
 	b, _ := RohsenowHeatFlux(waterFluid(), 9.75, 0.015625, 1.0, 4.0)
 	requireNear(t, b.Value/a.Value, 8, 1e-12)
 	requireNear(t, ZuberLargePlateConstant[float64](), math.Pi/24, 1e-15)
+}
+
+func ExampleRohsenowHeatFlux() {
+	water := Saturation[float64]{960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625}
+	q, err := RohsenowHeatFlux(water, 9.81, 0.013, 1.0, 10.0)
+	fmt.Printf("%.12g %v\n", q.Value, err)
+	// Output: 142031.200358 <nil>
 }

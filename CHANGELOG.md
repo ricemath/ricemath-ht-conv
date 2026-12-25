@@ -1,5 +1,6 @@
 # Release notes
 
+- Boiling and film condensation in Go, Ada, JavaScript (wasm) and the Excel add-in; `zuber_large_plate_constant` is not in JavaScript and Excel, and the XLL does not offer the functions.
 - Boiling and film condensation (Rohsenow, Zuber, Nusselt film) in C, Python, C#, Java, Perl, MATLAB/Octave, R, Fortran and COBOL; Go, JavaScript, Ada and Excel name them as not offered.
 - Ada: the flat-plate package has Measured overloads for the laminar local, laminar average, turbulent local and both heat-flux power-law forms, and for the two unheated-start factors. The plain calls do not change.
 - Python: the wheels workflow builds a source package (no built C library; the pyo3 module holds the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts. The wheels on PyPI do not change.
