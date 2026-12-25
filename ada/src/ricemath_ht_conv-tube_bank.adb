@@ -173,4 +173,93 @@ package body Ricemath_Ht_Conv.Tube_Bank is
               else Transverse_Gap),
            "");
    end Tube_Bank_Max_Velocity_Ratio;
+
+   function Tube_Bank_Max_Velocity_Ratio
+     (Layout                : Tube_Layout;
+      St_Over_D, Sl_Over_D  : U.Measured;
+      Corr                  : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Tube_Bank_Max_Velocity_Ratio (Layout, St_Over_D.Value, Sl_Over_D.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         St   : constant Real := St_Over_D.Value;
+         Sl   : constant Real := Sl_Over_D.Value;
+         Gap  : constant Real := St - One;
+         By_T : constant U.Real_Array := [-One / (Gap * Gap), Zero];
+         Names : constant String := "st_over_d,longitudinal_pitch";
+         Sd   : constant U.Real_Array :=
+           [St_Over_D.Std_Dev, Sl_Over_D.Std_Dev];
+         Low  : constant U.Real_Array := [One, -Max];
+         High : constant U.Real_Array := [Max, Max];
+         Inp  : constant U.Real_Array := [St, Sl];
+      begin
+         if Layout = Aligned then
+            return
+              U.Combine
+                (Plain.Value.Value, Names, Inp, Sd, Low, High, By_T, Corr);
+         end if;
+         declare
+            D    : constant Real := Sqrt (Sl * Sl + (St * Half) * (St * Half));
+            Gd   : constant Real := Two * (D - One);
+            By_D : constant U.Real_Array :=
+              [One / Gd - St * (St / (Two * D)) / (Gd * Gd),
+               -St * (Two * Sl / D) / (Gd * Gd)];
+            Own  : constant U.Real_Array :=
+              (if Gd < Gap then By_D else By_T);
+            Oth  : constant U.Real_Array :=
+              (if Gd < Gap then By_T else By_D);
+            Gg   : constant U.Real_Array :=
+              [St / (Two * D) - One, Two * Sl / D];
+            R1   : constant U.Result :=
+              U.Combine
+                (Plain.Value.Value, Names, Inp, Sd, Low, High, Own, Corr);
+            R2   : constant U.Result :=
+              U.Combine
+                (Plain.Value.Value, Names, Inp, Sd, Low, High, Oth, Corr);
+            Var  : Real := Zero;
+         begin
+            if R1.Kind /= Success then
+               return R1;
+            end if;
+            for I in 1 .. 2 loop
+               for J in 1 .. 2 loop
+                  Var :=
+                    Var
+                    + Gg (I) * Gg (J) * Sd (I) * Sd (J)
+                      * (if Corr'Length = 0
+                         then (if I = J then One else Zero)
+                         else Corr (Corr'First + (I - 1) * 2 + J - 1));
+               end loop;
+            end loop;
+            if abs (Gd - Gap) <= Two * (if Var > Zero then Sqrt (Var) else Zero)
+            then
+               declare
+                  Note : constant String :=
+                    (if R1.Note'Length = 0
+                     then "near_limit: longitudinal_pitch"
+                     else R1.Note & ", longitudinal_pitch");
+               begin
+                  return
+                    (Success,
+                     0,
+                     0,
+                     Note'Length,
+                     2,
+                     R1.Value,
+                     (if R2.Std_Dev > R1.Std_Dev
+                      then R2.Std_Dev
+                      else R1.Std_Dev),
+                     R1.Gradient,
+                     Note);
+               end;
+            end if;
+            return R1;
+         end;
+      end;
+   end Tube_Bank_Max_Velocity_Ratio;
 end Ricemath_Ht_Conv.Tube_Bank;

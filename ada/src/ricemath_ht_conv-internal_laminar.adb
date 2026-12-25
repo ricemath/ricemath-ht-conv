@@ -174,4 +174,39 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
       end if;
       return (No_Value, 0, Reason'Length, No_Result (Reason));
    end Rectangular_Hydraulic_Diameter;
+
+   function Rectangular_Hydraulic_Diameter
+     (Width, Height : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      P : constant Scalar_Result :=
+        Rectangular_Hydraulic_Diameter (Width.Value, Height.Value);
+   begin
+      if P.Kind /= Success then
+         return
+           (case P.Kind is
+              when Invalid_Input =>
+                (Invalid_Input, P.Name_Length, P.Reason_Length, 0, 0, P.Fault),
+              when No_Value =>
+                (No_Value, P.Name_Length, P.Reason_Length, 0, 0, P.Fault),
+              when others =>
+                (Out_Of_Range, P.Name_Length, P.Reason_Length, 0, 0, P.Fault));
+      end if;
+      declare
+         W   : constant Real := Width.Value;
+         H   : constant Real := Height.Value;
+         Sum : constant Real := W + H;
+      begin
+         return
+           U.Combine
+             (P.Value,
+              "width,height",
+              [W, H],
+              [Width.Std_Dev, Height.Std_Dev],
+              [-Max, -Max],
+              [Max, Max],
+              [Two * H * H / (Sum * Sum), Two * W * W / (Sum * Sum)],
+              Corr);
+      end;
+   end Rectangular_Hydraulic_Diameter;
 end Ricemath_Ht_Conv.Internal_Laminar;

@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Tube_Bank with
@@ -37,4 +39,16 @@ is
    function Tube_Bank_Max_Velocity_Ratio
      (Layout : Tube_Layout; St_Over_D, Sl_Over_D : Real_Type)
       return Estimate_Result;
+
+   --  Overload for numbers with an uncertainty (see Uncertain): one Measured
+   --  for St_Over_D and Sl_Over_D, and an optional Correlation. A staggered
+   --  bank takes the smaller of two gaps; within 2 standard deviations of the
+   --  seam the Std_Dev is the larger of the two forms and the Note is
+   --  "near_limit: longitudinal_pitch". St_Over_D near 1 is flagged too.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Tube_Bank_Max_Velocity_Ratio
+     (Layout                : Tube_Layout;
+      St_Over_D, Sl_Over_D  : U.Measured;
+      Corr                  : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Tube_Bank;
