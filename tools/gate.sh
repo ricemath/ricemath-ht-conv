@@ -364,6 +364,9 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "Ada: each C uncertainty form has an Ada form (standard-library check; a name printed fails the gate)"
+python3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
