@@ -74,4 +74,18 @@ is
    function Richardson_Number
      (Gr, Re : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+
+   --  Popiel and Churchill with uncertain inputs. Gradients are central
+   --  differences of the plain function with a relative step of 1.0E-6.
+   --  A side that is not a success gives a zero gradient for that input.
+   function Popiel_Churchill_Vertical_Cylinder_Nusselt
+     (Ra, Pr, L_Over_D : U.Measured;
+      Corr             : U.Correlation := U.No_Correlation)
+      return U.Result;
+
+   --  Kuehn and Goldstein with uncertain inputs (central differences, as
+   --  for Popiel_Churchill_Vertical_Cylinder_Nusselt).
+   function Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Natural_External;

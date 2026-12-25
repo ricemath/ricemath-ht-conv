@@ -401,4 +401,102 @@ package body Ricemath_Ht_Conv.Natural_External is
       end;
    end Richardson_Number;
 
+   --  Relative step for the central differences of the uncertain forms.
+   function Step (X : Real) return Real is
+     (C (1.0E-6) * (if X = Zero then One else abs X));
+
+   --  Central difference of a plain result in one input; zero when either
+   --  side is not a success.
+   function Central
+     (Plus, Minus : Estimate_Result; H : Real) return Real is
+     (if Plus.Kind = Success and then Minus.Kind = Success
+      then (Plus.Value.Value - Minus.Value.Value) / (C (2.0) * H)
+      else Zero);
+
+   function Popiel_Churchill_Vertical_Cylinder_Nusselt
+     (Ra, Pr, L_Over_D : U.Measured;
+      Corr             : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Popiel_Churchill_Vertical_Cylinder_Nusselt
+          (Ra.Value, Pr.Value, L_Over_D.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         R  : constant Real := Ra.Value;
+         Q  : constant Real := Pr.Value;
+         L  : constant Real := L_Over_D.Value;
+         Hr : constant Real := Step (R);
+         Hq : constant Real := Step (Q);
+         Hl : constant Real := Step (L);
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "ra,pr,l_over_d",
+              [R, Q, L],
+              [Ra.Std_Dev, Pr.Std_Dev, L_Over_D.Std_Dev],
+              [C (0.0), C (0.0), C (0.0)],
+              [C (Top), C (Top), C (Top)],
+              [Central
+                 (Popiel_Churchill_Vertical_Cylinder_Nusselt
+                    (R + Hr, Q, L),
+                  Popiel_Churchill_Vertical_Cylinder_Nusselt
+                    (R - Hr, Q, L),
+                  Hr),
+               Central
+                 (Popiel_Churchill_Vertical_Cylinder_Nusselt
+                    (R, Q + Hq, L),
+                  Popiel_Churchill_Vertical_Cylinder_Nusselt
+                    (R, Q - Hq, L),
+                  Hq),
+               Central
+                 (Popiel_Churchill_Vertical_Cylinder_Nusselt
+                    (R, Q, L + Hl),
+                  Popiel_Churchill_Vertical_Cylinder_Nusselt
+                    (R, Q, L - Hl),
+                  Hl)],
+              Corr);
+      end;
+   end Popiel_Churchill_Vertical_Cylinder_Nusselt;
+
+   function Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (Ra.Value, Pr.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         R  : constant Real := Ra.Value;
+         Q  : constant Real := Pr.Value;
+         Hr : constant Real := Step (R);
+         Hq : constant Real := Step (Q);
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "ra,pr",
+              [R, Q],
+              [Ra.Std_Dev, Pr.Std_Dev],
+              [C (0.0), C (0.0)],
+              [C (Top), C (Top)],
+              [Central
+                 (Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (R + Hr, Q),
+                  Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (R - Hr, Q),
+                  Hr),
+               Central
+                 (Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (R, Q + Hq),
+                  Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (R, Q - Hq),
+                  Hq)],
+              Corr);
+      end;
+   end Kuehn_Goldstein_Horizontal_Cylinder_Nusselt;
+
 end Ricemath_Ht_Conv.Natural_External;
