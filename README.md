@@ -3180,6 +3180,21 @@ Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricem
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
 
+## Measured inputs
+
+Everything above works with plain numbers. If an input is a measurement, give it as a value and a `std_dev`. The call has the same name with an ending `_u`, and the result has its own `std_dev`. The plain call does not change.
+
+```rust
+use ricemath_ht_conv::Measured;
+use ricemath_ht_conv::internal_classic::{colburn_nusselt, colburn_nusselt_u};
+
+let plain = colburn_nusselt(2.0e4_f64, 0.7)?;
+let re = Measured::new(2.0e4_f64, 200.0)?;
+let uncertain = colburn_nusselt_u(re, Measured::exact(0.7))?;
+assert_eq!(plain.value, uncertain.value);
+```
+
+The value is the same. The `std_dev` of the result is 0.4508. Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 ## Boiling and film condensation (Rust)
 
 Units, limits, errors, and examples: [Boiling and film condensation](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/functions.md#boiling-and-film-condensation).

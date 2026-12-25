@@ -1,5 +1,6 @@
 # Release notes
 
+- Documentation: a guide page "Numbers with an uncertainty" with a worked example, how a warning looks and what to do when an output is unavailable. Each function in the function list names its uncertain form. The plain calls do not change.
 - Rust: new module `phase_change` with Rohsenow nucleate boiling and its inverse, the Zuber critical heat flux and Nusselt laminar film condensation on a plate (no `_u` forms yet). The present functions do not change.
 - Excel: a `_U` twin for every add-in function and every XLL function that has a real number input (61 each; `ZUKAUSKAS_ROW_CORRECTION` has none). Arguments: the inputs, then one standard deviation for each. Result: a row of value, std_dev and note. The plain functions do not change.
 - MATLAB and Octave: every function accepts scalar structs with `value` and `std_dev` mixed with numbers and returns `value`, `std_dev`, `gradient`, `warnings` and `unavailable`. Plain number calls do not change.

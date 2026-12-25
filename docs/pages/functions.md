@@ -183,6 +183,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
+**Uncertain form:** `dittus_boelter_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.6 to 160.0. No corner and no jump.
+
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling).
 
 ### gnielinski_nusselt
@@ -203,6 +205,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, when `re` is 1 000 or less, or when the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `gnielinski_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3000.0 to 5e6; `pr` from 0.5 to 2000.0. No corner and no jump.
+
 **Method:** Uses the Gnielinski formula, which is built from the friction factor, the Reynolds number minus 1 000, and the Prandtl number.
 
 ### petukhov_friction_factor
@@ -220,6 +224,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the Darcy friction factor (dimensionless).
 
 **It fails when:** `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `petukhov_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3000.0 to 5e6. No corner and no jump.
 
 **Method:** Uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `re`, minus 1.64).
 
@@ -241,6 +247,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `sieder_tate_turbulent_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.7 to 16700.0. No corner and no jump.
+
 **Method:** Multiplies 0.027, the Reynolds number to the power 0.8, the Prandtl number to the power one third and the viscosity ratio to the power 0.14.
 
 ### colburn_nusselt
@@ -259,6 +267,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `colburn_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.7 to 160.0. No corner and no jump.
 
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power one third.
 
@@ -279,6 +289,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `petukhov_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 1e4 to 5e6; `pr` from 0.5 to 2000.0. No corner and no jump.
 
 **Method:** Uses the Petukhov formula, which is built from the friction factor, the Reynolds number and the Prandtl number.
 
@@ -302,6 +314,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `hausen_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** Adds an entry-length term to the long-tube value 3.66, as in the Hausen formula.
 
 ### sieder_tate_laminar_nusselt
@@ -322,6 +336,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2.
 
 **It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `sieder_tate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.48 to 16700.0; `viscosity_ratio` from 0.0044 to 9.75; `gz` of 2.0 or more. No corner and no jump.
 
 **Method:** Multiplies 1.86, the cube root of the product of Reynolds number, Prandtl number and `d_over_l`, and the viscosity ratio to the power 0.14.
 
@@ -344,6 +360,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_laminar_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.6 or more. No corner and no jump.
+
 **Method:** Multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number.
 
 ### flat_plate_laminar_average_nusselt
@@ -363,6 +381,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_laminar_average_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.6 or more. No corner and no jump.
+
 **Method:** Multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number.
 
 ### flat_plate_turbulent_local_nusselt
@@ -381,6 +401,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the local Nusselt number.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `flat_plate_turbulent_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 **Method:** Multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number.
 
@@ -402,6 +424,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re`, `pr` or `re_c` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_mixed_average_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.6 to 60.0; `re_c` from 1e5 to 3e6. No corner and no jump.
+
 **Method:** Joins the smooth part and the rough part of the plate with one formula for the mean.
 
 ### churchill_ozoe_flat_plate_local_nusselt
@@ -420,6 +444,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the local Nusselt number. The range flag `pe` shows when `re` times `pr` is below 100.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `churchill_ozoe_flat_plate_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 100.0 or more. No corner and no jump.
 
 **Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
 
@@ -442,6 +468,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_bernstein_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 0.2 or more. No corner and no jump.
+
 **Method:** Uses the Churchill and Bernstein formula, which fits all flow speeds with one curve.
 
 ### zukauskas_cylinder_nusselt
@@ -462,6 +490,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re`, `pr` or `pr_wall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `zukauskas_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 1.0 to 1e6; `pr` from 0.7 to 500.0. Jumps (the output is unavailable, with the reason): `re` near 40.0; `re` near 1000.0; `re` near 200000.0; `pr` near 10.0.
+
 **Method:** Multiplies a constant, a power of the Reynolds number and a power of the Prandtl number, taken from a table for the flow range, and a factor for `pr` over `pr_wall`.
 
 ### whitaker_sphere_nusselt
@@ -481,6 +511,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `whitaker_sphere_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3.5 to 7.6e4; `pr` from 0.71 to 380.0; `viscosity_ratio` from 1.0 to 3.2. No corner and no jump.
 
 **Method:** Uses the Whitaker formula: 2 plus a sum of two powers of the Reynolds number, times a power of the Prandtl number and a power of the viscosity ratio.
 
@@ -506,6 +538,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
+**Uncertain form:** `zukauskas_tube_bank_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 10.0 to 2e6; `pr` from 0.7 to 500.0; `st_over_sl` of 0.7 or more. Jumps (the output is unavailable, with the reason): `re` near 100.0; `re` near 1000.0; `re` near 200000.0; `re` near 100.0; `re` near 1000.0; `re` near 200000.0; `st_over_sl` near 2.0.
+
 **Method:** Multiplies a constant and a power of the Reynolds number, taken from a table for the layout, by a power of the Prandtl number and a factor for `pr` over `pr_wall`.
 
 ### zukauskas_row_correction
@@ -524,6 +558,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the factor (dimensionless, 1 or less). It has no range flag.
 
 **It fails when:** `rows` is 0.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Reads the factor from a table of row counts and interpolates in a straight line between the table points.
 
@@ -544,6 +580,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag.
 
 **It fails when:** `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `tube_bank_max_velocity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `longitudinal_pitch` near 1.224744871.
 
 **Method:** Divides the pitch across the flow by the free gap, and for a staggered bank uses the smaller diagonal gap if it is the narrowest one.
 
@@ -566,6 +604,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_chu_vertical_plate_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** Uses the Churchill and Chu formula, one curve for the whole range of Rayleigh numbers.
 
 ### churchill_chu_vertical_plate_laminar_nusselt
@@ -584,6 +624,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `churchill_chu_vertical_plate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the laminar form of the Churchill and Chu formula.
 
@@ -604,6 +646,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_chu_horizontal_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** Uses the Churchill and Chu formula for a horizontal cylinder.
 
 ### churchill_sphere_natural_nusselt
@@ -622,6 +666,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `churchill_sphere_natural_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.7 or more. No corner and no jump.
 
 **Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
 
@@ -643,6 +689,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `horizontal_plate_upper_hot_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e4 to 1e11. Jumps (the output is unavailable, with the reason): `ra` near 10000000.0.
+
 **Method:** Uses power laws of the Rayleigh number, one for the smooth range and one for the rough range.
 
 ### horizontal_plate_lower_hot_nusselt
@@ -660,6 +708,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `horizontal_plate_lower_hot_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e5 to 1e10. No corner and no jump.
 
 **Method:** Multiplies 0.27 and the fourth root of the Rayleigh number.
 
@@ -681,6 +731,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `hollands_horizontal_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `ra` near 1708.0; `ra` near 5830.0.
+
 **Method:** Uses the Hollands formula, a sum of terms in the Rayleigh number.
 
 ### globe_dropkin_horizontal_enclosure_nusselt
@@ -699,6 +751,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `globe_dropkin_horizontal_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 3e5 to 7e9. No corner and no jump.
 
 **Method:** Multiplies 0.069, the cube root of the Rayleigh number and the Prandtl number to the power 0.074.
 
@@ -720,6 +774,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `catton_vertical_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` of 1e3 or more; `pr` from 1e-3 to 1e5; `h_over_l` from 1.0 to 10.0. Jumps (the output is unavailable, with the reason): `h_over_l` near 2.0.
+
 **Method:** Uses the Catton formula, which joins a low-flow and a high-flow form.
 
 ### macgregor_emery_vertical_enclosure_nusselt
@@ -739,6 +795,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `macgregor_emery_vertical_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e4 to 1e7; `pr` from 1.0 to 2e4; `h_over_l` from 10.0 to 40.0. No corner and no jump.
 
 **Method:** Multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap.
 
@@ -761,6 +819,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `concentric_cylinders_conductivity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e2 to 1e7. No corner and no jump.
 
 **Method:** Uses the Raithby-Hollands cylinder formula with an effective Rayleigh number.
 
@@ -785,6 +845,8 @@ The validity range is 100 to 10^7 for `Ra_c`; the flag names `ra`.
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `concentric_spheres_conductivity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e2 to 1e4. No corner and no jump.
 
 **Method:** Uses the Raithby-Hollands sphere formula with an effective Rayleigh number.
 
@@ -813,6 +875,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `haaland_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 4000.0 to 1e8; `rel_roughness` from 0.0 to 0.05. No corner and no jump.
+
 **Method:** Uses the explicit Haaland formula.
 
 ### swamee_jain_friction_factor
@@ -832,6 +896,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `swamee_jain_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5000.0 to 1e8; `rel_roughness` from 1e-6 to 0.05. No corner and no jump.
+
 **Method:** Uses the explicit Swamee-Jain formula.
 
 ### colebrook_friction_factor
@@ -850,6 +916,8 @@ These functions are available through their module paths, such as `internal_turb
 **Result:** An Estimate with the Darcy friction factor (no unit).
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `colebrook_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 4000.0 to 1e8; `rel_roughness` from 0.0 to 0.05. No corner and no jump.
 
 **Method:** Solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
 
@@ -871,6 +939,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `vdi_laminar_mean_nusselt_t_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.1 to 1000.0. No corner and no jump.
+
 **Method:** Uses the VDI entry formula for a wall at a fixed temperature.
 
 ### shah_entry_mean_nusselt_t
@@ -891,6 +961,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `shah_entry_mean_nusselt_t_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Jumps (the output is unavailable, with the reason): `gz` near 200.0; `gz` near 33.33333333.
+
 **Method:** Uses the three Shah entry formulas, selected by the inverse of the Graetz number.
 
 ### shah_london_rectangular_nusselt_t
@@ -909,6 +981,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `shah_london_rectangular_nusselt_t_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** Uses the Shah-London polynomial for this wall condition.
 
 ### shah_london_rectangular_nusselt_h1
@@ -926,6 +1000,8 @@ These functions are available through their module paths, such as `internal_turb
 **Result:** An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
 
 **It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `shah_london_rectangular_nusselt_h1_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the Shah-London polynomial for this wall condition.
 
@@ -946,6 +1022,8 @@ These functions are available through their module paths, such as `internal_turb
 **Result:** The hydraulic diameter in the same unit as the inputs, without an Estimate wrapper.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `rectangular_hydraulic_diameter_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Divides twice the width times the height by their sum.
 
@@ -969,6 +1047,8 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `seban_shimazaki_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
+
 **Method:** Uses the Seban-Shimazaki formula, 5 plus 0.025 times Pe to the power 0.8.
 
 ### skupinski_nusselt
@@ -987,6 +1067,8 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `skupinski_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
+
 **Method:** Uses the Skupinski formula, 4.82 plus 0.0185 times Pe to the power 0.827.
 
 ### lyon_nusselt
@@ -1004,6 +1086,8 @@ These functions are in `internal_classic`. Use them for turbulent flow in a smoo
 **Result:** An Estimate with the Nusselt number (no unit).
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `lyon_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
 
 **Method:** Uses the Lyon formula, 7 plus 0.025 times Pe to the power 0.8.
 
@@ -1029,6 +1113,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_laminar_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.6 or more. No corner and no jump.
+
 **Method:** Multiplies 0.453 by the square root of Re and the cube root of Pr.
 
 ### flat_plate_turbulent_heat_flux_local_nusselt
@@ -1048,6 +1134,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 **Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `flat_plate_turbulent_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 **Method:** Multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
 
@@ -1069,6 +1157,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_ozoe_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 100.0 or more. No corner and no jump.
+
 **Method:** Uses the Churchill-Ozoe formula for a fixed heat flux.
 
 ### unheated_start_laminar_factor
@@ -1087,6 +1177,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `unheated_start_laminar_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** Uses the laminar unheated-start power correction.
 
 ### unheated_start_turbulent_factor
@@ -1104,6 +1196,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 **Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
 
 **It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `unheated_start_turbulent_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the turbulent unheated-start power correction.
 
@@ -1128,6 +1222,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `fand_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 0.1 to 1e5. No corner and no jump.
+
 **Method:** Uses the Fand cylinder formula.
 
 ### perkins_leppert_cylinder_nusselt
@@ -1148,6 +1244,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `perkins_leppert_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 2e3 to 1.2e5; `pr` from 1.0 to 7.0. No corner and no jump.
+
 **Method:** Uses the Perkins-Leppert formula with the free-stream to wall viscosity ratio.
 
 ### sanitjai_goldstein_cylinder_nusselt
@@ -1166,6 +1264,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 **Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `sanitjai_goldstein_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 2e3 to 9e4; `pr` from 0.7 to 176.0. No corner and no jump.
 
 **Method:** Uses the Sanitjai-Goldstein formula with a stable exponential term.
 
@@ -1187,6 +1287,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `popiel_churchill_vertical_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.01 to 100.0. No corner and no jump.
+
 **Method:** Multiplies the Churchill-Chu vertical plate value by the Popiel-Churchill curvature correction.
 
 ### kuehn_goldstein_horizontal_cylinder_nusselt
@@ -1205,6 +1307,8 @@ The forced flow functions are in `cylinder_sphere`. The natural flow functions a
 **Result:** An Estimate with the Nusselt number (no unit). It uses diameter as its length and has no range flag.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `kuehn_goldstein_horizontal_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the Kuehn-Goldstein formula with a scaled power sum to avoid overflow.
 
@@ -1231,6 +1335,8 @@ These functions are in `natural_external`.
 
 **It fails when:** A number is not finite, either Nusselt number is negative, or the exponent is not greater than zero. With positive forced flow and opposing flow, it fails when the natural term is at least the forced term. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `mixed_convection_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `exponent` from 3.0 to 4.0; `exponent` from 3.0 to 4.0. Corners (the result comes with a warning and the larger spread): `nu_forced` near 1.0e-30.
+
 **Method:** Combines the Nusselt numbers with a power sum for assisting flow or a power difference for opposing flow.
 
 ### richardson_number
@@ -1249,6 +1355,8 @@ These functions are in `natural_external`.
 **Result:** An Estimate with the Richardson number (no unit). The validity range for the result is 0.1 to 10.
 
 **It fails when:** An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `richardson_number_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Divides the Grashof number by the square of the Reynolds number.
 
@@ -1270,6 +1378,8 @@ These functions are in the Rust library only.
 
 **It fails when:** It does not fail.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Returns a fixed name.
 
 ### flat_plate_laminar_local_nusselt_batch
@@ -1288,6 +1398,8 @@ These functions are in the Rust library only.
 **Result:** One result in `out` for each lane. The same bits or the same error as `flat_plate_laminar_local_nusselt`.
 
 **It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Calls the single function for each lane, in chunks of 64 lanes.
 
@@ -1308,6 +1420,8 @@ These functions are in the Rust library only.
 
 **It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Calls the single function for each lane, in chunks of 64 lanes.
 
 ### petukhov_nusselt_batch
@@ -1326,6 +1440,8 @@ These functions are in the Rust library only.
 **Result:** One result in `out` for each lane. The same bits or the same error as `petukhov_nusselt`.
 
 **It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Calls the single function for each lane, in chunks of 64 lanes.
 
@@ -1349,6 +1465,8 @@ These methods belong to `Estimate`.
 
 **It fails when:** It does not return an error.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Checks whether `out_of_range` is absent.
 
 ### checked
@@ -1366,6 +1484,8 @@ These methods belong to `Estimate`.
 **Result:** The stored value when no range flag is set.
 
 **It fails when:** A range flag is set; the error is OutOfRange with the input name.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Reads the range flag and returns either the stored value or an error.
 
@@ -1392,6 +1512,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It returns no error; NaN remains NaN.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses a numeric conversion to f32 or keeps the f64 value.
 
 ### to_f64
@@ -1409,6 +1531,8 @@ The number e is the base of natural logarithms, about 2.71828.
 **Result:** The same value as f64, with no rounding loss.
 
 **It fails when:** It returns no error; infinity and NaN are kept.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Widens f32 exactly or keeps f64.
 
@@ -1428,6 +1552,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It returns no error; NaN gives NaN.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses the libm absolute value function.
 
 ### sqrt
@@ -1446,6 +1572,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It returns no error; negative numbers give NaN.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses the libm square root function.
 
 ### cbrt
@@ -1463,6 +1591,8 @@ The number e is the base of natural logarithms, about 2.71828.
 **Result:** The real cube root; negative inputs give negative roots.
 
 **It fails when:** It returns no error; NaN gives NaN.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Uses the libm cube root function.
 
@@ -1483,6 +1613,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It returns no error; undefined real powers give NaN and results too large can become infinity.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses the libm power function.
 
 ### exp
@@ -1500,6 +1632,8 @@ The number e is the base of natural logarithms, about 2.71828.
 **Result:** e raised to the input.
 
 **It fails when:** It returns no error; large positive inputs can give infinity and large negative inputs can round to zero.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Uses the libm exponential function.
 
@@ -1519,6 +1653,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It returns no error; large positive inputs can give infinity and NaN gives NaN.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses libm expm1 to retain accuracy near zero.
 
 ### ln
@@ -1536,6 +1672,8 @@ The number e is the base of natural logarithms, about 2.71828.
 **Result:** The natural logarithm.
 
 **It fails when:** It returns no error; zero gives negative infinity, and negative inputs give NaN.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Uses the libm natural logarithm function.
 
@@ -1555,6 +1693,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It returns no error; minus one gives negative infinity, and smaller values give NaN.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses libm log1p to retain accuracy near zero.
 
 ### is_nan
@@ -1573,6 +1713,8 @@ The number e is the base of natural logarithms, about 2.71828.
 
 **It fails when:** It does not return an error.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **Method:** Uses the number type test for NaN.
 
 ### is_finite
@@ -1590,6 +1732,8 @@ The number e is the base of natural logarithms, about 2.71828.
 **Result:** True for a finite number; false for infinity and NaN.
 
 **It fails when:** It does not return an error.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **Method:** Uses the number type test for a finite value.
 ## Fin efficiencies
@@ -1612,6 +1756,8 @@ The arrows compare tip assumptions; illustration, not to scale. Both models let 
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `straight_fin_efficiency_adiabatic_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** The one-dimensional constant-section fin equation.
 
 ```rust
@@ -1632,6 +1778,8 @@ assert!(value.in_range());
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `straight_fin_efficiency_convective_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `tip_parameter` near 1.2; `ml` near 1.0e-30.
 
 **Method:** The one-dimensional constant-section fin equation.
 
@@ -1654,6 +1802,8 @@ assert!(value.in_range());
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `pin_fin_efficiency_adiabatic_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** The one-dimensional constant-section fin equation.
 
 ```rust
@@ -1674,6 +1824,8 @@ assert!(value.in_range());
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `pin_fin_efficiency_convective_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** The one-dimensional constant-section fin equation.
 
@@ -1696,6 +1848,8 @@ assert!(value.in_range());
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `corrected_fin_length_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** Add tip area divided by perimeter to the physical length. For a thin plate the correction is thickness/2; for a pin it is diameter/4.
 
 ```rust
@@ -1716,6 +1870,8 @@ assert!(value.in_range());
 **Result:** Dimensionless surface efficiency in [0,1].
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `overall_surface_efficiency_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Add the heat rates of the exposed base and all fins: 1 - (fin_area/total_area)(1 - fin_efficiency).
 
@@ -1738,6 +1894,8 @@ assert!(value.in_range());
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `annular_fin_efficiency_adiabatic_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 **Method:** The radial fin equation with modified Bessel functions.
 
 ```rust
@@ -1758,6 +1916,8 @@ assert!(value.in_range());
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `annular_fin_efficiency_convective_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** The radial fin equation with modified Bessel functions.
 
@@ -2035,6 +2195,8 @@ assert!(value.in_range());
 
 ## Numbers with an uncertainty
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, a worked example and what a warning looks like.
+
 Each function with the ending `_u` takes one measured number for each input, in the order of the plain function, and gives the value with its spread. The value has the same bits as the plain result. A warning `near_limit` names the input when the value plus or minus two spreads leaves the range of the correlation, or lies near a place where the formula changes by a small step. Where the formula changes by a large step (a jump), `zukauskas_cylinder_nusselt_u` (at `re` of 40, 1000 and 2e5 and `pr` of 10) and `catton_vertical_enclosure_nusselt_u` (at `h_over_l` of 2) give an error that says the output is unavailable. The ending `_propagate` takes arrays of values and spreads, an optional correlation matrix, and gives the full gradient too.
 
 The `_u` forms are in the modules of the plain functions: `concentric_cylinders_conductivity_ratio_u`, `concentric_spheres_conductivity_ratio_u`, `churchill_bernstein_cylinder_nusselt_u`, `zukauskas_cylinder_nusselt_u`, `whitaker_sphere_nusselt_u`, `fand_cylinder_nusselt_u`, `perkins_leppert_cylinder_nusselt_u`, `sanitjai_goldstein_cylinder_nusselt_u`, `hollands_horizontal_enclosure_nusselt_u`, `globe_dropkin_horizontal_enclosure_nusselt_u`, `catton_vertical_enclosure_nusselt_u`, `macgregor_emery_vertical_enclosure_nusselt_u`, `straight_fin_efficiency_adiabatic_tip_u`, `straight_fin_efficiency_convective_tip_u`, `pin_fin_efficiency_adiabatic_tip_u` and `pin_fin_efficiency_convective_tip_u`. Corners that give a warning: `hollands_horizontal_enclosure_nusselt_u` at `ra` of 1708 and 5830, and the fin forms where `tip_parameter` equals `ml`.
@@ -2058,6 +2220,8 @@ More `_u` forms: `corrected_fin_length_u`, `overall_surface_efficiency_u`, `annu
 
 **It fails when:** The spread is negative, infinite or not a number; the error names std_dev.
 
+**Uncertain form:** This function is part of the uncertain form: it makes the measured number that the `_u` forms take.
+
 **Method:** Stores the two numbers and checks the spread.
 
 ### exact
@@ -2075,6 +2239,8 @@ More `_u` forms: `corrected_fin_length_u`, `overall_surface_efficiency_u`, `annu
 **Result:** A measured number with a spread of zero.
 
 **It fails when:** It returns no error.
+
+**Uncertain form:** This function is part of the uncertain form: it makes the measured number with no spread that the `_u` forms take.
 
 **Method:** Stores the value and a spread of zero.
 
@@ -2094,6 +2260,8 @@ More `_u` forms: `corrected_fin_length_u`, `overall_surface_efficiency_u`, `annu
 
 **It fails when:** It returns no error.
 
+**Uncertain form:** This function is part of the uncertain form: it reads the number of a measured number or of an uncertain result.
+
 **Method:** Returns the stored value.
 
 ### std_dev
@@ -2111,6 +2279,8 @@ More `_u` forms: `corrected_fin_length_u`, `overall_surface_efficiency_u`, `annu
 **Result:** The spread.
 
 **It fails when:** It returns no error.
+
+**Uncertain form:** This function is part of the uncertain form: it reads the spread of a measured number or of an uncertain result.
 
 **Method:** Returns the stored spread.
 
