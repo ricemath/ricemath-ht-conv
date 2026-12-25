@@ -14,13 +14,14 @@ LANGS = "**Languages:** " + " | ".join(
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("COBOL", "cobol/README.md"),
     )
 )
 MARK = "<!-- user-page -->"
