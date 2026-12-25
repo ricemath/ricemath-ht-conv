@@ -1011,7 +1011,7 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the VDI entry formula for a wall at a fixed temperature.
 
-**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t).
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: only a paid standard; closed by the owner's decision of 2026-12-25. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t).
 
 ### shah_entry_mean_nusselt_t
 

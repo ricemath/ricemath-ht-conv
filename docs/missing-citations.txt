@@ -97,7 +97,7 @@ swamee_jain_friction_factor_u	same as swamee_jain_friction_factor, which is not 
 unheated_start_turbulent_factor	no source with a locator was read
 unheated_start_turbulent_factor_propagate	same as unheated_start_turbulent_factor, which is not complete
 unheated_start_turbulent_factor_u	same as unheated_start_turbulent_factor, which is not complete
-vdi_laminar_mean_nusselt_t	no source with a locator was read
+vdi_laminar_mean_nusselt_t	only a paid standard; closed by the owner's decision of 2026-12-25
 vdi_laminar_mean_nusselt_t_propagate	same as vdi_laminar_mean_nusselt_t, which is not complete
 vdi_laminar_mean_nusselt_t_u	same as vdi_laminar_mean_nusselt_t, which is not complete
 whitaker_sphere_nusselt	no source with a locator was read
