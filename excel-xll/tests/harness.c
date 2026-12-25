@@ -118,7 +118,10 @@ typedef XLOPER12 *(WINAPI *Call5)(double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call9)(double, double, double, double, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call10)(double, double, double, double, double, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call11)(double, double, double, double, double, double, double, double, double, double, double);
-static XLOPER12 *invoke(FARPROC address, const double *a, size_t count) {
+static XLOPER12 *invoke(FARPROC address, const double *source, size_t capacity, size_t count) {
+    double a[11] = {0};
+    if (count > capacity || count > 11) { return NULL; }
+    for (size_t k = 0; k < count; ++k) { a[k] = source[k]; }
 #define INVOKE(n, args) case n: { Call##n call; memcpy((void *)&call, (const void *)&address, sizeof call); return call args; }
     switch (count) {
         INVOKE(1, (a[0]))
@@ -160,7 +163,7 @@ static int replay_row(HMODULE library, char *fields[8]) {
     if (address == NULL) { return 0; }
     size_t count = arguments(fields[4], args);
     if (count != arity) { return 0; }
-    XLOPER12 *actual = invoke(address, args, count);
+    XLOPER12 *actual = invoke(address, args, 11, count);
     char *end; errno = 0; long long status = strtoll(fields[5], &end, 10);
     if (errno != 0 || *end != '\0' || status < 0 || status > INT32_MAX || actual == NULL) { return 0; }
     if (status != 0) {
@@ -230,7 +233,7 @@ static int docs_example(HMODULE library, char output[4][256]) {
         FARPROC address = GetProcAddress(library, examples[i].procedure);
         check(address != NULL, "document example export");
         if (address == NULL) { return 0; }
-        const XLOPER12 *result = invoke(address, examples[i].args, examples[i].count);
+        const XLOPER12 *result = invoke(address, examples[i].args, 5, examples[i].count);
         int valid = result != NULL && (i == 3
             ? result->xltype == xltypeErr && result->val.err == xlerrNum
             : result->xltype == xltypeNum);
@@ -445,11 +448,11 @@ static void fin_reference(HMODULE library, const char *name, double args[5], dou
     FARPROC address = GetProcAddress(library, procedure);
     check(address != NULL && arity > 0, "fin export exists");
     if (address == NULL || arity == 0) { return; }
-    const XLOPER12 *result = invoke(address, args, arity);
+    const XLOPER12 *result = invoke(address, args, 5, arity);
     check(result != NULL && result->xltype == xltypeNum &&
           fabs(result->val.num - expected) <= tolerance * fabs(expected), "fin reference tolerance");
     args[0] = -1;
-    result = invoke(address, args, arity);
+    result = invoke(address, args, 5, arity);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "fin invalid input");
 }
 static void fin_examples(HMODULE library) {
@@ -587,7 +590,7 @@ static void measured_row(HMODULE library, const char *head, char *inputs, const 
     check(measured != NULL && single != NULL, "measured and plain exports");
     if (measured == NULL || single == NULL) { return; }
     /* Both calls return the same static result object: read the plain one first. */
-    const XLOPER12 *one = invoke(single, plain, n + before + after);
+    const XLOPER12 *one = invoke(single, plain, 5, n + before + after);
     check(one != NULL && one->xltype == xltypeNum, "plain result is a number");
     if (one == NULL || one->xltype != xltypeNum) { return; }
     uint64_t right;
