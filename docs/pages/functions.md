@@ -1961,7 +1961,7 @@ assert!(value.in_range());
 
 ## Boiling and film condensation
 
-These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL, Go, JavaScript, Ada and the Excel add-in. The constant `zuber_large_plate_constant` is not in JavaScript and the Excel add-in (the module calls only functions with arguments; give 0.1309). The XLL does not offer these functions. All units are SI, and the caller gives the fluid properties; no property table is built in.
+These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL, Go, JavaScript, Ada and the Excel add-in. The constant `zuber_large_plate_constant` is not in JavaScript, the Excel add-in and the XLL (each of them calls only functions with arguments; give 0.1309). The XLL has the other nine functions. All units are SI, and the caller gives the fluid properties; no property table is built in.
 
 ### rohsenow_heat_flux
 

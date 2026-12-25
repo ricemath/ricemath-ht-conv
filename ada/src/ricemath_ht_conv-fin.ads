@@ -53,4 +53,16 @@ is
    function Pin_Fin_Efficiency_Convective_Tip
      (Ml, Tip_Parameter : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+   --  Annular fins: the slope is by derivative numbers. Near the seam of the
+   --  short-gap series (within 2 standard deviations of the gap 0.01, or
+   --  0.01 Outer_Mr when Outer_Mr < 1) the Std_Dev is the larger of the two
+   --  forms and the Note is "near_limit: outer_mr". Equal radii have no
+   --  slope: a Measured with a Std_Dev gives No_Value.
+   function Annular_Fin_Efficiency_Adiabatic_Tip
+     (Inner_Mr, Outer_Mr : U.Measured;
+      Corr               : U.Correlation := U.No_Correlation) return U.Result;
+   function Annular_Fin_Efficiency_Convective_Tip
+     (Inner_Mr, Outer_Mr, Tip_Parameter : U.Measured;
+      Corr                              : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Fin;

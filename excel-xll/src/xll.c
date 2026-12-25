@@ -47,6 +47,24 @@ static XLOPER12 *estimateE4(EstimateE4 function, double a, double b, double c, d
     int32_t status = function(a, b, c, d, &estimate, NULL);
     return finish(status, &estimate);
 }
+typedef int32_t (*EstimateE9)(double, double, double, double, double, double, double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE9(EstimateE9 function, double a, double b, double c, double d, double e, double f, double g, double h, double i) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, d, e, f, g, h, i, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateE10)(double, double, double, double, double, double, double, double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE10(EstimateE10 function, double a, double b, double c, double d, double e, double f, double g, double h, double i, double j) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, d, e, f, g, h, i, j, &estimate, NULL);
+    return finish(status, &estimate);
+}
+typedef int32_t (*EstimateE11)(double, double, double, double, double, double, double, double, double, double, double, rm_htconv_estimate *, rm_htconv_error_detail *);
+static XLOPER12 *estimateE11(EstimateE11 function, double a, double b, double c, double d, double e, double f, double g, double h, double i, double j, double k) {
+    rm_htconv_estimate estimate = {0};
+    int32_t status = function(a, b, c, d, e, f, g, h, i, j, k, &estimate, NULL);
+    return finish(status, &estimate);
+}
 typedef int32_t (*EstimateD3)(double, double, int32_t, rm_htconv_estimate *, rm_htconv_error_detail *);
 static XLOPER12 *estimateD3(EstimateD3 function, double a, double b, int32_t c) {
     rm_htconv_estimate estimate = {0};
@@ -83,6 +101,9 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
 #define E2(name) DEFINE(name, (double a, double b), estimateE2(rm_htconv_##name, a, b))
 #define E3(name) DEFINE(name, (double a, double b, double c), estimateE3(rm_htconv_##name, a, b, c))
 #define E4(name) DEFINE(name, (double a, double b, double c, double d), estimateE4(rm_htconv_##name, a, b, c, d))
+#define E9(name) DEFINE(name, (double a, double b, double c, double d, double e, double f, double g, double h, double i), estimateE9(rm_htconv_##name, a, b, c, d, e, f, g, h, i))
+#define E10(name) DEFINE(name, (double a, double b, double c, double d, double e, double f, double g, double h, double i, double j), estimateE10(rm_htconv_##name, a, b, c, d, e, f, g, h, i, j))
+#define E11(name) DEFINE(name, (double a, double b, double c, double d, double e, double f, double g, double h, double i, double j, double k), estimateE11(rm_htconv_##name, a, b, c, d, e, f, g, h, i, j, k))
 #define D3(name) DEFINE(name, (double a, double b, double c), enum_value(c) ? estimateD3(rm_htconv_##name, a, b, (int32_t)c) : finish(RM_HTCONV_INVALID_INPUT, NULL))
 #define M4(name) DEFINE(name, (double a, double b, double c, double d), enum_value(d) ? estimateM4(rm_htconv_##name, a, b, c, (int32_t)d) : finish(RM_HTCONV_INVALID_INPUT, NULL))
 #define L5(name) DEFINE(name, (double a, double b, double c, double d, double e), enum_value(a) ? estimateL5(rm_htconv_##name, (int32_t)a, b, c, d, e) : finish(RM_HTCONV_INVALID_INPUT, NULL))
@@ -96,6 +117,9 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
 #undef E2
 #undef E3
 #undef E4
+#undef E9
+#undef E10
+#undef E11
 #undef D3
 #undef M4
 #undef L5
@@ -105,6 +129,9 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
 #define E2 "QBB$"
 #define E3 "QBBB$"
 #define E4 "QBBBB$"
+#define E9 "QBBBBBBBBB$"
+#define E10 "QBBBBBBBBBB$"
+#define E11 "QBBBBBBBBBBB$"
 #define D3 "QBBB$"
 #define M4 "QBBBB$"
 #define L5 "QBBBBB$"
@@ -130,6 +157,9 @@ static const struct { const char *procedure, *types, *name, *help; } rows[] = {
 #undef E2
 #undef E3
 #undef E4
+#undef E9
+#undef E10
+#undef E11
 #undef D3
 #undef M4
 #undef L5

@@ -279,4 +279,134 @@ package body Ricemath_Ht_Conv.Fin is
           Tip_Parameter,
           Pin_Fin_Efficiency_Convective_Tip (Ml.Value, Tip_Parameter.Value),
           Corr));
+
+   function Annular_U
+     (Inner, Outer, Tip : U.Measured;
+      Three             : Boolean;
+      Corr              : U.Correlation;
+      Plain             : Estimate_Result) return U.Result;
+   function Annular_U
+     (Inner, Outer, Tip : U.Measured;
+      Three             : Boolean;
+      Corr              : U.Correlation;
+      Plain             : Estimate_Result) return U.Result
+   is
+      Xi  : constant Long_Float := To_F64 (Inner.Value);
+      Xo  : constant Long_Float := To_F64 (Outer.Value);
+      B   : constant Long_Float := (if Three then To_F64 (Tip.Value) else 0.0);
+      Gap : constant Long_Float := Xo - Xi;
+      Thr : constant Long_Float := (if Xo < 1.0 then 0.01 * Xo else 0.01);
+      Why : constant String := "the slope at equal radii is not calculated";
+
+      function Form (Short : Boolean) return U.Result;
+      function Form (Short : Boolean) return U.Result is
+         V : Long_Float;
+         G : Fin_Math.Slope;
+      begin
+         Fin_Math.Annular_Slope (Xi, Xo, B, Short, V, G);
+         declare
+            Names : constant String :=
+              (if Three
+               then "inner_mr,outer_mr,tip_parameter"
+               else "inner_mr,outer_mr");
+         begin
+            return
+              U.Combine
+                (Plain.Value.Value,
+                 Names,
+                 (if Three
+                  then [Inner.Value, Outer.Value, Tip.Value]
+                  else [Inner.Value, Outer.Value]),
+                 (if Three
+                  then [Inner.Std_Dev, Outer.Std_Dev, Tip.Std_Dev]
+                  else [Inner.Std_Dev, Outer.Std_Dev]),
+                 (if Three then [-Max, -Max, -Max] else [-Max, -Max]),
+                 (if Three then [Max, Max, Max] else [Max, Max]),
+                 (if Three
+                  then [From_F64 (G (1)), From_F64 (G (2)), From_F64 (G (3))]
+                  else [From_F64 (G (1)), From_F64 (G (2))]),
+                 Corr);
+         end;
+      end Form;
+
+      function Step return Real_Type;
+      function Step return Real_Type is
+         Vs, Vl : Long_Float;
+         Gs, Gl : Fin_Math.Slope;
+      begin
+         Fin_Math.Annular_Slope (Xi, Xo, B, True, Vs, Gs);
+         Fin_Math.Annular_Slope (Xi, Xo, B, False, Vl, Gl);
+         return From_F64 (abs (Vs - Vl));
+      end Step;
+
+      R12 : constant Real_Type :=
+        (if Corr'Length = 0 then Zero else Corr (Corr'First + 1));
+      Si  : constant Real_Type := Inner.Std_Dev;
+      So  : constant Real_Type := Outer.Std_Dev;
+      K   : constant Real_Type := (if Xo < 1.0 then From_F64 (0.99) else One);
+      Var : constant Real_Type :=
+        K * K * So * So + Si * Si - Two * K * Si * So * R12;
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      if Gap = 0.0 then
+         if Inner.Std_Dev > Zero
+           or else Outer.Std_Dev > Zero
+           or else (Three and then Tip.Std_Dev > Zero)
+         then
+            return U.Fail ((No_Value, 0, Why'Length, No_Result (Why)));
+         end if;
+         return
+           U.Combine
+             (Plain.Value.Value,
+              (if Three
+               then "inner_mr,outer_mr,tip_parameter"
+               else "inner_mr,outer_mr"),
+              (if Three
+               then [Inner.Value, Outer.Value, Tip.Value]
+               else [Inner.Value, Outer.Value]),
+              (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
+              (if Three then [-Max, -Max, -Max] else [-Max, -Max]),
+              (if Three then [Max, Max, Max] else [Max, Max]),
+              (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
+              Corr);
+      end if;
+      if (Si > Zero or else So > Zero)
+        and then Var > Zero
+        and then abs (Gap - Thr) <= 2.0 * To_F64 (Sqrt (Var))
+      then
+         return
+           U.Across_Seam
+             (U.Larger (Form (Gap < Thr), Form (Gap >= Thr)),
+              Step,
+              "outer_mr");
+      end if;
+      return Form (Gap < Thr);
+   end Annular_U;
+
+   function Annular_Fin_Efficiency_Adiabatic_Tip
+     (Inner_Mr, Outer_Mr : U.Measured;
+      Corr               : U.Correlation := U.No_Correlation) return U.Result
+   is (Annular_U
+         (Inner_Mr,
+          Outer_Mr,
+          U.Exact (Zero),
+          False,
+          Corr,
+          Annular_Fin_Efficiency_Adiabatic_Tip
+            (Inner_Mr.Value, Outer_Mr.Value)));
+
+   function Annular_Fin_Efficiency_Convective_Tip
+     (Inner_Mr, Outer_Mr, Tip_Parameter : U.Measured;
+      Corr                              : U.Correlation := U.No_Correlation)
+      return U.Result
+   is (Annular_U
+         (Inner_Mr,
+          Outer_Mr,
+          Tip_Parameter,
+          True,
+          Corr,
+          Annular_Fin_Efficiency_Convective_Tip
+            (Inner_Mr.Value, Outer_Mr.Value, Tip_Parameter.Value)));
 end Ricemath_Ht_Conv.Fin;

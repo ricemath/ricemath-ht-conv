@@ -30,6 +30,9 @@ static int equal(const XLOPER12 *value, const char *text) {
 #define TYPE_E2 "QBB$"
 #define TYPE_E3 "QBBB$"
 #define TYPE_E4 "QBBBB$"
+#define TYPE_E9 "QBBBBBBBBB$"
+#define TYPE_E10 "QBBBBBBBBBB$"
+#define TYPE_E11 "QBBBBBBBBBBB$"
 #define TYPE_D3 "QBBB$"
 #define TYPE_M4 "QBBBB$"
 #define TYPE_L5 "QBBBBB$"
@@ -112,7 +115,13 @@ static void invalid(const XLOPER12 *result) {
 typedef XLOPER12 *(WINAPI *Call1)(double);
 typedef XLOPER12 *(WINAPI *Call4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call5)(double, double, double, double, double);
-static XLOPER12 *invoke(FARPROC address, const double a[5], size_t count) {
+typedef XLOPER12 *(WINAPI *Call9)(double, double, double, double, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Call10)(double, double, double, double, double, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Call11)(double, double, double, double, double, double, double, double, double, double, double);
+static XLOPER12 *invoke(FARPROC address, const double *source, size_t capacity, size_t count) {
+    double a[11];
+    if (count > capacity || count > 11) { return NULL; }
+    for (size_t k = 0; k < 11; ++k) { a[k] = (k < count) ? source[k] : 0.0; }
 #define INVOKE(n, args) case n: { Call##n call; memcpy((void *)&call, (const void *)&address, sizeof call); return call args; }
     switch (count) {
         INVOKE(1, (a[0]))
@@ -120,6 +129,9 @@ static XLOPER12 *invoke(FARPROC address, const double a[5], size_t count) {
         INVOKE(3, (a[0], a[1], a[2]))
         INVOKE(4, (a[0], a[1], a[2], a[3]))
         INVOKE(5, (a[0], a[1], a[2], a[3], a[4]))
+        INVOKE(9, (a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]))
+        INVOKE(10, (a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]))
+        INVOKE(11, (a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10]))
         default: return NULL;
     }
 #undef INVOKE
@@ -131,16 +143,16 @@ static int hex_double(const char *text, double *value) {
     if (errno != 0 || *end != '\0') { return 0; }
     memcpy(value, (const void *)&bits, sizeof bits); return 1;
 }
-static size_t arguments(char *text, double values[5]) {
+static size_t arguments(char *text, double values[11]) {
     size_t count = 0; char *context = NULL;
     for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
-        if (count == 5 || !hex_double(part, &values[count])) { return 0; }
+        if (count == 11 || !hex_double(part, &values[count])) { return 0; }
         ++count;
     }
     return count;
 }
 static int replay_row(HMODULE library, char *fields[8]) {
-    char procedure[256]; double args[5] = {0};
+    char procedure[256]; double args[11] = {0};
     (void)snprintf(procedure, sizeof procedure, "xll_%s", fields[2]);
     size_t arity = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
@@ -151,7 +163,7 @@ static int replay_row(HMODULE library, char *fields[8]) {
     if (address == NULL) { return 0; }
     size_t count = arguments(fields[4], args);
     if (count != arity) { return 0; }
-    XLOPER12 *actual = invoke(address, args, count);
+    XLOPER12 *actual = invoke(address, args, 11, count);
     char *end; errno = 0; long long status = strtoll(fields[5], &end, 10);
     if (errno != 0 || *end != '\0' || status < 0 || status > INT32_MAX || actual == NULL) { return 0; }
     if (status != 0) {
@@ -221,7 +233,7 @@ static int docs_example(HMODULE library, char output[4][256]) {
         FARPROC address = GetProcAddress(library, examples[i].procedure);
         check(address != NULL, "document example export");
         if (address == NULL) { return 0; }
-        const XLOPER12 *result = invoke(address, examples[i].args, examples[i].count);
+        const XLOPER12 *result = invoke(address, examples[i].args, 5, examples[i].count);
         int valid = result != NULL && (i == 3
             ? result->xltype == xltypeErr && result->val.err == xlerrNum
             : result->xltype == xltypeNum);
@@ -340,6 +352,18 @@ static void docs_check(HMODULE library) {
 #define TEST_LR2(name) do { Call2 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(0, 5, &expected, NULL) == 0, "C success " #name); \
     numeric(call(0, 5), &expected); invalid(call(-1, 5)); invalid(call(0.5, 5)); invalid(call(2, 5)); invalid(call(0, -1)); invalid(call(0, 0)); invalid(call(0, 0.5)); invalid(call(0, 4294967296.0)); invalid(call(NAN, 5)); invalid(call(INFINITY, 5)); invalid(call(-INFINITY, 5)); invalid(call(0, NAN)); invalid(call(0, INFINITY)); invalid(call(0, -INFINITY)); check(rm_htconv_##name(1, 5, &expected, NULL) == 0, "C alternate enum"); numeric(call(1, 5), &expected); check(rm_htconv_##name(1, UINT32_MAX, &expected, NULL) == 0, "maximum rows"); numeric(call(1, UINT32_MAX), &expected); } while (0)
+#define TEST_E9(name) do { const double v[9] = {960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131}; Call9 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], &expected, NULL) == 0, "C success " #name); \
+    numeric(call(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]), &expected); \
+    invalid(call(-1, v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8])); } while (0)
+#define TEST_E10(name) do { const double v[10] = {960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10}; Call10 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], &expected, NULL) == 0, "C success " #name); \
+    numeric(call(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9]), &expected); \
+    invalid(call(-1, v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9])); } while (0)
+#define TEST_E11(name) do { const double v[11] = {960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.013, 1, 10}; Call11 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
+    check(rm_htconv_##name(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], &expected, NULL) == 0, "C success " #name); \
+    numeric(call(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]), &expected); \
+    invalid(call(-1, v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10])); } while (0)
 static void coverage(void) {
     static const char *const required[] = {
         "xll_dittus_boelter_nusselt",
@@ -424,11 +448,11 @@ static void fin_reference(HMODULE library, const char *name, double args[5], dou
     FARPROC address = GetProcAddress(library, procedure);
     check(address != NULL && arity > 0, "fin export exists");
     if (address == NULL || arity == 0) { return; }
-    const XLOPER12 *result = invoke(address, args, arity);
+    const XLOPER12 *result = invoke(address, args, 5, arity);
     check(result != NULL && result->xltype == xltypeNum &&
           fabs(result->val.num - expected) <= tolerance * fabs(expected), "fin reference tolerance");
     args[0] = -1;
-    result = invoke(address, args, arity);
+    result = invoke(address, args, 5, arity);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "fin invalid input");
 }
 static void fin_examples(HMODULE library) {
@@ -566,7 +590,7 @@ static void measured_row(HMODULE library, const char *head, char *inputs, const 
     check(measured != NULL && single != NULL, "measured and plain exports");
     if (measured == NULL || single == NULL) { return; }
     /* Both calls return the same static result object: read the plain one first. */
-    const XLOPER12 *one = invoke(single, plain, n + before + after);
+    const XLOPER12 *one = invoke(single, plain, 5, n + before + after);
     check(one != NULL && one->xltype == xltypeNum, "plain result is a number");
     if (one == NULL || one->xltype != xltypeNum) { return; }
     uint64_t right;

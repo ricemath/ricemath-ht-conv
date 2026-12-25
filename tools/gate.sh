@@ -370,6 +370,10 @@ CRATE_PACKAGE
 step "Ada: each C uncertainty form has an Ada form (standard-library check; a name printed fails the gate)"
 python3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada
 
+step "Bindings: Fortran, MATLAB and Excel XLL contain each C function (coverage test, names the missing function)"
+python3 -I tools/check_binding_coverage.py --self-test
+python3 -I tools/check_binding_coverage.py --skip ada
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

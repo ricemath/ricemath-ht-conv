@@ -155,4 +155,123 @@ package body Ricemath_Ht_Conv.Fin_Math is
          / (D * Inner.K0 + C * Inner.I0 * Decay))
         / Area;
    end Annular;
+
+   --  Derivative numbers: a value and the slope for each of 3 inputs.
+   type Dual is record
+      V : Long_Float;
+      D : Slope;
+   end record;
+
+   function Const (X : Long_Float) return Dual
+   is ((X, [0.0, 0.0, 0.0]));
+   function "+" (A, B : Dual) return Dual
+   is ((A.V + B.V, [A.D (1) + B.D (1), A.D (2) + B.D (2), A.D (3) + B.D (3)]));
+   function "-" (A, B : Dual) return Dual
+   is ((A.V - B.V, [A.D (1) - B.D (1), A.D (2) - B.D (2), A.D (3) - B.D (3)]));
+   function "*" (A, B : Dual) return Dual
+   is ((A.V * B.V,
+        [A.D (1) * B.V + A.V * B.D (1),
+         A.D (2) * B.V + A.V * B.D (2),
+         A.D (3) * B.V + A.V * B.D (3)]));
+   function "/" (A, B : Dual) return Dual
+   is ((A.V / B.V,
+        [(A.D (1) * B.V - A.V * B.D (1)) / (B.V * B.V),
+         (A.D (2) * B.V - A.V * B.D (2)) / (B.V * B.V),
+         (A.D (3) * B.V - A.V * B.D (3)) / (B.V * B.V)]));
+   function "*" (A : Long_Float; B : Dual) return Dual
+   is (Const (A) * B);
+   function Exp_D (A : Dual) return Dual;
+   function Exp_D (A : Dual) return Dual is
+      E : constant Long_Float := Exp (A.V);
+   begin
+      return (E, [E * A.D (1), E * A.D (2), E * A.D (3)]);
+   end Exp_D;
+
+   --  A function f of A with value F and slope Df at A.
+   function Chain (A : Dual; F, Df : Long_Float) return Dual
+   is ((F, [Df * A.D (1), Df * A.D (2), Df * A.D (3)]));
+
+   type Scaled_D is record
+      I0, I1, K0, K1 : Dual;
+   end record;
+
+   function Bessel_D (X : Dual) return Scaled_D;
+   function Bessel_D (X : Dual) return Scaled_D is
+      S : constant Scaled := Bessel (X.V);
+   begin
+      return
+        (Chain (X, S.I0, S.I1 - S.I0),
+         Chain (X, S.I1, S.I0 - S.I1 / X.V - S.I1),
+         Chain (X, S.K0, S.K0 - S.K1),
+         Chain (X, S.K1, S.K1 - S.K0 - S.K1 / X.V));
+   end Bessel_D;
+
+   procedure Annular_Slope
+     (Xi, Xo, B : Long_Float;
+      Use_Short : Boolean;
+      Value     : out Long_Float;
+      G         : out Slope)
+   is
+      Dxi  : constant Dual := (Xi, [1.0, 0.0, 0.0]);
+      Dxo  : constant Dual := (Xo, [0.0, 1.0, 0.0]);
+      Db   : constant Dual := (B, [0.0, 0.0, 1.0]);
+      Gap  : constant Dual := Dxo - Dxi;
+      Area : constant Dual :=
+        Gap * (Const (0.5) + 0.5 * (Dxo / Dxi)) + Db * (Dxo / Dxi);
+      R    : Dual;
+   begin
+      if Use_Short then
+         declare
+            Z        : constant Dual := Const (-1.0) * (Gap / Dxo);
+            Previous : Dual := Const (0.0);
+            Current  : Dual :=
+              (if B > 1.0 then Const (1.0) / Db else Const (1.0));
+            Next_T   : Dual := (if B > 1.0 then Gap else Db * Gap);
+            Total    : Dual := Current + Next_T;
+            Weighted : Dual := Next_T;
+            Term     : Dual;
+            J        : Long_Float;
+         begin
+            for Index in 0 .. 39 loop
+               J := Long_Float (Index);
+               Term :=
+                 (Gap
+                  * Gap
+                  * (Current + Z * Previous)
+                  - Const ((J + 1.0) * (J + 1.0)) * Z * Next_T)
+                 / Const ((J + 2.0) * (J + 1.0));
+               Total := Total + Term;
+               Weighted := Weighted + Const (J + 2.0) * Term;
+               Previous := Current;
+               Current := Next_T;
+               Next_T := Term;
+            end loop;
+            R := (Weighted / (Gap * Area)) / Total;
+         end;
+      else
+         declare
+            In_D  : constant Scaled_D := Bessel_D (Dxi);
+            Out_D : constant Scaled_D := Bessel_D (Dxo);
+            C, D  : Dual;
+         begin
+            if B > 1.0 then
+               C := Out_D.K1 / Db - Out_D.K0;
+               D := Out_D.I1 / Db + Out_D.I0;
+            else
+               C := Out_D.K1 - Db * Out_D.K0;
+               D := Out_D.I1 + Db * Out_D.I0;
+            end if;
+            declare
+               Decay : constant Dual := Exp_D (Const (-2.0) * Gap);
+            begin
+               R :=
+                 ((D * In_D.K1 - C * In_D.I1 * Decay)
+                  / (D * In_D.K0 + C * In_D.I0 * Decay))
+                 / Area;
+            end;
+         end;
+      end if;
+      Value := R.V;
+      G := R.D;
+   end Annular_Slope;
 end Ricemath_Ht_Conv.Fin_Math;
