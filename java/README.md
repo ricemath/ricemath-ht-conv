@@ -1264,9 +1264,9 @@ overload, except `rm_htconv_zukauskas_row_correction_f32`, which uses
 
 **Inputs:** None.
 
-**Result:** The constant, dimensionless. It cannot fail.
+**Result:** The constant, dimensionless. It cannot fail. `zuberLargePlateConstantF32` gives the same number as a `float`.
 
-**Example:** `HtConv.zuberLargePlateConstant()` with `` gives about 0.1309.
+**Example:** `HtConv.zuberLargePlateConstant()` takes no input and gives about 0.1309.
 
 ## Release notes
 
