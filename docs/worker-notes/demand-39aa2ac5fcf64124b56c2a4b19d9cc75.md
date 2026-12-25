@@ -1,2 +1,3 @@
 Plan: remove lint exceptions in listed files, fix code, lower baseline. Start by viewing sites.
 uncertain.rs: 4 lints fixed, indexing_slicing kept w/ reason; next tests/uncertain_u.rs, C, go
+tests/uncertain_u.rs split into helpers; next: verify, then C/go, baseline
