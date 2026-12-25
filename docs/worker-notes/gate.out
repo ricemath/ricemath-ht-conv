@@ -3380,3 +3380,258 @@ test bad_inputs_and_no_slope ... ok
 test near_limit_names_the_input ... ok
 test reference_replay_bits_and_exact ... ok
 test monte_carlo_five_functions ... ok
+test annular_corner_warns_and_covers_monte_carlo ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.99s
+
+     Running tests/uncertain_part3.rs (target/debug/build/ricemath-ht-conv/d50f7148126e8d05/out/uncertain_part3-d50f7148126e8d05)
+
+running 7 tests
+test bad_inputs_and_plain_errors ... ok
+test f32_forms_keep_the_plain_bits ... ok
+test near_limit_names_the_input ... ok
+test reference_replay_bits_and_exact ... ok
+test shah_entry_jumps_are_unavailable ... ok
+test zero_gz_exact_point ... ok
+test monte_carlo_five_functions ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/uncertain_part4.rs (target/debug/build/ricemath-ht-conv/04834fe095498f6e/out/uncertain_part4-04834fe095498f6e)
+
+running 10 tests
+test colebrook_implicit_gradient_matches_the_plain_slope ... ok
+test bad_inputs_and_plain_errors ... ok
+test f32_forms_keep_the_plain_bits ... ok
+test mixed_convection_seam ... ok
+test no_slope_at_zero_ra ... ok
+test near_limit_names_the_input ... ok
+test tube_bank_jumps ... ok
+test reference_replay_bits_and_exact ... ok
+test velocity_ratio_corner ... ok
+test monte_carlo_five_functions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/uncertain_u.rs (target/debug/build/ricemath-ht-conv/a59dd5d44e0219c7/out/uncertain_u-a59dd5d44e0219c7)
+
+running 11 tests
+test f32_forms_keep_the_plain_bits ... ok
+test bad_inputs ... ok
+test gradients_match_differences_part_3 ... ok
+test gradients_match_differences_and_bits_equal_plain ... ok
+test jump_is_unavailable ... ok
+test gradients_match_differences_part_2 ... ok
+test near_limit_names_the_input ... ok
+test reference_derivatives_replay ... ok
+test corner_gives_warning_and_not_less_than_monte_carlo ... ok
+test monte_carlo_with_correlated_inputs ... ok
+test monte_carlo_smooth_functions ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/uncertainty_scope_doc.rs (target/debug/build/ricemath-ht-conv/8aaa0fcf91548f37/out/uncertainty_scope_doc-8aaa0fcf91548f37)
+
+running 2 tests
+test each_seam_row_has_a_result ... ok
+test each_public_function_is_in_the_scope_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-ht-conv/90f649b86ae73332/out/validation_report-90f649b86ae73332)
+
+running 2 tests
+test report_matches_file ... ok
+test worst_is_finite_and_rows_sum ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-ht-conv/279d6a7b19972a5b/out/wheels_manylinux-279d6a7b19972a5b)
+
+running 5 tests
+test nuget_workflow_publishes_only_on_a_version_tag_from_the_nuget_environment ... ok
+test wheels_replay_this_library_and_preserve_trusted_publishing ... ok
+test wheels_source_package_and_free_threaded_jobs_upload_extra_artifacts ... ok
+test platform_workflows_use_the_pinned_template_and_library_values ... ok
+test workflows_are_local_pinned_and_portable ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_ht_conv
+
+running 91 tests
+test src/batch.rs - batch::batch_kernel (line 30) ... ok
+test src/annulus.rs - annulus::concentric_cylinders_conductivity_ratio (line 75) ... ok
+test src/batch.rs - batch::flat_plate_laminar_local_nusselt_batch (line 85) ... ok
+test src/annulus.rs - annulus::concentric_spheres_conductivity_ratio (line 138) ... ok
+test src/batch.rs - batch::petukhov_nusselt_batch (line 157) ... ok
+test src/batch.rs - batch::richardson_number_batch (line 121) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::churchill_bernstein_cylinder_nusselt (line 78) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::fand_cylinder_nusselt (line 239) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::perkins_leppert_cylinder_nusselt (line 267) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::zukauskas_cylinder_nusselt (line 130) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::whitaker_sphere_nusselt (line 193) ... ok
+test src/cylinder_sphere.rs - cylinder_sphere::sanitjai_goldstein_cylinder_nusselt (line 301) ... ok
+test src/enclosure.rs - enclosure::catton_vertical_enclosure_nusselt (line 172) ... ok
+test src/enclosure.rs - enclosure::globe_dropkin_horizontal_enclosure_nusselt (line 125) ... ok
+test src/enclosure.rs - enclosure::hollands_horizontal_enclosure_nusselt (line 78) ... ok
+test src/enclosure.rs - enclosure::macgregor_emery_vertical_enclosure_nusselt (line 230) ... ok
+test src/estimate.rs - estimate::Estimate<T>::in_range (line 35) ... ok
+test src/estimate.rs - estimate::Estimate<T>::checked (line 70) ... ok
+test src/fin.rs - fin::annular_fin_efficiency_convective_tip (line 346) ... ok
+test src/fin.rs - fin::annular_fin_efficiency_adiabatic_tip (line 311) ... ok
+test src/fin.rs - fin::corrected_fin_length (line 211) ... ok
+test src/fin.rs - fin::overall_surface_efficiency (line 261) ... ok
+test src/fin.rs - fin::pin_fin_efficiency_convective_tip (line 176) ... ok
+test src/fin.rs - fin::pin_fin_efficiency_adiabatic_tip (line 145) ... ok
+test src/fin.rs - fin::straight_fin_efficiency_adiabatic_tip (line 79) ... ok
+test src/fin.rs - fin::straight_fin_efficiency_convective_tip (line 112) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_heat_flux_local_nusselt (line 408) ... ok
+test src/flat_plate.rs - flat_plate::churchill_ozoe_flat_plate_local_nusselt (line 273) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_average_nusselt (line 126) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_heat_flux_local_nusselt (line 319) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_laminar_local_nusselt (line 81) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_mixed_average_nusselt (line 219) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_heat_flux_local_nusselt (line 364) ... ok
+test src/flat_plate.rs - flat_plate::flat_plate_turbulent_local_nusselt (line 170) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_laminar_factor (line 452) ... ok
+test src/flat_plate.rs - flat_plate::unheated_start_turbulent_factor (line 482) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_lower_hot_nusselt (line 112) ... ok
+test src/horizontal_plate.rs - horizontal_plate::horizontal_plate_upper_hot_nusselt (line 65) ... ok
+test src/internal_classic.rs - internal_classic::colburn_nusselt (line 97) ... ok
+test src/internal_classic.rs - internal_classic::lyon_nusselt (line 255) ... ok
+test src/internal_classic.rs - internal_classic::petukhov_nusselt (line 140) ... ok
+test src/internal_classic.rs - internal_classic::skupinski_nusselt (line 221) ... ok
+test src/internal_laminar.rs - internal_laminar::hausen_nusselt (line 74) ... ok
+test src/internal_classic.rs - internal_classic::seban_shimazaki_nusselt (line 187) ... ok
+test src/internal_classic.rs - internal_classic::sieder_tate_turbulent_nusselt (line 51) ... ok
+test src/internal_laminar.rs - internal_laminar::rectangular_hydraulic_diameter (line 352) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_entry_mean_nusselt_t (line 218) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_h1 (line 307) ... ok
+test src/internal_laminar.rs - internal_laminar::shah_london_rectangular_nusselt_t (line 263) ... ok
+test src/internal_laminar.rs - internal_laminar::sieder_tate_laminar_nusselt (line 118) ... ok
+test src/internal_laminar.rs - internal_laminar::vdi_laminar_mean_nusselt_t (line 169) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt (line 58) ... ok
+test src/internal_turbulent.rs - internal_turbulent::colebrook_friction_factor (line 291) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt_propagate (line 430) ... ok
+test src/internal_turbulent.rs - internal_turbulent::dittus_boelter_nusselt_u (line 393) ... ok
+test src/internal_turbulent.rs - internal_turbulent::haaland_friction_factor (line 206) ... ok
+test src/internal_turbulent.rs - internal_turbulent::gnielinski_nusselt (line 114) ... ok
+test src/internal_turbulent.rs - internal_turbulent::petukhov_friction_factor (line 166) ... ok
+test src/internal_turbulent.rs - internal_turbulent::swamee_jain_friction_factor (line 247) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_horizontal_cylinder_nusselt (line 141) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_laminar_nusselt (line 98) ... ok
+test src/natural_external.rs - natural_external::churchill_chu_vertical_plate_nusselt (line 57) ... ok
+test src/natural_external.rs - natural_external::churchill_sphere_natural_nusselt (line 185) ... ok
+test src/natural_external.rs - natural_external::kuehn_goldstein_horizontal_cylinder_nusselt (line 379) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt (line 227) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt_u (line 530) ... ok
+test src/natural_external.rs - natural_external::richardson_number (line 287) ... ok
+test src/natural_external.rs - natural_external::mixed_convection_nusselt_propagate (line 573) ... ok
+test src/natural_external.rs - natural_external::popiel_churchill_vertical_cylinder_nusselt (line 328) ... ok
+test src/phase_change.rs - phase_change::film_reynolds_number (line 477) ... ok
+test src/phase_change.rs - phase_change::inclined_plate_gravity (line 260) ... ok
+test src/phase_change.rs - phase_change::nusselt_film_condensation_plate (line 393) ... ok
+test src/phase_change.rs - phase_change::nusselt_film_local_coefficient (line 351) ... ok
+test src/phase_change.rs - phase_change::condensate_flow_per_width (line 439) ... ok
+test src/phase_change.rs - phase_change::nusselt_film_thickness (line 312) ... ok
+test src/phase_change.rs - phase_change::rohsenow_excess_temperature (line 150) ... ok
+test src/phase_change.rs - phase_change::rohsenow_heat_flux (line 107) ... ok
+test src/phase_change.rs - phase_change::zuber_critical_heat_flux (line 218) ... ok
+test src/phase_change.rs - phase_change::zuber_large_plate_constant (line 189) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio (line 276) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio_propagate (line 655) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt (line 125) ... ok
+test src/tube_bank.rs - tube_bank::tube_bank_max_velocity_ratio_u (line 618) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_row_correction (line 205) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt_propagate (line 507) ... ok
+test src/tube_bank.rs - tube_bank::zukauskas_tube_bank_nusselt_u (line 461) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 75) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 120) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 49) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 99) ... ok
+
+test result: ok. 91 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.58s; merged doctests compilation took 0.54s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-ht-conv-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/doc/ricemath_ht_conv/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.00s
+
+== Java: required tools, compile for Java 22, replay and API documentation
+Java header coverage: 145 functions
+Java f64 replay: 4026 rows
+Java f32 replay: 4026 rows
+Java fin f64 references: 241
+Java fin f32 references: 241
+Java phase change f64 references: 90
+Java phase change f32 references: 90
+Java errors, C comparisons, metadata and four threads: PASS
+Java page example, function documentation and loader routes: PASS
+Dec 25, 2026 6:55:56 AM com.ricemath.htconv.HtConv propagate
+WARNING: colburn_nusselt: near_limit: re
+Dec 25, 2026 6:55:56 AM com.ricemath.htconv.HtConv propagate
+WARNING: hollands_horizontal_enclosure_nusselt: near_limit: ra
+Dec 25, 2026 6:55:56 AM com.ricemath.htconv.HtConv propagate
+WARNING: zukauskas_cylinder_nusselt: near_limit: pr
+PropagationTest ok
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: concentric_spheres_conductivity_ratio: near_limit: ra
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: concentric_spheres_conductivity_ratio: near_limit: ra
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: concentric_spheres_conductivity_ratio: near_limit: ra
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: concentric_spheres_conductivity_ratio: near_limit: ra
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: zukauskas_cylinder_nusselt: near_limit: pr
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: sieder_tate_turbulent_nusselt: near_limit: pr
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: colburn_nusselt: near_limit: pr
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: mixed_convection_nusselt: near_limit: exponent
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: mixed_convection_nusselt: near_limit: exponent
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: zukauskas_tube_bank_nusselt: near_limit: pr_wall
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: zukauskas_tube_bank_nusselt: near_limit: pr_wall
+Dec 25, 2026 6:55:57 AM com.ricemath.htconv.HtConv propagate
+WARNING: colburn_nusselt: near_limit: re
+AcceptanceTest ok
+
+== Java: platform jar replay without a library override and Maven metadata
+Java header coverage: 145 functions
+Java f64 replay: 4026 rows
+Java f32 replay: 4026 rows
+Java fin f64 references: 241
+Java fin f32 references: 241
+Java phase change f64 references: 90
+Java phase change f32 references: 90
+Java errors, C comparisons, metadata and four threads: PASS
+Java Maven Central metadata and Cargo version: PASS
+
+== C#: required tool, build without a package source, format check, replay tests
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/csharp/src/RiceMath.HtConv.csproj (in 187 ms).
+  1 of 2 projects are up-to-date for restore.
+  RiceMath.HtConv -> /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/csharp/RiceMath.HtConv/bin/Release/net10.0/RiceMath.HtConv.dll
+  RiceMath.HtConv.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/csharp/RiceMath.HtConv.Tests/bin/Release/net10.0/RiceMath.HtConv.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.37
