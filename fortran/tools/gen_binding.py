@@ -439,8 +439,9 @@ def dispatch(funcs: list, ufuncs: dict) -> str:
                     exprs.append(f"to_count(v({k}))")
             est = "e64" if prec == "f64" else "e32"
             a.append(f"        call {fname}( &")
-            for e in exprs:
-                a.append(f"            {e}, &")
+            step = 1 if len(exprs) < 9 else 3  # long calls: three arguments to a line
+            for i in range(0, len(exprs), step):
+                a.append("            " + ", ".join(exprs[i:i + step]) + ", &")
             a.extend((f"            {est}, status, detail)",
                       f"        value = real({est}%value, c_double)",
                       f"        out_of_range = {est}%out_of_range"))
