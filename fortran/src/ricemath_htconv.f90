@@ -1377,17 +1377,7 @@ module ricemath_htconv
     function c_rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, out, detail) &
         bind(C, name="rm_htconv_rohsenow_heat_flux") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
-      real(c_double), value :: rl
-      real(c_double), value :: rv
-      real(c_double), value :: ml
-      real(c_double), value :: kl
-      real(c_double), value :: cpl
-      real(c_double), value :: hfg
-      real(c_double), value :: st
-      real(c_double), value :: g
-      real(c_double), value :: csf
-      real(c_double), value :: n
-      real(c_double), value :: delta_t
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
       type(htconv_estimate), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1395,17 +1385,7 @@ module ricemath_htconv
     function c_rohsenow_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, out, detail) &
         bind(C, name="rm_htconv_rohsenow_heat_flux_f32") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
-      real(c_float), value :: rl
-      real(c_float), value :: rv
-      real(c_float), value :: ml
-      real(c_float), value :: kl
-      real(c_float), value :: cpl
-      real(c_float), value :: hfg
-      real(c_float), value :: st
-      real(c_float), value :: g
-      real(c_float), value :: csf
-      real(c_float), value :: n
-      real(c_float), value :: delta_t
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
       type(htconv_estimate_f32), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1413,17 +1393,7 @@ module ricemath_htconv
     function c_rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, out, detail) &
         bind(C, name="rm_htconv_rohsenow_excess_temperature") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
-      real(c_double), value :: rl
-      real(c_double), value :: rv
-      real(c_double), value :: ml
-      real(c_double), value :: kl
-      real(c_double), value :: cpl
-      real(c_double), value :: hfg
-      real(c_double), value :: st
-      real(c_double), value :: g
-      real(c_double), value :: csf
-      real(c_double), value :: n
-      real(c_double), value :: heat_flux
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
       type(htconv_estimate), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1431,17 +1401,7 @@ module ricemath_htconv
     function c_rohsenow_excess_temperature_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, out, detail) &
         bind(C, name="rm_htconv_rohsenow_excess_temperature_f32") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
-      real(c_float), value :: rl
-      real(c_float), value :: rv
-      real(c_float), value :: ml
-      real(c_float), value :: kl
-      real(c_float), value :: cpl
-      real(c_float), value :: hfg
-      real(c_float), value :: st
-      real(c_float), value :: g
-      real(c_float), value :: csf
-      real(c_float), value :: n
-      real(c_float), value :: heat_flux
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
       type(htconv_estimate_f32), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1449,15 +1409,7 @@ module ricemath_htconv
     function c_zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant, out, detail) &
         bind(C, name="rm_htconv_zuber_critical_heat_flux") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
-      real(c_double), value :: rl
-      real(c_double), value :: rv
-      real(c_double), value :: ml
-      real(c_double), value :: kl
-      real(c_double), value :: cpl
-      real(c_double), value :: hfg
-      real(c_double), value :: st
-      real(c_double), value :: g
-      real(c_double), value :: constant
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, constant
       type(htconv_estimate), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1465,15 +1417,7 @@ module ricemath_htconv
     function c_zuber_critical_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, constant, out, detail) &
         bind(C, name="rm_htconv_zuber_critical_heat_flux_f32") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
-      real(c_float), value :: rl
-      real(c_float), value :: rv
-      real(c_float), value :: ml
-      real(c_float), value :: kl
-      real(c_float), value :: cpl
-      real(c_float), value :: hfg
-      real(c_float), value :: st
-      real(c_float), value :: g
-      real(c_float), value :: constant
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, constant
       type(htconv_estimate_f32), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1481,16 +1425,7 @@ module ricemath_htconv
     function c_nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
         bind(C, name="rm_htconv_nusselt_film_thickness") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
-      real(c_double), value :: rl
-      real(c_double), value :: rv
-      real(c_double), value :: ml
-      real(c_double), value :: kl
-      real(c_double), value :: cpl
-      real(c_double), value :: hfg
-      real(c_double), value :: st
-      real(c_double), value :: g
-      real(c_double), value :: x
-      real(c_double), value :: delta_t
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
       type(htconv_estimate), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1498,16 +1433,7 @@ module ricemath_htconv
     function c_nusselt_film_thickness_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
         bind(C, name="rm_htconv_nusselt_film_thickness_f32") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
-      real(c_float), value :: rl
-      real(c_float), value :: rv
-      real(c_float), value :: ml
-      real(c_float), value :: kl
-      real(c_float), value :: cpl
-      real(c_float), value :: hfg
-      real(c_float), value :: st
-      real(c_float), value :: g
-      real(c_float), value :: x
-      real(c_float), value :: delta_t
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
       type(htconv_estimate_f32), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1515,16 +1441,7 @@ module ricemath_htconv
     function c_nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
         bind(C, name="rm_htconv_nusselt_film_local_coefficient") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
-      real(c_double), value :: rl
-      real(c_double), value :: rv
-      real(c_double), value :: ml
-      real(c_double), value :: kl
-      real(c_double), value :: cpl
-      real(c_double), value :: hfg
-      real(c_double), value :: st
-      real(c_double), value :: g
-      real(c_double), value :: x
-      real(c_double), value :: delta_t
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
       type(htconv_estimate), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1532,16 +1449,7 @@ module ricemath_htconv
     function c_nusselt_film_local_coefficient_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, out, detail) &
         bind(C, name="rm_htconv_nusselt_film_local_coefficient_f32") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
-      real(c_float), value :: rl
-      real(c_float), value :: rv
-      real(c_float), value :: ml
-      real(c_float), value :: kl
-      real(c_float), value :: cpl
-      real(c_float), value :: hfg
-      real(c_float), value :: st
-      real(c_float), value :: g
-      real(c_float), value :: x
-      real(c_float), value :: delta_t
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
       type(htconv_estimate_f32), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1549,16 +1457,7 @@ module ricemath_htconv
     function c_nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, out, detail) &
         bind(C, name="rm_htconv_nusselt_film_condensation_plate") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate, htconv_error_detail
-      real(c_double), value :: rl
-      real(c_double), value :: rv
-      real(c_double), value :: ml
-      real(c_double), value :: kl
-      real(c_double), value :: cpl
-      real(c_double), value :: hfg
-      real(c_double), value :: st
-      real(c_double), value :: g
-      real(c_double), value :: length
-      real(c_double), value :: delta_t
+      real(c_double), value :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
       type(htconv_estimate), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -1566,16 +1465,7 @@ module ricemath_htconv
     function c_nusselt_film_condensation_plate_f32(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, out, detail) &
         bind(C, name="rm_htconv_nusselt_film_condensation_plate_f32") result(code)
       import :: c_double, c_float, c_int32_t, htconv_estimate_f32, htconv_error_detail
-      real(c_float), value :: rl
-      real(c_float), value :: rv
-      real(c_float), value :: ml
-      real(c_float), value :: kl
-      real(c_float), value :: cpl
-      real(c_float), value :: hfg
-      real(c_float), value :: st
-      real(c_float), value :: g
-      real(c_float), value :: length
-      real(c_float), value :: delta_t
+      real(c_float), value :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
       type(htconv_estimate_f32), intent(inout) :: out
       type(htconv_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: code
@@ -3794,17 +3684,7 @@ contains
   !> rohsenow_heat_flux: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, result, status, detail)
-    real(c_double), intent(in) :: rl
-    real(c_double), intent(in) :: rv
-    real(c_double), intent(in) :: ml
-    real(c_double), intent(in) :: kl
-    real(c_double), intent(in) :: cpl
-    real(c_double), intent(in) :: hfg
-    real(c_double), intent(in) :: st
-    real(c_double), intent(in) :: g
-    real(c_double), intent(in) :: csf
-    real(c_double), intent(in) :: n
-    real(c_double), intent(in) :: delta_t
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
     type(htconv_estimate), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3816,17 +3696,7 @@ contains
   !> rohsenow_heat_flux_f32: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine rohsenow_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t, result, status, detail)
-    real(c_float), intent(in) :: rl
-    real(c_float), intent(in) :: rv
-    real(c_float), intent(in) :: ml
-    real(c_float), intent(in) :: kl
-    real(c_float), intent(in) :: cpl
-    real(c_float), intent(in) :: hfg
-    real(c_float), intent(in) :: st
-    real(c_float), intent(in) :: g
-    real(c_float), intent(in) :: csf
-    real(c_float), intent(in) :: n
-    real(c_float), intent(in) :: delta_t
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t
     type(htconv_estimate_f32), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3838,17 +3708,7 @@ contains
   !> rohsenow_excess_temperature: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, result, status, detail)
-    real(c_double), intent(in) :: rl
-    real(c_double), intent(in) :: rv
-    real(c_double), intent(in) :: ml
-    real(c_double), intent(in) :: kl
-    real(c_double), intent(in) :: cpl
-    real(c_double), intent(in) :: hfg
-    real(c_double), intent(in) :: st
-    real(c_double), intent(in) :: g
-    real(c_double), intent(in) :: csf
-    real(c_double), intent(in) :: n
-    real(c_double), intent(in) :: heat_flux
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
     type(htconv_estimate), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3860,17 +3720,7 @@ contains
   !> rohsenow_excess_temperature_f32: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine rohsenow_excess_temperature_f32(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux, result, status, detail)
-    real(c_float), intent(in) :: rl
-    real(c_float), intent(in) :: rv
-    real(c_float), intent(in) :: ml
-    real(c_float), intent(in) :: kl
-    real(c_float), intent(in) :: cpl
-    real(c_float), intent(in) :: hfg
-    real(c_float), intent(in) :: st
-    real(c_float), intent(in) :: g
-    real(c_float), intent(in) :: csf
-    real(c_float), intent(in) :: n
-    real(c_float), intent(in) :: heat_flux
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux
     type(htconv_estimate_f32), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3882,15 +3732,7 @@ contains
   !> zuber_critical_heat_flux: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant, result, status, detail)
-    real(c_double), intent(in) :: rl
-    real(c_double), intent(in) :: rv
-    real(c_double), intent(in) :: ml
-    real(c_double), intent(in) :: kl
-    real(c_double), intent(in) :: cpl
-    real(c_double), intent(in) :: hfg
-    real(c_double), intent(in) :: st
-    real(c_double), intent(in) :: g
-    real(c_double), intent(in) :: constant
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, constant
     type(htconv_estimate), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3902,15 +3744,7 @@ contains
   !> zuber_critical_heat_flux_f32: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine zuber_critical_heat_flux_f32(rl, rv, ml, kl, cpl, hfg, st, g, constant, result, status, detail)
-    real(c_float), intent(in) :: rl
-    real(c_float), intent(in) :: rv
-    real(c_float), intent(in) :: ml
-    real(c_float), intent(in) :: kl
-    real(c_float), intent(in) :: cpl
-    real(c_float), intent(in) :: hfg
-    real(c_float), intent(in) :: st
-    real(c_float), intent(in) :: g
-    real(c_float), intent(in) :: constant
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, constant
     type(htconv_estimate_f32), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3922,16 +3756,7 @@ contains
   !> nusselt_film_thickness: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
-    real(c_double), intent(in) :: rl
-    real(c_double), intent(in) :: rv
-    real(c_double), intent(in) :: ml
-    real(c_double), intent(in) :: kl
-    real(c_double), intent(in) :: cpl
-    real(c_double), intent(in) :: hfg
-    real(c_double), intent(in) :: st
-    real(c_double), intent(in) :: g
-    real(c_double), intent(in) :: x
-    real(c_double), intent(in) :: delta_t
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
     type(htconv_estimate), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3943,16 +3768,7 @@ contains
   !> nusselt_film_thickness_f32: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine nusselt_film_thickness_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
-    real(c_float), intent(in) :: rl
-    real(c_float), intent(in) :: rv
-    real(c_float), intent(in) :: ml
-    real(c_float), intent(in) :: kl
-    real(c_float), intent(in) :: cpl
-    real(c_float), intent(in) :: hfg
-    real(c_float), intent(in) :: st
-    real(c_float), intent(in) :: g
-    real(c_float), intent(in) :: x
-    real(c_float), intent(in) :: delta_t
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
     type(htconv_estimate_f32), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3964,16 +3780,7 @@ contains
   !> nusselt_film_local_coefficient: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
-    real(c_double), intent(in) :: rl
-    real(c_double), intent(in) :: rv
-    real(c_double), intent(in) :: ml
-    real(c_double), intent(in) :: kl
-    real(c_double), intent(in) :: cpl
-    real(c_double), intent(in) :: hfg
-    real(c_double), intent(in) :: st
-    real(c_double), intent(in) :: g
-    real(c_double), intent(in) :: x
-    real(c_double), intent(in) :: delta_t
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
     type(htconv_estimate), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -3985,16 +3792,7 @@ contains
   !> nusselt_film_local_coefficient_f32: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine nusselt_film_local_coefficient_f32(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t, result, status, detail)
-    real(c_float), intent(in) :: rl
-    real(c_float), intent(in) :: rv
-    real(c_float), intent(in) :: ml
-    real(c_float), intent(in) :: kl
-    real(c_float), intent(in) :: cpl
-    real(c_float), intent(in) :: hfg
-    real(c_float), intent(in) :: st
-    real(c_float), intent(in) :: g
-    real(c_float), intent(in) :: x
-    real(c_float), intent(in) :: delta_t
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t
     type(htconv_estimate_f32), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -4006,16 +3804,7 @@ contains
   !> nusselt_film_condensation_plate: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, result, status, detail)
-    real(c_double), intent(in) :: rl
-    real(c_double), intent(in) :: rv
-    real(c_double), intent(in) :: ml
-    real(c_double), intent(in) :: kl
-    real(c_double), intent(in) :: cpl
-    real(c_double), intent(in) :: hfg
-    real(c_double), intent(in) :: st
-    real(c_double), intent(in) :: g
-    real(c_double), intent(in) :: length
-    real(c_double), intent(in) :: delta_t
+    real(c_double), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
     type(htconv_estimate), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail
@@ -4027,16 +3816,7 @@ contains
   !> nusselt_film_condensation_plate_f32: status 0 is success; else a code (see htconv_error_kind).
   !> On an error, result is untouched.
   subroutine nusselt_film_condensation_plate_f32(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t, result, status, detail)
-    real(c_float), intent(in) :: rl
-    real(c_float), intent(in) :: rv
-    real(c_float), intent(in) :: ml
-    real(c_float), intent(in) :: kl
-    real(c_float), intent(in) :: cpl
-    real(c_float), intent(in) :: hfg
-    real(c_float), intent(in) :: st
-    real(c_float), intent(in) :: g
-    real(c_float), intent(in) :: length
-    real(c_float), intent(in) :: delta_t
+    real(c_float), intent(in) :: rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t
     type(htconv_estimate_f32), intent(inout) :: result
     integer(c_int32_t), intent(out) :: status
     type(htconv_error_detail), intent(out), optional :: detail

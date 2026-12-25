@@ -2,6 +2,7 @@
 
 Run `python3 -I fortran/tools/gen_binding.py` to write the files, or add `--check` to compare.
 """
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -12,6 +13,15 @@ UHEADER = ROOT / "capi/include/ricemath_ht_conv_uncertain_calls.h"
 HAND = {"error_kind", "error_kind_name", "version"}
 KIND = {"double": "real(c_double)", "float": "real(c_float)",
         "int32_t": "integer(c_int32_t)", "uint32_t": "integer(c_int32_t)"}
+
+
+def grouped(args: list) -> list:
+    """Group neighbouring arguments of one C type; short lists keep one line for each."""
+    if len(args) < 9:
+        return [(a[0], [a]) for a in args]
+    return [(k, list(g)) for k, g in itertools.groupby(args, key=lambda a: a[0])]
+
+
 CONSTS = [("HTCONV_OK", 0), ("HTCONV_INVALID_INPUT", 1), ("HTCONV_NO_VALUE", 2),
           ("HTCONV_OUT_OF_RANGE", 3), ("HTCONV_NULL_POINTER", 4), ("HTCONV_PANIC", 5),
           ("HTCONV_UNKNOWN_ERROR", 6), ("HTCONV_HEAT_FLOW_TO_FLUID", 0),
@@ -344,8 +354,8 @@ def module(funcs: list, ufuncs: dict) -> str:
         lines.extend((f"    function c_{name}({arglist}) &",
                       f'        bind(C, name="rm_htconv_{name}") result(code)',
                       f"      import :: c_double, c_float, c_int32_t, {est}, htconv_error_detail"))
-        for ct, an in args:
-            lines.append(f"      {KIND[ct]}, value :: {an}")
+        lines.extend(f"      {KIND[ct]}, value :: " + ", ".join(x for _, x in grp)
+                     for ct, grp in grouped(args))
         lines.extend((f"      type({est}), intent(inout) :: out",
                       "      type(htconv_error_detail), intent(inout) :: detail",
                       "      integer(c_int32_t) :: code",
@@ -360,8 +370,8 @@ def module(funcs: list, ufuncs: dict) -> str:
         lines += ["", f"  !> {name}: status 0 is success; else a code (see htconv_error_kind).",
                   "  !> On an error, result is untouched.",
                   f"  subroutine {name}({arglist})"]
-        for ct, an in args:
-            lines.append(f"    {KIND[ct]}, intent(in) :: {an}")
+        lines.extend(f"    {KIND[ct]}, intent(in) :: " + ", ".join(x for _, x in grp)
+                     for ct, grp in grouped(args))
         lines += [f"    type({est}), intent(inout) :: result",
                   "    integer(c_int32_t), intent(out) :: status",
                   "    type(htconv_error_detail), intent(out), optional :: detail",
