@@ -42,7 +42,8 @@ my %inputs = (
     fin_area            => [ 1,    2 ],
     total_area          => [ 2,    4 ]
 );
-my @phase_prefix = qw(rohsenow_ zuber_large zuber_critical nusselt_film condensate_flow film_reynolds inclined_plate);
+my @phase_prefix
+    = qw(rohsenow_ zuber_large zuber_critical nusselt_film condensate_flow film_reynolds inclined_plate);
 my $phase_change_name = join q{|}, @phase_prefix;
 $phase_change_name = qr/\A(?:$phase_change_name)/xms;
 my @cases;
