@@ -331,6 +331,267 @@ static SEXP call_sieder_tate_laminar_nusselt(SEXP args, int use_f32) {
     return pack_result(status, value, range, &detail);
 }
 
+static SEXP call_rohsenow_heat_flux(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 11) {
+        Rf_error("rohsenow_heat_flux expects 11 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_rohsenow_heat_flux_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), (float) read_real(args, 5), (float) read_real(args, 6), (float) read_real(args, 7), (float) read_real(args, 8), (float) read_real(args, 9), (float) read_real(args, 10), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_rohsenow_heat_flux(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), read_real(args, 5), read_real(args, 6), read_real(args, 7), read_real(args, 8), read_real(args, 9), read_real(args, 10), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_rohsenow_excess_temperature(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 11) {
+        Rf_error("rohsenow_excess_temperature expects 11 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_rohsenow_excess_temperature_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), (float) read_real(args, 5), (float) read_real(args, 6), (float) read_real(args, 7), (float) read_real(args, 8), (float) read_real(args, 9), (float) read_real(args, 10), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_rohsenow_excess_temperature(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), read_real(args, 5), read_real(args, 6), read_real(args, 7), read_real(args, 8), read_real(args, 9), read_real(args, 10), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_zuber_critical_heat_flux(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 9) {
+        Rf_error("zuber_critical_heat_flux expects 9 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zuber_critical_heat_flux_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), (float) read_real(args, 5), (float) read_real(args, 6), (float) read_real(args, 7), (float) read_real(args, 8), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_zuber_critical_heat_flux(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), read_real(args, 5), read_real(args, 6), read_real(args, 7), read_real(args, 8), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_nusselt_film_thickness(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 10) {
+        Rf_error("nusselt_film_thickness expects 10 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_nusselt_film_thickness_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), (float) read_real(args, 5), (float) read_real(args, 6), (float) read_real(args, 7), (float) read_real(args, 8), (float) read_real(args, 9), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_nusselt_film_thickness(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), read_real(args, 5), read_real(args, 6), read_real(args, 7), read_real(args, 8), read_real(args, 9), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_nusselt_film_local_coefficient(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 10) {
+        Rf_error("nusselt_film_local_coefficient expects 10 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_nusselt_film_local_coefficient_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), (float) read_real(args, 5), (float) read_real(args, 6), (float) read_real(args, 7), (float) read_real(args, 8), (float) read_real(args, 9), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_nusselt_film_local_coefficient(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), read_real(args, 5), read_real(args, 6), read_real(args, 7), read_real(args, 8), read_real(args, 9), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_nusselt_film_condensation_plate(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 10) {
+        Rf_error("nusselt_film_condensation_plate expects 10 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_nusselt_film_condensation_plate_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), (float) read_real(args, 4), (float) read_real(args, 5), (float) read_real(args, 6), (float) read_real(args, 7), (float) read_real(args, 8), (float) read_real(args, 9), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_nusselt_film_condensation_plate(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), read_real(args, 4), read_real(args, 5), read_real(args, 6), read_real(args, 7), read_real(args, 8), read_real(args, 9), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_condensate_flow_per_width(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 4) {
+        Rf_error("condensate_flow_per_width expects 4 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_condensate_flow_per_width_f32((float) read_real(args, 0), (float) read_real(args, 1), (float) read_real(args, 2), (float) read_real(args, 3), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_condensate_flow_per_width(read_real(args, 0), read_real(args, 1), read_real(args, 2), read_real(args, 3), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_film_reynolds_number(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("film_reynolds_number expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_film_reynolds_number_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_film_reynolds_number(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
+static SEXP call_inclined_plate_gravity(SEXP args, int use_f32) {
+    if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
+        Rf_error("inclined_plate_gravity expects 2 arguments");
+    }
+    rm_htconv_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    int32_t status;
+    double value = NA_REAL;
+    int32_t range = NA_INTEGER;
+    if (use_f32) {
+        rm_htconv_estimate_f32 out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_inclined_plate_gravity_f32((float) read_real(args, 0), (float) read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = (double) out.value;
+            range = out.out_of_range;
+        }
+    } else {
+        rm_htconv_estimate out;
+        memset(&out, 0, sizeof out);
+        status = rm_htconv_inclined_plate_gravity(read_real(args, 0), read_real(args, 1), &out, &detail);
+        if (status == 0) {
+            value = out.value;
+            range = out.out_of_range;
+        }
+    }
+    return pack_result(status, value, range, &detail);
+}
+
 static SEXP call_flat_plate_laminar_local_nusselt(SEXP args, int use_f32) {
     if (TYPEOF(args) != VECSXP || (int) XLENGTH(args) != 2) {
         Rf_error("flat_plate_laminar_local_nusselt expects 2 arguments");
@@ -1909,6 +2170,15 @@ static const struct {
     {"petukhov_nusselt", call_petukhov_nusselt},
     {"hausen_nusselt", call_hausen_nusselt},
     {"sieder_tate_laminar_nusselt", call_sieder_tate_laminar_nusselt},
+    {"rohsenow_heat_flux", call_rohsenow_heat_flux},
+    {"rohsenow_excess_temperature", call_rohsenow_excess_temperature},
+    {"zuber_critical_heat_flux", call_zuber_critical_heat_flux},
+    {"nusselt_film_thickness", call_nusselt_film_thickness},
+    {"nusselt_film_local_coefficient", call_nusselt_film_local_coefficient},
+    {"nusselt_film_condensation_plate", call_nusselt_film_condensation_plate},
+    {"condensate_flow_per_width", call_condensate_flow_per_width},
+    {"film_reynolds_number", call_film_reynolds_number},
+    {"inclined_plate_gravity", call_inclined_plate_gravity},
     {"flat_plate_laminar_local_nusselt", call_flat_plate_laminar_local_nusselt},
     {"flat_plate_laminar_average_nusselt", call_flat_plate_laminar_average_nusselt},
     {"flat_plate_turbulent_local_nusselt", call_flat_plate_turbulent_local_nusselt},

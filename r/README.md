@@ -1044,32 +1044,117 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
-Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, new, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, std_dev, to_f64, value
+## Boiling and film condensation
 
-## Measured inputs
+### rohsenow_heat_flux
 
-A function also accepts a measured number in place of a plain number. A measured number is an S3
-object for which the generics `nominal()` and `std_dev()` answer in your environment. Give one
-measured number for each uncertain input, in the original argument order. The plain call does not
-change: plain numbers give the same type and the same result bits as before, and the package
-reads no `nominal()` or `std_dev()` for them.
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
 
-```r
-library(ricemath.htconv)
+**Call:** `rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t)`. `rohsenow_heat_flux_f32` takes the same arguments and calculates in binary32.
 
-# Plain call: a number in, a result list out.
-plain <- colburn_nusselt(1e4, 0.7)
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the constant Csf (dimensionless, for water on copper 0.013, on nickel 0.006, on polished stainless steel 0.0132); the exponent n (1.0 for water, 1.7 for other fluids as a rule); and the excess temperature |Tw - Tsat| [K].
 
-# Uncertain call: the same function name and the same argument order.
-# re_m is a measured Reynolds number, an S3 object with nominal() and std_dev().
-uncertain <- colburn_nusselt(re_m, 0.7)
-```
+**Result:** Heat flux [W/m²]; it is 8 times larger when the excess temperature doubles.
 
-Two calls that use one measured input keep their correlation: the difference of the two results
-has the `std_dev` of the combined derivative, not of independent values. A bad `std_dev` stops the
-call with an error that names `std_dev` and the input. A call near a corner or an input limit gives
-the result with the `near_limit` warning. The scope of each function is in the
-[uncertainty scope](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/uncertainty-scope.md).
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+### rohsenow_excess_temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Call:** `rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)`. `rohsenow_excess_temperature_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; Csf; n; and the heat flux q [W/m²].
+
+**Result:** Excess temperature [K].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+### zuber_critical_heat_flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Call:** `zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant)`. `zuber_critical_heat_flux_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The `Saturation` value (rl, rv, hfg and st are used), gravity g [m/s²] and the constant C (dimensionless, above 0).
+
+**Result:** Critical heat flux [W/m²].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+### inclined_plate_gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Call:** `inclined_plate_gravity(g, angle)`. `inclined_plate_gravity_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Gravity g [m/s²] above 0 and the angle from the vertical in radians, from 0 up to but not including pi/2.
+
+**Result:** Effective gravity [m/s²].
+
+**It fails when:** The angle is outside its range or g is not above 0.
+
+### nusselt_film_thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Call:** `nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`. `nusselt_film_thickness_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the distance x [m]; and the excess temperature [K].
+
+**Result:** Film thickness [m].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+### nusselt_film_local_coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Call:** `nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`. `nusselt_film_local_coefficient_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The same arguments as the film thickness.
+
+**Result:** Local coefficient [W/(m² K)].
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+### nusselt_film_condensation_plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Call:** `nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)`. `nusselt_film_condensation_plate_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; plate length L [m]; and the excess temperature [K].
+
+**Result:** Mean coefficient [W/(m² K)], with a range flag above film Reynolds number 30.
+
+**It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
+
+### condensate_flow_per_width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Call:** `condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat)`. `condensate_flow_per_width_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The mean coefficient [W/(m² K)], the excess temperature [K], the length [m] and the latent heat [J/kg], all above 0.
+
+**Result:** Flow [kg/(s m)].
+
+**It fails when:** An argument is not finite and above 0.
+
+### film_reynolds_number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Call:** `film_reynolds_number(flow, liquid_viscosity)`. `film_reynolds_number_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The flow per metre of width [kg/(s m)] and the liquid viscosity [Pa s], both above 0.
+
+**Result:** Reynolds number, dimensionless, with a range flag above 30.
+
+**It fails when:** An argument is not finite and above 0.
+
+Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, new, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, std_dev, to_f64, value, zuber_large_plate_constant
 
 ## Release notes
 
