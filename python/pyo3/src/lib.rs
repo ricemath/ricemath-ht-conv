@@ -966,6 +966,53 @@ bare_values!(
     height
 );
 
+
+/// Flat forms of the `phase_change` functions that take a `Saturation`.
+mod flat {
+    use ricemath_ht_conv::phase_change as pc;
+    use ricemath_ht_conv::{Error, Estimate, Float};
+    macro_rules! flat {
+        ($name:ident, [$($x:ident),*]) => {
+            #[allow(clippy::too_many_arguments)]
+            pub(crate) fn $name<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, $($x: T),*) -> Result<Estimate<T>, Error> {
+                let fluid = pc::Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st };
+                pc::$name(&fluid, g, $($x),*)
+            }
+        };
+    }
+    flat!(rohsenow_heat_flux, [csf, n, delta_t]);
+    flat!(rohsenow_excess_temperature, [csf, n, heat_flux]);
+    flat!(zuber_critical_heat_flux, [constant]);
+    flat!(nusselt_film_thickness, [x, delta_t]);
+    flat!(nusselt_film_local_coefficient, [x, delta_t]);
+    flat!(nusselt_film_condensation_plate, [length, delta_t]);
+}
+reals!(rohsenow_heat_flux, rohsenow_heat_flux_f32, flat::rohsenow_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t);
+reals!(rohsenow_excess_temperature, rohsenow_excess_temperature_f32, flat::rohsenow_excess_temperature, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux);
+reals!(zuber_critical_heat_flux, zuber_critical_heat_flux_f32, flat::zuber_critical_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, constant);
+reals!(nusselt_film_thickness, nusselt_film_thickness_f32, flat::nusselt_film_thickness, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t);
+reals!(nusselt_film_local_coefficient, nusselt_film_local_coefficient_f32, flat::nusselt_film_local_coefficient, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t);
+reals!(nusselt_film_condensation_plate, nusselt_film_condensation_plate_f32, flat::nusselt_film_condensation_plate, rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t);
+reals!(condensate_flow_per_width, condensate_flow_per_width_f32, ricemath_ht_conv::phase_change::condensate_flow_per_width, mean_coefficient, delta_t, length, latent_heat);
+reals!(film_reynolds_number, film_reynolds_number_f32, ricemath_ht_conv::phase_change::film_reynolds_number, flow, liquid_viscosity);
+reals!(inclined_plate_gravity, inclined_plate_gravity_f32, ricemath_ht_conv::phase_change::inclined_plate_gravity, g, angle);
+
+/// The Zuber constant of a large flat plate: no input, no range flag.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn zuber_large_plate_constant<'py>(m: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyAny>> {
+    let result = Ok(Estimate { value: ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f64>(), out_of_range: None });
+    finish(m, &[], result)
+}
+
+/// The `f32` form of `zuber_large_plate_constant`.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn zuber_large_plate_constant_f32<'py>(m: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyAny>> {
+    let result = Ok(Estimate { value: ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f32>(), out_of_range: None });
+    finish(m, &[], result)
+}
+
 /// Adds the functions to the module.
 macro_rules! add_functions {
     ($m:expr, $($f:ident),+ $(,)?) => {
@@ -1109,7 +1156,27 @@ fn add_fin_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
         shah_london_rectangular_nusselt_h1,
         shah_london_rectangular_nusselt_h1_f32,
         rectangular_hydraulic_diameter,
-        rectangular_hydraulic_diameter_f32
+        rectangular_hydraulic_diameter_f32,
+        rohsenow_heat_flux,
+        rohsenow_heat_flux_f32,
+        rohsenow_excess_temperature,
+        rohsenow_excess_temperature_f32,
+        zuber_critical_heat_flux,
+        zuber_critical_heat_flux_f32,
+        nusselt_film_thickness,
+        nusselt_film_thickness_f32,
+        nusselt_film_local_coefficient,
+        nusselt_film_local_coefficient_f32,
+        nusselt_film_condensation_plate,
+        nusselt_film_condensation_plate_f32,
+        condensate_flow_per_width,
+        condensate_flow_per_width_f32,
+        film_reynolds_number,
+        film_reynolds_number_f32,
+        inclined_plate_gravity,
+        inclined_plate_gravity_f32,
+        zuber_large_plate_constant,
+        zuber_large_plate_constant_f32
     );
     Ok(())
 }

@@ -101,6 +101,16 @@ FUNCTIONS += (
     "shah_london_rectangular_nusselt_t",
     "shah_london_rectangular_nusselt_h1",
     "rectangular_hydraulic_diameter",
+    "rohsenow_heat_flux",
+    "rohsenow_excess_temperature",
+    "zuber_critical_heat_flux",
+    "nusselt_film_thickness",
+    "nusselt_film_local_coefficient",
+    "nusselt_film_condensation_plate",
+    "condensate_flow_per_width",
+    "film_reynolds_number",
+    "inclined_plate_gravity",
+    "zuber_large_plate_constant",
 )
 __version__ = _impl.__version__
 # The table exports every correlation in both native precisions.
