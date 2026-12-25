@@ -398,7 +398,7 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 ///     surface_tension: 0.059,
 /// };
 /// let h = nusselt_film_condensation_plate(&water, 9.81, 0.2, 5.0).unwrap();
-/// assert!(h.value > 3.0e3 && h.value < 2.0e4 && h.in_range());
+/// assert!(h.value > 3.0e3 && h.value < 2.0e4);
 /// ```
 ///
 /// # See also

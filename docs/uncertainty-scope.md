@@ -55,6 +55,16 @@ as the table says. A jump is not smoothed by a std_dev of this size.
 | `overall_surface_efficiency` | fin | in scope | fin_efficiency finite, >= 0; fin_area finite, >= 0; total_area finite, > 0 | none found in the code (a domain edge is not a seam; see below) |
 | `annular_fin_efficiency_adiabatic_tip` | fin | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
 | `annular_fin_efficiency_convective_tip` | fin | in scope | inner_mr finite, > 0; outer_mr finite, > 0; tip_parameter finite, >= 0 | none found in the code (a domain edge is not a seam; see below) |
+| `rohsenow_heat_flux` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `rohsenow_excess_temperature` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `zuber_large_plate_constant` | phase_change | not in scope: it has no input | none | none |
+| `zuber_critical_heat_flux` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `inclined_plate_gravity` | phase_change | not in scope: the cosine goes through f64, so no derivative is kept | see the function | none |
+| `nusselt_film_thickness` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `nusselt_film_local_coefficient` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `nusselt_film_condensation_plate` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `condensate_flow_per_width` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
+| `film_reynolds_number` | phase_change | not in scope: the function takes a Saturation struct, so the flat uncertain forms are a later task | see the function | none found in the code |
 | `flat_plate_laminar_local_nusselt` | flat_plate | in scope | re finite, > 0; pr finite, > 0; re <= 5e5; pr >= 0.6 | none found in the code (a domain edge is not a seam; see below) |
 | `flat_plate_laminar_average_nusselt` | flat_plate | in scope | re finite, > 0; pr finite, > 0; re <= 5e5; pr >= 0.6 | none found in the code (a domain edge is not a seam; see below) |
 | `flat_plate_turbulent_local_nusselt` | flat_plate | in scope | re finite, > 0; pr finite, > 0; re in [5e5, 1e8]; pr in [0.6, 60.0] | none found in the code (a domain edge is not a seam; see below) |
