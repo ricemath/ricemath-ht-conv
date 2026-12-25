@@ -131,7 +131,8 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
       Step  : Real_Type := Zero;
       Seam  : String (1 .. 3) := "   ";
       Seam_Len : Natural := 0;
-      Best  : U.Result := Form (0, 0);
+      Best  : U.Result :=
+        (if Plain.Kind /= Success then U.Fail (Plain) else Form (0, 0));
       Have  : Boolean := False;
 
       function Near (X, At_X, Sd : Real_Type) return Boolean
