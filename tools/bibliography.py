@@ -168,57 +168,98 @@ def status_text(name: str, functions: dict, missing: dict) -> str:
 
 # ---------------------------------------------------------------- the check
 
+def check_work(key: str, work: dict, faults: list[str]) -> None:
+    if work.get("kind") not in WORK_KINDS:
+        faults.append(f"works.toml [{key}]: kind must be one of {sorted(WORK_KINDS)}")
+    faults.extend(
+        f"works.toml [{key}]: write the key `{field}`"
+        for field in ("authors", "title", "year", "checked")
+        if field not in work
+    )
+
+
+def check_ref(where: str, ref: dict, works: dict, faults: list[str]) -> None:
+    work = ref.get("work")
+    state = ref.get("read")
+    problems = [
+        (work not in works, f"ref names work {work!r}, which is not in works.toml"),
+        (ref.get("role") not in ROLES, f"ref role must be one of {sorted(ROLES)}"),
+        (state not in READS, "ref read must be direct, via or none"),
+        (
+            state == "via" and ref.get("via") not in works,
+            "a via ref needs `via` = the key of the work that was read",
+        ),
+        (
+            state in ("direct", "via") and ref.get("locator") in (None, "", "missing"),
+            f"a {state} ref to {work!r} needs a locator (page, equation or section)",
+        ),
+        (state == "none" and ref.get("locator") != "missing", 'a ref with read none has locator "missing"'),
+    ]
+    faults.extend(f"{where}: {text}" for bad, text in problems if bad)
+
+
+def check_method(root: Path, where: str, entry: dict, faults: list[str]) -> None:
+    rel, _, anchor = str(entry.get("method", "")).partition("#")
+    if not rel or not anchor:
+        faults.append(f'{where}: write method = "docs/methods/<module>.md#<heading>"')
+        return
+    found = headings(root, rel)
+    if found is None or anchor not in found:
+        faults.append(f"{where}: heading `{anchor}` is missing in {rel}; write the section")
+
+
+def check_entry(root: Path, name: str, entry: dict, works: dict, functions: dict, faults: list[str]) -> None:
+    where = f"functions.toml [{name}]"
+    kind = entry.get("kind")
+    if kind not in FN_KINDS:
+        faults.append(f"{where}: kind must be one of {sorted(FN_KINDS)}")
+        return
+    if kind != "same-as":
+        check_method(root, where, entry, faults)
+    else:
+        if entry.get("refs"):
+            faults.append(f"{where}: a same-as entry has no refs")
+        if entry.get("of") not in functions:
+            faults.append(f"{where}: `of` must name a function with an entry (got {entry.get('of')!r})")
+    for ref in entry.get("refs", []):
+        check_ref(where, ref, works, faults)
+
+
+def check_gaps(root: Path, public: dict[str, Path], missing: dict, first: dict, faults: list[str]) -> None:
+    for name, reason in missing.items():
+        if name not in first:
+            faults.append(
+                f"{name}: is in docs/missing-citations.txt but not in first-gaps.txt; the list only gets shorter"
+            )
+        if not reason:
+            faults.append(f"{name}: docs/missing-citations.txt needs a reason after the tab")
+        if not exists_in_src(root, name, public):
+            faults.append(f"{name}: is in docs/missing-citations.txt but is not a public name in src/")
+    faults.extend(
+        f"{name}: is in first-gaps.txt but is not a public name in src/"
+        for name in first
+        if name not in public and not exists_in_src(root, name, public)
+    )
+
+
 def check_register(root: Path, works: dict, functions: dict, missing: dict, first: dict,
                    public: dict[str, Path], faults: list[str]) -> None:
     for key, work in works.items():
-        if work.get("kind") not in WORK_KINDS:
-            faults.append(f"works.toml [{key}]: kind must be one of {sorted(WORK_KINDS)}")
-        for field in ("authors", "title", "year", "checked"):
-            if field not in work:
-                faults.append(f"works.toml [{key}]: write the key `{field}`")
+        check_work(key, work, faults)
     for name, entry in functions.items():
-        where = f"functions.toml [{name}]"
         if not exists_in_src(root, name, public):
-            faults.append(f"{where}: no public function of this name in src/; remove the entry or fix the name")
-        kind = entry.get("kind")
-        if kind not in FN_KINDS:
-            faults.append(f"{where}: kind must be one of {sorted(FN_KINDS)}")
-            continue
-        if kind == "same-as":
-            if entry.get("refs"):
-                faults.append(f"{where}: a same-as entry has no refs")
-            target = entry.get("of")
-            if target not in functions:
-                faults.append(f"{where}: `of` must name a function with an entry (got {target!r})")
-        else:
-            rel, _, anchor = str(entry.get("method", "")).partition("#")
-            if not rel or not anchor:
-                faults.append(f"{where}: write method = \"docs/methods/<module>.md#<heading>\"")
-            else:
-                found = headings(root, rel)
-                if found is None or anchor not in found:
-                    faults.append(f"{where}: heading `{anchor}` is missing in {rel}; write the section")
-        for ref in entry.get("refs", []):
-            work = ref.get("work")
-            if work not in works:
-                faults.append(f"{where}: ref names work {work!r}, which is not in works.toml")
-            if ref.get("role") not in ROLES:
-                faults.append(f"{where}: ref role must be one of {sorted(ROLES)}")
-            state = ref.get("read")
-            if state not in READS:
-                faults.append(f"{where}: ref read must be direct, via or none")
-            if state == "via" and ref.get("via") not in works:
-                faults.append(f"{where}: a via ref needs `via` = the key of the work that was read")
-            if state in ("direct", "via") and ref.get("locator") in (None, "", "missing"):
-                faults.append(f"{where}: a {state} ref to {work!r} needs a locator (page, equation or section)")
-            if state == "none" and ref.get("locator") != "missing":
-                faults.append(f"{where}: a ref with read none has locator \"missing\"")
-    for name in public:
-        if name not in functions and name not in missing:
             faults.append(
-                f"{name}: no entry. Write [\"{name}\"] in docs/bibliography/functions.toml with its method "
-                "section; a new function cannot go into the gap list"
+                f"functions.toml [{name}]: no public function of this name in src/; "
+                "remove the entry or fix the name"
             )
+        check_entry(root, name, entry, works, functions, faults)
+    faults.extend(
+        f'{name}: no entry. Write ["{name}"] in docs/bibliography/functions.toml with its method '
+        "section; a new function cannot go into the gap list"
+        for name in public
+        if name not in functions and name not in missing
+    )
+    check_gaps(root, public, missing, first, faults)
     for name in functions:
         done = complete(name, functions)
         if done and name in missing:
@@ -228,16 +269,6 @@ def check_register(root: Path, works: dict, functions: dict, missing: dict, firs
                 f"{name}: is not complete; write a source with a locator and `read` direct or via, or add "
                 f"`{name}<TAB>reason` to docs/missing-citations.txt (allowed only if it is in first-gaps.txt)"
             )
-    for name, reason in missing.items():
-        if name not in first:
-            faults.append(f"{name}: is in docs/missing-citations.txt but not in first-gaps.txt; the list only gets shorter")
-        if not reason:
-            faults.append(f"{name}: docs/missing-citations.txt needs a reason after the tab")
-        if not exists_in_src(root, name, public):
-            faults.append(f"{name}: is in docs/missing-citations.txt but is not a public name in src/")
-    for name in first:
-        if name not in public and not exists_in_src(root, name, public):
-            faults.append(f"{name}: is in first-gaps.txt but is not a public name in src/")
 
 
 def check_specs(root: Path, works: dict, functions: dict, faults: list[str]) -> None:
@@ -446,7 +477,7 @@ def outputs(root: Path, works: dict, functions: dict, missing: dict, public: dic
 # ---------------------------------------------------------------- main
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=str(__doc__).split("\n")[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
