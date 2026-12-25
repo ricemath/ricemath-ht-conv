@@ -16,6 +16,7 @@ import platform
 from typing import Any
 
 mp: Any = importlib.import_module("mpmath")
+Mpf = Any  # mpmath numbers have no static type
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # rl, rv, ml, kl, cpl, hfg, st, g: binary fractions or integers below 2^24.
@@ -26,14 +27,14 @@ FLUIDS = (
 )
 
 
-def rohsenow(f: tuple, csf: Any, n: Any, dt: Any) -> Any:
+def rohsenow(f: tuple, csf: Mpf, n: Mpf, dt: Mpf) -> Mpf:
     """Heat flux of the Rohsenow equation."""
     rl, rv, ml, kl, cpl, hfg, st, g = (mp.mpf(v) for v in f)
     prl = cpl * ml / kl
     return ml * hfg * mp.sqrt(g * (rl - rv) / st) * (cpl * dt / (csf * hfg * prl**n)) ** 3
 
 
-def rohsenow_inverse(f: tuple, csf: Any, n: Any, q: Any) -> Any:
+def rohsenow_inverse(f: tuple, csf: Mpf, n: Mpf, q: Mpf) -> Mpf:
     """Solve the forward equation for dT with a root finder (no closed-form inverse)."""
     root = mp.findroot(
         lambda s: mp.log(rohsenow(f, csf, n, mp.exp(s)) / q), mp.mpf(0), tol=mp.mpf("1e-50")
@@ -41,25 +42,25 @@ def rohsenow_inverse(f: tuple, csf: Any, n: Any, q: Any) -> Any:
     return mp.exp(root)
 
 
-def zuber(f: tuple, constant: Any) -> Any:
+def zuber(f: tuple, constant: Mpf) -> Mpf:
     """Critical heat flux."""
     rl, rv, _ml, _kl, _cpl, hfg, st, g = (mp.mpf(v) for v in f)
     return constant * hfg * mp.sqrt(rv) * (st * g * (rl - rv)) ** mp.mpf("0.25")
 
 
-def film_k(f: tuple, dt: Any) -> Any:
+def film_k(f: tuple, dt: Mpf) -> Mpf:
     """K in d^3 d' = K."""
     rl, rv, ml, kl, _cpl, hfg, _st, g = (mp.mpf(v) for v in f)
     return ml * kl * dt / (g * rl * (rl - rv) * hfg)
 
 
-def film_thickness(f: tuple, x: Any, dt: Any) -> Any:
+def film_thickness(f: tuple, x: Mpf, dt: Mpf) -> Mpf:
     """Thickness from the numerical solution of u' = 4K, u = d^4, u(0) = 0."""
     u = mp.odefun(lambda _x, _y: [4 * film_k(f, dt)], 0, [0], tol=mp.mpf("1e-50"))
     return u(x)[0] ** mp.mpf("0.25")
 
 
-def film_mean(f: tuple, length: Any, dt: Any) -> Any:
+def film_mean(f: tuple, length: Mpf, dt: Mpf) -> Mpf:
     """Mean of kl/d over the height, by quadrature of the numerical thickness."""
     kl = mp.mpf(f[3])
     k4 = 4 * film_k(f, dt)
@@ -67,7 +68,7 @@ def film_mean(f: tuple, length: Any, dt: Any) -> Any:
     return mp.quad(lambda x: kl / (k4 * x) ** mp.mpf("0.25"), [0, length]) / length
 
 
-def boiling_rows(add: Any) -> None:
+def boiling_rows(add: Mpf) -> None:
     """Rohsenow and Zuber rows."""
     for f in FLUIDS:
         for csf, n in ((0.015625, 1), (0.0078125, 1.5)):
@@ -82,7 +83,7 @@ def boiling_rows(add: Any) -> None:
         add("zuber_large_plate_constant", f, (0, 0, 0), mp.pi / 24, 4)
 
 
-def film_rows(add: Any) -> None:
+def film_rows(add: Mpf) -> None:
     """Film condensation rows."""
     for f in FLUIDS:
         for x, dt in ((0.0625, 1), (0.5, 4), (2, 16)):
@@ -107,7 +108,7 @@ def generate(date: str) -> None:
     """Write the reference table."""
     rows: list[str] = []
 
-    def add(name: str, f: tuple, p: tuple, value: Any, k: int = 64) -> None:
+    def add(name: str, f: tuple, p: tuple, value: Mpf, k: int = 64) -> None:
         fields = [str(v) for v in f] + [str(v) for v in p]
         rows.append("\t".join([name, *fields, mp.nstr(value, 62), str(k)]))
 
