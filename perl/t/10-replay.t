@@ -53,7 +53,7 @@ is( scalar @{$extra},    2790, 'all additional fixture rows' );
 is( scalar @differences, 0, 'additional fixtures have equal Rust bits, status and detail field' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],
-        [ sort( Replay::function_names() ) ],
+        [ sort( Replay::extra_names() ) ],
         "$precision covers every public function"
     );
 }

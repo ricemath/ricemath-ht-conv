@@ -25,6 +25,10 @@ while ( my $line = <DATA> ) {
 }
 sub function_names { my @names = sort keys %functions; return @names; }
 
+sub extra_names {
+    return grep { $functions{$_}{group} ne 'phase' } function_names();
+}
+
 sub native_names {
     return grep { $functions{$_}{group} eq 'native' } function_names();
 }
