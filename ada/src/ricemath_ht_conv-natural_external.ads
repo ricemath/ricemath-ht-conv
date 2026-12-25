@@ -68,4 +68,10 @@ is
       Assisting : Boolean;
       Corr      : U.Correlation := U.No_Correlation)
       return U.Result;
+
+   --  Richardson number with uncertain Gr and Re. Gradients: 1/Re^2 and
+   --  -2 Gr/Re^3.
+   function Richardson_Number
+     (Gr, Re : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Natural_External;

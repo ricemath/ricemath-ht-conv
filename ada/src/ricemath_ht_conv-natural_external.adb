@@ -373,4 +373,32 @@ package body Ricemath_Ht_Conv.Natural_External is
       end;
    end Mixed_Convection_Nusselt;
 
+   function Richardson_Number
+     (Gr, Re : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Richardson_Number (Gr.Value, Re.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         G  : constant Real := Gr.Value;
+         R  : constant Real := Re.Value;
+         D2 : constant Real := R * R;
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "gr,re",
+              [G, R],
+              [Gr.Std_Dev, Re.Std_Dev],
+              [C (0.0), C (0.0)],
+              [C (Top), C (Top)],
+              [One / D2, C (-2.0) * G / (D2 * R)],
+              Corr);
+      end;
+   end Richardson_Number;
+
 end Ricemath_Ht_Conv.Natural_External;
