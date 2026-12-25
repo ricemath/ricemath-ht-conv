@@ -9,27 +9,27 @@ mod flat {
     use super::{Error, Estimate, Float};
     use ricemath_ht_conv::phase_change::{self as pc, Saturation};
     #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub fn rohsenow_heat_flux<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, csf: T, n: T, delta_t: T) -> Result<Estimate<T>, Error> {
+    pub(crate) fn rohsenow_heat_flux<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, csf: T, n: T, delta_t: T) -> Result<Estimate<T>, Error> {
         pc::rohsenow_heat_flux(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, csf, n, delta_t)
     }
     #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub fn rohsenow_excess_temperature<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, csf: T, n: T, heat_flux: T) -> Result<Estimate<T>, Error> {
+    pub(crate) fn rohsenow_excess_temperature<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, csf: T, n: T, heat_flux: T) -> Result<Estimate<T>, Error> {
         pc::rohsenow_excess_temperature(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, csf, n, heat_flux)
     }
     #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub fn zuber_critical_heat_flux<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, constant: T) -> Result<Estimate<T>, Error> {
+    pub(crate) fn zuber_critical_heat_flux<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, constant: T) -> Result<Estimate<T>, Error> {
         pc::zuber_critical_heat_flux(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, constant)
     }
     #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub fn nusselt_film_thickness<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error> {
+    pub(crate) fn nusselt_film_thickness<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error> {
         pc::nusselt_film_thickness(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, x, delta_t)
     }
     #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub fn nusselt_film_local_coefficient<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error> {
+    pub(crate) fn nusselt_film_local_coefficient<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error> {
         pc::nusselt_film_local_coefficient(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, x, delta_t)
     }
     #[expect(clippy::too_many_arguments, reason = "flat form: seven fluid properties, gravity and the case inputs")]
-    pub fn nusselt_film_condensation_plate<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, length: T, delta_t: T) -> Result<Estimate<T>, Error> {
+    pub(crate) fn nusselt_film_condensation_plate<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, length: T, delta_t: T) -> Result<Estimate<T>, Error> {
         pc::nusselt_film_condensation_plate(&Saturation { liquid_density: rl, vapour_density: rv, liquid_viscosity: ml, liquid_conductivity: kl, liquid_heat_capacity: cpl, latent_heat: hfg, surface_tension: st }, g, length, delta_t)
     }
 }
