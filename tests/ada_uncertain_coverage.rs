@@ -24,19 +24,28 @@ fn setup(tag: &str, ada_spec: &str) -> (PathBuf, PathBuf) {
 fn run(header: &PathBuf, ada: &PathBuf) -> (Option<i32>, String) {
     let root = env!("CARGO_MANIFEST_DIR");
     let out = Command::new("python3")
-        .args(["-I", &format!("{root}/tools/check_ada_uncertain_coverage.py")])
+        .args([
+            "-I",
+            &format!("{root}/tools/check_ada_uncertain_coverage.py"),
+        ])
         .arg(header)
         .arg(ada)
         .output()
         .unwrap();
-    (out.status.code(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 /// Given a header with one function (f64 and f32 forms) and an ada/ tree without it,
 /// when the script runs, then it prints the name one time and exits 1.
 #[test]
 fn a_missing_form_is_reported() {
-    let (h, a) = setup("miss", "package P is\n   function Bar (X : Real) return Real;\nend P;\n");
+    let (h, a) = setup(
+        "miss",
+        "package P is\n   function Bar (X : Real) return Real;\nend P;\n",
+    );
     assert_eq!(run(&h, &a), (Some(1), "foo_nusselt\n".to_string()));
 }
 
