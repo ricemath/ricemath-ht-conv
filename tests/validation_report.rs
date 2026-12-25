@@ -371,9 +371,10 @@ fn error_ok<T>(want: &str, got: &Result<Estimate<T>, Error>) -> bool {
     match want {
         "NoValue" => matches!(got, Err(Error::NoValue { .. })),
         "InvalidInput" => matches!(got, Err(Error::InvalidInput { .. })),
-        _ => match want.strip_prefix("InvalidInput:").unwrap_or(want) {
-            name => matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
-        },
+        _ => {
+            let name = want.strip_prefix("InvalidInput:").unwrap_or(want);
+            matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name)
+        }
     }
 }
 
@@ -559,6 +560,17 @@ fn replay_more<T: Float>() -> Named {
         seban_shimazaki_nusselt(a[0])
     });
     run!("skupinski_nusselt", rows, |_, a| skupinski_nusselt(a[0]));
+    out
+}
+
+/// The duct, entry, friction, cylinder and mixed-convection functions.
+fn replay_more_flow<T: Float>() -> Named {
+    let mut out: Named = Vec::new();
+    macro_rules! run {
+        ($name:literal, $rows:expr, $f:expr) => {
+            out.push(($name, engine::<T, _>($name, &$rows, $f)));
+        };
+    }
     let rows = load::<T>("rectangular_duct.tsv", true, p_rectangular);
     run!("rectangular_hydraulic_diameter", rows, |_, a| {
         value(rectangular_hydraulic_diameter(a[0], a[1]))
@@ -604,6 +616,12 @@ fn replay_more<T: Float>() -> Named {
     });
     // `richardson_number` is not here: its row gr = 0 is an open fault (see `NOT_IN_REPORT` in
     // `tests/validation_report_coverage.rs`).
+    out
+}
+
+/// The boiling and film condensation functions.
+fn replay_more_phase<T: Float>() -> Named {
+    let mut out: Named = Vec::new();
     let rows = load::<T>("phase_change/phase_change.tsv", false, p_phase);
     for name in [
         "condensate_flow_per_width",
@@ -629,6 +647,8 @@ fn replay_all<T: Float>() -> Named {
     let mut out = replay_internal::<T>();
     out.extend(replay_external::<T>());
     out.extend(replay_more::<T>());
+    out.extend(replay_more_flow::<T>());
+    out.extend(replay_more_phase::<T>());
     out
 }
 
