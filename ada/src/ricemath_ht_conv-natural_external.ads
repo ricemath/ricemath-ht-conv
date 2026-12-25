@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Natural_External with
@@ -20,4 +22,20 @@ is
    --  Nu=2+0.589 Ra^(1/4)/psi(0.469,4/9); flags: Ra<=1e11, Pr>=0.7.
    function Churchill_Sphere_Natural_Nusselt
      (Ra, Pr : Real_Type) return Estimate_Result;
+
+   --  Overloads for numbers with an uncertainty (see Uncertain): the closed
+   --  form gradient. The value has the bits of the plain result.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Churchill_Chu_Vertical_Plate_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Churchill_Chu_Vertical_Plate_Laminar_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Churchill_Chu_Horizontal_Cylinder_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Churchill_Sphere_Natural_Nusselt
+     (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Natural_External;

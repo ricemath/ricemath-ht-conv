@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Annulus;
+with Ricemath_Ht_Conv.Natural_External;
 
 --  Tests of more Measured forms: the rows of tests/data/uncertain_reference.tsv
 --  (value, gradient, std_dev with a relative input std_dev of 1 %), read from
@@ -12,8 +13,8 @@ procedure Uncertain_More_Tests is
    use AUnit.Assertions;
    use Ricemath_Ht_Conv;
    package An is new Ricemath_Ht_Conv.Annulus (Double);
+   package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
    subtype Real is Long_Float;
-   use An.U;
    use Ada.Numerics.Long_Elementary_Functions;
    Path : constant String := "tests/data/uncertain_reference.tsv";
 
@@ -59,17 +60,62 @@ procedure Uncertain_More_Tests is
    is (if Name = "concentric_cylinders_conductivity_ratio"
          or Name = "concentric_spheres_conductivity_ratio"
        then 3
+       elsif Name = "churchill_chu_vertical_plate_nusselt"
+         or Name = "churchill_chu_vertical_plate_laminar_nusselt"
+         or Name = "churchill_chu_horizontal_cylinder_nusselt"
+         or Name = "churchill_sphere_natural_nusselt"
+       then 2
        else 0);
 
-   function Call (Name : String; M : Real_Array) return Result;
-   function Call (Name : String; M : Real_Array) return Result is
-      function Ms (K : Positive) return Measured
-      is (Measure (M (2 * K - 1), M (2 * K)));
+   subtype Real_Array is An.U.Real_Array;
+
+   type Out_Rec is record
+      Ok    : Boolean;
+      Value : Real;
+      Sd    : Real;
+      G     : Real_Array (1 .. 3);
+   end record;
+
+   function Call (Name : String; M : Real_Array) return Out_Rec;
+   function Call (Name : String; M : Real_Array) return Out_Rec is
+      function A (K : Positive) return An.U.Measured
+      is (An.U.Measure (M (2 * K - 1), M (2 * K)));
+      function N (K : Positive) return Ne.U.Measured
+      is (Ne.U.Measure (M (2 * K - 1), M (2 * K)));
+      function Of_An (R : An.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1), R.Gradient (2), R.Gradient (3)])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0]));
+      function Of_Ne (R : Ne.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True, R.Value, R.Std_Dev, [R.Gradient (1), R.Gradient (2), 0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0]));
    begin
       if Name = "concentric_cylinders_conductivity_ratio" then
-         return An.Concentric_Cylinders_Conductivity_Ratio (Ms (1), Ms (2), Ms (3));
+         return
+           Of_An
+             (An.Concentric_Cylinders_Conductivity_Ratio
+                (A (1), A (2), A (3)));
+      elsif Name = "concentric_spheres_conductivity_ratio" then
+         return
+           Of_An
+             (An.Concentric_Spheres_Conductivity_Ratio (A (1), A (2), A (3)));
+      elsif Name = "churchill_chu_vertical_plate_nusselt" then
+         return Of_Ne (Ne.Churchill_Chu_Vertical_Plate_Nusselt (N (1), N (2)));
+      elsif Name = "churchill_chu_vertical_plate_laminar_nusselt" then
+         return
+           Of_Ne
+             (Ne.Churchill_Chu_Vertical_Plate_Laminar_Nusselt (N (1), N (2)));
+      elsif Name = "churchill_chu_horizontal_cylinder_nusselt" then
+         return
+           Of_Ne (Ne.Churchill_Chu_Horizontal_Cylinder_Nusselt (N (1), N (2)));
       else
-         return An.Concentric_Spheres_Conductivity_Ratio (Ms (1), Ms (2), Ms (3));
+         return Of_Ne (Ne.Churchill_Sphere_Natural_Nusselt (N (1), N (2)));
       end if;
    end Call;
 
@@ -93,7 +139,7 @@ begin
                Xs    : constant String := Field (Line, 2);
                Gs    : constant String := Field (Line, 4);
                Value : constant Real := Real'Value (Field (Line, 3));
-               M     : Real_Array (1 .. 2 * N);
+               M     : An.U.Real_Array (1 .. 2 * N);
                Sum   : Real := 0.0;
             begin
                for K in 1 .. N loop
@@ -101,17 +147,17 @@ begin
                   M (2 * K) := 0.01 * Item (Xs, K);
                end loop;
                declare
-                  R : constant Result := Call (Name, M);
+                  R : constant Out_Rec := Call (Name, M);
                begin
-                  Assert (R.Kind = Success, Name & " succeeds");
+                  Assert (R.Ok, Name & " succeeds");
                   Assert (Near (R.Value, Value), Name & " value");
                   for K in 1 .. N loop
                      Assert
-                       (Near (R.Gradient (K), Item (Gs, K)),
+                       (Near (R.G (K), Item (Gs, K)),
                         Name & " gradient" & Integer'Image (K));
-                     Sum := Sum + (R.Gradient (K) * M (2 * K)) ** 2;
+                     Sum := Sum + (R.G (K) * M (2 * K))**2;
                   end loop;
-                  Assert (Near (R.Std_Dev, Sqrt (Sum)), Name & " sd");
+                  Assert (Near (R.Sd, Sqrt (Sum)), Name & " sd");
                end;
                Rows := Rows + 1;
             end;
@@ -119,11 +165,14 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 4, "rows of this file");
+   Assert (Rows = 12, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio
-        (Measure (1.0E5, 1.0), Measure (0.7, 0.01), Measure (-2.0, 0.1)).Kind
+        (An.U.Measure (1.0E5, 1.0),
+         An.U.Measure (0.7, 0.01),
+         An.U.Measure (-2.0, 0.1))
+        .Kind
       = Invalid_Input,
       "annulus invalid input");
 end Uncertain_More_Tests;
