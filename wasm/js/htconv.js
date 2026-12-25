@@ -290,8 +290,6 @@ function makeFunctions(exports, names, single) {
             return call(name, args);
         };
     }
-    // The constant takes no argument, so it is not a numbered call: pi/24, rounded for f32.
-    named.zuberLargePlateConstant = () => ({ value: single ? Math.fround(Math.PI / 24) : Math.PI / 24, outOfRange: null });
     return Object.assign({ call }, named);
 }
 
