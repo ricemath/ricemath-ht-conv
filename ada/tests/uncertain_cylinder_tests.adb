@@ -1,5 +1,4 @@
 with Ada.Numerics.Long_Elementary_Functions;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Ht_Conv;
