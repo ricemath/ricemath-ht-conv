@@ -5,9 +5,10 @@ with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Natural_External;
 
---  Tests of more Measured forms: the rows of tests/data/uncertain_reference.tsv
---  (value, gradient, std_dev with a relative input std_dev of 1 %), read from
---  the file, never typed here. Each row is found by its name in Call.
+--  Tests of more Measured forms: the rows of
+--  tests/data/uncertain_reference.tsv (value, gradient, std_dev with a
+--  relative input std_dev of 1 %), read from the file, never typed here.
+--  Each row is found by its name in Call.
 
 procedure Uncertain_More_Tests is
    use AUnit.Assertions;
