@@ -20,16 +20,17 @@ def test_four_threads_equal_serial_bits() -> None:
 
 def test_import_keeps_gil_state() -> None:
     """Given a GIL off before the import, when the package is imported, then it stays off."""
-    code = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "before = check() if check else None\n"
-        "import pyrmathhtconv\n"
-        "if before is False:\n"
-        "    assert check() is False, 'the import turned the GIL on'\n"
-    )
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "check = getattr(sys, '_is_gil_enabled', None)\n"
+            "before = check() if check else None\n"
+            "import pyrmathhtconv\n"
+            "if before is False:\n"
+            "    assert check() is False, 'the import turned the GIL on'\n",
+        ],
         capture_output=True,
         text=True,
         check=False,
