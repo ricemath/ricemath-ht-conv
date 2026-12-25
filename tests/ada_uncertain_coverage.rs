@@ -118,14 +118,19 @@ fn removed_form_fails_on_a_copy() {
                 stack.push(p);
             } else if done.is_none() && p.extension().is_some_and(|x| x == "ads") {
                 let text = fs::read_to_string(&p).unwrap();
-                if let Some(i) = text.find("Measured") {
+                let hit = text.match_indices("Measured").map(|(i, _)| i).find(|&i| {
+                    let ls = text[..i].rfind('\n').map_or(0, |n| n + 1);
+                    !text[ls..i].contains("--")
+                });
+                if let Some(i) = hit {
                     let start = text[..i].rfind("function ").unwrap_or(usize::MAX);
                     if start != usize::MAX && text[start..i].find(';').is_none() {
                         let name: String = text[start + 9..]
                             .chars()
                             .take_while(|c| c.is_alphanumeric() || *c == '_')
                             .collect();
-                        let end = i + text[i..].find(';').unwrap() + 1;
+                        let r = i + text[i..].find("return").unwrap();
+                        let end = r + text[r..].find(';').unwrap() + 1;
                         let cut = format!("{}{}", &text[..start], &text[end..]);
                         fs::write(&p, cut).unwrap();
                         done = Some(name.to_lowercase());
