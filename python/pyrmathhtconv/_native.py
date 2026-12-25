@@ -80,6 +80,17 @@ def module_file() -> str | None:
     return spec.origin if spec is not None and spec.origin else None
 
 
+def _open(candidates: list[str]) -> tuple[ct.CDLL | None, OSError | None]:
+    """Return the first library that opens, or the last error."""
+    failure = None
+    for selected in candidates:
+        try:
+            return ct.CDLL(selected), None
+        except OSError as error:
+            failure = error
+    return None, failure
+
+
 def load() -> ct.CDLL:
     """Load RICEMATH_HT_CONV_LIB, `_lib/`, the repository artifact, then the pyo3 module file."""
     filename = {
@@ -99,14 +110,7 @@ def load() -> ct.CDLL:
             candidates.append(module)
         if not candidates:
             candidates = [str(default)]
-    library = None
-    failure = None
-    for selected in candidates:
-        try:
-            library = ct.CDLL(selected)
-            break
-        except OSError as error:
-            failure = error
+    library, failure = _open(candidates)
     if library is None:
         message = (
             f"Cannot load RICEMATH_HT_CONV_LIB={explicit or '(unset)'}; "
