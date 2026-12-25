@@ -403,8 +403,7 @@ func numericCases8() []numericCase {
 
 // Given valid inputs for each numerical-gradient function, when the plain, U and Propagate forms run, then nominal bits agree, omitted and identity correlation agree and exact inputs give zero standard deviation.
 func TestNumericUncertainForms(t *testing.T) {
-	var cases []numericCase
-	cases = append(cases, numericCases0()...)
+	cases := numericCases0()
 	cases = append(cases, numericCases1()...)
 	cases = append(cases, numericCases2()...)
 	cases = append(cases, numericCases3()...)
