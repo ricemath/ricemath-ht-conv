@@ -31,15 +31,24 @@ procedure Uncertain_Part2_Tests is
          if G (I) = 0.0 then
             Assert (R.Gradient (I) = 0.0, Name & " gradient" & I'Image);
          else
-            Assert (Near (R.Gradient (I), G (I)), Name & " gradient" & I'Image);
+            Assert
+              (Near (R.Gradient (I), G (I)), Name & " gradient" & I'Image);
          end if;
       end loop;
    end Row;
 
    procedure Row_L
-     (Name : String; R : L.U.Result; Plain : Real; Value : Real; G : L.U.Real_Array);
+     (Name  : String;
+      R     : L.U.Result;
+      Plain : Real;
+      Value : Real;
+      G     : L.U.Real_Array);
    procedure Row_L
-     (Name : String; R : L.U.Result; Plain : Real; Value : Real; G : L.U.Real_Array) is
+     (Name  : String;
+      R     : L.U.Result;
+      Plain : Real;
+      Value : Real;
+      G     : L.U.Real_Array) is
    begin
       Assert (R.Kind = Success, Name & " succeeds");
       Assert (R.Value = Plain, Name & " bits");
@@ -48,7 +57,8 @@ procedure Uncertain_Part2_Tests is
          if G (I) = 0.0 then
             Assert (R.Gradient (I) = 0.0, Name & " gradient" & I'Image);
          else
-            Assert (Near (R.Gradient (I), G (I)), Name & " gradient" & I'Image);
+            Assert
+              (Near (R.Gradient (I), G (I)), Name & " gradient" & I'Image);
          end if;
       end loop;
    end Row_L;
