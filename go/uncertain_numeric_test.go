@@ -6,7 +6,7 @@ import (
 )
 
 // Given valid inputs for each numerical-gradient function, when the plain, U and Propagate forms run, then nominal bits agree, omitted and identity correlation agree and exact inputs give zero standard deviation.
-func TestNumericUncertainForms(t *testing.T) { //nolint:funlen // one table of every function
+func TestNumericUncertainForms(t *testing.T) {
 	cases := []struct {
 		name  string
 		vals  []float64
