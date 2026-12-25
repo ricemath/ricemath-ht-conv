@@ -87,6 +87,123 @@ package body Ricemath_Ht_Conv.Natural_External is
             else ""));
    end Churchill_Sphere_Natural_Nusselt;
 
+   function Mixed_Convection_Nusselt
+     (Nu_Forced, Nu_Natural, Exponent : Real_Type; Assisting : Boolean)
+      return Estimate_Result
+   is
+      Ratio     : Real;
+      Power     : Real;
+      Log_Base  : Real;
+      Value     : Real;
+   begin
+      if Is_Bad (Nu_Forced, True) then
+         return Bad ("nu_forced", True);
+      elsif Is_Bad (Nu_Natural, True) then
+         return Bad ("nu_natural", True);
+      elsif Is_Bad (Exponent, False) then
+         return Bad ("exponent", False);
+      end if;
+      if Nu_Forced = Zero then
+         return
+           Finish
+             (Nu_Natural,
+              (if Outside (Exponent, 3.0, 4.0) then "exponent" else ""));
+      end if;
+      Ratio := Nu_Natural / Nu_Forced;
+      Power := Exp (Exponent * Ln (Ratio));
+      if not Assisting and then Power >= One then
+         return Finish (Zero, "");
+      end if;
+      Log_Base := (if Assisting then Ln_1P (Power) else Ln_1P (-Power));
+      Value := Nu_Forced * Exp (Log_Base / Exponent);
+      return
+        Finish
+          (Value,
+           (if Outside (Exponent, 3.0, 4.0) then "exponent" else ""));
+   end Mixed_Convection_Nusselt;
+
+   function Richardson_Number (Gr, Re : Real_Type) return Estimate_Result
+   is
+      Ri : Real;
+   begin
+      if Is_Bad (Gr, True) then
+         return Bad ("gr", True);
+      elsif Is_Bad (Re, False) then
+         return Bad ("re", False);
+      end if;
+      Ri := Gr / (Re * Re);
+      return Finish (Ri, (if Outside (Ri, 0.1, 10.0) then "ri" else ""));
+   end Richardson_Number;
+
+   function Popiel_Churchill_Vertical_Cylinder_Nusselt
+     (Ra, Pr, L_Over_D : Real_Type) return Estimate_Result
+   is
+      Fp_Result : constant Estimate_Result :=
+        Churchill_Chu_Vertical_Plate_Nusselt (Ra, Pr);
+      Gr : Real;
+      B  : Real;
+      Cc : Real;
+      Nu : Real;
+   begin
+      if Is_Bad (Ra, False) then
+         return Bad ("ra", False);
+      elsif Is_Bad (Pr, False) then
+         return Bad ("pr", False);
+      elsif Is_Bad (L_Over_D, False) then
+         return Bad ("l_over_d", False);
+      end if;
+      if Fp_Result.Kind /= Success then
+         return Fp_Result;
+      end if;
+      Gr := Ra / Pr;
+      B := C (0.0571322) + C (0.20305) * Powf (Pr, C (-0.43));
+      Cc :=
+        C (0.9165)
+        - C (0.0043) * Sqrt (Pr)
+        + C (0.01333) * Ln (Pr)
+        + C (0.0004809) / Pr;
+      Nu :=
+        Fp_Result.Value.Value
+        * (One
+           + B
+             * Powf
+                 (Sqrt (C (32.0)) * Powf (Gr, C (-0.25)) * L_Over_D, Cc));
+      return
+        Finish
+          (Nu,
+           (if Outside (Ra, 0.0, 1.0E12)
+            then "ra"
+            elsif Outside (Pr, 0.01, 100.0)
+            then "pr"
+            else ""));
+   end Popiel_Churchill_Vertical_Cylinder_Nusselt;
+
+   function Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+     (Ra, Pr : Real_Type) return Estimate_Result
+   is
+      P, Q, Hi, Lo, S : Real;
+   begin
+      if Is_Bad (Ra, False) then
+         return Bad ("ra", False);
+      elsif Is_Bad (Pr, False) then
+         return Bad ("pr", False);
+      end if;
+      P :=
+        C (0.518)
+        * Powf (Ra, C (0.25))
+        * Powf (One + Powf (C (0.559) / Pr, C (0.6)), C (-5.0 / 12.0));
+      Q := C (0.1) * Cbrt (Ra);
+      if P > Q then
+         Hi := P;
+         Lo := Q;
+      else
+         Hi := Q;
+         Lo := P;
+      end if;
+      S := Hi * Powf (One + Powf (Lo / Hi, C (15.0)), C (1.0 / 15.0));
+      return Finish (C (2.0) / Ln_1P (C (2.0) / S), "");
+   end Kuehn_Goldstein_Horizontal_Cylinder_Nusselt;
+
    Top : constant Long_Float := Long_Float'Last;
 
    --  Nu = T0 + K Ra^P / psi(A, E), or its square when Square. Hi_Ra is the

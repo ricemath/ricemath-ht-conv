@@ -23,6 +23,27 @@ is
    function Churchill_Sphere_Natural_Nusselt
      (Ra, Pr : Real_Type) return Estimate_Result;
 
+   --  Mixed convection: Nu^n = Nu_f^n + Nu_n^n (assisting) or the opposing
+   --  form. Invalid_Input: Nu_f >=0, Nu_n >=0, n >0. No_Value: opposing flow
+   --  with no positive result. Flag "exponent" outside 3 to 4.
+   function Mixed_Convection_Nusselt
+     (Nu_Forced, Nu_Natural, Exponent : Real_Type; Assisting : Boolean)
+      return Estimate_Result;
+
+   --  Richardson number Ri = Gr/Re^2. Invalid_Input: Gr >=0, Re >0.
+   --  Flag "ri" outside 0.1 to 10.
+   function Richardson_Number (Gr, Re : Real_Type) return Estimate_Result;
+
+   --  Popiel and Churchill vertical cylinder. Invalid_Input: Ra, Pr, L/D >0
+   --  (Ra >=0 checked as the plate form). Flags: "ra" above 1e12, "pr"
+   --  outside 0.01 to 100.
+   function Popiel_Churchill_Vertical_Cylinder_Nusselt
+     (Ra, Pr, L_Over_D : Real_Type) return Estimate_Result;
+
+   --  Kuehn and Goldstein horizontal cylinder. Invalid_Input: Ra >0, Pr >0.
+   function Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+     (Ra, Pr : Real_Type) return Estimate_Result;
+
    --  Overloads for numbers with an uncertainty (see Uncertain): the closed
    --  form gradient. The value has the bits of the plain result.
    package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
