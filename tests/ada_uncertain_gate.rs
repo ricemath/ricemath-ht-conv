@@ -1,5 +1,5 @@
 //! Given/When/Then checks that the Ada uncertainty tests replay `tests/data/uncertain_reference.tsv`
-//! and that the gate runs them. The Ada toolchain test run (AUnit) is a gate step; these
+//! and that the gate runs them. The Ada toolchain test run (`AUnit`) is a gate step; these
 //! tests read the sources, so they run in well under 1 second.
 
 use std::collections::BTreeSet;

@@ -89,11 +89,12 @@ begin
                P     : constant Double.Estimate_Result :=
                  (if Name = "flat_plate_turbulent_local_nusselt"
                   then Fp.Flat_Plate_Turbulent_Local_Nusselt (Re, Pr)
-                  else Fp.Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt
-                         (Re, Pr));
+                  else
+                    Fp.Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (Re, Pr));
                Sum   : constant Real :=
-                 (R.Gradient (1) * 0.01 * Re) ** 2
-                 + (R.Gradient (2) * 0.01 * Pr) ** 2;
+                 (R.Gradient (1) * 0.01 * Re)
+                 **2
+                 + (R.Gradient (2) * 0.01 * Pr)**2;
             begin
                Assert (R.Kind = Success, Name & " succeeds");
                Assert (R.Value = P.Value.Value, Name & " bits");
