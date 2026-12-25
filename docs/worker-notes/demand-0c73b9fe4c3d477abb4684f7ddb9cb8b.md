@@ -1,3 +1,0 @@
-- Plan: resolve the single conflicted file CHANGELOG.md by keeping both sides' entries, no conflict markers; commit on this branch; run only a markdown/marker check.
-- Resolved CHANGELOG.md (kept both sides' bullets, markers removed), committed. Marker check: 0 left.
-- Last line: stopping. Result COMPLETE; no code tests needed (markdown only).
