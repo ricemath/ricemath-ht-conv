@@ -490,7 +490,10 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
             return bad("must have 1 on the diagonal");
         }
         for j in 0..N {
-            if !r[i][j].is_finite() || r[i][j].partial_cmp(&r[j][i]) != Some(Ordering::Equal) || libm::fabs(r[i][j]) > 1.0 {
+            if !r[i][j].is_finite()
+                || r[i][j].partial_cmp(&r[j][i]) != Some(Ordering::Equal)
+                || libm::fabs(r[i][j]) > 1.0
+            {
                 return bad("must be symmetric with entries in [-1, 1]");
             }
         }
@@ -593,7 +596,8 @@ fn limit_warning<const N: usize>(
 }
 
 /// The analysis callback of [`engine`]: the nominal point and the covariance in, the gradients out.
-type AnalyseFn<'a, const N: usize> = dyn Fn(&[f64; N], &[[f64; N]; N]) -> Result<Analysis<N>, Error> + 'a;
+type AnalyseFn<'a, const N: usize> =
+    dyn Fn(&[f64; N], &[[f64; N]; N]) -> Result<Analysis<N>, Error> + 'a;
 
 /// The shared work of every `_u` and `_propagate` function. `strict` is the `_propagate`
 /// rule: every derivative must be finite, also of an exact input.

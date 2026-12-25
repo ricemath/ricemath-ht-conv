@@ -418,62 +418,62 @@ fn exact_propagate(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
         ("concentric_cylinders_conductivity_ratio", &[a, b, d]) => {
             concentric_cylinders_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("concentric_spheres_conductivity_ratio", &[a, b, d]) => {
             concentric_spheres_conductivity_ratio_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("churchill_bernstein_cylinder_nusselt", &[a, b]) => {
             churchill_bernstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("zukauskas_cylinder_nusselt", &[a, b, d]) => {
             zukauskas_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("whitaker_sphere_nusselt", &[a, b, d]) => {
             whitaker_sphere_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("fand_cylinder_nusselt", &[a, b]) => {
             fand_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("perkins_leppert_cylinder_nusselt", &[a, b, d]) => {
             perkins_leppert_cylinder_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("sanitjai_goldstein_cylinder_nusselt", &[a, b]) => {
             sanitjai_goldstein_cylinder_nusselt_propagate(&[a, b], &[0.0; 2], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("hollands_horizontal_enclosure_nusselt", &[a]) => {
             hollands_horizontal_enclosure_nusselt_propagate(&[a], &[0.0], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("globe_dropkin_horizontal_enclosure_nusselt", &[a, b]) => {
             globe_dropkin_horizontal_enclosure_nusselt_propagate(&[a, b], &[0.0; 2], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("catton_vertical_enclosure_nusselt", &[a, b, d]) => {
             catton_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("macgregor_emery_vertical_enclosure_nusselt", &[a, b, d]) => {
             macgregor_emery_vertical_enclosure_nusselt_propagate(&[a, b, d], &[0.0; 3], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         _ => exact_propagate_fins(name, x),
     }
@@ -485,22 +485,22 @@ fn exact_propagate_fins(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
         ("straight_fin_efficiency_adiabatic_tip", &[a]) => {
             straight_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("pin_fin_efficiency_adiabatic_tip", &[a]) => {
             pin_fin_efficiency_adiabatic_tip_propagate(&[a], &[0.0], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("straight_fin_efficiency_convective_tip", &[a, b]) => {
             straight_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         ("pin_fin_efficiency_convective_tip", &[a, b]) => {
             pin_fin_efficiency_convective_tip_propagate(&[a, b], &[0.0; 2], None)
                 .map(|p| (p.output.value, p.gradient.to_vec()))
-                    .unwrap()
+                .unwrap()
         }
         other => panic!("unknown row {other:?}"),
     }
