@@ -85,10 +85,11 @@ def targets():
         base = ROOT / folder
         if base.is_dir():
             for path in sorted(base.rglob("*.md")):
-                if not any(part in WORK_NOTES for part in [str(path.relative_to(ROOT).parent)]):
-                    out.append((path, markdown_lines))
-    for path in sorted((ROOT / "spec").glob("*.yaml")) if (ROOT / "spec").is_dir() else []:
-        out.append((path, spec_lines))
+                out.append((path, markdown_lines))
+    spec = ROOT / "spec"
+    if spec.is_dir():
+        for path in sorted(spec.glob("*.yaml")):
+            out.append((path, spec_lines))
     src = ROOT / "src"
     if src.is_dir():
         for path in sorted(src.rglob("*.rs")):
@@ -100,6 +101,9 @@ def scan(pairs):
     """Return a list of 'file:line: message' strings for all failures."""
     failures = []
     for path, reader in pairs:
+        rel_text = str(path.relative_to(ROOT))
+        if any(rel_text.startswith(note + "/") for note in WORK_NOTES):
+            continue
         for number, text in reader(path):
             for label in check_line(text):
                 rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
