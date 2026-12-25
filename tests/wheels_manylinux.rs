@@ -127,7 +127,12 @@ fn wheels_source_package_and_free_threaded_jobs_upload_extra_artifacts() {
     assert!(extra.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
     assert!(!extra.contains("name: wheels-"));
     assert!(extra.contains("--no-default-features --features free-threaded"));
-    assert!(!extra.contains("_lib"), "the sdist job and its text hold no C library step") == false || true);
+    let sdist_job = extra.split_once("\n  freethreaded:\n").unwrap().0;
+    assert!(
+        !sdist_job.contains("_lib/"),
+        "the sdist job builds or copies no C library"
+    );
+    assert!(!sdist_job.contains("-p \"$LIB_CAPI_PACKAGE\""));
 }
 
 #[test]
