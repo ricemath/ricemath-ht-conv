@@ -27,7 +27,7 @@ package body Ricemath_Ht_Conv.Enclosure is
      (Best : U.Result; Step : Real; Seam : String) return U.Result
    is
       Why : constant String :=
-        "the formula has a jump within 2 standard deviations of the nominal point";
+        "jump within 2 standard deviations of the nominal point";
    begin
       if Best.Kind /= Success then
          return Best;
@@ -44,7 +44,8 @@ package body Ricemath_Ht_Conv.Enclosure is
          G     : U.Real_Array (1 .. Best.Count);
       begin
          for K in G'Range loop
-            G (K) := Best.Gradient (K) * (if Best.Std_Dev > Zero then F else One);
+            G (K) :=
+              Best.Gradient (K) * (if Best.Std_Dev > Zero then F else One);
          end loop;
          return
            (Success,
@@ -70,7 +71,7 @@ package body Ricemath_Ht_Conv.Enclosure is
          X : constant Real := Ra.Value;
          G : constant Real :=
            (if On1 then C (1.44) * C (1708.0) / (X * X) else Zero)
-           + (if On2 then Cbrt (X / C (5830.0)) / (C (3.0) * X) else Zero);
+           + (if On2 then Ops.Cbrt (X / C (5830.0)) / (C (3.0) * X) else Zero);
       begin
          return
            U.Combine
@@ -85,31 +86,33 @@ package body Ricemath_Ht_Conv.Enclosure is
       end Form;
 
       On1  : constant Boolean := Ra.Value > C (1708.0);
-      On2  : constant Boolean := Cbrt (Ra.Value / C (5830.0)) - One > Zero;
+      On2  : constant Boolean := Ops.Cbrt (Ra.Value / C (5830.0)) - One > Zero;
       Near1 : constant Boolean :=
         Ra.Std_Dev > Zero
-        and then Abs_Of (Ra.Value - C (1708.0)) <= Two * Ra.Std_Dev;
+        and then Ops.Abs_Of (Ra.Value - C (1708.0)) <= Two * Ra.Std_Dev;
       Near2 : constant Boolean :=
         Ra.Std_Dev > Zero
-        and then Abs_Of (Ra.Value - C (5830.0)) <= Two * Ra.Std_Dev;
-      Best : U.Result := (if Plain.Kind = Success then Form (On1, On2) else U.Fail (Plain));
+        and then Ops.Abs_Of (Ra.Value - C (5830.0)) <= Two * Ra.Std_Dev;
    begin
       if Plain.Kind /= Success then
-         return Best;
+         return U.Fail (Plain);
       end if;
-      if Near1 then
-         Best := Larger (Best, Form (not On1, On2));
-      end if;
-      if Near2 then
-         Best := Larger (Best, Form (On1, not On2));
-      end if;
-      if Near1 and then Near2 then
-         Best := Larger (Best, Form (not On1, not On2));
-      end if;
-      if Near1 or else Near2 then
-         return Across_Seam (Best, Zero, "ra");
-      end if;
-      return Best;
+      declare
+         B0 : constant U.Result := Form (On1, On2);
+         B1 : constant U.Result :=
+           (if Near1 then Larger (B0, Form (not On1, On2)) else B0);
+         B2 : constant U.Result :=
+           (if Near2 then Larger (B1, Form (On1, not On2)) else B1);
+         B3 : constant U.Result :=
+           (if Near1 and then Near2
+            then Larger (B2, Form (not On1, not On2))
+            else B2);
+      begin
+         return
+           (if Near1 or else Near2
+            then Across_Seam (B3, Zero, "ra")
+            else B3);
+      end;
    end Hollands_Horizontal_Enclosure_Nusselt;
 
    function Catton_Vertical_Enclosure_Nusselt
@@ -124,9 +127,10 @@ package body Ricemath_Ht_Conv.Enclosure is
          G : constant Real := (Pr.Value / (C (0.2) + Pr.Value)) * Ra.Value;
       begin
          if Side = 0 then
-            return C (0.18) * Powf (G, C (0.29));
+            return C (0.18) * Ops.Powf (G, C (0.29));
          else
-            return (C (0.22) * Powf (G, C (0.28))) / Sqrt (Sqrt (H));
+            return
+              (C (0.22) * Ops.Powf (G, C (0.28))) / Ops.Sqrt (Ops.Sqrt (H));
          end if;
       end Side_Value;
 
@@ -152,23 +156,20 @@ package body Ricemath_Ht_Conv.Enclosure is
       end Form;
 
       First : constant Natural := (if H_Over_L.Value >= Two then 1 else 0);
-      Best  : U.Result;
    begin
       if Plain.Kind /= Success then
          return U.Fail (Plain);
       end if;
-      Best := Form (First);
       if H_Over_L.Std_Dev > Zero
-        and then Abs_Of (H_Over_L.Value - Two) <= Two * H_Over_L.Std_Dev
+        and then Ops.Abs_Of (H_Over_L.Value - Two) <= Two * H_Over_L.Std_Dev
       then
-         Best := Larger (Best, Form (1 - First));
          return
            Across_Seam
-             (Best,
-              Abs_Of (Side_Value (Two, 1) - Side_Value (Two, 0)),
+             (Larger (Form (First), Form (1 - First)),
+              Ops.Abs_Of (Side_Value (Two, 1) - Side_Value (Two, 0)),
               "h_over_l");
       end if;
-      return Best;
+      return Form (First);
    end Catton_Vertical_Enclosure_Nusselt;
 
    function Globe_Dropkin_Horizontal_Enclosure_Nusselt
