@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Internal_Laminar with
@@ -33,4 +35,12 @@ is
    --  No_Value when the result is not finite and positive.
    function Rectangular_Hydraulic_Diameter
      (Width, Height : Real_Type) return Scalar_Result;
+
+   --  Overload for numbers with an uncertainty (see Uncertain): one Measured
+   --  for Width and Height, and an optional Correlation. No range limit, so
+   --  the Note is empty.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Rectangular_Hydraulic_Diameter
+     (Width, Height : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Internal_Laminar;
