@@ -439,7 +439,7 @@ mod flat {
     macro_rules! flat {
         ($name:ident, $core:ident, [$($x:ident),*]) => {
             #[rustfmt::skip]
-            pub fn $name<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, $($x: T),*) -> Result<Estimate<T>, Error> {
+            pub(crate) fn $name<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, $($x: T),*) -> Result<Estimate<T>, Error> {
                 pc::$core(&saturation(rl, rv, ml, kl, cpl, hfg, st), g, $($x),*)
             }
         };
