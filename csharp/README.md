@@ -1,6 +1,6 @@
 # C# and .NET convection estimates
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-ht-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-conv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-conv/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-ht-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-ht-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-conv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-ht-conv/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-conv/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-ht-conv/blob/main/cobol/README.md)
 
 This library estimates how well heat moves between a surface and a fluid.
 Use it to size pipes, heaters, and coolers. Supply the flow, fluid, and shape numbers.
@@ -9,9 +9,22 @@ Most inputs and results have no unit. Geometry inputs use the same length unit t
 
 ## Install
 
-Use .NET 10 or later. The package is `RiceMath.HtConv`. It needs no other package and no
+Use .NET 10 or later. The package is `RiceMath.HtConv`; it is not on NuGet yet. It needs no other package and no
 separate C library: the package holds the C library `ricemath_ht_conv_capi` for each platform.
 The assembly calls it through source-generated P/Invoke.
+
+Until then, build it from the source. Start in a clone of the repository:
+
+```
+cargo build --release -p ricemath-ht-conv-capi
+dotnet build csharp/src/RiceMath.HtConv.csproj
+dotnet add reference csharp/src/RiceMath.HtConv.csproj
+```
+
+Set the environment variable `RICEMATH_HT_CONV_LIB` to the full path of the C library that
+`cargo build` wrote in `target/release/` (for example `libricemath_ht_conv_capi.so` on Linux).
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.HtConv
@@ -21,12 +34,6 @@ Platforms in the package (folder `runtimes/<rid>/native/`): `linux-x64`, `linux-
 `osx-arm64` and `win-x64`. The package has no library for `win-arm64`, because no release workflow
 builds that platform. On a platform that the package does not cover, set `RICEMATH_HT_CONV_LIB`
 or put the C library on the system search path.
-
-To build from a clone instead, add the project to your solution and reference it:
-
-```
-dotnet add reference csharp/src/RiceMath.HtConv.csproj
-```
 
 The assembly looks for the C library in this order:
 
