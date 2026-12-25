@@ -84,7 +84,10 @@ func TestUncertainRangeWarning(t *testing.T) {
 	if !strings.Contains(out[0].Warning.String(), "near_limit: a") || !strings.Contains(out[0].String(), "near_limit: a") {
 		t.Fatal(out[0].String())
 	}
-	out, _ = run(t, []float64{1}, []float64{1}, nil, []Analysis{Single([]float64{1})})
+	out, err = run(t, []float64{1}, []float64{1}, nil, []Analysis{Single([]float64{1})})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if out[0].Warning != nil {
 		t.Fatal("unexpected warning")
 	}

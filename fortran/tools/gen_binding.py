@@ -232,7 +232,8 @@ def uncertain_parts(funcs: list, ufuncs: dict) -> tuple[list, list, list]:
             one = f"  interface {name}; module procedure {name}, &\n      {sp}; end interface"
         gen.append(one)
         plist = [a for _, a in args] + ["result", "status", "detail", "corr"]
-        procs += ["", f"  !> {name} with measured inputs and an optional n by n correlation matrix.",
+        procs += ["",
+                  f"  !> {name} with measured inputs and an optional n by n correlation matrix.",
                   f"  subroutine {sp}({', '.join(plist)})",
                   f"    type({mt}), intent(in) :: {', '.join(reals)}"]
         if fixed:
@@ -251,11 +252,13 @@ def uncertain_parts(funcs: list, ufuncs: dict) -> tuple[list, list, list]:
 
 
 def helper_block() -> list:
-    """The abstract interfaces and the run helpers of the measured procedures."""
+    """Build the abstract interfaces and the run helpers of the measured procedures."""
     out = ["  abstract interface"]
     for k, rk in (("64", "c_double"), ("32", "c_float")):
         for v, pre, post in (("", "", ""), ("_lead", "fixed, ", ""), ("_tail", "", ", fixed")):
-            out += [f"    function prop{k}{v}({pre}value, std_dev, corr, ov, os, note, grad{post}, detail) &",
+            head = (f"    function prop{k}{v}({pre}value, std_dev, corr, ov, os, note,"
+                    f" grad{post}, detail) &")
+            out += [head,
                     "        bind(C) result(code)",
                     f"      import :: {rk}, c_int32_t, c_ptr, htconv_error_detail",
                     f"      real({rk}), intent(in) :: value(*), std_dev(*)",
@@ -266,16 +269,17 @@ def helper_block() -> list:
                 out.append("      integer(c_int32_t), value :: fixed")
             out += ["      type(htconv_error_detail), intent(inout) :: detail",
                     "      integer(c_int32_t) :: code", f"    end function prop{k}{v}"]
-    return out + ["  end interface"]
+    return [*out, "  end interface"]
 
 
 def run_procs() -> list:
-    """The helpers that call a C _propagate function (one for each precision)."""
+    """Build the helpers that call a C _propagate function (one for each precision)."""
     out = []
     for k, rk, rt in (("64", "c_double", "htconv_uncertain_result"),
                       ("32", "c_float", "htconv_uncertain_result_f32")):
-        out += ["", f"  !> Call a C _propagate function (f, f_lead or f_tail) and fill result.",
-                f"  subroutine run{k}(f, f_lead, f_tail, fixed, v, s, corr, result, status, detail)",
+        out += ["", "  !> Call a C _propagate function (f, f_lead or f_tail) and fill result.",
+                (f"  subroutine run{k}(f, f_lead, f_tail, fixed, v, s, corr, result, status,"
+                " detail)"),
                 f"    procedure(prop{k}), optional :: f",
                 f"    procedure(prop{k}_lead), optional :: f_lead",
                 f"    procedure(prop{k}_tail), optional :: f_tail",
@@ -375,6 +379,65 @@ def module(funcs: list, ufuncs: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _by_name_cases(base: list) -> list:
+    """Build the case branches of call_by_name."""
+    out: list[str] = []
+    for name, args, _ in base:
+        out.append(f"    case ('{name}')")
+        for prec in ("f64", "f32"):
+            fname = name if prec == "f64" else name + "_f32"
+            out.append("      if (.not. single) then" if prec == "f64" else "      else")
+            exprs = []
+            for k, (ct, an) in enumerate(args, 1):
+                if ct in ("double", "float"):
+                    kind = "c_double" if prec == "f64" else "c_float"
+                    exprs.append(f"real(v({k}), {kind})")
+                elif an in ("heat_flow", "layout"):
+                    exprs.append(
+                        f"merge(0_c_int32_t, 1_c_int32_t,"
+                        f" transfer(v({k}), 0_int64) == 0_int64)"
+                    )
+                elif an == "assisting":
+                    exprs.append(f"merge(1_c_int32_t, 0_c_int32_t, v({k}) /= 0.0_c_double)")
+                else:
+                    exprs.append(f"to_count(v({k}))")
+            est = "e64" if prec == "f64" else "e32"
+            out.append(f"        call {fname}( &")
+            out.extend(f"            {e}, &" for e in exprs)
+            out.extend((f"            {est}, status, detail)",
+                      f"        value = real({est}%value, c_double)",
+                      f"        out_of_range = {est}%out_of_range"))
+        out.append("      end if")
+    return out
+
+
+def _measured_cases(base: list, ufuncs: dict) -> list:
+    """Build the case branches of call_measured."""
+    out: list[str] = []
+    for name, args, _ in base:
+        if name not in ufuncs:
+            continue
+        out.append(f"    case ('{name}')")
+        for prec in ("f64", "f32"):
+            fname = name if prec == "f64" else name + "_f32"
+            ex = []
+            for k, (ct, _an) in enumerate(args, 1):
+                if ct in ("double", "float"):
+                    ex.append(f"m({k})" if prec == "f64" else f"m32({k})")
+                else:
+                    ex.append(f"int(v({k}), c_int32_t)")
+            r, c = ("r64", "corr") if prec == "f64" else ("r32", "c32")
+            out.extend(
+                (
+                    "      if (.not. single) then" if prec == "f64" else "      else",
+                    f"        call {fname}({', '.join(ex)}, &",
+                    f"            {r}, status, detail, {c})",
+                )
+            )
+        out.append("      end if")
+    return out
+
+
 def dispatch(funcs: list, ufuncs: dict) -> str:
     """Build test/replay_dispatch.f90: call any function by name with real values."""
     base = [f for f in funcs if f[2] == "f64"]
@@ -418,38 +481,14 @@ def dispatch(funcs: list, ufuncs: dict) -> str:
           "    out_of_range = 0_c_int32_t",
           "    status = 0_c_int32_t",
           "    select case (trim(name))"]
-    for name, args, _ in base:
-        a.append(f"    case ('{name}')")
-        for prec in ("f64", "f32"):
-            fname = name if prec == "f64" else name + "_f32"
-            a.append("      if (.not. single) then" if prec == "f64" else "      else")
-            exprs = []
-            for k, (ct, an) in enumerate(args, 1):
-                if ct in ("double", "float"):
-                    kind = "c_double" if prec == "f64" else "c_float"
-                    exprs.append(f"real(v({k}), {kind})")
-                elif an in ("heat_flow", "layout"):
-                    exprs.append(
-                        f"merge(0_c_int32_t, 1_c_int32_t,"
-                        f" transfer(v({k}), 0_int64) == 0_int64)"
-                    )
-                elif an == "assisting":
-                    exprs.append(f"merge(1_c_int32_t, 0_c_int32_t, v({k}) /= 0.0_c_double)")
-                else:
-                    exprs.append(f"to_count(v({k}))")
-            est = "e64" if prec == "f64" else "e32"
-            a.append(f"        call {fname}( &")
-            for e in exprs:
-                a.append(f"            {e}, &")
-            a.extend((f"            {est}, status, detail)",
-                      f"        value = real({est}%value, c_double)",
-                      f"        out_of_range = {est}%out_of_range"))
-        a.append("      end if")
+    a += _by_name_cases(base)
     a += ["    case default", "      found = .false.", "    end select",
           "  end subroutine call_by_name"]
     a += ["  !> Call the measured form of `name` (the f32 form when single is true). v holds all",
-          "  !> arguments in the plain order (a fixed choice as 0 or 1); sd holds the std_dev of each.",
-          "  subroutine call_measured(name, single, v, sd, corr, value, std_dev, note, grad, status, &",
+          ("  !> arguments in the plain order (a fixed choice as 0 or 1);"
+          " sd holds the std_dev of each."),
+          ("  subroutine call_measured(name, single, v, sd, corr, value, std_dev, note, grad,"
+          " status, &"),
           "      detail, found)",
           "    character(len=*), intent(in) :: name",
           "    logical, intent(in) :: single",
@@ -477,23 +516,7 @@ def dispatch(funcs: list, ufuncs: dict) -> str:
           "    end do",
           "    if (allocated(corr)) c32 = real(corr, c_float)",
           "    select case (trim(name))"]
-    for name, args, _ in base:
-        if name not in ufuncs:
-            continue
-        a.append(f"    case ('{name}')")
-        for prec in ("f64", "f32"):
-            fname = name if prec == "f64" else name + "_f32"
-            ex = []
-            for k, (ct, an) in enumerate(args, 1):
-                if ct in ("double", "float"):
-                    ex.append(f"m({k})" if prec == "f64" else f"m32({k})")
-                else:
-                    ex.append(f"int(v({k}), c_int32_t)")
-            a.append("      if (.not. single) then" if prec == "f64" else "      else")
-            a.append(f"        call {fname}({', '.join(ex)}, &")
-            r, c = ("r64", "corr") if prec == "f64" else ("r32", "c32")
-            a.append(f"            {r}, status, detail, {c})")
-        a.append("      end if")
+    a += _measured_cases(base, ufuncs)
     a += ["    case default", "      found = .false.", "      return",
           "    end select",
           "    if (status /= 0_c_int32_t) return",
