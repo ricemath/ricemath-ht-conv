@@ -1505,6 +1505,519 @@
       }
     },
     {
+      "id": "ROHSENOW_HEAT_FLUX",
+      "name": "ROHSENOW_HEAT_FLUX",
+      "description": "Rohsenow nucleate boiling heat flux; the error can be 100 percent.",
+      "parameters": [
+        {
+          "name": "rl",
+          "description": "Liquid density in kg/m3, finite and > 0, above the vapour density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv",
+          "description": "Vapour density in kg/m3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kl",
+          "description": "Liquid conductivity in W/(m K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cpl",
+          "description": "Liquid heat capacity in J/(kg K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hfg",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st",
+          "description": "Surface tension in N/m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "csf",
+          "description": "Surface-liquid constant Csf, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Prandtl exponent n, finite and > 0 (1.0 for water).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Excess temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROHSENOW_EXCESS_TEMPERATURE",
+      "name": "ROHSENOW_EXCESS_TEMPERATURE",
+      "description": "Rohsenow excess temperature for a required heat flux.",
+      "parameters": [
+        {
+          "name": "rl",
+          "description": "Liquid density in kg/m3, finite and > 0, above the vapour density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv",
+          "description": "Vapour density in kg/m3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kl",
+          "description": "Liquid conductivity in W/(m K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cpl",
+          "description": "Liquid heat capacity in J/(kg K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hfg",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st",
+          "description": "Surface tension in N/m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "csf",
+          "description": "Surface-liquid constant Csf, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Prandtl exponent n, finite and > 0 (1.0 for water).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flux",
+          "description": "Heat flux in W/m2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZUBER_CRITICAL_HEAT_FLUX",
+      "name": "ZUBER_CRITICAL_HEAT_FLUX",
+      "description": "Zuber critical heat flux of nucleate boiling.",
+      "parameters": [
+        {
+          "name": "rl",
+          "description": "Liquid density in kg/m3, finite and > 0, above the vapour density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv",
+          "description": "Vapour density in kg/m3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kl",
+          "description": "Liquid conductivity in W/(m K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cpl",
+          "description": "Liquid heat capacity in J/(kg K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hfg",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st",
+          "description": "Surface tension in N/m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "constant",
+          "description": "Zuber constant, finite and > 0 (0.1309 for a large flat plate).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NUSSELT_FILM_THICKNESS",
+      "name": "NUSSELT_FILM_THICKNESS",
+      "description": "Nusselt condensate film thickness at a distance from the top.",
+      "parameters": [
+        {
+          "name": "rl",
+          "description": "Liquid density in kg/m3, finite and > 0, above the vapour density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv",
+          "description": "Vapour density in kg/m3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kl",
+          "description": "Liquid conductivity in W/(m K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cpl",
+          "description": "Liquid heat capacity in J/(kg K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hfg",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st",
+          "description": "Surface tension in N/m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Distance from the top in m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Temperature difference in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NUSSELT_FILM_LOCAL_COEFFICIENT",
+      "name": "NUSSELT_FILM_LOCAL_COEFFICIENT",
+      "description": "Nusselt local film condensation coefficient.",
+      "parameters": [
+        {
+          "name": "rl",
+          "description": "Liquid density in kg/m3, finite and > 0, above the vapour density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv",
+          "description": "Vapour density in kg/m3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kl",
+          "description": "Liquid conductivity in W/(m K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cpl",
+          "description": "Liquid heat capacity in J/(kg K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hfg",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st",
+          "description": "Surface tension in N/m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Distance from the top in m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Temperature difference in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NUSSELT_FILM_CONDENSATION_PLATE",
+      "name": "NUSSELT_FILM_CONDENSATION_PLATE",
+      "description": "Nusselt mean film condensation coefficient of a vertical plate; a film Reynolds number above 30 is not flagged in a cell.",
+      "parameters": [
+        {
+          "name": "rl",
+          "description": "Liquid density in kg/m3, finite and > 0, above the vapour density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rv",
+          "description": "Vapour density in kg/m3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ml",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kl",
+          "description": "Liquid conductivity in W/(m K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cpl",
+          "description": "Liquid heat capacity in J/(kg K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hfg",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "st",
+          "description": "Surface tension in N/m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Plate height in m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Temperature difference in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONDENSATE_FLOW_PER_WIDTH",
+      "name": "CONDENSATE_FLOW_PER_WIDTH",
+      "description": "Condensate flow per metre of plate width.",
+      "parameters": [
+        {
+          "name": "mean_coefficient",
+          "description": "Mean coefficient in W/(m2 K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Temperature difference in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Plate height in m, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latent_heat",
+          "description": "Latent heat in J/kg, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FILM_REYNOLDS_NUMBER",
+      "name": "FILM_REYNOLDS_NUMBER",
+      "description": "Film Reynolds number of a condensate flow.",
+      "parameters": [
+        {
+          "name": "flow",
+          "description": "Flow per width in kg/(m s), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "liquid_viscosity",
+          "description": "Liquid viscosity in Pa s, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INCLINED_PLATE_GRAVITY",
+      "name": "INCLINED_PLATE_GRAVITY",
+      "description": "Gravity along an inclined plate, g cos(angle).",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Gravity in m/s2, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Angle from the vertical in rad, finite, from 0 up to but not including pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO_U",
       "name": "CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO_U",
       "description": "Effective conductivity ratio between concentric cylinders. The inputs are measured: the result is a row of value, std_dev and note.",

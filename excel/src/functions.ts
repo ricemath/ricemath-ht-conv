@@ -679,3 +679,231 @@ export function annular_fin_efficiency_convective_tip(
     () => engine().f64.annularFinEfficiencyConvectiveTip(inner_mr, outer_mr, tip_parameter).value,
   );
 }
+
+/**
+ * Rohsenow nucleate boiling heat flux; the error can be 100 percent.
+ * @customfunction ROHSENOW_HEAT_FLUX
+ * @param rl Liquid density in kg/m3, finite and > 0, above the vapour density.
+ * @param rv Vapour density in kg/m3, finite and > 0.
+ * @param ml Liquid viscosity in Pa s, finite and > 0.
+ * @param kl Liquid conductivity in W/(m K), finite and > 0.
+ * @param cpl Liquid heat capacity in J/(kg K), finite and > 0.
+ * @param hfg Latent heat in J/kg, finite and > 0.
+ * @param st Surface tension in N/m, finite and > 0.
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param csf Surface-liquid constant Csf, finite and > 0.
+ * @param n Prandtl exponent n, finite and > 0 (1.0 for water).
+ * @param delta_t Excess temperature in K, finite and > 0.
+ * @returns Heat flux in W/m2.
+ */
+export function rohsenow_heat_flux(
+  rl: number,
+  rv: number,
+  ml: number,
+  kl: number,
+  cpl: number,
+  hfg: number,
+  st: number,
+  g: number,
+  csf: number,
+  n: number,
+  delta_t: number,
+): number {
+  return call(() => engine().f64.rohsenowHeatFlux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t).value);
+}
+
+/**
+ * Rohsenow excess temperature for a required heat flux.
+ * @customfunction ROHSENOW_EXCESS_TEMPERATURE
+ * @param rl Liquid density in kg/m3, finite and > 0, above the vapour density.
+ * @param rv Vapour density in kg/m3, finite and > 0.
+ * @param ml Liquid viscosity in Pa s, finite and > 0.
+ * @param kl Liquid conductivity in W/(m K), finite and > 0.
+ * @param cpl Liquid heat capacity in J/(kg K), finite and > 0.
+ * @param hfg Latent heat in J/kg, finite and > 0.
+ * @param st Surface tension in N/m, finite and > 0.
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param csf Surface-liquid constant Csf, finite and > 0.
+ * @param n Prandtl exponent n, finite and > 0 (1.0 for water).
+ * @param heat_flux Heat flux in W/m2, finite and > 0.
+ * @returns Excess temperature in K.
+ */
+export function rohsenow_excess_temperature(
+  rl: number,
+  rv: number,
+  ml: number,
+  kl: number,
+  cpl: number,
+  hfg: number,
+  st: number,
+  g: number,
+  csf: number,
+  n: number,
+  heat_flux: number,
+): number {
+  return call(() => engine().f64.rohsenowExcessTemperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux).value);
+}
+
+/**
+ * Zuber critical heat flux of nucleate boiling.
+ * @customfunction ZUBER_CRITICAL_HEAT_FLUX
+ * @param rl Liquid density in kg/m3, finite and > 0, above the vapour density.
+ * @param rv Vapour density in kg/m3, finite and > 0.
+ * @param ml Liquid viscosity in Pa s, finite and > 0.
+ * @param kl Liquid conductivity in W/(m K), finite and > 0.
+ * @param cpl Liquid heat capacity in J/(kg K), finite and > 0.
+ * @param hfg Latent heat in J/kg, finite and > 0.
+ * @param st Surface tension in N/m, finite and > 0.
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param constant Zuber constant, finite and > 0 (0.1309 for a large flat plate).
+ * @returns Critical heat flux in W/m2.
+ */
+export function zuber_critical_heat_flux(
+  rl: number,
+  rv: number,
+  ml: number,
+  kl: number,
+  cpl: number,
+  hfg: number,
+  st: number,
+  g: number,
+  constant: number,
+): number {
+  return call(() => engine().f64.zuberCriticalHeatFlux(rl, rv, ml, kl, cpl, hfg, st, g, constant).value);
+}
+
+/**
+ * Nusselt condensate film thickness at a distance from the top.
+ * @customfunction NUSSELT_FILM_THICKNESS
+ * @param rl Liquid density in kg/m3, finite and > 0, above the vapour density.
+ * @param rv Vapour density in kg/m3, finite and > 0.
+ * @param ml Liquid viscosity in Pa s, finite and > 0.
+ * @param kl Liquid conductivity in W/(m K), finite and > 0.
+ * @param cpl Liquid heat capacity in J/(kg K), finite and > 0.
+ * @param hfg Latent heat in J/kg, finite and > 0.
+ * @param st Surface tension in N/m, finite and > 0.
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param x Distance from the top in m, finite and > 0.
+ * @param delta_t Temperature difference in K, finite and > 0.
+ * @returns Film thickness in m.
+ */
+export function nusselt_film_thickness(
+  rl: number,
+  rv: number,
+  ml: number,
+  kl: number,
+  cpl: number,
+  hfg: number,
+  st: number,
+  g: number,
+  x: number,
+  delta_t: number,
+): number {
+  return call(() => engine().f64.nusseltFilmThickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t).value);
+}
+
+/**
+ * Nusselt local film condensation coefficient.
+ * @customfunction NUSSELT_FILM_LOCAL_COEFFICIENT
+ * @param rl Liquid density in kg/m3, finite and > 0, above the vapour density.
+ * @param rv Vapour density in kg/m3, finite and > 0.
+ * @param ml Liquid viscosity in Pa s, finite and > 0.
+ * @param kl Liquid conductivity in W/(m K), finite and > 0.
+ * @param cpl Liquid heat capacity in J/(kg K), finite and > 0.
+ * @param hfg Latent heat in J/kg, finite and > 0.
+ * @param st Surface tension in N/m, finite and > 0.
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param x Distance from the top in m, finite and > 0.
+ * @param delta_t Temperature difference in K, finite and > 0.
+ * @returns Local coefficient in W/(m2 K).
+ */
+export function nusselt_film_local_coefficient(
+  rl: number,
+  rv: number,
+  ml: number,
+  kl: number,
+  cpl: number,
+  hfg: number,
+  st: number,
+  g: number,
+  x: number,
+  delta_t: number,
+): number {
+  return call(() => engine().f64.nusseltFilmLocalCoefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t).value);
+}
+
+/**
+ * Nusselt mean film condensation coefficient of a vertical plate; a film Reynolds number above 30 is not flagged in a cell.
+ * @customfunction NUSSELT_FILM_CONDENSATION_PLATE
+ * @param rl Liquid density in kg/m3, finite and > 0, above the vapour density.
+ * @param rv Vapour density in kg/m3, finite and > 0.
+ * @param ml Liquid viscosity in Pa s, finite and > 0.
+ * @param kl Liquid conductivity in W/(m K), finite and > 0.
+ * @param cpl Liquid heat capacity in J/(kg K), finite and > 0.
+ * @param hfg Latent heat in J/kg, finite and > 0.
+ * @param st Surface tension in N/m, finite and > 0.
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param length Plate height in m, finite and > 0.
+ * @param delta_t Temperature difference in K, finite and > 0.
+ * @returns Mean coefficient in W/(m2 K).
+ */
+export function nusselt_film_condensation_plate(
+  rl: number,
+  rv: number,
+  ml: number,
+  kl: number,
+  cpl: number,
+  hfg: number,
+  st: number,
+  g: number,
+  length: number,
+  delta_t: number,
+): number {
+  return call(() => engine().f64.nusseltFilmCondensationPlate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t).value);
+}
+
+/**
+ * Condensate flow per metre of plate width.
+ * @customfunction CONDENSATE_FLOW_PER_WIDTH
+ * @param mean_coefficient Mean coefficient in W/(m2 K), finite and > 0.
+ * @param delta_t Temperature difference in K, finite and > 0.
+ * @param length Plate height in m, finite and > 0.
+ * @param latent_heat Latent heat in J/kg, finite and > 0.
+ * @returns Flow per width in kg/(m s).
+ */
+export function condensate_flow_per_width(
+  mean_coefficient: number,
+  delta_t: number,
+  length: number,
+  latent_heat: number,
+): number {
+  return call(() => engine().f64.condensateFlowPerWidth(mean_coefficient, delta_t, length, latent_heat).value);
+}
+
+/**
+ * Film Reynolds number of a condensate flow.
+ * @customfunction FILM_REYNOLDS_NUMBER
+ * @param flow Flow per width in kg/(m s), finite and > 0.
+ * @param liquid_viscosity Liquid viscosity in Pa s, finite and > 0.
+ * @returns Dimensionless film Reynolds number, 4 flow / viscosity.
+ */
+export function film_reynolds_number(
+  flow: number,
+  liquid_viscosity: number,
+): number {
+  return call(() => engine().f64.filmReynoldsNumber(flow, liquid_viscosity).value);
+}
+
+/**
+ * Gravity along an inclined plate, g cos(angle).
+ * @customfunction INCLINED_PLATE_GRAVITY
+ * @param g Gravity in m/s2, finite and > 0.
+ * @param angle Angle from the vertical in rad, finite, from 0 up to but not including pi/2.
+ * @returns Effective gravity in m/s2.
+ */
+export function inclined_plate_gravity(
+  g: number,
+  angle: number,
+): number {
+  return call(() => engine().f64.inclinedPlateGravity(g, angle).value);
+}
