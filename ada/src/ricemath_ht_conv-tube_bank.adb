@@ -175,10 +175,9 @@ package body Ricemath_Ht_Conv.Tube_Bank is
    end Tube_Bank_Max_Velocity_Ratio;
 
    function Tube_Bank_Max_Velocity_Ratio
-     (Layout                : Tube_Layout;
-      St_Over_D, Sl_Over_D  : U.Measured;
-      Corr                  : U.Correlation := U.No_Correlation)
-      return U.Result
+     (Layout               : Tube_Layout;
+      St_Over_D, Sl_Over_D : U.Measured;
+      Corr                 : U.Correlation := U.No_Correlation) return U.Result
    is
       Plain : constant Estimate_Result :=
         Tube_Bank_Max_Velocity_Ratio
@@ -188,16 +187,16 @@ package body Ricemath_Ht_Conv.Tube_Bank is
          return U.Fail (Plain);
       end if;
       declare
-         St   : constant Real := St_Over_D.Value;
-         Sl   : constant Real := Sl_Over_D.Value;
-         Gap  : constant Real := St - One;
-         By_T : constant U.Real_Array := [-One / (Gap * Gap), Zero];
+         St    : constant Real := St_Over_D.Value;
+         Sl    : constant Real := Sl_Over_D.Value;
+         Gap   : constant Real := St - One;
+         By_T  : constant U.Real_Array := [-One / (Gap * Gap), Zero];
          Names : constant String := "st_over_d,longitudinal_pitch";
-         Sd   : constant U.Real_Array :=
+         Sd    : constant U.Real_Array :=
            [St_Over_D.Std_Dev, Sl_Over_D.Std_Dev];
-         Low  : constant U.Real_Array := [One, -Max];
-         High : constant U.Real_Array := [Max, Max];
-         Inp  : constant U.Real_Array := [St, Sl];
+         Low   : constant U.Real_Array := [One, -Max];
+         High  : constant U.Real_Array := [Max, Max];
+         Inp   : constant U.Real_Array := [St, Sl];
       begin
          if Layout = Aligned then
             return
@@ -210,10 +209,8 @@ package body Ricemath_Ht_Conv.Tube_Bank is
             By_D : constant U.Real_Array :=
               [One / Gd - St * (St / (Two * D)) / (Gd * Gd),
                -St * (Two * Sl / D) / (Gd * Gd)];
-            Own  : constant U.Real_Array :=
-              (if Gd < Gap then By_D else By_T);
-            Oth  : constant U.Real_Array :=
-              (if Gd < Gap then By_T else By_D);
+            Own  : constant U.Real_Array := (if Gd < Gap then By_D else By_T);
+            Oth  : constant U.Real_Array := (if Gd < Gap then By_T else By_D);
             Gg   : constant U.Real_Array :=
               [St / (Two * D) - One, Two * Sl / D];
             R1   : constant U.Result :=
@@ -231,7 +228,10 @@ package body Ricemath_Ht_Conv.Tube_Bank is
                for J in 1 .. 2 loop
                   Var :=
                     Var
-                    + Gg (I) * Gg (J) * Sd (I) * Sd (J)
+                    + Gg (I)
+                      * Gg (J)
+                      * Sd (I)
+                      * Sd (J)
                       * (if Corr'Length = 0
                          then (if I = J then One else Zero)
                          else Corr (Corr'First + (I - 1) * 2 + J - 1));

@@ -9,3 +9,4 @@ Start: run gate to find the Ada regression test failure, fix it.
 - 2026-12-25T07:07:21Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: docs/worker-notes/demand-e0afaedcabf846daac31ce7d446c4814.md.
 - 2026-12-25T07:08:22Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: docs/worker-notes/demand-e0afaedcabf846daac31ce7d446c4814.md.
 - 2026-12-25T07:09:23Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: docs/worker-notes/demand-e0afaedcabf846daac31ce7d446c4814.md.
+formatted 6 ada files with gnatformat (gate fmt failure)

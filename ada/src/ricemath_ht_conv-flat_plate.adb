@@ -50,80 +50,126 @@ package body Ricemath_Ht_Conv.Flat_Plate is
       return U.Result
    is (Power_Law
          (Flat_Plate_Laminar_Local_Nusselt (Re.Value, Pr.Value),
-          Re, Pr, 0.5, -Top, 5.0E5, Top, Corr));
+          Re,
+          Pr,
+          0.5,
+          -Top,
+          5.0E5,
+          Top,
+          Corr));
 
    function Flat_Plate_Laminar_Average_Nusselt
      (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is (Power_Law
          (Flat_Plate_Laminar_Average_Nusselt (Re.Value, Pr.Value),
-          Re, Pr, 0.5, -Top, 5.0E5, Top, Corr));
+          Re,
+          Pr,
+          0.5,
+          -Top,
+          5.0E5,
+          Top,
+          Corr));
 
    function Flat_Plate_Laminar_Heat_Flux_Local_Nusselt
      (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is (Power_Law
          (Flat_Plate_Laminar_Heat_Flux_Local_Nusselt (Re.Value, Pr.Value),
-          Re, Pr, 0.5, -Top, 5.0E5, Top, Corr));
+          Re,
+          Pr,
+          0.5,
+          -Top,
+          5.0E5,
+          Top,
+          Corr));
 
    function Flat_Plate_Turbulent_Local_Nusselt
      (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is (Power_Law
          (Flat_Plate_Turbulent_Local_Nusselt (Re.Value, Pr.Value),
-          Re, Pr, 0.8, 5.0E5, 1.0E8, 60.0, Corr));
+          Re,
+          Pr,
+          0.8,
+          5.0E5,
+          1.0E8,
+          60.0,
+          Corr));
 
    function Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt
      (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is (Power_Law
          (Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt (Re.Value, Pr.Value),
-          Re, Pr, 0.8, 5.0E5, 1.0E8, 60.0, Corr));
+          Re,
+          Pr,
+          0.8,
+          5.0E5,
+          1.0E8,
+          60.0,
+          Corr));
 
    --  Gradient of (1-r^p)^q: -p q r^(p-1) f/(1-r^p).
    function Unheated
      (Plain : Scalar_Result; R : U.Measured; P, Q : Long_Float)
       return U.Result;
    function Unheated
-     (Plain : Scalar_Result; R : U.Measured; P, Q : Long_Float)
-      return U.Result is
+     (Plain : Scalar_Result; R : U.Measured; P, Q : Long_Float) return U.Result
+   is
    begin
       case Plain.Kind is
          when Success       =>
             declare
-               F : constant Real := Plain.Value;
+               F  : constant Real := Plain.Value;
                Rp : constant Real := Ops.Powf (R.Value, C (P));
-               G : constant Real :=
+               G  : constant Real :=
                  (if R.Value = Zero
                   then Zero
                   else -(C (P * Q) * Rp / R.Value) * F / (One - Rp));
             begin
                return
                  U.Combine
-                   (F, "xi_over_x", [R.Value], [R.Std_Dev],
-                    [-C (Long_Float'Last)], [One], [G], U.No_Correlation);
+                   (F,
+                    "xi_over_x",
+                    [R.Value],
+                    [R.Std_Dev],
+                    [-C (Long_Float'Last)],
+                    [One],
+                    [G],
+                    U.No_Correlation);
             end;
 
          when Invalid_Input =>
             return
               U.Fail
-                ((Invalid_Input, Plain.Name_Length, Plain.Reason_Length,
+                ((Invalid_Input,
+                  Plain.Name_Length,
+                  Plain.Reason_Length,
                   Plain.Fault));
 
          when others        =>
             return
               U.Fail
-                ((No_Value, Plain.Name_Length, Plain.Reason_Length,
+                ((No_Value,
+                  Plain.Name_Length,
+                  Plain.Reason_Length,
                   Plain.Fault));
       end case;
    end Unheated;
 
-   function Unheated_Start_Laminar_Factor (Xi_Over_X : U.Measured)
-      return U.Result
-   is (Unheated (Unheated_Start_Laminar_Factor (Xi_Over_X.Value),
-                 Xi_Over_X, 0.75, -1.0 / 3.0));
-   function Unheated_Start_Turbulent_Factor (Xi_Over_X : U.Measured)
-      return U.Result
-   is (Unheated (Unheated_Start_Turbulent_Factor (Xi_Over_X.Value),
-                 Xi_Over_X, 0.9, -1.0 / 9.0));
+   function Unheated_Start_Laminar_Factor
+     (Xi_Over_X : U.Measured) return U.Result
+   is (Unheated
+         (Unheated_Start_Laminar_Factor (Xi_Over_X.Value),
+          Xi_Over_X,
+          0.75,
+          -1.0 / 3.0));
+   function Unheated_Start_Turbulent_Factor
+     (Xi_Over_X : U.Measured) return U.Result
+   is (Unheated
+         (Unheated_Start_Turbulent_Factor (Xi_Over_X.Value),
+          Xi_Over_X,
+          0.9,
+          -1.0 / 9.0));
 end Ricemath_Ht_Conv.Flat_Plate;

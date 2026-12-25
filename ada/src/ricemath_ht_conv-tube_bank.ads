@@ -47,8 +47,8 @@ is
    --  "near_limit: longitudinal_pitch". St_Over_D near 1 is flagged too.
    package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
    function Tube_Bank_Max_Velocity_Ratio
-     (Layout                : Tube_Layout;
-      St_Over_D, Sl_Over_D  : U.Measured;
-      Corr                  : U.Correlation := U.No_Correlation)
+     (Layout               : Tube_Layout;
+      St_Over_D, Sl_Over_D : U.Measured;
+      Corr                 : U.Correlation := U.No_Correlation)
       return U.Result;
 end Ricemath_Ht_Conv.Tube_Bank;

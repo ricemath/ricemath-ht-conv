@@ -81,8 +81,8 @@ is
       return U.Result;
    --  The factor (1-r^p)^q with r in [0,1): near_limit: xi_over_x when
    --  r + 2 Std_Dev reaches 1.
-   function Unheated_Start_Laminar_Factor (Xi_Over_X : U.Measured)
-      return U.Result;
-   function Unheated_Start_Turbulent_Factor (Xi_Over_X : U.Measured)
-      return U.Result;
+   function Unheated_Start_Laminar_Factor
+     (Xi_Over_X : U.Measured) return U.Result;
+   function Unheated_Start_Turbulent_Factor
+     (Xi_Over_X : U.Measured) return U.Result;
 end Ricemath_Ht_Conv.Flat_Plate;

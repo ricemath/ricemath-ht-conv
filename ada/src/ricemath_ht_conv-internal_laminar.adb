@@ -187,9 +187,9 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
            (case P.Kind is
               when Invalid_Input =>
                 (Invalid_Input, P.Name_Length, P.Reason_Length, 0, 0, P.Fault),
-              when No_Value =>
+              when No_Value      =>
                 (No_Value, P.Name_Length, P.Reason_Length, 0, 0, P.Fault),
-              when others =>
+              when others        =>
                 (Out_Of_Range, P.Name_Length, P.Reason_Length, 0, 0, P.Fault));
       end if;
       declare

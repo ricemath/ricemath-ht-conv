@@ -107,11 +107,14 @@ begin
 
    --  Correlated case: full gradient and the correlation matrix.
    declare
-      R : constant L.U.Result :=
+      R   : constant L.U.Result :=
         L.Rectangular_Hydraulic_Diameter
           (ML (1.0, 0.01), ML (3.0, 0.02), [1.0, 0.5, 0.5, 1.0]);
       Var : constant Real :=
-        1.125 * 1.125 * 0.01 * 0.01
+        1.125
+        * 1.125
+        * 0.01
+        * 0.01
         + 0.125 * 0.125 * 0.02 * 0.02
         + 2.0 * 0.5 * 1.125 * 0.125 * 0.01 * 0.02;
    begin
@@ -158,31 +161,32 @@ begin
    declare
       function MF (V, S : Real) return FP.U.Measured
       is (FP.U.Measure (V, S));
-      R : constant FP.U.Result :=
+      R   : constant FP.U.Result :=
         FP.Flat_Plate_Laminar_Local_Nusselt (MF (1.0E5, 0.0), MF (0.7, 0.0));
-      A : constant FP.U.Result :=
-        FP.Flat_Plate_Laminar_Average_Nusselt
-          (MF (2.0E4, 0.0), MF (7.0, 0.0));
-      H : constant FP.U.Result :=
+      A   : constant FP.U.Result :=
+        FP.Flat_Plate_Laminar_Average_Nusselt (MF (2.0E4, 0.0), MF (7.0, 0.0));
+      H   : constant FP.U.Result :=
         FP.Flat_Plate_Laminar_Heat_Flux_Local_Nusselt
           (MF (1.0E5, 0.0), MF (0.7, 0.0));
-      Cr : constant FP.U.Result :=
+      Cr  : constant FP.U.Result :=
         FP.Flat_Plate_Laminar_Local_Nusselt
           (MF (1.0E5, 100.0), MF (0.7, 0.01), [1.0, 0.5, 0.5, 1.0]);
-      Nr : constant FP.U.Result :=
+      Nr  : constant FP.U.Result :=
         FP.Flat_Plate_Laminar_Local_Nusselt
           (MF (4.99E5, 1.0E3), MF (0.7, 0.0));
-      G1 : constant Real := 0.0004660946321880655;
-      G2 : constant Real := 44.389964970291955;
+      G1  : constant Real := 0.0004660946321880655;
+      G2  : constant Real := 44.389964970291955;
       Var : constant Real :=
-        G1 * G1 * 1.0E4
+        G1
+        * G1
+        * 1.0E4
         + G2 * G2 * 1.0E-4
         + 2.0 * 0.5 * G1 * G2 * 100.0 * 0.01;
    begin
       Assert (R.Kind = Success, "fp success");
       Assert
-        (R.Value = FP.Flat_Plate_Laminar_Local_Nusselt
-           (1.0E5, 0.7).Value.Value,
+        (R.Value
+         = FP.Flat_Plate_Laminar_Local_Nusselt (1.0E5, 0.7).Value.Value,
          "fp bits");
       Assert (Near (R.Value, 93.2189264376131), "fp value");
       Assert (Near (R.Gradient (1), G1), "fp g1");
