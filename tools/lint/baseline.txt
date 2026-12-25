@@ -8,3 +8,6 @@ capi/tests/uncertain_calls.c 5
 go/uncertain_numeric_test.go 1
 go/uncertain_ports_numeric_test.go 1
 excel-xll/src/xll.c 1
+capi/src/lib.rs 1
+capi/tests/phase_change.rs 2
+python/pyo3/src/lib.rs 1
