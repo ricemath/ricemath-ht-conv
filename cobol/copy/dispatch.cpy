@@ -135,6 +135,201 @@
                    RETURNING WS-STATUS
                MOVE EST32-VALUE TO WS-WIDE
                MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "rohsenow_heat_flux"
+               CALL "rm_htconv_rohsenow_heat_flux"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4) BY VALUE ARG-D(5) BY VALUE ARG-D(6) BY VALUE ARG-D(7) BY VALUE ARG-D(8) BY VALUE ARG-D(9) BY VALUE ARG-D(10) BY VALUE ARG-D(11)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "rohsenow_heat_flux"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               MOVE ARG-D(5) TO F32-ARG(5)
+               MOVE ARG-D(6) TO F32-ARG(6)
+               MOVE ARG-D(7) TO F32-ARG(7)
+               MOVE ARG-D(8) TO F32-ARG(8)
+               MOVE ARG-D(9) TO F32-ARG(9)
+               MOVE ARG-D(10) TO F32-ARG(10)
+               MOVE ARG-D(11) TO F32-ARG(11)
+               CALL "rm_htconv_rohsenow_heat_flux_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4) BY VALUE F32-ARG(5) BY VALUE F32-ARG(6) BY VALUE F32-ARG(7) BY VALUE F32-ARG(8) BY VALUE F32-ARG(9) BY VALUE F32-ARG(10) BY VALUE F32-ARG(11)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "rohsenow_excess_temperature"
+               CALL "rm_htconv_rohsenow_excess_temperature"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4) BY VALUE ARG-D(5) BY VALUE ARG-D(6) BY VALUE ARG-D(7) BY VALUE ARG-D(8) BY VALUE ARG-D(9) BY VALUE ARG-D(10) BY VALUE ARG-D(11)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "rohsenow_excess_temperature"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               MOVE ARG-D(5) TO F32-ARG(5)
+               MOVE ARG-D(6) TO F32-ARG(6)
+               MOVE ARG-D(7) TO F32-ARG(7)
+               MOVE ARG-D(8) TO F32-ARG(8)
+               MOVE ARG-D(9) TO F32-ARG(9)
+               MOVE ARG-D(10) TO F32-ARG(10)
+               MOVE ARG-D(11) TO F32-ARG(11)
+               CALL "rm_htconv_rohsenow_excess_temperature_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4) BY VALUE F32-ARG(5) BY VALUE F32-ARG(6) BY VALUE F32-ARG(7) BY VALUE F32-ARG(8) BY VALUE F32-ARG(9) BY VALUE F32-ARG(10) BY VALUE F32-ARG(11)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "zuber_critical_heat_flux"
+               CALL "rm_htconv_zuber_critical_heat_flux"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4) BY VALUE ARG-D(5) BY VALUE ARG-D(6) BY VALUE ARG-D(7) BY VALUE ARG-D(8) BY VALUE ARG-D(9)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "zuber_critical_heat_flux"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               MOVE ARG-D(5) TO F32-ARG(5)
+               MOVE ARG-D(6) TO F32-ARG(6)
+               MOVE ARG-D(7) TO F32-ARG(7)
+               MOVE ARG-D(8) TO F32-ARG(8)
+               MOVE ARG-D(9) TO F32-ARG(9)
+               CALL "rm_htconv_zuber_critical_heat_flux_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4) BY VALUE F32-ARG(5) BY VALUE F32-ARG(6) BY VALUE F32-ARG(7) BY VALUE F32-ARG(8) BY VALUE F32-ARG(9)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "nusselt_film_thickness"
+               CALL "rm_htconv_nusselt_film_thickness"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4) BY VALUE ARG-D(5) BY VALUE ARG-D(6) BY VALUE ARG-D(7) BY VALUE ARG-D(8) BY VALUE ARG-D(9) BY VALUE ARG-D(10)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "nusselt_film_thickness"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               MOVE ARG-D(5) TO F32-ARG(5)
+               MOVE ARG-D(6) TO F32-ARG(6)
+               MOVE ARG-D(7) TO F32-ARG(7)
+               MOVE ARG-D(8) TO F32-ARG(8)
+               MOVE ARG-D(9) TO F32-ARG(9)
+               MOVE ARG-D(10) TO F32-ARG(10)
+               CALL "rm_htconv_nusselt_film_thickness_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4) BY VALUE F32-ARG(5) BY VALUE F32-ARG(6) BY VALUE F32-ARG(7) BY VALUE F32-ARG(8) BY VALUE F32-ARG(9) BY VALUE F32-ARG(10)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "nusselt_film_local_coefficient"
+               CALL "rm_htconv_nusselt_film_local_coefficient"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4) BY VALUE ARG-D(5) BY VALUE ARG-D(6) BY VALUE ARG-D(7) BY VALUE ARG-D(8) BY VALUE ARG-D(9) BY VALUE ARG-D(10)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "nusselt_film_local_coefficient"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               MOVE ARG-D(5) TO F32-ARG(5)
+               MOVE ARG-D(6) TO F32-ARG(6)
+               MOVE ARG-D(7) TO F32-ARG(7)
+               MOVE ARG-D(8) TO F32-ARG(8)
+               MOVE ARG-D(9) TO F32-ARG(9)
+               MOVE ARG-D(10) TO F32-ARG(10)
+               CALL "rm_htconv_nusselt_film_local_coefficient_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4) BY VALUE F32-ARG(5) BY VALUE F32-ARG(6) BY VALUE F32-ARG(7) BY VALUE F32-ARG(8) BY VALUE F32-ARG(9) BY VALUE F32-ARG(10)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "nusselt_film_condensation_plate"
+               CALL "rm_htconv_nusselt_film_condensation_plate"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4) BY VALUE ARG-D(5) BY VALUE ARG-D(6) BY VALUE ARG-D(7) BY VALUE ARG-D(8) BY VALUE ARG-D(9) BY VALUE ARG-D(10)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "nusselt_film_condensation_plate"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               MOVE ARG-D(5) TO F32-ARG(5)
+               MOVE ARG-D(6) TO F32-ARG(6)
+               MOVE ARG-D(7) TO F32-ARG(7)
+               MOVE ARG-D(8) TO F32-ARG(8)
+               MOVE ARG-D(9) TO F32-ARG(9)
+               MOVE ARG-D(10) TO F32-ARG(10)
+               CALL "rm_htconv_nusselt_film_condensation_plate_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4) BY VALUE F32-ARG(5) BY VALUE F32-ARG(6) BY VALUE F32-ARG(7) BY VALUE F32-ARG(8) BY VALUE F32-ARG(9) BY VALUE F32-ARG(10)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "condensate_flow_per_width"
+               CALL "rm_htconv_condensate_flow_per_width"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2) BY VALUE ARG-D(3) BY VALUE ARG-D(4)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "condensate_flow_per_width"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               MOVE ARG-D(3) TO F32-ARG(3)
+               MOVE ARG-D(4) TO F32-ARG(4)
+               CALL "rm_htconv_condensate_flow_per_width_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2) BY VALUE F32-ARG(3) BY VALUE F32-ARG(4)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "film_reynolds_number"
+               CALL "rm_htconv_film_reynolds_number"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "film_reynolds_number"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_film_reynolds_number_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f64" AND WS-NAME = "inclined_plate_gravity"
+               CALL "rm_htconv_inclined_plate_gravity"
+                   USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)
+                   BY REFERENCE HTCONV-ESTIMATE HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST-VALUE TO WS-WIDE
+               MOVE EST-OUT-OF-RANGE TO WS-RANGE
+             WHEN WS-PREC = "f32" AND WS-NAME = "inclined_plate_gravity"
+               MOVE ARG-D(1) TO F32-ARG(1)
+               MOVE ARG-D(2) TO F32-ARG(2)
+               CALL "rm_htconv_inclined_plate_gravity_f32"
+                   USING BY VALUE F32-ARG(1) BY VALUE F32-ARG(2)
+                   BY REFERENCE HTCONV-ESTIMATE-F32 HTCONV-ERROR-DETAIL
+                   RETURNING WS-STATUS
+               MOVE EST32-VALUE TO WS-WIDE
+               MOVE EST32-OUT-OF-RANGE TO WS-RANGE
              WHEN WS-PREC = "f64" AND WS-NAME = "flat_plate_laminar_local_nusselt"
                CALL "rm_htconv_flat_plate_laminar_local_nusselt"
                    USING BY VALUE ARG-D(1) BY VALUE ARG-D(2)

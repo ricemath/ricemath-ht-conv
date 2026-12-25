@@ -235,6 +235,204 @@ static int32_t call_sieder_tate_laminar_nusselt_f32(const double *a, double *val
     }
     return code;
 }
+static int32_t call_rohsenow_heat_flux(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_rohsenow_heat_flux(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_rohsenow_heat_flux_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_rohsenow_heat_flux_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], (float)a[9], (float)a[10], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_rohsenow_excess_temperature(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_rohsenow_excess_temperature(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_rohsenow_excess_temperature_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_rohsenow_excess_temperature_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], (float)a[9], (float)a[10], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_zuber_critical_heat_flux(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_zuber_critical_heat_flux(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_zuber_critical_heat_flux_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_zuber_critical_heat_flux_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_nusselt_film_thickness(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_nusselt_film_thickness(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_nusselt_film_thickness_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_nusselt_film_thickness_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], (float)a[9], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_nusselt_film_local_coefficient(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_nusselt_film_local_coefficient(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_nusselt_film_local_coefficient_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_nusselt_film_local_coefficient_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], (float)a[9], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_nusselt_film_condensation_plate(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_nusselt_film_condensation_plate(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_nusselt_film_condensation_plate_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_nusselt_film_condensation_plate_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], (float)a[9], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_condensate_flow_per_width(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_condensate_flow_per_width(a[0], a[1], a[2], a[3], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_condensate_flow_per_width_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_condensate_flow_per_width_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_film_reynolds_number(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_film_reynolds_number(a[0], a[1], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_film_reynolds_number_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_film_reynolds_number_f32((float)a[0], (float)a[1], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_inclined_plate_gravity(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate e = {0, 0};
+    const int32_t code = rm_htconv_inclined_plate_gravity(a[0], a[1], &e, detail);
+    if (code == 0) {
+        *value = e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
+static int32_t call_inclined_plate_gravity_f32(const double *a, double *value, int32_t *oor,
+    rm_htconv_error_detail *detail)
+{
+    rm_htconv_estimate_f32 e = {0, 0};
+    const int32_t code = rm_htconv_inclined_plate_gravity_f32((float)a[0], (float)a[1], &e, detail);
+    if (code == 0) {
+        *value = (double)e.value;
+        *oor = e.out_of_range;
+    }
+    return code;
+}
 static int32_t callu_flat_plate_laminar_local_nusselt(const double *a, const double *sd, double *out,
     int32_t *note, rm_htconv_error_detail *detail)
 {
@@ -1817,6 +2015,15 @@ static const rm_mex_entry rm_mex_table[] = {
     {"petukhov_nusselt", 3, "ddd", "re,pr,fd", call_petukhov_nusselt, call_petukhov_nusselt_f32, callu_petukhov_nusselt, 3},
     {"hausen_nusselt", 3, "ddd", "re,pr,d_over_l", call_hausen_nusselt, call_hausen_nusselt_f32, callu_hausen_nusselt, 3},
     {"sieder_tate_laminar_nusselt", 4, "dddd", "re,pr,d_over_l,viscosity_ratio", call_sieder_tate_laminar_nusselt, call_sieder_tate_laminar_nusselt_f32, callu_sieder_tate_laminar_nusselt, 4},
+    {"rohsenow_heat_flux", 11, "ddddddddddd", "rl,rv,ml,kl,cpl,hfg,st,g,csf,n,delta_t", call_rohsenow_heat_flux, call_rohsenow_heat_flux_f32, NULL, 0},
+    {"rohsenow_excess_temperature", 11, "ddddddddddd", "rl,rv,ml,kl,cpl,hfg,st,g,csf,n,heat_flux", call_rohsenow_excess_temperature, call_rohsenow_excess_temperature_f32, NULL, 0},
+    {"zuber_critical_heat_flux", 9, "ddddddddd", "rl,rv,ml,kl,cpl,hfg,st,g,constant", call_zuber_critical_heat_flux, call_zuber_critical_heat_flux_f32, NULL, 0},
+    {"nusselt_film_thickness", 10, "dddddddddd", "rl,rv,ml,kl,cpl,hfg,st,g,x,delta_t", call_nusselt_film_thickness, call_nusselt_film_thickness_f32, NULL, 0},
+    {"nusselt_film_local_coefficient", 10, "dddddddddd", "rl,rv,ml,kl,cpl,hfg,st,g,x,delta_t", call_nusselt_film_local_coefficient, call_nusselt_film_local_coefficient_f32, NULL, 0},
+    {"nusselt_film_condensation_plate", 10, "dddddddddd", "rl,rv,ml,kl,cpl,hfg,st,g,length,delta_t", call_nusselt_film_condensation_plate, call_nusselt_film_condensation_plate_f32, NULL, 0},
+    {"condensate_flow_per_width", 4, "dddd", "mean_coefficient,delta_t,length,latent_heat", call_condensate_flow_per_width, call_condensate_flow_per_width_f32, NULL, 0},
+    {"film_reynolds_number", 2, "dd", "flow,liquid_viscosity", call_film_reynolds_number, call_film_reynolds_number_f32, NULL, 0},
+    {"inclined_plate_gravity", 2, "dd", "g,angle", call_inclined_plate_gravity, call_inclined_plate_gravity_f32, NULL, 0},
     {"flat_plate_laminar_local_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_local_nusselt, call_flat_plate_laminar_local_nusselt_f32, callu_flat_plate_laminar_local_nusselt, 2},
     {"flat_plate_laminar_average_nusselt", 2, "dd", "re,pr", call_flat_plate_laminar_average_nusselt, call_flat_plate_laminar_average_nusselt_f32, callu_flat_plate_laminar_average_nusselt, 2},
     {"flat_plate_turbulent_local_nusselt", 2, "dd", "re,pr", call_flat_plate_turbulent_local_nusselt, call_flat_plate_turbulent_local_nusselt_f32, callu_flat_plate_turbulent_local_nusselt, 2},
@@ -1872,5 +2079,5 @@ static const rm_mex_entry rm_mex_table[] = {
     {"annular_fin_efficiency_adiabatic_tip", 2, "dd", "inner_mr,outer_mr", call_annular_fin_efficiency_adiabatic_tip, call_annular_fin_efficiency_adiabatic_tip_f32, callu_annular_fin_efficiency_adiabatic_tip, 2},
     {"annular_fin_efficiency_convective_tip", 3, "ddd", "inner_mr,outer_mr,tip_parameter", call_annular_fin_efficiency_convective_tip, call_annular_fin_efficiency_convective_tip_f32, callu_annular_fin_efficiency_convective_tip, 3},
 };
-#define RM_MEX_COUNT 62
+#define RM_MEX_COUNT 71
 #endif
