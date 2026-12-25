@@ -60,3 +60,165 @@ authors = ["Petukhov, B. S."]
 title = "Heat transfer and friction in turbulent pipe flow with variable physical properties"
 year = 1970
 checked = "no (the data are those of spec/internal_turbulent.yaml)"
+
+[seban1951]
+kind = "paper"
+authors = ["Seban, R. A.", "Shimazaki, T. T."]
+title = "Heat Transfer to a Fluid Flowing Turbulently in a Smooth Pipe With Walls at Constant Temperature"
+year = 1951
+container = "Journal of Fluids Engineering"
+volume = "73"
+issue = "6"
+pages = "803-807"
+doi = "10.1115/1.4016437"
+checked = "Crossref register, 2026-12-25"
+
+[sieder1936]
+kind = "paper"
+authors = ["Sieder, E. N.", "Tate, G. E."]
+title = "Heat Transfer and Pressure Drop of Liquids in Tubes"
+year = 1936
+container = "Industrial & Engineering Chemistry"
+volume = "28"
+issue = "12"
+pages = "1429-1435"
+doi = "10.1021/ie50324a027"
+checked = "Crossref register, 2026-12-25"
+
+[skupinski1965]
+kind = "paper"
+authors = ["Skupinski, E.", "Tortel, J.", "Vautrey, L."]
+title = "Determination des coefficients de convection d'un alliage sodium-potassium dans un tube circulaire"
+year = 1965
+container = "International Journal of Heat and Mass Transfer"
+volume = "8"
+issue = "6"
+pages = "937-951"
+doi = "10.1016/0017-9310(65)90077-3"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1977]
+kind = "paper"
+authors = ["Churchill, S. W.", "Bernstein, M."]
+title = "A Correlating Equation for Forced Convection From Gases and Liquids to a Circular Cylinder in Crossflow"
+year = 1977
+container = "Journal of Heat Transfer"
+volume = "99"
+issue = "2"
+pages = "300-306"
+doi = "10.1115/1.3450685"
+checked = "Crossref register, 2026-12-25"
+
+[fand1965]
+kind = "paper"
+authors = ["Fand, R. M."]
+title = "Heat transfer by forced convection from a cylinder to water in crossflow"
+year = 1965
+container = "International Journal of Heat and Mass Transfer"
+volume = "8"
+issue = "7"
+pages = "995-1010"
+doi = "10.1016/0017-9310(65)90084-0"
+checked = "Crossref register, 2026-12-25"
+
+[perkins1964]
+kind = "paper"
+authors = ["Perkins, H. C.", "Leppert, G."]
+title = "Local heat-transfer coefficients on a uniformly heated cylinder"
+year = 1964
+container = "International Journal of Heat and Mass Transfer"
+volume = "7"
+issue = "2"
+pages = "143-158"
+doi = "10.1016/0017-9310(64)90079-1"
+checked = "Crossref register, 2026-12-25"
+
+[sanitjai2004]
+kind = "paper"
+authors = ["Sanitjai, S.", "Goldstein, R. J."]
+title = "Forced convection heat transfer from a circular cylinder in crossflow to air and liquids"
+year = 2004
+container = "International Journal of Heat and Mass Transfer"
+volume = "47"
+issue = "22"
+pages = "4795-4805"
+doi = "10.1016/j.ijheatmasstransfer.2004.05.012"
+checked = "Crossref register, 2026-12-25"
+
+[whitaker1972]
+kind = "paper"
+authors = ["Whitaker, S."]
+title = "Forced convection heat transfer correlations for flow in pipes, past flat plates, single cylinders, single spheres, and for flow in packed beds and tube bundles"
+year = 1972
+container = "AIChE Journal"
+volume = "18"
+issue = "2"
+pages = "361-371"
+doi = "10.1002/aic.690180219"
+checked = "Crossref register, 2026-12-25"
+
+[zukauskas1972]
+kind = "paper"
+authors = ["Žukauskas, A."]
+title = "Heat Transfer from Tubes in Crossflow"
+year = 1972
+container = "Advances in Heat Transfer"
+pages = "93-160"
+doi = "10.1016/s0065-2717(08)70038-8"
+checked = "Crossref register, 2026-12-25"
+
+[raithby1975]
+kind = "paper"
+authors = ["Raithby, G. D.", "Hollands, K. G. T."]
+title = "A General Method of Obtaining Approximate Solutions to Laminar and Turbulent Free Convection Problems"
+year = 1975
+container = "Advances in Heat Transfer"
+pages = "265-315"
+doi = "10.1016/s0065-2717(08)70076-5"
+checked = "Crossref register, 2026-12-25"
+
+[catton1978]
+kind = "paper"
+authors = ["Catton, I."]
+title = "NATURAL CONVECTION IN ENCLOSURES"
+year = 1978
+container = "Proceeding of International Heat Transfer Conference 6"
+pages = "13-31"
+doi = "10.1615/ihtc6.2350"
+checked = "Crossref register, 2026-12-25"
+
+[globe1959]
+kind = "paper"
+authors = ["Globe, S.", "Dropkin, D."]
+title = "Natural-Convection Heat Transfer in Liquids Confined by Two Horizontal Plates and Heated From Below"
+year = 1959
+container = "Journal of Heat Transfer"
+volume = "81"
+issue = "1"
+pages = "24-28"
+doi = "10.1115/1.4008124"
+checked = "Crossref register, 2026-12-25"
+
+[hollands1976]
+kind = "paper"
+authors = ["Hollands, K. G. T.", "Unny, T. E.", "Raithby, G. D.", "Konicek, L."]
+title = "Free Convective Heat Transfer Across Inclined Air Layers"
+year = 1976
+container = "Journal of Heat Transfer"
+volume = "98"
+issue = "2"
+pages = "189-193"
+doi = "10.1115/1.3450517"
+checked = "Crossref register, 2026-12-25"
+
+[macgregor1969]
+kind = "paper"
+authors = ["MacGregor, R. K.", "Emery, A. F."]
+title = "Free Convection Through Vertical Plane Layers—Moderate and High Prandtl Number Fluids"
+year = 1969
+container = "Journal of Heat Transfer"
+volume = "91"
+issue = "3"
+pages = "391-401"
+doi = "10.1115/1.3580194"
+checked = "Crossref register, 2026-12-25"
