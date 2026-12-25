@@ -1,8 +1,0 @@
-Ada: Measured forms of Shah entry mean, Zukauskas cylinder and tube bank
-
-All 31 listed Ada functions now have a Measured form. The coverage checker
-for Ada forms now reads functions whose parameters have a ';' (Layout).
-Other languages: Fortran, MATLAB and Excel XLL were closed in earlier commits;
-zuber_large_plate_constant is the only name an XLL cannot have (no argument).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
