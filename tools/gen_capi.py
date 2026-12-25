@@ -54,7 +54,7 @@ def fields(lines: list[str], number: int, scalar: str) -> str:
 
 def declarations(line: str, number: int) -> str:
     """Expand one supported export macro shape for both floating types."""
-    match = re.fullmatch(r'export! \{ (floats|flow|assist|layout), "([^"]+)", (.+) \}', line)
+    match = re.fullmatch(r'export! \{ (floats|sat|flow|assist|layout), "([^"]+)", (.+) \}', line)
     if not match:
         fail(number, line)
     shape, doc, tail = match.groups()
