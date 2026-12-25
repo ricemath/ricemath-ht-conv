@@ -1,11 +1,15 @@
 //! Given each C example block of docs/c-api.md, when it is built and run, then its output equals
 //! the text block that follows it.
+#![cfg(all(unix, not(target_env = "musl")))]
 
 #[cfg(unix)]
 use std::fs;
 #[cfg(unix)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
+use tool_present::tool_present;
 
 #[cfg(unix)]
 mod tool_present;
@@ -70,6 +74,9 @@ fn library() -> std::io::Result<PathBuf> {
 #[cfg(not(target_env = "musl"))]
 #[test]
 fn c_api_page_examples_print_what_the_page_shows() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     if !tool_present("cc", "--version") {
         return;
     }
