@@ -141,8 +141,8 @@ foreach (string w in r.Warnings)
 Output:
 
 ```
-plain = OUT1
-value = OUT2, std_dev = OUT3
+plain = 58.9181
+value = 58.9181, std_dev = 1.5465
 near_limit: pr
 ```
 
