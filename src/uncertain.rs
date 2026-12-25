@@ -12,6 +12,11 @@
 //! the validity range, or when the nominal point is within 2 standard deviations of a seam of
 //! the formula whose step is small (a corner). At a jump the output is unavailable.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size arrays indexed by the input number, which is below N by construction; a checked get at each site would add an unreachable error path"
+)]
+
 use core::cmp::Ordering;
 use core::fmt;
 use core::ops::{Add, Div, Mul, Neg, Sub};
