@@ -8,8 +8,8 @@ Input (docs/bibliography/README.md explains the form): works.toml, functions.tom
 docs/methods/<module>.md, docs/missing-citations.txt, docs/bibliography/first-gaps.txt, and the
 `work:` and `read:` lines of the citations in spec/*.yaml.
 Output (written by --write, compared by --check): works.bib, docs/pages/bibliography.md, the
-`# References` part of the rustdoc of each public function, a `**Sources:**` line for each function in
-docs/pages/functions.md (when that page exists) and one line of README.md.
+`# References` part of the rustdoc of each public function, a `**Sources:**` line for each
+function in docs/pages/functions.md (when that page exists) and one line of README.md.
 Standard library only.
 """
 
@@ -75,7 +75,7 @@ def src_files(root: Path) -> list[Path]:
 
 
 def public_names(root: Path) -> dict[str, Path]:
-    """The public functions: `pub fn` at column 0 and the names that the form macros make."""
+    """Return the public functions: `pub fn` at column 0 and the names of the form macros."""
     found: dict[str, Path] = {}
     names = "|".join(MACROS)
     macro = re.compile(rf"^(?:{names})!\(\s*(\w+)\s*,\s*(\w+)", re.MULTILINE)
@@ -121,8 +121,8 @@ def headings(root: Path, rel: str) -> set[str] | None:
 
 
 def work_read(works: dict, functions: dict) -> dict[str, int]:
-    """The strongest read state that a work has in the register (0 none, 1 via, 2 direct)."""
-    best = {key: 0 for key in works}
+    """Return the strongest read state of each work (0 none, 1 via, 2 direct)."""
+    best = dict.fromkeys(works, 0)
     for entry in functions.values():
         for ref in entry.get("refs", []):
             if ref.get("work") in best:
@@ -137,7 +137,7 @@ def complete(name: str, functions: dict, seen: tuple = ()) -> bool:
         return False
     kind = entry.get("kind")
     if kind == "same-as":
-        return complete(entry.get("of", ""), functions, seen + (name,))
+        return complete(entry.get("of", ""), functions, (*seen, name))
     if kind in ("derived", "definition") and entry.get("derivation") is True:
         return True
     return any(
@@ -173,7 +173,10 @@ def read_words(ref: dict, works: dict) -> str:
 def ref_text(ref: dict, works: dict) -> str:
     """Return one ref as a line of text."""
     work = works.get(ref.get("work", ""), {})
-    return f"{surname_list(work)} ({work.get('year', '?')}), {ref.get('locator', 'missing')} ({read_words(ref, works)})"
+    return (
+        f"{surname_list(work)} ({work.get('year', '?')}), "
+        f"{ref.get('locator', 'missing')} ({read_words(ref, works)})"
+    )
 
 
 def method_url(entry: dict) -> str:
@@ -238,10 +241,9 @@ def check_method(root: Path, where: str, entry: dict, faults: list[str]) -> None
         faults.append(f"{where}: heading `{anchor}` is missing in {rel}; write the section")
 
 
-def check_entry(
-    root: Path, name: str, entry: dict, works: dict, functions: dict, faults: list[str]
-) -> None:
+def check_entry(root: Path, name: str, entry: dict, register: dict, faults: list[str]) -> None:
     """Add a fault for each bad part of a function entry."""
+    works, functions = register["works"], register["functions"]
     where = f"functions.toml [{name}]"
     kind = entry.get("kind")
     if kind not in FN_KINDS:
@@ -267,7 +269,8 @@ def check_gaps(
     for name, reason in missing.items():
         if name not in first:
             faults.append(
-                f"{name}: is in docs/missing-citations.txt but not in first-gaps.txt; the list only gets shorter"
+                f"{name}: is in docs/missing-citations.txt but not in first-gaps.txt; "
+                "the list only gets shorter"
             )
         if not reason:
             faults.append(f"{name}: docs/missing-citations.txt needs a reason after the tab")
@@ -282,16 +285,13 @@ def check_gaps(
     )
 
 
-def check_register(
-    root: Path,
-    works: dict,
-    functions: dict,
-    missing: dict,
-    first: dict,
-    public: dict[str, Path],
-    faults: list[str],
-) -> None:
-    """Add a fault for each break of the register rules."""
+def check_register(root: Path, register: dict, public: dict[str, Path], faults: list[str]) -> None:
+    """Add a fault for each break of the register rules.
+
+    The register holds the keys works, functions, missing and first.
+    """
+    works, functions = register["works"], register["functions"]
+    missing, first = register["missing"], register["first"]
     for key, work in works.items():
         check_work(key, work, faults)
     for name, entry in functions.items():
@@ -300,7 +300,7 @@ def check_register(
                 f"functions.toml [{name}]: no public function of this name in src/; "
                 "remove the entry or fix the name"
             )
-        check_entry(root, name, entry, works, functions, faults)
+        check_entry(root, name, entry, register, faults)
     faults.extend(
         f'{name}: no entry. Write ["{name}"] in docs/bibliography/functions.toml with its method '
         "section; a new function cannot go into the gap list"
@@ -314,8 +314,9 @@ def check_register(
             faults.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
         if not done and name not in missing:
             faults.append(
-                f"{name}: is not complete; write a source with a locator and `read` direct or via, or add "
-                f"`{name}<TAB>reason` to docs/missing-citations.txt (allowed only if it is in first-gaps.txt)"
+                f"{name}: is not complete; write a source with a locator and `read` direct or via, "
+                f"or add `{name}<TAB>reason` to docs/missing-citations.txt "
+                "(allowed only if it is in first-gaps.txt)"
             )
 
 
@@ -348,7 +349,8 @@ def render_bib(works: dict) -> str:
     """Return the text of works.bib."""
     kinds = {"paper": "article", "book": "book"}
     out = [
-        "% Written by tools/bibliography.py --write from docs/bibliography/works.toml. Do not edit.\n"
+        "% Written by tools/bibliography.py --write from docs/bibliography/works.toml. "
+        "Do not edit.\n"
     ]
     for key in sorted(works):
         w = works[key]
@@ -374,9 +376,7 @@ def render_bib(works: dict) -> str:
 def work_line(w: dict) -> str:
     """Return one work as a line of text."""
     parts = [f"{surname_list(w)} ({w.get('year')}), {w.get('title')}"]
-    for field in ("container", "edition", "publisher"):
-        if w.get(field):
-            parts.append(str(w[field]))
+    parts.extend(str(w[field]) for field in ("container", "edition", "publisher") if w.get(field))
     if w.get("volume"):
         parts.append(str(w["volume"]) + (f"({w['issue']})" if w.get("issue") else ""))
     if w.get("pages"):
@@ -390,7 +390,7 @@ def counts(public: dict, functions: dict) -> tuple[int, int]:
     return done, len(public)
 
 
-def render_page(works: dict, functions: dict, missing: dict, public: dict) -> str:
+def render_page(works: dict, functions: dict, public: dict) -> str:
     """Return the text of docs/pages/bibliography.md."""
     done, total = counts(public, functions)
     best = work_read(works, functions)
@@ -424,11 +424,12 @@ def render_page(works: dict, functions: dict, missing: dict, public: dict) -> st
                 f"- Read state: {words[best[key]]}.",
             )
         )
-        users = []
-        for name in sorted(functions):
-            for ref in functions[name].get("refs", []):
-                if ref.get("work") == key:
-                    users.append(f"`{name}`: {ref.get('locator')} ({read_words(ref, works)})")
+        users = [
+            f"`{name}`: {ref.get('locator')} ({read_words(ref, works)})"
+            for name in sorted(functions)
+            for ref in functions[name].get("refs", [])
+            if ref.get("work") == key
+        ]
         out.append("- Functions that use it: " + ("; ".join(users) if users else "none yet") + ".")
     return "\n".join(out) + "\n"
 
@@ -437,8 +438,7 @@ def references_block(name: str, functions: dict, works: dict, missing: dict) -> 
     """Return the rustdoc lines of the References part of one function."""
     entry = functions[name]
     lines = ["///", "/// # References", "///"]
-    for ref in entry.get("refs", []):
-        lines.append(f"/// - {ref_text(ref, works)}.")
+    lines.extend(f"/// - {ref_text(ref, works)}." for ref in entry.get("refs", []))
     anchor = method_url(entry)
     lines.extend(
         (
@@ -454,7 +454,7 @@ def rewrite_rustdoc(text: str, blocks: dict[str, list[str]]) -> str:
     lines = text.split("\n")
     for name, block in blocks.items():
         idx = next(
-            (i for i, l in enumerate(lines) if re.match(rf"pub fn {re.escape(name)}\b", l)), None
+            (i for i, ln in enumerate(lines) if re.match(rf"pub fn {re.escape(name)}\b", ln)), None
         )
         if idx is None:
             continue
@@ -465,13 +465,13 @@ def rewrite_rustdoc(text: str, blocks: dict[str, list[str]]) -> str:
         while start > 0 and lines[start - 1].startswith("///"):
             start -= 1
         doc = lines[start:top]
-        for i, l in enumerate(doc):
-            if l.strip() == "/// # References":
+        for i, ln in enumerate(doc):
+            if ln.strip() == "/// # References":
                 doc = doc[:i]
                 while doc and doc[-1].strip() == "///":
                     doc.pop()
                 break
-        lines[start:top] = doc + block
+        lines[start:top] = [*doc, *block]
     return "\n".join(lines)
 
 
@@ -490,10 +490,12 @@ def rewrite_functions_page(text: str, summaries: dict[str, str]) -> str:
         j = i
         while j < len(lines) and not lines[j].startswith("#"):
             j += 1
-        section = [l for text_line in lines[i:j] if not l.startswith("**Sources:**")]
+        section = [
+            text_line for text_line in lines[i:j] if not text_line.startswith("**Sources:**")
+        ]
         while section and not section[-1].strip():
             section.pop()
-        out += section + ["", summaries[match.group(1)], ""]
+        out += [*section, "", summaries[match.group(1)], ""]
         i = j
     return "\n".join(out)
 
@@ -501,12 +503,12 @@ def rewrite_functions_page(text: str, summaries: dict[str, str]) -> str:
 def rewrite_readme(text: str, line: str) -> str:
     """Return the README text with the Sources and methods line set."""
     lines = text.split("\n")
-    for i, l in enumerate(lines):
-        if l.startswith(README_PREFIX):
+    for i, ln in enumerate(lines):
+        if ln.startswith(README_PREFIX):
             lines[i] = line
             return "\n".join(lines)
-    for i, l in enumerate(lines):
-        if l.startswith("## "):
+    for i, ln in enumerate(lines):
+        if ln.startswith("## "):
             lines[i:i] = [line, ""]
             return "\n".join(lines)
     return text.rstrip("\n") + "\n\n" + line + "\n"
@@ -515,10 +517,10 @@ def rewrite_readme(text: str, line: str) -> str:
 def outputs(
     root: Path, works: dict, functions: dict, missing: dict, public: dict
 ) -> dict[str, str]:
-    """The text of every written file, by relative path."""
+    """Return the text of every written file, by relative path."""
     result = {
         "docs/bibliography/works.bib": render_bib(works),
-        "docs/pages/bibliography.md": render_page(works, functions, missing, public),
+        "docs/pages/bibliography.md": render_page(works, functions, public),
     }
     by_file: dict[Path, dict[str, list[str]]] = {}
     for name, entry in functions.items():
@@ -545,7 +547,8 @@ def outputs(
     if readme is not None:
         done, total = counts(public, functions)
         line = (
-            f"{README_PREFIX} {done} of {total} public functions show a complete source and method; "
+            f"{README_PREFIX} {done} of {total} public functions show a complete source "
+            "and method; "
             f"see the [bibliography]({BASE_URL}docs/pages/bibliography.md) and "
             f"[the gap list]({BASE_URL}docs/missing-citations.txt)."
         )
@@ -575,7 +578,8 @@ def main(argv: list[str]) -> int:
     functions = load_toml(root, "docs/bibliography/functions.toml", faults)
     missing = load_lines(root, "docs/missing-citations.txt")
     first = load_lines(root, "docs/bibliography/first-gaps.txt")
-    check_register(root, works, functions, missing, first, public, faults)
+    register = {"works": works, "functions": functions, "missing": missing, "first": first}
+    check_register(root, register, public, faults)
     check_specs(root, works, functions, faults)
     if args.write:
         if faults:
@@ -588,7 +592,8 @@ def main(argv: list[str]) -> int:
         for rel, text in outputs(root, works, functions, missing, public).items():
             if read(root, rel) != text:
                 faults.append(
-                    f"{rel}: differs from what `python3 -I tools/bibliography.py --write` gives; run it"
+                    f"{rel}: differs from what `python3 -I tools/bibliography.py --write` "
+                    "gives; run it"
                 )
     if faults:
         print("\n".join(faults))
