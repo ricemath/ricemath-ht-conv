@@ -1,12 +1,10 @@
-#!/usr/bin/env python3
 """Copyright (c) 2026 Kevin J. Rice. Replay the boiling and film condensation references."""
 
 import math
 from pathlib import Path
 
-import pytest
-
 import pyrmathhtconv as ht
+import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/phase_change/phase_change.tsv"
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
