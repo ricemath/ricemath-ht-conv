@@ -4177,3 +4177,67 @@ perl/t/lib/Replay.pm source OK
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.01s
 perl/t/00-dist.t .......... ok
+perl/t/01-smoke.t ......... ok
+perl/t/02-part2.t ......... ok
+perl/t/03-part3.t ......... ok
+perl/t/04-fin.t ........... ok
+perl/t/05-phase-change.t .. ok
+perl/t/10-replay.t ........ ok
+perl/t/20-docs.t .......... ok
+perl/t/21-dist.t .......... ok
+perl/t/22-pod.t ........... ok
+perl/t/30-measured.t ...... ok
+All tests successful.
+Files=11, Tests=3208, 13 wallclock secs ( 0.26 usr  0.03 sys + 11.95 cusr  2.22 csys = 14.46 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 72 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 72 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 72 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4065 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+test_docs: 2 of 2 passed
+test_errors: 8 of 8 passed
+test_fin: 2 of 2 passed
+warning: htconv flat_plate_laminar_local_nusselt: near_limit on input re
+warning: called from
+    ricemath_htconv_call>call_measured at line 75 column 9
+    ricemath_htconv_call>call_gateway at line 38 column 13
+    ricemath_htconv_call at line 19 column 9
+    flat_plate_laminar_local_nusselt at line 15 column 5
+    __test__ at line 6 column 2
+    test at line 685 column 11
+    run_tests at line 10 column 10
+
+warning: htconv annular_fin_efficiency_adiabatic_tip: near_limit on input outer_mr
+warning: called from
+    ricemath_htconv_call>call_measured at line 75 column 9
+    ricemath_htconv_call>call_gateway at line 38 column 13
+    ricemath_htconv_call at line 19 column 9
+    annular_fin_efficiency_adiabatic_tip at line 15 column 5
+    __test__ at line 7 column 2
+    test at line 685 column 11
+    run_tests at line 10 column 10
+
+test_measured: 8 of 8 passed
+test_part1: 8 of 8 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_htconv_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 14 column 5
+
+test_pkg: 2 of 2 passed
