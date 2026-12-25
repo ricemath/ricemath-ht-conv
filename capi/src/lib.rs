@@ -481,7 +481,6 @@ pub extern "C" fn rm_htconv_zuber_large_plate_constant_f32() -> f32 {
     ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f32>()
 }
 
-
 export! { floats, "The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`.", rm_htconv_flat_plate_laminar_local_nusselt, rm_htconv_flat_plate_laminar_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_local_nusselt, re, pr }
 export! { floats, "The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`.", rm_htconv_flat_plate_laminar_average_nusselt, rm_htconv_flat_plate_laminar_average_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_laminar_average_nusselt, re, pr }
 export! { floats, "The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`.", rm_htconv_flat_plate_turbulent_local_nusselt, rm_htconv_flat_plate_turbulent_local_nusselt_f32, ricemath_ht_conv::flat_plate::flat_plate_turbulent_local_nusselt, re, pr }
