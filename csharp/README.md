@@ -116,6 +116,47 @@ Module Example
 End Module
 ```
 
+## Numbers with an uncertainty
+
+A measured number is a value and a standard deviation, in the unit of the value. Each method
+that takes real numbers has an overload with the same name that takes `Measured` for each real
+input, in the order of the plain method. A fixed choice such as `HeatFlow` stays as it is.
+`Measured.Exact(x)` is an exact input (standard deviation 0). The plain call and the uncertain
+call, side by side:
+
+```csharp
+using System;
+using RiceMath.HtConv;
+
+double plain = HtConv.ColburnNusselt(20000.0, 0.8).Value;
+UncertainEstimate r = HtConv.ColburnNusselt(new Measured(20000.0, 200.0), new Measured(0.8, 0.06));
+Console.WriteLine($"plain = {plain:F4}");
+Console.WriteLine($"value = {r.Value:F4}, std_dev = {r.StdDev:F4}");
+foreach (string w in r.Warnings)
+{
+    Console.WriteLine(w);
+}
+```
+
+Output:
+
+```
+plain = OUT1
+value = OUT2, std_dev = OUT3
+near_limit: pr
+```
+
+The value of the uncertain result has the same bits as the plain result. `Gradient` holds the
+partial derivatives. A warning `near_limit` means that the value plus or minus 2 standard
+deviations of an input leaves the range of that input: the result is complete, the warning names
+the input, and `ToString()` shows it. When an output is unavailable (a jump), `IsAvailable` is
+false and a read of `Value` or `StdDev` throws `HtConvException` with the reason. A standard
+deviation that is negative, infinite or NaN throws `HtConvException` with the kind `BadStdDev`.
+For correlated inputs, the method with the ending `Propagate` takes spans of values and
+standard deviations and a row-major correlation matrix (an empty span means independent inputs).
+
+Plain calls do not change.
+
 ## Functions that this binding does not wrap
 
 The C library has two helper functions that C# does not need. The binding gives the error kind

@@ -42,6 +42,7 @@ internal static class Program
             ("errors", Errors),
             ("plain overloads not ambiguous", PlainOverloads),
             ("uncertain replay", UncertainReplay),
+            ("readme uncertain example", ReadmeUncertain),
             ("uncertain warnings and errors", UncertainEdges),
             ("four threads", Threads),
             ("version", () => Check(HtConv.Version().Length > 0, "version")),
@@ -262,6 +263,20 @@ internal static class Program
         }
 
         Check(rows >= 100, "rows replayed: " + rows);
+    }
+
+    private static void ReadmeUncertain()
+    {
+        double plain = HtConv.ColburnNusselt(20000.0, 0.8).Value;
+        UncertainEstimate r = HtConv.ColburnNusselt(new Measured(20000.0, 200.0), new Measured(0.8, 0.06));
+        string output = $"plain = {plain:F4}\nvalue = {r.Value:F4}, std_dev = {r.StdDev:F4}\n" + string.Concat(r.Warnings.Select(w => w + "\n"));
+        string readme = File.ReadAllText(Path.Combine(Root, "csharp", "README.md")).Replace("\r\n", "\n");
+        int at = readme.IndexOf("## Numbers with an uncertainty", StringComparison.Ordinal);
+        Check(at >= 0, "readme section");
+        string block = readme[(readme.IndexOf("Output:\n\n```\n", at, StringComparison.Ordinal) + "Output:\n\n```\n".Length)..];
+        block = block[..block.IndexOf("```", StringComparison.Ordinal)];
+        Check(block == output, "readme output differs: " + output);
+        Check(readme.Contains("Plain calls do not change.", StringComparison.Ordinal), "sentence");
     }
 
     private static object?[] Arguments(MethodInfo method, double[] x, object? choice, bool exact, bool uncertain)
