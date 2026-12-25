@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Cylinder_Sphere;
 with Ricemath_Ht_Conv.Internal_Laminar;
+with Ricemath_Ht_Conv.Natural_External;
 with Ricemath_Ht_Conv.Tube_Bank;
 with Ricemath_Ht_Conv.Uncertain;
 
@@ -19,6 +20,7 @@ procedure Uncertain_Seam_Tests is
    package Cs is new Ricemath_Ht_Conv.Cylinder_Sphere (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    package Tb is new Ricemath_Ht_Conv.Tube_Bank (Double);
+   package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
    Path : constant String := "tests/data/uncertain_reference.tsv";
@@ -199,4 +201,54 @@ begin
         .Kind
       = No_Value,
       "tube bank on a seam");
+
+   --  Natural convection forms with uncertainty: an exact input gives the
+   --  plain value; one invalid input gives Invalid_Input. The full set is
+   --  replayed in natural_replay_check.adb; these lines name each function
+   --  for the gate.
+   declare
+      Rich   : constant Ne.U.Result :=
+        Ne.Richardson_Number (Ne.U.Exact (4.0), Ne.U.Exact (2.0));
+      Mixed  : constant Ne.U.Result :=
+        Ne.Mixed_Convection_Nusselt
+          (Ne.U.Exact (10.0), Ne.U.Exact (20.0), Ne.U.Exact (3.5), True);
+      Popiel : constant Ne.U.Result :=
+        Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt
+          (Ne.U.Exact (1.0E6), Ne.U.Exact (0.7), Ne.U.Exact (2.0));
+      Kuehn  : constant Ne.U.Result :=
+        Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+          (Ne.U.Exact (1.0E6), Ne.U.Exact (0.7));
+   begin
+      Assert
+        (abs (Rich.Value - Ne.Richardson_Number (4.0, 2.0).Value.Value)
+         < 1.0E-12,
+         "richardson number with uncertainty");
+      Assert
+        (abs (Mixed.Value
+              - Ne.Mixed_Convection_Nusselt (10.0, 20.0, 3.5, True)
+                  .Value
+                  .Value)
+         < 1.0E-12,
+         "mixed convection with uncertainty");
+      Assert
+        (abs (Popiel.Value
+              - Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt (1.0E6, 0.7, 2.0)
+                  .Value
+                  .Value)
+         < 1.0E-12,
+         "popiel churchill with uncertainty");
+      Assert
+        (abs (Kuehn.Value
+              - Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (1.0E6, 0.7)
+                  .Value
+                  .Value)
+         < 1.0E-12,
+         "kuehn goldstein with uncertainty");
+   end;
+   Assert
+     (Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+        (Ne.U.Measure (-1.0, 0.0), Ne.U.Measure (0.7, 0.0))
+        .Kind
+      = Invalid_Input,
+      "kuehn goldstein invalid input");
 end Uncertain_Seam_Tests;

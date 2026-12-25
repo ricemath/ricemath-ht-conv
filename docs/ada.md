@@ -1753,6 +1753,129 @@ function Churchill_Sphere_Natural_Nusselt
 Item : constant Estimate_Result := Natural_External.Churchill_Sphere_Natural_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
+### Mixed_Convection_Nusselt
+
+**In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
+
+**Ada call:**
+
+```ada
+function Mixed_Convection_Nusselt
+  (Nu_Forced, Nu_Natural, Exponent : Long_Float; Assisting : Boolean)
+   return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Nu_Forced`: Nusselt number of the forced flow alone. Must be finite and 0 or more.
+- `Nu_Natural`: Nusselt number of the natural flow alone. Must be finite and 0 or more.
+- `Exponent`: the exponent of the blend. Must be finite and greater than 0. Good range: 3 to 4.
+- `Assisting`: `True` when the two flows push in the same direction; `False` when they oppose each other.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** an input is not finite, or is below its limit. For opposing flow the result is 0 when the natural flow wins, so it is not an error.
+
+**Method:** Blends the two Nusselt numbers with the exponent, as the sum of their powers.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Mixed_Convection_Nusselt (Nu_Forced => Nf, Nu_Natural => Nn, Exponent => 3.0, Assisting => True);
+```
+
+### Richardson_Number
+
+**In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
+
+**Ada call:**
+
+```ada
+function Richardson_Number (Gr, Re : Long_Float) return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Gr`: Grashof number. Must be finite and 0 or more.
+- `Re`: Reynolds number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the Richardson number `Gr / Re^2`.
+
+**It fails when:** `Gr` is not finite or is less than 0, or when `Re` is not finite or is not greater than 0.
+
+**Method:** Divides the Grashof number by the square of the Reynolds number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Richardson_Number (Gr => Gr, Re => Re);
+```
+
+### Popiel_Churchill_Vertical_Cylinder_Nusselt
+
+**In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
+
+**Ada call:**
+
+```ada
+function Popiel_Churchill_Vertical_Cylinder_Nusselt
+  (Ra, Pr, L_Over_D : Long_Float) return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Ra`: Rayleigh number, based on the cylinder length. Must be finite and 0 or more. Good range: 10^12 or less.
+- `Pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.01 to 100.
+- `L_Over_D`: length divided by diameter. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** an input is not finite or is outside its limit given above.
+
+**Method:** Starts from the vertical plate result and multiplies it by a length correction.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Popiel_Churchill_Vertical_Cylinder_Nusselt (Ra => Ra, Pr => Pr, L_Over_D => 20.0);
+```
+
+### Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+
+**In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
+
+**Ada call:**
+
+```ada
+function Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+  (Ra, Pr : Long_Float) return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Ra`: Rayleigh number, based on the cylinder diameter. Must be finite and greater than 0.
+- `Pr`: Prandtl number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `Ra` or `Pr` is not finite, or is not greater than 0.
+
+**Method:** Uses the Kuehn and Goldstein correlation for a horizontal cylinder.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (Ra => Ra, Pr => Pr);
+```
+
 ## Tube banks
 
 Instantiate the package once: `package Tube_Bank is new Ricemath_Ht_Conv.Tube_Bank (Ricemath_Ht_Conv.Double);`
@@ -1903,7 +2026,7 @@ function Checked (Item : Estimate) return Scalar_Result;
 Strict : constant Scalar_Result := Checked (Item.Value);
 ```
 
-Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, mixed_convection_nusselt, richardson_number, popiel_churchill_vertical_cylinder_nusselt, kuehn_goldstein_horizontal_cylinder_nusselt, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
+Not in this language: from_f64, to_f64, abs, sqrt, cbrt, powf, exp, exp_m1, ln, ln_1p, is_nan, is_finite, batch_kernel, flat_plate_laminar_local_nusselt_batch, richardson_number_batch, petukhov_nusselt_batch, new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
 
 ### Boiling and film condensation
 
@@ -2083,7 +2206,7 @@ Q : constant Estimate_Result :=
 
 This section is for a caller who has a standard deviation for each input. A caller who does not can skip it: the plain calls above do not change, and their results, errors and types stay the same.
 
-Package `Ricemath_Ht_Conv.Uncertain` (an instance is `U` in each generic package that has the overloads) has `Measured` (a `Value` and a `Std_Dev`), `Measure`, `Exact` and `Result`. A function with the same name takes one `Measured` for each input, in the order of the plain call, and an optional `Correlation` (a flat array of N times N entries; the default is the identity). These functions have the `Measured` form: `Annular_Fin_Efficiency_Adiabatic_Tip`, `Annular_Fin_Efficiency_Convective_Tip`, `Catton_Vertical_Enclosure_Nusselt`, `Churchill_Bernstein_Cylinder_Nusselt`, `Churchill_Chu_Horizontal_Cylinder_Nusselt`, `Churchill_Chu_Vertical_Plate_Laminar_Nusselt`, `Churchill_Chu_Vertical_Plate_Nusselt`, `Churchill_Ozoe_Flat_Plate_Local_Nusselt`, `Churchill_Ozoe_Heat_Flux_Local_Nusselt`, `Churchill_Sphere_Natural_Nusselt`, `Colburn_Nusselt`, `Colebrook_Friction_Factor`, `Concentric_Cylinders_Conductivity_Ratio`, `Concentric_Spheres_Conductivity_Ratio`, `Corrected_Fin_Length`, `Dittus_Boelter_Nusselt`, `Fand_Cylinder_Nusselt`, `Flat_Plate_Laminar_Average_Nusselt`, `Flat_Plate_Laminar_Heat_Flux_Local_Nusselt`, `Flat_Plate_Laminar_Local_Nusselt`, `Flat_Plate_Mixed_Average_Nusselt`, `Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt`, `Flat_Plate_Turbulent_Local_Nusselt`, `Globe_Dropkin_Horizontal_Enclosure_Nusselt`, `Gnielinski_Nusselt`, `Haaland_Friction_Factor`, `Hausen_Nusselt`, `Hollands_Horizontal_Enclosure_Nusselt`, `Horizontal_Plate_Upper_Hot_Nusselt`, `Horizontal_Plate_Lower_Hot_Nusselt`, `Lyon_Nusselt`, `Macgregor_Emery_Vertical_Enclosure_Nusselt`, `Overall_Surface_Efficiency`, `Perkins_Leppert_Cylinder_Nusselt`, `Petukhov_Friction_Factor`, `Petukhov_Nusselt`, `Pin_Fin_Efficiency_Adiabatic_Tip`, `Pin_Fin_Efficiency_Convective_Tip`, `Rectangular_Hydraulic_Diameter`, `Sanitjai_Goldstein_Cylinder_Nusselt`, `Seban_Shimazaki_Nusselt`, `Shah_London_Rectangular_Nusselt_H1`, `Shah_London_Rectangular_Nusselt_T`, `Sieder_Tate_Laminar_Nusselt`, `Sieder_Tate_Turbulent_Nusselt`, `Skupinski_Nusselt`, `Straight_Fin_Efficiency_Adiabatic_Tip`, `Straight_Fin_Efficiency_Convective_Tip`, `Swamee_Jain_Friction_Factor`, `Unheated_Start_Laminar_Factor`, `Unheated_Start_Turbulent_Factor`, `Shah_Entry_Mean_Nusselt_T`, `Vdi_Laminar_Mean_Nusselt_T`, `Whitaker_Sphere_Nusselt`, `Zukauskas_Cylinder_Nusselt`, `Zukauskas_Tube_Bank_Nusselt`, `Tube_Bank_Max_Velocity_Ratio`.
+Package `Ricemath_Ht_Conv.Uncertain` (an instance is `U` in each generic package that has the overloads) has `Measured` (a `Value` and a `Std_Dev`), `Measure`, `Exact` and `Result`. A function with the same name takes one `Measured` for each input, in the order of the plain call, and an optional `Correlation` (a flat array of N times N entries; the default is the identity). These functions have the `Measured` form: `Annular_Fin_Efficiency_Adiabatic_Tip`, `Annular_Fin_Efficiency_Convective_Tip`, `Catton_Vertical_Enclosure_Nusselt`, `Churchill_Bernstein_Cylinder_Nusselt`, `Churchill_Chu_Horizontal_Cylinder_Nusselt`, `Churchill_Chu_Vertical_Plate_Laminar_Nusselt`, `Churchill_Chu_Vertical_Plate_Nusselt`, `Churchill_Ozoe_Flat_Plate_Local_Nusselt`, `Churchill_Ozoe_Heat_Flux_Local_Nusselt`, `Churchill_Sphere_Natural_Nusselt`, `Colburn_Nusselt`, `Colebrook_Friction_Factor`, `Concentric_Cylinders_Conductivity_Ratio`, `Concentric_Spheres_Conductivity_Ratio`, `Corrected_Fin_Length`, `Dittus_Boelter_Nusselt`, `Fand_Cylinder_Nusselt`, `Flat_Plate_Laminar_Average_Nusselt`, `Flat_Plate_Laminar_Heat_Flux_Local_Nusselt`, `Flat_Plate_Laminar_Local_Nusselt`, `Flat_Plate_Mixed_Average_Nusselt`, `Flat_Plate_Turbulent_Heat_Flux_Local_Nusselt`, `Flat_Plate_Turbulent_Local_Nusselt`, `Globe_Dropkin_Horizontal_Enclosure_Nusselt`, `Gnielinski_Nusselt`, `Haaland_Friction_Factor`, `Hausen_Nusselt`, `Hollands_Horizontal_Enclosure_Nusselt`, `Horizontal_Plate_Upper_Hot_Nusselt`, `Horizontal_Plate_Lower_Hot_Nusselt`, `Lyon_Nusselt`, `Macgregor_Emery_Vertical_Enclosure_Nusselt`, `Overall_Surface_Efficiency`, `Perkins_Leppert_Cylinder_Nusselt`, `Petukhov_Friction_Factor`, `Petukhov_Nusselt`, `Pin_Fin_Efficiency_Adiabatic_Tip`, `Pin_Fin_Efficiency_Convective_Tip`, `Rectangular_Hydraulic_Diameter`, `Sanitjai_Goldstein_Cylinder_Nusselt`, `Seban_Shimazaki_Nusselt`, `Shah_London_Rectangular_Nusselt_H1`, `Shah_London_Rectangular_Nusselt_T`, `Sieder_Tate_Laminar_Nusselt`, `Sieder_Tate_Turbulent_Nusselt`, `Skupinski_Nusselt`, `Straight_Fin_Efficiency_Adiabatic_Tip`, `Straight_Fin_Efficiency_Convective_Tip`, `Swamee_Jain_Friction_Factor`, `Unheated_Start_Laminar_Factor`, `Unheated_Start_Turbulent_Factor`, `Shah_Entry_Mean_Nusselt_T`, `Kuehn_Goldstein_Horizontal_Cylinder_Nusselt`, `Mixed_Convection_Nusselt`, `Popiel_Churchill_Vertical_Cylinder_Nusselt`, `Richardson_Number`, `Vdi_Laminar_Mean_Nusselt_T`, `Whitaker_Sphere_Nusselt`, `Zukauskas_Cylinder_Nusselt`, `Zukauskas_Tube_Bank_Nusselt`, `Tube_Bank_Max_Velocity_Ratio`.
 
 Plain call and call with an uncertainty, side by side:
 
