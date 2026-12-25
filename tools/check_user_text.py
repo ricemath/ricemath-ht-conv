@@ -33,15 +33,14 @@ PATTERNS = [
 
 CITATION_KEYS = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
 FENCE = re.compile(r"^\s*(```|~~~)")
+DOC_COMMENT_PREFIXES = ("///", "//!")
+
+MARKDOWN_FOLDERS = ["docs/pages", "docs/guide", "docs/validation"]
 
 
 def check_line(text):
     """Return a list of messages for one line of text."""
-    found = []
-    for pattern, label in PATTERNS:
-        if pattern.search(text):
-            found.append(label)
-    return found
+    return [label for pattern, label in PATTERNS if pattern.search(text)]
 
 
 def markdown_lines(path):
@@ -65,36 +64,48 @@ def spec_lines(path):
 def source_lines(path):
     """Yield (line_number, text) for the doc comments of a Rust file."""
     for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        stripped = text.lstrip()
-        if stripped.startswith("///") or stripped.startswith("//!"):
+        if text.lstrip().startswith(DOC_COMMENT_PREFIXES):
             yield number, text
+
+
+def top_level_markdown():
+    """Return (path, reader) pairs for the root and per-crate Markdown pages."""
+    out = [(ROOT / name, markdown_lines) for name in ("README.md", "CHANGELOG.md")
+           if (ROOT / name).is_file()]
+    out += [(path, markdown_lines) for path in sorted(ROOT.glob("*/README.md"))]
+    out += [(path, markdown_lines) for path in sorted(ROOT.glob("docs/*.md"))]
+    return out
+
+
+def page_markdown():
+    """Return (path, reader) pairs for the Markdown under the page folders."""
+    out = []
+    for folder in MARKDOWN_FOLDERS:
+        base = ROOT / folder
+        if base.is_dir():
+            out += [(path, markdown_lines) for path in sorted(base.rglob("*.md"))]
+    return out
+
+
+def spec_citations():
+    """Return (path, reader) pairs for the spec citation fields."""
+    spec = ROOT / "spec"
+    if not spec.is_dir():
+        return []
+    return [(path, spec_lines) for path in sorted(spec.glob("*.yaml"))]
+
+
+def source_doc_comments():
+    """Return (path, reader) pairs for the Rust doc comments under src/."""
+    src = ROOT / "src"
+    if not src.is_dir():
+        return []
+    return [(path, source_lines) for path in sorted(src.rglob("*.rs"))]
 
 
 def targets():
     """Return (path, reader) pairs for every scanned file."""
-    out = []
-    for name in ["README.md", "CHANGELOG.md"]:
-        path = ROOT / name
-        if path.is_file():
-            out.append((path, markdown_lines))
-    for path in sorted(ROOT.glob("*/README.md")):
-        out.append((path, markdown_lines))
-    for path in sorted(ROOT.glob("docs/*.md")):
-        out.append((path, markdown_lines))
-    for folder in ["docs/pages", "docs/guide", "docs/validation"]:
-        base = ROOT / folder
-        if base.is_dir():
-            for path in sorted(base.rglob("*.md")):
-                out.append((path, markdown_lines))
-    spec = ROOT / "spec"
-    if spec.is_dir():
-        for path in sorted(spec.glob("*.yaml")):
-            out.append((path, spec_lines))
-    src = ROOT / "src"
-    if src.is_dir():
-        for path in sorted(src.rglob("*.rs")):
-            out.append((path, source_lines))
-    return out
+    return top_level_markdown() + page_markdown() + spec_citations() + source_doc_comments()
 
 
 def scan(pairs):
