@@ -4494,3 +4494,9 @@ ok 35 - Given the guide, when its _U example is replayed, then the printed row i
    Compiling libm v0.2.16
    Compiling ricemath-ht-conv v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work)
    Compiling ricemath-ht-conv-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/capi)
+    Finished `release` profile [optimized] target(s) in 12.47s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/excel-xll/src/xll.c.
