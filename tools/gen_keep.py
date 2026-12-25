@@ -54,7 +54,8 @@ def main() -> int:
     text = generate()
     if "--check" in sys.argv:
         if not OUT.exists() or OUT.read_text() != text:
-            print("python/pyo3/src/keep.rs is out of date: run python3 -I tools/gen_keep.py", file=sys.stderr)
+            message = "python/pyo3/src/keep.rs is out of date: run python3 -I tools/gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         return 0
     OUT.write_text(text)
