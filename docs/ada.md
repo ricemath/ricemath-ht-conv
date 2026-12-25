@@ -1755,7 +1755,7 @@ Item : constant Estimate_Result := Natural_External.Churchill_Sphere_Natural_Nus
 
 ### Mixed_Convection_Nusselt
 
-**In plain words:** Gives the heat transfer when forced flow and natural flow act together, for example a fan that moves air past a hot part that also warms the air by rising.
+**In plain words:** Tells you the combined heat transfer when both a fan or pump and natural flow move the fluid. Use it when the two causes of flow have similar strength.
 
 **Ada call:**
 
@@ -1788,7 +1788,7 @@ Item : constant Estimate_Result := Natural_External.Mixed_Convection_Nusselt (Nu
 
 ### Richardson_Number
 
-**In plain words:** Tells you whether forced flow or natural flow decides the heat transfer. Values near 1 mean both matter.
+**In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
 
 **Ada call:**
 
@@ -1817,7 +1817,7 @@ Item : constant Estimate_Result := Natural_External.Richardson_Number (Gr => Gr,
 
 ### Popiel_Churchill_Vertical_Cylinder_Nusselt
 
-**In plain words:** Tells you how well heat moves from a tall vertical cylinder to the still fluid around it, with a correction for its length.
+**In plain words:** Tells you how well heat moves between an upright pipe and still fluid around it. Use it when the curved wall makes a flat wall estimate too small.
 
 **Ada call:**
 
@@ -1848,7 +1848,7 @@ Item : constant Estimate_Result := Natural_External.Popiel_Churchill_Vertical_Cy
 
 ### Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
 
-**In plain words:** Tells you how well heat moves from a horizontal cylinder, such as a pipe, to the still fluid around it.
+**In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
 
 **Ada call:**
 
