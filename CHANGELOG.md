@@ -1,5 +1,6 @@
 # Release notes
 
+- Tests: `cargo test` passes on a computer that has only Rust. A test that needs `cc`, `c++`, `git`, `python3` or `gnatmake` prints a `SKIP` line when the program is missing; the gate sets `RICEMATH_REPO_TESTS=1`, so there a missing program is an error. No library function changes.
 - Boiling and film condensation in Go, Ada, JavaScript (wasm) and the Excel add-in; `zuber_large_plate_constant` is not in JavaScript and Excel, and the XLL does not offer the functions.
 - Ada: the user page `docs/ada.md` names the 25 functions that have a `Measured` form and shows a plain call and a call with an uncertainty with their results. `docs/uncertainty-scope.md` has an Ada section with the same coverage. The plain calls do not change.
 - Boiling and film condensation (Rohsenow, Zuber, Nusselt film) in C, Python, C#, Java, Perl, MATLAB/Octave, R, Fortran and COBOL; Go, JavaScript, Ada and Excel name them as not offered.
