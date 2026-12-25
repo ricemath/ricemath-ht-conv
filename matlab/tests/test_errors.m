@@ -84,3 +84,13 @@ end
 %! [r, err] = ricemath_htconv_call('colburn_nusselt', single(-1), single(0.7));
 %! assert(isempty(r));
 %! assert(err.status, 257);
+
+%!test
+%! % The Zuber constant has no input, so no invalid input exists; it is pi/24 (about 0.1309,
+%! % the value of tests/data/phase_change/phase_change.tsv) in both precisions.
+%! r = ricemath.htconv.zuber_large_plate_constant();
+%! assert(r.value, pi / 24, 1e-15);
+%! assert(r.out_of_range, 0);
+%! s = ricemath_htconv_call('zuber_large_plate_constant');
+%! assert(s.value, pi / 24, 1e-15);
+%! assert(ricemath_htconv_mex('zuber_large_plate_constant', true).value, pi / 24, 1e-6);
