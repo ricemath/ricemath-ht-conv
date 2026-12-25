@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Cylinder_Sphere with
@@ -32,4 +34,22 @@ is
    --  B=6.5^-5 exp(-re/1000)+(0.031 re^0.8)^-5.
    function Sanitjai_Goldstein_Cylinder_Nusselt
      (Re, Pr : Real_Type) return Estimate_Result;
+
+   --  Overloads for numbers with an uncertainty (see Uncertain): one Measured
+   --  for each input and an optional Correlation. The value has the bits of
+   --  the plain result; the plain errors stay. The gradient is the closed
+   --  form of each sum of power terms. Churchill-Bernstein, Zukauskas and
+   --  Sanitjai-Goldstein have no Ada form yet (seam analysis).
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Whitaker_Sphere_Nusselt
+     (Re, Pr, Viscosity_Ratio : U.Measured;
+      Corr                    : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Fand_Cylinder_Nusselt
+     (Re, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
+   function Perkins_Leppert_Cylinder_Nusselt
+     (Re, Pr, Viscosity_Ratio : U.Measured;
+      Corr                    : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Cylinder_Sphere;
