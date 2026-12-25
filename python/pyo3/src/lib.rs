@@ -966,7 +966,6 @@ bare_values!(
     height
 );
 
-
 /// Flat forms of the `phase_change` functions that take a `Saturation`.
 mod flat {
     use ricemath_ht_conv::phase_change as pc;
@@ -987,21 +986,129 @@ mod flat {
     flat!(nusselt_film_local_coefficient, [x, delta_t]);
     flat!(nusselt_film_condensation_plate, [length, delta_t]);
 }
-reals!(rohsenow_heat_flux, rohsenow_heat_flux_f32, flat::rohsenow_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t);
-reals!(rohsenow_excess_temperature, rohsenow_excess_temperature_f32, flat::rohsenow_excess_temperature, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux);
-reals!(zuber_critical_heat_flux, zuber_critical_heat_flux_f32, flat::zuber_critical_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, constant);
-reals!(nusselt_film_thickness, nusselt_film_thickness_f32, flat::nusselt_film_thickness, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t);
-reals!(nusselt_film_local_coefficient, nusselt_film_local_coefficient_f32, flat::nusselt_film_local_coefficient, rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t);
-reals!(nusselt_film_condensation_plate, nusselt_film_condensation_plate_f32, flat::nusselt_film_condensation_plate, rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t);
-reals!(condensate_flow_per_width, condensate_flow_per_width_f32, ricemath_ht_conv::phase_change::condensate_flow_per_width, mean_coefficient, delta_t, length, latent_heat);
-reals!(film_reynolds_number, film_reynolds_number_f32, ricemath_ht_conv::phase_change::film_reynolds_number, flow, liquid_viscosity);
-reals!(inclined_plate_gravity, inclined_plate_gravity_f32, ricemath_ht_conv::phase_change::inclined_plate_gravity, g, angle);
+reals!(
+    rohsenow_heat_flux,
+    rohsenow_heat_flux_f32,
+    flat::rohsenow_heat_flux,
+    rl,
+    rv,
+    ml,
+    kl,
+    cpl,
+    hfg,
+    st,
+    g,
+    csf,
+    n,
+    delta_t
+);
+reals!(
+    rohsenow_excess_temperature,
+    rohsenow_excess_temperature_f32,
+    flat::rohsenow_excess_temperature,
+    rl,
+    rv,
+    ml,
+    kl,
+    cpl,
+    hfg,
+    st,
+    g,
+    csf,
+    n,
+    heat_flux
+);
+reals!(
+    zuber_critical_heat_flux,
+    zuber_critical_heat_flux_f32,
+    flat::zuber_critical_heat_flux,
+    rl,
+    rv,
+    ml,
+    kl,
+    cpl,
+    hfg,
+    st,
+    g,
+    constant
+);
+reals!(
+    nusselt_film_thickness,
+    nusselt_film_thickness_f32,
+    flat::nusselt_film_thickness,
+    rl,
+    rv,
+    ml,
+    kl,
+    cpl,
+    hfg,
+    st,
+    g,
+    x,
+    delta_t
+);
+reals!(
+    nusselt_film_local_coefficient,
+    nusselt_film_local_coefficient_f32,
+    flat::nusselt_film_local_coefficient,
+    rl,
+    rv,
+    ml,
+    kl,
+    cpl,
+    hfg,
+    st,
+    g,
+    x,
+    delta_t
+);
+reals!(
+    nusselt_film_condensation_plate,
+    nusselt_film_condensation_plate_f32,
+    flat::nusselt_film_condensation_plate,
+    rl,
+    rv,
+    ml,
+    kl,
+    cpl,
+    hfg,
+    st,
+    g,
+    length,
+    delta_t
+);
+reals!(
+    condensate_flow_per_width,
+    condensate_flow_per_width_f32,
+    ricemath_ht_conv::phase_change::condensate_flow_per_width,
+    mean_coefficient,
+    delta_t,
+    length,
+    latent_heat
+);
+reals!(
+    film_reynolds_number,
+    film_reynolds_number_f32,
+    ricemath_ht_conv::phase_change::film_reynolds_number,
+    flow,
+    liquid_viscosity
+);
+reals!(
+    inclined_plate_gravity,
+    inclined_plate_gravity_f32,
+    ricemath_ht_conv::phase_change::inclined_plate_gravity,
+    g,
+    angle
+);
 
 /// The Zuber constant of a large flat plate: no input, no range flag.
 #[pyfunction]
 #[pyo3(pass_module)]
 fn zuber_large_plate_constant<'py>(m: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyAny>> {
-    let result = Ok(Estimate { value: ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f64>(), out_of_range: None });
+    let result = Ok(Estimate {
+        value: ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f64>(),
+        out_of_range: None,
+    });
     finish(m, &[], result)
 }
 
@@ -1009,7 +1116,10 @@ fn zuber_large_plate_constant<'py>(m: &Bound<'py, PyModule>) -> PyResult<Bound<'
 #[pyfunction]
 #[pyo3(pass_module)]
 fn zuber_large_plate_constant_f32<'py>(m: &Bound<'py, PyModule>) -> PyResult<Bound<'py, PyAny>> {
-    let result = Ok(Estimate { value: ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f32>(), out_of_range: None });
+    let result = Ok(Estimate {
+        value: ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f32>(),
+        out_of_range: None,
+    });
     finish(m, &[], result)
 }
 
