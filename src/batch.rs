@@ -35,6 +35,11 @@ use crate::{Error, Estimate, Float};
 ///
 /// - [`BatchError`]: the error of a wrong slice length.
 /// - Reading aid, not a source: [convection](https://en.wikipedia.org/wiki/Convection) on English Wikipedia.
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/batch.md#batch_kernel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/batch.md#batch_kernel).
+/// - Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()

@@ -21,6 +21,8 @@ Facts about the crate:
 
 The crate uses these textbook correlations: Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, Hausen, Churchill-Bernstein, Zukauskas, Whitaker, Churchill-Chu, Hollands, Catton and Raithby-Hollands. A correlation is a formula that was fitted to test results.
 
+Sources and methods: 42 of 199 public functions show a complete source and method; see the [bibliography](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/bibliography.md) and [the gap list](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/missing-citations.txt).
+
 ## Install
 
 Run this command in your project:

@@ -135,6 +135,13 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// - [`tube_bank_max_velocity_ratio`]: converts approach velocity to the velocity used in `re`.
 /// - [`crate::zukauskas_cylinder_nusselt`]: single cylinder instead of a tube bank.
 /// - Reading aid, not a source: [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eqs. (7.72), p. 393, and (7.73a-h), p. 395 (read directly).
+/// - Žukauskas (1972), missing (not read).
+/// - Method inside the function: [docs/methods/tube_bank.md#zukauskas_tube_bank_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#zukauskas_tube_bank_nusselt).
+/// - Status: not complete: the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84).
 pub fn zukauskas_tube_bank_nusselt<T: Float>(
     layout: TubeLayout,
     re: T,
@@ -215,6 +222,12 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
 /// - [`zukauskas_tube_bank_nusselt`]: uncorrected Nusselt number for at least 20 rows.
 /// - [`tube_bank_max_velocity_ratio`]: geometry helper for the bank Reynolds number.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Žukauskas (1972), missing (not read).
+/// - Method inside the function: [docs/methods/tube_bank.md#zukauskas_row_correction](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#zukauskas_row_correction).
+/// - Status: not complete: no source with a locator was read.
 pub fn zukauskas_row_correction<T: Float>(
     layout: TubeLayout,
     rows: u32,
@@ -285,6 +298,11 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 /// - [`zukauskas_tube_bank_nusselt`]: uses Reynolds number based on the largest bank velocity.
 /// - [`zukauskas_row_correction`]: corrects the Nusselt number for a finite row count.
 /// - Reading aid, not a source: [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger) on English Wikipedia.
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/tube_bank.md#tube_bank_max_velocity_ratio](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#tube_bank_max_velocity_ratio).
+/// - Status: complete.
 pub fn tube_bank_max_velocity_ratio<T: Float>(
     layout: TubeLayout,
     st_over_d: T,

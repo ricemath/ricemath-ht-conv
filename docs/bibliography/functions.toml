@@ -1,0 +1,734 @@
+# One table for each public function; see README.md in this folder. Part 1 of 3: flat_plate and internal_turbulent.
+
+["flat_plate_laminar_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_laminar_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.58), p. 306", read = "direct", role = "formula" },
+]
+note = "Nu_x = 0.332 Re_x^(1/2) Pr^(1/3); the book gives the same constant."
+
+["flat_plate_laminar_average_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_laminar_average_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.68), p. 309", read = "direct", role = "formula" },
+]
+note = "Nu_L = 0.664 Re_L^(1/2) Pr^(1/3); the book gives the same constant."
+
+["flat_plate_turbulent_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_turbulent_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.112), p. 326", read = "direct", role = "formula" },
+]
+note = "The book gives 0.0296 Re^0.8 Pr^0.6 for gases; the crate has Pr^(1/3). The code decides."
+differs = "the book has Pr^0.6 (eq. 6.112); the crate has Pr^(1/3)"
+
+["flat_plate_mixed_average_nusselt"]
+kind = "textbook"
+method = "docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "0.037 Re^0.8 minus the laminar part up to Re_c; no source with a locator was read for the constant 0.037."
+
+["churchill_ozoe_flat_plate_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt"
+refs = [
+  { work = "churchill1973b", locator = "eq. (6.63), p. 308 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (6.63), p. 308", read = "direct", role = "see-also" },
+]
+note = "The book rounds 0.3387 to 0.339 and gives 0.0468; the crate keeps 0.3387 (rounding only)."
+
+["flat_plate_laminar_heat_flux_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.71)", read = "direct", role = "formula" },
+]
+note = "The book gives 0.4587; the crate has 0.453. The code decides."
+differs = "the book has 0.4587 (eq. 6.71); the crate has 0.453"
+
+["flat_plate_turbulent_heat_flux_local_nusselt"]
+kind = "textbook"
+method = "docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for 0.0308."
+
+["churchill_ozoe_heat_flux_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt"
+refs = [
+  { work = "churchill1973c", locator = "missing", read = "none", role = "formula" },
+]
+note = "Constants 0.886 and 0.0207 as in the spec; the paper was not read."
+
+["unheated_start_laminar_factor"]
+kind = "published"
+method = "docs/methods/flat_plate.md#unheated_start_laminar_factor"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.64), p. 308", read = "direct", role = "formula" },
+]
+note = "(1 - r^(3/4))^(-1/3) with r = xi/x."
+
+["unheated_start_turbulent_factor"]
+kind = "textbook"
+method = "docs/methods/flat_plate.md#unheated_start_turbulent_factor"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "(1 - r^(9/10))^(-1/9); no source with a locator was read."
+
+["dittus_boelter_nusselt"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#dittus_boelter_nusselt"
+refs = [
+  { work = "dittus1985", locator = "missing", read = "none", role = "formula" },
+]
+note = "The book has 0.0243 and the crate 0.023. The code decides."
+differs = "the book has 0.0243; the crate has 0.023"
+
+["gnielinski_nusselt"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#gnielinski_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.41), p. 369", read = "direct", role = "formula" },
+  { work = "gnielinski1976", locator = "eq. (7.41), p. 369 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+]
+note = "The book states 2300 <= Re <= 5e6 and 0.6 <= Pr <= 1e5; the crate flags 3000 <= Re <= 5e6 and 0.5 <= Pr <= 2000. The code decides."
+
+["petukhov_friction_factor"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#petukhov_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.42), p. 369", read = "direct", role = "formula" },
+  { work = "petukhov1970", locator = "eq. (7.42), p. 369 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+]
+note = "The book writes 1/(1.82 log10 Re - 1.64)^2; the crate writes 1/(0.790 ln Re - 1.64)^2, the same after rounding (1.82 / ln 10 = 0.7904)."
+
+["haaland_friction_factor"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#haaland_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.50), p. 373", read = "direct", role = "formula" },
+]
+note = "The book number is the one given for this row; the code form is y = -1.8 log10((e/D/3.7)^1.11 + 6.9/Re)."
+
+["swamee_jain_friction_factor"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#swamee_jain_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["colebrook_friction_factor"]
+kind = "algorithm"
+method = "docs/methods/internal_turbulent.md#colebrook_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "Newton iteration on the implicit Colebrook equation; no source with a locator was read."
+
+["churchill_ozoe_flat_plate_local_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_ozoe_flat_plate_local_nusselt"
+
+["churchill_ozoe_flat_plate_local_nusselt_u"]
+kind = "same-as"
+of = "churchill_ozoe_flat_plate_local_nusselt"
+
+["churchill_ozoe_heat_flux_local_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_ozoe_heat_flux_local_nusselt"
+
+["churchill_ozoe_heat_flux_local_nusselt_u"]
+kind = "same-as"
+of = "churchill_ozoe_heat_flux_local_nusselt"
+
+["colebrook_friction_factor_propagate"]
+kind = "same-as"
+of = "colebrook_friction_factor"
+
+["colebrook_friction_factor_u"]
+kind = "same-as"
+of = "colebrook_friction_factor"
+
+["dittus_boelter_nusselt_propagate"]
+kind = "same-as"
+of = "dittus_boelter_nusselt"
+
+["dittus_boelter_nusselt_u"]
+kind = "same-as"
+of = "dittus_boelter_nusselt"
+
+["flat_plate_laminar_average_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_laminar_average_nusselt"
+
+["flat_plate_laminar_average_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_laminar_average_nusselt"
+
+["flat_plate_laminar_heat_flux_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_laminar_heat_flux_local_nusselt"
+
+["flat_plate_laminar_heat_flux_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_laminar_heat_flux_local_nusselt"
+
+["flat_plate_laminar_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_laminar_local_nusselt"
+
+["flat_plate_laminar_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_laminar_local_nusselt"
+
+["flat_plate_mixed_average_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_mixed_average_nusselt"
+
+["flat_plate_mixed_average_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_mixed_average_nusselt"
+
+["flat_plate_turbulent_heat_flux_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_turbulent_heat_flux_local_nusselt"
+
+["flat_plate_turbulent_heat_flux_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_turbulent_heat_flux_local_nusselt"
+
+["flat_plate_turbulent_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_turbulent_local_nusselt"
+
+["flat_plate_turbulent_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_turbulent_local_nusselt"
+
+["gnielinski_nusselt_propagate"]
+kind = "same-as"
+of = "gnielinski_nusselt"
+
+["gnielinski_nusselt_u"]
+kind = "same-as"
+of = "gnielinski_nusselt"
+
+["haaland_friction_factor_propagate"]
+kind = "same-as"
+of = "haaland_friction_factor"
+
+["haaland_friction_factor_u"]
+kind = "same-as"
+of = "haaland_friction_factor"
+
+["petukhov_friction_factor_propagate"]
+kind = "same-as"
+of = "petukhov_friction_factor"
+
+["petukhov_friction_factor_u"]
+kind = "same-as"
+of = "petukhov_friction_factor"
+
+["swamee_jain_friction_factor_propagate"]
+kind = "same-as"
+of = "swamee_jain_friction_factor"
+
+["swamee_jain_friction_factor_u"]
+kind = "same-as"
+of = "swamee_jain_friction_factor"
+
+["unheated_start_laminar_factor_propagate"]
+kind = "same-as"
+of = "unheated_start_laminar_factor"
+
+["unheated_start_laminar_factor_u"]
+kind = "same-as"
+of = "unheated_start_laminar_factor"
+
+["unheated_start_turbulent_factor_propagate"]
+kind = "same-as"
+of = "unheated_start_turbulent_factor"
+
+["unheated_start_turbulent_factor_u"]
+kind = "same-as"
+of = "unheated_start_turbulent_factor"
+
+# Part 2 of 3: internal_classic, internal_laminar, cylinder_sphere, tube_bank, annulus, batch, enclosure, estimate.
+
+["sieder_tate_turbulent_nusselt"]
+kind = "published"
+method = "docs/methods/internal_classic.md#sieder_tate_turbulent_nusselt"
+refs = [
+  { work = "sieder1936", locator = "eq. (7.40), p. 368 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (7.40), p. 368", read = "direct", role = "see-also" },
+]
+note = "The book gives the form with the constant 0.023 and (mu_b/mu_w)^0.14; the crate has 0.027. The code decides."
+differs = "the book has 0.023 (eq. 7.40, p. 368); the crate has 0.027"
+
+["colburn_nusselt"]
+kind = "published"
+method = "docs/methods/internal_classic.md#colburn_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.39a), p. 368", read = "direct", role = "formula" },
+]
+note = "Nu = 0.023 Re^0.8 Pr^(1/3); the book gives the same constant."
+
+["petukhov_nusselt"]
+kind = "published"
+method = "docs/methods/internal_classic.md#petukhov_nusselt"
+refs = [
+  { work = "petukhov1970", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the Nusselt form with the constant 1.07 (the friction-factor form of the same author is in internal_turbulent)."
+
+["seban_shimazaki_nusselt"]
+kind = "published"
+method = "docs/methods/internal_classic.md#seban_shimazaki_nusselt"
+refs = [
+  { work = "seban1951", locator = "eq. (7.54), p. 377 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (7.54), p. 377", read = "direct", role = "see-also" },
+]
+note = "Nu = 5.0 + 0.025 Pe^0.8, uniform wall temperature; the book gives the same constants."
+
+["skupinski_nusselt"]
+kind = "published"
+method = "docs/methods/internal_classic.md#skupinski_nusselt"
+refs = [
+  { work = "skupinski1965", locator = "eq. (7.55), p. 378 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (7.55), p. 378", read = "direct", role = "see-also" },
+]
+note = "Nu = 4.82 + 0.0185 Pe^0.827, uniform heat flux; the book gives the same constants."
+
+["lyon_nusselt"]
+kind = "published"
+method = "docs/methods/internal_classic.md#lyon_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for 7.0 + 0.025 Pe^0.8."
+
+["hausen_nusselt"]
+kind = "published"
+method = "docs/methods/internal_laminar.md#hausen_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the Hausen form."
+
+["sieder_tate_laminar_nusselt"]
+kind = "published"
+method = "docs/methods/internal_laminar.md#sieder_tate_laminar_nusselt"
+refs = [
+  { work = "sieder1936", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the constant 1.86."
+
+["vdi_laminar_mean_nusselt_t"]
+kind = "published"
+method = "docs/methods/internal_laminar.md#vdi_laminar_mean_nusselt_t"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the VDI form (Nu_1, Nu_2, Nu_3 combination)."
+
+["shah_entry_mean_nusselt_t"]
+kind = "published"
+method = "docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the three branches of Shah."
+
+["shah_london_rectangular_nusselt_t"]
+kind = "published"
+method = "docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_t"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the polynomial of Shah and London."
+
+["shah_london_rectangular_nusselt_h1"]
+kind = "published"
+method = "docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_h1"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the polynomial of Shah and London."
+
+["rectangular_hydraulic_diameter"]
+kind = "definition"
+method = "docs/methods/internal_laminar.md#rectangular_hydraulic_diameter"
+note = "Definition D_h = 4 A / P; derived in the method section."
+derivation = true
+
+["churchill_bernstein_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/cylinder_sphere.md#churchill_bernstein_cylinder_nusselt"
+refs = [
+  { work = "churchill1977", locator = "eq. (7.65), p. 390 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (7.65), p. 390", read = "direct", role = "see-also" },
+]
+note = "The book gives the same form and the same constants; its range is Re Pr > 0.2."
+
+["zukauskas_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/cylinder_sphere.md#zukauskas_cylinder_nusselt"
+refs = [
+  { work = "zukauskas1972", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the table of C, m and n."
+
+["whitaker_sphere_nusselt"]
+kind = "published"
+method = "docs/methods/cylinder_sphere.md#whitaker_sphere_nusselt"
+refs = [
+  { work = "whitaker1972", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for the constants 0.4 and 0.06."
+
+["fand_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/cylinder_sphere.md#fand_cylinder_nusselt"
+refs = [
+  { work = "fand1965", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["perkins_leppert_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/cylinder_sphere.md#perkins_leppert_cylinder_nusselt"
+refs = [
+  { work = "perkins1964", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["sanitjai_goldstein_cylinder_nusselt"]
+kind = "published"
+method = "docs/methods/cylinder_sphere.md#sanitjai_goldstein_cylinder_nusselt"
+refs = [
+  { work = "sanitjai2004", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["zukauskas_tube_bank_nusselt"]
+kind = "published"
+method = "docs/methods/tube_bank.md#zukauskas_tube_bank_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eqs. (7.72), p. 393, and (7.73a-h), p. 395", read = "direct", role = "formula" },
+  { work = "zukauskas1972", locator = "missing", read = "none", role = "formula" },
+]
+note = "Between 1e3 and 2e5 the book and the crate agree (aligned 0.27 Re^0.63; staggered 0.35 (S_T/S_L)^0.2 Re^0.6 or 0.40 Re^0.6). Below 1e3 the book has 0.52 and 0.71 Re^0.5 (crate 0.51); above 2e5 it has 0.033 and 0.031 (S_T/S_L)^0.2 Re^0.8 (crate 0.021 and 0.022 Re^0.84). The code decides."
+differs = "the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84)"
+
+["zukauskas_row_correction"]
+kind = "published"
+method = "docs/methods/tube_bank.md#zukauskas_row_correction"
+refs = [
+  { work = "zukauskas1972", locator = "missing", read = "none", role = "formula" },
+]
+note = "The tables of 10 rows each were not checked against a source with a locator."
+
+["tube_bank_max_velocity_ratio"]
+kind = "derived"
+method = "docs/methods/tube_bank.md#tube_bank_max_velocity_ratio"
+note = "Continuity of mass flow through the narrowest gap; derived in the method section."
+derivation = true
+
+["concentric_cylinders_conductivity_ratio"]
+kind = "published"
+method = "docs/methods/annulus.md#concentric_cylinders_conductivity_ratio"
+refs = [
+  { work = "raithby1975", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["concentric_spheres_conductivity_ratio"]
+kind = "published"
+method = "docs/methods/annulus.md#concentric_spheres_conductivity_ratio"
+refs = [
+  { work = "raithby1975", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["hollands_horizontal_enclosure_nusselt"]
+kind = "published"
+method = "docs/methods/enclosure.md#hollands_horizontal_enclosure_nusselt"
+refs = [
+  { work = "hollands1976", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["globe_dropkin_horizontal_enclosure_nusselt"]
+kind = "published"
+method = "docs/methods/enclosure.md#globe_dropkin_horizontal_enclosure_nusselt"
+refs = [
+  { work = "globe1959", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["catton_vertical_enclosure_nusselt"]
+kind = "published"
+method = "docs/methods/enclosure.md#catton_vertical_enclosure_nusselt"
+refs = [
+  { work = "catton1978", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["macgregor_emery_vertical_enclosure_nusselt"]
+kind = "published"
+method = "docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt"
+refs = [
+  { work = "macgregor1969", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+note = "Returns the name of the kernel that the batch functions use."
+derivation = true
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+note = "Test control; sets a flag."
+derivation = true
+
+["petukhov_nusselt_batch"]
+kind = "same-as"
+of = "petukhov_nusselt"
+
+["flat_plate_laminar_local_nusselt_batch"]
+kind = "same-as"
+of = "flat_plate_laminar_local_nusselt"
+
+["Estimate::*"]
+kind = "definition"
+method = "docs/methods/estimate.md#estimate"
+note = "The type and its plain accessors (`in_range`, `checked`)."
+derivation = true
+
+["sieder_tate_turbulent_nusselt_u"]
+kind = "same-as"
+of = "sieder_tate_turbulent_nusselt"
+
+["sieder_tate_turbulent_nusselt_propagate"]
+kind = "same-as"
+of = "sieder_tate_turbulent_nusselt"
+
+["colburn_nusselt_u"]
+kind = "same-as"
+of = "colburn_nusselt"
+
+["colburn_nusselt_propagate"]
+kind = "same-as"
+of = "colburn_nusselt"
+
+["petukhov_nusselt_u"]
+kind = "same-as"
+of = "petukhov_nusselt"
+
+["petukhov_nusselt_propagate"]
+kind = "same-as"
+of = "petukhov_nusselt"
+
+["seban_shimazaki_nusselt_u"]
+kind = "same-as"
+of = "seban_shimazaki_nusselt"
+
+["seban_shimazaki_nusselt_propagate"]
+kind = "same-as"
+of = "seban_shimazaki_nusselt"
+
+["skupinski_nusselt_u"]
+kind = "same-as"
+of = "skupinski_nusselt"
+
+["skupinski_nusselt_propagate"]
+kind = "same-as"
+of = "skupinski_nusselt"
+
+["lyon_nusselt_u"]
+kind = "same-as"
+of = "lyon_nusselt"
+
+["lyon_nusselt_propagate"]
+kind = "same-as"
+of = "lyon_nusselt"
+
+["hausen_nusselt_u"]
+kind = "same-as"
+of = "hausen_nusselt"
+
+["hausen_nusselt_propagate"]
+kind = "same-as"
+of = "hausen_nusselt"
+
+["sieder_tate_laminar_nusselt_u"]
+kind = "same-as"
+of = "sieder_tate_laminar_nusselt"
+
+["sieder_tate_laminar_nusselt_propagate"]
+kind = "same-as"
+of = "sieder_tate_laminar_nusselt"
+
+["vdi_laminar_mean_nusselt_t_u"]
+kind = "same-as"
+of = "vdi_laminar_mean_nusselt_t"
+
+["vdi_laminar_mean_nusselt_t_propagate"]
+kind = "same-as"
+of = "vdi_laminar_mean_nusselt_t"
+
+["shah_entry_mean_nusselt_t_u"]
+kind = "same-as"
+of = "shah_entry_mean_nusselt_t"
+
+["shah_entry_mean_nusselt_t_propagate"]
+kind = "same-as"
+of = "shah_entry_mean_nusselt_t"
+
+["shah_london_rectangular_nusselt_t_u"]
+kind = "same-as"
+of = "shah_london_rectangular_nusselt_t"
+
+["shah_london_rectangular_nusselt_t_propagate"]
+kind = "same-as"
+of = "shah_london_rectangular_nusselt_t"
+
+["shah_london_rectangular_nusselt_h1_u"]
+kind = "same-as"
+of = "shah_london_rectangular_nusselt_h1"
+
+["shah_london_rectangular_nusselt_h1_propagate"]
+kind = "same-as"
+of = "shah_london_rectangular_nusselt_h1"
+
+["rectangular_hydraulic_diameter_u"]
+kind = "same-as"
+of = "rectangular_hydraulic_diameter"
+
+["rectangular_hydraulic_diameter_propagate"]
+kind = "same-as"
+of = "rectangular_hydraulic_diameter"
+
+["churchill_bernstein_cylinder_nusselt_u"]
+kind = "same-as"
+of = "churchill_bernstein_cylinder_nusselt"
+
+["churchill_bernstein_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_bernstein_cylinder_nusselt"
+
+["zukauskas_cylinder_nusselt_u"]
+kind = "same-as"
+of = "zukauskas_cylinder_nusselt"
+
+["zukauskas_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "zukauskas_cylinder_nusselt"
+
+["whitaker_sphere_nusselt_u"]
+kind = "same-as"
+of = "whitaker_sphere_nusselt"
+
+["whitaker_sphere_nusselt_propagate"]
+kind = "same-as"
+of = "whitaker_sphere_nusselt"
+
+["fand_cylinder_nusselt_u"]
+kind = "same-as"
+of = "fand_cylinder_nusselt"
+
+["fand_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "fand_cylinder_nusselt"
+
+["perkins_leppert_cylinder_nusselt_u"]
+kind = "same-as"
+of = "perkins_leppert_cylinder_nusselt"
+
+["perkins_leppert_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "perkins_leppert_cylinder_nusselt"
+
+["sanitjai_goldstein_cylinder_nusselt_u"]
+kind = "same-as"
+of = "sanitjai_goldstein_cylinder_nusselt"
+
+["sanitjai_goldstein_cylinder_nusselt_propagate"]
+kind = "same-as"
+of = "sanitjai_goldstein_cylinder_nusselt"
+
+["zukauskas_tube_bank_nusselt_u"]
+kind = "same-as"
+of = "zukauskas_tube_bank_nusselt"
+
+["zukauskas_tube_bank_nusselt_propagate"]
+kind = "same-as"
+of = "zukauskas_tube_bank_nusselt"
+
+["tube_bank_max_velocity_ratio_u"]
+kind = "same-as"
+of = "tube_bank_max_velocity_ratio"
+
+["tube_bank_max_velocity_ratio_propagate"]
+kind = "same-as"
+of = "tube_bank_max_velocity_ratio"
+
+["concentric_cylinders_conductivity_ratio_u"]
+kind = "same-as"
+of = "concentric_cylinders_conductivity_ratio"
+
+["concentric_cylinders_conductivity_ratio_propagate"]
+kind = "same-as"
+of = "concentric_cylinders_conductivity_ratio"
+
+["concentric_spheres_conductivity_ratio_u"]
+kind = "same-as"
+of = "concentric_spheres_conductivity_ratio"
+
+["concentric_spheres_conductivity_ratio_propagate"]
+kind = "same-as"
+of = "concentric_spheres_conductivity_ratio"
+
+["hollands_horizontal_enclosure_nusselt_u"]
+kind = "same-as"
+of = "hollands_horizontal_enclosure_nusselt"
+
+["hollands_horizontal_enclosure_nusselt_propagate"]
+kind = "same-as"
+of = "hollands_horizontal_enclosure_nusselt"
+
+["globe_dropkin_horizontal_enclosure_nusselt_u"]
+kind = "same-as"
+of = "globe_dropkin_horizontal_enclosure_nusselt"
+
+["globe_dropkin_horizontal_enclosure_nusselt_propagate"]
+kind = "same-as"
+of = "globe_dropkin_horizontal_enclosure_nusselt"
+
+["catton_vertical_enclosure_nusselt_u"]
+kind = "same-as"
+of = "catton_vertical_enclosure_nusselt"
+
+["catton_vertical_enclosure_nusselt_propagate"]
+kind = "same-as"
+of = "catton_vertical_enclosure_nusselt"
+
+["macgregor_emery_vertical_enclosure_nusselt_u"]
+kind = "same-as"
+of = "macgregor_emery_vertical_enclosure_nusselt"
+
+["macgregor_emery_vertical_enclosure_nusselt_propagate"]
+kind = "same-as"
+of = "macgregor_emery_vertical_enclosure_nusselt"

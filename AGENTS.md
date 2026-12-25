@@ -77,6 +77,12 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
    are written as the heat transfer textbooks give them, and no textbook or paper was on the machine
    of the seed session.
 
+## 5a. Bibliography register
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+section in `docs/methods/<module>.md` (or a same-as entry). It is not added to the gap lists. Run
+`python3 -I tools/bibliography.py --write`, then `--check`; the form is in `docs/bibliography/README.md`.
+
 ## 6. Quality rules
 
 1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.

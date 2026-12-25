@@ -67,6 +67,12 @@ use crate::uncertain::{
 /// - [`gnielinski_nusselt`]: uses a Darcy friction factor and extends to lower `re`.
 /// - [`crate::sieder_tate_turbulent_nusselt`]: includes bulk-to-wall viscosity effects.
 /// - Reading aid, not a source: [Dittus–Boelter equation](https://en.wikipedia.org/wiki/Dittus–Boelter_equation) on English Wikipedia.
+///
+/// # References
+///
+/// - Dittus and Boelter (1985), missing (not read).
+/// - Method inside the function: [docs/methods/internal_turbulent.md#dittus_boelter_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#dittus_boelter_nusselt).
+/// - Status: not complete: the book has 0.0243; the crate has 0.023.
 pub fn dittus_boelter_nusselt<T: Float>(
     re: T,
     pr: T,
@@ -124,6 +130,13 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// - [`crate::petukhov_nusselt`]: different numerator and denominator using the same inputs.
 /// - [`dittus_boelter_nusselt`]: needs no friction factor.
 /// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (7.41), p. 369 (read directly).
+/// - Gnielinski (1976), eq. (7.41), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Method inside the function: [docs/methods/internal_turbulent.md#gnielinski_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#gnielinski_nusselt).
+/// - Status: complete.
 pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
@@ -176,6 +189,13 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 /// - [`gnielinski_nusselt`]: converts `re`, `pr`, and a Darcy factor to a Nusselt number.
 /// - [`crate::petukhov_nusselt`]: another Nusselt correlation using a Darcy factor.
 /// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (7.42), p. 369 (read directly).
+/// - Petukhov (1970), eq. (7.42), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
+/// - Method inside the function: [docs/methods/internal_turbulent.md#petukhov_friction_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#petukhov_friction_factor).
+/// - Status: complete.
 pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     let b = T::from_f64(0.790) * re.ln() - T::from_f64(1.64);
@@ -215,6 +235,12 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// - [`colebrook_friction_factor`]: implicit equation this approximates.
 /// - [`swamee_jain_friction_factor`]: another explicit approximation.
 /// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), eq. (7.50), p. 373 (read directly).
+/// - Method inside the function: [docs/methods/internal_turbulent.md#haaland_friction_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#haaland_friction_factor).
+/// - Status: complete.
 pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
@@ -256,6 +282,12 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 /// - [`colebrook_friction_factor`]: implicit equation this approximates.
 /// - [`haaland_friction_factor`]: another explicit approximation.
 /// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_turbulent.md#swamee_jain_friction_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#swamee_jain_friction_factor).
+/// - Status: not complete: no source with a locator was read.
 pub fn swamee_jain_friction_factor<T: Float>(
     re: T,
     rel_roughness: T,
@@ -300,6 +332,12 @@ pub fn swamee_jain_friction_factor<T: Float>(
 /// - [`haaland_friction_factor`]: explicit approximation of the same factor.
 /// - [`swamee_jain_friction_factor`]: another explicit approximation.
 /// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_turbulent.md#colebrook_friction_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#colebrook_friction_factor).
+/// - Status: not complete: no source with a locator was read.
 pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
     check_input("re", re, false)?;
     check_input("rel_roughness", rel_roughness, true)?;
