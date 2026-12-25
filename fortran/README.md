@@ -1,4 +1,4 @@
-# Fin efficiency binding
+# Fortran binding of ricemath-ht-conv
 
 ## Forced convection in a tube, turbulent flow
 
