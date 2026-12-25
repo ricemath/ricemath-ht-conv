@@ -1,2 +1,4 @@
 - Start: task is Ada coverage for 4 functions (kuehn_goldstein, mixed_convection, popiel_churchill, richardson_number). Plan: read AGENTS.md, ada/ layout, add functions in Ada native code, add coverage test, docs.
 - Found: plain Ada forms of the 4 functions already exist (natural_external.ads); only uncertain (_u) forms and in-suite replay tests are missing. Removed the 4 plain names from docs/ada.md 'Not in this language'. Next: build+run AUnit suite, commit.
+- Added 4 doc sections in docs/ada.md (before Tube banks); rebuilt suite.
+- Last: CHANGELOG line added. Committing partial work. Open: _u forms, in-suite replay tests, coverage test, functions.md.
