@@ -168,6 +168,7 @@ export interface Functions {
     condensateFlowPerWidth(mean_coefficient: number, delta_t: number, length: number, latent_heat: number): Estimate;
     filmReynoldsNumber(flow: number, liquid_viscosity: number): Estimate;
     inclinedPlateGravity(g: number, angle: number): Estimate;
+    zuberLargePlateConstant(): Estimate;
 }
 export interface Htconv {
     version: string;
