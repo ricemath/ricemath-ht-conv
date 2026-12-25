@@ -78,42 +78,6 @@ int32_t rm_htconv_sieder_tate_laminar_nusselt_f32(float re, float pr, float d_ov
 double rm_htconv_zuber_large_plate_constant(void);
 /* The Zuber constant of a large flat plate, `f32`. */
 float rm_htconv_zuber_large_plate_constant_f32(void);
-/* Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`. */
-int32_t rm_htconv_rohsenow_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`. */
-int32_t rm_htconv_rohsenow_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Rohsenow wall excess temperature for a given heat flux. */
-int32_t rm_htconv_rohsenow_excess_temperature(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double heat_flux, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Rohsenow wall excess temperature for a given heat flux. */
-int32_t rm_htconv_rohsenow_excess_temperature_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float heat_flux, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Zuber critical heat flux with a given constant. */
-int32_t rm_htconv_zuber_critical_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double constant, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Zuber critical heat flux with a given constant. */
-int32_t rm_htconv_zuber_critical_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float constant, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Nusselt condensate film thickness at distance `x` from the top. */
-int32_t rm_htconv_nusselt_film_thickness(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Nusselt condensate film thickness at distance `x` from the top. */
-int32_t rm_htconv_nusselt_film_thickness_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Nusselt local film condensation coefficient at distance `x` from the top. */
-int32_t rm_htconv_nusselt_film_local_coefficient(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Nusselt local film condensation coefficient at distance `x` from the top. */
-int32_t rm_htconv_nusselt_film_local_coefficient_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Nusselt mean film condensation coefficient of a plate of height `length`. */
-int32_t rm_htconv_nusselt_film_condensation_plate(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double length, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Nusselt mean film condensation coefficient of a plate of height `length`. */
-int32_t rm_htconv_nusselt_film_condensation_plate_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float length, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Condensate mass flow per unit width of a plate. */
-int32_t rm_htconv_condensate_flow_per_width(double mean_coefficient, double delta_t, double length, double latent_heat, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Condensate mass flow per unit width of a plate. */
-int32_t rm_htconv_condensate_flow_per_width_f32(float mean_coefficient, float delta_t, float length, float latent_heat, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Film Reynolds number of a condensate flow per unit width. */
-int32_t rm_htconv_film_reynolds_number(double flow, double liquid_viscosity, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Film Reynolds number of a condensate flow per unit width. */
-int32_t rm_htconv_film_reynolds_number_f32(float flow, float liquid_viscosity, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
-/* Gravity component along an inclined plate; `angle` in radian from the vertical. */
-int32_t rm_htconv_inclined_plate_gravity(double g, double angle, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
-/* Gravity component along an inclined plate; `angle` in radian from the vertical. */
-int32_t rm_htconv_inclined_plate_gravity_f32(float g, float angle, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 /* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. */
 int32_t rm_htconv_flat_plate_laminar_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. */
@@ -330,6 +294,42 @@ int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(float inner_mr, float
 int32_t rm_htconv_annular_fin_efficiency_convective_tip(double inner_mr, double outer_mr, double tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* Annular fin efficiency convective tip; see fin input units and limits. */
 int32_t rm_htconv_annular_fin_efficiency_convective_tip_f32(float inner_mr, float outer_mr, float tip_parameter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`. */
+int32_t rm_htconv_rohsenow_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`. */
+int32_t rm_htconv_rohsenow_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Rohsenow wall excess temperature for a given heat flux. */
+int32_t rm_htconv_rohsenow_excess_temperature(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double heat_flux, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Rohsenow wall excess temperature for a given heat flux. */
+int32_t rm_htconv_rohsenow_excess_temperature_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float heat_flux, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Zuber critical heat flux with a given constant. */
+int32_t rm_htconv_zuber_critical_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double constant, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Zuber critical heat flux with a given constant. */
+int32_t rm_htconv_zuber_critical_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float constant, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Nusselt condensate film thickness at distance `x` from the top. */
+int32_t rm_htconv_nusselt_film_thickness(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Nusselt condensate film thickness at distance `x` from the top. */
+int32_t rm_htconv_nusselt_film_thickness_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Nusselt local film condensation coefficient at distance `x` from the top. */
+int32_t rm_htconv_nusselt_film_local_coefficient(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Nusselt local film condensation coefficient at distance `x` from the top. */
+int32_t rm_htconv_nusselt_film_local_coefficient_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Nusselt mean film condensation coefficient of a plate of height `length`. */
+int32_t rm_htconv_nusselt_film_condensation_plate(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double length, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Nusselt mean film condensation coefficient of a plate of height `length`. */
+int32_t rm_htconv_nusselt_film_condensation_plate_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float length, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Condensate mass flow per unit width of a plate. */
+int32_t rm_htconv_condensate_flow_per_width(double mean_coefficient, double delta_t, double length, double latent_heat, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Condensate mass flow per unit width of a plate. */
+int32_t rm_htconv_condensate_flow_per_width_f32(float mean_coefficient, float delta_t, float length, float latent_heat, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Film Reynolds number of a condensate flow per unit width. */
+int32_t rm_htconv_film_reynolds_number(double flow, double liquid_viscosity, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Film Reynolds number of a condensate flow per unit width. */
+int32_t rm_htconv_film_reynolds_number_f32(float flow, float liquid_viscosity, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Gravity component along an inclined plate; `angle` in radian from the vertical. */
+int32_t rm_htconv_inclined_plate_gravity(double g, double angle, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Gravity component along an inclined plate; `angle` in radian from the vertical. */
+int32_t rm_htconv_inclined_plate_gravity_f32(float g, float angle, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
