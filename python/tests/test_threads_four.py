@@ -24,12 +24,14 @@ def test_import_keeps_gil_state() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "before = check() if check else None\n"
-            "import pyrmathhtconv\n"
-            "if before is False:\n"
-            "    assert check() is False, 'the import turned the GIL on'\n",
+            (
+                "import sys\n"
+                "check = getattr(sys, '_is_gil_enabled', None)\n"
+                "before = check() if check else None\n"
+                "import pyrmathhtconv\n"
+                "if before is False:\n"
+                "    assert check() is False, 'the import turned the GIL on'\n"
+            ),
         ],
         capture_output=True,
         text=True,
