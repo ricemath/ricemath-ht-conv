@@ -2072,7 +2072,7 @@ console.log(value.value.toPrecision(12));
 
 ### `nusseltFilmThickness`
 
-**In plain words:** Tells how thick the condensate film is at a distance below the top of a vertical plate.
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
 
 **Call:** `htconv.f64.nusseltFilmThickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.5, 10.0)`
 
@@ -2097,7 +2097,7 @@ console.log(value.value.toPrecision(12));
 
 ### `nusseltFilmLocalCoefficient`
 
-**In plain words:** Tells the local heat transfer coefficient of a condensing film at a distance from the top.
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
 **Call:** `htconv.f64.nusseltFilmLocalCoefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.5, 10.0)`
 
@@ -2122,7 +2122,7 @@ console.log(value.value.toPrecision(12));
 
 ### `nusseltFilmCondensationPlate`
 
-**In plain words:** Tells the mean heat transfer coefficient of a condensing film on a vertical plate.
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
 **Call:** `htconv.f64.nusseltFilmCondensationPlate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.81, 0.2, 5.0)`
 
@@ -2147,7 +2147,7 @@ console.log(value.value.toPrecision(12));
 
 ### `condensateFlowPerWidth`
 
-**In plain words:** Tells how much condensate runs off a plate for each metre of its width.
+**In plain words:** Tells how much liquid runs off one metre of plate width.
 
 **Call:** `htconv.f64.condensateFlowPerWidth(2000.0, 5.0, 0.2, 2257000)`
 
@@ -2172,7 +2172,7 @@ console.log(value.value.toPrecision(12));
 
 ### `filmReynoldsNumber`
 
-**In plain words:** Tells whether a condensate film is smooth or wavy.
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 
 **Call:** `htconv.f64.filmReynoldsNumber(0.02, 0.000244140625)`
 
@@ -2197,7 +2197,7 @@ console.log(value.value.toPrecision(12));
 
 ### `inclinedPlateGravity`
 
-**In plain words:** Tells the gravity that drives a condensate film down an inclined plate.
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
 
 **Call:** `htconv.f64.inclinedPlateGravity(9.81, 0.5)`
 

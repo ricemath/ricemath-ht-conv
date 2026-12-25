@@ -2064,7 +2064,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `ROHSENOW_HEAT_FLUX`
 
-- **In plain words:** Rohsenow nucleate boiling heat flux; the error can be 100 percent.
+- **In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
 
 - **Call:** `=HTCONV.ROHSENOW_HEAT_FLUX(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2104,7 +2104,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `ROHSENOW_EXCESS_TEMPERATURE`
 
-- **In plain words:** Rohsenow excess temperature for a required heat flux.
+- **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
 
 - **Call:** `=HTCONV.ROHSENOW_EXCESS_TEMPERATURE(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2144,7 +2144,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `ZUBER_CRITICAL_HEAT_FLUX`
 
-- **In plain words:** Zuber critical heat flux of nucleate boiling.
+- **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
 
 - **Call:** `=HTCONV.ZUBER_CRITICAL_HEAT_FLUX(rl, rv, ml, kl, cpl, hfg, st, g, constant)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2182,7 +2182,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `NUSSELT_FILM_THICKNESS`
 
-- **In plain words:** Nusselt condensate film thickness at a distance from the top.
+- **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
 
 - **Call:** `=HTCONV.NUSSELT_FILM_THICKNESS(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2221,7 +2221,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `NUSSELT_FILM_LOCAL_COEFFICIENT`
 
-- **In plain words:** Nusselt local film condensation coefficient.
+- **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
 - **Call:** `=HTCONV.NUSSELT_FILM_LOCAL_COEFFICIENT(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2260,7 +2260,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `NUSSELT_FILM_CONDENSATION_PLATE`
 
-- **In plain words:** Nusselt mean film condensation coefficient of a vertical plate; a film Reynolds number above 30 is not flagged in a cell.
+- **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
 - **Call:** `=HTCONV.NUSSELT_FILM_CONDENSATION_PLATE(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2299,7 +2299,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `CONDENSATE_FLOW_PER_WIDTH`
 
-- **In plain words:** Condensate flow per metre of plate width.
+- **In plain words:** Tells how much liquid runs off one metre of plate width.
 
 - **Call:** `=HTCONV.CONDENSATE_FLOW_PER_WIDTH(mean_coefficient, delta_t, length, latent_heat)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2332,7 +2332,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `FILM_REYNOLDS_NUMBER`
 
-- **In plain words:** Film Reynolds number of a condensate flow.
+- **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 
 - **Call:** `=HTCONV.FILM_REYNOLDS_NUMBER(flow, liquid_viscosity)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
@@ -2363,7 +2363,7 @@ Enums are numeric: `heat_flow` is 0 to fluid or 1 from fluid; `layout` is 0 alig
 
 ### `INCLINED_PLATE_GRAVITY`
 
-- **In plain words:** Gravity along an inclined plate, g cos(angle).
+- **In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
 
 - **Call:** `=HTCONV.INCLINED_PLATE_GRAVITY(g, angle)`
 - **Inputs:** each input is a number or a cell that holds a number. A range of cells is not accepted.
