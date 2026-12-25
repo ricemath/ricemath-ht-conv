@@ -1,0 +1,1 @@
+start: read AGENTS.md, expansion note; check whether Rust fns exist (dependency RS in-progress)
