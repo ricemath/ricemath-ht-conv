@@ -80,4 +80,13 @@ is
    function Name_At (Names : String; K : Positive) return String;
    function Std_Dev_Fault (Sd : Real_Array) return Result;
    function Has_Std_Dev_Fault (Sd : Real_Array) return Boolean;
+
+   --  Of two forms of one function, the one with the larger Std_Dev (a
+   --  failure wins).
+   function Larger (A, B : Result) return Result;
+   --  The form Best, with the step across a seam added to its Std_Dev (the
+   --  Gradient grows by the same factor) and the Note "near_limit: Seam".
+   --  A Step of more than 1 % of the Std_Dev gives No_Value.
+   function Across_Seam
+     (Best : Result; Step : Real_Type; Seam : String) return Result;
 end Ricemath_Ht_Conv.Uncertain;

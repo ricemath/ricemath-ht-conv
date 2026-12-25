@@ -206,4 +206,56 @@ package body Ricemath_Ht_Conv.Uncertain is
          G,
          Note (1 .. Used));
    end Combine;
+
+   --  The larger-Std_Dev result of two forms at a seam.
+   function Larger (A, B : Result) return Result is
+   begin
+      if A.Kind /= Success then
+         return A;
+      elsif B.Kind /= Success then
+         return B;
+      elsif B.Std_Dev > A.Std_Dev then
+         return B;
+      else
+         return A;
+      end if;
+   end Larger;
+
+   --  Add the step across a seam and the note to the larger form.
+   function Across_Seam
+     (Best : Result; Step : Real_Type; Seam : String) return Result
+   is
+      Why : constant String :=
+        "jump within 2 standard deviations of the nominal point";
+   begin
+      if Best.Kind /= Success then
+         return Best;
+      end if;
+      if Step > Ops.From_F64 (0.01) * Best.Std_Dev then
+         return Fail ((No_Value, 0, Why'Length, No_Result (Why)));
+      end if;
+      declare
+         Total : constant Real_Type := Best.Std_Dev + Step;
+         F     : constant Real_Type :=
+           (if Best.Std_Dev > Zero then Total / Best.Std_Dev else One);
+         Note  : constant String :=
+           (if Best.Note'Length = 0 then "near_limit: " & Seam else Best.Note);
+         G     : Real_Array (1 .. Best.Count);
+      begin
+         for K in G'Range loop
+            G (K) :=
+              Best.Gradient (K) * (if Best.Std_Dev > Zero then F else One);
+         end loop;
+         return
+           (Success,
+            0,
+            0,
+            Note'Length,
+            Best.Count,
+            Best.Value,
+            (if Best.Std_Dev > Zero then Total else Best.Std_Dev),
+            G,
+            Note);
+      end;
+   end Across_Seam;
 end Ricemath_Ht_Conv.Uncertain;
