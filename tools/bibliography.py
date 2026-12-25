@@ -149,6 +149,7 @@ def complete(name: str, functions: dict, seen: tuple = ()) -> bool:
 def surname_list(work: dict) -> str:
     """Return the surnames of the authors of a work as short text."""
     names = [a.split(",")[0].strip() for a in work.get("authors", [])]
+    names = [f"`{n}`" if n[1:] != n[1:].lower() and n[1:].isalpha() else n for n in names]
     if not names:
         return "Anonymous"
     if len(names) == 1:
@@ -559,7 +560,7 @@ def outputs(
 
 def main(argv: list[str]) -> int:
     """Run the tool; return the exit code."""
-    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")

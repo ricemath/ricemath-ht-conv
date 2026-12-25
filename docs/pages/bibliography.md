@@ -95,7 +95,7 @@ Lienhard and Lienhard (2024), A Heat Transfer Textbook, 6th edition, Phlogiston 
 
 ## macgregor1969
 
-MacGregor and Emery (1969), Free Convection Through Vertical Plane Layers—Moderate and High Prandtl Number Fluids, Journal of Heat Transfer, 91(3), pages 391-401.
+`MacGregor` and Emery (1969), Free Convection Through Vertical Plane Layers—Moderate and High Prandtl Number Fluids, Journal of Heat Transfer, 91(3), pages 391-401.
 
 - DOI: 10.1115/1.3580194
 - Publication data checked: Crossref register, 2026-12-25

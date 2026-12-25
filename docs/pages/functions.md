@@ -844,7 +844,7 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies a constant, a power of the Rayleigh number, a power of the Prandtl number and a power of the height over gap.
 
-**Sources:** MacGregor and Emery (1969), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt).
+**Sources:** `MacGregor` and Emery (1969), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt).
 
 ## Natural convection between round shells
 
