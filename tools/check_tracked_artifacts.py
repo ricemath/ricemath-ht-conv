@@ -58,7 +58,7 @@ def tracked_files(root: str = ".") -> list[str]:
     if git is None:
         return walk_files(root)
     try:
-        out = subprocess.run(  # noqa: S603 - fixed git argv, no shell
+        out = subprocess.run(
             [git, "ls-files", "-z"],
             check=True,
             capture_output=True,
