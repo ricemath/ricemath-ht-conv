@@ -439,7 +439,7 @@ mod flat {
     macro_rules! flat {
         ($name:ident, $core:ident, [$($x:ident),*]) => {
             #[rustfmt::skip]
-            #[expect(clippy::too_many_arguments, reason = "flat C form: seven fluid properties, gravity and the case inputs")]
+            #[expect(clippy::too_many_arguments, reason = "flat C form: seven fluid properties, gravity and the case inputs; stays because the export! macro passes the flat C arguments one by one, and an extern \"C\" form fails improper_ctypes on Result")]
             pub(crate) fn $name<T: Float>(rl: T, rv: T, ml: T, kl: T, cpl: T, hfg: T, st: T, g: T, $($x: T),*) -> Result<Estimate<T>, Error> {
                 pc::$core(&saturation(rl, rv, ml, kl, cpl, hfg, st), g, $($x),*)
             }

@@ -1,8 +1,4 @@
 //! Boiling and film condensation C ABI: reference rows, one invalid input, null pointer.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "test rows have a fixed column count checked by the reader"
-)]
 use ricemath_ht_conv_capi::*;
 
 macro_rules! suite {
@@ -14,8 +10,10 @@ macro_rules! suite {
             #[rustfmt::skip]
             fn call(name: &str, v: &[$t]) -> (i32, $est<$t>) {
                 let mut out = $est { value: -7.0, out_of_range: -7 };
-                let f = &v[..8];
-                let (a, b, c) = (v[8], v[9], v[10]);
+                let &[f0, f1, f2, f3, f4, f5, f6, f7, a, b, c] = v else {
+                    panic!("row {name} needs 11 values, found {}", v.len());
+                };
+                let f = [f0, f1, f2, f3, f4, f5, f6, f7];
                 let (o, n) = (&raw mut out, core::ptr::null_mut());
                 // SAFETY: out is a live exclusive buffer and detail is null.
                 let code = unsafe {
