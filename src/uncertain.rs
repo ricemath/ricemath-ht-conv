@@ -12,14 +12,6 @@
 //! the validity range, or when the nominal point is within 2 standard deviations of a seam of
 //! the formula whose step is small (a corner). At a jump the output is unavailable.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::needless_range_loop,
-    clippy::float_cmp,
-    clippy::type_complexity,
-    clippy::too_many_lines,
-    reason = "fixed-size arrays indexed by the input number; exact zero is the exact-input test"
-)]
 
 use core::cmp::Ordering;
 use core::fmt;
