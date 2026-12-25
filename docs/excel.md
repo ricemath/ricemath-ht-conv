@@ -2415,7 +2415,7 @@ Each function section lists its own errors.
 
 The Excel functions call the same Rust code as the Rust library, through WebAssembly. A replay test runs the test cases through the Excel code and compares the bits of each result with the native Rust result. The largest difference is zero: the results are identical.
 
-The Rust library itself is checked against a 70-digit reference calculation (mpmath). The report is in [validation-report.json](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json). It covers 31 functions. The largest error is 6.160 times the allowed bound, for `dittus_boelter_nusselt` in `f64`. The report does not claim that the bound holds above 1.
+The Rust library itself is checked against a 70-digit reference calculation (mpmath). The report is in [validation-report.json](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json). It has the replay counts of each function that has reference rows, for `f64` and for `f32`. The field `worst` is the largest error of a row in units of the machine epsilon times the scale of that row. The replay fails when a row is outside its own bound. A function with no reference rows is not in the report; the list `NOT_IN_REPORT` in `tests/validation_report_coverage.rs` names each such function and gives the reason.
 
 ## Uncertainty
 
