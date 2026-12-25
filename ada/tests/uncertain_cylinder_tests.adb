@@ -110,7 +110,8 @@ begin
                   then Cs.Sanitjai_Goldstein_Cylinder_Nusselt (Re, Pr)
                   else Cs.Perkins_Leppert_Cylinder_Nusselt (Re, Pr, Vr));
                Sum   : Real :=
-                 (R.Gradient (1) * 0.01 * Re)**2
+                 (R.Gradient (1) * 0.01 * Re)
+                 **2
                  + (R.Gradient (2) * 0.01 * Pr)**2;
             begin
                Assert (R.Kind = Success, Name & " succeeds");

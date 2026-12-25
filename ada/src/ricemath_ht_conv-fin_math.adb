@@ -212,13 +212,13 @@ package body Ricemath_Ht_Conv.Fin_Math is
       Value     : out Long_Float;
       G         : out Slope)
    is
-      Dxi   : constant Dual := (Xi, [1.0, 0.0, 0.0]);
-      Dxo   : constant Dual := (Xo, [0.0, 1.0, 0.0]);
-      Db    : constant Dual := (B, [0.0, 0.0, 1.0]);
-      Gap : constant Dual := Dxo - Dxi;
-      Area  : constant Dual :=
+      Dxi  : constant Dual := (Xi, [1.0, 0.0, 0.0]);
+      Dxo  : constant Dual := (Xo, [0.0, 1.0, 0.0]);
+      Db   : constant Dual := (B, [0.0, 0.0, 1.0]);
+      Gap  : constant Dual := Dxo - Dxi;
+      Area : constant Dual :=
         Gap * (Const (0.5) + 0.5 * (Dxo / Dxi)) + Db * (Dxo / Dxi);
-      R     : Dual;
+      R    : Dual;
    begin
       if Use_Short then
          declare
@@ -235,7 +235,9 @@ package body Ricemath_Ht_Conv.Fin_Math is
             for Index in 0 .. 39 loop
                J := Long_Float (Index);
                Term :=
-                 (Gap * Gap * (Current + Z * Previous)
+                 (Gap
+                  * Gap
+                  * (Current + Z * Previous)
                   - Const ((J + 1.0) * (J + 1.0)) * Z * Next_T)
                  / Const ((J + 2.0) * (J + 1.0));
                Total := Total + Term;

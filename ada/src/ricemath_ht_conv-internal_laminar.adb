@@ -247,16 +247,15 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
      (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is
-      Plain : constant Estimate_Result :=
+      Plain   : constant Estimate_Result :=
         Shah_Entry_Mean_Nusselt_T (Re.Value, Pr.Value, D_Over_L.Value);
-      Gz    : constant Real := (Re.Value * Pr.Value) * D_Over_L.Value;
-      Seam_At : constant array (0 .. 1) of Real :=
-        [C (200.0), One / C (0.03)];
+      Gz      : constant Real := (Re.Value * Pr.Value) * D_Over_L.Value;
+      Seam_At : constant array (0 .. 1) of Real := [C (200.0), One / C (0.03)];
 
       function Branch_Value (G : Real; Branch : Natural) return Real
       is (case Branch is
-            when 0 => C (1.615) * Cbrt (G) - C (0.7),
-            when 1 => C (1.615) * Cbrt (G) - C (0.2),
+            when 0      => C (1.615) * Cbrt (G) - C (0.7),
+            when 1      => C (1.615) * Cbrt (G) - C (0.2),
             when others => C (3.657) + C (0.0499) * G);
 
       function Slope (Branch : Natural) return Real
@@ -285,11 +284,11 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
       --  Standard deviation of Gz, from the exact gradient of Gz.
       function Gz_Std_Dev return Real;
       function Gz_Std_Dev return Real is
-         G  : constant U.Real_Array (1 .. 3) :=
+         G   : constant U.Real_Array (1 .. 3) :=
            [Pr.Value * D_Over_L.Value,
             Re.Value * D_Over_L.Value,
             Re.Value * Pr.Value];
-         Sd : constant U.Real_Array (1 .. 3) :=
+         Sd  : constant U.Real_Array (1 .. 3) :=
            [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev];
          Sum : Real := Zero;
       begin
@@ -297,7 +296,10 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
             for J in 1 .. 3 loop
                Sum :=
                  Sum
-                 + G (I) * G (J) * Sd (I) * Sd (J)
+                 + G (I)
+                   * G (J)
+                   * Sd (I)
+                   * Sd (J)
                    * (if Corr'Length = 0
                       then (if I = J then One else Zero)
                       else Corr (Corr'First + (I - 1) * 3 + (J - 1)));
@@ -307,15 +309,18 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
       end Gz_Std_Dev;
 
       Own  : constant Natural :=
-        (if Gz > Zero and then One / Gz <= C (0.005) then 0
-         elsif Gz > Zero and then One / Gz < C (0.03) then 1
+        (if Gz > Zero and then One / Gz <= C (0.005)
+         then 0
+         elsif Gz > Zero and then One / Gz < C (0.03)
+         then 1
          else 2);
       Best : U.Result :=
         (if Plain.Kind /= Success then U.Fail (Plain) else Form (Own));
       Step : Real := Zero;
       Near : Boolean := False;
    begin
-      if Plain.Kind /= Success or else Gz <= Zero
+      if Plain.Kind /= Success
+        or else Gz <= Zero
         or else not (Gz_Std_Dev > Zero)
       then
          return Best;

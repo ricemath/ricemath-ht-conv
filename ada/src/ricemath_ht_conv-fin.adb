@@ -293,8 +293,7 @@ package body Ricemath_Ht_Conv.Fin is
    is
       Xi  : constant Long_Float := To_F64 (Inner.Value);
       Xo  : constant Long_Float := To_F64 (Outer.Value);
-      B   : constant Long_Float :=
-        (if Three then To_F64 (Tip.Value) else 0.0);
+      B   : constant Long_Float := (if Three then To_F64 (Tip.Value) else 0.0);
       Gap : constant Long_Float := Xo - Xi;
       Thr : constant Long_Float := (if Xo < 1.0 then 0.01 * Xo else 0.01);
       Why : constant String := "the slope at equal radii is not calculated";
@@ -367,9 +366,7 @@ package body Ricemath_Ht_Conv.Fin is
               (if Three
                then [Inner.Value, Outer.Value, Tip.Value]
                else [Inner.Value, Outer.Value]),
-              (if Three
-               then [Zero, Zero, Zero]
-               else [Zero, Zero]),
+              (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
               (if Three then [-Max, -Max, -Max] else [-Max, -Max]),
               (if Three then [Max, Max, Max] else [Max, Max]),
               (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
@@ -390,8 +387,7 @@ package body Ricemath_Ht_Conv.Fin is
 
    function Annular_Fin_Efficiency_Adiabatic_Tip
      (Inner_Mr, Outer_Mr : U.Measured;
-      Corr               : U.Correlation := U.No_Correlation)
-      return U.Result
+      Corr               : U.Correlation := U.No_Correlation) return U.Result
    is (Annular_U
          (Inner_Mr,
           Outer_Mr,

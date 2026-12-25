@@ -266,19 +266,23 @@ package body Ricemath_Ht_Conv.Tube_Bank is
    end Tube_Bank_Max_Velocity_Ratio;
 
    function Zukauskas_Tube_Bank_Nusselt
-     (Layout : Tube_Layout; Re, Pr, Pr_Wall, St_Over_Sl : U.Measured;
-      Corr   : U.Correlation := U.No_Correlation)
+     (Layout                      : Tube_Layout;
+      Re, Pr, Pr_Wall, St_Over_Sl : U.Measured;
+      Corr                        : U.Correlation := U.No_Correlation)
       return U.Result
    is
-      Plain : constant Estimate_Result :=
+      Plain      : constant Estimate_Result :=
         Zukauskas_Tube_Bank_Nusselt
           (Layout, Re.Value, Pr.Value, Pr_Wall.Value, St_Over_Sl.Value);
       Is_Aligned : constant Boolean := Layout = Aligned;
 
       function Region_Of (X : Real) return Natural
-      is (if X < C (100.0) then 0
-          elsif X < C (1000.0) then 1
-          elsif X < C (2.0E5) then 2
+      is (if X < C (100.0)
+          then 0
+          elsif X < C (1000.0)
+          then 1
+          elsif X < C (2.0E5)
+          then 2
           else 3);
 
       function Branch_Value
@@ -290,13 +294,15 @@ package body Ricemath_Ht_Conv.Tube_Bank is
          Expo : Long_Float;
       begin
          case Region is
-            when 0 =>
+            when 0      =>
                Coef := C (if Is_Aligned then 0.80 else 0.90);
                Expo := 0.40;
-            when 1 =>
+
+            when 1      =>
                Coef := C (0.51);
                Expo := 0.50;
-            when 2 =>
+
+            when 2      =>
                Expo := (if Is_Aligned then 0.63 else 0.60);
                if Is_Aligned then
                   Coef := C (0.27);
@@ -305,6 +311,7 @@ package body Ricemath_Ht_Conv.Tube_Bank is
                else
                   Coef := C (0.40);
                end if;
+
             when others =>
                Coef := C (if Is_Aligned then 0.021 else 0.022);
                Expo := 0.84;
@@ -316,17 +323,21 @@ package body Ricemath_Ht_Conv.Tube_Bank is
 
       function Exponent_Of (Region : Natural) return Long_Float
       is (case Region is
-            when 0 => 0.40,
-            when 1 => 0.50,
-            when 2 => (if Is_Aligned then 0.63 else 0.60),
+            when 0      => 0.40,
+            when 1      => 0.50,
+            when 2      => (if Is_Aligned then 0.63 else 0.60),
             when others => 0.84);
 
       function Form (Region : Natural; Low : Boolean) return U.Result;
       function Form (Region : Natural; Low : Boolean) return U.Result is
-         Nu : constant Real :=
+         Nu          : constant Real :=
            Branch_Value
-             (Re.Value, Pr.Value, Pr_Wall.Value, St_Over_Sl.Value,
-              Region, Low);
+             (Re.Value,
+              Pr.Value,
+              Pr_Wall.Value,
+              St_Over_Sl.Value,
+              Region,
+              Low);
          Sensitivity : constant Real :=
            (if Region = 2 and then not Is_Aligned and then Low
             then C (0.2) * Nu / St_Over_Sl.Value
@@ -338,10 +349,11 @@ package body Ricemath_Ht_Conv.Tube_Bank is
               "re,pr,pr_wall,st_over_sl",
               [Re.Value, Pr.Value, Pr_Wall.Value, St_Over_Sl.Value],
               [Re.Std_Dev, Pr.Std_Dev, Pr_Wall.Std_Dev, St_Over_Sl.Std_Dev],
-              [C (10.0), C (0.7), -C (Long_Float'Last),
+              [C (10.0),
+               C (0.7),
+               -C (Long_Float'Last),
                (if Is_Aligned then C (0.7) else -C (Long_Float'Last))],
-              [C (2.0E6), C (500.0), C (Long_Float'Last),
-               C (Long_Float'Last)],
+              [C (2.0E6), C (500.0), C (Long_Float'Last), C (Long_Float'Last)],
               [C (Exponent_Of (Region)) * Nu / Re.Value,
                C (0.61) * Nu / Pr.Value,
                -C (0.25) * Nu / Pr_Wall.Value,
@@ -352,16 +364,17 @@ package body Ricemath_Ht_Conv.Tube_Bank is
       function Near (X, At_X, Sd : Real) return Boolean
       is (Sd > Zero and then abs (X - At_X) <= Two * Sd);
 
-      Own_Low : constant Boolean := St_Over_Sl.Value < C (2.0);
-      On      : array (0 .. 3) of Boolean := [others => False];
-      Step    : Real := Zero;
-      Seam    : String (1 .. 11) := [others => ' '];
+      Own_Low  : constant Boolean := St_Over_Sl.Value < C (2.0);
+      On       : array (0 .. 3) of Boolean := [others => False];
+      Step     : Real := Zero;
+      Seam     : String (1 .. 11) := [others => ' '];
       Seam_Len : Natural := 0;
-      Seam_At : constant array (0 .. 2) of Long_Float :=
+      Seam_At  : constant array (0 .. 2) of Long_Float :=
         [100.0, 1000.0, 2.0E5];
-      St_Near : Boolean := False;
-      Best    : U.Result :=
-        (if Plain.Kind /= Success then U.Fail (Plain)
+      St_Near  : Boolean := False;
+      Best     : U.Result :=
+        (if Plain.Kind /= Success
+         then U.Fail (Plain)
          else Form (Region_Of (Re.Value), Own_Low));
    begin
       if Plain.Kind /= Success then
@@ -375,26 +388,41 @@ package body Ricemath_Ht_Conv.Tube_Bank is
             Step :=
               Real'Max
                 (Step,
-                 abs (Branch_Value (C (Seam_At (K)), Pr.Value, Pr_Wall.Value,
-                                    St_Over_Sl.Value, K, Own_Low)
-                      - Branch_Value (C (Seam_At (K)), Pr.Value,
-                                      Pr_Wall.Value, St_Over_Sl.Value, K + 1,
-                                      Own_Low)));
+                 abs (Branch_Value
+                        (C (Seam_At (K)),
+                         Pr.Value,
+                         Pr_Wall.Value,
+                         St_Over_Sl.Value,
+                         K,
+                         Own_Low)
+                      - Branch_Value
+                          (C (Seam_At (K)),
+                           Pr.Value,
+                           Pr_Wall.Value,
+                           St_Over_Sl.Value,
+                           K + 1,
+                           Own_Low)));
             Seam (1 .. 2) := "re";
             Seam_Len := 2;
          end if;
       end loop;
       St_Near :=
-        not Is_Aligned and then On (2)
+        not Is_Aligned
+        and then On (2)
         and then Near (St_Over_Sl.Value, C (2.0), St_Over_Sl.Std_Dev);
       if St_Near then
          Step :=
            Real'Max
              (Step,
-              abs (Branch_Value (Re.Value, Pr.Value, Pr_Wall.Value, C (2.0),
-                                 2, True)
-                   - Branch_Value (Re.Value, Pr.Value, Pr_Wall.Value,
-                                   C (2.0), 2, False)));
+              abs (Branch_Value
+                     (Re.Value, Pr.Value, Pr_Wall.Value, C (2.0), 2, True)
+                   - Branch_Value
+                       (Re.Value,
+                        Pr.Value,
+                        Pr_Wall.Value,
+                        C (2.0),
+                        2,
+                        False)));
          if Seam_Len = 0 then
             Seam := "st_over_sl ";
             Seam_Len := 10;

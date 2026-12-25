@@ -85,7 +85,8 @@ begin
                P     : constant Double.Estimate_Result :=
                  Il.Hausen_Nusselt (Re, Pr, Dl);
                Sum   : constant Real :=
-                 (R.Gradient (1) * 0.01 * Re)**2
+                 (R.Gradient (1) * 0.01 * Re)
+                 **2
                  + (R.Gradient (2) * 0.01 * Pr)**2
                  + (R.Gradient (3) * 0.01 * Dl)**2;
             begin
@@ -121,7 +122,8 @@ begin
    --  An invalid input keeps the plain error.
    Assert
      (Il.Hausen_Nusselt
-        (Measure (-1.0, 0.1), Measure (1.0, 0.1), Measure (0.1, 0.01)).Kind
+        (Measure (-1.0, 0.1), Measure (1.0, 0.1), Measure (0.1, 0.01))
+        .Kind
       = Invalid_Input,
       "hausen invalid input");
 end Uncertain_Entry_Tests;

@@ -322,17 +322,16 @@ package body Ricemath_Ht_Conv.Internal_Turbulent is
          return U.Fail (P);
       end if;
       declare
-         Fd  : constant Real := P.Value.Value;
-         Y   : constant Real := One / Sqrt (Fd);
-         L10 : constant Real := Ln (C (10.0));
-         A   : constant Real :=
+         Fd   : constant Real := P.Value.Value;
+         Y    : constant Real := One / Sqrt (Fd);
+         L10  : constant Real := Ln (C (10.0));
+         A    : constant Real :=
            Rel_Roughness.Value / C (3.7) + C (2.51) * Y / Re.Value;
-         K   : constant Real := Two / (L10 * A);
-         Fy  : constant Real := One + K * (C (2.51) / Re.Value);
-         F_Re : constant Real :=
-           -(K * (C (2.51) * Y / (Re.Value * Re.Value)));
+         K    : constant Real := Two / (L10 * A);
+         Fy   : constant Real := One + K * (C (2.51) / Re.Value);
+         F_Re : constant Real := -(K * (C (2.51) * Y / (Re.Value * Re.Value)));
          F_Rr : constant Real := K / C (3.7);
-         S   : constant Real := -(Two / (Y * Y * Y));
+         S    : constant Real := -(Two / (Y * Y * Y));
       begin
          return
            U.Combine

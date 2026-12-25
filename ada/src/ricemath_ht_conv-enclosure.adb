@@ -30,8 +30,9 @@ package body Ricemath_Ht_Conv.Enclosure is
               U.No_Correlation);
       end Form;
 
-      On1  : constant Boolean := Ra.Value > C (1708.0);
-      On2  : constant Boolean := Ops.Cbrt (Ra.Value / C (5830.0)) - One > Zero;
+      On1   : constant Boolean := Ra.Value > C (1708.0);
+      On2   : constant Boolean :=
+        Ops.Cbrt (Ra.Value / C (5830.0)) - One > Zero;
       Near1 : constant Boolean :=
         Ra.Std_Dev > Zero
         and then Ops.Abs_Of (Ra.Value - C (1708.0)) <= Two * Ra.Std_Dev;
@@ -90,9 +91,7 @@ package body Ricemath_Ht_Conv.Enclosure is
               "ra,pr,h_over_l",
               [Ra.Value, Pr.Value, H_Over_L.Value],
               [Ra.Std_Dev, Pr.Std_Dev, H_Over_L.Std_Dev],
-              [C (1.0E3) * (C (0.2) + Pr.Value) / Pr.Value,
-               C (1.0E-3),
-               One],
+              [C (1.0E3) * (C (0.2) + Pr.Value) / Pr.Value, C (1.0E-3), One],
               [C (1.0E10), C (1.0E5), C (10.0)],
               [E * Nu / Ra.Value,
                E * Nu * C (0.2) / (Pr.Value * (C (0.2) + Pr.Value)),

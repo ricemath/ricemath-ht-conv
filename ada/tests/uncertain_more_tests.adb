@@ -148,8 +148,7 @@ procedure Uncertain_More_Tests is
           else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function Of_Hp (R : Hp.U.Result) return Out_Rec
       is (if R.Kind = Success
-          then
-            (True, R.Value, R.Std_Dev, [R.Gradient (1), 0.0, 0.0, 0.0])
+          then (True, R.Value, R.Std_Dev, [R.Gradient (1), 0.0, 0.0, 0.0])
           else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function T (K : Positive) return It.U.Measured
       is (It.U.Measure (M (2 * K - 1), M (2 * K)));

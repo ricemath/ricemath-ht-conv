@@ -38,7 +38,8 @@ package body Ricemath_Ht_Conv.Annulus is
          X  : constant Real_Type := (R - One) * C (0.5);
          S  : constant Real_Type := One + Ops.Powf (R, -C (0.6));
          Dr : constant Real_Type :=
-           One / (R * Ops.Ln (R))
+           One
+           / (R * Ops.Ln (R))
            - C (0.375) / X
            + C (0.75) * Ops.Powf (R, -C (1.6)) / S;
       begin

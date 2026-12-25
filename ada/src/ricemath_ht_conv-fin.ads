@@ -60,8 +60,7 @@ is
    --  slope: a Measured with a Std_Dev gives No_Value.
    function Annular_Fin_Efficiency_Adiabatic_Tip
      (Inner_Mr, Outer_Mr : U.Measured;
-      Corr               : U.Correlation := U.No_Correlation)
-      return U.Result;
+      Corr               : U.Correlation := U.No_Correlation) return U.Result;
    function Annular_Fin_Efficiency_Convective_Tip
      (Inner_Mr, Outer_Mr, Tip_Parameter : U.Measured;
       Corr                              : U.Correlation := U.No_Correlation)

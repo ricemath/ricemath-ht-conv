@@ -45,9 +45,9 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
          Inner : constant Real_Type :=
            C (0.4) * Ops.Sqrt (R) + C (0.06) * Ops.Powf (R, C (2.0 / 3.0));
          D_Re  : constant Real_Type :=
-           (C (0.2) / Ops.Sqrt (R)
-            + C (0.04) * Ops.Powf (R, C (-1.0 / 3.0)))
-           * Pp * Vq;
+           (C (0.2) / Ops.Sqrt (R) + C (0.04) * Ops.Powf (R, C (-1.0 / 3.0)))
+           * Pp
+           * Vq;
       begin
          return
            U.Combine
@@ -65,11 +65,10 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
    end Whitaker_Sphere_Nusselt;
 
    function Zukauskas_Cylinder_Nusselt
-     (Re, Pr, Pr_Wall : U.Measured;
-      Corr            : U.Correlation := U.No_Correlation)
+     (Re, Pr, Pr_Wall : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is
-      Plain : constant Estimate_Result :=
+      Plain   : constant Estimate_Result :=
         Zukauskas_Cylinder_Nusselt (Re.Value, Pr.Value, Pr_Wall.Value);
       type Seams is array (1 .. 3) of Long_Float;
       Re_Seam : constant Seams := [40.0, 1000.0, 2.0E5];
@@ -81,15 +80,15 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
       is
          K : constant Long_Float :=
            (case Re_Side is
-              when 0 => 0.75,
-              when 1 => 0.51,
-              when 2 => 0.26,
+              when 0      => 0.75,
+              when 1      => 0.51,
+              when 2      => 0.26,
               when others => 0.076);
          M : constant Long_Float :=
            (case Re_Side is
-              when 0 => 0.4,
-              when 1 => 0.5,
-              when 2 => 0.6,
+              when 0      => 0.4,
+              when 1      => 0.5,
+              when 2      => 0.6,
               when others => 0.7);
          N : constant Long_Float := (if N_Side = 0 then 0.37 else 0.36);
       begin
@@ -104,9 +103,9 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
            Side_Value (Re.Value, Pr.Value, Pr_Wall.Value, Re_Side, N_Side);
          M  : constant Long_Float :=
            (case Re_Side is
-              when 0 => 0.4,
-              when 1 => 0.5,
-              when 2 => 0.6,
+              when 0      => 0.4,
+              when 1      => 0.5,
+              when 2      => 0.6,
               when others => 0.7);
          N  : constant Long_Float := (if N_Side = 0 then 0.37 else 0.36);
       begin
@@ -124,16 +123,16 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
               Corr);
       end Form;
 
-      Re0   : Natural := 0;
-      N0    : constant Natural := (if Pr.Value > C (10.0) then 1 else 0);
-      Re_On : array (0 .. 3) of Boolean := [others => False];
-      N_On  : array (0 .. 1) of Boolean := [others => False];
-      Step  : Real_Type := Zero;
-      Seam  : String (1 .. 3) := "   ";
+      Re0      : Natural := 0;
+      N0       : constant Natural := (if Pr.Value > C (10.0) then 1 else 0);
+      Re_On    : array (0 .. 3) of Boolean := [others => False];
+      N_On     : array (0 .. 1) of Boolean := [others => False];
+      Step     : Real_Type := Zero;
+      Seam     : String (1 .. 3) := "   ";
       Seam_Len : Natural := 0;
-      Best  : U.Result :=
+      Best     : U.Result :=
         (if Plain.Kind /= Success then U.Fail (Plain) else Form (0, 0));
-      Have  : Boolean := False;
+      Have     : Boolean := False;
 
       function Near (X, At_X, Sd : Real_Type) return Boolean
       is (Sd > Zero and then abs (X - At_X) <= Two * Sd);
@@ -155,10 +154,14 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
             Step :=
               Real_Type'Max
                 (Step,
-                 abs (Side_Value (C (Re_Seam (K)), Pr.Value, Pr_Wall.Value,
-                                  K, N0)
-                      - Side_Value (C (Re_Seam (K)), Pr.Value, Pr_Wall.Value,
-                                    K - 1, N0)));
+                 abs (Side_Value
+                        (C (Re_Seam (K)), Pr.Value, Pr_Wall.Value, K, N0)
+                      - Side_Value
+                          (C (Re_Seam (K)),
+                           Pr.Value,
+                           Pr_Wall.Value,
+                           K - 1,
+                           N0)));
             Seam := "re ";
             Seam_Len := 2;
          end if;
@@ -248,7 +251,8 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
            C (0.31) * Ops.Sqrt (R) + C (0.11) * Ops.Powf (R, C (0.67));
          D_Re : constant Real_Type :=
            (C (0.155) / Ops.Sqrt (R) + C (0.0737) * Ops.Powf (R, C (-0.33)))
-           * Pp * Vq;
+           * Pp
+           * Vq;
       begin
          return
            U.Combine
@@ -284,8 +288,7 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
          D_Re : constant Real_Type :=
            T * (C (0.5) / R + C (0.5) * Q / (R * (C (1.0) + Q)));
          D_Pr : constant Real_Type :=
-           T * (C (1.0) / (C (3.0) * P)
-                + W2 / (C (6.0) * P * (C (1.0) + W2)));
+           T * (C (1.0) / (C (3.0) * P) + W2 / (C (6.0) * P * (C (1.0) + W2)));
       begin
          return
            U.Combine
@@ -311,24 +314,20 @@ package body Ricemath_Ht_Conv.Cylinder_Sphere is
          return U.Fail (Plain);
       end if;
       declare
-         R     : constant Real_Type := Re.Value;
-         P     : constant Real_Type := Pr.Value;
-         E     : constant Real_Type :=
+         R    : constant Real_Type := Re.Value;
+         P    : constant Real_Type := Pr.Value;
+         E    : constant Real_Type :=
            Ops.Powf (C (6.5), -C (5.0)) * Ops.Exp (-R / C (1000.0));
-         Pw    : constant Real_Type :=
+         Pw   : constant Real_Type :=
            Ops.Powf (C (0.031) * Ops.Powf (R, C (0.8)), -C (5.0));
-         B     : constant Real_Type := E + Pw;
-         Db    : constant Real_Type :=
-           -E / C (1000.0) - C (4.0) * Pw / R;
-         Bp    : constant Real_Type := Ops.Powf (B, -C (0.2));
-         T1    : constant Real_Type :=
+         B    : constant Real_Type := E + Pw;
+         Db   : constant Real_Type := -E / C (1000.0) - C (4.0) * Pw / R;
+         Bp   : constant Real_Type := Ops.Powf (B, -C (0.2));
+         T1   : constant Real_Type :=
            C (0.446) * Ops.Sqrt (R) * Ops.Powf (P, C (0.35));
-         T2    : constant Real_Type :=
-           C (0.528) * Bp * Ops.Powf (P, C (0.42));
-         D_Re  : constant Real_Type :=
-           C (0.5) * T1 / R - C (0.2) * T2 * Db / B;
-         D_Pr  : constant Real_Type :=
-           (C (0.35) * T1 + C (0.42) * T2) / P;
+         T2   : constant Real_Type := C (0.528) * Bp * Ops.Powf (P, C (0.42));
+         D_Re : constant Real_Type := C (0.5) * T1 / R - C (0.2) * T2 * Db / B;
+         D_Pr : constant Real_Type := (C (0.35) * T1 + C (0.42) * T2) / P;
       begin
          return
            U.Combine
