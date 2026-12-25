@@ -29,7 +29,7 @@ def test_import_keeps_gil_state() -> None:
         "    assert check() is False, 'the import turned the GIL on'\n"
     )
     result = subprocess.run(  # noqa: S603
-        [sys.executable, "-X", "gil=0", "-c", code],
+        [sys.executable, "-c", code],
         capture_output=True,
         text=True,
         check=False,
