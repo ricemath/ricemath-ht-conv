@@ -1,0 +1,143 @@
+with AUnit.Assertions;
+with Ricemath_Ht_Conv;
+with Ricemath_Ht_Conv.Internal_Laminar;
+with Ricemath_Ht_Conv.Tube_Bank;
+
+--  Tests of the Measured overloads of Internal_Laminar (hydraulic diameter)
+--  and Tube_Bank (max velocity ratio): the rows of
+--  tests/data/uncertain_reference.tsv, a correlated case, the seam case and
+--  the near-limit case of tests/uncertain_part4.rs.
+
+procedure Uncertain_Part2_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Ht_Conv;
+   package L is new Ricemath_Ht_Conv.Internal_Laminar (Double);
+   package T is new Ricemath_Ht_Conv.Tube_Bank (Double);
+   subtype Real is Long_Float;
+   use T.U;
+
+   function Near (A, B : Real) return Boolean
+   is (abs (A - B) <= 1.0E-9 * abs (B) + 1.0E-300);
+
+   procedure Row
+     (Name : String; R : Result; Plain : Real; Value : Real; G : Real_Array);
+   procedure Row
+     (Name : String; R : Result; Plain : Real; Value : Real; G : Real_Array) is
+   begin
+      Assert (R.Kind = Success, Name & " succeeds");
+      Assert (R.Value = Plain, Name & " bits");
+      Assert (Near (R.Value, Value), Name & " value");
+      for I in G'Range loop
+         if G (I) = 0.0 then
+            Assert (R.Gradient (I) = 0.0, Name & " gradient" & I'Image);
+         else
+            Assert (Near (R.Gradient (I), G (I)), Name & " gradient" & I'Image);
+         end if;
+      end loop;
+   end Row;
+
+   procedure Row_L
+     (Name : String; R : L.U.Result; Plain : Real; Value : Real; G : L.U.Real_Array);
+   procedure Row_L
+     (Name : String; R : L.U.Result; Plain : Real; Value : Real; G : L.U.Real_Array) is
+   begin
+      Assert (R.Kind = Success, Name & " succeeds");
+      Assert (R.Value = Plain, Name & " bits");
+      Assert (Near (R.Value, Value), Name & " value");
+      for I in G'Range loop
+         if G (I) = 0.0 then
+            Assert (R.Gradient (I) = 0.0, Name & " gradient" & I'Image);
+         else
+            Assert (Near (R.Gradient (I), G (I)), Name & " gradient" & I'Image);
+         end if;
+      end loop;
+   end Row_L;
+
+   function M (V, S : Real) return T.U.Measured renames T.U.Measure;
+   function ML (V, S : Real) return L.U.Measured renames L.U.Measure;
+begin
+   Row_L
+     ("hydraulic 1",
+      L.Rectangular_Hydraulic_Diameter (ML (0.02, 0.001), ML (0.05, 0.001)),
+      L.Rectangular_Hydraulic_Diameter (0.02, 0.05).Value,
+      0.028571428571428572,
+      [1.0204081632653061, 0.16326530612244897]);
+   Row_L
+     ("hydraulic 2",
+      L.Rectangular_Hydraulic_Diameter (ML (1.0, 0.01), ML (3.0, 0.01)),
+      L.Rectangular_Hydraulic_Diameter (1.0, 3.0).Value,
+      1.5,
+      [1.125, 0.125]);
+   Row
+     ("aligned 1",
+      T.Tube_Bank_Max_Velocity_Ratio (Aligned, M (2.0, 0.0), M (2.0, 0.0)),
+      T.Tube_Bank_Max_Velocity_Ratio (Aligned, 2.0, 2.0).Value.Value,
+      2.0,
+      [-1.0, 0.0]);
+   Row
+     ("aligned 2",
+      T.Tube_Bank_Max_Velocity_Ratio (Aligned, M (1.5, 0.0), M (1.1, 0.0)),
+      T.Tube_Bank_Max_Velocity_Ratio (Aligned, 1.5, 1.1).Value.Value,
+      3.0,
+      [-4.0, 0.0]);
+   Row
+     ("staggered 1",
+      T.Tube_Bank_Max_Velocity_Ratio (Staggered, M (2.5, 0.0), M (2.0, 0.0)),
+      T.Tube_Bank_Max_Velocity_Ratio (Staggered, 2.5, 2.0).Value.Value,
+      1.6666666666666667,
+      [-0.44444444444444444, 0.0]);
+   Row
+     ("staggered 2",
+      T.Tube_Bank_Max_Velocity_Ratio (Staggered, M (3.0, 0.0), M (1.0, 0.0)),
+      T.Tube_Bank_Max_Velocity_Ratio (Staggered, 3.0, 1.0).Value.Value,
+      1.8685170918213298,
+      [-0.34548893249449536, -1.2911039508021404]);
+
+   --  Correlated case: full gradient and the correlation matrix.
+   declare
+      R : constant L.U.Result :=
+        L.Rectangular_Hydraulic_Diameter
+          (ML (1.0, 0.01), ML (3.0, 0.02), [1.0, 0.5, 0.5, 1.0]);
+      Var : constant Real :=
+        1.125 * 1.125 * 0.01 * 0.01
+        + 0.125 * 0.125 * 0.02 * 0.02
+        + 2.0 * 0.5 * 1.125 * 0.125 * 0.01 * 0.02;
+   begin
+      Assert (R.Kind = Success and then R.Note = "", "corr ok, no note");
+      Assert (Near (R.Std_Dev * R.Std_Dev, Var), "correlated std_dev");
+   end;
+
+   --  Seam: St = 2.5, Sl = sqrt (1.5) is the corner of the two gaps.
+   declare
+      R : constant Result :=
+        T.Tube_Bank_Max_Velocity_Ratio
+          (Staggered, M (2.5, 0.02), M (1.224744871391589, 0.02));
+      F : constant Result :=
+        T.Tube_Bank_Max_Velocity_Ratio
+          (Staggered, M (2.5, 0.01), M (2.0, 0.01));
+   begin
+      Assert (R.Kind = Success, "seam succeeds");
+      Assert (R.Note = "near_limit: longitudinal_pitch", "seam note");
+      Assert (R.Std_Dev > 0.0, "seam std_dev");
+      Assert (F.Kind = Success and then F.Note = "", "far from the seam");
+   end;
+
+   --  Near limit: st_over_d within 2 sd of 1.
+   declare
+      R : constant Result :=
+        T.Tube_Bank_Max_Velocity_Ratio (Aligned, M (1.02, 0.02), M (2.0, 0.0));
+   begin
+      Assert (R.Note = "near_limit: st_over_d", "near-limit note");
+   end;
+
+   --  Plain errors are the plain errors.
+   Assert
+     (T.Tube_Bank_Max_Velocity_Ratio (Aligned, M (0.5, 0.01), M (2.0, 0.01))
+        .Kind
+      = Invalid_Input,
+      "invalid st_over_d");
+   Assert
+     (L.Rectangular_Hydraulic_Diameter (ML (-1.0, 0.01), ML (2.0, 0.01)).Kind
+      /= Success,
+      "invalid width");
+end Uncertain_Part2_Tests;
