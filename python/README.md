@@ -955,14 +955,7 @@ Estimate(value=81549.54466381039, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
-  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
-  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
-  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
-  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
-  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
-  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
-  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g` | `float` | SI | The same eight fluid and gravity inputs as `rohsenow_heat_flux`: densities, viscosity, conductivity, heat capacity, latent heat, surface tension, gravity. | The same limits as `rohsenow_heat_flux`. |
   | `csf` | `float` | none | Surface and liquid constant of the Rohsenow formula. | Must be finite and greater than 0. |
   | `n` | `float` | none | Exponent of the Prandtl number. | Must be finite and greater than 0. |
   | `heat_flux` | `float` | W/m² | Required heat flux. | Must be finite and greater than 0. |
@@ -1001,14 +994,7 @@ Estimate(value=10.703508374011415, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
-  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
-  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
-  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
-  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
-  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
-  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
-  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g` | `float` | SI | The same eight fluid and gravity inputs as `rohsenow_heat_flux`: densities, viscosity, conductivity, heat capacity, latent heat, surface tension, gravity. | The same limits as `rohsenow_heat_flux`. |
   | `constant` | `float` | none | Constant of the formula, for example the result of `zuber_large_plate_constant`. | Must be finite and greater than 0. |
 
 - **Result:** An `Estimate` with the critical heat flux, in W/m².
@@ -1045,14 +1031,7 @@ Estimate(value=1028064.256424315, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
-  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
-  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
-  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
-  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
-  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
-  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
-  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g` | `float` | SI | The same eight fluid and gravity inputs as `rohsenow_heat_flux`: densities, viscosity, conductivity, heat capacity, latent heat, surface tension, gravity. | The same limits as `rohsenow_heat_flux`. |
   | `x` | `float` | m | Distance below the top of the plate. | Must be finite and greater than 0. |
   | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
 
@@ -1090,14 +1069,7 @@ Estimate(value=0.000110770577407066, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
-  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
-  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
-  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
-  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
-  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
-  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
-  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g` | `float` | SI | The same eight fluid and gravity inputs as `rohsenow_heat_flux`: densities, viscosity, conductivity, heat capacity, latent heat, surface tension, gravity. | The same limits as `rohsenow_heat_flux`. |
   | `x` | `float` | m | Distance below the top of the plate. | Must be finite and greater than 0. |
   | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
 
@@ -1135,14 +1107,7 @@ Estimate(value=5642.292516930868, out_of_range=None)
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
-  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
-  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
-  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
-  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
-  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
-  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
-  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `rl`, `rv`, `ml`, `kl`, `cpl`, `hfg`, `st`, `g` | `float` | SI | The same eight fluid and gravity inputs as `rohsenow_heat_flux`: densities, viscosity, conductivity, heat capacity, latent heat, surface tension, gravity. | The same limits as `rohsenow_heat_flux`. |
   | `length` | `float` | m | Height of the plate. | Must be finite and greater than 0. |
   | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
 
