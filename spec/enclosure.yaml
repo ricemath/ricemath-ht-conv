@@ -26,7 +26,7 @@ citations:
   - source: "MacGregor, R. K. and Emery, A. P. (1969), free convection through vertical plane layers: moderate and high Prandtl number fluids (paper)"
     locator: "missing"
     read: none
-  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; the source that the plan row BUILD-1 names; not on the machine of the seed session)"
+  - source: "Incropera, F. P., DeWitt, D. P., Bergman, T. L. and Lavine, A. S., Fundamentals of Heat and Mass Transfer (book; not read)"
     locator: "missing"
     read: none
 validation:
