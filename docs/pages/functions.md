@@ -1775,7 +1775,7 @@ These functions are in the module `phase_change`. They are not re-exported at th
 
 **In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
 
-**More detail:** Bubbles form on the hot surface and stir the liquid. The Rohsenow correlation gives the heat flux as the cube of the excess temperature. The constant Csf depends on the pair of liquid and surface, and the error in the heat flux can be 100 percent.
+**More detail:** The [rohsenow heat flux method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L122) is written new from the equations of the task. Bubbles form on the hot surface and stir the liquid. The Rohsenow correlation gives the heat flux as the cube of the excess temperature. The constant Csf depends on the pair of liquid and surface, and the error in the heat flux can be 100 percent.
 
 **How it fits:** Use [rohsenow_excess_temperature](#rohsenow_excess_temperature) for the inverse, and compare with [zuber_critical_heat_flux](#zuber_critical_heat_flux) as the upper limit.
 
@@ -1801,7 +1801,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
 
-**More detail:** It is the inverse of the Rohsenow heat flux, written with a cube root. The same error of up to 100 percent in heat flux applies.
+**More detail:** The [rohsenow excess temperature method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L164) is written new from the equations of the task. It is the inverse of the Rohsenow heat flux, written with a cube root. The same error of up to 100 percent in heat flux applies.
 
 **How it fits:** It reverses [rohsenow_heat_flux](#rohsenow_heat_flux).
 
@@ -1827,7 +1827,7 @@ assert!(value.in_range());
 
 **In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
 
-**More detail:** The theory of the critical heat flux for a large flat plate has this constant. A caller may use another constant for another shape.
+**More detail:** The [zuber large plate constant method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L198) is written new from the equations of the task. The theory of the critical heat flux for a large flat plate has this constant. A caller may use another constant for another shape.
 
 **How it fits:** Give the result to [zuber_critical_heat_flux](#zuber_critical_heat_flux).
 
@@ -1854,7 +1854,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
 
-**More detail:** Above this flux the surface can overheat quickly. The Zuber form depends on the latent heat, the vapour density and the fourth root of surface tension, gravity and the density difference.
+**More detail:** The [zuber critical heat flux method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L232) is written new from the equations of the task. Above this flux the surface can overheat quickly. The Zuber form depends on the latent heat, the vapour density and the fourth root of surface tension, gravity and the density difference.
 
 **How it fits:** It limits [rohsenow_heat_flux](#rohsenow_heat_flux); give it the constant from [zuber_large_plate_constant](#zuber_large_plate_constant).
 
@@ -1880,7 +1880,7 @@ assert!(value.in_range());
 
 **In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
 
-**More detail:** A condensate film on an inclined plate flows under g cos(angle), where the angle is measured from the vertical. The cosine is computed in f64 with libm.
+**More detail:** The [inclined plate gravity method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L269) is written new from the equations of the task. A condensate film on an inclined plate flows under g cos(angle), where the angle is measured from the vertical. The cosine is computed in f64 with libm.
 
 **How it fits:** Give the result as g to [nusselt_film_condensation_plate](#nusselt_film_condensation_plate).
 
@@ -1906,7 +1906,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
 
-**More detail:** The weight of the film balances the shear in it, and the heat from the vapour crosses the film by conduction. The film grows as the fourth root of the distance.
+**More detail:** The [nusselt film thickness method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L326) is written new from the equations of the task. The weight of the film balances the shear in it, and the heat from the vapour crosses the film by conduction. The film grows as the fourth root of the distance.
 
 **How it fits:** Divide the conductivity by it to get [nusselt_film_local_coefficient](#nusselt_film_local_coefficient).
 
@@ -1932,7 +1932,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
-**More detail:** The coefficient is the conductivity of the liquid divided by the film thickness, so it falls down the plate. It is infinite at the top, so the distance must be above 0.
+**More detail:** The [nusselt film local coefficient method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L365) is written new from the equations of the task. The coefficient is the conductivity of the liquid divided by the film thickness, so it falls down the plate. It is infinite at the top, so the distance must be above 0.
 
 **How it fits:** The mean over the plate is given by [nusselt_film_condensation_plate](#nusselt_film_condensation_plate).
 
@@ -1958,7 +1958,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
-**More detail:** The film is laminar and the vapour is still. The mean coefficient is 4/3 of the local value at the bottom, about 0.9428 times the group in the formula. Above a film Reynolds number of 30, waves begin and the result is low; the range flag then names film_reynolds_number.
+**More detail:** The [nusselt film condensation plate method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L407) is written new from the equations of the task. The film is laminar and the vapour is still. The mean coefficient is 4/3 of the local value at the bottom, about 0.9428 times the group in the formula. Above a film Reynolds number of 30, waves begin and the result is low; the range flag then names film_reynolds_number.
 
 **How it fits:** Use [condensate_flow_per_width](#condensate_flow_per_width) for the condensate flow; for an inclined plate give g from [inclined_plate_gravity](#inclined_plate_gravity).
 
@@ -1984,7 +1984,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells how much liquid runs off one metre of plate width.
 
-**More detail:** The heat given by the plate is the latent heat of the condensate, so the flow is the mean heat flux times the length divided by the latent heat.
+**More detail:** The [condensate flow per width method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L448) is written new from the equations of the task. The heat given by the plate is the latent heat of the condensate. The flow is the mean heat flux times the length divided by the latent heat.
 
 **How it fits:** Give the result to [film_reynolds_number](#film_reynolds_number).
 
@@ -2010,7 +2010,7 @@ assert!(value.in_range());
 
 **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 
-**More detail:** The film Reynolds number is 4 times the flow per metre of width divided by the viscosity. The range flag names film_reynolds_number above 30, where waves begin.
+**More detail:** The [film reynolds number method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L486) is written new from the equations of the task. The film Reynolds number is 4 times the flow per metre of width divided by the viscosity. The range flag names film_reynolds_number above 30, where waves begin.
 
 **How it fits:** It checks the assumption of [nusselt_film_condensation_plate](#nusselt_film_condensation_plate).
 
