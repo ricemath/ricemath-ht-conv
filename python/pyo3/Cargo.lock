@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-ht-conv",
+ "ricemath-ht-conv-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-ht-conv"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-ht-conv-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-ht-conv",
 ]
 
 [[package]]

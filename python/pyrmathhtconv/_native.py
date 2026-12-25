@@ -1,6 +1,7 @@
 """Copyright (c) 2026 Kevin J. Rice. ctypes ABI declarations and library discovery."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -69,8 +70,17 @@ rectangular_hydraulic_diameter:f f;
 }
 
 
+def module_file() -> str | None:
+    """Return the file of the pyo3 module, found without an import; it holds the C exports."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return spec.origin if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load RICEMATH_HT_CONV_LIB, then the installed `_lib/` copy, then the repository artifact."""
+    """Load RICEMATH_HT_CONV_LIB, `_lib/`, the repository artifact, then the pyo3 module file."""
     filename = {
         "darwin": "libricemath_ht_conv_capi.dylib",
         "win32": "ricemath_ht_conv_capi.dll",
@@ -82,7 +92,12 @@ def load() -> ct.CDLL:
     if explicit:
         candidates = [explicit]
     else:
-        candidates = [str(path) for path in (installed, default) if path.exists()] or [str(default)]
+        candidates = [str(path) for path in (installed, default) if path.exists()]
+        module = module_file()
+        if module:
+            candidates.append(module)
+        if not candidates:
+            candidates = [str(default)]
     library = None
     failure = None
     for selected in candidates:
@@ -95,7 +110,8 @@ def load() -> ct.CDLL:
         message = (
             f"Cannot load RICEMATH_HT_CONV_LIB={explicit or '(unset)'}; "
             f"tried {', '.join(candidates)}; "
-            f"installed wheel: {installed}; repository default: {default}"
+            f"installed wheel: {installed}; repository default: {default}; "
+            f"pyo3 module file: {module_file() or '(not found)'}"
         )
         raise LibraryNotFoundError(message) from failure
     ptr = ct.POINTER

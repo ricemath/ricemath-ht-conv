@@ -28,6 +28,14 @@ pip install pyrmathhtconv
 The package is not on PyPI today. Use the install command when it is available.
 For a build from a checkout, read the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-notes.md).
 
+## Packages
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 or later) | wheel (abi3) | built by the wheels workflow; not on PyPI yet |
+| Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel (not abi3) | built on tags that end with .0.0 and on manual runs |
+
 ## Quick start
 
 This program gets a result. A friction factor is a number for the pressure loss in a pipe.

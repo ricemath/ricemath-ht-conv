@@ -152,3 +152,7 @@ All inputs and outputs are dimensionless.
 ## Version
 
 `pyrmathhtconv.__version__` is the version of the library that the package uses.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the library, `capi/` and `python/pyo3/`; it holds no built C library. The pyo3 module keeps every exported C function (the list `python/pyo3/src/keep.rs` comes from `tools/gen_keep.py`), and the ctypes layer loads the C functions from the module file when it finds no other library. The wheels workflow builds the free-threaded wheels for Python 3.14t with `--no-default-features --features free-threaded`; they declare that they do not need the GIL, and their artifacts, like the source package, have names that start with `extra-`.
