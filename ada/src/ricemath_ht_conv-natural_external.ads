@@ -65,8 +65,8 @@ is
    --  Nu_f (1+sP)^(1/n); when Nu_f = 0 the value is Nu_n.
    function Mixed_Convection_Nusselt
      (Nu_Forced, Nu_Natural, Exponent : U.Measured;
-      Assisting : Boolean;
-      Corr      : U.Correlation := U.No_Correlation)
+      Assisting                       : Boolean;
+      Corr                            : U.Correlation := U.No_Correlation)
       return U.Result;
 
    --  Richardson number with uncertain Gr and Re. Gradients: 1/Re^2 and
@@ -79,8 +79,7 @@ is
    --  differences of the plain function with a relative step of 1.0E-6.
    --  A side that is not a success gives a zero gradient for that input.
    function Popiel_Churchill_Vertical_Cylinder_Nusselt
-     (Ra, Pr, L_Over_D : U.Measured;
-      Corr             : U.Correlation := U.No_Correlation)
+     (Ra, Pr, L_Over_D : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
 
    --  Kuehn and Goldstein with uncertain inputs (central differences, as

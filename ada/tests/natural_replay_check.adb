@@ -12,7 +12,8 @@ procedure Natural_Replay_Check is
    use Ada.Text_IO;
    use type Ricemath_Ht_Conv.Status_Kind;
 
-   package Ne is new Ricemath_Ht_Conv.Natural_External (Ricemath_Ht_Conv.Double);
+   package Ne is new
+     Ricemath_Ht_Conv.Natural_External (Ricemath_Ht_Conv.Double);
    subtype Double is Long_Float;
    subtype Estimate_Result is Ricemath_Ht_Conv.Double.Estimate_Result;
 
@@ -28,8 +29,8 @@ procedure Natural_Replay_Check is
 
    Rel : constant Double := 1.0E-12;
 
-   function Close (A, B : Double) return Boolean is
-     (abs (A - B) <= Rel * (abs B + 1.0));
+   function Close (A, B : Double) return Boolean
+   is (abs (A - B) <= Rel * (abs B + 1.0));
 
    Ra : constant Double := 1.0E6;
    Pr : constant Double := 0.7;

@@ -12,7 +12,8 @@ procedure Natural_Four_Check is
    use Ada.Text_IO;
    use type Ricemath_Ht_Conv.Status_Kind;
 
-   package Ne is new Ricemath_Ht_Conv.Natural_External (Ricemath_Ht_Conv.Double);
+   package Ne is new
+     Ricemath_Ht_Conv.Natural_External (Ricemath_Ht_Conv.Double);
    subtype Double is Long_Float;
    subtype Estimate_Result is Ricemath_Ht_Conv.Double.Estimate_Result;
 
@@ -48,8 +49,13 @@ procedure Natural_Four_Check is
       Checked := Checked + 1;
       if abs (Got - Want) > 1.0E-12 * Scale then
          Failures := Failures + 1;
-         Put_Line ("MISMATCH " & Name & " got" & Double'Image (Got)
-                   & " want" & Double'Image (Want));
+         Put_Line
+           ("MISMATCH "
+            & Name
+            & " got"
+            & Double'Image (Got)
+            & " want"
+            & Double'Image (Want));
       end if;
    end Expect;
 
@@ -67,25 +73,25 @@ procedure Natural_Four_Check is
          L    : constant Double := Double'Value (Field (Line, 4));
          Want : constant Double := Double'Value (Field (Line, 6));
       begin
-      if Name = "popiel_churchill_vertical_cylinder_nusselt" then
-         declare
-            R : constant Estimate_Result :=
-              Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt (A, B, L);
-         begin
-            if R.Kind = Ricemath_Ht_Conv.Success then
-               Expect (Name, R.Value.Value, Want);
-            end if;
-         end;
-      elsif Name = "kuehn_goldstein_horizontal_cylinder_nusselt" then
-         declare
-            R : constant Estimate_Result :=
-              Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (A, B);
-         begin
-            if R.Kind = Ricemath_Ht_Conv.Success then
-               Expect (Name, R.Value.Value, Want);
-            end if;
-         end;
-      end if;
+         if Name = "popiel_churchill_vertical_cylinder_nusselt" then
+            declare
+               R : constant Estimate_Result :=
+                 Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt (A, B, L);
+            begin
+               if R.Kind = Ricemath_Ht_Conv.Success then
+                  Expect (Name, R.Value.Value, Want);
+               end if;
+            end;
+         elsif Name = "kuehn_goldstein_horizontal_cylinder_nusselt" then
+            declare
+               R : constant Estimate_Result :=
+                 Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (A, B);
+            begin
+               if R.Kind = Ricemath_Ht_Conv.Success then
+                  Expect (Name, R.Value.Value, Want);
+               end if;
+            end;
+         end if;
       exception
          when Constraint_Error =>
             --  A row with no third input ("-") is not a check of this function.
@@ -105,7 +111,8 @@ begin
             begin
                Check_Row (Line);
             exception
-               when Constraint_Error => Skipped := Skipped + 1;
+               when Constraint_Error =>
+                  Skipped := Skipped + 1;
             end;
          end if;
       end;
@@ -116,8 +123,11 @@ begin
       Put_Line ("negative Ra was accepted");
    end if;
    Put_Line ("skipped rows" & Natural'Image (Skipped));
-   Put_Line ("checked" & Natural'Image (Checked) & " failures"
-             & Natural'Image (Failures));
+   Put_Line
+     ("checked"
+      & Natural'Image (Checked)
+      & " failures"
+      & Natural'Image (Failures));
    if Failures /= 0 or else Checked = 0 then
       Ada.Command_Line.Set_Exit_Status (1);
    end if;

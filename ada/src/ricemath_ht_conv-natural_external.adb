@@ -91,10 +91,10 @@ package body Ricemath_Ht_Conv.Natural_External is
      (Nu_Forced, Nu_Natural, Exponent : Real_Type; Assisting : Boolean)
       return Estimate_Result
    is
-      Ratio     : Real;
-      Power     : Real;
-      Log_Base  : Real;
-      Value     : Real;
+      Ratio    : Real;
+      Power    : Real;
+      Log_Base : Real;
+      Value    : Real;
    begin
       if Is_Bad (Nu_Forced, True) then
          return Bad ("nu_forced", True);
@@ -118,12 +118,10 @@ package body Ricemath_Ht_Conv.Natural_External is
       Value := Nu_Forced * Exp (Log_Base / Exponent);
       return
         Finish
-          (Value,
-           (if Outside (Exponent, 3.0, 4.0) then "exponent" else ""));
+          (Value, (if Outside (Exponent, 3.0, 4.0) then "exponent" else ""));
    end Mixed_Convection_Nusselt;
 
-   function Richardson_Number (Gr, Re : Real_Type) return Estimate_Result
-   is
+   function Richardson_Number (Gr, Re : Real_Type) return Estimate_Result is
       Ri : Real;
    begin
       if Is_Bad (Gr, True) then
@@ -140,10 +138,10 @@ package body Ricemath_Ht_Conv.Natural_External is
    is
       Fp_Result : constant Estimate_Result :=
         Churchill_Chu_Vertical_Plate_Nusselt (Ra, Pr);
-      Gr : Real;
-      B  : Real;
-      Cc : Real;
-      Nu : Real;
+      Gr        : Real;
+      B         : Real;
+      Cc        : Real;
+      Nu        : Real;
    begin
       if Is_Bad (Ra, False) then
          return Bad ("ra", False);
@@ -165,9 +163,7 @@ package body Ricemath_Ht_Conv.Natural_External is
       Nu :=
         Fp_Result.Value.Value
         * (One
-           + B
-             * Powf
-                 (Sqrt (C (32.0)) * Powf (Gr, C (-0.25)) * L_Over_D, Cc));
+           + B * Powf (Sqrt (C (32.0)) * Powf (Gr, C (-0.25)) * L_Over_D, Cc));
       return
         Finish
           (Nu,
@@ -320,8 +316,8 @@ package body Ricemath_Ht_Conv.Natural_External is
           0.7));
    function Mixed_Convection_Nusselt
      (Nu_Forced, Nu_Natural, Exponent : U.Measured;
-      Assisting : Boolean;
-      Corr      : U.Correlation := U.No_Correlation)
+      Assisting                       : Boolean;
+      Corr                            : U.Correlation := U.No_Correlation)
       return U.Result
    is
       Plain : constant Estimate_Result :=
@@ -332,11 +328,11 @@ package body Ricemath_Ht_Conv.Natural_External is
          return U.Fail (Plain);
       end if;
       declare
-         Nf : constant Real := Nu_Forced.Value;
-         Nn : constant Real := Nu_Natural.Value;
-         N  : constant Real := Exponent.Value;
-         S  : constant Real := (if Assisting then One else -One);
-         V  : constant Real := Plain.Value.Value;
+         Nf            : constant Real := Nu_Forced.Value;
+         Nn            : constant Real := Nu_Natural.Value;
+         N             : constant Real := Exponent.Value;
+         S             : constant Real := (if Assisting then One else -One);
+         V             : constant Real := Plain.Value.Value;
          G_F, G_N, G_E : Real;
       begin
          if Nf = Zero then
@@ -354,9 +350,7 @@ package body Ricemath_Ht_Conv.Natural_External is
                  (if Nn = Zero then Zero else Ln (Nn / Nf));
             begin
                G_F := V / (Nf * Opp);
-               G_N :=
-                 (if Nn = Zero then Zero
-                  else V * S * P / (Nn * Opp));
+               G_N := (if Nn = Zero then Zero else V * S * P / (Nn * Opp));
                G_E := V * ((S * P * Ln_R) / (N * Opp) - L / (N * N));
             end;
          end if;
@@ -402,20 +396,18 @@ package body Ricemath_Ht_Conv.Natural_External is
    end Richardson_Number;
 
    --  Relative step for the central differences of the uncertain forms.
-   function Step (X : Real) return Real is
-     (C (1.0E-6) * (if X = Zero then One else abs X));
+   function Step (X : Real) return Real
+   is (C (1.0E-6) * (if X = Zero then One else abs X));
 
    --  Central difference of a plain result in one input; zero when either
    --  side is not a success.
-   function Central
-     (Plus, Minus : Estimate_Result; H : Real) return Real is
-     (if Plus.Kind = Success and then Minus.Kind = Success
-      then (Plus.Value.Value - Minus.Value.Value) / (C (2.0) * H)
-      else Zero);
+   function Central (Plus, Minus : Estimate_Result; H : Real) return Real
+   is (if Plus.Kind = Success and then Minus.Kind = Success
+       then (Plus.Value.Value - Minus.Value.Value) / (C (2.0) * H)
+       else Zero);
 
    function Popiel_Churchill_Vertical_Cylinder_Nusselt
-     (Ra, Pr, L_Over_D : U.Measured;
-      Corr             : U.Correlation := U.No_Correlation)
+     (Ra, Pr, L_Over_D : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is
       Plain : constant Estimate_Result :=
@@ -442,22 +434,16 @@ package body Ricemath_Ht_Conv.Natural_External is
               [C (0.0), C (0.0), C (0.0)],
               [C (Top), C (Top), C (Top)],
               [Central
-                 (Popiel_Churchill_Vertical_Cylinder_Nusselt
-                    (R + Hr, Q, L),
-                  Popiel_Churchill_Vertical_Cylinder_Nusselt
-                    (R - Hr, Q, L),
+                 (Popiel_Churchill_Vertical_Cylinder_Nusselt (R + Hr, Q, L),
+                  Popiel_Churchill_Vertical_Cylinder_Nusselt (R - Hr, Q, L),
                   Hr),
                Central
-                 (Popiel_Churchill_Vertical_Cylinder_Nusselt
-                    (R, Q + Hq, L),
-                  Popiel_Churchill_Vertical_Cylinder_Nusselt
-                    (R, Q - Hq, L),
+                 (Popiel_Churchill_Vertical_Cylinder_Nusselt (R, Q + Hq, L),
+                  Popiel_Churchill_Vertical_Cylinder_Nusselt (R, Q - Hq, L),
                   Hq),
                Central
-                 (Popiel_Churchill_Vertical_Cylinder_Nusselt
-                    (R, Q, L + Hl),
-                  Popiel_Churchill_Vertical_Cylinder_Nusselt
-                    (R, Q, L - Hl),
+                 (Popiel_Churchill_Vertical_Cylinder_Nusselt (R, Q, L + Hl),
+                  Popiel_Churchill_Vertical_Cylinder_Nusselt (R, Q, L - Hl),
                   Hl)],
               Corr);
       end;
