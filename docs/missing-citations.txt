@@ -152,6 +152,6 @@ zukauskas_cylinder_nusselt	no source with a locator was read
 zukauskas_cylinder_nusselt_propagate	same as zukauskas_cylinder_nusselt, which is not complete
 zukauskas_cylinder_nusselt_u	same as zukauskas_cylinder_nusselt, which is not complete
 zukauskas_row_correction	no source with a locator was read
-zukauskas_tube_bank_nusselt	the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (S_T over S_L)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84)
+zukauskas_tube_bank_nusselt	the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84)
 zukauskas_tube_bank_nusselt_propagate	same as zukauskas_tube_bank_nusselt, which is not complete
 zukauskas_tube_bank_nusselt_u	same as zukauskas_tube_bank_nusselt, which is not complete

@@ -427,7 +427,7 @@ refs = [
   { work = "zukauskas1972", locator = "missing", read = "none", role = "formula" },
 ]
 note = "Between 1e3 and 2e5 the book and the crate agree (aligned 0.27 Re^0.63; staggered 0.35 (S_T/S_L)^0.2 Re^0.6 or 0.40 Re^0.6). Below 1e3 the book has 0.52 and 0.71 Re^0.5 (crate 0.51); above 2e5 it has 0.033 and 0.031 (S_T/S_L)^0.2 Re^0.8 (crate 0.021 and 0.022 Re^0.84). The code decides."
-differs = "the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (S_T over S_L)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84)"
+differs = "the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84)"
 
 ["zukauskas_row_correction"]
 kind = "published"

@@ -141,7 +141,7 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// - Lienhard and Lienhard (2024), eqs. (7.72), p. 393, and (7.73a-h), p. 395 (read directly).
 /// - Žukauskas (1972), missing (not read).
 /// - Method inside the function: [docs/methods/tube_bank.md#zukauskas_tube_bank_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/tube_bank.md#zukauskas_tube_bank_nusselt).
-/// - Status: not complete: the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (S_T over S_L)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84).
+/// - Status: not complete: the book differs below Re 1e3 (0.52, 0.71 Re^0.5; crate 0.51) and above 2e5 (0.033, 0.031 (pitch ratio)^0.2 Re^0.8; crate 0.021, 0.022 Re^0.84).
 pub fn zukauskas_tube_bank_nusselt<T: Float>(
     layout: TubeLayout,
     re: T,
