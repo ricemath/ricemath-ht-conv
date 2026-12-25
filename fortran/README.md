@@ -2,6 +2,34 @@
 
 ## Forced convection in a tube, turbulent flow
 
+**Example for this group** (file `fortran/test/nusselt.f90`; the test script compares its output):
+
+```fortran
+! Example: the Nusselt number of turbulent pipe flow (Dittus-Boelter), then a bad input.
+program nusselt
+  use, intrinsic :: iso_c_binding
+  use ricemath_htconv
+  implicit none
+  type(htconv_estimate) :: est
+  type(htconv_error_detail) :: detail
+  integer(c_int32_t) :: status
+
+  call dittus_boelter_nusselt(50000.0_c_double, 7.0_c_double, 0_c_int32_t, est, status)
+  write (*, '(a, f10.4)') 'Nusselt number: ', est%value
+  write (*, '(a, i0)') 'Outside the validity range: ', est%out_of_range
+  call dittus_boelter_nusselt(-5.0_c_double, 7.0_c_double, 0_c_int32_t, est, status, detail)
+  write (*, '(a, i0, 2a)') 'Error, status ', status, ', input ', htconv_detail_field(detail)
+end program nusselt
+```
+
+Output:
+
+```text
+Nusselt number:      287.7021
+Outside the validity range: +0000000000
+Error, status +0000000257, input re
+```
+
 ### dittus_boelter_nusselt
 
 `call dittus_boelter_nusselt(re, pr, heat_flow, result, status, detail)`. Use `dittus_boelter_nusselt_f32` for single precision (`real(c_float)` inputs).
