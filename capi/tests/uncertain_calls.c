@@ -1,6 +1,3 @@
-// cppcheck-suppress-file constVariable ; test locals are set up in place
-// cppcheck-suppress-file constVariablePointer ; strtok results are split in place
-// cppcheck-suppress-file uninitvar ; sd is filled in the loop above the call
 /* C99 test of the uncertainty call forms (_u, _f32_u, _propagate, _f32_propagate) of every
  * in-scope function. Run: uncertain_calls <path of tests/data/uncertain_reference.tsv>.
  * The table of functions is capi/tests/uncertain_table.h, written by tools/gen_capi_uncertain.py. */
@@ -13,9 +10,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* NOLINTBEGIN(readability-isolate-declaration,readability-braces-around-statements,readability-function-cognitive-complexity,bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c):
- * this test packs many cases into one table-driven file; the declarations, the nested loops and
- * the byte-for-byte compares of whole result structures (a test of "unchanged on error") are intended. */
 static unsigned checks;
 static int failed;
 static void check(int ok, const char *what, const char *name) {
@@ -335,4 +329,3 @@ int main(int argc, char **argv) {
     printf("%s %u checks\n", failed ? "FAILED" : "ok", checks);
     return failed;
 }
-/* NOLINTEND(readability-isolate-declaration,readability-braces-around-statements,readability-function-cognitive-complexity,bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c) */
