@@ -187,6 +187,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling).
 
+**Sources:** Dittus and Boelter (1985), missing (not read). Status: not complete: the book has 0.0243; the crate has 0.023. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#dittus_boelter_nusselt).
+
 ### gnielinski_nusselt
 
 **In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
@@ -209,6 +211,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Gnielinski formula, which is built from the friction factor, the Reynolds number minus 1 000, and the Prandtl number.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (7.41), p. 369 (read directly); Gnielinski (1976), eq. (7.41), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#gnielinski_nusselt).
+
 ### petukhov_friction_factor
 
 **In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
@@ -228,6 +232,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `petukhov_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3000.0 to 5e6. No corner and no jump.
 
 **Method:** Uses the Petukhov formula, one over the square of (0.790 times the natural logarithm of `re`, minus 1.64).
+
+**Sources:** Lienhard and Lienhard (2024), eq. (7.42), p. 369 (read directly); Petukhov (1970), eq. (7.42), p. 369 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#petukhov_friction_factor).
 
 ### sieder_tate_turbulent_nusselt
 
@@ -364,6 +370,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.332, the square root of the Reynolds number and the cube root of the Prandtl number.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.58), p. 306 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_local_nusselt).
+
 ### flat_plate_laminar_average_nusselt
 
 **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
@@ -385,6 +393,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.664, the square root of the Reynolds number and the cube root of the Prandtl number.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.68), p. 309 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_average_nusselt).
+
 ### flat_plate_turbulent_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
@@ -405,6 +415,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `flat_plate_turbulent_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 **Method:** Multiplies 0.0296, the Reynolds number to the power 0.8 and the cube root of the Prandtl number.
+
+**Sources:** Lienhard and Lienhard (2024), eq. (6.112), p. 326 (read directly). Status: not complete: the book has Pr^0.6 (eq. 6.112); the crate has Pr^(1/3). [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_local_nusselt).
 
 ### flat_plate_mixed_average_nusselt
 
@@ -428,6 +440,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Joins the smooth part and the rough part of the plate with one formula for the mean.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt).
+
 ### churchill_ozoe_flat_plate_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
@@ -448,6 +462,8 @@ The arrows show input and result relationships; illustration, not to scale. Read
 **Uncertain form:** `churchill_ozoe_flat_plate_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 100.0 or more. No corner and no jump.
 
 **Method:** Uses the Churchill and Ozoe formula, which fits all Prandtl numbers with one curve.
+
+**Sources:** Churchill and Ozoe (1973), eq. (6.63), p. 308 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read); Lienhard and Lienhard (2024), eq. (6.63), p. 308 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt).
 
 ## Forced convection over a cylinder or a sphere
 
@@ -879,6 +895,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the explicit Haaland formula.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (7.50), p. 373 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#haaland_friction_factor).
+
 ### swamee_jain_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
@@ -900,6 +918,8 @@ These functions are available through their module paths, such as `internal_turb
 
 **Method:** Uses the explicit Swamee-Jain formula.
 
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#swamee_jain_friction_factor).
+
 ### colebrook_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
@@ -920,6 +940,8 @@ These functions are available through their module paths, such as `internal_turb
 **Uncertain form:** `colebrook_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 4000.0 to 1e8; `rel_roughness` from 0.0 to 0.05. No corner and no jump.
 
 **Method:** Solves the Colebrook equation by Newton steps, starting from the Haaland estimate.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#colebrook_friction_factor).
 
 ### vdi_laminar_mean_nusselt_t
 
@@ -1117,6 +1139,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **Method:** Multiplies 0.453 by the square root of Re and the cube root of Pr.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.71) (read directly). Status: not complete: the book has 0.4587 (eq. 6.71); the crate has 0.453. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt).
+
 ### flat_plate_turbulent_heat_flux_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
@@ -1138,6 +1162,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 **Uncertain form:** `flat_plate_turbulent_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 **Method:** Multiplies 0.0308 by Re to the power 0.8 and the cube root of Pr.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt).
 
 ### churchill_ozoe_heat_flux_local_nusselt
 
@@ -1161,6 +1187,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **Method:** Uses the Churchill-Ozoe formula for a fixed heat flux.
 
+**Sources:** Churchill and Ozoe (1973), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt).
+
 ### unheated_start_laminar_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
@@ -1181,6 +1209,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 
 **Method:** Uses the laminar unheated-start power correction.
 
+**Sources:** Lienhard and Lienhard (2024), eq. (6.64), p. 308 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_laminar_factor).
+
 ### unheated_start_turbulent_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
@@ -1200,6 +1230,8 @@ These functions are in `flat_plate`. Heat flux means heat per unit area per unit
 **Uncertain form:** `unheated_start_turbulent_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 **Method:** Uses the turbulent unheated-start power correction.
+
+**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_turbulent_factor).
 
 ## More cylinder functions
 

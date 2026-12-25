@@ -1,0 +1,263 @@
+# One table for each public function; see README.md in this folder. Part 1 of 3: flat_plate and internal_turbulent.
+
+["flat_plate_laminar_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_laminar_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.58), p. 306", read = "direct", role = "formula" },
+]
+note = "Nu_x = 0.332 Re_x^(1/2) Pr^(1/3); the book gives the same constant."
+
+["flat_plate_laminar_average_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_laminar_average_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.68), p. 309", read = "direct", role = "formula" },
+]
+note = "Nu_L = 0.664 Re_L^(1/2) Pr^(1/3); the book gives the same constant."
+
+["flat_plate_turbulent_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_turbulent_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.112), p. 326", read = "direct", role = "formula" },
+]
+note = "The book gives 0.0296 Re^0.8 Pr^0.6 for gases; the crate has Pr^(1/3). The code decides."
+differs = "the book has Pr^0.6 (eq. 6.112); the crate has Pr^(1/3)"
+
+["flat_plate_mixed_average_nusselt"]
+kind = "textbook"
+method = "docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "0.037 Re^0.8 minus the laminar part up to Re_c; no source with a locator was read for the constant 0.037."
+
+["churchill_ozoe_flat_plate_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt"
+refs = [
+  { work = "churchill1973b", locator = "eq. (6.63), p. 308 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+  { work = "lienhard2024", locator = "eq. (6.63), p. 308", read = "direct", role = "see-also" },
+]
+note = "The book rounds 0.3387 to 0.339 and gives 0.0468; the crate keeps 0.3387 (rounding only)."
+
+["flat_plate_laminar_heat_flux_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.71)", read = "direct", role = "formula" },
+]
+note = "The book gives 0.4587; the crate has 0.453. The code decides."
+differs = "the book has 0.4587 (eq. 6.71); the crate has 0.453"
+
+["flat_plate_turbulent_heat_flux_local_nusselt"]
+kind = "textbook"
+method = "docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read for 0.0308."
+
+["churchill_ozoe_heat_flux_local_nusselt"]
+kind = "published"
+method = "docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt"
+refs = [
+  { work = "churchill1973c", locator = "missing", read = "none", role = "formula" },
+]
+note = "Constants 0.886 and 0.0207 as in the spec; the paper was not read."
+
+["unheated_start_laminar_factor"]
+kind = "published"
+method = "docs/methods/flat_plate.md#unheated_start_laminar_factor"
+refs = [
+  { work = "lienhard2024", locator = "eq. (6.64), p. 308", read = "direct", role = "formula" },
+]
+note = "(1 - r^(3/4))^(-1/3) with r = xi/x."
+
+["unheated_start_turbulent_factor"]
+kind = "textbook"
+method = "docs/methods/flat_plate.md#unheated_start_turbulent_factor"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "(1 - r^(9/10))^(-1/9); no source with a locator was read."
+
+["dittus_boelter_nusselt"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#dittus_boelter_nusselt"
+refs = [
+  { work = "dittus1985", locator = "missing", read = "none", role = "formula" },
+]
+note = "The book has 0.0243 and the crate 0.023. The code decides."
+differs = "the book has 0.0243; the crate has 0.023"
+
+["gnielinski_nusselt"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#gnielinski_nusselt"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.41), p. 369", read = "direct", role = "formula" },
+  { work = "gnielinski1976", locator = "eq. (7.41), p. 369 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+]
+note = "The book states 2300 <= Re <= 5e6 and 0.6 <= Pr <= 1e5; the crate flags 3000 <= Re <= 5e6 and 0.5 <= Pr <= 2000. The code decides."
+
+["petukhov_friction_factor"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#petukhov_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.42), p. 369", read = "direct", role = "formula" },
+  { work = "petukhov1970", locator = "eq. (7.42), p. 369 of lienhard2024", read = "via", role = "formula", via = "lienhard2024" },
+]
+note = "The book writes 1/(1.82 log10 Re - 1.64)^2; the crate writes 1/(0.790 ln Re - 1.64)^2, the same after rounding (1.82 / ln 10 = 0.7904)."
+
+["haaland_friction_factor"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#haaland_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "eq. (7.50), p. 373", read = "direct", role = "formula" },
+]
+note = "The book number is the one given for this row; the code form is y = -1.8 log10((e/D/3.7)^1.11 + 6.9/Re)."
+
+["swamee_jain_friction_factor"]
+kind = "published"
+method = "docs/methods/internal_turbulent.md#swamee_jain_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "No source with a locator was read."
+
+["colebrook_friction_factor"]
+kind = "algorithm"
+method = "docs/methods/internal_turbulent.md#colebrook_friction_factor"
+refs = [
+  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+]
+note = "Newton iteration on the implicit Colebrook equation; no source with a locator was read."
+
+["churchill_ozoe_flat_plate_local_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_ozoe_flat_plate_local_nusselt"
+
+["churchill_ozoe_flat_plate_local_nusselt_u"]
+kind = "same-as"
+of = "churchill_ozoe_flat_plate_local_nusselt"
+
+["churchill_ozoe_heat_flux_local_nusselt_propagate"]
+kind = "same-as"
+of = "churchill_ozoe_heat_flux_local_nusselt"
+
+["churchill_ozoe_heat_flux_local_nusselt_u"]
+kind = "same-as"
+of = "churchill_ozoe_heat_flux_local_nusselt"
+
+["colebrook_friction_factor_propagate"]
+kind = "same-as"
+of = "colebrook_friction_factor"
+
+["colebrook_friction_factor_u"]
+kind = "same-as"
+of = "colebrook_friction_factor"
+
+["dittus_boelter_nusselt_propagate"]
+kind = "same-as"
+of = "dittus_boelter_nusselt"
+
+["dittus_boelter_nusselt_u"]
+kind = "same-as"
+of = "dittus_boelter_nusselt"
+
+["flat_plate_laminar_average_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_laminar_average_nusselt"
+
+["flat_plate_laminar_average_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_laminar_average_nusselt"
+
+["flat_plate_laminar_heat_flux_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_laminar_heat_flux_local_nusselt"
+
+["flat_plate_laminar_heat_flux_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_laminar_heat_flux_local_nusselt"
+
+["flat_plate_laminar_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_laminar_local_nusselt"
+
+["flat_plate_laminar_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_laminar_local_nusselt"
+
+["flat_plate_mixed_average_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_mixed_average_nusselt"
+
+["flat_plate_mixed_average_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_mixed_average_nusselt"
+
+["flat_plate_turbulent_heat_flux_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_turbulent_heat_flux_local_nusselt"
+
+["flat_plate_turbulent_heat_flux_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_turbulent_heat_flux_local_nusselt"
+
+["flat_plate_turbulent_local_nusselt_propagate"]
+kind = "same-as"
+of = "flat_plate_turbulent_local_nusselt"
+
+["flat_plate_turbulent_local_nusselt_u"]
+kind = "same-as"
+of = "flat_plate_turbulent_local_nusselt"
+
+["gnielinski_nusselt_propagate"]
+kind = "same-as"
+of = "gnielinski_nusselt"
+
+["gnielinski_nusselt_u"]
+kind = "same-as"
+of = "gnielinski_nusselt"
+
+["haaland_friction_factor_propagate"]
+kind = "same-as"
+of = "haaland_friction_factor"
+
+["haaland_friction_factor_u"]
+kind = "same-as"
+of = "haaland_friction_factor"
+
+["petukhov_friction_factor_propagate"]
+kind = "same-as"
+of = "petukhov_friction_factor"
+
+["petukhov_friction_factor_u"]
+kind = "same-as"
+of = "petukhov_friction_factor"
+
+["swamee_jain_friction_factor_propagate"]
+kind = "same-as"
+of = "swamee_jain_friction_factor"
+
+["swamee_jain_friction_factor_u"]
+kind = "same-as"
+of = "swamee_jain_friction_factor"
+
+["unheated_start_laminar_factor_propagate"]
+kind = "same-as"
+of = "unheated_start_laminar_factor"
+
+["unheated_start_laminar_factor_u"]
+kind = "same-as"
+of = "unheated_start_laminar_factor"
+
+["unheated_start_turbulent_factor_propagate"]
+kind = "same-as"
+of = "unheated_start_turbulent_factor"
+
+["unheated_start_turbulent_factor_u"]
+kind = "same-as"
+of = "unheated_start_turbulent_factor"

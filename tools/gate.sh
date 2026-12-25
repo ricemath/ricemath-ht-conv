@@ -70,6 +70,9 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 if (bad) process.exit(1);
 JS_PINS
 
+step "bibliography register: every public function has its sources and method, or a visible gap (standard library)"
+python3 -I tools/bibliography.py --check
+
 step "action pin check: old publish pin and short shas"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
