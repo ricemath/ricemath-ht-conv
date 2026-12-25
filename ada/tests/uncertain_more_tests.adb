@@ -6,6 +6,7 @@ with Ricemath_Ht_Conv.Annulus;
 with Ricemath_Ht_Conv.Enclosure;
 with Ricemath_Ht_Conv.Fin;
 with Ricemath_Ht_Conv.Flat_Plate;
+with Ricemath_Ht_Conv.Horizontal_Plate;
 with Ricemath_Ht_Conv.Internal_Laminar;
 with Ricemath_Ht_Conv.Internal_Turbulent;
 with Ricemath_Ht_Conv.Natural_External;
@@ -24,6 +25,7 @@ procedure Uncertain_More_Tests is
    package Fi is new Ricemath_Ht_Conv.Fin (Double);
    package Fp is new Ricemath_Ht_Conv.Flat_Plate (Double);
    package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
+   package Hp is new Ricemath_Ht_Conv.Horizontal_Plate (Double);
    package It is new Ricemath_Ht_Conv.Internal_Turbulent (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
@@ -87,6 +89,7 @@ procedure Uncertain_More_Tests is
        elsif Name = "annular_fin_efficiency_convective_tip"
        then 3
        elsif Name = "hollands_horizontal_enclosure_nusselt"
+         or Name = "horizontal_plate_upper_hot_nusselt"
        then 1
        elsif Name = "churchill_ozoe_flat_plate_local_nusselt"
          or Name = "churchill_ozoe_heat_flux_local_nusselt"
@@ -142,6 +145,11 @@ procedure Uncertain_More_Tests is
               (if R.Count > 1 then R.Gradient (2) else 0.0),
               (if R.Count > 2 then R.Gradient (3) else 0.0),
               0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
+      function Of_Hp (R : Hp.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True, R.Value, R.Std_Dev, [R.Gradient (1), 0.0, 0.0, 0.0])
           else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function T (K : Positive) return It.U.Measured
       is (It.U.Measure (M (2 * K - 1), M (2 * K)));
@@ -229,6 +237,11 @@ procedure Uncertain_More_Tests is
          return
            Of_Fi
              (Fi.Annular_Fin_Efficiency_Convective_Tip (Q (1), Q (2), Q (3)));
+      elsif Name = "horizontal_plate_upper_hot_nusselt" then
+         return
+           Of_Hp
+             (Hp.Horizontal_Plate_Upper_Hot_Nusselt
+                (Hp.U.Measure (M (1), M (2))));
       elsif Name = "colebrook_friction_factor" then
          return Of_It (It.Colebrook_Friction_Factor (T (1), T (2)));
       elsif Name = "hollands_horizontal_enclosure_nusselt" then
@@ -305,7 +318,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 40, "rows of this file");
+   Assert (Rows = 42, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio
