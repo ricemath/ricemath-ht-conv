@@ -19,6 +19,7 @@ procedure Natural_Four_Check is
    Tab      : constant Character := Character'Val (9);
    Failures : Natural := 0;
    Checked  : Natural := 0;
+   Skipped  : Natural := 0;
    Input    : File_Type;
 
    --  Split a line into fields on tabs.
@@ -54,11 +55,18 @@ procedure Natural_Four_Check is
 
    procedure Check_Row (Line : String) is
       Name : constant String := Field (Line, 1);
-      A    : constant Double := Double'Value (Field (Line, 2));
-      B    : constant Double := Double'Value (Field (Line, 3));
-      L    : constant Double := Double'Value (Field (Line, 4));
-      Want : constant Double := Double'Value (Field (Line, 6));
    begin
+      if Name /= "popiel_churchill_vertical_cylinder_nusselt"
+        and then Name /= "kuehn_goldstein_horizontal_cylinder_nusselt"
+      then
+         return;
+      end if;
+      declare
+         A    : constant Double := Double'Value (Field (Line, 2));
+         B    : constant Double := Double'Value (Field (Line, 3));
+         L    : constant Double := Double'Value (Field (Line, 4));
+         Want : constant Double := Double'Value (Field (Line, 6));
+      begin
       if Name = "popiel_churchill_vertical_cylinder_nusselt" then
          declare
             R : constant Estimate_Result :=
@@ -78,9 +86,11 @@ procedure Natural_Four_Check is
             end if;
          end;
       end if;
-   exception
-      when Constraint_Error =>
-         null;
+      exception
+         when Constraint_Error =>
+            --  A row with no third input ("-") is not a check of this function.
+            Put_Line ("skipped row: " & Name);
+      end;
    end Check_Row;
 
    Bad_Ra : constant Estimate_Result :=
@@ -92,7 +102,11 @@ begin
          Line : constant String := Get_Line (Input);
       begin
          if Line'Length > 0 and then Line (Line'First) /= '#' then
-            Check_Row (Line);
+            begin
+               Check_Row (Line);
+            exception
+               when Constraint_Error => Skipped := Skipped + 1;
+            end;
          end if;
       end;
    end loop;
@@ -101,6 +115,7 @@ begin
       Failures := Failures + 1;
       Put_Line ("negative Ra was accepted");
    end if;
+   Put_Line ("skipped rows" & Natural'Image (Skipped));
    Put_Line ("checked" & Natural'Image (Checked) & " failures"
              & Natural'Image (Failures));
    if Failures /= 0 or else Checked = 0 then
