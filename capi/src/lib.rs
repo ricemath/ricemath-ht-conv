@@ -445,11 +445,27 @@ mod flat {
         };
     }
     flat!(rohsenow_heat_flux, rohsenow_heat_flux, [csf, n, delta_t]);
-    flat!(rohsenow_excess_temperature, rohsenow_excess_temperature, [csf, n, heat_flux]);
-    flat!(zuber_critical_heat_flux, zuber_critical_heat_flux, [constant]);
+    flat!(
+        rohsenow_excess_temperature,
+        rohsenow_excess_temperature,
+        [csf, n, heat_flux]
+    );
+    flat!(
+        zuber_critical_heat_flux,
+        zuber_critical_heat_flux,
+        [constant]
+    );
     flat!(nusselt_film_thickness, nusselt_film_thickness, [x, delta_t]);
-    flat!(nusselt_film_local_coefficient, nusselt_film_local_coefficient, [x, delta_t]);
-    flat!(nusselt_film_condensation_plate, nusselt_film_condensation_plate, [length, delta_t]);
+    flat!(
+        nusselt_film_local_coefficient,
+        nusselt_film_local_coefficient,
+        [x, delta_t]
+    );
+    flat!(
+        nusselt_film_condensation_plate,
+        nusselt_film_condensation_plate,
+        [length, delta_t]
+    );
 }
 
 /// The Zuber constant of a large flat plate, `f64`.
@@ -463,7 +479,6 @@ pub extern "C" fn rm_htconv_zuber_large_plate_constant() -> f64 {
 pub extern "C" fn rm_htconv_zuber_large_plate_constant_f32() -> f32 {
     ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f32>()
 }
-
 
 export! { floats, "Rohsenow nucleate boiling heat flux from the wall excess temperature `delta_t`.", rm_htconv_rohsenow_heat_flux, rm_htconv_rohsenow_heat_flux_f32, flat::rohsenow_heat_flux, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t }
 export! { floats, "Rohsenow wall excess temperature for a given heat flux.", rm_htconv_rohsenow_excess_temperature, rm_htconv_rohsenow_excess_temperature_f32, flat::rohsenow_excess_temperature, rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux }
