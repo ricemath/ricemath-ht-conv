@@ -1753,6 +1753,129 @@ function Churchill_Sphere_Natural_Nusselt
 Item : constant Estimate_Result := Natural_External.Churchill_Sphere_Natural_Nusselt (Ra => Ra, Pr => Pr);
 ```
 
+### Mixed_Convection_Nusselt
+
+**In plain words:** Gives the heat transfer when forced flow and natural flow act together, for example a fan that moves air past a hot part that also warms the air by rising.
+
+**Ada call:**
+
+```ada
+function Mixed_Convection_Nusselt
+  (Nu_Forced, Nu_Natural, Exponent : Long_Float; Assisting : Boolean)
+   return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Nu_Forced`: Nusselt number of the forced flow alone. Must be finite and 0 or more.
+- `Nu_Natural`: Nusselt number of the natural flow alone. Must be finite and 0 or more.
+- `Exponent`: the exponent of the blend. Must be finite and greater than 0. Good range: 3 to 4.
+- `Assisting`: `True` when the two flows push in the same direction; `False` when they oppose each other.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** an input is not finite, or is below its limit. For opposing flow the result is 0 when the natural flow wins, so it is not an error.
+
+**Method:** Blends the two Nusselt numbers with the exponent, as the sum of their powers.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Mixed_Convection_Nusselt (Nu_Forced => Nf, Nu_Natural => Nn, Exponent => 3.0, Assisting => True);
+```
+
+### Richardson_Number
+
+**In plain words:** Tells you whether forced flow or natural flow decides the heat transfer. Values near 1 mean both matter.
+
+**Ada call:**
+
+```ada
+function Richardson_Number (Gr, Re : Long_Float) return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Gr`: Grashof number. Must be finite and 0 or more.
+- `Re`: Reynolds number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the Richardson number `Gr / Re^2`.
+
+**It fails when:** `Gr` is not finite or is less than 0, or when `Re` is not finite or is not greater than 0.
+
+**Method:** Divides the Grashof number by the square of the Reynolds number.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Richardson_Number (Gr => Gr, Re => Re);
+```
+
+### Popiel_Churchill_Vertical_Cylinder_Nusselt
+
+**In plain words:** Tells you how well heat moves from a tall vertical cylinder to the still fluid around it, with a correction for its length.
+
+**Ada call:**
+
+```ada
+function Popiel_Churchill_Vertical_Cylinder_Nusselt
+  (Ra, Pr, L_Over_D : Long_Float) return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Ra`: Rayleigh number, based on the cylinder length. Must be finite and 0 or more. Good range: 10^12 or less.
+- `Pr`: Prandtl number. Must be finite and greater than 0. Good range: 0.01 to 100.
+- `L_Over_D`: length divided by diameter. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** an input is not finite or is outside its limit given above.
+
+**Method:** Starts from the vertical plate result and multiplies it by a length correction.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Popiel_Churchill_Vertical_Cylinder_Nusselt (Ra => Ra, Pr => Pr, L_Over_D => 20.0);
+```
+
+### Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+
+**In plain words:** Tells you how well heat moves from a horizontal cylinder, such as a pipe, to the still fluid around it.
+
+**Ada call:**
+
+```ada
+function Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
+  (Ra, Pr : Long_Float) return Estimate_Result;
+```
+
+**Inputs:**
+
+- `Ra`: Rayleigh number, based on the cylinder diameter. Must be finite and greater than 0.
+- `Pr`: Prandtl number. Must be finite and greater than 0.
+
+**Result:** An Estimate with the mean Nusselt number.
+
+**It fails when:** `Ra` or `Pr` is not finite, or is not greater than 0.
+
+**Method:** Uses the Kuehn and Goldstein correlation for a horizontal cylinder.
+
+**Ada result:** `Estimate_Result`; read `Item.Kind` first; on `Success` the number is `Item.Value.Value`, and `Item.Value.Out_Of_Range` is the range flag. On any other kind, `Item.Fault` holds the error.
+
+**Example:**
+
+```ada
+Item : constant Estimate_Result := Natural_External.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (Ra => Ra, Pr => Pr);
+```
+
 ## Tube banks
 
 Instantiate the package once: `package Tube_Bank is new Ricemath_Ht_Conv.Tube_Bank (Ricemath_Ht_Conv.Double);`
