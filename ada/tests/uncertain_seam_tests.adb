@@ -207,40 +207,42 @@ begin
    --  replayed in natural_replay_check.adb; these lines name each function
    --  for the gate.
    declare
-      Rich : constant Ne.U.Result :=
+      Rich   : constant Ne.U.Result :=
         Ne.Richardson_Number (Ne.U.Exact (4.0), Ne.U.Exact (2.0));
-      Mixed : constant Ne.U.Result :=
+      Mixed  : constant Ne.U.Result :=
         Ne.Mixed_Convection_Nusselt
           (Ne.U.Exact (10.0), Ne.U.Exact (20.0), Ne.U.Exact (3.5), True);
       Popiel : constant Ne.U.Result :=
         Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt
           (Ne.U.Exact (1.0E6), Ne.U.Exact (0.7), Ne.U.Exact (2.0));
-      Kuehn : constant Ne.U.Result :=
+      Kuehn  : constant Ne.U.Result :=
         Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
           (Ne.U.Exact (1.0E6), Ne.U.Exact (0.7));
    begin
       Assert
-        (abs (Rich.Value
-              - Ne.Richardson_Number (4.0, 2.0).Value.Value)
-           < 1.0E-12,
+        (abs (Rich.Value - Ne.Richardson_Number (4.0, 2.0).Value.Value)
+         < 1.0E-12,
          "richardson number with uncertainty");
       Assert
         (abs (Mixed.Value
-              - Ne.Mixed_Convection_Nusselt
-                  (10.0, 20.0, 3.5, True).Value.Value)
-           < 1.0E-12,
+              - Ne.Mixed_Convection_Nusselt (10.0, 20.0, 3.5, True)
+                  .Value
+                  .Value)
+         < 1.0E-12,
          "mixed convection with uncertainty");
       Assert
         (abs (Popiel.Value
-              - Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt
-                  (1.0E6, 0.7, 2.0).Value.Value)
-           < 1.0E-12,
+              - Ne.Popiel_Churchill_Vertical_Cylinder_Nusselt (1.0E6, 0.7, 2.0)
+                  .Value
+                  .Value)
+         < 1.0E-12,
          "popiel churchill with uncertainty");
       Assert
         (abs (Kuehn.Value
-              - Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt
-                  (1.0E6, 0.7).Value.Value)
-           < 1.0E-12,
+              - Ne.Kuehn_Goldstein_Horizontal_Cylinder_Nusselt (1.0E6, 0.7)
+                  .Value
+                  .Value)
+         < 1.0E-12,
          "kuehn goldstein with uncertainty");
    end;
    Assert
