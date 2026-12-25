@@ -586,6 +586,10 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "Ada: every C uncertainty form has an Ada form (coverage check; a name or a bad input stops the gate)"
+ada_missing=$(python3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada) ||
+  fail "Ada coverage check failed; missing: ${ada_missing:-bad input}"
+[ -z "$ada_missing" ] || fail "Ada uncertainty forms missing: $ada_missing"
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 node ada/tests/gate.mjs --run
