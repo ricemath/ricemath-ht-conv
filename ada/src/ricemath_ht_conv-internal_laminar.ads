@@ -43,4 +43,8 @@ is
    function Rectangular_Hydraulic_Diameter
      (Width, Height : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+   --  Hausen with Measured inputs; d_over_l is exact at 0 (gradient finite).
+   function Hausen_Nusselt
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Internal_Laminar;

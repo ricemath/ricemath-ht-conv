@@ -34,4 +34,26 @@ package body Ricemath_Ht_Conv.Horizontal_Plate is
           (From_F64 (0.27) * Sqrt (Sqrt (Ra)),
            (if Outside (Ra, 1.0E5, 1.0E10) then "ra" else ""));
    end Horizontal_Plate_Lower_Hot_Nusselt;
+
+   function Horizontal_Plate_Lower_Hot_Nusselt
+     (Ra : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Horizontal_Plate_Lower_Hot_Nusselt (Ra.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      return
+        U.Combine
+          (Plain.Value.Value,
+           "ra",
+           [Ra.Value],
+           [Ra.Std_Dev],
+           [From_F64 (1.0E5)],
+           [From_F64 (1.0E10)],
+           [Plain.Value.Value / (Two * Two * Ra.Value)],
+           Corr);
+   end Horizontal_Plate_Lower_Hot_Nusselt;
 end Ricemath_Ht_Conv.Horizontal_Plate;

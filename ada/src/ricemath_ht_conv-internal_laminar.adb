@@ -209,4 +209,37 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
               Corr);
       end;
    end Rectangular_Hydraulic_Diameter;
+
+   function Hausen_Nusselt
+     (Re, Pr, D_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Hausen_Nusselt (Re.Value, Pr.Value, D_Over_L.Value);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         Gz  : constant Real := (D_Over_L.Value * Re.Value) * Pr.Value;
+         G23 : constant Real := Powf (Gz, C (2.0 / 3.0));
+         Den : constant Real := One + C (0.04) * G23;
+         --  d Nu / d Gz = 0.0668 (1 + 0.04 Gz^(2/3) / 3) / Den^2.
+         Slope : constant Real :=
+           C (0.0668) * (One + C (0.04) * G23 / C (3.0)) / (Den * Den);
+      begin
+         return
+           U.Combine
+             (Plain.Value.Value,
+              "re,pr,d_over_l",
+              [Re.Value, Pr.Value, D_Over_L.Value],
+              [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev],
+              [-C (Top), -C (Top), -C (Top)],
+              [C (2300.0), C (Top), C (Top)],
+              [Slope * D_Over_L.Value * Pr.Value,
+               Slope * D_Over_L.Value * Re.Value,
+               Slope * Re.Value * Pr.Value],
+              Corr);
+      end;
+   end Hausen_Nusselt;
 end Ricemath_Ht_Conv.Internal_Laminar;

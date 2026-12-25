@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
+with Ricemath_Ht_Conv.Uncertain;
+
 generic
    with package Numbers is new Numerics (<>);
 package Ricemath_Ht_Conv.Horizontal_Plate with
@@ -16,4 +18,10 @@ is
    --  [1e5,1e10]. Errors as for the upper-hot function.
    function Horizontal_Plate_Lower_Hot_Nusselt
      (Ra : Real_Type) return Estimate_Result;
+   --  Measured form of the lower-hot function (Nu=0.27 Ra^(1/4)). The upper-hot
+   --  function has a seam at Ra=1e7 and has no Ada Measured form yet.
+   package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Horizontal_Plate_Lower_Hot_Nusselt
+     (Ra : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Horizontal_Plate;
