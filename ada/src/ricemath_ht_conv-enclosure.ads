@@ -36,9 +36,17 @@ is
 
    --  Overloads for numbers with an uncertainty (see Uncertain). Both laws
    --  are products of powers, so the slope of an input is Nu times its
-   --  exponent over the input. Hollands and Catton have no Ada form yet
-   --  (seam analysis).
+   --  exponent over the input. Hollands has kinks at Ra=1708 and Ra=5830, and
+   --  Catton switches at H_Over_L=2. Within 2 standard deviations of a seam
+   --  the Std_Dev is the larger of the two forms, plus the step across the
+   --  seam, and the Note is "near_limit: ra" or "near_limit: h_over_l". A
+   --  step of more than 1 % of the Std_Dev gives No_Value.
    package U is new Ricemath_Ht_Conv.Uncertain (Numbers);
+   function Hollands_Horizontal_Enclosure_Nusselt
+     (Ra : U.Measured) return U.Result;
+   function Catton_Vertical_Enclosure_Nusselt
+     (Ra, Pr, H_Over_L : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Result;
    function Globe_Dropkin_Horizontal_Enclosure_Nusselt
      (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
