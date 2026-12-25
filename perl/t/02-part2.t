@@ -42,11 +42,14 @@ my %inputs = (
     fin_area            => [ 1,    2 ],
     total_area          => [ 2,    4 ]
 );
+my @phase_prefix = qw(rohsenow_ zuber_large zuber_critical nusselt_film condensate_flow film_reynolds inclined_plate);
+my $phase_change_name = join q{|}, @phase_prefix;
+$phase_change_name = qr/\A(?:$phase_change_name)/xms;
 my @cases;
 
 while ( $text =~ /^ [ ] (\w+), [ ] \w+ [ ] \(([^)]+)\)/xmsg ) {
     my ( $name, @args ) = ( $1, split /, [ ]/xms, $2 );
-    next if $name =~ /\A(?:rohsenow_|zuber_large|zuber_critical|nusselt_film|condensate_flow|film_reynolds|inclined_plate)/xms;    # covered by 05-phase-change.t
+    next if $name =~ $phase_change_name;    # covered by 05-phase-change.t
     for my $single ( 0, 1 ) {
         for my $i ( 0, 1 ) {
             push @cases, [ $name, $single, [ map { $inputs{$_}[$i] } @args ], $args[0] ];
