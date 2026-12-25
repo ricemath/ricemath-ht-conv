@@ -21,6 +21,15 @@ public sealed class HtConvException : Exception
         Reason = Text(detail.Reason);
     }
 
+    private HtConvException(ErrorKind kind, int argumentPosition, string field, string reason)
+        : base(kind + (field.Length > 0 ? " " + field : string.Empty) + (reason.Length > 0 ? ": " + reason : string.Empty))
+    {
+        Kind = kind;
+        ArgumentPosition = argumentPosition;
+        Field = field;
+        Reason = reason;
+    }
+
     /// <summary>Gets the error kind.</summary>
     public ErrorKind Kind { get; }
 
@@ -51,10 +60,13 @@ public sealed class HtConvException : Exception
     /// <summary>Gets the reason in plain words; empty when there is none.</summary>
     public string Reason { get; }
 
+    internal static HtConvException Create(ErrorKind kind, int argumentPosition, string field, string reason) =>
+        new(kind, argumentPosition, field, reason);
+
     internal static HtConvException FromStatus(int status, in NativeDetail detail)
     {
         int kindNumber = status & 255;
-        ErrorKind kind = kindNumber is >= 1 and <= 6 ? (ErrorKind)kindNumber : ErrorKind.UnknownError;
+        ErrorKind kind = kindNumber is >= 1 and <= 8 ? (ErrorKind)kindNumber : ErrorKind.UnknownError;
         int position = (status >> 8) - 1;
         return new HtConvException(kind, position, detail);
     }

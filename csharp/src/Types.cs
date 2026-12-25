@@ -61,6 +61,12 @@ public enum ErrorKind
 
     /// <summary>An error that this version does not know.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 7,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 8,
 }
 
 [StructLayout(LayoutKind.Sequential)]
