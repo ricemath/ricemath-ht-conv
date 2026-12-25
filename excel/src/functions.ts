@@ -709,7 +709,9 @@ export function rohsenow_heat_flux(
   n: number,
   delta_t: number,
 ): number {
-  return call(() => engine().f64.rohsenowHeatFlux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t).value);
+  return call(
+    () => engine().f64.rohsenowHeatFlux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t).value,
+  );
 }
 
 /**
@@ -741,7 +743,11 @@ export function rohsenow_excess_temperature(
   n: number,
   heat_flux: number,
 ): number {
-  return call(() => engine().f64.rohsenowExcessTemperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux).value);
+  return call(
+    () =>
+      engine().f64.rohsenowExcessTemperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)
+        .value,
+  );
 }
 
 /**
@@ -769,7 +775,9 @@ export function zuber_critical_heat_flux(
   g: number,
   constant: number,
 ): number {
-  return call(() => engine().f64.zuberCriticalHeatFlux(rl, rv, ml, kl, cpl, hfg, st, g, constant).value);
+  return call(
+    () => engine().f64.zuberCriticalHeatFlux(rl, rv, ml, kl, cpl, hfg, st, g, constant).value,
+  );
 }
 
 /**
@@ -799,7 +807,9 @@ export function nusselt_film_thickness(
   x: number,
   delta_t: number,
 ): number {
-  return call(() => engine().f64.nusseltFilmThickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t).value);
+  return call(
+    () => engine().f64.nusseltFilmThickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t).value,
+  );
 }
 
 /**
@@ -829,7 +839,10 @@ export function nusselt_film_local_coefficient(
   x: number,
   delta_t: number,
 ): number {
-  return call(() => engine().f64.nusseltFilmLocalCoefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t).value);
+  return call(
+    () =>
+      engine().f64.nusseltFilmLocalCoefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t).value,
+  );
 }
 
 /**
@@ -859,7 +872,11 @@ export function nusselt_film_condensation_plate(
   length: number,
   delta_t: number,
 ): number {
-  return call(() => engine().f64.nusseltFilmCondensationPlate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t).value);
+  return call(
+    () =>
+      engine().f64.nusseltFilmCondensationPlate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)
+        .value,
+  );
 }
 
 /**
@@ -877,7 +894,9 @@ export function condensate_flow_per_width(
   length: number,
   latent_heat: number,
 ): number {
-  return call(() => engine().f64.condensateFlowPerWidth(mean_coefficient, delta_t, length, latent_heat).value);
+  return call(
+    () => engine().f64.condensateFlowPerWidth(mean_coefficient, delta_t, length, latent_heat).value,
+  );
 }
 
 /**
@@ -887,10 +906,7 @@ export function condensate_flow_per_width(
  * @param liquid_viscosity Liquid viscosity in Pa s, finite and > 0.
  * @returns Dimensionless film Reynolds number, 4 flow / viscosity.
  */
-export function film_reynolds_number(
-  flow: number,
-  liquid_viscosity: number,
-): number {
+export function film_reynolds_number(flow: number, liquid_viscosity: number): number {
   return call(() => engine().f64.filmReynoldsNumber(flow, liquid_viscosity).value);
 }
 
@@ -901,9 +917,6 @@ export function film_reynolds_number(
  * @param angle Angle from the vertical in rad, finite, from 0 up to but not including pi/2.
  * @returns Effective gravity in m/s2.
  */
-export function inclined_plate_gravity(
-  g: number,
-  angle: number,
-): number {
+export function inclined_plate_gravity(g: number, angle: number): number {
   return call(() => engine().f64.inclinedPlateGravity(g, angle).value);
 }
