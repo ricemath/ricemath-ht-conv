@@ -363,6 +363,25 @@ macro_rules! reals {
             finish(m, &names, result)
         }
     };
+    (wide $n64:ident, $n32:ident, $core:path, $($a:ident),+) => {
+        reals!(@wide $n64, f64, $core, $($a),+);
+        reals!(@wide $n32, f32, $core, $($a),+);
+    };
+    (@wide $name:ident, $t:ty, $core:path, $($a:ident),+) => {
+        #[doc = concat!("Compute ", stringify!($name), " with the native correlation and range report.")]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        #[expect(clippy::too_many_arguments, reason = "flat form of a function with a property record")]
+        fn $name<'py>(
+            m: &Bound<'py, PyModule>,
+            $($a: &Bound<'py, PyAny>),+
+        ) -> PyResult<Bound<'py, PyAny>> {
+            let names = [$(stringify!($a)),+];
+            $(let $a = <$t as Real>::of(m, position_of(stringify!($a), &names), $a)?;)+
+            let result = m.py().detach(|| $core($($a),+));
+            finish(m, &names, result)
+        }
+    };
 }
 
 /// Like `reals!`, for a core function that returns a bare value: the range flag is `None`.
@@ -986,7 +1005,7 @@ mod flat {
     flat!(nusselt_film_local_coefficient, [x, delta_t]);
     flat!(nusselt_film_condensation_plate, [length, delta_t]);
 }
-reals!(
+reals!(wide
     rohsenow_heat_flux,
     rohsenow_heat_flux_f32,
     flat::rohsenow_heat_flux,
@@ -1002,7 +1021,7 @@ reals!(
     n,
     delta_t
 );
-reals!(
+reals!(wide
     rohsenow_excess_temperature,
     rohsenow_excess_temperature_f32,
     flat::rohsenow_excess_temperature,
@@ -1018,7 +1037,7 @@ reals!(
     n,
     heat_flux
 );
-reals!(
+reals!(wide
     zuber_critical_heat_flux,
     zuber_critical_heat_flux_f32,
     flat::zuber_critical_heat_flux,
@@ -1032,7 +1051,7 @@ reals!(
     g,
     constant
 );
-reals!(
+reals!(wide
     nusselt_film_thickness,
     nusselt_film_thickness_f32,
     flat::nusselt_film_thickness,
@@ -1047,7 +1066,7 @@ reals!(
     x,
     delta_t
 );
-reals!(
+reals!(wide
     nusselt_film_local_coefficient,
     nusselt_film_local_coefficient_f32,
     flat::nusselt_film_local_coefficient,
@@ -1062,7 +1081,7 @@ reals!(
     x,
     delta_t
 );
-reals!(
+reals!(wide
     nusselt_film_condensation_plate,
     nusselt_film_condensation_plate_f32,
     flat::nusselt_film_condensation_plate,
@@ -1266,7 +1285,15 @@ fn add_fin_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
         shah_london_rectangular_nusselt_h1,
         shah_london_rectangular_nusselt_h1_f32,
         rectangular_hydraulic_diameter,
-        rectangular_hydraulic_diameter_f32,
+        rectangular_hydraulic_diameter_f32
+    );
+    add_phase_change_correlations(m)
+}
+
+/// Adds the boiling and film condensation functions in both precisions.
+fn add_phase_change_correlations(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_functions!(
+        m,
         rohsenow_heat_flux,
         rohsenow_heat_flux_f32,
         rohsenow_excess_temperature,
