@@ -291,7 +291,7 @@ def work_line(w: dict) -> str:
         if w.get(field):
             parts.append(str(w[field]))
     if w.get("volume"):
-        parts.append(f"{w['volume']}" + (f"({w['issue']})" if w.get("issue") else ""))
+        parts.append(str(w["volume"]) + (f"({w['issue']})" if w.get("issue") else ""))
     if w.get("pages"):
         parts.append(f"pages {w['pages']}")
     return ", ".join(parts)
@@ -309,10 +309,12 @@ def render_page(works: dict, functions: dict, missing: dict, public: dict) -> st
     out = [
         "# Bibliography",
         "",
-        f"{done} of {total} public functions have a complete source and method record. "
-        "The others are listed with a reason in [docs/missing-citations.txt]"
-        "(https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/missing-citations.txt). "
-        "A work is shown as read only when its locator in the register was read.",
+        (
+            f"{done} of {total} public functions have a complete source and method record. "
+            "The others are listed with a reason in [docs/missing-citations.txt]"
+            "(https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/missing-citations.txt). "
+            "A work is shown as read only when its locator in the register was read."
+        ),
         "",
         "Written by `tools/bibliography.py --write`. Do not edit by hand.",
     ]
@@ -323,8 +325,7 @@ def render_page(works: dict, functions: dict, missing: dict, public: dict) -> st
             out.append(f"- DOI: {w['doi']}")
         if w.get("url"):
             out.append(f"- URL: {w['url']}")
-        out.append(f"- Publication data checked: {w.get('checked')}")
-        out.append(f"- Read state: {words[best[key]]}.")
+        out.extend((f"- Publication data checked: {w.get('checked')}", f"- Read state: {words[best[key]]}."))
         users = []
         for name in sorted(functions):
             for ref in functions[name].get("refs", []):
@@ -340,15 +341,17 @@ def references_block(name: str, functions: dict, works: dict, missing: dict) -> 
     for ref in entry.get("refs", []):
         lines.append(f"/// - {ref_text(ref, works)}.")
     anchor = method_url(entry)
-    lines.append(f"/// - Method inside the function: [{entry['method']}]({anchor}).")
-    lines.append(f"/// - Status: {status_text(name, functions, missing)}.")
+    lines.extend((
+        f"/// - Method inside the function: [{entry['method']}]({anchor}).",
+        f"/// - Status: {status_text(name, functions, missing)}.",
+    ))
     return lines
 
 
 def rewrite_rustdoc(text: str, blocks: dict[str, list[str]]) -> str:
     lines = text.split("\n")
     for name, block in blocks.items():
-        idx = next((i for i, l in enumerate(lines) if re.match(r"pub fn %s\b" % re.escape(name), l)), None)
+        idx = next((i for i, l in enumerate(lines) if re.match(rf"pub fn {re.escape(name)}\b", l)), None)
         if idx is None:
             continue
         top = idx
@@ -443,7 +446,7 @@ def outputs(root: Path, works: dict, functions: dict, missing: dict, public: dic
 # ---------------------------------------------------------------- main
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
