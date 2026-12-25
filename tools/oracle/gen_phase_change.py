@@ -54,7 +54,7 @@ def film_k(f: tuple, dt: object) -> object:
 
 def film_thickness(f: tuple, x: object, dt: object) -> object:
     """Thickness from the numerical solution of u' = 4K, u = d^4, u(0) = 0."""
-    u = mp.odefun(lambda _x, y: [4 * film_k(f, dt)], 0, [0], tol=mp.mpf("1e-50"))
+    u = mp.odefun(lambda _x, _y: [4 * film_k(f, dt)], 0, [0], tol=mp.mpf("1e-50"))
     return u(x)[0] ** mp.mpf("0.25")
 
 
@@ -66,6 +66,42 @@ def film_mean(f: tuple, length: object, dt: object) -> object:
     return mp.quad(lambda x: kl / (k4 * x) ** mp.mpf("0.25"), [0, length]) / length
 
 
+def boiling_rows(add: object) -> None:
+    """Rohsenow and Zuber rows."""
+    for f in FLUIDS:
+        for csf, n in ((0.015625, 1), (0.0078125, 1.5)):
+            for dt in (0.5, 4, 16):
+                add("rohsenow_heat_flux", f, (csf, n, dt),
+                    rohsenow(f, mp.mpf(csf), mp.mpf(n), mp.mpf(dt)))
+            for q in (1024, 524288):
+                add("rohsenow_excess_temperature", f, (csf, n, q),
+                    rohsenow_inverse(f, mp.mpf(csf), mp.mpf(n), mp.mpf(q)), 4096)
+        for c in (0.125, 0.1875):
+            add("zuber_critical_heat_flux", f, (c, 0, 0), zuber(f, mp.mpf(c)))
+        add("zuber_large_plate_constant", f, (0, 0, 0), mp.pi / 24, 4)
+
+
+def film_rows(add: object) -> None:
+    """Film condensation rows."""
+    for f in FLUIDS:
+        for x, dt in ((0.0625, 1), (0.5, 4), (2, 16)):
+            d = film_thickness(f, mp.mpf(x), mp.mpf(dt))
+            add("nusselt_film_thickness", f, (x, dt, 0), d, 4096)
+            add("nusselt_film_local_coefficient", f, (x, dt, 0), mp.mpf(f[3]) / d, 4096)
+        for length, dt in ((0.125, 1), (1, 4), (4, 16)):
+            mean = film_mean(f, mp.mpf(length), mp.mpf(dt))
+            closed = mp.mpf(4) / 3 * mp.mpf(f[3]) / (
+                4 * film_k(f, mp.mpf(dt)) * length) ** mp.mpf("0.25")
+            assert abs(mean / closed - 1) < mp.mpf("1e-30")
+            add("nusselt_film_condensation_plate", f, (length, dt, 0), mean, 4096)
+        for h, dt, length in ((2048, 1, 0.5), (8192, 4, 2)):
+            add("condensate_flow_per_width", f, (h, dt, length), mp.mpf(h) * dt * length / f[5])
+        for flow in (0.0009765625, 0.0078125):
+            add("film_reynolds_number", f, (flow, 0, 0), 4 * mp.mpf(flow) / f[2])
+        for angle in (0, 0.5, 1, 1.5):
+            add("inclined_plate_gravity", f, (angle, 0, 0), mp.mpf(f[7]) * mp.cos(angle))
+
+
 def generate(date: str) -> None:
     """Write the reference table."""
     rows: list[str] = []
@@ -75,34 +111,8 @@ def generate(date: str) -> None:
         rows.append("\t".join([name, *fields, mp.nstr(value, 62), str(k)]))
 
     with mp.workdps(60):
-        for f in FLUIDS:
-            for csf, n in ((0.015625, 1), (0.0078125, 1.5)):
-                for dt in (0.5, 4, 16):
-                    add("rohsenow_heat_flux", f, (csf, n, dt),
-                        rohsenow(f, mp.mpf(csf), mp.mpf(n), mp.mpf(dt)))
-                for q in (1024, 524288):
-                    add("rohsenow_excess_temperature", f, (csf, n, q),
-                        rohsenow_inverse(f, mp.mpf(csf), mp.mpf(n), mp.mpf(q)), 4096)
-            for c in (0.125, 0.1875):
-                add("zuber_critical_heat_flux", f, (c, 0, 0), zuber(f, mp.mpf(c)))
-            add("zuber_large_plate_constant", f, (0, 0, 0), mp.pi / 24, 4)
-            for x, dt in ((0.0625, 1), (0.5, 4), (2, 16)):
-                d = film_thickness(f, mp.mpf(x), mp.mpf(dt))
-                add("nusselt_film_thickness", f, (x, dt, 0), d, 4096)
-                add("nusselt_film_local_coefficient", f, (x, dt, 0), mp.mpf(f[3]) / d, 4096)
-            for length, dt in ((0.125, 1), (1, 4), (4, 16)):
-                mean = film_mean(f, mp.mpf(length), mp.mpf(dt))
-                closed = mp.mpf(4) / 3 * mp.mpf(f[3]) / (
-                    4 * film_k(f, mp.mpf(dt)) * length) ** mp.mpf("0.25")
-                assert abs(mean / closed - 1) < mp.mpf("1e-30")
-                add("nusselt_film_condensation_plate", f, (length, dt, 0), mean, 4096)
-            for h, dt, length in ((2048, 1, 0.5), (8192, 4, 2)):
-                add("condensate_flow_per_width", f, (h, dt, length),
-                    mp.mpf(h) * dt * length / f[5])
-            for flow in (0.0009765625, 0.0078125):
-                add("film_reynolds_number", f, (flow, 0, 0), 4 * mp.mpf(flow) / f[2])
-            for angle in (0, 0.5, 1, 1.5):
-                add("inclined_plate_gravity", f, (angle, 0, 0), mp.mpf(f[7]) * mp.cos(angle))
+        boiling_rows(add)
+        film_rows(add)
     header = (
         f"# generator: tools/oracle/gen_phase_change.py version 1; "
         f"Python={platform.python_version()}; mpmath={mp.__version__}; numpy=unused; ht=unused; "

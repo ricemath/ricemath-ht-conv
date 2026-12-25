@@ -62,7 +62,10 @@ fn replay<T: Float>() {
         // `film_reynolds_number` and the plate function may carry the wave flag.
         let actual = call(name, &v).unwrap();
         let tolerance = k * T::EPSILON * expected.abs();
-        assert!((actual.value - expected).abs() <= tolerance, "{line}: {actual:?}");
+        assert!(
+            (actual.value - expected).abs() <= tolerance,
+            "{line}: {actual:?}"
+        );
         rows += 1;
     }
     assert!(rows >= 90);
@@ -74,7 +77,15 @@ fn generated_references_both_precisions() {
     replay::<f32>();
 }
 
-const WATER: [f64; 7] = [960.0, 0.5, 0.000_244_140_625, 0.625, 4224.0, 2_257_000.0, 0.0625];
+const WATER: [f64; 7] = [
+    960.0,
+    0.5,
+    0.000_244_140_625,
+    0.625,
+    4224.0,
+    2_257_000.0,
+    0.0625,
+];
 
 fn water() -> Saturation<f64> {
     fluid(&WATER)
@@ -82,18 +93,26 @@ fn water() -> Saturation<f64> {
 
 #[test]
 fn rohsenow_scales_with_cube_of_excess_temperature() {
-    let a = rohsenow_heat_flux(&water(), 9.75, 0.015_625, 1.0, 2.0).unwrap().value;
-    let b = rohsenow_heat_flux(&water(), 9.75, 0.015_625, 1.0, 4.0).unwrap().value;
+    let a = rohsenow_heat_flux(&water(), 9.75, 0.015_625, 1.0, 2.0)
+        .unwrap()
+        .value;
+    let b = rohsenow_heat_flux(&water(), 9.75, 0.015_625, 1.0, 4.0)
+        .unwrap()
+        .value;
     assert!((b / a - 8.0).abs() < 1e-12);
     // Doubling Csf divides q by 8.
-    let c = rohsenow_heat_flux(&water(), 9.75, 0.031_25, 1.0, 2.0).unwrap().value;
+    let c = rohsenow_heat_flux(&water(), 9.75, 0.031_25, 1.0, 2.0)
+        .unwrap()
+        .value;
     assert!((a / c - 8.0).abs() < 1e-12);
 }
 
 #[test]
 fn rohsenow_inverse_round_trip() {
     for dt in [0.25, 3.0, 17.5] {
-        let q = rohsenow_heat_flux(&water(), 9.75, 0.015_625, 1.7, dt).unwrap().value;
+        let q = rohsenow_heat_flux(&water(), 9.75, 0.015_625, 1.7, dt)
+            .unwrap()
+            .value;
         let back = rohsenow_excess_temperature(&water(), 9.75, 0.015_625, 1.7, q).unwrap();
         assert!((back.value / dt - 1.0).abs() < 1e-13);
     }
@@ -101,11 +120,17 @@ fn rohsenow_inverse_round_trip() {
 
 #[test]
 fn zuber_scaling_and_constant() {
-    let base = zuber_critical_heat_flux(&water(), 9.75, 0.125).unwrap().value;
-    let double = zuber_critical_heat_flux(&water(), 9.75, 0.25).unwrap().value;
+    let base = zuber_critical_heat_flux(&water(), 9.75, 0.125)
+        .unwrap()
+        .value;
+    let double = zuber_critical_heat_flux(&water(), 9.75, 0.25)
+        .unwrap()
+        .value;
     assert!((double / base - 2.0).abs() < 1e-14);
     // q scales with g^(1/4): 16 times the gravity doubles q.
-    let g16 = zuber_critical_heat_flux(&water(), 156.0, 0.125).unwrap().value;
+    let g16 = zuber_critical_heat_flux(&water(), 156.0, 0.125)
+        .unwrap()
+        .value;
     assert!((g16 / base - 2.0).abs() < 1e-13);
     assert!((zuber_large_plate_constant::<f64>() - 0.1309).abs() < 1e-4);
 }
@@ -113,11 +138,17 @@ fn zuber_scaling_and_constant() {
 #[test]
 fn film_scaling_and_mean_is_four_thirds_of_end_value() {
     let f = water();
-    let h = nusselt_film_condensation_plate(&f, 9.75, 1.0, 4.0).unwrap().value;
-    let end = nusselt_film_local_coefficient(&f, 9.75, 1.0, 4.0).unwrap().value;
+    let h = nusselt_film_condensation_plate(&f, 9.75, 1.0, 4.0)
+        .unwrap()
+        .value;
+    let end = nusselt_film_local_coefficient(&f, 9.75, 1.0, 4.0)
+        .unwrap()
+        .value;
     assert!((h / end - 4.0 / 3.0).abs() < 1e-13);
     // h ~ L^(-1/4) dT^(-1/4) g^(1/4): 16 times the length gives half h.
-    let h16 = nusselt_film_condensation_plate(&f, 9.75, 16.0, 4.0).unwrap().value;
+    let h16 = nusselt_film_condensation_plate(&f, 9.75, 16.0, 4.0)
+        .unwrap()
+        .value;
     assert!((h / h16 - 2.0).abs() < 1e-13);
     // Thickness grows as x^(1/4) and kl/thickness is the local coefficient.
     let d1 = nusselt_film_thickness(&f, 9.75, 1.0, 4.0).unwrap().value;
@@ -169,10 +200,23 @@ fn invalid_inputs_name_the_argument() {
     v.extend([9.75, 0.015_625, 1.0, 4.0]);
     // Densities: liquid not above vapour.
     for (rl, rv) in [(0.5, 0.5), (0.4, 0.5)] {
-        let bad = Saturation { liquid_density: rl, vapour_density: rv, ..w };
-        is_invalid(rohsenow_heat_flux(&bad, 9.75, 0.015_625, 1.0, 4.0), "liquid_density");
-        is_invalid(zuber_critical_heat_flux(&bad, 9.75, 0.125), "liquid_density");
-        is_invalid(nusselt_film_condensation_plate(&bad, 9.75, 1.0, 4.0), "liquid_density");
+        let bad = Saturation {
+            liquid_density: rl,
+            vapour_density: rv,
+            ..w
+        };
+        is_invalid(
+            rohsenow_heat_flux(&bad, 9.75, 0.015_625, 1.0, 4.0),
+            "liquid_density",
+        );
+        is_invalid(
+            zuber_critical_heat_flux(&bad, 9.75, 0.125),
+            "liquid_density",
+        );
+        is_invalid(
+            nusselt_film_condensation_plate(&bad, 9.75, 1.0, 4.0),
+            "liquid_density",
+        );
     }
     let nan = f64::NAN;
     is_invalid(rohsenow_heat_flux(&w, 0.0, 0.015_625, 1.0, 4.0), "g");
@@ -180,14 +224,29 @@ fn invalid_inputs_name_the_argument() {
     is_invalid(rohsenow_heat_flux(&w, 9.75, 0.015_625, 0.0, 4.0), "n");
     is_invalid(rohsenow_heat_flux(&w, 9.75, 0.015_625, 1.0, 0.0), "delta_t");
     is_invalid(rohsenow_heat_flux(&w, 9.75, 0.015_625, 1.0, nan), "delta_t");
-    is_invalid(rohsenow_excess_temperature(&w, 9.75, 0.015_625, 1.0, -1.0), "heat_flux");
+    is_invalid(
+        rohsenow_excess_temperature(&w, 9.75, 0.015_625, 1.0, -1.0),
+        "heat_flux",
+    );
     is_invalid(zuber_critical_heat_flux(&w, 9.75, 0.0), "constant");
     is_invalid(zuber_critical_heat_flux(&w, -9.75, 0.125), "g");
     is_invalid(nusselt_film_thickness(&w, 9.75, 0.0, 4.0), "x");
-    is_invalid(nusselt_film_local_coefficient(&w, 9.75, 1.0, 0.0), "delta_t");
-    is_invalid(nusselt_film_condensation_plate(&w, 9.75, 0.0, 4.0), "length");
-    is_invalid(nusselt_film_condensation_plate(&w, 9.75, 1.0, f64::INFINITY), "delta_t");
-    is_invalid(condensate_flow_per_width(0.0, 4.0, 1.0, 1.0), "mean_coefficient");
+    is_invalid(
+        nusselt_film_local_coefficient(&w, 9.75, 1.0, 0.0),
+        "delta_t",
+    );
+    is_invalid(
+        nusselt_film_condensation_plate(&w, 9.75, 0.0, 4.0),
+        "length",
+    );
+    is_invalid(
+        nusselt_film_condensation_plate(&w, 9.75, 1.0, f64::INFINITY),
+        "delta_t",
+    );
+    is_invalid(
+        condensate_flow_per_width(0.0, 4.0, 1.0, 1.0),
+        "mean_coefficient",
+    );
     is_invalid(condensate_flow_per_width(1.0, 4.0, 1.0, 0.0), "latent_heat");
     is_invalid(film_reynolds_number(0.0, 1.0), "flow");
     is_invalid(film_reynolds_number(1.0, -1.0), "liquid_viscosity");
@@ -209,6 +268,8 @@ fn invalid_inputs_name_the_argument() {
 fn zuber_with_the_constant_of_the_theory() {
     let c = zuber_large_plate_constant::<f64>();
     let a = zuber_critical_heat_flux(&water(), 9.75, c).unwrap().value;
-    let b = zuber_critical_heat_flux(&water(), 9.75, 0.125).unwrap().value;
+    let b = zuber_critical_heat_flux(&water(), 9.75, 0.125)
+        .unwrap()
+        .value;
     assert!((a / b - c / 0.125).abs() < 1e-13);
 }
