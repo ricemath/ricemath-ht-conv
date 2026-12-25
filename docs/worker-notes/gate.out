@@ -3688,3 +3688,283 @@ PASS version
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
     Finished `release` profile [optimized] target(s) in 0.02s
 types check: 5 exports, 11 declarations, 77 members match
+wasm replay: 8052 fixture rows with equal bits (f64 4026, f32 4026), 24 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: npm README example, sections and links
+TAP version 13
+# Subtest: Given fin references, when f64 runs, then all eight functions meet the Rust bounds
+ok 1 - Given fin references, when f64 runs, then all eight functions meet the Rust bounds
+  ---
+  duration_ms: 8.65563
+  type: 'test'
+  ...
+# Subtest: Given fin references, when f32 runs, then all eight functions meet the Rust bounds
+ok 2 - Given fin references, when f32 runs, then all eight functions meet the Rust bounds
+  ---
+  duration_ms: 6.795663
+  type: 'test'
+  ...
+# Subtest: Given the wasm guide fin examples, when their plain calls run, then the printed outputs agree
+ok 3 - Given the wasm guide fin examples, when their plain calls run, then the printed outputs agree
+  ---
+  duration_ms: 9.968193
+  type: 'test'
+  ...
+# Subtest: Given the phase change references, when f64 runs, then nine functions meet the Rust bounds
+ok 4 - Given the phase change references, when f64 runs, then nine functions meet the Rust bounds
+  ---
+  duration_ms: 9.183281
+  type: 'test'
+  ...
+# Subtest: Given a bad input, when f64 runs, then the error is invalid input and the wave flag is set
+ok 5 - Given a bad input, when f64 runs, then the error is invalid input and the wave flag is set
+  ---
+  duration_ms: 0.99485
+  type: 'test'
+  ...
+# Subtest: Given the phase change references, when f32 runs, then nine functions meet the Rust bounds
+ok 6 - Given the phase change references, when f32 runs, then nine functions meet the Rust bounds
+  ---
+  duration_ms: 3.764088
+  type: 'test'
+  ...
+# Subtest: Given a bad input, when f32 runs, then the error is invalid input and the wave flag is set
+ok 7 - Given a bad input, when f32 runs, then the error is invalid input and the wave flag is set
+  ---
+  duration_ms: 0.267059
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the task
+ok 8 - the sections are in the order of the task
+  ---
+  duration_ms: 1.755604
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names the old repository
+ok 9 - every link starts with https:// and no line names the old repository
+  ---
+  duration_ms: 5.496281
+  type: 'test'
+  ...
+# Subtest: every function has a section with its own example
+ok 10 - every function has a section with its own example
+  ---
+  duration_ms: 7.943708
+  type: 'test'
+  ...
+# Subtest: every example prints the text block after it
+ok 11 - every example prints the text block after it
+  ---
+  duration_ms: 209.474208
+  type: 'test'
+  ...
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv concentricSpheresConductivityRatio: near_limit on input ra
+# htconv zukauskasCylinderNusselt: near_limit on input pr
+# htconv siederTateTurbulentNusselt: near_limit on input pr
+# htconv colburnNusselt: near_limit on input pr
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv mixedConvectionNusselt: near_limit on input exponent
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv zukauskasTubeBankNusselt: near_limit on input pr_wall
+# htconv annularFinEfficiencyAdiabaticTip: near_limit on input outer_mr
+# Subtest: Given plain numbers, when every function runs, then results and the d.ts plain overload first are unchanged
+ok 12 - Given plain numbers, when every function runs, then results and the d.ts plain overload first are unchanged
+  ---
+  duration_ms: 12.577037
+  type: 'test'
+  ...
+# Subtest: Given the reference table, when records and mixed numbers run, then value, stdDev and gradient agree
+ok 13 - Given the reference table, when records and mixed numbers run, then value, stdDev and gradient agree
+  ---
+  duration_ms: 31.38866
+  type: 'test'
+  ...
+# Subtest: Given independent inputs, when records run, then the variance is the sum of squared weighted deviations
+ok 14 - Given independent inputs, when records run, then the variance is the sum of squared weighted deviations
+  ---
+  duration_ms: 0.460506
+  type: 'test'
+  ...
+# Subtest: Given bad measurements, when a function runs, then it rejects with the reason
+ok 15 - Given bad measurements, when a function runs, then it rejects with the reason
+  ---
+  duration_ms: 1.57254
+  type: 'test'
+  ...
+# Subtest: Given an interval that leaves the range, when a function runs, then near_limit is in warnings and console.warn
+ok 16 - Given an interval that leaves the range, when a function runs, then near_limit is in warnings and console.warn
+  ---
+  duration_ms: 1.295679
+  type: 'test'
+  ...
+# Subtest: Given a corner seam, when the function runs, then the full gradient and a finite deviation return
+ok 17 - Given a corner seam, when the function runs, then the full gradient and a finite deviation return
+  ---
+  duration_ms: 0.743268
+  type: 'test'
+  ...
+# Subtest: Given a jump seam, when the only output is unavailable, then the call raises an error naming the reason
+ok 18 - Given a jump seam, when the only output is unavailable, then the call raises an error naming the reason
+  ---
+  duration_ms: 0.493243
+  type: 'test'
+  ...
+# Subtest: Given the user pages, when checked, then the plain call comes first and the guidance comes later
+ok 19 - Given the user pages, when checked, then the plain call comes first and the guidance comes later
+  ---
+  duration_ms: 7.422432
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 312.213518
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/ht-conv	3.577s
+ok  	ricemath.com/ht-conv/cgo	1.308s
+?   	ricemath.com/ht-conv/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/ht-conv	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/ht-conv/cgo
+cpu: Intel(R) Xeon(R) CPU @ 2.80GHz
+BenchmarkZukauskasTubeBankNusseltGo-32                 	       1	      3395 ns/op
+BenchmarkZukauskasTubeBankNusseltCgo-32                	       1	     19395 ns/op
+BenchmarkConcentricCylindersConductivityRatioGo-32     	       1	      3997 ns/op
+BenchmarkConcentricCylindersConductivityRatioCgo-32    	       1	     23329 ns/op
+PASS
+ok  	ricemath.com/ht-conv/cgo	0.034s
+?   	ricemath.com/ht-conv/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/ht-conv	1.133s
+?   	ricemath.com/ht-conv/cgo	[no test files]
+?   	ricemath.com/ht-conv/internal/fixture	[no test files]
+
+== Ada: every C uncertainty form has an Ada form (coverage check; a name or a bad input stops the gate)
+
+== Ada: gate regression tests
+TAP version 13
+# Subtest: without gprbuild every Ada step skips and the gate continues green
+ok 1 - without gprbuild every Ada step skips and the gate continues green
+  ---
+  duration_ms: 9.488213
+  type: 'test'
+  ...
+# Subtest: gnatformat absence skips the step
+ok 2 - gnatformat absence skips the step
+  ---
+  duration_ms: 19.517004
+  type: 'test'
+  ...
+# Subtest: gnatcheck absence skips the step
+ok 3 - gnatcheck absence skips the step
+  ---
+  duration_ms: 19.178993
+  type: 'test'
+  ...
+# Subtest: gnatprove absence skips the step
+ok 4 - gnatprove absence skips the step
+  ---
+  duration_ms: 18.969206
+  type: 'test'
+  ...
+# Subtest: gprls absence skips the step
+ok 5 - gprls absence skips the step
+  ---
+  duration_ms: 15.20206
+  type: 'test'
+  ...
+# Subtest: gprbuild failure stops the step
+ok 6 - gprbuild failure stops the step
+  ---
+  duration_ms: 6.455298
+  type: 'test'
+  ...
+# Subtest: gnatformat failure stops the step
+ok 7 - gnatformat failure stops the step
+  ---
+  duration_ms: 8.870433
+  type: 'test'
+  ...
+# Subtest: gnatcheck failure stops the step
+ok 8 - gnatcheck failure stops the step
+  ---
+  duration_ms: 12.852664
+  type: 'test'
+  ...
+# Subtest: gnatprove failure stops the step
+ok 9 - gnatprove failure stops the step
+  ---
+  duration_ms: 13.985593
+  type: 'test'
+  ...
+# Subtest: the Ada build leaves the source tree unchanged
+ok 10 - the Ada build leaves the source tree unchanged
+  ---
+  duration_ms: 6739.147931
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6953.350311
+SKIPPED: gnatcheck
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (20 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/target/ada/obj/gnatprove/gnatprove.out
+gprbuild: "run_tests" up to date
+
+OK public API
+OK float helpers
+OK fixture reader
+OK fixture replay
+
+Total Tests Run:   4
+Successful Tests:  4
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+24 files already formatted
+
+== Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathhtconv-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-166413-a39e7bb666a3445ea84a0950da72a818/demand-92341baed2ec42b9a3e11ce5b2ed48b2-20261225-063731/work/python/pyo3)
