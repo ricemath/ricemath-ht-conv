@@ -2,6 +2,7 @@ with Fin_Tests;
 with Uncertain_Tests;
 with Uncertain_Turbulent_Tests;
 with Uncertain_Fin_Tests;
+with Uncertain_Part2_Tests;
 with Docs_Tests;
 with Convection_Tests;
 with Laminar_Tests;
@@ -236,6 +237,7 @@ procedure Run_Tests is
          Uncertain_Tests;
          Uncertain_Turbulent_Tests;
          Uncertain_Fin_Tests;
+         Uncertain_Part2_Tests;
          Run_Replay (T, "gnielinski_nusselt", Reported, Failures);
          Assert
            (Failures.Is_Empty
