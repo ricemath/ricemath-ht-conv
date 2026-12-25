@@ -40,6 +40,7 @@ procedure Phase_Change_Tests is
             C        : constant Real_Type := Num (Row (11));
             Expected : constant Real_Type := Num (Row (12));
             K        : constant Real_Type := Num (Row (13));
+            function Call (Sign : Real_Type) return Estimate_Result;
             --  Bad is 1 for the table values, -1 for one invalid input.
             function Call (Sign : Real_Type) return Estimate_Result is
             begin
