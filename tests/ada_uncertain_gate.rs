@@ -18,6 +18,7 @@ fn ada_uncertain_tests() -> String {
         "uncertain_turbulent_tests",
         "uncertain_fin_tests",
         "uncertain_part2_tests",
+        "uncertain_plate_tests",
     ] {
         all.push_str(&read(&format!("ada/tests/{name}.adb")));
     }
@@ -101,6 +102,7 @@ fn the_runner_and_the_gate_include_the_uncertainty_tests() {
         "Uncertain_Turbulent_Tests;",
         "Uncertain_Fin_Tests;",
         "Uncertain_Part2_Tests;",
+        "Uncertain_Plate_Tests;",
     ] {
         assert!(runner.contains(unit), "{unit}");
     }
