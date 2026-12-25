@@ -1,5 +1,6 @@
 # Release notes
 
+- Tests: `cargo test` passes on a computer that has only Rust. A test that needs `cc`, `c++`, `git`, `python3` or `gnatmake` prints a `SKIP` line when the program is missing; the gate sets `RICEMATH_REPO_TESTS=1`, so there a missing program is an error. No library function changes.
 - Ada: 3 more `Measured` forms: `Shah_Entry_Mean_Nusselt_T`, `Zukauskas_Cylinder_Nusselt` and `Zukauskas_Tube_Bank_Nusselt`. They join the forms near a seam: the larger Std_Dev plus the step is used, the Note is `near_limit: <input>`, and a step of more than 1 % of the Std_Dev gives `No_Value`. All 31 listed Ada functions have a `Measured` form now. The new replay test is `ada/tests/uncertain_seam_tests.adb`.
 - Ada: 6 more `Measured` forms (both annular fin efficiencies, Catton, Colebrook, Hollands and the upper-hot horizontal plate). Three task functions are still open: Shah entry mean, and the Zukauskas cylinder and tube bank.
 - Ada: `Measured` forms of `Whitaker_Sphere_Nusselt`, `Fand_Cylinder_Nusselt`, `Perkins_Leppert_Cylinder_Nusselt`, `Hausen_Nusselt` and `Horizontal_Plate_Lower_Hot_Nusselt`, with replay tests from `tests/data/uncertain_reference.tsv`. 31 forms are still open (see `tools/check_ada_uncertain_coverage.py`).
