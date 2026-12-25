@@ -76,7 +76,7 @@ def generate(date: str) -> None:
 
     with mp.workdps(60):
         for f in FLUIDS:
-            for csf, n in ((0.0125, 1), (0.0078125, 1.5)):
+            for csf, n in ((0.015625, 1), (0.0078125, 1.5)):
                 for dt in (0.5, 4, 16):
                     add("rohsenow_heat_flux", f, (csf, n, dt),
                         rohsenow(f, mp.mpf(csf), mp.mpf(n), mp.mpf(dt)))
