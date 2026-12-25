@@ -59,4 +59,13 @@ is
    function Churchill_Sphere_Natural_Nusselt
      (Ra, Pr : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result;
+
+   --  Mixed convection with uncertain inputs. Gradients are analytic:
+   --  with s = +1 (assisting) or -1 and P = (Nu_n/Nu_f)^n, the value is
+   --  Nu_f (1+sP)^(1/n); when Nu_f = 0 the value is Nu_n.
+   function Mixed_Convection_Nusselt
+     (Nu_Forced, Nu_Natural, Exponent : U.Measured;
+      Assisting : Boolean;
+      Corr      : U.Correlation := U.No_Correlation)
+      return U.Result;
 end Ricemath_Ht_Conv.Natural_External;

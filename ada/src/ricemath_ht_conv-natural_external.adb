@@ -318,4 +318,59 @@ package body Ricemath_Ht_Conv.Natural_External is
           False,
           1.0E11,
           0.7));
+   function Mixed_Convection_Nusselt
+     (Nu_Forced, Nu_Natural, Exponent : U.Measured;
+      Assisting : Boolean;
+      Corr      : U.Correlation := U.No_Correlation)
+      return U.Result
+   is
+      Plain : constant Estimate_Result :=
+        Mixed_Convection_Nusselt
+          (Nu_Forced.Value, Nu_Natural.Value, Exponent.Value, Assisting);
+   begin
+      if Plain.Kind /= Success then
+         return U.Fail (Plain);
+      end if;
+      declare
+         Nf : constant Real := Nu_Forced.Value;
+         Nn : constant Real := Nu_Natural.Value;
+         N  : constant Real := Exponent.Value;
+         S  : constant Real := (if Assisting then One else -One);
+         V  : constant Real := Plain.Value.Value;
+         G_F, G_N, G_E : Real;
+      begin
+         if Nf = Zero then
+            --  Plain value is Nu_n here: only the Nu_n gradient is non-zero.
+            G_F := Zero;
+            G_N := One;
+            G_E := Zero;
+         else
+            declare
+               P    : constant Real :=
+                 (if Nn = Zero then Zero else Exp (N * Ln (Nn / Nf)));
+               L    : constant Real := Ln_1P (S * P);
+               Opp  : constant Real := One + S * P;
+               Ln_R : constant Real :=
+                 (if Nn = Zero then Zero else Ln (Nn / Nf));
+            begin
+               G_F := V / (Nf * Opp);
+               G_N :=
+                 (if Nn = Zero then Zero
+                  else V * S * P / (Nn * Opp));
+               G_E := V * ((S * P * Ln_R) / (N * Opp) - L / (N * N));
+            end;
+         end if;
+         return
+           U.Combine
+             (V,
+              "nu_forced,nu_natural,exponent",
+              [Nf, Nn, N],
+              [Nu_Forced.Std_Dev, Nu_Natural.Std_Dev, Exponent.Std_Dev],
+              [C (0.0), C (0.0), -C (Top)],
+              [C (Top), C (Top), C (Top)],
+              [G_F, G_N, G_E],
+              Corr);
+      end;
+   end Mixed_Convection_Nusselt;
+
 end Ricemath_Ht_Conv.Natural_External;
