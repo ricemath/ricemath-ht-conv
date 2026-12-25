@@ -14,7 +14,13 @@ LIB = ROOT / "capi/src/lib.rs"
 INC = ROOT / "capi/src/uncertain_exports.inc"
 HEADER = ROOT / "capi/include/ricemath_ht_conv_uncertain_calls.h"
 TABLE = ROOT / "capi/tests/uncertain_table.h"
-SKIPPED = {"zukauskas_row_correction"}
+# The phase-change functions have no uncertainty form in the core crate yet.
+PHASE_CHANGE = {
+    "rohsenow_heat_flux", "rohsenow_excess_temperature", "zuber_critical_heat_flux",
+    "inclined_plate_gravity", "nusselt_film_thickness", "nusselt_film_local_coefficient",
+    "nusselt_film_condensation_plate", "condensate_flow_per_width", "film_reynolds_number",
+}
+SKIPPED = {"zukauskas_row_correction"} | PHASE_CHANGE
 MODULES = {
     "unheated_start_laminar_factor": "flat_plate",
     "unheated_start_turbulent_factor": "flat_plate",
