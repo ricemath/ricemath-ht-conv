@@ -78,6 +78,9 @@ step "npm workflow publishes only on an npm-v tag from environment npm (standard
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "Ada coverage: each C uncertainty form has an Ada form (a name printed or exit 1 stops the gate)"
+python3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada
+
 step "wheels.yml publishes on py-v* tags through the publish job (standard-library check)"
 python3 -I - <<'WHEELS_PUBLISH'
 import pathlib
