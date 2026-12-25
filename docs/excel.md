@@ -12,7 +12,9 @@ The library returns a value and warns you when an input is outside the range of 
 
 This page is for the Excel worksheet. You type a formula such as `=HTCONV.COLBURN_NUSSELT(A1, B1)` in a cell. The Excel add-in sends the numbers to the library and shows the result in the cell. The add-in has 62 functions. Each function has its own section in [Functions](#functions).
 
-Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`, `new`, `exact`, `value`, `std_dev`, `dittus_boelter_nusselt_u`, `dittus_boelter_nusselt_propagate`
+Not in this language: `abs`, `cbrt`, `checked`, `exp`, `exp_m1`, `from_f64`, `in_range`, `is_finite`, `is_nan`, `ln`, `ln_1p`, `powf`, `sqrt`, `to_f64`, `batch_kernel`, `flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, `petukhov_nusselt_batch`, `new`, `exact`, `value`, `std_dev`, `dittus_boelter_nusselt_u`, `dittus_boelter_nusselt_propagate`, `rohsenow_heat_flux`, `rohsenow_excess_temperature`, `zuber_critical_heat_flux`, `nusselt_film_thickness`, `nusselt_film_local_coefficient`, `nusselt_film_condensation_plate`, `condensate_flow_per_width`, `film_reynolds_number`, `inclined_plate_gravity`, `zuber_large_plate_constant`
+
+The Excel add-in over the wasm module does not offer the boiling and film condensation functions. The XLL registers call shapes of one to three numbers, and these functions take 4 to 11.
 
 The batch functions are in the Rust library only.
 

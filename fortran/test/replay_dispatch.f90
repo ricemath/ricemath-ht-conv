@@ -7,7 +7,7 @@ module replay_dispatch
   implicit none
   private
   public :: function_names, arity, call_by_name, call_measured
-  integer, parameter, public :: n_functions = 62
+  integer, parameter, public :: n_functions = 71
 contains
   function function_names() result(names)
     character(len=64) :: names(n_functions)
@@ -73,6 +73,15 @@ contains
     names(60) = 'overall_surface_efficiency'
     names(61) = 'annular_fin_efficiency_adiabatic_tip'
     names(62) = 'annular_fin_efficiency_convective_tip'
+    names(63) = 'rohsenow_heat_flux'
+    names(64) = 'rohsenow_excess_temperature'
+    names(65) = 'zuber_critical_heat_flux'
+    names(66) = 'nusselt_film_thickness'
+    names(67) = 'nusselt_film_local_coefficient'
+    names(68) = 'nusselt_film_condensation_plate'
+    names(69) = 'condensate_flow_per_width'
+    names(70) = 'film_reynolds_number'
+    names(71) = 'inclined_plate_gravity'
   end function function_names
   function arity(name) result(n)
     character(len=*), intent(in) :: name
@@ -140,6 +149,15 @@ contains
     case ('overall_surface_efficiency'); n = 3
     case ('annular_fin_efficiency_adiabatic_tip'); n = 2
     case ('annular_fin_efficiency_convective_tip'); n = 3
+    case ('rohsenow_heat_flux'); n = 11
+    case ('rohsenow_excess_temperature'); n = 11
+    case ('zuber_critical_heat_flux'); n = 9
+    case ('nusselt_film_thickness'); n = 10
+    case ('nusselt_film_local_coefficient'); n = 10
+    case ('nusselt_film_condensation_plate'); n = 10
+    case ('condensate_flow_per_width'); n = 4
+    case ('film_reynolds_number'); n = 2
+    case ('inclined_plate_gravity'); n = 2
     case default; n = -1
     end select
   end function arity
@@ -1173,6 +1191,176 @@ contains
             real(v(1), c_float), &
             real(v(2), c_float), &
             real(v(3), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('rohsenow_heat_flux')
+      if (.not. single) then
+        call rohsenow_heat_flux( &
+            real(v(1), c_double), real(v(2), c_double), real(v(3), c_double), &
+            real(v(4), c_double), real(v(5), c_double), real(v(6), c_double), &
+            real(v(7), c_double), real(v(8), c_double), real(v(9), c_double), &
+            real(v(10), c_double), real(v(11), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call rohsenow_heat_flux_f32( &
+            real(v(1), c_float), real(v(2), c_float), real(v(3), c_float), &
+            real(v(4), c_float), real(v(5), c_float), real(v(6), c_float), &
+            real(v(7), c_float), real(v(8), c_float), real(v(9), c_float), &
+            real(v(10), c_float), real(v(11), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('rohsenow_excess_temperature')
+      if (.not. single) then
+        call rohsenow_excess_temperature( &
+            real(v(1), c_double), real(v(2), c_double), real(v(3), c_double), &
+            real(v(4), c_double), real(v(5), c_double), real(v(6), c_double), &
+            real(v(7), c_double), real(v(8), c_double), real(v(9), c_double), &
+            real(v(10), c_double), real(v(11), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call rohsenow_excess_temperature_f32( &
+            real(v(1), c_float), real(v(2), c_float), real(v(3), c_float), &
+            real(v(4), c_float), real(v(5), c_float), real(v(6), c_float), &
+            real(v(7), c_float), real(v(8), c_float), real(v(9), c_float), &
+            real(v(10), c_float), real(v(11), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('zuber_critical_heat_flux')
+      if (.not. single) then
+        call zuber_critical_heat_flux( &
+            real(v(1), c_double), real(v(2), c_double), real(v(3), c_double), &
+            real(v(4), c_double), real(v(5), c_double), real(v(6), c_double), &
+            real(v(7), c_double), real(v(8), c_double), real(v(9), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call zuber_critical_heat_flux_f32( &
+            real(v(1), c_float), real(v(2), c_float), real(v(3), c_float), &
+            real(v(4), c_float), real(v(5), c_float), real(v(6), c_float), &
+            real(v(7), c_float), real(v(8), c_float), real(v(9), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('nusselt_film_thickness')
+      if (.not. single) then
+        call nusselt_film_thickness( &
+            real(v(1), c_double), real(v(2), c_double), real(v(3), c_double), &
+            real(v(4), c_double), real(v(5), c_double), real(v(6), c_double), &
+            real(v(7), c_double), real(v(8), c_double), real(v(9), c_double), &
+            real(v(10), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call nusselt_film_thickness_f32( &
+            real(v(1), c_float), real(v(2), c_float), real(v(3), c_float), &
+            real(v(4), c_float), real(v(5), c_float), real(v(6), c_float), &
+            real(v(7), c_float), real(v(8), c_float), real(v(9), c_float), &
+            real(v(10), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('nusselt_film_local_coefficient')
+      if (.not. single) then
+        call nusselt_film_local_coefficient( &
+            real(v(1), c_double), real(v(2), c_double), real(v(3), c_double), &
+            real(v(4), c_double), real(v(5), c_double), real(v(6), c_double), &
+            real(v(7), c_double), real(v(8), c_double), real(v(9), c_double), &
+            real(v(10), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call nusselt_film_local_coefficient_f32( &
+            real(v(1), c_float), real(v(2), c_float), real(v(3), c_float), &
+            real(v(4), c_float), real(v(5), c_float), real(v(6), c_float), &
+            real(v(7), c_float), real(v(8), c_float), real(v(9), c_float), &
+            real(v(10), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('nusselt_film_condensation_plate')
+      if (.not. single) then
+        call nusselt_film_condensation_plate( &
+            real(v(1), c_double), real(v(2), c_double), real(v(3), c_double), &
+            real(v(4), c_double), real(v(5), c_double), real(v(6), c_double), &
+            real(v(7), c_double), real(v(8), c_double), real(v(9), c_double), &
+            real(v(10), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call nusselt_film_condensation_plate_f32( &
+            real(v(1), c_float), real(v(2), c_float), real(v(3), c_float), &
+            real(v(4), c_float), real(v(5), c_float), real(v(6), c_float), &
+            real(v(7), c_float), real(v(8), c_float), real(v(9), c_float), &
+            real(v(10), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('condensate_flow_per_width')
+      if (.not. single) then
+        call condensate_flow_per_width( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            real(v(3), c_double), &
+            real(v(4), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call condensate_flow_per_width_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            real(v(3), c_float), &
+            real(v(4), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('film_reynolds_number')
+      if (.not. single) then
+        call film_reynolds_number( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call film_reynolds_number_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
+            e32, status, detail)
+        value = real(e32%value, c_double)
+        out_of_range = e32%out_of_range
+      end if
+    case ('inclined_plate_gravity')
+      if (.not. single) then
+        call inclined_plate_gravity( &
+            real(v(1), c_double), &
+            real(v(2), c_double), &
+            e64, status, detail)
+        value = real(e64%value, c_double)
+        out_of_range = e64%out_of_range
+      else
+        call inclined_plate_gravity_f32( &
+            real(v(1), c_float), &
+            real(v(2), c_float), &
             e32, status, detail)
         value = real(e32%value, c_double)
         out_of_range = e32%out_of_range

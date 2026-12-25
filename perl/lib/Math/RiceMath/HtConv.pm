@@ -123,6 +123,14 @@ sub library_path {
         }
     }
 }
+for my $public ( 'zuber_large_plate_constant', 'zuber_large_plate_constant_f32' ) {
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- symbol table write
+    *{ __PACKAGE__ . "::$public" } = sub {
+        croak "$public needs no arguments" if @_;
+        return Math::RiceMath::HtConv::FFI::call_constant("rm_htconv_$public");
+    };
+    push @EXPORT_OK, $public;
+}
 ## use critic
 1;
 __DATA__
@@ -520,6 +528,64 @@ C<annular_fin_efficiency_convective_tip(1, 1, 1)> gives C<value> 1.
 Use consistent length and area units. Other inputs and efficiencies have no unit.
 Returns C<value> and C<out_of_range>. Domain violations throw C<InvalidInput>;
 a result that cannot be represented throws C<NoValue>. The C<_f32> form uses single precision.
+
+=head2 rohsenow_heat_flux, rohsenow_heat_flux_f32
+
+ rohsenow_heat_flux, rohsenow_heat_flux_f32 (rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t)
+
+This function gives the heat flux of nucleate pool boiling from the wall excess temperature. B<Inputs:> rl: liquid density [kg/m3]; rv: vapour density [kg/m3]; ml: liquid viscosity [Pa s]; kl: liquid conductivity [W/(m K)]; cpl: liquid heat capacity [J/(kg K)]; hfg: latent heat [J/kg]; st: surface tension [N/m]; g: gravity [m/s2]; delta_t: wall temperature minus saturation temperature [K]. B<Result:> C<value> is the heat flux [W/m2]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = rohsenow_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 1, 1); >>
+
+=head2 rohsenow_excess_temperature, rohsenow_excess_temperature_f32
+
+ rohsenow_excess_temperature, rohsenow_excess_temperature_f32 (rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)
+
+This function gives the wall excess temperature of nucleate pool boiling from the heat flux. B<Inputs:> rl: liquid density [kg/m3]; rv: vapour density [kg/m3]; ml: liquid viscosity [Pa s]; kl: liquid conductivity [W/(m K)]; cpl: liquid heat capacity [J/(kg K)]; hfg: latent heat [J/kg]; st: surface tension [N/m]; g: gravity [m/s2]; heat_flux: heat flux [W/m2]. B<Result:> C<value> is the excess temperature [K]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = rohsenow_excess_temperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 1, 1); >>
+
+=head2 zuber_critical_heat_flux, zuber_critical_heat_flux_f32
+
+ zuber_critical_heat_flux, zuber_critical_heat_flux_f32 (rl, rv, ml, kl, cpl, hfg, st, g, constant)
+
+This function gives the critical heat flux of pool boiling. B<Inputs:> rl: liquid density [kg/m3]; rv: vapour density [kg/m3]; ml: liquid viscosity [Pa s]; kl: liquid conductivity [W/(m K)]; cpl: liquid heat capacity [J/(kg K)]; hfg: latent heat [J/kg]; st: surface tension [N/m]; g: gravity [m/s2]; constant: Zuber constant, about 0.131 for a large flat plate (see C<zuber_large_plate_constant>). B<Result:> C<value> is the critical heat flux [W/m2]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = zuber_critical_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1); >>
+
+=head2 nusselt_film_thickness, nusselt_film_thickness_f32
+
+ nusselt_film_thickness, nusselt_film_thickness_f32 (rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)
+
+This function gives the condensate film thickness at distance x down a cooled vertical plate. B<Inputs:> rl: liquid density [kg/m3]; rv: vapour density [kg/m3]; ml: liquid viscosity [Pa s]; kl: liquid conductivity [W/(m K)]; cpl: liquid heat capacity [J/(kg K)]; hfg: latent heat [J/kg]; st: surface tension [N/m]; g: gravity [m/s2]; x: distance from the top [m]; delta_t: saturation minus wall temperature [K]. B<Result:> C<value> is the film thickness [m]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = nusselt_film_thickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 1); >>
+
+=head2 nusselt_film_local_coefficient, nusselt_film_local_coefficient_f32
+
+ nusselt_film_local_coefficient, nusselt_film_local_coefficient_f32 (rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)
+
+This function gives the local heat transfer coefficient of the Nusselt film at distance x. B<Inputs:> rl: liquid density [kg/m3]; rv: vapour density [kg/m3]; ml: liquid viscosity [Pa s]; kl: liquid conductivity [W/(m K)]; cpl: liquid heat capacity [J/(kg K)]; hfg: latent heat [J/kg]; st: surface tension [N/m]; g: gravity [m/s2]; x: distance from the top [m]; delta_t: saturation minus wall temperature [K]. B<Result:> C<value> is the coefficient [W/(m2 K)]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = nusselt_film_local_coefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 1); >>
+
+=head2 nusselt_film_condensation_plate, nusselt_film_condensation_plate_f32
+
+ nusselt_film_condensation_plate, nusselt_film_condensation_plate_f32 (rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)
+
+This function gives the mean heat transfer coefficient of film condensation on a vertical plate. B<Inputs:> rl: liquid density [kg/m3]; rv: vapour density [kg/m3]; ml: liquid viscosity [Pa s]; kl: liquid conductivity [W/(m K)]; cpl: liquid heat capacity [J/(kg K)]; hfg: latent heat [J/kg]; st: surface tension [N/m]; g: gravity [m/s2]; length: plate height [m]; delta_t: saturation minus wall temperature [K]. B<Result:> C<value> is the mean coefficient [W/(m2 K)]; the range flag is set when the film Reynolds number is above 30. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = nusselt_film_condensation_plate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 1); >>
+
+=head2 condensate_flow_per_width, condensate_flow_per_width_f32
+
+ condensate_flow_per_width, condensate_flow_per_width_f32 (mean_coefficient, delta_t, length, latent_heat)
+
+This function gives the condensate mass flow per unit width of a plate. B<Inputs:> mean_coefficient [W/(m2 K)], delta_t [K], length [m], latent_heat [J/kg]. B<Result:> C<value> is the flow per width [kg/(m s)]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = condensate_flow_per_width(5000, 10, 1, 2257000); >>
+
+=head2 film_reynolds_number, film_reynolds_number_f32
+
+ film_reynolds_number, film_reynolds_number_f32 (flow, liquid_viscosity)
+
+This function gives the film Reynolds number from the flow per width. B<Inputs:> flow: condensate flow per width [kg/(m s)]; liquid_viscosity [Pa s]. B<Result:> C<value> is the Reynolds number; the range flag is set above 30. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = film_reynolds_number(10, 0.001); >>
+
+=head2 inclined_plate_gravity, inclined_plate_gravity_f32
+
+ inclined_plate_gravity, inclined_plate_gravity_f32 (g, angle)
+
+This function gives the gravity component along an inclined plate. B<Inputs:> g: gravity [m/s2]; angle: plate angle from horizontal [rad]. B<Result:> C<value> is the effective gravity [m/s2]. It throws C<InvalidInput> for an input that is not finite or not in its domain. Example: C<< my $result = inclined_plate_gravity(9.75, 0.5); >>
+
+=head2 zuber_large_plate_constant, zuber_large_plate_constant_f32
+
+This function gives the Zuber constant of a large flat plate, about 0.131. It takes no input and returns a plain number, not a hash reference. It cannot fail. Example: C<< my $k = zuber_large_plate_constant(); >>
 
 =head1 ERRORS
 

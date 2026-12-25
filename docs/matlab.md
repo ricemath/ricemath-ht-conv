@@ -167,8 +167,10 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`colebrook_friction_factor`](#colebrook_friction_factor) | `rm_htconv_colebrook_friction_factor` | `re, rel_roughness` |
 | [`concentric_cylinders_conductivity_ratio`](#concentric_cylinders_conductivity_ratio) | `rm_htconv_concentric_cylinders_conductivity_ratio` | `ra, pr, diameter_ratio` |
 | [`concentric_spheres_conductivity_ratio`](#concentric_spheres_conductivity_ratio) | `rm_htconv_concentric_spheres_conductivity_ratio` | `ra, pr, diameter_ratio` |
+| [`condensate_flow_per_width`](#condensate_flow_per_width) | `rm_htconv_condensate_flow_per_width` | `mean_coefficient, delta_t, length, latent_heat` |
 | [`dittus_boelter_nusselt`](#dittus_boelter_nusselt) | `rm_htconv_dittus_boelter_nusselt` | `re, pr, heat_flow` |
 | [`fand_cylinder_nusselt`](#fand_cylinder_nusselt) | `rm_htconv_fand_cylinder_nusselt` | `re, pr` |
+| [`film_reynolds_number`](#film_reynolds_number) | `rm_htconv_film_reynolds_number` | `flow, liquid_viscosity` |
 | [`flat_plate_laminar_average_nusselt`](#flat_plate_laminar_average_nusselt) | `rm_htconv_flat_plate_laminar_average_nusselt` | `re, pr` |
 | [`flat_plate_laminar_heat_flux_local_nusselt`](#flat_plate_laminar_heat_flux_local_nusselt) | `rm_htconv_flat_plate_laminar_heat_flux_local_nusselt` | `re, pr` |
 | [`flat_plate_laminar_local_nusselt`](#flat_plate_laminar_local_nusselt) | `rm_htconv_flat_plate_laminar_local_nusselt` | `re, pr` |
@@ -182,16 +184,22 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`hollands_horizontal_enclosure_nusselt`](#hollands_horizontal_enclosure_nusselt) | `rm_htconv_hollands_horizontal_enclosure_nusselt` | `ra` |
 | [`horizontal_plate_lower_hot_nusselt`](#horizontal_plate_lower_hot_nusselt) | `rm_htconv_horizontal_plate_lower_hot_nusselt` | `ra` |
 | [`horizontal_plate_upper_hot_nusselt`](#horizontal_plate_upper_hot_nusselt) | `rm_htconv_horizontal_plate_upper_hot_nusselt` | `ra` |
+| [`inclined_plate_gravity`](#inclined_plate_gravity) | `rm_htconv_inclined_plate_gravity` | `g, angle` |
 | [`kuehn_goldstein_horizontal_cylinder_nusselt`](#kuehn_goldstein_horizontal_cylinder_nusselt) | `rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt` | `ra, pr` |
 | [`lyon_nusselt`](#lyon_nusselt) | `rm_htconv_lyon_nusselt` | `pe` |
 | [`macgregor_emery_vertical_enclosure_nusselt`](#macgregor_emery_vertical_enclosure_nusselt) | `rm_htconv_macgregor_emery_vertical_enclosure_nusselt` | `ra, pr, h_over_l` |
 | [`mixed_convection_nusselt`](#mixed_convection_nusselt) | `rm_htconv_mixed_convection_nusselt` | `nu_forced, nu_natural, exponent, assisting` |
+| [`nusselt_film_condensation_plate`](#nusselt_film_condensation_plate) | `rm_htconv_nusselt_film_condensation_plate` | `rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t` |
+| [`nusselt_film_local_coefficient`](#nusselt_film_local_coefficient) | `rm_htconv_nusselt_film_local_coefficient` | `rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t` |
+| [`nusselt_film_thickness`](#nusselt_film_thickness) | `rm_htconv_nusselt_film_thickness` | `rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t` |
 | [`perkins_leppert_cylinder_nusselt`](#perkins_leppert_cylinder_nusselt) | `rm_htconv_perkins_leppert_cylinder_nusselt` | `re, pr, viscosity_ratio` |
 | [`petukhov_friction_factor`](#petukhov_friction_factor) | `rm_htconv_petukhov_friction_factor` | `re` |
 | [`petukhov_nusselt`](#petukhov_nusselt) | `rm_htconv_petukhov_nusselt` | `re, pr, fd` |
 | [`popiel_churchill_vertical_cylinder_nusselt`](#popiel_churchill_vertical_cylinder_nusselt) | `rm_htconv_popiel_churchill_vertical_cylinder_nusselt` | `ra, pr, l_over_d` |
 | [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter) | `rm_htconv_rectangular_hydraulic_diameter` | `width, height` |
 | [`richardson_number`](#richardson_number) | `rm_htconv_richardson_number` | `gr, re` |
+| [`rohsenow_excess_temperature`](#rohsenow_excess_temperature) | `rm_htconv_rohsenow_excess_temperature` | `rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux` |
+| [`rohsenow_heat_flux`](#rohsenow_heat_flux) | `rm_htconv_rohsenow_heat_flux` | `rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t` |
 | [`sanitjai_goldstein_cylinder_nusselt`](#sanitjai_goldstein_cylinder_nusselt) | `rm_htconv_sanitjai_goldstein_cylinder_nusselt` | `re, pr` |
 | [`seban_shimazaki_nusselt`](#seban_shimazaki_nusselt) | `rm_htconv_seban_shimazaki_nusselt` | `pe` |
 | [`shah_entry_mean_nusselt_t`](#shah_entry_mean_nusselt_t) | `rm_htconv_shah_entry_mean_nusselt_t` | `re, pr, d_over_l` |
@@ -206,6 +214,7 @@ All functions use one call form: `r = ricemath.htconv.<name>(arguments)`. Each c
 | [`unheated_start_turbulent_factor`](#unheated_start_turbulent_factor) | `rm_htconv_unheated_start_turbulent_factor` | `xi_over_x` |
 | [`vdi_laminar_mean_nusselt_t`](#vdi_laminar_mean_nusselt_t) | `rm_htconv_vdi_laminar_mean_nusselt_t` | `re, pr, d_over_l` |
 | [`whitaker_sphere_nusselt`](#whitaker_sphere_nusselt) | `rm_htconv_whitaker_sphere_nusselt` | `re, pr, viscosity_ratio` |
+| [`zuber_critical_heat_flux`](#zuber_critical_heat_flux) | `rm_htconv_zuber_critical_heat_flux` | `rl, rv, ml, kl, cpl, hfg, st, g, constant` |
 | [`zukauskas_cylinder_nusselt`](#zukauskas_cylinder_nusselt) | `rm_htconv_zukauskas_cylinder_nusselt` | `re, pr, pr_wall` |
 | [`zukauskas_row_correction`](#zukauskas_row_correction) | `rm_htconv_zukauskas_row_correction` | `layout, rows` |
 | [`zukauskas_tube_bank_nusselt`](#zukauskas_tube_bank_nusselt) | `rm_htconv_zukauskas_tube_bank_nusselt` | `layout, re, pr, pr_wall, st_over_sl` |
@@ -1666,6 +1675,95 @@ The project tests compare each result with a value from a high-precision calcula
 - 11 functions in double and 9 in single are inside the allowed error bound.
 - The largest error is 6.160 times the allowed bound (double, `dittus_boelter_nusselt`) and 3.887 times (single). The project does not claim that the bound holds above 1.
 - The MATLAB and Octave tests replay the same test rows through this binding. They check each result bit, range code and error in double and in single.
+
+### rohsenow_heat_flux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.rohsenow_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10` gives about 81 550 W/m².
+
+### rohsenow_excess_temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.rohsenow_excess_temperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000` gives about 10.70 K.
+
+### zuber_critical_heat_flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.zuber_critical_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131` gives about 1.028e6 W/m².
+
+### nusselt_film_thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.nusselt_film_thickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 1.108e-4 m.
+
+### nusselt_film_local_coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.nusselt_film_local_coefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 5642 W/(m² K).
+
+### nusselt_film_condensation_plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.nusselt_film_condensation_plate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10)` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10` gives about 6326 W/(m² K), with the wave flag set.
+
+### condensate_flow_per_width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.condensate_flow_per_width(5000, 10, 1, 2257000)` with `5000, 10, 1, 2257000` gives about 0.02215 kg/(m s).
+
+### film_reynolds_number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.film_reynolds_number(0.02, 0.000244140625)` with `0.02, 0.000244140625` gives 327.68, with the wave flag set.
+
+### inclined_plate_gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
+**Example:** `ricemath.htconv.inclined_plate_gravity(9.75, 0.5)` with `9.75, 0.5` gives about 8.556 m/s².
+
+### zuber_large_plate_constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Inputs:** None.  
+**Result:** The constant, dimensionless. It cannot fail.  
+**Example:** `ricemath.htconv.zuber_large_plate_constant()` with `` gives about 0.1309.
 
 ## Release notes
 

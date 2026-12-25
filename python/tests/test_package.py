@@ -28,6 +28,9 @@ def test_public_surface(tmp_path: Path) -> None:
         require(list(inspect.signature(fn).parameters) == [a.arg for a in node.args.args])
         require(fn.__name__ == name)
         require(bool(fn.__doc__))
+        if name.startswith("zuber_large_plate_constant"):
+            # The C function returns the bare constant: it has no estimate or error detail argument.
+            continue
         native = getattr(LIB, "rm_htconv_" + name)
         require(len(native.argtypes) == len(node.args.args) + 2 and native.restype is ct.c_int32)
         require(fn.__signature__.return_annotation == fn.__annotations__["return"])

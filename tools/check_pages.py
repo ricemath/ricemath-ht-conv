@@ -36,7 +36,7 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 LABELS = ("**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
-RUST_ONLY_MODULES = ("phase_change",)
+RUST_ONLY_MODULES: tuple[str, ...] = ()
 SPECIAL = ("functions.md", "under-construction.md")
 
 

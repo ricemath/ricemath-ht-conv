@@ -132,6 +132,16 @@ Words used in the sections:
 | [`shah_london_rectangular_nusselt_t`](#shah_london_rectangular_nusselt_t) | Laminar flow in a tube |
 | [`shah_london_rectangular_nusselt_h1`](#shah_london_rectangular_nusselt_h1) | Laminar flow in a tube |
 | [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter) | Laminar flow in a tube |
+| [`rohsenow_heat_flux`](#rohsenow_heat_flux) | Boiling and film condensation |
+| [`rohsenow_excess_temperature`](#rohsenow_excess_temperature) | Boiling and film condensation |
+| [`zuber_critical_heat_flux`](#zuber_critical_heat_flux) | Boiling and film condensation |
+| [`nusselt_film_thickness`](#nusselt_film_thickness) | Boiling and film condensation |
+| [`nusselt_film_local_coefficient`](#nusselt_film_local_coefficient) | Boiling and film condensation |
+| [`nusselt_film_condensation_plate`](#nusselt_film_condensation_plate) | Boiling and film condensation |
+| [`condensate_flow_per_width`](#condensate_flow_per_width) | Boiling and film condensation |
+| [`film_reynolds_number`](#film_reynolds_number) | Boiling and film condensation |
+| [`inclined_plate_gravity`](#inclined_plate_gravity) | Boiling and film condensation |
+| [`zuber_large_plate_constant`](#zuber_large_plate_constant) | Boiling and film condensation |
 | [`flat_plate_laminar_local_nusselt`](#flat_plate_laminar_local_nusselt) | Flow along a flat plate |
 | [`flat_plate_laminar_average_nusselt`](#flat_plate_laminar_average_nusselt) | Flow along a flat plate |
 | [`flat_plate_turbulent_local_nusselt`](#flat_plate_turbulent_local_nusselt) | Flow along a flat plate |
@@ -886,6 +896,440 @@ Estimate(value=2.4, out_of_range=None)
 ```
 
 - **Method:** Uses 2 times width times height, divided by width plus height.
+
+#### Boiling and film condensation
+
+### `rohsenow_heat_flux`
+
+- **In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+- **Call:** `rohsenow_heat_flux(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, delta_t: float) -> Estimate`. The `rohsenow_heat_flux_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
+  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
+  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
+  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
+  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
+  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `csf` | `float` | none | Surface and liquid constant of the Rohsenow formula. | Must be finite and greater than 0. |
+  | `n` | `float` | none | Exponent of the Prandtl number. | Must be finite and greater than 0. |
+  | `delta_t` | `float` | K | Wall temperature minus saturation temperature. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the heat flux, in W/m².
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.rohsenow_heat_flux(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, 10.0
+)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=81549.54466381039, out_of_range=None)
+```
+
+- **Method:** Uses the Rohsenow nucleate boiling formula.
+
+### `rohsenow_excess_temperature`
+
+- **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+- **Call:** `rohsenow_excess_temperature(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, csf: float, n: float, heat_flux: float) -> Estimate`. The `rohsenow_excess_temperature_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
+  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
+  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
+  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
+  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
+  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `csf` | `float` | none | Surface and liquid constant of the Rohsenow formula. | Must be finite and greater than 0. |
+  | `n` | `float` | none | Exponent of the Prandtl number. | Must be finite and greater than 0. |
+  | `heat_flux` | `float` | W/m² | Required heat flux. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the excess temperature, in K.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.rohsenow_excess_temperature(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.015625, 1.0, 100000.0
+)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=10.703508374011415, out_of_range=None)
+```
+
+- **Method:** Solves the Rohsenow formula for the temperature difference.
+
+### `zuber_critical_heat_flux`
+
+- **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+- **Call:** `zuber_critical_heat_flux(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, constant: float) -> Estimate`. The `zuber_critical_heat_flux_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
+  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
+  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
+  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
+  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
+  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `constant` | `float` | none | Constant of the formula, for example the result of `zuber_large_plate_constant`. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the critical heat flux, in W/m².
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.zuber_critical_heat_flux(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.131
+)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=1028064.256424315, out_of_range=None)
+```
+
+- **Method:** Uses the Zuber critical heat flux formula.
+
+### `nusselt_film_thickness`
+
+- **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+- **Call:** `nusselt_film_thickness(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate`. The `nusselt_film_thickness_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
+  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
+  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
+  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
+  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
+  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `x` | `float` | m | Distance below the top of the plate. | Must be finite and greater than 0. |
+  | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the film thickness, in m.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.nusselt_film_thickness(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.5, 10.0
+)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=0.000110770577407066, out_of_range=None)
+```
+
+- **Method:** Uses the Nusselt film theory.
+
+### `nusselt_film_local_coefficient`
+
+- **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+- **Call:** `nusselt_film_local_coefficient(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, x: float, delta_t: float) -> Estimate`. The `nusselt_film_local_coefficient_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
+  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
+  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
+  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
+  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
+  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `x` | `float` | m | Distance below the top of the plate. | Must be finite and greater than 0. |
+  | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the local coefficient, in W/(m² K).
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.nusselt_film_local_coefficient(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 0.5, 10.0
+)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=5642.292516930868, out_of_range=None)
+```
+
+- **Method:** Uses the Nusselt film theory: conductivity divided by film thickness.
+
+### `nusselt_film_condensation_plate`
+
+- **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+- **Call:** `nusselt_film_condensation_plate(rl: float, rv: float, ml: float, kl: float, cpl: float, hfg: float, st: float, g: float, length: float, delta_t: float) -> Estimate`. The `nusselt_film_condensation_plate_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rl` | `float` | kg/m³ | Density of the liquid. | Must be finite and greater than 0, and greater than `rv`. |
+  | `rv` | `float` | kg/m³ | Density of the vapour. | Must be finite and greater than 0. |
+  | `ml` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+  | `kl` | `float` | W/(m K) | Thermal conductivity of the liquid. | Must be finite and greater than 0. |
+  | `cpl` | `float` | J/(kg K) | Heat capacity of the liquid. | Must be finite and greater than 0. |
+  | `hfg` | `float` | J/kg | Latent heat of evaporation. | Must be finite and greater than 0. |
+  | `st` | `float` | N/m | Surface tension. | Must be finite and greater than 0. |
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `length` | `float` | m | Height of the plate. | Must be finite and greater than 0. |
+  | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the mean coefficient, in W/(m² K). The range flag is `'other'` when the film shows waves.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.nusselt_film_condensation_plate(
+    960.0, 0.5, 0.000244140625, 0.625, 4224.0, 2257000.0, 0.0625, 9.75, 1.0, 10.0
+)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=6326.1114017333675, out_of_range='other')
+```
+
+- **Method:** Uses 4/3 of the local value at the bottom of the plate.
+
+### `condensate_flow_per_width`
+
+- **In plain words:** Tells how much liquid runs off one metre of plate width.
+
+- **Call:** `condensate_flow_per_width(mean_coefficient: float, delta_t: float, length: float, latent_heat: float) -> Estimate`. The `condensate_flow_per_width_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mean_coefficient` | `float` | W/(m² K) | Mean heat transfer coefficient. | Must be finite and greater than 0. |
+  | `delta_t` | `float` | K | Saturation temperature minus wall temperature. | Must be finite and greater than 0. |
+  | `length` | `float` | m | Height of the plate. | Must be finite and greater than 0. |
+  | `latent_heat` | `float` | J/kg | Latent heat of condensation. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the flow per width, in kg/(m s).
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.condensate_flow_per_width(5000.0, 10.0, 1.0, 2257000.0)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=0.022153300841825433, out_of_range=None)
+```
+
+- **Method:** Uses coefficient times temperature difference times length, divided by latent heat.
+
+### `film_reynolds_number`
+
+- **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+- **Call:** `film_reynolds_number(flow: float, liquid_viscosity: float) -> Estimate`. The `film_reynolds_number_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flow` | `float` | kg/(m s) | Condensate flow per metre of width. | Must be finite and greater than 0. |
+  | `liquid_viscosity` | `float` | Pa s | Dynamic viscosity of the liquid. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the film Reynolds number. The range flag is `'other'` when the film shows waves.
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.film_reynolds_number(0.02, 0.000244140625)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=327.68, out_of_range='other')
+```
+
+- **Method:** Uses 4 times the flow per width divided by the viscosity.
+
+### `inclined_plate_gravity`
+
+- **In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+- **Call:** `inclined_plate_gravity(g: float, angle: float) -> Estimate`. The `inclined_plate_gravity_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** every input is in SI units.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `g` | `float` | m/s² | Gravity. | Must be finite and greater than 0. |
+  | `angle` | `float` | rad | Angle of the plate from the vertical. | Must be finite and greater than 0. |
+
+- **Result:** An `Estimate` with the gravity along the plate, in m/s².
+
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside the limits in the table. Correct the input that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`): the result is not finite. Move the inputs away from the edge of the formula.
+  - `TypeError`: an argument has the wrong type, is missing, or has an unknown name. Use the types and argument names in the call above.
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.inclined_plate_gravity(9.75, 0.5)
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=8.556429978431135, out_of_range=None)
+```
+
+- **Method:** Uses gravity times the cosine of the angle.
+
+### `zuber_large_plate_constant`
+
+- **In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+- **Call:** `zuber_large_plate_constant() -> Estimate`. The `zuber_large_plate_constant_f32` function has the same arguments and calculates in binary32.
+
+- **Inputs:** none.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | none | none | none | The function takes no input. | none |
+
+- **Result:** An `Estimate` with the constant, with no unit.
+
+- **Errors:**
+  - None: the function cannot fail.
+  - `TypeError`: an argument is given. Call it with no argument.
+
+
+- **Example:**
+
+```python
+import pyrmathhtconv as ht
+
+result = ht.zuber_large_plate_constant()
+print(result)
+```
+
+Output:
+
+```text
+Estimate(value=0.1308996938995747, out_of_range=None)
+```
+
+- **Method:** Gives pi divided by 24.
 
 #### Flow along a flat plate
 
@@ -2335,6 +2779,108 @@ For sensitive formulas, it also includes how much the result changes with each i
 These numbers measure calculation error against the same formulas at high precision.
 They do not measure error against measured heat transfer.
 The [validation report](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/validation-report.json) gives the largest error of each function.
+
+### rohsenow_heat_flux
+
+**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.rohsenow_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10).value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10` gives about 81 550 W/m².
+
+### rohsenow_excess_temperature
+
+**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.rohsenow_excess_temperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000).value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000` gives about 10.70 K.
+
+### zuber_critical_heat_flux
+
+**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.zuber_critical_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131).value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131` gives about 1.028e6 W/m².
+
+### nusselt_film_thickness
+
+**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.nusselt_film_thickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10).value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 1.108e-4 m.
+
+### nusselt_film_local_coefficient
+
+**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.nusselt_film_local_coefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10).value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 5642 W/(m² K).
+
+### nusselt_film_condensation_plate
+
+**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.nusselt_film_condensation_plate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10).value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10` gives about 6326 W/(m² K), with the wave flag set.
+
+### condensate_flow_per_width
+
+**In plain words:** Tells how much liquid runs off one metre of plate width.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.condensate_flow_per_width(5000, 10, 1, 2257000).value` with `5000, 10, 1, 2257000` gives about 0.02215 kg/(m s).
+
+### film_reynolds_number
+
+**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.film_reynolds_number(0.02, 0.000244140625).value` with `0.02, 0.000244140625` gives 327.68, with the wave flag set.
+
+### inclined_plate_gravity
+
+**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
+
+**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.
+
+**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.
+
+**Example:** `pyrmathhtconv.inclined_plate_gravity(9.75, 0.5).value` with `9.75, 0.5` gives about 8.556 m/s².
+
+### zuber_large_plate_constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Inputs:** None.
+
+**Result:** The constant, dimensionless. It cannot fail.
+
+**Example:** `pyrmathhtconv.zuber_large_plate_constant().value` with `` gives about 0.1309.
 
 ## Release notes
 

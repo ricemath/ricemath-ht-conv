@@ -81,6 +81,14 @@ sub call_estimate {
     return { value => $value, out_of_range => $out_of_range };
 }
 
+# Calls an export that takes no argument and returns a plain floating-point number.
+sub call_constant {
+    my ($c_name) = @_;
+    my $platypus = _platypus();
+    my $type     = $c_name =~ /_f32\z/xms ? 'float' : 'double';
+    return $platypus->function( $c_name => [] => $type )->call();
+}
+
 sub _platypus {
     if ( !$ffi ) {
         require FFI::Platypus;

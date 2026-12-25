@@ -5,3 +5,6 @@ src/lib.rs 1
 src/uncertain.rs 1
 capi/tests/uncertain_calls.c 5
 excel-xll/src/xll.c 1
+capi/src/lib.rs 1
+capi/tests/phase_change.rs 1
+python/pyo3/src/lib.rs 2

@@ -65,6 +65,15 @@ lyon_nusselt:f;seban_shimazaki_nusselt:f;skupinski_nusselt:f;
 vdi_laminar_mean_nusselt_t:f f f;shah_entry_mean_nusselt_t:f f f;
 shah_london_rectangular_nusselt_t:f;shah_london_rectangular_nusselt_h1:f;
 rectangular_hydraulic_diameter:f f;
+rohsenow_heat_flux:f f f f f f f f f f f;
+rohsenow_excess_temperature:f f f f f f f f f f f;
+zuber_critical_heat_flux:f f f f f f f f f;
+nusselt_film_thickness:f f f f f f f f f f;
+nusselt_film_local_coefficient:f f f f f f f f f f;
+nusselt_film_condensation_plate:f f f f f f f f f f;
+condensate_flow_per_width:f f f f;
+film_reynolds_number:f f;
+inclined_plate_gravity:f f;
 """.replace("\n", "").split(";")
     if entry
 }
@@ -77,6 +86,17 @@ def module_file() -> str | None:
     except (ImportError, ValueError):
         return None
     return spec.origin if spec is not None and spec.origin else None
+
+
+def _open(candidates: list[str]) -> tuple[ct.CDLL | None, OSError | None]:
+    """Return the first library that opens, or the last error."""
+    failure = None
+    for selected in candidates:
+        try:
+            return ct.CDLL(selected), None
+        except OSError as error:
+            failure = error
+    return None, failure
 
 
 def load() -> ct.CDLL:
@@ -98,14 +118,7 @@ def load() -> ct.CDLL:
             candidates.append(module)
         if not candidates:
             candidates = [str(default)]
-    library = None
-    failure = None
-    for selected in candidates:
-        try:
-            library = ct.CDLL(selected)
-            break
-        except OSError as error:
-            failure = error
+    library, failure = _open(candidates)
     if library is None:
         message = (
             f"Cannot load RICEMATH_HT_CONV_LIB={explicit or '(unset)'}; "
@@ -123,6 +136,10 @@ def load() -> ct.CDLL:
             args = [kinds[a] for a in arguments.split()]
             function.argtypes = [*args, ptr(estimate), ptr(ErrorDetail)]
             function.restype = ct.c_int32
+    for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
+        constant = getattr(library, "rm_htconv_zuber_large_plate_constant" + suffix)
+        constant.argtypes = []
+        constant.restype = real
     for name in ("error_kind", "error_kind_name", "version"):
         function = getattr(library, "rm_htconv_" + name)
         function.argtypes = [] if name == "version" else [ct.c_int32]

@@ -503,4 +503,84 @@ internal static partial class Native
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int rm_htconv_annular_fin_efficiency_convective_tip_f32(float innerMr, float outerMr, float tipParameter, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_rohsenow_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double deltaT, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_rohsenow_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float deltaT, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_rohsenow_excess_temperature(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double heatFlux, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_rohsenow_excess_temperature_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float heatFlux, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_zuber_critical_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double constant, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_zuber_critical_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float constant, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_nusselt_film_thickness(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double deltaT, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_nusselt_film_thickness_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float deltaT, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_nusselt_film_local_coefficient(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double deltaT, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_nusselt_film_local_coefficient_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float deltaT, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_nusselt_film_condensation_plate(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double length, double deltaT, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_nusselt_film_condensation_plate_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float length, float deltaT, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_condensate_flow_per_width(double meanCoefficient, double deltaT, double length, double latentHeat, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_condensate_flow_per_width_f32(float meanCoefficient, float deltaT, float length, float latentHeat, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_film_reynolds_number(double flow, double liquidViscosity, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_film_reynolds_number_f32(float flow, float liquidViscosity, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_inclined_plate_gravity(double g, double angle, out NativeEstimate output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int rm_htconv_inclined_plate_gravity_f32(float g, float angle, out NativeEstimateF32 output, ref NativeDetail detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial double rm_htconv_zuber_large_plate_constant();
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial float rm_htconv_zuber_large_plate_constant_f32();
 }

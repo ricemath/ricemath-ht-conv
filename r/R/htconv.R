@@ -13,6 +13,15 @@
   petukhov_nusselt = list(names = c("re", "pr", "fd"), kinds = c("number", "number", "number")),
   hausen_nusselt = list(names = c("re", "pr", "d_over_l"), kinds = c("number", "number", "number")),
   sieder_tate_laminar_nusselt = list(names = c("re", "pr", "d_over_l", "viscosity_ratio"), kinds = c("number", "number", "number", "number")),
+  rohsenow_heat_flux = list(names = c("rl", "rv", "ml", "kl", "cpl", "hfg", "st", "g", "csf", "n", "delta_t"), kinds = c("number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number")),
+  rohsenow_excess_temperature = list(names = c("rl", "rv", "ml", "kl", "cpl", "hfg", "st", "g", "csf", "n", "heat_flux"), kinds = c("number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number")),
+  zuber_critical_heat_flux = list(names = c("rl", "rv", "ml", "kl", "cpl", "hfg", "st", "g", "constant"), kinds = c("number", "number", "number", "number", "number", "number", "number", "number", "number")),
+  nusselt_film_thickness = list(names = c("rl", "rv", "ml", "kl", "cpl", "hfg", "st", "g", "x", "delta_t"), kinds = c("number", "number", "number", "number", "number", "number", "number", "number", "number", "number")),
+  nusselt_film_local_coefficient = list(names = c("rl", "rv", "ml", "kl", "cpl", "hfg", "st", "g", "x", "delta_t"), kinds = c("number", "number", "number", "number", "number", "number", "number", "number", "number", "number")),
+  nusselt_film_condensation_plate = list(names = c("rl", "rv", "ml", "kl", "cpl", "hfg", "st", "g", "length", "delta_t"), kinds = c("number", "number", "number", "number", "number", "number", "number", "number", "number", "number")),
+  condensate_flow_per_width = list(names = c("mean_coefficient", "delta_t", "length", "latent_heat"), kinds = c("number", "number", "number", "number")),
+  film_reynolds_number = list(names = c("flow", "liquid_viscosity"), kinds = c("number", "number")),
+  inclined_plate_gravity = list(names = c("g", "angle"), kinds = c("number", "number")),
   flat_plate_laminar_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
   flat_plate_laminar_average_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
   flat_plate_turbulent_local_nusselt = list(names = c("re", "pr"), kinds = c("number", "number")),
@@ -405,6 +414,78 @@ sieder_tate_laminar_nusselt <- function(re, pr, d_over_l, viscosity_ratio) {
 
 sieder_tate_laminar_nusselt_f32 <- function(re, pr, d_over_l, viscosity_ratio) {
   .htconv_invoke("sieder_tate_laminar_nusselt", list(re, pr, d_over_l, viscosity_ratio), TRUE)
+}
+
+rohsenow_heat_flux <- function(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t) {
+  .htconv_invoke("rohsenow_heat_flux", list(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t), FALSE)
+}
+
+rohsenow_heat_flux_f32 <- function(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t) {
+  .htconv_invoke("rohsenow_heat_flux", list(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t), TRUE)
+}
+
+rohsenow_excess_temperature <- function(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux) {
+  .htconv_invoke("rohsenow_excess_temperature", list(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux), FALSE)
+}
+
+rohsenow_excess_temperature_f32 <- function(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux) {
+  .htconv_invoke("rohsenow_excess_temperature", list(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux), TRUE)
+}
+
+zuber_critical_heat_flux <- function(rl, rv, ml, kl, cpl, hfg, st, g, constant) {
+  .htconv_invoke("zuber_critical_heat_flux", list(rl, rv, ml, kl, cpl, hfg, st, g, constant), FALSE)
+}
+
+zuber_critical_heat_flux_f32 <- function(rl, rv, ml, kl, cpl, hfg, st, g, constant) {
+  .htconv_invoke("zuber_critical_heat_flux", list(rl, rv, ml, kl, cpl, hfg, st, g, constant), TRUE)
+}
+
+nusselt_film_thickness <- function(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t) {
+  .htconv_invoke("nusselt_film_thickness", list(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t), FALSE)
+}
+
+nusselt_film_thickness_f32 <- function(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t) {
+  .htconv_invoke("nusselt_film_thickness", list(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t), TRUE)
+}
+
+nusselt_film_local_coefficient <- function(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t) {
+  .htconv_invoke("nusselt_film_local_coefficient", list(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t), FALSE)
+}
+
+nusselt_film_local_coefficient_f32 <- function(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t) {
+  .htconv_invoke("nusselt_film_local_coefficient", list(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t), TRUE)
+}
+
+nusselt_film_condensation_plate <- function(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t) {
+  .htconv_invoke("nusselt_film_condensation_plate", list(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t), FALSE)
+}
+
+nusselt_film_condensation_plate_f32 <- function(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t) {
+  .htconv_invoke("nusselt_film_condensation_plate", list(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t), TRUE)
+}
+
+condensate_flow_per_width <- function(mean_coefficient, delta_t, length, latent_heat) {
+  .htconv_invoke("condensate_flow_per_width", list(mean_coefficient, delta_t, length, latent_heat), FALSE)
+}
+
+condensate_flow_per_width_f32 <- function(mean_coefficient, delta_t, length, latent_heat) {
+  .htconv_invoke("condensate_flow_per_width", list(mean_coefficient, delta_t, length, latent_heat), TRUE)
+}
+
+film_reynolds_number <- function(flow, liquid_viscosity) {
+  .htconv_invoke("film_reynolds_number", list(flow, liquid_viscosity), FALSE)
+}
+
+film_reynolds_number_f32 <- function(flow, liquid_viscosity) {
+  .htconv_invoke("film_reynolds_number", list(flow, liquid_viscosity), TRUE)
+}
+
+inclined_plate_gravity <- function(g, angle) {
+  .htconv_invoke("inclined_plate_gravity", list(g, angle), FALSE)
+}
+
+inclined_plate_gravity_f32 <- function(g, angle) {
+  .htconv_invoke("inclined_plate_gravity", list(g, angle), TRUE)
 }
 
 flat_plate_laminar_local_nusselt <- function(re, pr) {
