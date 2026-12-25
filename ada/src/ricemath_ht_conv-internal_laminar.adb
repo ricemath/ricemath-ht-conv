@@ -221,9 +221,9 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
          return U.Fail (Plain);
       end if;
       declare
-         Gz  : constant Real := (D_Over_L.Value * Re.Value) * Pr.Value;
-         G23 : constant Real := Powf (Gz, C (2.0 / 3.0));
-         Den : constant Real := One + C (0.04) * G23;
+         Gz    : constant Real := (D_Over_L.Value * Re.Value) * Pr.Value;
+         G23   : constant Real := Powf (Gz, C (2.0 / 3.0));
+         Den   : constant Real := One + C (0.04) * G23;
          --  d Nu / d Gz = 0.0668 (1 + 0.04 Gz^(2/3) / 3) / Den^2.
          Slope : constant Real :=
            C (0.0668) * (One + C (0.04) * G23 / C (3.0)) / (Den * Den);
@@ -245,7 +245,8 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
 
    function Sieder_Tate_Laminar_Nusselt
      (Re, Pr, D_Over_L, Viscosity_Ratio : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return U.Result
+      Corr                              : U.Correlation := U.No_Correlation)
+      return U.Result
    is
       Plain : constant Estimate_Result :=
         Sieder_Tate_Laminar_Nusselt
@@ -263,11 +264,15 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
              (Nu,
               "re,pr,d_over_l,viscosity_ratio",
               [Re.Value, Pr.Value, D_Over_L.Value, Viscosity_Ratio.Value],
-              [Re.Std_Dev, Pr.Std_Dev, D_Over_L.Std_Dev,
+              [Re.Std_Dev,
+               Pr.Std_Dev,
+               D_Over_L.Std_Dev,
                Viscosity_Ratio.Std_Dev],
               [-C (Top), C (0.48), -C (Top), C (0.0044)],
               [C (2300.0), C (16700.0), C (Top), C (9.75)],
-              [Th / Re.Value, Th / Pr.Value, Th / D_Over_L.Value,
+              [Th / Re.Value,
+               Th / Pr.Value,
+               Th / D_Over_L.Value,
                C (0.14) * Nu / Viscosity_Ratio.Value],
               Corr);
       end;
@@ -288,12 +293,18 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
          P   : constant Real := Pr.Value;
          L   : constant Real := D_Over_L.Value;
          Gz  : constant Real := R * P * L;
-         A   : constant Real := C (1.615) * Ops.Powf (Gz, C (1.0 / 3.0)) - C (0.7);
+         A   : constant Real :=
+           C (1.615) * Ops.Powf (Gz, C (1.0 / 3.0)) - C (0.7);
          K   : constant Real :=
            Ops.Powf (C (2.0) / (One + C (22.0) * P), C (1.0 / 6.0));
          B   : constant Real := K * Ops.Sqrt (Gz);
          Sum : constant Real :=
-           C (3.66) ** 3 + C (0.7) ** 3 + A ** 3 + B ** 3;
+           C (3.66)
+           * C (3.66)
+           * C (3.66)
+           + C (0.7) * C (0.7) * C (0.7)
+           + A * A * A
+           + B * B * B;
          F   : constant Real := Ops.Powf (Sum, -C (2.0 / 3.0));
          Da  : constant Real :=
            C (1.615) / C (3.0) * Ops.Powf (Gz, -C (2.0 / 3.0));
@@ -310,21 +321,25 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
               [-C (Top), C (0.1), -C (Top)],
               [C (2300.0), C (1000.0), C (Top)],
               [F * Sg * Gz / R,
-               F * (Sg * Gz / P + B ** 3 * Dk),
+               F * (Sg * Gz / P + B * B * B * Dk),
                F * Sg * Gz / L],
               Corr);
       end;
    end Vdi_Laminar_Mean_Nusselt_T;
 
-   --  Nu = Lead (1 + a P(a)): value and slope by Horner, Coef from the
-   --  constant term of P up.
+   --  Nu = Lead (1 + c1 a + c2 a^2 + ...): the slope from Coef (c1 first).
    function Shah_Poly
      (Plain  : Estimate_Result;
       Aspect : U.Measured;
       Corr   : U.Correlation;
       Lead   : Long_Float;
-      Coef   : Real_Array) return U.Result
-   is
+      Coef   : U.Real_Array) return U.Result;
+   function Shah_Poly
+     (Plain  : Estimate_Result;
+      Aspect : U.Measured;
+      Corr   : U.Correlation;
+      Lead   : Long_Float;
+      Coef   : U.Real_Array) return U.Result is
    begin
       if Plain.Kind /= Success then
          return U.Fail (Plain);
@@ -354,7 +369,9 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
      (Aspect : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is (Shah_Poly
-         (Shah_London_Rectangular_Nusselt_T (Aspect.Value), Aspect, Corr,
+         (Shah_London_Rectangular_Nusselt_T (Aspect.Value),
+          Aspect,
+          Corr,
           7.541,
           [C (-2.610), C (4.970), C (-5.119), C (2.702), C (-0.548)]));
 
@@ -362,7 +379,9 @@ package body Ricemath_Ht_Conv.Internal_Laminar is
      (Aspect : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Result
    is (Shah_Poly
-         (Shah_London_Rectangular_Nusselt_H1 (Aspect.Value), Aspect, Corr,
+         (Shah_London_Rectangular_Nusselt_H1 (Aspect.Value),
+          Aspect,
+          Corr,
           8.235,
           [C (-2.0421), C (3.0853), C (-2.4765), C (1.0578), C (-0.1861)]));
 end Ricemath_Ht_Conv.Internal_Laminar;

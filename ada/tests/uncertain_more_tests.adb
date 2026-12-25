@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Ht_Conv;
 with Ricemath_Ht_Conv.Annulus;
+with Ricemath_Ht_Conv.Internal_Laminar;
 with Ricemath_Ht_Conv.Natural_External;
 
 --  Tests of more Measured forms: the rows of
@@ -15,6 +16,7 @@ procedure Uncertain_More_Tests is
    use Ricemath_Ht_Conv;
    package An is new Ricemath_Ht_Conv.Annulus (Double);
    package Ne is new Ricemath_Ht_Conv.Natural_External (Double);
+   package Il is new Ricemath_Ht_Conv.Internal_Laminar (Double);
    subtype Real is Long_Float;
    use Ada.Numerics.Long_Elementary_Functions;
    Path : constant String := "tests/data/uncertain_reference.tsv";
@@ -66,6 +68,13 @@ procedure Uncertain_More_Tests is
          or Name = "churchill_chu_horizontal_cylinder_nusselt"
          or Name = "churchill_sphere_natural_nusselt"
        then 2
+       elsif Name = "sieder_tate_laminar_nusselt"
+       then 4
+       elsif Name = "vdi_laminar_mean_nusselt_t"
+       then 3
+       elsif Name = "shah_london_rectangular_nusselt_t"
+         or Name = "shah_london_rectangular_nusselt_h1"
+       then 1
        else 0);
 
    subtype Real_Array is An.U.Real_Array;
@@ -74,7 +83,7 @@ procedure Uncertain_More_Tests is
       Ok    : Boolean;
       Value : Real;
       Sd    : Real;
-      G     : Real_Array (1 .. 3);
+      G     : Real_Array (1 .. 4);
    end record;
 
    function Call (Name : String; M : Real_Array) return Out_Rec;
@@ -83,19 +92,35 @@ procedure Uncertain_More_Tests is
       is (An.U.Measure (M (2 * K - 1), M (2 * K)));
       function N (K : Positive) return Ne.U.Measured
       is (Ne.U.Measure (M (2 * K - 1), M (2 * K)));
+      function I (K : Positive) return Il.U.Measured
+      is (Il.U.Measure (M (2 * K - 1), M (2 * K)));
+      function Of_Il (R : Il.U.Result) return Out_Rec
+      is (if R.Kind = Success
+          then
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1),
+              (if R.Count > 1 then R.Gradient (2) else 0.0),
+              (if R.Count > 2 then R.Gradient (3) else 0.0),
+              (if R.Count > 3 then R.Gradient (4) else 0.0)])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function Of_An (R : An.U.Result) return Out_Rec
       is (if R.Kind = Success
           then
             (True,
              R.Value,
              R.Std_Dev,
-             [R.Gradient (1), R.Gradient (2), R.Gradient (3)])
-          else (False, 0.0, 0.0, [0.0, 0.0, 0.0]));
+             [R.Gradient (1), R.Gradient (2), R.Gradient (3), 0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
       function Of_Ne (R : Ne.U.Result) return Out_Rec
       is (if R.Kind = Success
           then
-            (True, R.Value, R.Std_Dev, [R.Gradient (1), R.Gradient (2), 0.0])
-          else (False, 0.0, 0.0, [0.0, 0.0, 0.0]));
+            (True,
+             R.Value,
+             R.Std_Dev,
+             [R.Gradient (1), R.Gradient (2), 0.0, 0.0])
+          else (False, 0.0, 0.0, [0.0, 0.0, 0.0, 0.0]));
    begin
       if Name = "concentric_cylinders_conductivity_ratio" then
          return
@@ -115,6 +140,15 @@ procedure Uncertain_More_Tests is
       elsif Name = "churchill_chu_horizontal_cylinder_nusselt" then
          return
            Of_Ne (Ne.Churchill_Chu_Horizontal_Cylinder_Nusselt (N (1), N (2)));
+      elsif Name = "sieder_tate_laminar_nusselt" then
+         return
+           Of_Il (Il.Sieder_Tate_Laminar_Nusselt (I (1), I (2), I (3), I (4)));
+      elsif Name = "vdi_laminar_mean_nusselt_t" then
+         return Of_Il (Il.Vdi_Laminar_Mean_Nusselt_T (I (1), I (2), I (3)));
+      elsif Name = "shah_london_rectangular_nusselt_t" then
+         return Of_Il (Il.Shah_London_Rectangular_Nusselt_T (I (1)));
+      elsif Name = "shah_london_rectangular_nusselt_h1" then
+         return Of_Il (Il.Shah_London_Rectangular_Nusselt_H1 (I (1)));
       else
          return Of_Ne (Ne.Churchill_Sphere_Natural_Nusselt (N (1), N (2)));
       end if;
@@ -166,7 +200,7 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
-   Assert (Rows = 12, "rows of this file");
+   Assert (Rows = 20, "rows of this file");
    --  An invalid input keeps the plain error.
    Assert
      (An.Concentric_Cylinders_Conductivity_Ratio
