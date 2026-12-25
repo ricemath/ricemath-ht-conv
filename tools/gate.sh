@@ -654,6 +654,36 @@ sys.exit(
 )
 rm -rf python/pyrmathhtconv/_lib
 
+step "Python: source package (keep.rs is current, contents, install with no C library, free-threaded check)"
+python3 -I tools/gen_keep.py --check
+# The licence files of the root crate go into the source package; a copy in python/ would clash.
+rm -rf target/sdist-out python/LICENSE-MIT python/LICENSE-APACHE python/pyrmathhtconv/_lib
+mkdir -p target/sdist-out
+(cd python && maturin sdist --quiet --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'SDIST_CONTENTS'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"source package: expected one .tar.gz, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+problems = []
+for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+             "Cargo.toml", "capi/Cargo.toml", "python/pyo3/Cargo.toml", "Cargo.lock",
+             "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if part not in names:
+        problems.append(f"missing {part}")
+banned = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+problems += [f"built file {name}" for name in names if name.endswith(banned)]
+if problems:
+    sys.exit("source package: " + "; ".join(problems))
+SDIST_CONTENTS
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
+
 step "Perl: standalone CPAN tarball outside the checkout"
 python3 -I - <<'PERL_STANDALONE'
 import os
