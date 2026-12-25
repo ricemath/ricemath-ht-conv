@@ -121,7 +121,7 @@ def test_accuracy_matches_validation_report() -> None:
         rows = [row for row in report["functions"] if row["type"] == kind]
         assert f"{max(row['worst'] for row in rows):.3f}" in text
         assert str(sum(row["rows"] for row in rows)) in text
-    assert "across all 31 functions" in text
+        assert f"across {len(rows)} functions" in text
     assert "rounding error" in text
     assert "measured heat transfer" in text
 

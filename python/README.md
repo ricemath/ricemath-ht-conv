@@ -2766,12 +2766,12 @@ an input limit gives the result with a `NearLimitWarning`. The scope of each fun
 
 ## Accuracy
 
-A reference program with 70 digits of precision checks 4026 cases across all 31 functions for each number type.
+A reference program with 70 digits of precision checks 5499 cases across 71 functions for each number type.
 These cases include values, invalid inputs, and range flags.
-For 1547 value cases per type, the Python package `ht` gives a second comparison in binary64.
+For 2270 value cases per type, the Python package `ht` gives a second comparison in binary64.
 A replay test checks that this package gives the same bits as the core library for all 8052 cases.
 
-The largest rounding error was 6.160 scaled units for binary64 and 3.751 for binary32.
+The largest rounding error was 79.957 scaled units for binary64 and 72.165 for binary32.
 One scaled unit is the number type's smallest relative spacing near 1, times a scale for the case.
 That spacing is about 2.22 × 10⁻¹⁶ for binary64 and 1.19 × 10⁻⁷ for binary32.
 The scale is the reference value's magnitude for most formulas.
