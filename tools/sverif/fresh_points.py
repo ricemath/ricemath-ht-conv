@@ -10,6 +10,7 @@ holds `-`. Nothing is typed by hand: every value is computed here.
 """
 
 import importlib.util
+import operator
 import pathlib
 import struct
 import sys
@@ -421,18 +422,25 @@ def _annular_rows(mp: Any, add: Any) -> None:
             b32 = to_f32(b)
             add("annular_fin_efficiency_convective_tip", "-", [xi32, xo32, b32],
                 _annular_o(mp, d(xi32), d(xo32), d(b32)))
-    for ln, ap in [(0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)]:
+
+
+def _surface_rows(mp: Any, add: Any) -> None:
+    """Corrected length and overall surface efficiency rows."""
+    d = mp.mpf
+    for ln, ap in ((0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)):
         ln32, ap32 = to_f32(ln), to_f32(ap)
         add("corrected_fin_length", "-", [ln32, ap32], d(ln32) + d(ap32))
-    for eta, af, at in [(0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
-                        (1.0, 0.41, 0.77), (0.0, 0.53, 0.93), (0.83, 0.77, 0.77)]:
+    for eta, af, at in ((0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
+                        (1.0, 0.41, 0.77), (0.0, 0.53, 0.93), (0.83, 0.77, 0.77)):
         e32, f32_, t32 = to_f32(eta), to_f32(af), to_f32(at)
         add("overall_surface_efficiency", "-", [e32, f32_, t32],
             1 - d(f32_) / d(t32) * (1 - d(e32)))
-    # Phase change: the variant is the seven fluid properties, rounded to f32.
-    fluids = []
-    for fac in _FLUID_F:
-        fluids.append([to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)])
+
+
+def _phase_rows(mp: Any, add: Any) -> None:
+    """Phase-change rows: the variant is the seven fluid properties, rounded to f32."""
+    d = mp.mpf
+    fluids = [[to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F]
     for fi, fl in enumerate(fluids[:2]):
         variant = ";".join(repr(v) for v in fl)
         fm = [d(v) for v in fl]
@@ -457,13 +465,18 @@ def _annular_rows(mp: Any, add: Any) -> None:
                 add(nm, variant, [g, x, dt], _phase_o(mp, nm, fm, [d(g), d(x), d(dt)]))
             flow = to_f32(_PH_FLOW[(j + fi) % 5])
             add("film_reynolds_number", variant, [flow, fl[2]], 4 * d(flow) / d(fl[2]))
+
+
+def _film_rows(mp: Any, add: Any) -> None:
+    """Plate gravity, condensate flow and film Reynolds rows."""
+    d = mp.mpf
     add("zuber_large_plate_constant", "-", [], mp.pi / 24)
     for gv, ang in zip(_PH_G * 3, _PH_ANGLE, strict=False):
         g32, a32 = to_f32(gv), to_f32(ang)
         add("inclined_plate_gravity", "-", [g32, a32], d(g32) * mp.cos(d(a32)))
     # Condensate flow: coefficient, delta T, length, latent heat.
-    for h, dt, ln, hfg in [(1.3e3, 3.7, 0.41, 2.257e6), (4.1e3, 11.0, 1.3, 2.4e6),
-                           (7.7e2, 0.41, 0.093, 1.9e6)]:
+    for h, dt, ln, hfg in ((1.3e3, 3.7, 0.41, 2.257e6), (4.1e3, 11.0, 1.3, 2.4e6),
+                           (7.7e2, 0.41, 0.093, 1.9e6)):
         p = [to_f32(v) for v in (h, dt, ln, hfg)]
         add("condensate_flow_per_width", "-", p, d(p[0]) * d(p[1]) * d(p[2]) / d(p[3]))
     # Film Reynolds number on both sides of 30 (flow = 30 ml/4 = 7.5 ml, ml = 2.8e-4).
@@ -471,7 +484,11 @@ def _annular_rows(mp: Any, add: Any) -> None:
     for fac in (0.9, 0.999, 1.001, 1.1):
         fl = to_f32(30 * ml0 / 4 * fac)
         add("film_reynolds_number", "-", [fl, ml0], 4 * d(fl) / d(ml0))
-    # Uncertainty of the fin functions: variant `sd=...`, value the first-order standard deviation.
+
+
+def _unc_rows(mp: Any) -> list[list[str]]:
+    """Uncertainty of the fin functions: variant `sd=...`, first-order standard deviation."""
+    d = mp.mpf
     unc = [
         ("straight_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.31], [2.7], [7.3]]),
         ("pin_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.93], [3.7]]),
@@ -479,7 +496,7 @@ def _annular_rows(mp: Any, add: Any) -> None:
          [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]]),
         ("pin_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
          [[0.93, 0.43], [3.7, 0.19]]),
-        ("corrected_fin_length", lambda ln, ap: ln + ap, [[0.37, 0.011], [1.3, 0.031]]),
+        ("corrected_fin_length", operator.add, [[0.37, 0.011], [1.3, 0.031]]),
         ("overall_surface_efficiency", lambda e, af, at: 1 - af / at * (1 - e),
          [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]]),
         ("annular_fin_efficiency_adiabatic_tip", lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
@@ -487,10 +504,7 @@ def _annular_rows(mp: Any, add: Any) -> None:
         ("annular_fin_efficiency_convective_tip", lambda xi, xo, b: _annular_o(mp, xi, xo, b, check=False),
          [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]]),
     ]
-    for name, fn, pts in unc:
-        for raw in pts[:1]:
-            rows.append(_unc_row(mp, name, fn, [to_f32(v) for v in raw]))
-    return rows
+    return [_unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc]
 
 
 def to_f32(v: float) -> float:
