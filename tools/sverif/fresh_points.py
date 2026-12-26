@@ -292,7 +292,7 @@ _PH_ANGLE = [0.0, 0.41, 1.3, 1.5707]
 _UNC_SD = 0.0173
 
 
-def _fin_o(mp: types.ModuleType, ml: object, b: object) -> object:
+def _fin_o(mp: Any, ml: Any, b: Any) -> Any:
     """Straight and pin fin: tanh form, checked against the exponential form."""
     if ml == 0:
         return mp.mpf(1)
@@ -306,9 +306,7 @@ def _fin_o(mp: types.ModuleType, ml: object, b: object) -> object:
     return o
 
 
-def _annular_o(
-    mp: types.ModuleType, xi: object, xo: object, b: object, *, check: bool = True
-) -> object:
+def _annular_o(mp: Any, xi: Any, xo: Any, b: Any, *, check: bool = True) -> Any:
     """Annular fin: Bessel closed form, checked by quadrature of the base-normalised solution."""
     c = mp.besselk(1, xo) - b * mp.besselk(0, xo)
     d = mp.besseli(1, xo) + b * mp.besseli(0, xo)
@@ -322,7 +320,7 @@ def _annular_o(
         b_coef = a_coef * d / c if c else None
         if b_coef is not None:
 
-            def theta(x: object) -> object:
+            def theta(x: Any) -> Any:
                 return a_coef * mp.besseli(0, x) + b_coef * mp.besselk(0, x)
 
             # Integral of x theta over the side: int x I0 = x I1 and int x K0 = -x K1.
@@ -335,7 +333,7 @@ def _annular_o(
     return o
 
 
-def _phase_o(mp: types.ModuleType, name: str, f: list, a: list) -> object:
+def _phase_o(mp: Any, name: str, f: list, a: list) -> Any:
     """Phase-change oracle: the spec formulas."""
     rl, rv, ml, kl, cp, hfg, st = f
     pr = cp * ml / kl
@@ -359,15 +357,15 @@ def _phase_o(mp: types.ModuleType, name: str, f: list, a: list) -> object:
     raise KeyError(name)
 
 
-def _unc_row(mp: types.ModuleType, name: str, fn: object, point: list[float]) -> list[str]:
+def _unc_row(mp: Any, name: str, fn: Any, point: list[float]) -> list[str]:
     """Row of a `_u` function: first-order standard deviation from mpmath derivatives."""
     sds = [to_f32(v * _UNC_SD) for v in point]
     am = [mp.mpf(v) for v in point]
     total = mp.mpf(0)
     for i in range(len(am)):
 
-        def fi(t: object, index: int = i) -> object:
-            aa = list(am)
+        def fi(t: Any, index: int = i) -> Any:
+            aa = am.copy()
             aa[index] = t
             return fn(*aa)
 
@@ -378,14 +376,25 @@ def _unc_row(mp: types.ModuleType, name: str, fn: object, point: list[float]) ->
     return [name + "_u", variant, *cells, mp.nstr(sd, 17), mp.nstr(sd, 17), "-"]
 
 
-def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
+def new_family_rows(mp: Any) -> list[list[str]]:
     """Rows of the fin and phase-change functions and of the uncertainty of the fins."""
     rows: list[list[str]] = []
 
-    def add(name: str, variant: str, point: list[float], o: object) -> None:
+    def add(name: str, variant: str, point: list[float], o: Any) -> None:
         cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
         rows.append([name, variant, *cells, mp.nstr(o, 17), mp.nstr(o, 17), "-"])
 
+    _straight_pin_rows(mp, add)
+    _annular_rows(mp, add)
+    _surface_rows(mp, add)
+    _phase_rows(mp, add)
+    _film_rows(mp, add)
+    rows.extend(_unc_rows(mp))
+    return rows
+
+
+def _straight_pin_rows(mp: Any, add: Any) -> None:
+    """Straight and pin fin rows."""
     d = mp.mpf
     for k, ml in enumerate([0.0, *_FIN_ML]):
         ml32 = to_f32(ml)
@@ -399,6 +408,11 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
             if k % 2 == 1:
                 add("pin_fin_efficiency_convective_tip", "-", [ml32, b32],
                     _fin_o(mp, d(ml32), d(b32)))
+
+
+def _annular_rows(mp: Any, add: Any) -> None:
+    """Annular fin rows."""
+    d = mp.mpf
     for xi, xo in _ANN:
         xi32, xo32 = to_f32(xi), to_f32(xo)
         add("annular_fin_efficiency_adiabatic_tip", "-", [xi32, xo32],
