@@ -295,6 +295,10 @@ _PH_ANGLE = [0.0, 0.41, 1.3, 1.5707]
 _UNC_SD = 0.0173
 
 
+FIN = "fin"
+ANNULAR = "annular"
+
+
 class FormsDifferError(ArithmeticError):
     """Two independent forms of one oracle value differ."""
 
@@ -313,7 +317,7 @@ def _fin_o(mp: Dyn, ml: Dyn, b: Dyn) -> Dyn:
     t2 = (1 - e) / (1 + e)
     o2 = (t2 + b) / ((1 + b * t2) * (ml + b))
     if abs(o - o2) > 1e-40 * abs(o):
-        raise FormsDifferError("fin")
+        raise FormsDifferError(FIN)
     return o
 
 
@@ -340,7 +344,7 @@ def _annular_o(mp: Dyn, xi: Dyn, xo: Dyn, b: Dyn, *, check: bool = True) -> Dyn:
             )
             o2 = (side + b * xo * theta(xo)) / ideal
             if abs(o - o2) > mp.mpf(10) ** -25 * abs(o):
-                raise FormsDifferError("annular")
+                raise FormsDifferError(ANNULAR)
     return o
 
 

@@ -3,20 +3,6 @@
 //! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
 //! fixture rows of the function), plus error-path checks over the same inputs.
 
-#![expect(
-    unused_qualifications,
-    reason = "the fin functions are called with their module path, as the spec names them"
-)]
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::too_many_lines,
-    clippy::type_complexity,
-    clippy::cast_precision_loss,
-    clippy::items_after_statements,
-    clippy::needless_pass_by_value,
-    reason = "SVERIF probe tests list many edge cases in one function; small loop indices are cast"
-)]
-
 mod common;
 
 use ricemath_ht_conv::*;
@@ -1163,19 +1149,19 @@ fn sat<T: Float>(v: &str) -> Saturation<T> {
 fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
     use ricemath_ht_conv::phase_change as pc;
     Some(match name {
-        "straight_fin_efficiency_adiabatic_tip" => fin::straight_fin_efficiency_adiabatic_tip(a[0]),
-        "pin_fin_efficiency_adiabatic_tip" => fin::pin_fin_efficiency_adiabatic_tip(a[0]),
+        "straight_fin_efficiency_adiabatic_tip" => straight_fin_efficiency_adiabatic_tip(a[0]),
+        "pin_fin_efficiency_adiabatic_tip" => pin_fin_efficiency_adiabatic_tip(a[0]),
         "straight_fin_efficiency_convective_tip" => {
-            fin::straight_fin_efficiency_convective_tip(a[0], a[1])
+            straight_fin_efficiency_convective_tip(a[0], a[1])
         }
-        "pin_fin_efficiency_convective_tip" => fin::pin_fin_efficiency_convective_tip(a[0], a[1]),
-        "corrected_fin_length" => fin::corrected_fin_length(a[0], a[1]),
-        "overall_surface_efficiency" => fin::overall_surface_efficiency(a[0], a[1], a[2]),
+        "pin_fin_efficiency_convective_tip" => pin_fin_efficiency_convective_tip(a[0], a[1]),
+        "corrected_fin_length" => corrected_fin_length(a[0], a[1]),
+        "overall_surface_efficiency" => overall_surface_efficiency(a[0], a[1], a[2]),
         "annular_fin_efficiency_adiabatic_tip" => {
-            fin::annular_fin_efficiency_adiabatic_tip(a[0], a[1])
+            annular_fin_efficiency_adiabatic_tip(a[0], a[1])
         }
         "annular_fin_efficiency_convective_tip" => {
-            fin::annular_fin_efficiency_convective_tip(a[0], a[1], a[2])
+            annular_fin_efficiency_convective_tip(a[0], a[1], a[2])
         }
         "rohsenow_heat_flux" => pc::rohsenow_heat_flux(&sat(v), a[0], a[1], a[2], a[3]),
         "rohsenow_excess_temperature" => {
@@ -1312,8 +1298,8 @@ fn fin_edges<T: Float>() {
     let c = T::from_f64;
     let bad = [T::NAN, c(f64::INFINITY), c(-1.0)];
     let one_arg: [(&str, fn(T) -> Out<T>); 2] = [
-        ("straight", fin::straight_fin_efficiency_adiabatic_tip::<T>),
-        ("pin", fin::pin_fin_efficiency_adiabatic_tip::<T>),
+        ("straight", straight_fin_efficiency_adiabatic_tip::<T>),
+        ("pin", pin_fin_efficiency_adiabatic_tip::<T>),
     ];
     for (n, f) in one_arg {
         assert_eq!(val(f(T::ZERO)), 1.0, "{n} ml=0");
@@ -1328,8 +1314,8 @@ fn fin_edges<T: Float>() {
         }
     }
     let two: [(&str, fn(T, T) -> Out<T>); 2] = [
-        ("straight", fin::straight_fin_efficiency_convective_tip::<T>),
-        ("pin", fin::pin_fin_efficiency_convective_tip::<T>),
+        ("straight", straight_fin_efficiency_convective_tip::<T>),
+        ("pin", pin_fin_efficiency_convective_tip::<T>),
     ];
     for (n, f) in two {
         assert_eq!(val(f(T::ZERO, c(0.5))), 1.0, "{n} ml=0");
@@ -1345,11 +1331,11 @@ fn fin_edges<T: Float>() {
     }
     // Annular.
     assert_eq!(
-        val(fin::annular_fin_efficiency_adiabatic_tip(c(2.0), c(2.0))),
+        val(annular_fin_efficiency_adiabatic_tip(c(2.0), c(2.0))),
         1.0
     );
     assert_eq!(
-        val(fin::annular_fin_efficiency_convective_tip(
+        val(annular_fin_efficiency_convective_tip(
             c(2.0),
             c(2.0),
             c(0.5)
@@ -1363,20 +1349,20 @@ fn fin_edges<T: Float>() {
         (f64::INFINITY, 2.0),
     ] {
         assert_eq!(
-            name_of(fin::annular_fin_efficiency_adiabatic_tip(c(xi), c(xo))),
+            name_of(annular_fin_efficiency_adiabatic_tip(c(xi), c(xo))),
             "inner_mr",
             "{xi}"
         );
     }
     for xo in [0.5, f64::NAN, f64::INFINITY] {
         assert_eq!(
-            name_of(fin::annular_fin_efficiency_adiabatic_tip(c(1.0), c(xo))),
+            name_of(annular_fin_efficiency_adiabatic_tip(c(1.0), c(xo))),
             "outer_mr",
             "{xo}"
         );
     }
     assert_eq!(
-        name_of(fin::annular_fin_efficiency_convective_tip(
+        name_of(annular_fin_efficiency_convective_tip(
             c(1.0),
             c(2.0),
             c(-0.1)
@@ -1385,7 +1371,7 @@ fn fin_edges<T: Float>() {
     );
     for (xi, xo) in [(700.0, 1100.0), (1000.0, 1001.0), (90.0, 5000.0)] {
         for b in [0.0, 0.5] {
-            let v = val(fin::annular_fin_efficiency_convective_tip(
+            let v = val(annular_fin_efficiency_convective_tip(
                 c(xi),
                 c(xo),
                 c(b),
@@ -1394,46 +1380,46 @@ fn fin_edges<T: Float>() {
         }
     }
     // Corrected length and surface efficiency.
-    assert_eq!(val(fin::corrected_fin_length(T::ZERO, c(0.25))), 0.25);
-    assert_eq!(val(fin::corrected_fin_length(c(2.0), T::ZERO)), 2.0);
+    assert_eq!(val(corrected_fin_length(T::ZERO, c(0.25))), 0.25);
+    assert_eq!(val(corrected_fin_length(c(2.0), T::ZERO)), 2.0);
     assert_eq!(
-        name_of(fin::corrected_fin_length(c(-1.0), c(0.25))),
+        name_of(corrected_fin_length(c(-1.0), c(0.25))),
         "length"
     );
     assert_eq!(
-        name_of(fin::corrected_fin_length(c(1.0), T::NAN)),
+        name_of(corrected_fin_length(c(1.0), T::NAN)),
         "area_over_perimeter"
     );
     assert_eq!(
-        val(fin::overall_surface_efficiency(c(0.5), T::ZERO, T::ONE)),
+        val(overall_surface_efficiency(c(0.5), T::ZERO, T::ONE)),
         1.0
     );
     assert_eq!(
-        val(fin::overall_surface_efficiency(c(0.5), T::ONE, T::ONE)),
+        val(overall_surface_efficiency(c(0.5), T::ONE, T::ONE)),
         0.5
     );
     assert_eq!(
-        name_of(fin::overall_surface_efficiency(c(1.25), c(0.5), T::ONE)),
+        name_of(overall_surface_efficiency(c(1.25), c(0.5), T::ONE)),
         "fin_efficiency"
     );
     assert_eq!(
-        name_of(fin::overall_surface_efficiency(c(-0.25), c(0.5), T::ONE)),
+        name_of(overall_surface_efficiency(c(-0.25), c(0.5), T::ONE)),
         "fin_efficiency"
     );
     assert_eq!(
-        name_of(fin::overall_surface_efficiency(c(0.5), c(2.0), T::ONE)),
+        name_of(overall_surface_efficiency(c(0.5), c(2.0), T::ONE)),
         "fin_area"
     );
     assert_eq!(
-        name_of(fin::overall_surface_efficiency(c(0.5), c(-1.0), T::ONE)),
+        name_of(overall_surface_efficiency(c(0.5), c(-1.0), T::ONE)),
         "fin_area"
     );
     assert_eq!(
-        name_of(fin::overall_surface_efficiency(c(0.5), T::ZERO, T::ZERO)),
+        name_of(overall_surface_efficiency(c(0.5), T::ZERO, T::ZERO)),
         "total_area"
     );
     assert_eq!(
-        name_of(fin::overall_surface_efficiency(T::NAN, T::NAN, T::NAN)),
+        name_of(overall_surface_efficiency(T::NAN, T::NAN, T::NAN)),
         "fin_efficiency"
     );
 }
@@ -1633,26 +1619,26 @@ fn new_properties<T: Float>() {
     let mut last = 1.0;
     for i in 1..200 {
         let ml = c(f64::from(i) * 0.05);
-        let a = val(fin::straight_fin_efficiency_adiabatic_tip(ml));
+        let a = val(straight_fin_efficiency_adiabatic_tip(ml));
         assert!(a > 0.0 && a <= 1.0 && a < last, "ml {i}: {a}");
         last = a;
         for b in [0.01, 0.3, 2.0] {
-            let v = val(fin::straight_fin_efficiency_convective_tip(ml, c(b)));
+            let v = val(straight_fin_efficiency_convective_tip(ml, c(b)));
             assert!(
                 v > 0.0 && v <= 1.0 && v <= a * (1.0 + 8.0 * eps),
                 "{i} {b}: {v} {a}"
             );
-            let p = val(fin::pin_fin_efficiency_convective_tip(ml, c(b)));
+            let p = val(pin_fin_efficiency_convective_tip(ml, c(b)));
             assert_eq!(v, p, "straight = pin at ml {i}, b {b}");
         }
-        assert_eq!(a, val(fin::pin_fin_efficiency_adiabatic_tip(ml)));
+        assert_eq!(a, val(pin_fin_efficiency_adiabatic_tip(ml)));
     }
     // Annular: tip 0 equals the adiabatic form; efficiency falls as the outer radius grows.
     let mut last = 1.0;
     for i in 1..40 {
         let xo = c(1.0 + f64::from(i) * 0.25);
-        let a = val(fin::annular_fin_efficiency_adiabatic_tip(c(1.0), xo));
-        let z = val(fin::annular_fin_efficiency_convective_tip(
+        let a = val(annular_fin_efficiency_adiabatic_tip(c(1.0), xo));
+        let z = val(annular_fin_efficiency_convective_tip(
             c(1.0),
             xo,
             T::ZERO,
@@ -1667,7 +1653,7 @@ fn new_properties<T: Float>() {
     // Overall surface efficiency lies between the fin efficiency and 1.
     for e in [0.0, 0.25, 0.75, 1.0] {
         for f in [0.0, 0.25, 0.5, 1.0] {
-            let v = val(fin::overall_surface_efficiency(c(e), c(f), T::ONE));
+            let v = val(overall_surface_efficiency(c(e), c(f), T::ONE));
             assert!(v >= e - 4.0 * eps && v <= 1.0 + 4.0 * eps, "{e} {f}: {v}");
         }
     }
