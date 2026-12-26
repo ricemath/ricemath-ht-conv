@@ -240,7 +240,7 @@ RUST
     write_text( $source, $program_source );
     my $manifest = File::Spec->catfile( $dir, 'Cargo.toml' );
     write_text( $manifest,
-        qq{[workspace]\n[package]\nname = "perl-fixture-reference"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "reference"\npath = "reference.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n}
+        qq{[workspace]\n[package]\nname = "perl-fixture-reference"\nversion = "0.0.0"\nedition = "2024"\n[[bin]]\nname = "reference"\npath = "reference.rs"\n[dependencies]\nricemath-ht-conv = { path = "$root" }\n[patch.crates-io]\nricemath-core = { path = "$root/vendor/generated/num-core" }\n}
     );
     open my $out, '-|', 'nice', '-n', '10', 'cargo', 'run', '--offline', '--quiet', '-j', '2',
         '--manifest-path', $manifest, '--', $input
