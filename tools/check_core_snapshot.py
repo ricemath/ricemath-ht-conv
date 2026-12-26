@@ -11,9 +11,34 @@ import hashlib
 import pathlib
 import shutil
 import sys
+from collections.abc import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "vendor" / "generated" / "num-core"
+
+
+def read_listed(snap: pathlib.Path, errors: list[str]) -> dict[str, str]:
+    """Return the path to sha256 map of the SNAPSHOT file lines."""
+    listed: dict[str, str] = {}
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if parts[0] == "file" and len(parts) == 3:
+            if parts[2] in listed:
+                errors.append(f"{parts[2]}: listed twice")
+            listed[parts[2]] = parts[1]
+    return listed
+
+
+def check_listed(folder: pathlib.Path, rel: str, digest: str) -> list[str]:
+    """Return the faults of one listed file."""
+    path = folder / rel
+    if path.is_symlink():
+        return [f"{rel}: is a link"]
+    if not path.is_file():
+        return [f"{rel}: listed in SNAPSHOT but missing"]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        return [f"{rel}: sha256 differs from SNAPSHOT"]
+    return []
 
 
 def check(folder: pathlib.Path) -> list[str]:
@@ -21,30 +46,19 @@ def check(folder: pathlib.Path) -> list[str]:
     snap = folder / "SNAPSHOT"
     if not snap.is_file():
         return [f"{snap}: SNAPSHOT is missing"]
-    errors = []
-    listed = {}
-    for line in snap.read_text(encoding="utf-8").splitlines():
-        parts = line.split(" ", 2)
-        if parts[0] == "file" and len(parts) == 3:
-            digest, rel = parts[1], parts[2]
-            if rel in listed:
-                errors.append(f"{rel}: listed twice")
-            listed[rel] = digest
+    errors: list[str] = []
+    listed = read_listed(snap, errors)
     for rel, digest in sorted(listed.items()):
-        path = folder / rel
-        if path.is_symlink():
-            errors.append(f"{rel}: is a link")
-        elif not path.is_file():
-            errors.append(f"{rel}: listed in SNAPSHOT but missing")
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            errors.append(f"{rel}: sha256 differs from SNAPSHOT")
+        errors.extend(check_listed(folder, rel, digest))
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder).as_posix()
-        if path.is_symlink():
-            if rel not in listed:
-                errors.append(f"{rel}: is a link")
-        elif path.is_file() and rel != "SNAPSHOT" and rel not in listed:
-            errors.append(f"{rel}: extra file, not in SNAPSHOT")
+        if rel in listed or rel == "SNAPSHOT" or path.is_dir():
+            continue
+        errors.append(
+            f"{rel}: is a link"
+            if path.is_symlink()
+            else f"{rel}: extra file, not in SNAPSHOT"
+        )
     return errors
 
 
@@ -56,7 +70,7 @@ def self_test() -> int:
     work.mkdir(parents=True)
     failed = 0
 
-    def case(name: str, change, needle: str) -> None:
+    def case(name: str, change: Callable[[pathlib.Path], None], needle: str) -> None:
         nonlocal failed
         copy = work / name
         shutil.copytree(DEFAULT, copy, symlinks=True)
