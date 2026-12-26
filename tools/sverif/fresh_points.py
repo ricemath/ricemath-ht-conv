@@ -15,7 +15,9 @@ import pathlib
 import struct
 import sys
 import types
-from typing import Any, SupportsAbs
+from typing import SupportsAbs, TypeAlias
+
+Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -83,7 +85,7 @@ EXTRA_MIXED = [
 ]
 EXTRA_ROWS = [3.0, 6.0, 8.0, 12.0, 17.0]
 # fmt: on
-_D: Any = None  # mpmath.mpf, set by extra_oracle
+_D: Dyn = None  # mpmath.mpf, set by extra_oracle
 
 
 def _fric(name: str, a: list) -> object:
@@ -183,7 +185,7 @@ def _kuehn(_name: str, a: list) -> object:
     return 2 / _MP.log1p(2 / (hi * (1 + (lo / hi) ** 15) ** (d(1) / 15)))
 
 
-_MP: Any = None  # mpmath module, set by extra_oracle
+_MP: Dyn = None  # mpmath module, set by extra_oracle
 _ORACLES = {
     "haaland_friction_factor": _fric,
     "colebrook_friction_factor": _fric,
@@ -293,7 +295,15 @@ _PH_ANGLE = [0.0, 0.41, 1.3, 1.5707]
 _UNC_SD = 0.0173
 
 
-def _fin_o(mp: Any, ml: Any, b: Any) -> Any:
+class FormsDifferError(ArithmeticError):
+    """Two independent forms of one oracle value differ."""
+
+    def __init__(self, kind: str) -> None:
+        """Name the kind of form."""
+        super().__init__(f"{kind} forms differ")
+
+
+def _fin_o(mp: Dyn, ml: Dyn, b: Dyn) -> Dyn:
     """Straight and pin fin: tanh form, checked against the exponential form."""
     if ml == 0:
         return mp.mpf(1)
@@ -303,11 +313,11 @@ def _fin_o(mp: Any, ml: Any, b: Any) -> Any:
     t2 = (1 - e) / (1 + e)
     o2 = (t2 + b) / ((1 + b * t2) * (ml + b))
     if abs(o - o2) > 1e-40 * abs(o):
-        raise ArithmeticError("fin forms differ")
+        raise FormsDifferError("fin")
     return o
 
 
-def _annular_o(mp: Any, xi: Any, xo: Any, b: Any, *, check: bool = True) -> Any:
+def _annular_o(mp: Dyn, xi: Dyn, xo: Dyn, b: Dyn, *, check: bool = True) -> Dyn:
     """Annular fin: Bessel closed form, checked by quadrature of the base-normalised solution."""
     c = mp.besselk(1, xo) - b * mp.besselk(0, xo)
     d = mp.besseli(1, xo) + b * mp.besseli(0, xo)
@@ -321,7 +331,7 @@ def _annular_o(mp: Any, xi: Any, xo: Any, b: Any, *, check: bool = True) -> Any:
         b_coef = a_coef * d / c if c else None
         if b_coef is not None:
 
-            def theta(x: Any) -> Any:
+            def theta(x: Dyn) -> Dyn:
                 return a_coef * mp.besseli(0, x) + b_coef * mp.besselk(0, x)
 
             # Integral of x theta over the side: int x I0 = x I1 and int x K0 = -x K1.
@@ -330,11 +340,11 @@ def _annular_o(mp: Any, xi: Any, xo: Any, b: Any, *, check: bool = True) -> Any:
             )
             o2 = (side + b * xo * theta(xo)) / ideal
             if abs(o - o2) > mp.mpf(10) ** -25 * abs(o):
-                raise ArithmeticError("annular forms differ")
+                raise FormsDifferError("annular")
     return o
 
 
-def _phase_o(mp: Any, name: str, f: list, a: list) -> Any:
+def _phase_o(mp: Dyn, name: str, f: list, a: list) -> Dyn:
     """Phase-change oracle: the spec formulas."""
     rl, rv, ml, kl, cp, hfg, st = f
     pr = cp * ml / kl
@@ -358,14 +368,14 @@ def _phase_o(mp: Any, name: str, f: list, a: list) -> Any:
     raise KeyError(name)
 
 
-def _unc_row(mp: Any, name: str, fn: Any, point: list[float]) -> list[str]:
+def _unc_row(mp: Dyn, name: str, fn: Dyn, point: list[float]) -> list[str]:
     """Row of a `_u` function: first-order standard deviation from mpmath derivatives."""
     sds = [to_f32(v * _UNC_SD) for v in point]
     am = [mp.mpf(v) for v in point]
     total = mp.mpf(0)
     for i in range(len(am)):
 
-        def fi(t: Any, index: int = i) -> Any:
+        def fi(t: Dyn, index: int = i) -> Dyn:
             aa = am.copy()
             aa[index] = t
             return fn(*aa)
@@ -377,11 +387,11 @@ def _unc_row(mp: Any, name: str, fn: Any, point: list[float]) -> list[str]:
     return [name + "_u", variant, *cells, mp.nstr(sd, 17), mp.nstr(sd, 17), "-"]
 
 
-def new_family_rows(mp: Any) -> list[list[str]]:
+def new_family_rows(mp: Dyn) -> list[list[str]]:
     """Rows of the fin and phase-change functions and of the uncertainty of the fins."""
     rows: list[list[str]] = []
 
-    def add(name: str, variant: str, point: list[float], o: Any) -> None:
+    def add(name: str, variant: str, point: list[float], o: Dyn) -> None:
         cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
         rows.append([name, variant, *cells, mp.nstr(o, 17), mp.nstr(o, 17), "-"])
 
@@ -394,7 +404,7 @@ def new_family_rows(mp: Any) -> list[list[str]]:
     return rows
 
 
-def _straight_pin_rows(mp: Any, add: Any) -> None:
+def _straight_pin_rows(mp: Dyn, add: Dyn) -> None:
     """Straight and pin fin rows."""
     d = mp.mpf
     for k, ml in enumerate([0.0, *_FIN_ML]):
@@ -411,7 +421,7 @@ def _straight_pin_rows(mp: Any, add: Any) -> None:
                     _fin_o(mp, d(ml32), d(b32)))
 
 
-def _annular_rows(mp: Any, add: Any) -> None:
+def _annular_rows(mp: Dyn, add: Dyn) -> None:
     """Annular fin rows."""
     d = mp.mpf
     for xi, xo in _ANN:
@@ -424,7 +434,7 @@ def _annular_rows(mp: Any, add: Any) -> None:
                 _annular_o(mp, d(xi32), d(xo32), d(b32)))
 
 
-def _surface_rows(mp: Any, add: Any) -> None:
+def _surface_rows(mp: Dyn, add: Dyn) -> None:
     """Corrected length and overall surface efficiency rows."""
     d = mp.mpf
     for ln, ap in ((0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)):
@@ -437,7 +447,7 @@ def _surface_rows(mp: Any, add: Any) -> None:
             1 - d(f32_) / d(t32) * (1 - d(e32)))
 
 
-def _phase_rows(mp: Any, add: Any) -> None:
+def _phase_rows(mp: Dyn, add: Dyn) -> None:
     """Phase-change rows: the variant is the seven fluid properties, rounded to f32."""
     d = mp.mpf
     fluids = [[to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F]
@@ -467,7 +477,7 @@ def _phase_rows(mp: Any, add: Any) -> None:
             add("film_reynolds_number", variant, [flow, fl[2]], 4 * d(flow) / d(fl[2]))
 
 
-def _film_rows(mp: Any, add: Any) -> None:
+def _film_rows(mp: Dyn, add: Dyn) -> None:
     """Plate gravity, condensate flow and film Reynolds rows."""
     d = mp.mpf
     add("zuber_large_plate_constant", "-", [], mp.pi / 24)
@@ -486,11 +496,15 @@ def _film_rows(mp: Any, add: Any) -> None:
         add("film_reynolds_number", "-", [fl, ml0], 4 * d(fl) / d(ml0))
 
 
-def _unc_rows(mp: Any) -> list[list[str]]:
+def _unc_rows(mp: Dyn) -> list[list[str]]:
     """Uncertainty of the fin functions: variant `sd=...`, first-order standard deviation."""
     d = mp.mpf
     unc = [
-        ("straight_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.31], [2.7], [7.3]]),
+        (
+            "straight_fin_efficiency_adiabatic_tip",
+            lambda m: _fin_o(mp, m, d(0)),
+            [[0.31], [2.7], [7.3]],
+        ),
         ("pin_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.93], [3.7]]),
         ("straight_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
          [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]]),
@@ -499,10 +513,16 @@ def _unc_rows(mp: Any) -> list[list[str]]:
         ("corrected_fin_length", operator.add, [[0.37, 0.011], [1.3, 0.031]]),
         ("overall_surface_efficiency", lambda e, af, at: 1 - af / at * (1 - e),
          [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]]),
-        ("annular_fin_efficiency_adiabatic_tip", lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
-         [[0.37, 1.9], [1.3, 3.7]]),
-        ("annular_fin_efficiency_convective_tip", lambda xi, xo, b: _annular_o(mp, xi, xo, b, check=False),
-         [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]]),
+        (
+            "annular_fin_efficiency_adiabatic_tip",
+            lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
+            [[0.37, 1.9], [1.3, 3.7]],
+        ),
+        (
+            "annular_fin_efficiency_convective_tip",
+            lambda xi, xo, b: _annular_o(mp, xi, xo, b, check=False),
+            [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]],
+        ),
     ]
     return [_unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc]
 
