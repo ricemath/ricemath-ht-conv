@@ -148,40 +148,100 @@ package body Ricemath_Ht_Conv.Correlation is
       [0.0, 5.0E5, 0.6, 0.0],
       [5.0E5, 1.0E8, 0.6, 60.0],
       [0.0, 5.0E5, 0.0, 0.0]];
-   function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
-      Ann      : constant Boolean := Id in Ac | Asph;
-      Enc      : constant Boolean := Id in Ho .. Me;
-      First    : constant String := (if Ann or Enc then "ra" else "re");
-      Third    : constant String :=
-        (case Id is
-           when Ac | Asph => "diameter_ratio",
-           when Z         => "pr_wall",
-           when Wh | Pl   => "viscosity_ratio",
-           when Ca | Me   => "h_over_l",
-           when Mix       => "re_c",
-           when others    => "");
-      Pos      : constant String := "must be finite and greater than 0";
-      Nonneg   : constant String := "must be finite and at least 0";
-      Ratio    : constant String := "must be finite and greater than 1";
-      function Bad (N, R : String) return Estimate_Result
-      is (Invalid_Input, N'Length, R'Length, Invalid (N, R));
-      L        : constant Bounds := Limits (Id);
-      Nu, E, R : Real;
-      Reason   : constant String :=
-        "the correlation gives no finite value greater than 0 here";
+   function Bad (N, R : String) return Estimate_Result
+   is (Invalid_Input, N'Length, R'Length, Invalid (N, R));
+   function Is_Annular (Id : Model) return Boolean
+   is (Id in Ac | Asph);
+   function Is_Enclosure (Id : Model) return Boolean
+   is (Id in Ho .. Me);
+   function First_Name (Id : Model) return String
+   is (if Is_Annular (Id) or else Is_Enclosure (Id) then "ra" else "re");
+   function Third_Name (Id : Model) return String
+   is (case Id is
+         when Ac | Asph => "diameter_ratio",
+         when Z         => "pr_wall",
+         when Wh | Pl   => "viscosity_ratio",
+         when Ca | Me   => "h_over_l",
+         when Mix       => "re_c",
+         when others    => "");
+   --  0: all inputs fit; 1, 2, 3: the first, second or third input is bad.
+   function Bad_Input (Id : Model; A, B, D : Real) return Natural is
+      Ann : constant Boolean := Is_Annular (Id);
+      Enc : constant Boolean := Is_Enclosure (Id);
    begin
       if not Is_Finite (A)
         or else (if Ann or Enc then not (A >= Zero) else not (A > Zero))
       then
-         return Bad (First, (if Ann or Enc then Nonneg else Pos));
+         return 1;
       elsif Id /= Ho and then (not Is_Finite (B) or else not (B > Zero)) then
-         return Bad ("pr", Pos);
-      elsif Third /= ""
+         return 2;
+      elsif Third_Name (Id) /= ""
         and then (not Is_Finite (D)
                   or else not (D > (if Ann then One else Zero)))
       then
-         return Bad (Third, (if Ann then Ratio else Pos));
+         return 3;
       end if;
+      return 0;
+   end Bad_Input;
+   function Late_Flag (Id : Model; A, B, D : Real) return String is
+   begin
+      if Id = Wh and then not (D >= One and D <= C (3.2)) then
+         return "viscosity_ratio";
+      elsif Id in Co | Cq and then not (A * B >= C (100.0)) then
+         return "pe";
+      elsif Id in Ca | Me
+        and then not (D >= C ((if Id = Ca then 1.0 else 10.0))
+                      and D <= C ((if Id = Ca then 10.0 else 40.0)))
+      then
+         return "h_over_l";
+      elsif Id = Mix and then not (D >= C (1.0E5) and D <= C (3.0E6)) then
+         return "re_c";
+      end if;
+      return "";
+   end Late_Flag;
+   function Range_Flag (Id : Model; A, B, D, R : Real) return String is
+      L : constant Bounds := Limits (Id);
+   begin
+      if not (R >= C (L (1)) and R <= C (L (2)))
+        or else (Id = Ca
+                 and then not ((B / (C (0.2) + B)) * A >= C (1.0E3)))
+        or else (Id = Mix and then not (A - D >= Zero))
+        or else (Id = Lq and then A >= C (5.0E5))
+      then
+         return First_Name (Id);
+      elsif not Is_Annular (Id)
+        and then Id /= Fa
+        and then not (B >= C (L (3))
+                      and (L (4) = 0.0 or else B <= C (L (4))))
+      then
+         return "pr";
+      end if;
+      return Late_Flag (Id, A, B, D);
+   end Range_Flag;
+   function Flag_For (Id : Model; A, B, D, R : Real) return String
+   is (if Id = Cb
+       then (if A * B >= C (0.2) then "" else "pe")
+       else Range_Flag (Id, A, B, D, R));
+   function Evaluate (Id : Model; A, B, D : Real) return Estimate_Result is
+      Ann      : constant Boolean := Is_Annular (Id);
+      Enc      : constant Boolean := Is_Enclosure (Id);
+      Pos      : constant String := "must be finite and greater than 0";
+      Nonneg   : constant String := "must be finite and at least 0";
+      Ratio    : constant String := "must be finite and greater than 1";
+      Nu, E, R : Real;
+      Reason   : constant String :=
+        "the correlation gives no finite value greater than 0 here";
+   begin
+      case Bad_Input (Id, A, B, D) is
+         when 1      =>
+            return Bad (First_Name (Id), (if Ann or Enc then Nonneg else Pos));
+         when 2      =>
+            return Bad ("pr", Pos);
+         when 3      =>
+            return Bad (Third_Name (Id), (if Ann then Ratio else Pos));
+         when others =>
+            null;
+      end case;
       E := Zero;
       Nu :=
         (if Enc
@@ -194,31 +254,7 @@ package body Ricemath_Ht_Conv.Correlation is
       end if;
       R := (if Ann then E else A);
       declare
-         Flag : constant String :=
-           (if Id = Cb
-            then (if A * B >= C (0.2) then "" else "pe")
-            elsif not (R >= C (L (1)) and R <= C (L (2)))
-              or else (Id = Ca
-                       and then not ((B / (C (0.2) + B)) * A >= C (1.0E3)))
-              or else (Id = Mix and then not (A - D >= Zero))
-              or else (Id = Lq and then A >= C (5.0E5))
-            then First
-            elsif not Ann
-              and then Id /= Fa
-              and then not (B >= C (L (3))
-                            and (L (4) = 0.0 or else B <= C (L (4))))
-            then "pr"
-            elsif Id = Wh and then not (D >= One and D <= C (3.2))
-            then "viscosity_ratio"
-            elsif Id in Co | Cq and then not (A * B >= C (100.0))
-            then "pe"
-            elsif Id in Ca | Me
-              and then not (D >= C ((if Id = Ca then 1.0 else 10.0))
-                            and D <= C ((if Id = Ca then 10.0 else 40.0)))
-            then "h_over_l"
-            elsif Id = Mix and then not (D >= C (1.0E5) and D <= C (3.0E6))
-            then "re_c"
-            else "");
+         Flag : constant String := Flag_For (Id, A, B, D, R);
       begin
          return (Success, Flag'Length, 0, (Flag'Length, Nu, Flag));
       end;
