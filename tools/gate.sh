@@ -378,10 +378,10 @@ PKG_PATCH='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
 GATE_ROOT=$PWD
 rm -rf target/package
 cargo package --no-verify --allow-dirty --offline --config "$PKG_PATCH"
-set -- target/package/ricemath-ht-conv-*.crate
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one ricemath-ht-conv .crate file in target/package"
+PKG_CRATES=(target/package/ricemath-ht-conv-*.crate)
+[ "${#PKG_CRATES[@]}" -eq 1 ] && [ -f "${PKG_CRATES[0]}" ] || fail "expected exactly one ricemath-ht-conv .crate file in target/package"
 PKG_TMP=$(mktemp -d "${TMPDIR:-/tmp}/htconv-package.XXXXXX")
-tar -xzf "$1" -C "$PKG_TMP"
+tar -xzf "${PKG_CRATES[0]}" -C "$PKG_TMP"
 PKG_DIR=$(ls -d "$PKG_TMP"/ricemath-ht-conv-*/)
 mkdir -p "$PKG_DIR/vendor/generated"
 cp -R vendor/generated/num-core "$PKG_DIR/vendor/generated/num-core"
