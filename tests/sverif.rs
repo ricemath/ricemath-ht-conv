@@ -1492,6 +1492,8 @@ fn fluid_calls<T: Float>(s: &Saturation<T>) -> Vec<(&'static str, Out<T>)> {
     ]
 }
 
+type Setter<T> = fn(&mut Saturation<T>, T);
+
 /// D3.30 to D3.32: edges of the phase-change functions.
 fn phase_edges<T: Float>() {
     use ricemath_ht_conv::phase_change as pc;
@@ -1509,7 +1511,6 @@ fn phase_edges<T: Float>() {
         assert_eq!(name_of(r), "liquid_density", "{n}: rl < rv");
     }
     // Each field that is 0, negative, NaN or infinite is an InvalidInput.
-    type Setter<T> = fn(&mut Saturation<T>, T);
     let fields: [Setter<T>; 7] = [
         |s, v| s.liquid_density = v,
         |s, v| s.vapour_density = v,
@@ -1583,6 +1584,12 @@ fn phase_edges_scalars<T: Float>() {
         "liquid_density",
         "the fluid is checked before g"
     );
+}
+
+/// D3.30 to D3.32: film Reynolds number and inclined gravity.
+fn phase_edges_film<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let c = T::from_f64;
     // Film Reynolds number: 30 is in range, above 30 is flagged.
     let at = pc::film_reynolds_number(c(7.5), T::ONE).unwrap();
     assert_eq!(at.value.to_f64(), 30.0);
@@ -1627,6 +1634,10 @@ fn phase_edges_scalars<T: Float>() {
 fn new_phase_change_edges() {
     phase_edges::<f64>();
     phase_edges::<f32>();
+    phase_edges_scalars::<f64>();
+    phase_edges_scalars::<f32>();
+    phase_edges_film::<f64>();
+    phase_edges_film::<f32>();
 }
 
 /// D4.25 to D4.30: properties of the fin and phase-change functions.
@@ -1677,6 +1688,14 @@ fn new_properties<T: Float>() {
             assert!(v >= e - 4.0 * eps && v <= 1.0 + 4.0 * eps, "{e} {f}: {v}");
         }
     }
+}
+
+/// D4.28 to D4.30: boiling properties of the phase-change functions.
+fn boiling_properties<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let c = T::from_f64;
+    let eps = T::EPSILON.to_f64();
+    let rel = |a: T, b: T| (a.to_f64() - b.to_f64()).abs() / b.to_f64().abs();
     // Rohsenow: q scales as dT^3 and the excess temperature is the inverse.
     let s = water::<T>();
     let (g, csf, n) = (c(9.75), c(0.0125), c(1.0));
@@ -1703,6 +1722,16 @@ fn new_properties<T: Float>() {
         .unwrap()
         .value;
     assert!(rel(z16, z1 * c(2.0)) < 256.0 * eps);
+}
+
+/// D4.28 to D4.30: film properties of the phase-change functions.
+fn film_properties<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let c = T::from_f64;
+    let eps = T::EPSILON.to_f64();
+    let rel = |a: T, b: T| (a.to_f64() - b.to_f64()).abs() / b.to_f64().abs();
+    let s = water::<T>();
+    let g = c(9.75);
     // Film identities.
     for (x, dt) in [(0.0625, 2.0), (0.5, 8.0), (3.0, 30.0)] {
         let d = pc::nusselt_film_thickness(&s, g, c(x), c(dt))
@@ -1743,6 +1772,10 @@ fn new_properties<T: Float>() {
 fn new_family_properties() {
     new_properties::<f64>();
     new_properties::<f32>();
+    boiling_properties::<f64>();
+    boiling_properties::<f32>();
+    film_properties::<f64>();
+    film_properties::<f32>();
 }
 
 /// D2.33, D3.33, D3.34, D4.31: batch calls.
@@ -1750,10 +1783,10 @@ fn batch_checks<T: Float>() {
     let c = T::from_f64;
     for len in [0_usize, 1, 3, 4, 7, 8, 9, 17] {
         let re: Vec<T> = (0..len)
-            .map(|i| c(1.0e3 * (1.0 + 3.0 * i as f64)))
+            .map(|i| c(1.0e3 * (1.0 + 3.0 * idx(i))))
             .collect();
-        let pr: Vec<T> = (0..len).map(|i| c(0.5 + 0.25 * i as f64)).collect();
-        let fd: Vec<T> = (0..len).map(|i| c(0.01 + 0.0025 * i as f64)).collect();
+        let pr: Vec<T> = (0..len).map(|i| c(0.5 + 0.25 * idx(i))).collect();
+        let fd: Vec<T> = (0..len).map(|i| c(0.01 + 0.0025 * idx(i))).collect();
         let mut out = vec![Err(Error::NoValue { reason: "unset" }); len];
         flat_plate_laminar_local_nusselt_batch(&re, &pr, &mut out).unwrap();
         for i in 0..len {
