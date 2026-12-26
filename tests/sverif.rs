@@ -1280,12 +1280,15 @@ fn fresh_points_cover_new_families() {
     }
 }
 
+type Fn1<T> = fn(T) -> Out<T>;
+type Fn2<T> = fn(T, T) -> Out<T>;
+
 fn name_of<T>(r: Out<T>) -> &'static str {
-    match r {
+    match r.map(|_| "ok") {
         Err(Error::InvalidInput { name, .. }) => name,
         Err(Error::NoValue { .. }) => "no_value",
         Err(_) => "other",
-        Ok(_) => "ok",
+        Ok(s) => s,
     }
 }
 
@@ -1297,7 +1300,7 @@ fn val<T: Float>(r: Out<T>) -> f64 {
 fn fin_edges<T: Float>() {
     let c = T::from_f64;
     let bad = [T::NAN, c(f64::INFINITY), c(-1.0)];
-    let one_arg: [(&str, fn(T) -> Out<T>); 2] = [
+    let one_arg: [(&str, Fn1<T>); 2] = [
         ("straight", straight_fin_efficiency_adiabatic_tip::<T>),
         ("pin", pin_fin_efficiency_adiabatic_tip::<T>),
     ];
@@ -1313,7 +1316,7 @@ fn fin_edges<T: Float>() {
             assert!(e.value.to_f64() > 0.0 && e.value.to_f64().is_finite());
         }
     }
-    let two: [(&str, fn(T, T) -> Out<T>); 2] = [
+    let two: [(&str, Fn2<T>); 2] = [
         ("straight", straight_fin_efficiency_convective_tip::<T>),
         ("pin", pin_fin_efficiency_convective_tip::<T>),
     ];
@@ -1329,7 +1332,11 @@ fn fin_edges<T: Float>() {
         assert!(big > 0.0 && big < 1e-9, "{n}: {big:e}");
         assert!(matches!(name_of(f(T::MAX, T::MAX)), "ok" | "no_value"));
     }
-    // Annular.
+}
+
+/// D3.27 to D3.29: edges of the annular fin functions.
+fn fin_edges_annular<T: Float>() {
+    let c = T::from_f64;
     assert_eq!(
         val(annular_fin_efficiency_adiabatic_tip(c(2.0), c(2.0))),
         1.0
@@ -1379,7 +1386,11 @@ fn fin_edges<T: Float>() {
             assert!(v.is_finite() && v > 0.0 && v < 1.0, "{xi} {xo} {b}: {v:e}");
         }
     }
-    // Corrected length and surface efficiency.
+}
+
+/// D3.27 to D3.29: edges of the corrected length and the surface efficiency.
+fn fin_edges_surface<T: Float>() {
+    let c = T::from_f64;
     assert_eq!(val(corrected_fin_length(T::ZERO, c(0.25))), 0.25);
     assert_eq!(val(corrected_fin_length(c(2.0), T::ZERO)), 2.0);
     assert_eq!(
@@ -1428,6 +1439,10 @@ fn fin_edges<T: Float>() {
 fn new_fin_edges() {
     fin_edges::<f64>();
     fin_edges::<f32>();
+    fin_edges_annular::<f64>();
+    fin_edges_annular::<f32>();
+    fin_edges_surface::<f64>();
+    fin_edges_surface::<f32>();
 }
 
 fn water<T: Float>() -> Saturation<T> {
@@ -1520,7 +1535,12 @@ fn phase_edges<T: Float>() {
             assert!(seen >= 1, "field {i} = {bad}: no function rejects it");
         }
     }
-    // Scalar arguments, in the order of the signature.
+}
+
+/// D3.30 to D3.32: scalar arguments of the phase-change functions, in signature order.
+fn phase_edges_scalars<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let c = T::from_f64;
     let w = water::<T>();
     let (g, a, one) = (c(9.75), c(0.0125), T::ONE);
     assert_eq!(
