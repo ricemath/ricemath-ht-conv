@@ -72,7 +72,8 @@ pub use estimate::Estimate;
 pub use float::Float;
 pub use kinds::{HeatFlow, TubeLayout};
 pub use uncertain::{
-    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    Field, Fraction, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    WarningKind,
 };
 
 // Root-level re-exports of all functions of all function modules. Every function name is

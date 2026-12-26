@@ -20,6 +20,8 @@ The change is small. Give one measured number for each input, in the order of th
 
 Rust, plain call and uncertain call. The input `re` is 20 000 with a `std_dev` of 200. The input `pr` is exact.
 
+The `Measured` type is shared by the ricemath libraries (it is `ricemath_core::measured::Measured`), so a measured value of one library goes into a `_u` function of another with no conversion.
+
 ```rust
 use ricemath_ht_conv::Measured;
 use ricemath_ht_conv::internal_classic::{colburn_nusselt, colburn_nusselt_u};

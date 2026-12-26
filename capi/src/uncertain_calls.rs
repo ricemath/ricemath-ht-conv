@@ -6,7 +6,7 @@
 //! Every form checks all arguments and runs the core function first, and writes its outputs
 //! once, after success. An error leaves every result buffer unchanged.
 
-use ricemath_ht_conv::uncertain::{Measured, Propagated, Uncertain, UncertainError};
+use ricemath_ht_conv::uncertain::{Measured, MeasuredFloat, Propagated, Uncertain, UncertainError};
 use ricemath_ht_conv::{Error, Float};
 
 use super::{
@@ -150,7 +150,7 @@ impl FromParts<f32> for RmMeasuredOutF32 {
 /// # Safety
 ///
 /// `p` is null or valid for one read.
-unsafe fn read_measured<T: Float, M: Layout<T>>(
+unsafe fn read_measured<T: Float + MeasuredFloat, M: Layout<T>>(
     p: *const M,
     name: &'static str,
     names: &[&str],
@@ -163,7 +163,8 @@ unsafe fn read_measured<T: Float, M: Layout<T>>(
     if !sd_ok(m.std_dev()) {
         return Err(std_dev_fault(name, names));
     }
-    Measured::new(m.value(), m.std_dev()).map_err(|e| uncertain_fault(&e, names))
+    Measured::new(m.value(), m.std_dev())
+        .map_err(|e| uncertain_fault(&UncertainError::from(e), names))
 }
 
 /// The array arguments of a `_propagate` call, read and checked.
