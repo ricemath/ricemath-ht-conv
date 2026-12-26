@@ -1074,7 +1074,7 @@ fn annular_fin_f32_rounds_once() {
 /// `pi/24` is evaluated in f64 and rounded once.
 #[test]
 fn zuber_constant_f32_rounds_once() {
-    let a: f32 = ricemath_ht_conv::phase_change::zuber_large_plate_constant();
-    let w: f64 = ricemath_ht_conv::phase_change::zuber_large_plate_constant();
+    let a: f32 = phase_change::zuber_large_plate_constant();
+    let w: f64 = phase_change::zuber_large_plate_constant();
     assert_eq!(a.to_bits(), <f32 as Float>::from_f64(w).to_bits());
 }

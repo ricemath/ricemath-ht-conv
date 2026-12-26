@@ -1,5 +1,6 @@
 # Release notes
 
+- Docs: every public function in `src/` states its `Precision:` (caller type, or f64 with one rounding), PLAN.md lists what is in 0.1, added later and still absent, and `tests/sverif.rs` checks the paragraphs. No result changes.
 - Ada: `Measured` forms of `Popiel_Churchill_Vertical_Cylinder_Nusselt` and `Kuehn_Goldstein_Horizontal_Cylinder_Nusselt` (central differences), and the replay check `ada/tests/natural_replay_check.adb` for the four natural-convection functions. The plain calls do not change.
 - Ada: the docs of `Mixed_Convection_Nusselt`, `Richardson_Number`, `Popiel_Churchill_Vertical_Cylinder_Nusselt` and `Kuehn_Goldstein_Horizontal_Cylinder_Nusselt` are in `docs/ada.md`, and they leave its "Not in this language" list. Their `Measured` (uncertainty) forms are in `ada/src/ricemath_ht_conv-natural_external.ads`, and `ada/tests/uncertain_seam_tests.adb` replays them.
 - Sources: AGENTS.md section 1 now has the owner decision of 2026-12-25 on sources. Standards are not read or used. `vdi_laminar_mean_nusselt_t` (and its `_u` and `_propagate` forms) stays in the gap list: only a paid standard. No result changes.
