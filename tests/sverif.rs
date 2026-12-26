@@ -1157,9 +1157,7 @@ fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
         "pin_fin_efficiency_convective_tip" => pin_fin_efficiency_convective_tip(a[0], a[1]),
         "corrected_fin_length" => corrected_fin_length(a[0], a[1]),
         "overall_surface_efficiency" => overall_surface_efficiency(a[0], a[1], a[2]),
-        "annular_fin_efficiency_adiabatic_tip" => {
-            annular_fin_efficiency_adiabatic_tip(a[0], a[1])
-        }
+        "annular_fin_efficiency_adiabatic_tip" => annular_fin_efficiency_adiabatic_tip(a[0], a[1]),
         "annular_fin_efficiency_convective_tip" => {
             annular_fin_efficiency_convective_tip(a[0], a[1], a[2])
         }
@@ -1378,11 +1376,7 @@ fn fin_edges_annular<T: Float>() {
     );
     for (xi, xo) in [(700.0, 1100.0), (1000.0, 1001.0), (90.0, 5000.0)] {
         for b in [0.0, 0.5] {
-            let v = val(annular_fin_efficiency_convective_tip(
-                c(xi),
-                c(xo),
-                c(b),
-            ));
+            let v = val(annular_fin_efficiency_convective_tip(c(xi), c(xo), c(b)));
             assert!(v.is_finite() && v > 0.0 && v < 1.0, "{xi} {xo} {b}: {v:e}");
         }
     }
@@ -1393,10 +1387,7 @@ fn fin_edges_surface<T: Float>() {
     let c = T::from_f64;
     assert_eq!(val(corrected_fin_length(T::ZERO, c(0.25))), 0.25);
     assert_eq!(val(corrected_fin_length(c(2.0), T::ZERO)), 2.0);
-    assert_eq!(
-        name_of(corrected_fin_length(c(-1.0), c(0.25))),
-        "length"
-    );
+    assert_eq!(name_of(corrected_fin_length(c(-1.0), c(0.25))), "length");
     assert_eq!(
         name_of(corrected_fin_length(c(1.0), T::NAN)),
         "area_over_perimeter"
@@ -1405,10 +1396,7 @@ fn fin_edges_surface<T: Float>() {
         val(overall_surface_efficiency(c(0.5), T::ZERO, T::ONE)),
         1.0
     );
-    assert_eq!(
-        val(overall_surface_efficiency(c(0.5), T::ONE, T::ONE)),
-        0.5
-    );
+    assert_eq!(val(overall_surface_efficiency(c(0.5), T::ONE, T::ONE)), 0.5);
     assert_eq!(
         name_of(overall_surface_efficiency(c(1.25), c(0.5), T::ONE)),
         "fin_efficiency"
@@ -1496,7 +1484,6 @@ type Setter<T> = fn(&mut Saturation<T>, T);
 
 /// D3.30 to D3.32: edges of the phase-change functions.
 fn phase_edges<T: Float>() {
-    use ricemath_ht_conv::phase_change as pc;
     let c = T::from_f64;
     for (n, r) in fluid_calls(&water::<T>()) {
         assert!(r.is_ok(), "{n}: the reference fluid is valid");
@@ -1642,10 +1629,8 @@ fn new_phase_change_edges() {
 
 /// D4.25 to D4.30: properties of the fin and phase-change functions.
 fn new_properties<T: Float>() {
-    use ricemath_ht_conv::phase_change as pc;
     let c = T::from_f64;
     let eps = T::EPSILON.to_f64();
-    let rel = |a: T, b: T| (a.to_f64() - b.to_f64()).abs() / b.to_f64().abs();
     // Fins: in (0, 1], falling with ml; convective at most adiabatic; straight = pin.
     let mut last = 1.0;
     for i in 1..200 {
@@ -1669,11 +1654,7 @@ fn new_properties<T: Float>() {
     for i in 1..40 {
         let xo = c(1.0 + f64::from(i) * 0.25);
         let a = val(annular_fin_efficiency_adiabatic_tip(c(1.0), xo));
-        let z = val(annular_fin_efficiency_convective_tip(
-            c(1.0),
-            xo,
-            T::ZERO,
-        ));
+        let z = val(annular_fin_efficiency_convective_tip(c(1.0), xo, T::ZERO));
         assert!((a - z).abs() <= 64.0 * eps * a, "tip 0 at {i}: {a} {z}");
         assert!(
             a > 0.0 && a <= 1.0 && a < last,
@@ -1778,13 +1759,16 @@ fn new_family_properties() {
     film_properties::<f32>();
 }
 
+/// A small loop index as a float.
+fn idx(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
+}
+
 /// D2.33, D3.33, D3.34, D4.31: batch calls.
 fn batch_checks<T: Float>() {
     let c = T::from_f64;
     for len in [0_usize, 1, 3, 4, 7, 8, 9, 17] {
-        let re: Vec<T> = (0..len)
-            .map(|i| c(1.0e3 * (1.0 + 3.0 * idx(i))))
-            .collect();
+        let re: Vec<T> = (0..len).map(|i| c(1.0e3 * (1.0 + 3.0 * idx(i)))).collect();
         let pr: Vec<T> = (0..len).map(|i| c(0.5 + 0.25 * idx(i))).collect();
         let fd: Vec<T> = (0..len).map(|i| c(0.01 + 0.0025 * idx(i))).collect();
         let mut out = vec![Err(Error::NoValue { reason: "unset" }); len];
