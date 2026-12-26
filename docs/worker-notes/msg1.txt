@@ -1,0 +1,3 @@
+HTCONV-SVERIF-4-RECHECK-4: new definitions D1.26 to D7.10
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
