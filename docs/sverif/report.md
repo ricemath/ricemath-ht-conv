@@ -337,10 +337,19 @@ upstream (X) agreement is claimed and no citation locator is claimed as read.
 Rustdoc of 53 of the 54 public functions does not state whether f32 calls use f64 with one rounding or the caller type.
 Follow-up row SVERIF-FIX-R4-1-PRECISION-DOCS.
 
+2026-12-26: closed. Every public free function in `src/` has a `Precision:` paragraph. Tests in
+`tests/sverif.rs`: `every_public_function_has_a_precision_paragraph`, `annular_fin_f32_rounds_once`,
+`zuber_constant_f32_rounds_once` (and `dittus_boelter_f32_rounds_once`). `inclined_plate_gravity` is
+described as mixed (cosine in f64, product in the caller type) and has no one-rounding test. The
+grade line is not changed; a new check gives the grade.
+
 ### F4 — grade C, open: stale scope text in PLAN.md (D6.6)
 
 PLAN.md:62-65 calls present extensions and the Python package later work. Follow-up row
 SVERIF-FIX-R4-2-SCOPE-DOCS.
+
+2026-12-26: closed. PLAN.md now states three groups (in 0.1, added later, still absent) compared with
+`src/` and the language folders. No test checks the paragraph; the grade line is not changed.
 
 ## Recheck 6: open findings after fix rows R3-1 and R3-2
 
