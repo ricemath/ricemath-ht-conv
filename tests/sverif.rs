@@ -1182,7 +1182,7 @@ fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
 }
 
 /// The `_u` form of a fin function at values `a` with standard deviations `s`.
-fn call_u<T: Float>(name: &str, a: &[T], s: &[T]) -> Result<Uncertain<T>, UncertainError> {
+fn call_u<T: Float + uncertain::MeasuredFloat>(name: &str, a: &[T], s: &[T]) -> Result<Uncertain<T>, UncertainError> {
     let m = |i: usize| Measured::new(a[i], s[i]).unwrap();
     match name {
         "straight_fin_efficiency_adiabatic_tip" => {
@@ -1207,7 +1207,7 @@ fn call_u<T: Float>(name: &str, a: &[T], s: &[T]) -> Result<Uncertain<T>, Uncert
 
 /// D2.34: the `_u` value has the bits of the plain call; the standard deviation is the
 /// first-order propagation that mpmath calculates from its own derivatives.
-fn fresh_uncertainty<T: Float>() {
+fn fresh_uncertainty<T: Float + uncertain::MeasuredFloat>() {
     let eps = T::EPSILON.to_f64();
     let mut n = 0;
     for p in all_points().into_iter().filter(|p| p.name.ends_with("_u")) {
@@ -1836,7 +1836,7 @@ fn new_batch_checks() {
 fn measured_and_propagate() {
     for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert!(matches!(
-            Measured::new(1.0_f64, bad),
+            Measured::new(1.0_f64, bad).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { .. })
         ));
     }
