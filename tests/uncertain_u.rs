@@ -334,7 +334,7 @@ fn near_limit_names_the_input() {
 #[test]
 fn bad_inputs() {
     assert_eq!(
-        Measured::new(1.0, -1.0),
+        Measured::new(1.0, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { input: "" })
     );
     assert!(Measured::new(1.0, f64::NAN).is_err());

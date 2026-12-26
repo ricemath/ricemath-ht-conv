@@ -3184,7 +3184,7 @@ Units, limits, errors, and examples: [Fin efficiencies](https://github.com/ricem
 
 ## Measured inputs
 
-Everything above works with plain numbers. If an input is a measurement, give it as a value and a `std_dev`. The call has the same name with an ending `_u`, and the result has its own `std_dev`. The plain call does not change.
+Everything above works with plain numbers. If an input is a measurement, give it as a value and a `std_dev`. The call has the same name with an ending `_u`, and the result has its own `std_dev`. The plain call does not change. The `Measured` type is shared by the ricemath libraries (it is `ricemath_core::measured::Measured`), so a measured value of one library goes into a `_u` function of another with no conversion.
 
 ```rust
 use ricemath_ht_conv::Measured;

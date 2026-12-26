@@ -1100,9 +1100,3 @@ kind = "definition"
 method = "docs/methods/phase_change.md#film_reynolds_number"
 note = "Re = 4 G/ml."
 derivation = true
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-note = "The type and its accessors (`new`, `exact`, `value`, `std_dev`)."
-derivation = true
