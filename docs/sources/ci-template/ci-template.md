@@ -33,6 +33,10 @@ Change its package name and URL by hand.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
 
+## Tests of the unpacked package
+
+The jobs `native`, `musl` (Alpine) and `emulated` of `release-ci.yml` test the crate as a user gets it: `cargo package`, one `.crate` file, unpack, then `cargo test --release` there (`cross test --release` with `CROSS_CONFIG` = the full path of `.github/cross.toml` in `emulated`). The core crate is given by `--config "$LIB_CORE_PATCH"`, because cargo ignores `[patch.crates-io]` of a packaged manifest; the copy of `vendor/generated/num-core` into the unpacked folder is only for this test. The other crates keep their tests with `--workspace --exclude "$LIB_CRATE"`. `.github/cross.toml` has one table for each target of the matrix, and `runner = "native"` for s390x and powerpc64le.
+
 ## crates.io
 
 `release.yml` publishes the crate by trusted publishing. It uses no stored token.

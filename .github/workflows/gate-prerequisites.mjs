@@ -59,6 +59,7 @@ function runGate(options = {}) {
       join(root, "work", "tools", "gate.sh"),
     );
     symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    symlinkSync("/usr/bin/rm", join(bin, "rm")); // the package step clears target/package before its first cargo call
     for (const name of officePackages) {
       if (name === missingJs) continue;
       mkdirSync(join(bin, ".local/share/ricemath-js-tools/node_modules", name), {
@@ -564,6 +565,7 @@ test("CI setup prepares gate tools, targets and locked manifests without running
     const bin = join(root, "bin");
     mkdirSync(bin);
     symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    symlinkSync("/usr/bin/rm", join(bin, "rm")); // the package step clears target/package before its first cargo call
     for (const name of ["sudo", "rustup", "python3", "npm", "go", "cargo"]) {
       writeFileSync(
         join(bin, name),
