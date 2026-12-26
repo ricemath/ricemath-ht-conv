@@ -280,6 +280,41 @@ package body Ricemath_Ht_Conv.Fin is
           Pin_Fin_Efficiency_Convective_Tip (Ml.Value, Tip_Parameter.Value),
           Corr));
 
+   function Equal_Radii_U
+     (Inner, Outer, Tip : U.Measured;
+      Three             : Boolean;
+      Corr              : U.Correlation;
+      Plain             : Estimate_Result) return U.Result;
+   function Equal_Radii_U
+     (Inner, Outer, Tip : U.Measured;
+      Three             : Boolean;
+      Corr              : U.Correlation;
+      Plain             : Estimate_Result) return U.Result
+   is
+      Why : constant String := "the slope at equal radii is not calculated";
+   begin
+      if Inner.Std_Dev > Zero
+        or else Outer.Std_Dev > Zero
+        or else (Three and then Tip.Std_Dev > Zero)
+      then
+         return U.Fail ((No_Value, 0, Why'Length, No_Result (Why)));
+      end if;
+      return
+        U.Combine
+          (Plain.Value.Value,
+           (if Three
+            then "inner_mr,outer_mr,tip_parameter"
+            else "inner_mr,outer_mr"),
+           (if Three
+            then [Inner.Value, Outer.Value, Tip.Value]
+            else [Inner.Value, Outer.Value]),
+           (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
+           (if Three then [-Max, -Max, -Max] else [-Max, -Max]),
+           (if Three then [Max, Max, Max] else [Max, Max]),
+           (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
+           Corr);
+   end Equal_Radii_U;
+
    function Annular_U
      (Inner, Outer, Tip : U.Measured;
       Three             : Boolean;
@@ -296,7 +331,6 @@ package body Ricemath_Ht_Conv.Fin is
       B   : constant Long_Float := (if Three then To_F64 (Tip.Value) else 0.0);
       Gap : constant Long_Float := Xo - Xi;
       Thr : constant Long_Float := (if Xo < 1.0 then 0.01 * Xo else 0.01);
-      Why : constant String := "the slope at equal radii is not calculated";
 
       function Form (Short : Boolean) return U.Result;
       function Form (Short : Boolean) return U.Result is
@@ -351,26 +385,7 @@ package body Ricemath_Ht_Conv.Fin is
          return U.Fail (Plain);
       end if;
       if Gap = 0.0 then
-         if Inner.Std_Dev > Zero
-           or else Outer.Std_Dev > Zero
-           or else (Three and then Tip.Std_Dev > Zero)
-         then
-            return U.Fail ((No_Value, 0, Why'Length, No_Result (Why)));
-         end if;
-         return
-           U.Combine
-             (Plain.Value.Value,
-              (if Three
-               then "inner_mr,outer_mr,tip_parameter"
-               else "inner_mr,outer_mr"),
-              (if Three
-               then [Inner.Value, Outer.Value, Tip.Value]
-               else [Inner.Value, Outer.Value]),
-              (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
-              (if Three then [-Max, -Max, -Max] else [-Max, -Max]),
-              (if Three then [Max, Max, Max] else [Max, Max]),
-              (if Three then [Zero, Zero, Zero] else [Zero, Zero]),
-              Corr);
+         return Equal_Radii_U (Inner, Outer, Tip, Three, Corr, Plain);
       end if;
       if (Si > Zero or else So > Zero)
         and then Var > Zero
