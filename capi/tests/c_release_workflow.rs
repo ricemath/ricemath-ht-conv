@@ -165,6 +165,9 @@ with tempfile.TemporaryDirectory(dir=root / 'target/capi') as directory:
             assert set(members) == expected
     os.chdir(root)
 "#;
+// Only on Linux: the workflow runs its own scripts on each system, and on Windows the `bash` that
+// Rust finds is not the shell of the workflow.
+#[cfg(target_os = "linux")]
 #[test]
 fn archive_scripts_pack_reproducibly() {
     // Given staged files, when the real workflow scripts run, then archives contain the required files and are stable.

@@ -350,6 +350,10 @@ bad = [path for path in paths if not allowed(path)]
 if bad:
     print(f"crates.io package: path not allowed: {', '.join(bad)}", file=sys.stderr)
     sys.exit(1)
+leaked = [path for path in paths if path.startswith("tests/bibliography/")]
+if leaked:
+    print(f"crates.io package: repository test packed: {', '.join(leaked)}", file=sys.stderr)
+    sys.exit(1)
 missing = [path for path in REQUIRED if path not in paths]
 if missing:
     print(f"crates.io package: required path missing: {', '.join(missing)}", file=sys.stderr)
