@@ -1584,7 +1584,7 @@ fn phase_edges<T: Float>() {
     );
     // Inclined gravity.
     assert_eq!(val(pc::inclined_plate_gravity(c(9.75), T::ZERO)), 9.75);
-    assert!(val(pc::inclined_plate_gravity(c(9.75), c(1.5707))) > 0.0);
+    assert!(val(pc::inclined_plate_gravity(c(9.75), c(1.57))) > 0.0);
     assert_eq!(
         name_of(pc::inclined_plate_gravity(
             c(9.75),
@@ -1788,9 +1788,9 @@ fn batch_checks<T: Float>() {
         assert_eq!(e.found, if n_pr == 6 { n_out } else { n_pr });
         assert!(out.iter().all(|o| *o == sentinel), "nothing is written");
     }
-    let e = petukhov_nusselt_batch(&re, &pr, &pr[..2], &mut vec![sentinel; 6]).unwrap_err();
+    let e = petukhov_nusselt_batch(&re, &pr, &pr[..2], &mut [sentinel; 6]).unwrap_err();
     assert_eq!((e.expected, e.found), (6, 2));
-    assert!(!batch_kernel().is_empty());
+    assert_ne!(batch_kernel(), "");
 }
 
 #[test]
@@ -1811,7 +1811,7 @@ fn measured_and_propagate() {
     assert_eq!(Measured::new(2.0_f64, 0.0).unwrap().std_dev(), 0.0);
     assert_eq!(Measured::exact(2.5_f32).std_dev(), 0.0);
     assert_eq!(Measured::exact(2.5_f32).value(), 2.5);
-    let (x, sd) = ([1.5_f64, 0.25], [0.03125, 0.015625]);
+    let (x, sd) = ([1.5_f64, 0.25], [0.03125, 0.015_625]);
     let u = fin::straight_fin_efficiency_convective_tip_u(
         Measured::new(x[0], sd[0]).unwrap(),
         Measured::new(x[1], sd[1]).unwrap(),
