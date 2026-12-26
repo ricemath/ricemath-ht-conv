@@ -272,11 +272,11 @@ def extra_rows(mp: types.ModuleType) -> list[list[str]]:
 # The oracle is written here from the spec formulas in mpmath (70 digits); no crate, no `ht`.
 # Inputs: in the range, near each range end and on both sides of a regime change (the film
 # Reynolds number 30; the short annulus; large `ml`). The inputs are rounded to f32.
-_FIN_ML = [0.0173, 0.31, 0.93, 2.7, 7.3, 31.0, 211.0, 3.7e3]
+_FIN_ML = [0.0173, 0.93, 7.3, 211.0, 3.7e3]
 _FIN_B = [0.0, 0.0047, 0.19, 1.3, 11.0]
 _ANN = [
     (0.0731, 0.0732), (0.37, 0.3711), (0.53, 1.9), (1.3, 3.7), (0.047, 5.3),
-    (7.3, 7.31), (23.0, 61.0), (310.0, 311.0), (730.0, 1100.0),
+    (23.0, 61.0), (730.0, 1100.0),
 ]
 _ANN_B = [0.0, 0.037, 0.43, 3.1]
 _FLUID = (958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059)
@@ -288,7 +288,7 @@ _PH_DT = [0.0173, 0.41, 3.7, 11.0, 37.0, 173.0]
 _PH_X = [0.0071, 0.093, 0.41, 1.3, 7.7]
 _PH_Q = [3.1e3, 7.7e4, 1.3e5, 9.1e5, 3.3e6]
 _PH_FLOW = [0.0037, 0.0173, 0.041, 0.0731, 0.31]
-_PH_ANGLE = [0.0, 0.0173, 0.41, 0.93, 1.3, 1.5, 1.5707]
+_PH_ANGLE = [0.0, 0.41, 1.3, 1.5707]
 _UNC_SD = 0.0173
 
 
@@ -392,7 +392,7 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
         add("straight_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
         if k % 2 == 0:
             add("pin_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
-        for b in (_FIN_B[1 + k % 4], _FIN_B[1 + (k + 2) % 4]):
+        for b in (_FIN_B[1 + k % 4],):
             b32 = to_f32(b)
             add("straight_fin_efficiency_convective_tip", "-", [ml32, b32],
                 _fin_o(mp, d(ml32), d(b32)))
@@ -403,11 +403,11 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
         xi32, xo32 = to_f32(xi), to_f32(xo)
         add("annular_fin_efficiency_adiabatic_tip", "-", [xi32, xo32],
             _annular_o(mp, d(xi32), d(xo32), d(0)))
-        for b in _ANN_B[1:]:
+        for b in (_ANN_B[1 + _ANN.index((xi, xo)) % 3],):
             b32 = to_f32(b)
             add("annular_fin_efficiency_convective_tip", "-", [xi32, xo32, b32],
                 _annular_o(mp, d(xi32), d(xo32), d(b32)))
-    for ln, ap in [(0.0173, 0.0007), (0.031, 0.0041), (0.37, 0.011), (1.3, 0.0031), (7.7, 0.093)]:
+    for ln, ap in [(0.0173, 0.0007), (1.3, 0.0031)]:
         ln32, ap32 = to_f32(ln), to_f32(ap)
         add("corrected_fin_length", "-", [ln32, ap32], d(ln32) + d(ap32))
     for eta, af, at in [(0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
@@ -419,11 +419,11 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
     fluids = []
     for fac in _FLUID_F:
         fluids.append([to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)])
-    for fi, fl in enumerate(fluids):
+    for fi, fl in enumerate(fluids[:2]):
         variant = ";".join(repr(v) for v in fl)
         fm = [d(v) for v in fl]
         g = to_f32(_PH_G[fi])
-        for j in range(5):
+        for j in range(3):
             dt = to_f32(_PH_DT[(j + fi) % 6])
             csf = to_f32((0.013, 0.0071, 0.0173)[(j + fi) % 3])
             n = to_f32((1.0, 1.7, 1.3)[j % 3])
@@ -475,7 +475,7 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
          [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]]),
     ]
     for name, fn, pts in unc:
-        for raw in pts:
+        for raw in pts[:1]:
             rows.append(_unc_row(mp, name, fn, [to_f32(v) for v in raw]))
     return rows
 

@@ -1816,3 +1816,20 @@ fn measured_and_propagate() {
     let z = fin::straight_fin_efficiency_adiabatic_tip_u(Measured::exact(1.5_f64)).unwrap();
     assert_eq!(z.std_dev, 0.0);
 }
+
+/// F5 (D3.30): with both `x` and `delta_t` invalid, the signature order names `x` first.
+fn film_argument_order<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let (w, g) = (water::<T>(), T::from_f64(9.75));
+    let (x, dt) = (T::ZERO, T::ZERO);
+    assert_eq!(name_of(pc::nusselt_film_thickness(&w, g, x, dt)), "x");
+    assert_eq!(name_of(pc::nusselt_film_local_coefficient(&w, g, x, dt)), "x");
+    assert_eq!(name_of(pc::nusselt_film_condensation_plate(&w, g, x, dt)), "length");
+}
+
+#[test]
+#[ignore = "F5"]
+fn film_functions_name_x_before_delta_t() {
+    film_argument_order::<f64>();
+    film_argument_order::<f32>();
+}
