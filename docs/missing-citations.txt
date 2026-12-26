@@ -4,7 +4,7 @@ catton_vertical_enclosure_nusselt_u	same as catton_vertical_enclosure_nusselt, w
 churchill_ozoe_heat_flux_local_nusselt	no source with a locator was read
 churchill_ozoe_heat_flux_local_nusselt_propagate	same as churchill_ozoe_heat_flux_local_nusselt, which is not complete
 churchill_ozoe_heat_flux_local_nusselt_u	same as churchill_ozoe_heat_flux_local_nusselt, which is not complete
-churchill_sphere_natural_nusselt	no source with a locator was read
+churchill_sphere_natural_nusselt	differs from the source: the book has 0.492 (eq. 8.33, p. 433); the crate has 0.469
 churchill_sphere_natural_nusselt_propagate	same as churchill_sphere_natural_nusselt, which is not complete
 churchill_sphere_natural_nusselt_u	same as churchill_sphere_natural_nusselt, which is not complete
 colebrook_friction_factor	no source with a locator was read

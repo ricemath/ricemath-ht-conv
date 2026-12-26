@@ -187,7 +187,7 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Multiplies 0.023, the Reynolds number to the power 0.8 and the Prandtl number to the power 0.4 (heating) or 0.3 (cooling).
 
-**Sources:** Dittus and Boelter (1985), missing (not read). Status: not complete: the book has 0.0243; the crate has 0.023. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#dittus_boelter_nusselt).
+**Sources:** Dittus and Boelter (1985), missing (not read); Lienhard and Lienhard (2024), eq. (7.39b), p. 368 (read directly). Status: not complete: the book has 0.0243; the crate has 0.023. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#dittus_boelter_nusselt).
 
 ### gnielinski_nusselt
 
@@ -715,7 +715,7 @@ The arrows show input and result relationships; illustration, not to scale. Read
 
 **Method:** Uses the Churchill formula for a sphere: 2 plus a term in the Rayleigh number and the Prandtl number.
 
-**Sources:** Lienhard and Lienhard (2024), missing (not read). Status: not complete: no source with a locator was read. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_sphere_natural_nusselt).
+**Sources:** Lienhard and Lienhard (2024), eq. (8.33), p. 433 (read directly). Status: not complete: differs from the source: the book has 0.492 (eq. 8.33, p. 433); the crate has 0.469. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_sphere_natural_nusselt).
 
 ## Natural convection on a horizontal plate
 

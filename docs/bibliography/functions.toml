@@ -88,9 +88,10 @@ kind = "published"
 method = "docs/methods/internal_turbulent.md#dittus_boelter_nusselt"
 refs = [
   { work = "dittus1985", locator = "missing", read = "none", role = "formula" },
+  { work = "lienhard2024", locator = "eq. (7.39b), p. 368", read = "direct", role = "see-also" },
 ]
-note = "The book has 0.0243 and the crate 0.023. The code decides."
-differs = "the book has 0.0243; the crate has 0.023"
+note = "Place read by the planner, 2026-12-26. The book gives for heating Nu = 0.0243 Re^0.8 Pr^0.4 (7.39b); its factor 0.023 belongs to the Colburn equation with Pr^(1/3) (7.39a). The crate has 0.023 with the exponents 0.4 (heating) and 0.3 (cooling). The code decides."
+differs = "the book has 0.0243 (eq. 7.39b, p. 368); the crate has 0.023"
 
 ["gnielinski_nusselt"]
 kind = "published"
@@ -944,9 +945,10 @@ of = "churchill_chu_horizontal_cylinder_nusselt"
 kind = "published"
 method = "docs/methods/natural_external.md#churchill_sphere_natural_nusselt"
 refs = [
-  { work = "lienhard2024", locator = "missing", read = "none", role = "formula" },
+  { work = "lienhard2024", locator = "eq. (8.33), p. 433", read = "direct", role = "formula" },
 ]
-note = "2 + 0.589 Ra^(1/4)/psi; no source with a locator was read for the sphere form."
+note = "Place read by the planner, 2026-12-26. The book has Nu = 2 + 0.589 Ra^(1/4)/(1 + (0.492/Pr)^(9/16))^(4/9), Ra < 10^12; the crate has 0.469 in place of 0.492 and its range ends at Ra = 10^11. The code decides."
+differs = "the book has 0.492 (eq. 8.33, p. 433); the crate has 0.469"
 
 ["churchill_sphere_natural_nusselt_u"]
 kind = "same-as"
