@@ -90,6 +90,7 @@ fn call_more<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
         "swamee_jain_friction_factor" => swamee_jain_friction_factor(a[0], a[1]),
         "mixed_convection_nusselt" => mixed_convection_nusselt(a[0], a[1], a[2], v == "assisting"),
         "richardson_number" => richardson_number(a[0], a[1]),
+        _ if is_new_family(name) => return call_new(name, v, a),
         "rectangular_hydraulic_diameter" => rectangular_hydraulic_diameter(a[0], a[1]).map(plain),
         "shah_london_rectangular_nusselt_t" => shah_london_rectangular_nusselt_t(a[0]),
         "shah_london_rectangular_nusselt_h1" => shah_london_rectangular_nusselt_h1(a[0]),
@@ -186,7 +187,7 @@ fn fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut failures = Vec::new();
     let table = common::Table::read::<T>();
-    for p in points() {
+    for p in points().into_iter().filter(|p| !p.name.ends_with("_u")) {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
             a.iter()

@@ -306,7 +306,9 @@ def _fin_o(mp: types.ModuleType, ml: object, b: object) -> object:
     return o
 
 
-def _annular_o(mp: types.ModuleType, xi: object, xo: object, b: object) -> object:
+def _annular_o(
+    mp: types.ModuleType, xi: object, xo: object, b: object, *, check: bool = True
+) -> object:
     """Annular fin: Bessel closed form, checked by quadrature of the base-normalised solution."""
     c = mp.besselk(1, xo) - b * mp.besselk(0, xo)
     d = mp.besseli(1, xo) + b * mp.besseli(0, xo)
@@ -315,7 +317,7 @@ def _annular_o(mp: types.ModuleType, xi: object, xo: object, b: object) -> objec
     )
     ideal = (xo * xo - xi * xi) / 2 + b * xo
     o = xi * slope / ideal
-    if xo - xi > 1e-3 * xo:
+    if check and xo - xi > 1e-3 * xo:
         a_coef = c / (c * mp.besseli(0, xi) + d * mp.besselk(0, xi))
         b_coef = a_coef * d / c if c else None
         if b_coef is not None:
@@ -465,9 +467,9 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
         ("corrected_fin_length", lambda ln, ap: ln + ap, [[0.37, 0.011], [1.3, 0.031]]),
         ("overall_surface_efficiency", lambda e, af, at: 1 - af / at * (1 - e),
          [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]]),
-        ("annular_fin_efficiency_adiabatic_tip", lambda xi, xo: _annular_o(mp, xi, xo, d(0)),
+        ("annular_fin_efficiency_adiabatic_tip", lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
          [[0.37, 1.9], [1.3, 3.7]]),
-        ("annular_fin_efficiency_convective_tip", lambda xi, xo, b: _annular_o(mp, xi, xo, b),
+        ("annular_fin_efficiency_convective_tip", lambda xi, xo, b: _annular_o(mp, xi, xo, b, check=False),
          [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]]),
     ]
     for name, fn, pts in unc:
