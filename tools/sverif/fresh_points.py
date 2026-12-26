@@ -19,7 +19,7 @@ from typing import Any, SupportsAbs
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-DATE = "2026-12-06"
+DATE = "2026-12-26"
 FACTORS = [0.9731, 1.0123, 1.0371, 1.4137, 0.5129]
 SKIP = {"zukauskas_row_correction"}
 # Functions with their own generators (tools/oracle/gen_*.py): the oracle below is written here
@@ -400,6 +400,7 @@ def main() -> None:
                 )
                 made += 1
     rows.extend(extra_rows(mp))
+    rows.extend(new_family_rows(mp))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (
         f"# generator: tools/sverif/fresh_points.py {DATE} "
