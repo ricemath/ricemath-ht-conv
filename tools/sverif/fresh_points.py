@@ -325,8 +325,10 @@ def _annular_o(
             def theta(x: object) -> object:
                 return a_coef * mp.besseli(0, x) + b_coef * mp.besselk(0, x)
 
-            mid = (xi + xo) / 2
-            side = mp.quad(lambda x: theta(x) * x, [xi, mid, xo])
+            # Integral of x theta over the side: int x I0 = x I1 and int x K0 = -x K1.
+            side = a_coef * (xo * mp.besseli(1, xo) - xi * mp.besseli(1, xi)) + b_coef * (
+                xi * mp.besselk(1, xi) - xo * mp.besselk(1, xo)
+            )
             o2 = (side + b * xo * theta(xo)) / ideal
             if abs(o - o2) > mp.mpf(10) ** -25 * abs(o):
                 raise ArithmeticError("annular forms differ")
