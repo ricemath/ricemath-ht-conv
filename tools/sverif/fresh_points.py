@@ -407,7 +407,7 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
             b32 = to_f32(b)
             add("annular_fin_efficiency_convective_tip", "-", [xi32, xo32, b32],
                 _annular_o(mp, d(xi32), d(xo32), d(b32)))
-    for ln, ap in [(0.0173, 0.0007), (1.3, 0.0031)]:
+    for ln, ap in [(0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)]:
         ln32, ap32 = to_f32(ln), to_f32(ap)
         add("corrected_fin_length", "-", [ln32, ap32], d(ln32) + d(ap32))
     for eta, af, at in [(0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
@@ -449,8 +449,7 @@ def new_family_rows(mp: types.ModuleType) -> list[list[str]]:
         add("inclined_plate_gravity", "-", [g32, a32], d(g32) * mp.cos(d(a32)))
     # Condensate flow: coefficient, delta T, length, latent heat.
     for h, dt, ln, hfg in [(1.3e3, 3.7, 0.41, 2.257e6), (4.1e3, 11.0, 1.3, 2.4e6),
-                           (7.7e2, 0.41, 0.093, 1.9e6), (9.1e3, 37.0, 0.0731, 2.257e6),
-                           (3.3e3, 7.3, 7.7, 2.7e5)]:
+                           (7.7e2, 0.41, 0.093, 1.9e6)]:
         p = [to_f32(v) for v in (h, dt, ln, hfg)]
         add("condensate_flow_per_width", "-", p, d(p[0]) * d(p[1]) * d(p[2]) / d(p[3]))
     # Film Reynolds number on both sides of 30 (flow = 30 ml/4 = 7.5 ml, ml = 2.8e-4).

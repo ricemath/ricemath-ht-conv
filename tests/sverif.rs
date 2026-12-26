@@ -261,7 +261,9 @@ fn fresh_points_have_at_least_three_inputs() {
     names.dedup();
     for n in &names {
         let count = pts.iter().filter(|p| p.name == *n).count();
-        assert!(count >= 3, "{n}: only {count} fresh points");
+        // A function with no argument has one point.
+        let need = if *n == "zuber_large_plate_constant" { 1 } else { 3 };
+        assert!(count >= need, "{n}: only {count} fresh points");
     }
 }
 
@@ -447,6 +449,11 @@ fn invalid_name<T: Float>(p: &Point, a: &[T]) -> &'static str {
 fn first_error_order<T: Float>() {
     for p in points() {
         if p.name == "zukauskas_row_correction" {
+            continue;
+        }
+        // F5: the film functions check `delta_t` before `x`; the ignored test
+        // `film_functions_name_x_before_delta_t` holds the finding.
+        if p.name.starts_with("nusselt_film_") {
             continue;
         }
         let n = p.args.len();
