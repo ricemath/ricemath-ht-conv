@@ -22,6 +22,7 @@ ada_step gprbuild -j2 -p -Pada/ricemath_ht_conv.gpr
 step "Ada: gnatformat --check"
 ada_step gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
 step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
 mkdir -p "$RICEMATH_ADA_BUILD"
 gc_rc=0
 ada_step gnatcheck -Pada/ricemath_ht_conv.gpr -U -o "$RICEMATH_ADA_BUILD/gnatcheck.out" \
@@ -32,6 +33,9 @@ if [ "$gc_rc" -ne 0 ]; then
   exit "$gc_rc"
 fi
 cat "$RICEMATH_ADA_BUILD/gnatcheck.msg"
+else
+  printf 'SKIPPED: gnatcheck\n'
+fi
 step "Ada: gnatprove level 2 silver on SPARK units"
 ada_step gnatprove -Pada/ricemath_ht_conv.gpr -j2 --level=2 --mode=silver \
   --warnings=error --checks-as-errors=on -u ricemath_ht_conv.adb
@@ -55,10 +59,14 @@ if (process.argv.includes("--run")) {
   process.stderr.write(result.stderr);
   process.exit(result.status ?? 1);
 }
+function realUtil(name) {
+  return spawnSync("/bin/sh", ["-c", `command -v ${name}`], { encoding: "utf8" }).stdout.trim();
+}
 function run(missing, failing) {
   const root = fs.mkdtempSync(join(tmpdir(), "htconv-ada-"));
   const bin = join(root, "bin");
   fs.mkdirSync(bin);
+  for (const util of ["mkdir", "grep", "cat"]) fs.symlinkSync(realUtil(util), join(bin, util));
   for (const tool of [...tools, "nice"]) {
     if (tool === missing) continue;
     const body = tool === "nice" ? 'shift 2; exec "$@"' : tool === failing ? "exit 17" : "exit 0";
@@ -88,6 +96,7 @@ test("gnatcheck exit 1 with a report file stops the step and prints the finding"
   const root = fs.mkdtempSync(join(tmpdir(), "htconv-ada-"));
   const bin = join(root, "bin");
   fs.mkdirSync(bin);
+  for (const util of ["mkdir", "grep", "cat"]) fs.symlinkSync(realUtil(util), join(bin, util));
   for (const tool of [...tools, "nice"]) {
     const body = tool === "nice" ? 'shift 2; exec "$@"'
       : tool === "gnatcheck" ? 'echo "a.adb:3:4: avoid goto statement" > "$RICEMATH_ADA_BUILD/gnatcheck.out"; exit 1' : "exit 0";
