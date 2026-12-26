@@ -3,6 +3,11 @@
 //! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
 //! fixture rows of the function), plus error-path checks over the same inputs.
 
+#![expect(
+    unused_qualifications,
+    reason = "the fin functions are called with their module path, as the spec names them"
+)]
+
 mod common;
 
 use ricemath_ht_conv::*;
@@ -1202,8 +1207,8 @@ fn fresh_uncertainty<T: Float>() {
         let got = call_u(base, &a, &s).unwrap();
         let want = call_new::<T>(base, "-", &a).unwrap().unwrap().value;
         assert_eq!(
-            got.value.to_bits(),
-            want.to_bits(),
+            got.value.to_f64().to_bits(),
+            want.to_f64().to_bits(),
             "{} {:?}",
             p.name,
             p.args
