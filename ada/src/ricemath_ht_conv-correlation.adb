@@ -246,8 +246,6 @@ package body Ricemath_Ht_Conv.Correlation is
          when others =>
             null;
       end case;
-      goto Skip;
-      <<Skip>>
       E := Zero;
       Nu :=
         (if Enc
