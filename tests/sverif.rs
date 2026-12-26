@@ -262,7 +262,11 @@ fn fresh_points_have_at_least_three_inputs() {
     for n in &names {
         let count = pts.iter().filter(|p| p.name == *n).count();
         // A function with no argument has one point.
-        let need = if *n == "zuber_large_plate_constant" { 1 } else { 3 };
+        let need = if *n == "zuber_large_plate_constant" {
+            1
+        } else {
+            3
+        };
         assert!(count >= need, "{n}: only {count} fresh points");
     }
 }
@@ -1841,8 +1845,14 @@ fn film_argument_order<T: Float>() {
     let (w, g) = (water::<T>(), T::from_f64(9.75));
     let (x, dt) = (T::ZERO, T::ZERO);
     assert_eq!(name_of(pc::nusselt_film_thickness(&w, g, x, dt)), "x");
-    assert_eq!(name_of(pc::nusselt_film_local_coefficient(&w, g, x, dt)), "x");
-    assert_eq!(name_of(pc::nusselt_film_condensation_plate(&w, g, x, dt)), "length");
+    assert_eq!(
+        name_of(pc::nusselt_film_local_coefficient(&w, g, x, dt)),
+        "x"
+    );
+    assert_eq!(
+        name_of(pc::nusselt_film_condensation_plate(&w, g, x, dt)),
+        "length"
+    );
 }
 
 #[test]
