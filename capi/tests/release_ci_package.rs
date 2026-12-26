@@ -44,7 +44,9 @@ fn native_musl_and_emulated_jobs_test_the_unpacked_package() -> std::io::Result<
     for name in ["native", "musl", "emulated"] {
         assert!(unpacked_package_steps(&text, name), "{name}");
     }
-    assert!(text.contains("LIB_CORE_PATCH: 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"'"));
+    assert!(text.contains(
+        "LIB_CORE_PATCH: 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"'"
+    ));
     Ok(())
 }
 
@@ -91,7 +93,10 @@ fn emulated_job_runs_cross_with_the_full_path_of_cross_toml() -> std::io::Result
         let table = format!("[target.{target}]\n");
         let at = cross.find(&table).unwrap_or(usize::MAX);
         assert_ne!(at, usize::MAX, "{target}");
-        let body = cross[at + table.len()..].split('[').next().unwrap_or_default();
+        let body = cross[at + table.len()..]
+            .split('[')
+            .next()
+            .unwrap_or_default();
         let native = target.starts_with("s390x") || target.starts_with("powerpc64le");
         assert_eq!(body.contains("runner = \"native\""), native, "{target}");
     }

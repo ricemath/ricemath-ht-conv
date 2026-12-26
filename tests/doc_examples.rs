@@ -418,7 +418,6 @@ fn guide_index_covers_readme_tasks() {
     }
 }
 
-
 #[test]
 fn nusselt_number_tube_bank_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_ht_conv::{
