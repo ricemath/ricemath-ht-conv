@@ -19,3 +19,4 @@
 - 2026-12-26T05:01:46Z launcher: no commit for 60 s; 1031 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, docs/worker-notes/demand-fd557a01d1ab41b29e1d6cd49518d1ac.md.
 - 2026-12-26T05:02:46Z launcher: no commit for 60 s; 1091 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, docs/worker-notes/demand-fd557a01d1ab41b29e1d6cd49518d1ac.md.
 - 2026-12-26T05:03:47Z launcher: no commit for 60 s; 1151 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, docs/worker-notes/demand-fd557a01d1ab41b29e1d6cd49518d1ac.md.
+- gate GREEN after prerequisite test update; committing
