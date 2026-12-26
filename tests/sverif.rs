@@ -1086,3 +1086,728 @@ fn zuber_constant_f32_rounds_once() {
     let w: f64 = phase_change::zuber_large_plate_constant();
     assert_eq!(a.to_bits(), <f32 as Float>::from_f64(w).to_bits());
 }
+
+// ---------------------------------------------------------------------------------------------
+// SVERIF-4: the families added since 2026-12-07 (statements D1.26 to D7.10 of docs/sverif/dod.md).
+
+use ricemath_ht_conv::phase_change::Saturation;
+
+fn is_new_family(name: &str) -> bool {
+    name.contains("fin_")
+        || name == "overall_surface_efficiency"
+        || [
+            "rohsenow_",
+            "zuber_",
+            "inclined_plate",
+            "nusselt_film",
+            "condensate_flow",
+            "film_reynolds",
+        ]
+        .iter()
+        .any(|p| name.starts_with(p))
+}
+
+/// The seven fluid properties of a row variant (`rl;rv;ml;kl;cpl;hfg;st`).
+fn sat<T: Float>(v: &str) -> Saturation<T> {
+    let f: Vec<T> = v
+        .split(';')
+        .map(|s| T::from_f64(s.parse::<f64>().unwrap()))
+        .collect();
+    Saturation {
+        liquid_density: f[0],
+        vapour_density: f[1],
+        liquid_viscosity: f[2],
+        liquid_conductivity: f[3],
+        liquid_heat_capacity: f[4],
+        latent_heat: f[5],
+        surface_tension: f[6],
+    }
+}
+
+fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
+    use ricemath_ht_conv::phase_change as pc;
+    Some(match name {
+        "straight_fin_efficiency_adiabatic_tip" => fin::straight_fin_efficiency_adiabatic_tip(a[0]),
+        "pin_fin_efficiency_adiabatic_tip" => fin::pin_fin_efficiency_adiabatic_tip(a[0]),
+        "straight_fin_efficiency_convective_tip" => {
+            fin::straight_fin_efficiency_convective_tip(a[0], a[1])
+        }
+        "pin_fin_efficiency_convective_tip" => fin::pin_fin_efficiency_convective_tip(a[0], a[1]),
+        "corrected_fin_length" => fin::corrected_fin_length(a[0], a[1]),
+        "overall_surface_efficiency" => fin::overall_surface_efficiency(a[0], a[1], a[2]),
+        "annular_fin_efficiency_adiabatic_tip" => {
+            fin::annular_fin_efficiency_adiabatic_tip(a[0], a[1])
+        }
+        "annular_fin_efficiency_convective_tip" => {
+            fin::annular_fin_efficiency_convective_tip(a[0], a[1], a[2])
+        }
+        "rohsenow_heat_flux" => pc::rohsenow_heat_flux(&sat(v), a[0], a[1], a[2], a[3]),
+        "rohsenow_excess_temperature" => {
+            pc::rohsenow_excess_temperature(&sat(v), a[0], a[1], a[2], a[3])
+        }
+        "zuber_large_plate_constant" => Ok(plain(pc::zuber_large_plate_constant())),
+        "zuber_critical_heat_flux" => pc::zuber_critical_heat_flux(&sat(v), a[0], a[1]),
+        "inclined_plate_gravity" => pc::inclined_plate_gravity(a[0], a[1]),
+        "nusselt_film_thickness" => pc::nusselt_film_thickness(&sat(v), a[0], a[1], a[2]),
+        "nusselt_film_local_coefficient" => {
+            pc::nusselt_film_local_coefficient(&sat(v), a[0], a[1], a[2])
+        }
+        "nusselt_film_condensation_plate" => {
+            pc::nusselt_film_condensation_plate(&sat(v), a[0], a[1], a[2])
+        }
+        "condensate_flow_per_width" => pc::condensate_flow_per_width(a[0], a[1], a[2], a[3]),
+        "film_reynolds_number" => pc::film_reynolds_number(a[0], a[1]),
+        _ => return None,
+    })
+}
+
+/// The `_u` form of a fin function at values `a` with standard deviations `s`.
+fn call_u<T: Float>(name: &str, a: &[T], s: &[T]) -> Result<Uncertain<T>, UncertainError> {
+    let m = |i: usize| Measured::new(a[i], s[i]).unwrap();
+    match name {
+        "straight_fin_efficiency_adiabatic_tip" => {
+            fin::straight_fin_efficiency_adiabatic_tip_u(m(0))
+        }
+        "pin_fin_efficiency_adiabatic_tip" => fin::pin_fin_efficiency_adiabatic_tip_u(m(0)),
+        "straight_fin_efficiency_convective_tip" => {
+            fin::straight_fin_efficiency_convective_tip_u(m(0), m(1))
+        }
+        "pin_fin_efficiency_convective_tip" => fin::pin_fin_efficiency_convective_tip_u(m(0), m(1)),
+        "corrected_fin_length" => fin::corrected_fin_length_u(m(0), m(1)),
+        "overall_surface_efficiency" => fin::overall_surface_efficiency_u(m(0), m(1), m(2)),
+        "annular_fin_efficiency_adiabatic_tip" => {
+            fin::annular_fin_efficiency_adiabatic_tip_u(m(0), m(1))
+        }
+        "annular_fin_efficiency_convective_tip" => {
+            fin::annular_fin_efficiency_convective_tip_u(m(0), m(1), m(2))
+        }
+        other => panic!("not a fin function: {other}"),
+    }
+}
+
+/// D2.34: the `_u` value has the bits of the plain call; the standard deviation is the
+/// first-order propagation that mpmath calculates from its own derivatives.
+fn fresh_uncertainty<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    let mut n = 0;
+    for p in points().into_iter().filter(|p| p.name.ends_with("_u")) {
+        let base = p.name.trim_end_matches("_u");
+        let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+        let s: Vec<T> = p
+            .variant
+            .trim_start_matches("sd=")
+            .split(';')
+            .map(|x| T::from_f64(x.parse::<f64>().unwrap()))
+            .collect();
+        let got = call_u(base, &a, &s).unwrap();
+        let want = call_new::<T>(base, "-", &a).unwrap().unwrap().value;
+        assert_eq!(
+            got.value.to_bits(),
+            want.to_bits(),
+            "{} {:?}",
+            p.name,
+            p.args
+        );
+        let sd = got.std_dev.to_f64();
+        assert!(
+            (sd - p.o).abs() <= 1024.0 * eps * p.scale,
+            "{} {:?}: std_dev {sd:e}, mpmath {:e}",
+            p.name,
+            p.args,
+            p.o
+        );
+        n += 1;
+    }
+    assert!(n >= 20, "only {n} uncertainty points");
+}
+
+#[test]
+fn fresh_uncertainty_f64() {
+    fresh_uncertainty::<f64>();
+}
+
+#[test]
+fn fresh_uncertainty_f32() {
+    fresh_uncertainty::<f32>();
+}
+
+#[test]
+fn fresh_points_cover_new_families() {
+    let names: std::collections::BTreeSet<String> = points().into_iter().map(|p| p.name).collect();
+    for want in [
+        "straight_fin_efficiency_adiabatic_tip",
+        "straight_fin_efficiency_convective_tip",
+        "pin_fin_efficiency_adiabatic_tip",
+        "pin_fin_efficiency_convective_tip",
+        "corrected_fin_length",
+        "overall_surface_efficiency",
+        "annular_fin_efficiency_adiabatic_tip",
+        "annular_fin_efficiency_convective_tip",
+        "rohsenow_heat_flux",
+        "rohsenow_excess_temperature",
+        "zuber_large_plate_constant",
+        "zuber_critical_heat_flux",
+        "inclined_plate_gravity",
+        "nusselt_film_thickness",
+        "nusselt_film_local_coefficient",
+        "nusselt_film_condensation_plate",
+        "condensate_flow_per_width",
+        "film_reynolds_number",
+    ] {
+        assert!(names.contains(want), "no fresh point for {want}");
+    }
+}
+
+fn name_of<T>(r: Out<T>) -> &'static str {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        Err(Error::NoValue { .. }) => "no_value",
+        Err(_) => "other",
+        Ok(_) => "ok",
+    }
+}
+
+fn val<T: Float>(r: Out<T>) -> f64 {
+    r.unwrap().value.to_f64()
+}
+
+/// D3.27 to D3.29: edges of the fin functions.
+fn fin_edges<T: Float>() {
+    let c = T::from_f64;
+    let bad = [T::NAN, c(f64::INFINITY), c(-1.0)];
+    let one_arg: [(&str, fn(T) -> Out<T>); 2] = [
+        ("straight", fin::straight_fin_efficiency_adiabatic_tip::<T>),
+        ("pin", fin::pin_fin_efficiency_adiabatic_tip::<T>),
+    ];
+    for (n, f) in one_arg {
+        assert_eq!(val(f(T::ZERO)), 1.0, "{n} ml=0");
+        for b in bad {
+            assert_eq!(name_of(f(b)), "ml", "{n}");
+        }
+        let big = val(f(c(1.0e10)));
+        assert!((big * 1.0e10 - 1.0).abs() < 1e-5, "{n} large ml: {big:e}");
+        assert!(matches!(name_of(f(T::MAX)), "ok" | "no_value"), "{n} MAX");
+        if let Ok(e) = f(T::MAX) {
+            assert!(e.value.to_f64() > 0.0 && e.value.to_f64().is_finite());
+        }
+    }
+    let two: [(&str, fn(T, T) -> Out<T>); 2] = [
+        ("straight", fin::straight_fin_efficiency_convective_tip::<T>),
+        ("pin", fin::pin_fin_efficiency_convective_tip::<T>),
+    ];
+    for (n, f) in two {
+        assert_eq!(val(f(T::ZERO, c(0.5))), 1.0, "{n} ml=0");
+        assert_eq!(val(f(T::ZERO, T::ZERO)), 1.0, "{n} both 0");
+        for b in bad {
+            assert_eq!(name_of(f(b, c(0.5))), "ml", "{n}");
+            assert_eq!(name_of(f(c(1.0), b)), "tip_parameter", "{n}");
+        }
+        assert_eq!(name_of(f(T::NAN, T::NAN)), "ml", "{n} order");
+        let big = val(f(c(1.0e10), c(0.5)));
+        assert!(big > 0.0 && big < 1e-9, "{n}: {big:e}");
+        assert!(matches!(name_of(f(T::MAX, T::MAX)), "ok" | "no_value"));
+    }
+    // Annular.
+    assert_eq!(
+        val(fin::annular_fin_efficiency_adiabatic_tip(c(2.0), c(2.0))),
+        1.0
+    );
+    assert_eq!(
+        val(fin::annular_fin_efficiency_convective_tip(
+            c(2.0),
+            c(2.0),
+            c(0.5)
+        )),
+        1.0
+    );
+    for (xi, xo) in [
+        (0.0, 1.0),
+        (-1.0, 1.0),
+        (f64::NAN, 1.0),
+        (f64::INFINITY, 2.0),
+    ] {
+        assert_eq!(
+            name_of(fin::annular_fin_efficiency_adiabatic_tip(c(xi), c(xo))),
+            "inner_mr",
+            "{xi}"
+        );
+    }
+    for xo in [0.5, f64::NAN, f64::INFINITY] {
+        assert_eq!(
+            name_of(fin::annular_fin_efficiency_adiabatic_tip(c(1.0), c(xo))),
+            "outer_mr",
+            "{xo}"
+        );
+    }
+    assert_eq!(
+        name_of(fin::annular_fin_efficiency_convective_tip(
+            c(1.0),
+            c(2.0),
+            c(-0.1)
+        )),
+        "tip_parameter"
+    );
+    for (xi, xo) in [(700.0, 1100.0), (1000.0, 1001.0), (90.0, 5000.0)] {
+        for b in [0.0, 0.5] {
+            let v = val(fin::annular_fin_efficiency_convective_tip(
+                c(xi),
+                c(xo),
+                c(b),
+            ));
+            assert!(v.is_finite() && v > 0.0 && v < 1.0, "{xi} {xo} {b}: {v:e}");
+        }
+    }
+    // Corrected length and surface efficiency.
+    assert_eq!(val(fin::corrected_fin_length(T::ZERO, c(0.25))), 0.25);
+    assert_eq!(val(fin::corrected_fin_length(c(2.0), T::ZERO)), 2.0);
+    assert_eq!(
+        name_of(fin::corrected_fin_length(c(-1.0), c(0.25))),
+        "length"
+    );
+    assert_eq!(
+        name_of(fin::corrected_fin_length(c(1.0), T::NAN)),
+        "area_over_perimeter"
+    );
+    assert_eq!(
+        val(fin::overall_surface_efficiency(c(0.5), T::ZERO, T::ONE)),
+        1.0
+    );
+    assert_eq!(
+        val(fin::overall_surface_efficiency(c(0.5), T::ONE, T::ONE)),
+        0.5
+    );
+    assert_eq!(
+        name_of(fin::overall_surface_efficiency(c(1.25), c(0.5), T::ONE)),
+        "fin_efficiency"
+    );
+    assert_eq!(
+        name_of(fin::overall_surface_efficiency(c(-0.25), c(0.5), T::ONE)),
+        "fin_efficiency"
+    );
+    assert_eq!(
+        name_of(fin::overall_surface_efficiency(c(0.5), c(2.0), T::ONE)),
+        "fin_area"
+    );
+    assert_eq!(
+        name_of(fin::overall_surface_efficiency(c(0.5), c(-1.0), T::ONE)),
+        "fin_area"
+    );
+    assert_eq!(
+        name_of(fin::overall_surface_efficiency(c(0.5), T::ZERO, T::ZERO)),
+        "total_area"
+    );
+    assert_eq!(
+        name_of(fin::overall_surface_efficiency(T::NAN, T::NAN, T::NAN)),
+        "fin_efficiency"
+    );
+}
+
+#[test]
+fn new_fin_edges() {
+    fin_edges::<f64>();
+    fin_edges::<f32>();
+}
+
+fn water<T: Float>() -> Saturation<T> {
+    let c = T::from_f64;
+    Saturation {
+        liquid_density: c(958.0),
+        vapour_density: c(0.5),
+        liquid_viscosity: c(2.75e-4),
+        liquid_conductivity: c(0.625),
+        liquid_heat_capacity: c(4224.0),
+        latent_heat: c(2.25e6),
+        surface_tension: c(0.0625),
+    }
+}
+
+/// Every phase-change function that takes a `Saturation`, as a closure of the fluid.
+fn fluid_calls<T: Float>(s: &Saturation<T>) -> Vec<(&'static str, Out<T>)> {
+    use ricemath_ht_conv::phase_change as pc;
+    let (g, a, b, d) = (
+        T::from_f64(9.75),
+        T::from_f64(0.0125),
+        T::ONE,
+        T::from_f64(8.0),
+    );
+    vec![
+        ("rohsenow_heat_flux", pc::rohsenow_heat_flux(s, g, a, b, d)),
+        (
+            "rohsenow_excess_temperature",
+            pc::rohsenow_excess_temperature(s, g, a, b, T::from_f64(1.0e5)),
+        ),
+        (
+            "zuber_critical_heat_flux",
+            pc::zuber_critical_heat_flux(s, g, a),
+        ),
+        (
+            "nusselt_film_thickness",
+            pc::nusselt_film_thickness(s, g, b, d),
+        ),
+        (
+            "nusselt_film_local_coefficient",
+            pc::nusselt_film_local_coefficient(s, g, b, d),
+        ),
+        (
+            "nusselt_film_condensation_plate",
+            pc::nusselt_film_condensation_plate(s, g, b, d),
+        ),
+    ]
+}
+
+/// D3.30 to D3.32: edges of the phase-change functions.
+fn phase_edges<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let c = T::from_f64;
+    for (n, r) in fluid_calls(&water::<T>()) {
+        assert!(r.is_ok(), "{n}: the reference fluid is valid");
+    }
+    let mut s = water::<T>();
+    s.vapour_density = s.liquid_density;
+    for (n, r) in fluid_calls(&s) {
+        assert_eq!(name_of(r), "liquid_density", "{n}: rl = rv");
+    }
+    s.vapour_density = s.liquid_density * c(2.0);
+    for (n, r) in fluid_calls(&s) {
+        assert_eq!(name_of(r), "liquid_density", "{n}: rl < rv");
+    }
+    // Each field that is 0, negative, NaN or infinite is an InvalidInput.
+    type Setter<T> = fn(&mut Saturation<T>, T);
+    let fields: [Setter<T>; 7] = [
+        |s, v| s.liquid_density = v,
+        |s, v| s.vapour_density = v,
+        |s, v| s.liquid_viscosity = v,
+        |s, v| s.liquid_conductivity = v,
+        |s, v| s.liquid_heat_capacity = v,
+        |s, v| s.latent_heat = v,
+        |s, v| s.surface_tension = v,
+    ];
+    for (i, set) in fields.iter().enumerate() {
+        for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            let mut s = water::<T>();
+            set(&mut s, c(bad));
+            let mut seen = 0;
+            for (n, r) in fluid_calls(&s) {
+                // A field that a function does not use is not checked by it.
+                if let Err(Error::InvalidInput { .. }) = r {
+                    seen += 1;
+                } else {
+                    assert!(r.is_ok(), "{n} field {i} = {bad}");
+                }
+            }
+            assert!(seen >= 1, "field {i} = {bad}: no function rejects it");
+        }
+    }
+    // Scalar arguments, in the order of the signature.
+    let w = water::<T>();
+    let (g, a, one) = (c(9.75), c(0.0125), T::ONE);
+    assert_eq!(
+        name_of(pc::rohsenow_heat_flux(&w, T::NAN, T::NAN, T::NAN, T::NAN)),
+        "g"
+    );
+    assert_eq!(
+        name_of(pc::rohsenow_heat_flux(&w, g, T::ZERO, T::NAN, T::NAN)),
+        "csf"
+    );
+    assert_eq!(
+        name_of(pc::rohsenow_heat_flux(&w, g, a, T::ZERO, T::NAN)),
+        "n"
+    );
+    assert_eq!(
+        name_of(pc::rohsenow_heat_flux(&w, g, a, one, T::ZERO)),
+        "delta_t"
+    );
+    assert_eq!(
+        name_of(pc::nusselt_film_thickness(&w, g, T::ZERO, T::ZERO)),
+        "x"
+    );
+    assert_eq!(
+        name_of(pc::nusselt_film_thickness(&w, g, one, c(-1.0))),
+        "delta_t"
+    );
+    assert_eq!(
+        name_of(pc::nusselt_film_thickness(&w, T::ZERO, T::ZERO, T::ZERO)),
+        "g"
+    );
+    let mut bad_fluid = water::<T>();
+    bad_fluid.vapour_density = c(2000.0);
+    assert_eq!(
+        name_of(pc::nusselt_film_thickness(
+            &bad_fluid,
+            T::ZERO,
+            T::ZERO,
+            T::ZERO
+        )),
+        "liquid_density",
+        "the fluid is checked before g"
+    );
+    // Film Reynolds number: 30 is in range, above 30 is flagged.
+    let at = pc::film_reynolds_number(c(7.5), T::ONE).unwrap();
+    assert_eq!(at.value.to_f64(), 30.0);
+    assert!(at.in_range(), "Re = 30 is inside");
+    let above = pc::film_reynolds_number(c(7.5) * (T::ONE + c(8.0) * T::EPSILON), T::ONE).unwrap();
+    assert!(above.value.to_f64() > 30.0);
+    assert!(!above.in_range(), "Re just above 30 is flagged");
+    let below = pc::film_reynolds_number(c(7.4), T::ONE).unwrap();
+    assert!(below.in_range());
+    assert_eq!(name_of(pc::film_reynolds_number(T::ZERO, T::ONE)), "flow");
+    assert_eq!(
+        name_of(pc::film_reynolds_number(T::ONE, T::ZERO)),
+        "liquid_viscosity"
+    );
+    // Inclined gravity.
+    assert_eq!(val(pc::inclined_plate_gravity(c(9.75), T::ZERO)), 9.75);
+    assert!(val(pc::inclined_plate_gravity(c(9.75), c(1.5707))) > 0.0);
+    assert_eq!(
+        name_of(pc::inclined_plate_gravity(
+            c(9.75),
+            c(core::f64::consts::FRAC_PI_2)
+        )),
+        "angle"
+    );
+    assert_eq!(
+        name_of(pc::inclined_plate_gravity(c(9.75), c(1.6))),
+        "angle"
+    );
+    assert_eq!(
+        name_of(pc::inclined_plate_gravity(c(9.75), T::NAN)),
+        "angle"
+    );
+    assert_eq!(
+        name_of(pc::inclined_plate_gravity(c(9.75), c(f64::INFINITY))),
+        "angle"
+    );
+    assert_eq!(name_of(pc::inclined_plate_gravity(T::ZERO, T::ZERO)), "g");
+    assert_eq!(name_of(pc::inclined_plate_gravity(T::NAN, T::NAN)), "g");
+}
+
+#[test]
+fn new_phase_change_edges() {
+    phase_edges::<f64>();
+    phase_edges::<f32>();
+}
+
+/// D4.25 to D4.30: properties of the fin and phase-change functions.
+fn new_properties<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    let c = T::from_f64;
+    let eps = T::EPSILON.to_f64();
+    let rel = |a: T, b: T| (a.to_f64() - b.to_f64()).abs() / b.to_f64().abs();
+    // Fins: in (0, 1], falling with ml; convective at most adiabatic; straight = pin.
+    let mut last = 1.0;
+    for i in 1..200 {
+        let ml = c(f64::from(i) * 0.05);
+        let a = val(fin::straight_fin_efficiency_adiabatic_tip(ml));
+        assert!(a > 0.0 && a <= 1.0 && a < last, "ml {i}: {a}");
+        last = a;
+        for b in [0.01, 0.3, 2.0] {
+            let v = val(fin::straight_fin_efficiency_convective_tip(ml, c(b)));
+            assert!(
+                v > 0.0 && v <= 1.0 && v <= a * (1.0 + 8.0 * eps),
+                "{i} {b}: {v} {a}"
+            );
+            let p = val(fin::pin_fin_efficiency_convective_tip(ml, c(b)));
+            assert_eq!(v, p, "straight = pin at ml {i}, b {b}");
+        }
+        assert_eq!(a, val(fin::pin_fin_efficiency_adiabatic_tip(ml)));
+    }
+    // Annular: tip 0 equals the adiabatic form; efficiency falls as the outer radius grows.
+    let mut last = 1.0;
+    for i in 1..40 {
+        let xo = c(1.0 + f64::from(i) * 0.25);
+        let a = val(fin::annular_fin_efficiency_adiabatic_tip(c(1.0), xo));
+        let z = val(fin::annular_fin_efficiency_convective_tip(
+            c(1.0),
+            xo,
+            T::ZERO,
+        ));
+        assert!((a - z).abs() <= 64.0 * eps * a, "tip 0 at {i}: {a} {z}");
+        assert!(
+            a > 0.0 && a <= 1.0 && a < last,
+            "outer {i}: {a} after {last}"
+        );
+        last = a;
+    }
+    // Overall surface efficiency lies between the fin efficiency and 1.
+    for e in [0.0, 0.25, 0.75, 1.0] {
+        for f in [0.0, 0.25, 0.5, 1.0] {
+            let v = val(fin::overall_surface_efficiency(c(e), c(f), T::ONE));
+            assert!(v >= e - 4.0 * eps && v <= 1.0 + 4.0 * eps, "{e} {f}: {v}");
+        }
+    }
+    // Rohsenow: q scales as dT^3 and the excess temperature is the inverse.
+    let s = water::<T>();
+    let (g, csf, n) = (c(9.75), c(0.0125), c(1.0));
+    for dt in [0.25, 3.0, 17.0, 60.0] {
+        let q = pc::rohsenow_heat_flux(&s, g, csf, n, c(dt)).unwrap().value;
+        let q2 = pc::rohsenow_heat_flux(&s, g, csf, n, c(2.0 * dt))
+            .unwrap()
+            .value;
+        assert!(rel(q2, q * c(8.0)) < 256.0 * eps, "cubic at {dt}");
+        let back = pc::rohsenow_excess_temperature(&s, g, csf, n, q)
+            .unwrap()
+            .value;
+        assert!(
+            rel(back, c(dt)) < 256.0 * eps,
+            "round trip at {dt}: {}",
+            back.to_f64()
+        );
+    }
+    // Zuber: linear in the constant, g^(1/4).
+    let z1 = pc::zuber_critical_heat_flux(&s, g, c(0.125)).unwrap().value;
+    let z2 = pc::zuber_critical_heat_flux(&s, g, c(0.25)).unwrap().value;
+    assert!(rel(z2, z1 * c(2.0)) < 16.0 * eps);
+    let z16 = pc::zuber_critical_heat_flux(&s, g * c(16.0), c(0.125))
+        .unwrap()
+        .value;
+    assert!(rel(z16, z1 * c(2.0)) < 256.0 * eps);
+    // Film identities.
+    for (x, dt) in [(0.0625, 2.0), (0.5, 8.0), (3.0, 30.0)] {
+        let d = pc::nusselt_film_thickness(&s, g, c(x), c(dt))
+            .unwrap()
+            .value;
+        let h = pc::nusselt_film_local_coefficient(&s, g, c(x), c(dt))
+            .unwrap()
+            .value;
+        let hm = pc::nusselt_film_condensation_plate(&s, g, c(x), c(dt))
+            .unwrap()
+            .value;
+        assert!(rel(d * h, s.liquid_conductivity) < 64.0 * eps, "d*h = kl");
+        assert!(
+            rel(hm, h * c(4.0) / c(3.0)) < 64.0 * eps,
+            "h_mean = 4/3 h(L)"
+        );
+        let flow = pc::condensate_flow_per_width(hm, c(dt), c(x), s.latent_heat)
+            .unwrap()
+            .value;
+        let re = pc::film_reynolds_number(flow, s.liquid_viscosity)
+            .unwrap()
+            .value;
+        assert!(
+            rel(re, c(4.0) * flow / s.liquid_viscosity) < 64.0 * eps,
+            "Re = 4 flow/ml"
+        );
+    }
+    // Inclined gravity falls with the angle.
+    let mut last = val(pc::inclined_plate_gravity(c(9.75), T::ZERO));
+    for i in 1..30 {
+        let v = val(pc::inclined_plate_gravity(c(9.75), c(f64::from(i) * 0.05)));
+        assert!(v < last, "angle step {i}");
+        last = v;
+    }
+}
+
+#[test]
+fn new_family_properties() {
+    new_properties::<f64>();
+    new_properties::<f32>();
+}
+
+/// D2.33, D3.33, D3.34, D4.31: batch calls.
+fn batch_checks<T: Float>() {
+    let c = T::from_f64;
+    for len in [0_usize, 1, 3, 4, 7, 8, 9, 17] {
+        let re: Vec<T> = (0..len)
+            .map(|i| c(1.0e3 * (1.0 + 3.0 * i as f64)))
+            .collect();
+        let pr: Vec<T> = (0..len).map(|i| c(0.5 + 0.25 * i as f64)).collect();
+        let fd: Vec<T> = (0..len).map(|i| c(0.01 + 0.0025 * i as f64)).collect();
+        let mut out = vec![Err(Error::NoValue { reason: "unset" }); len];
+        flat_plate_laminar_local_nusselt_batch(&re, &pr, &mut out).unwrap();
+        for i in 0..len {
+            assert_eq!(
+                out[i],
+                flat_plate_laminar_local_nusselt(re[i], pr[i]),
+                "plate {len} {i}"
+            );
+        }
+        richardson_number_batch(&re, &pr, &mut out).unwrap();
+        for i in 0..len {
+            assert_eq!(
+                out[i],
+                richardson_number(re[i], pr[i]),
+                "richardson {len} {i}"
+            );
+        }
+        petukhov_nusselt_batch(&re, &pr, &fd, &mut out).unwrap();
+        for i in 0..len {
+            assert_eq!(
+                out[i],
+                petukhov_nusselt(re[i], pr[i], fd[i]),
+                "petukhov {len} {i}"
+            );
+        }
+    }
+    // A bad lane stays in its lane.
+    let re = [c(1.0e4), T::NAN, c(2.0e4), T::ZERO, c(-1.0), c(3.0e4)];
+    let pr = [c(0.7); 6];
+    let mut out = vec![Err(Error::NoValue { reason: "unset" }); 6];
+    flat_plate_laminar_local_nusselt_batch(&re, &pr, &mut out).unwrap();
+    for i in 0..6 {
+        assert_eq!(
+            out[i],
+            flat_plate_laminar_local_nusselt(re[i], pr[i]),
+            "lane {i}"
+        );
+    }
+    assert!(out[0].is_ok() && out[1].is_err() && out[2].is_ok() && out[5].is_ok());
+    // A wrong length gives BatchError and writes nothing.
+    let sentinel = Err(Error::NoValue { reason: "unset" });
+    for (n_pr, n_out) in [(5, 6), (7, 6), (6, 5), (6, 7), (0, 6)] {
+        let mut out = vec![sentinel; n_out];
+        let prs = vec![c(0.7); n_pr];
+        let e = flat_plate_laminar_local_nusselt_batch(&re, &prs, &mut out).unwrap_err();
+        assert_eq!(e.expected, 6);
+        assert_eq!(e.found, if n_pr == 6 { n_out } else { n_pr });
+        assert!(out.iter().all(|o| *o == sentinel), "nothing is written");
+    }
+    let e = petukhov_nusselt_batch(&re, &pr, &pr[..2], &mut vec![sentinel; 6]).unwrap_err();
+    assert_eq!((e.expected, e.found), (6, 2));
+    assert!(!batch_kernel().is_empty());
+}
+
+#[test]
+fn new_batch_checks() {
+    batch_checks::<f64>();
+    batch_checks::<f32>();
+}
+
+/// D3.35 and D4.32: `Measured`, and the `_u` and `_propagate` forms of one fin function.
+#[test]
+fn measured_and_propagate() {
+    for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(matches!(
+            Measured::new(1.0_f64, bad),
+            Err(UncertainError::BadStdDev { .. })
+        ));
+    }
+    assert_eq!(Measured::new(2.0_f64, 0.0).unwrap().std_dev(), 0.0);
+    assert_eq!(Measured::exact(2.5_f32).std_dev(), 0.0);
+    assert_eq!(Measured::exact(2.5_f32).value(), 2.5);
+    let (x, sd) = ([1.5_f64, 0.25], [0.03125, 0.015625]);
+    let u = fin::straight_fin_efficiency_convective_tip_u(
+        Measured::new(x[0], sd[0]).unwrap(),
+        Measured::new(x[1], sd[1]).unwrap(),
+    )
+    .unwrap();
+    let p = fin::straight_fin_efficiency_convective_tip_propagate(&x, &sd, None).unwrap();
+    assert_eq!(u.value.to_bits(), p.output.value.to_bits());
+    assert_eq!(u.std_dev.to_bits(), p.output.std_dev.to_bits());
+    let id = [[1.0, 0.0], [0.0, 1.0]];
+    let q = fin::straight_fin_efficiency_convective_tip_propagate(&x, &sd, Some(&id)).unwrap();
+    assert!((q.output.std_dev - u.std_dev).abs() <= 1e-15 * u.std_dev);
+    for bad in [
+        [[1.0, 0.5], [0.25, 1.0]],
+        [[2.0, 0.0], [0.0, 1.0]],
+        [[1.0, 2.0], [2.0, 1.0]],
+    ] {
+        let r = fin::straight_fin_efficiency_convective_tip_propagate(&x, &sd, Some(&bad));
+        assert!(
+            matches!(r, Err(UncertainError::BadCorrelation { .. })),
+            "{bad:?}"
+        );
+    }
+    // Zero standard deviations: the value is still given, with std_dev 0.
+    let z = fin::straight_fin_efficiency_adiabatic_tip_u(Measured::exact(1.5_f64)).unwrap();
+    assert_eq!(z.std_dev, 0.0);
+}
