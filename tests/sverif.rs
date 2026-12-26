@@ -1182,7 +1182,11 @@ fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
 }
 
 /// The `_u` form of a fin function at values `a` with standard deviations `s`.
-fn call_u<T: Float + uncertain::MeasuredFloat>(name: &str, a: &[T], s: &[T]) -> Result<Uncertain<T>, UncertainError> {
+fn call_u<T: Float + uncertain::MeasuredFloat>(
+    name: &str,
+    a: &[T],
+    s: &[T],
+) -> Result<Uncertain<T>, UncertainError> {
     let m = |i: usize| Measured::new(a[i], s[i]).unwrap();
     match name {
         "straight_fin_efficiency_adiabatic_tip" => {
