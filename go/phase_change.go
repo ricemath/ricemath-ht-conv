@@ -42,7 +42,7 @@ func rohsenowFactor[T Float](f Saturation[T], g, csf, n T) (factor, scale T, err
 	if err != nil {
 		return 0, 0, err
 	}
-	if err = checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "latent_heat", "surface_tension", "g", "csf", "n"},
+	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "latent_heat", "surface_tension", "g", "csf", "n"},
 		[]T{f.LiquidViscosity, f.LiquidConductivity, f.LiquidHeatCapacity, f.LatentHeat, f.SurfaceTension, g, csf, n}); err != nil {
 		return 0, 0, err
 	}
