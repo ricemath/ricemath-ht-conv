@@ -17,18 +17,20 @@ include = [
     "/docs/guide/**",
     # Read by tests/validation_report.rs.
     "/docs/validation-report.json",
-    # Link targets of README.md and docs/guide, read by tests/doc_examples.rs
-    # (readme_and_guide_links_resolve).
-    "/docs/c-api.md", "/docs/excel-xll.md", "/docs/excel.md", "/docs/go.md", "/docs/matlab.md",
-    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
     "/spec/annulus.yaml", "/spec/cylinder_sphere.yaml", "/spec/enclosure.yaml",
     "/spec/flat_plate.yaml", "/spec/horizontal_plate.yaml", "/spec/internal_classic.yaml",
     "/spec/internal_laminar.yaml", "/spec/internal_turbulent.yaml", "/spec/natural_external.yaml",
     "/spec/tube_bank.yaml",
     # Scanned by tests/sverif.rs (no_ignore_or_skip_controls_in_test_sources needs > 50 files).
     "/python/tests/*.py",
-    # Run by tests/check_fn_docs.rs and tests/check_lints.rs.
-    "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
+    # Repository tests: they read files outside the package or start python3, node, git or a
+    # compiler, so the package leaves them out. tools/gate.sh still runs them in the repository.
+    "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_gate.rs", "!/tests/ada_user_page.rs",
+    "!/tests/check_fn_docs.rs", "!/tests/check_lints.rs", "!/tests/cobol_uncertain.rs",
+    "!/tests/htconv_uncertainty_docs.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/repo_doc_links.rs", "!/tests/uncertainty_scope_doc.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/wheels_manylinux.rs",
+    "!/tests/data/plain_api.txt", "!/tests/features/**",
 ]
 
 [patch.crates-io]

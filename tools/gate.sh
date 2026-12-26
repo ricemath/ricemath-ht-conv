@@ -322,9 +322,6 @@ FOLDERS = ("src/", "tests/", "examples/")
 # The extra paths of the include list in Cargo.toml (a path ending in / is a folder).
 EXTRA = (
     "docs/guide/", "docs/validation-report.json",
-    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py",
-    "docs/c-api.md", "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md",
-    "docs/perl.md", "docs/python.md", "docs/wasm.md",
     "spec/annulus.yaml", "spec/cylinder_sphere.yaml", "spec/enclosure.yaml",
     "spec/flat_plate.yaml", "spec/horizontal_plate.yaml", "spec/internal_classic.yaml",
     "spec/internal_laminar.yaml", "spec/internal_turbulent.yaml", "spec/natural_external.yaml",
@@ -372,6 +369,37 @@ if size > LIMIT:
     sys.exit(1)
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
+
+step "crates.io package: the unpacked package passes its own tests (no python3, node or git on PATH)"
+# The core crate 0.1.3 is not on crates.io yet and cargo ignores [patch.crates-io] of a packaged
+# manifest, so both cargo calls get the patch by --config. The copy of vendor/generated/num-core
+# into the unpacked folder is only for this test.
+PKG_PATCH='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+GATE_ROOT=$PWD
+rm -rf target/package
+cargo package --no-verify --allow-dirty --offline --config "$PKG_PATCH"
+set -- target/package/ricemath-ht-conv-*.crate
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one ricemath-ht-conv .crate file in target/package"
+PKG_TMP=$(mktemp -d "${TMPDIR:-/tmp}/htconv-package.XXXXXX")
+tar -xzf "$1" -C "$PKG_TMP"
+PKG_DIR=$(ls -d "$PKG_TMP"/ricemath-ht-conv-*/)
+mkdir -p "$PKG_DIR/vendor/generated"
+cp -R vendor/generated/num-core "$PKG_DIR/vendor/generated/num-core"
+mkdir "$PKG_TMP/bin"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool") || fail "required tool $tool is missing"
+  ln -s "$tool_path" "$PKG_TMP/bin/$tool"
+done
+(
+  cd "$PKG_DIR"
+  PATH="$PKG_TMP/bin" CARGO_TARGET_DIR="$GATE_ROOT/target/package-test" \
+    cargo test --offline --config "$PKG_PATCH" 2>&1 | tee "$PKG_TMP/test.log"
+  test "${PIPESTATUS[0]}" -eq 0
+) || fail "the unpacked package fails its own tests"
+PKG_RUN=$(grep -E '^test result: ok\. [0-9]+ passed' "$PKG_TMP/test.log" | awk '{n += $4} END {print n + 0}')
+[ "$PKG_RUN" -gt 0 ] || fail "the unpacked package ran no tests"
+echo "unpacked package: $PKG_RUN tests passed"
+rm -rf "$PKG_TMP"
 
 step "Ada: each C uncertainty form has an Ada form (standard-library check; a name printed fails the gate)"
 python3 -I tools/check_ada_uncertain_coverage.py capi/include/ricemath_ht_conv_uncertain.h ada
