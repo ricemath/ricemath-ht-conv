@@ -1,0 +1,2 @@
+- start: edit ci.yml on line, CHANGELOG line, check tests referencing old line
+- edited ci.yml + CHANGELOG; no test reads old line; running gate
