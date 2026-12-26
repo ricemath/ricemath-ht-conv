@@ -1,5 +1,0 @@
-- Task: change on: line in ci.yml to point-1 text; CHANGELOG line.
-- Review finding: gate-prerequisites.mjs edited outside scope. Restored base version (git show 1c996c35...).
-- Base test at line 543 asserts old 'on: [push, pull_request]'. With new ci.yml that test fails: 83 pass, 1 fail. Gate cannot be green.
-- Needs owner: allow .github/workflows/gate-prerequisites.mjs in packet scope (point 2 requires it). Filed NEEDS_OWNER.json.
-- Last line: stopped; no further edits.
