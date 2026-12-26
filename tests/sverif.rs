@@ -7,6 +7,15 @@
     unused_qualifications,
     reason = "the fin functions are called with their module path, as the spec names them"
 )]
+#![expect(
+    clippy::cognitive_complexity,
+    clippy::too_many_lines,
+    clippy::type_complexity,
+    clippy::cast_precision_loss,
+    clippy::items_after_statements,
+    clippy::needless_pass_by_value,
+    reason = "SVERIF probe tests list many edge cases in one function; small loop indices are cast"
+)]
 
 mod common;
 
