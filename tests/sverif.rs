@@ -1032,7 +1032,10 @@ fn every_public_function_has_a_precision_paragraph() {
         }
     }
     assert!(seen >= 60, "scan found only {seen} public functions");
-    assert!(missing.is_empty(), "F3: no Precision: paragraph: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "F3: no Precision: paragraph: {missing:?}"
+    );
 }
 
 /// The f32 call of a function that says "f64 with one rounding" equals the rounded f64 call
@@ -1046,7 +1049,9 @@ fn annular_fin_f32_rounds_once() {
         for &dx in &[0.0_f32, 0.001, 0.5, 4.0] {
             for &b in &tips {
                 let xo = xi + dx;
-                let a = annular_fin_efficiency_convective_tip(xi, xo, b).unwrap().value;
+                let a = annular_fin_efficiency_convective_tip(xi, xo, b)
+                    .unwrap()
+                    .value;
                 let w = annular_fin_efficiency_convective_tip(
                     f64::from(xi),
                     f64::from(xo),
@@ -1062,7 +1067,9 @@ fn annular_fin_f32_rounds_once() {
                 n += 1;
             }
         }
-        let a = annular_fin_efficiency_adiabatic_tip(xi, xi + 1.0).unwrap().value;
+        let a = annular_fin_efficiency_adiabatic_tip(xi, xi + 1.0)
+            .unwrap()
+            .value;
         let w = annular_fin_efficiency_adiabatic_tip(f64::from(xi), f64::from(xi) + 1.0)
             .unwrap()
             .value;
