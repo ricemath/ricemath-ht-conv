@@ -398,4 +398,108 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`: exit 0; the last 
 
 The grade is the lowest grade of the open findings (F3 and F4, grade C).
 
-SVERIF: C 2026-12-07 a0369184fe6f9545a3d00cbc370262bf0402cc13
+## Recheck 7 (SVERIF-4-RECHECK-4): all statements on the code of 2026-12-26
+
+Base commit 0f748c9cc1111acf22da5925102caa27e63d0c20. Date 2026-12-26. No line of `src/` or the other
+protected folders was changed. `docs/sverif/dod.md` has the new section "Scope added since 2026-12-07"
+with 41 statements (D1.26 to D1.32, D2.24 to D2.34, D3.27 to D3.36, D4.25 to D4.32, D5.14 to D5.16,
+D6.7 to D6.9, D7.8 to D7.10). Public names: 56 at a0369184fe6f, 83 at the base.
+
+### Commands
+
+- `cargo test --offline --test sverif`: 28 passed, 0 failed, 1 ignored (about 0.3 s). The ignored test
+  is `film_functions_name_x_before_delta_t` (F5); `-- --ignored` runs it and it fails
+  (`left: "delta_t"`, `right: "x"`).
+- `tools/sverif/fresh_points.py` (mpmath 1.4.1, 70 digits, no `ht`): 398 rows. 103 are new: 8 fin
+  functions (annular points up to `outer_mr` 1100, short annuli, large `ml`), 10 phase-change functions
+  (two fluids, film Reynolds number on both sides of 30, angle near pi/2) and first-order standard
+  deviations of the 8 fin `_u` forms (mpmath derivatives). The annular and straight values are each
+  checked inside the generator by a second method (base-normalised Bessel solution with the exact
+  integral of `x I0` and `x K0`; exponential form of tanh).
+- New tests: `fresh_points_f64`, `fresh_points_f32` (now with the new rows), `fresh_uncertainty_f64`,
+  `fresh_uncertainty_f32`, `fresh_points_cover_new_families`, `new_fin_edges`, `new_phase_change_edges`,
+  `new_family_properties`, `new_batch_checks`, `measured_and_propagate`. The old
+  `no_ignore_or_skip_controls_in_test_sources` now allows only `#[ignore = "F<n>"]`.
+- `first_invalid_argument_is_reported_first` skips the three `nusselt_film_*` functions (F5).
+
+### Findings of the last report, read again
+
+- **F1 remainder (B): still open.** D1.1 to D1.22 (signature inventory), D2.1 to D2.22 (branch inventory),
+  D3 and D4 partial rows and D5 audit are not proven complete. Nothing in this row closed them.
+- **F2: closed.** `dittus_boelter_f32_rounds_once` passes; two more inputs: the new f32 rows of
+  `fresh_points_f32` and `annular_fin_f32_rounds_once` (15 and more annular inputs) pass.
+- **F3: closed.** `every_public_function_has_a_precision_paragraph` passes; the two other inputs are
+  `annular_fin_f32_rounds_once` and `zuber_constant_f32_rounds_once`, and the new batch statement
+  D4.31 (`new_batch_checks`: f32 lanes equal the scalar f32 call for lengths 0 to 17). The mixed
+  `inclined_plate_gravity` has no one-rounding test; D2.30 values pass at 4 fresh points in both types.
+- **F4: closed.** PLAN.md lines 62 to 76 name the added families (rectangular duct, rough tubes, liquid
+  metals, mixed convection, `phase_change`, `fin`, `_u`/`_propagate`, batch, the language folders) as
+  present; the "still absent" list holds only impinging jets, fluid properties, units, calculator
+  pages, printed-table comparison and the platform matrix. The names were compared with `src/` and the
+  folder list of the repository root.
+- **F5 (C), open, new:** the film functions check `delta_t` before `x` (and `length`), against the
+  signature order. Input: `nusselt_film_thickness(water, 9.75, x = 0, delta_t = 0)`. Expected
+  `InvalidInput` naming `x`; found `delta_t`. Test: `film_functions_name_x_before_delta_t`.
+
+### Statement table
+
+| Ids | Result | Evidence / reason |
+|---|---|---|
+| D1.1 to D1.22 | SKIPPED | Signature and argument-order inventory of the 54 old spec functions is still not mapped statement by statement (F1). The gate compiles every function through the spec check. |
+| D1.23 | yes | Gate `check_specs`; unchanged. |
+| D1.24 | SKIPPED | Upstream documentation not available offline. |
+| D1.25 | yes | PLAN.md:62-76 groups, compared with `src/` (see F4). |
+| D2.1 to D2.22 | SKIPPED | Branch inventory (F1); fresh rows replay for all old functions (`fresh_points_f64`, `fresh_points_f32`). Not checked in this row beyond that replay. |
+| D2.23 | yes | `dittus_boelter_f32_rounds_once`. |
+| D3.1 to D3.3, D3.5 to D3.26 | SKIPPED | Partial checks pass (`edge_zero_subnormal_extreme_give_finite_or_error`, `range_endpoints_and_neighbours`, `discontinuities_pole_and_branch_switch`); not checked in this row for each old function. |
+| D3.4 | yes | `in_range` is used in `new_phase_change_edges` (Re = 30 inside, above flagged). |
+| D4.1 to D4.24 | SKIPPED | Not checked in this row; the gate runs the old property tests. |
+| D5.1 to D5.13 | SKIPPED | Not checked in this row; gate binding suites pass. |
+| D6.1, D6.2, D6.4, D6.5 | SKIPPED | Not checked in this row; gate doc checks pass. |
+| D6.3 | yes | F3 closed (above). |
+| D6.6 | yes | F4 closed (above). |
+| D7.1 to D7.3, D7.5 | SKIPPED | Not checked in this row; the gate runs `replay_guard` and the core build. |
+| D7.4 | yes | `no_ignore_or_skip_controls_in_test_sources` (only `#[ignore = "F5"]` is allowed). |
+| D7.6, D7.7 | yes | Gate: see the final gate below. |
+| D1.26 | yes | `tests/sverif.rs`: the 8 fin functions are called in `call_new` and `new_fin_edges` in f32 and f64, with the spec argument order. |
+| D1.27 | yes | `call_u` calls the 8 `_u` forms; `measured_and_propagate` calls `_propagate`. |
+| D1.28 | yes | `call_new` and `fluid_calls` call the 10 phase-change functions with `Saturation`. |
+| D1.29 | yes | `new_batch_checks` calls the 3 batch functions and `batch_kernel`. |
+| D1.30 | yes | `measured_and_propagate`; `in_range` in `new_phase_change_edges`. |
+| D1.31 | SKIPPED | Only the fin `_u`/`_propagate` pairs were checked (one pair run); the full inventory is not checked in this row. |
+| D1.32 | yes | PLAN.md:70-73 names `phase_change`, `fin`, `_u`/`_propagate` and batch forms as present. |
+| D2.24, D2.25 | yes | `fresh_points_f64/f32` rows of the straight and pin forms; `new_family_properties` (straight = pin). |
+| D2.26 | yes | `fresh_points_f64/f32`, 14 annular rows, outer radius to 1100. |
+| D2.27 | yes | `fresh_points_f64/f32` rows of `corrected_fin_length` and `overall_surface_efficiency`. |
+| D2.28, D2.29 | yes | Rows of the four boiling functions and `zuber_large_plate_constant` (pi/24 from mpmath). |
+| D2.30 | yes | 4 rows of `inclined_plate_gravity` (g cos(angle)). |
+| D2.31, D2.32 | yes | Rows of the three film functions, `condensate_flow_per_width`, `film_reynolds_number`. |
+| D2.33 | yes | `new_batch_checks`: lanes equal the scalar results (`assert_eq` on the whole result) for lengths 0 to 17. |
+| D2.34 | yes | `fresh_uncertainty_f64/f32`: bits of the value equal the plain call; standard deviation within 1024 eps of the mpmath derivative result (8 fin functions, one point each). Other modules not checked in this row. |
+| D3.27 | yes | `new_fin_edges`: ml = 0 gives 1; 1e10 gives 1/ml within 1e-5; MAX is finite or NoValue; NaN, infinity, negative name `ml`. |
+| D3.28 | yes | `new_fin_edges`: equal radii give 1; `inner_mr`, `outer_mr`, `tip_parameter` named in order; (700,1100), (1000,1001), (90,5000) finite in (0,1). |
+| D3.29 | yes | `new_fin_edges`: zero length, zero area, bad efficiency and areas named. |
+| D3.30 | no | F5: `x` before `delta_t` not kept by the film functions. Other fields and the order for the rest pass (`new_phase_change_edges`). |
+| D3.31 | yes | `new_phase_change_edges`: Re = 30 in range; above 30 flagged. |
+| D3.32 | yes | `new_phase_change_edges`: angle 0 and 1.57 accepted; pi/2, 1.6, NaN, infinity rejected. Negative angle not tested. |
+| D3.33, D3.34 | yes | `new_batch_checks`: `BatchError { expected, found }`, nothing written, bad lane stays in its lane. |
+| D3.35 | yes | `measured_and_propagate`. |
+| D3.36 | SKIPPED | Not checked in this row: no jump input of a `_u` function was run. |
+| D4.25, D4.26 | yes | `new_family_properties`. |
+| D4.27, D4.28, D4.29, D4.30 | yes | `new_family_properties`: cubic law, round trip, constant, g^(1/4), film identities, inclined decrease. |
+| D4.31 | yes | `new_batch_checks`. |
+| D4.32 | yes | `measured_and_propagate`: `_u` equals `_propagate`; identity matrix same; three bad matrices give `BadCorrelation`. |
+| D5.14 to D5.16 | SKIPPED | Not checked in this row: the bindings were not run here. The names exist in `capi`, `wasm`, `go`, `python` (`git grep`). |
+| D6.7 | yes | `every_public_function_has_a_precision_paragraph` and gate doc checks. |
+| D6.8, D6.9 | SKIPPED | Not checked in this row. |
+| D7.8 | yes | `tests/fin.rs`, `tests/phase_change.rs`, `tests/batch.rs` exist and pass in the gate. |
+| D7.9 | SKIPPED | Not checked in this row. |
+| D7.10 | yes | The only ignored test is `film_functions_name_x_before_delta_t` (F5); it fails when run with `--ignored`. |
+
+### Final gate and grade
+
+See the result line of the gate in the final message of the row. The grade is the lowest grade of the
+open findings: F5 (C) and F1 remainder (B) are open, so the grade is C. Statements of class D2 and D3
+that are SKIPPED stay as in earlier reports; no grade A is given.
+
+SVERIF: C 2026-12-26 0f748c9cc1111acf22da5925102caa27e63d0c20
