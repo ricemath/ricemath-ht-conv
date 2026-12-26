@@ -284,6 +284,11 @@ package body Ricemath_Ht_Conv.Fin is
      (Inner, Outer, Tip : U.Measured;
       Three             : Boolean;
       Corr              : U.Correlation;
+      Plain             : Estimate_Result) return U.Result;
+   function Equal_Radii_U
+     (Inner, Outer, Tip : U.Measured;
+      Three             : Boolean;
+      Corr              : U.Correlation;
       Plain             : Estimate_Result) return U.Result
    is
       Why : constant String := "the slope at equal radii is not calculated";

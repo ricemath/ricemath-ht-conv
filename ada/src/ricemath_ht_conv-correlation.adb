@@ -165,6 +165,7 @@ package body Ricemath_Ht_Conv.Correlation is
          when Mix       => "re_c",
          when others    => "");
    --  0: all inputs fit; 1, 2, 3: the first, second or third input is bad.
+   function Bad_Input (Id : Model; A, B, D : Real) return Natural;
    function Bad_Input (Id : Model; A, B, D : Real) return Natural is
       Ann : constant Boolean := Is_Annular (Id);
       Enc : constant Boolean := Is_Enclosure (Id);
@@ -183,6 +184,7 @@ package body Ricemath_Ht_Conv.Correlation is
       end if;
       return 0;
    end Bad_Input;
+   function Late_Flag (Id : Model; A, B, D : Real) return String;
    function Late_Flag (Id : Model; A, B, D : Real) return String is
    begin
       if Id = Wh and then not (D >= One and D <= C (3.2)) then
@@ -199,20 +201,19 @@ package body Ricemath_Ht_Conv.Correlation is
       end if;
       return "";
    end Late_Flag;
+   function Range_Flag (Id : Model; A, B, D, R : Real) return String;
    function Range_Flag (Id : Model; A, B, D, R : Real) return String is
       L : constant Bounds := Limits (Id);
    begin
       if not (R >= C (L (1)) and R <= C (L (2)))
-        or else (Id = Ca
-                 and then not ((B / (C (0.2) + B)) * A >= C (1.0E3)))
+        or else (Id = Ca and then not ((B / (C (0.2) + B)) * A >= C (1.0E3)))
         or else (Id = Mix and then not (A - D >= Zero))
         or else (Id = Lq and then A >= C (5.0E5))
       then
          return First_Name (Id);
       elsif not Is_Annular (Id)
         and then Id /= Fa
-        and then not (B >= C (L (3))
-                      and (L (4) = 0.0 or else B <= C (L (4))))
+        and then not (B >= C (L (3)) and (L (4) = 0.0 or else B <= C (L (4))))
       then
          return "pr";
       end if;
@@ -235,10 +236,13 @@ package body Ricemath_Ht_Conv.Correlation is
       case Bad_Input (Id, A, B, D) is
          when 1      =>
             return Bad (First_Name (Id), (if Ann or Enc then Nonneg else Pos));
+
          when 2      =>
             return Bad ("pr", Pos);
+
          when 3      =>
             return Bad (Third_Name (Id), (if Ann then Ratio else Pos));
+
          when others =>
             null;
       end case;
