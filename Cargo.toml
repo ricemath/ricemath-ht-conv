@@ -30,6 +30,7 @@ include = [
     "!/tests/htconv_uncertainty_docs.rs", "!/tests/plain_api_unchanged.rs",
     "!/tests/repo_doc_links.rs", "!/tests/uncertainty_scope_doc.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/wheels_manylinux.rs",
+    "!/tests/bibliography/**",
     "!/tests/data/plain_api.txt", "!/tests/features/**",
 ]
 
