@@ -62,6 +62,8 @@ use crate::uncertain::{Analysis, near, seed, uncertain_fn, uncertain_smooth};
 /// Validity: `re <= 2300`; extrapolations are flagged.
 /// At `d_over_l = 0`, this returns the fully developed limit `3.66`; the
 /// Sieder-Tate entry form has no positive value at that limit.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -112,6 +114,8 @@ pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>
 /// Validity: `re <= 2300`, `0.48 <= pr <= 16700`, `0.0044 <= viscosity_ratio <= 9.75`,
 /// and `Gz^(1/3) viscosity_ratio^0.14 >= 2`, where `Gz = (D/L) re pr` (flag `"gz"`).
 /// Extrapolations are flagged. Keep ratio units consistent; `d_over_l = 0` gives no value.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -171,6 +175,8 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 /// Inputs are dimensionless: finite `re > 0`, `pr > 0`, `d_over_l = D/L >= 0`.
 /// Validity: `re <= 2300` (flag `"re"`), `0.1 <= pr <= 1000` (flag `"pr"`).
 /// At `d_over_l = 0` the value is the fully developed limit `3.66`.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -226,6 +232,8 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 /// `0.005 < x < 0.03`, and `3.657 + 0.0499 Gz` otherwise.
 /// Pieces have small jumps. Validity: `re <= 2300`, extrapolation flagged as `"re"`.
 /// At `d_over_l = 0`, the fully developed value is `3.657` (`x = infinity`).
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -278,6 +286,8 @@ pub fn shah_entry_mean_nusselt_t<T: Float>(
 /// Use for fully developed laminar flow in a rectangular duct at constant wall temperature.
 /// `aspect` is the short side over the long side, finite and in `[0, 1]`. `Nu = h D / k` uses
 /// the hydraulic diameter of the duct.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -328,6 +338,8 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 /// Use for fully developed laminar flow in a rectangular duct with constant axial heat flux and
 /// constant peripheral wall temperature. `aspect` is the short side over the long side, finite
 /// and in `[0, 1]`. `Nu = h D / k` uses the hydraulic diameter of the duct.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -378,6 +390,8 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
 /// Use to get the length scale for `Re` and `Nu = h D / k` in a rectangular duct. `width` and
 /// `height` are finite and greater than 0, in the same length unit; the result has that unit.
 /// The order of `width` and `height` does not matter.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

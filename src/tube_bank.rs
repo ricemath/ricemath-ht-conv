@@ -114,6 +114,8 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// Validity: `10 <= re <= 2e6`, `0.7 <= pr <= 500`, and aligned `st_over_sl >= 0.7`;
 /// extrapolations are flagged. Do not use approach velocity to form `re`; get its multiplier
 /// from [`tube_bank_max_velocity_ratio`].
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -202,6 +204,8 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
 /// Choose aligned or staggered `layout`; `rows` is an integer count of at least 1.
 /// Intermediate counts use linear interpolation in the module's row table.
 /// The factor is 1 for `rows >= 20`; there is no validity-range flag or characteristic length.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -276,6 +280,8 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 /// For staggered tubes, `S_D/D = sqrt((S_L/D)^2 + (S_T/(2D))^2) > 1` is also required;
 /// touching or overlapping diagonal tubes are rejected. Keep pitch and diameter units consistent.
 /// The output is `V_max/V`; there is no validity range.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

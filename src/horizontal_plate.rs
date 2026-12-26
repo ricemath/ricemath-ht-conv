@@ -54,6 +54,8 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// `>= 0`. Works with `f32` and `f64`.
 /// Validity range: `1e4 <= ra <= 1e11`, else the flag `"ra"`.
 /// Common mistakes: basing `ra` on the side length, or choosing the wrong surface direction.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -107,6 +109,8 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 /// `>= 0`. Works with `f32` and `f64`.
 /// Validity range: `1e5 <= ra <= 1e10`, else the flag `"ra"`.
 /// Common mistakes: basing `ra` on the side length, or choosing the wrong surface direction.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

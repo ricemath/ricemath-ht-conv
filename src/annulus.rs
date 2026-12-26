@@ -63,6 +63,8 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 /// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
 /// Validity range: `1e2 <= Ra_c <= 1e7`, else the flag names `"ra"`.
 /// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -132,6 +134,8 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 /// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
 /// Validity range: `1e2 <= Ra_s <= 1e4`, else the flag names `"ra"`.
 /// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

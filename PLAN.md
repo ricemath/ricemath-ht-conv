@@ -59,10 +59,23 @@ Adjustments to the recommended scope and to the plan row (2026-12-01):
    `1e10`). The Churchill natural-convection sphere is the form `2 + 0.589 Ra^(1/4) / (...)^(4/9)`;
    `ht` has another form at a large `Ra` (11 of 30 route X values kept).
 
-Later, not in 0.1: non-circular ducts and the hydraulic diameter, rough tubes, liquid metals, mixed convection, impinging
-jets, property functions of fluids (the caller gives the groups), unit types, the Python package (its
-own repository), calculator pages, other languages, a comparison with printed tables, the
-platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
+Release 0.1, added later and still absent (compared with `src/` and the language folders on 2026-12-26):
+
+- In 0.1 (the scope above): the circular-tube, flat-plate, cylinder, sphere, tube-bank, natural-convection,
+  enclosure and annulus functions.
+- Added later, now in the library: the rectangular duct and its hydraulic diameter
+  (`rectangular_hydraulic_diameter`, `shah_london_rectangular_nusselt_t` and `_h1`), rough-tube friction
+  factors (`haaland_friction_factor`, `swamee_jain_friction_factor`, `colebrook_friction_factor`),
+  liquid-metal tube correlations (`seban_shimazaki_nusselt`, `skupinski_nusselt`, `lyon_nusselt`), mixed
+  convection (`mixed_convection_nusselt`, `richardson_number`), the heat-flux flat-plate forms, further
+  cylinder and natural-convection forms, boiling and film condensation (`phase_change`), fin efficiencies
+  (`fin`), uncertainty forms (`_u` and `_propagate`), batch forms, and the language folders (`capi/`,
+  `wasm/`, `python/`, `ada/`, `cobol/`, `csharp/`, `excel/`, `excel-xll/`, `fortran/`, `go/`, `java/`,
+  `matlab/`, `perl/`, `r/`) with the CI template and wheel jobs (`docs/ci-template.md`,
+  `docs/python-wheels.md`).
+- Still absent: impinging jets, property functions of fluids (the caller gives the groups), unit types,
+  calculator pages, a comparison with printed tables, and the full platform matrix of the owner decision
+  of 2026-11-28 (a row of its own).
 
 ## Design points
 
