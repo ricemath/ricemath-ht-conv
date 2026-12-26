@@ -8,6 +8,10 @@
 //! `variance = sum over i, j of g[i] g[j] u[i] u[j] r[i][j]`, with `u` the standard deviations
 //! and `r` the correlation matrix (the identity when none is given).
 //!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the
+//! shared types of `ricemath_core::measured`, so a measured value goes into the `_u` functions
+//! of every ricemath library with no conversion.
+//!
 //! A warning `near_limit` names the input when nominal +/- 2 standard deviations of it leaves
 //! the validity range, or when the nominal point is within 2 standard deviations of a seam of
 //! the formula whose step is small (a corner). At a jump the output is unavailable.
