@@ -15,6 +15,9 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-ht-conv = { path = "../.." }
 ricemath-ht-conv-capi = { path = "../../capi" }
+# Path dependency so that the source package (maturin sdist) carries the checked copy that the
+# [patch.crates-io] table below points at; the library itself uses it as `num_core`.
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [patch.crates-io]
