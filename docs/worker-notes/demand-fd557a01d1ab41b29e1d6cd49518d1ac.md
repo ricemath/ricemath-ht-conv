@@ -2,3 +2,4 @@
 - edited ci.yml + CHANGELOG; no test reads old line; running gate
 - updated gate-prerequisites.mjs old-line assertion; rerunning gate
 - 2026-12-26T04:46:35Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, docs/worker-notes/demand-fd557a01d1ab41b29e1d6cd49518d1ac.md.
+- 2026-12-26T04:47:37Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, docs/worker-notes/demand-fd557a01d1ab41b29e1d6cd49518d1ac.md.
