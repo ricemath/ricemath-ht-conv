@@ -10,16 +10,19 @@ holds `-`. Nothing is typed by hand: every value is computed here.
 """
 
 import importlib.util
+import operator
 import pathlib
 import struct
 import sys
 import types
-from typing import Any, SupportsAbs
+from typing import SupportsAbs, TypeAlias
+
+Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-DATE = "2026-12-06"
+DATE = "2026-12-26"
 FACTORS = [0.9731, 1.0123, 1.0371, 1.4137, 0.5129]
 SKIP = {"zukauskas_row_correction"}
 # Functions with their own generators (tools/oracle/gen_*.py): the oracle below is written here
@@ -82,7 +85,7 @@ EXTRA_MIXED = [
 ]
 EXTRA_ROWS = [3.0, 6.0, 8.0, 12.0, 17.0]
 # fmt: on
-_D: Any = None  # mpmath.mpf, set by extra_oracle
+_D: Dyn = None  # mpmath.mpf, set by extra_oracle
 
 
 def _fric(name: str, a: list) -> object:
@@ -182,7 +185,7 @@ def _kuehn(_name: str, a: list) -> object:
     return 2 / _MP.log1p(2 / (hi * (1 + (lo / hi) ** 15) ** (d(1) / 15)))
 
 
-_MP: Any = None  # mpmath module, set by extra_oracle
+_MP: Dyn = None  # mpmath module, set by extra_oracle
 _ORACLES = {
     "haaland_friction_factor": _fric,
     "colebrook_friction_factor": _fric,
@@ -266,6 +269,266 @@ def extra_rows(mp: types.ModuleType) -> list[list[str]]:
                 ["zukauskas_row_correction", layout, repr(n), *["-"] * 4, o, o, "-"]
             )
     return rows
+
+
+# Families added since 2026-12-07 (SVERIF-4): fin, phase change and the `_u` forms of the fins.
+# The oracle is written here from the spec formulas in mpmath (70 digits); no crate, no `ht`.
+# Inputs: in the range, near each range end and on both sides of a regime change (the film
+# Reynolds number 30; the short annulus; large `ml`). The inputs are rounded to f32.
+_FIN_ML = [0.0173, 0.93, 7.3, 211.0, 3.7e3]
+_FIN_B = [0.0, 0.0047, 0.19, 1.3, 11.0]
+_ANN = [
+    (0.0731, 0.0732), (0.37, 0.3711), (0.53, 1.9), (1.3, 3.7), (0.047, 5.3),
+    (23.0, 61.0), (730.0, 1100.0),
+]
+_ANN_B = [0.0, 0.037, 0.43, 3.1]
+_FLUID = (958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059)
+_FLUID_F = [(0.9731, 1.0371, 1.0123, 0.9731, 1.0371, 1.0123, 0.9731),
+            (1.0371, 0.5129, 1.4137, 1.0123, 0.9731, 1.0371, 1.4137),
+            (0.8137, 3.1, 0.7129, 1.2137, 1.0123, 0.9371, 0.5129)]
+_PH_G = [9.81, 3.71, 1.62]
+_PH_DT = [0.0173, 0.41, 3.7, 11.0, 37.0, 173.0]
+_PH_X = [0.0071, 0.093, 0.41, 1.3, 7.7]
+_PH_Q = [3.1e3, 7.7e4, 1.3e5, 9.1e5, 3.3e6]
+_PH_FLOW = [0.0037, 0.0173, 0.041, 0.0731, 0.31]
+_PH_ANGLE = [0.0, 0.41, 1.3, 1.5707]
+_UNC_SD = 0.0173
+
+
+FIN = "fin"
+ANNULAR = "annular"
+
+
+class FormsDifferError(ArithmeticError):
+    """Two independent forms of one oracle value differ."""
+
+    def __init__(self, kind: str) -> None:
+        """Name the kind of form."""
+        super().__init__(f"{kind} forms differ")
+
+
+def _fin_o(mp: Dyn, ml: Dyn, b: Dyn) -> Dyn:
+    """Straight and pin fin: tanh form, checked against the exponential form."""
+    if ml == 0:
+        return mp.mpf(1)
+    t = mp.tanh(ml)
+    o = (t + b) / ((1 + b * t) * (ml + b))
+    e = mp.exp(-2 * ml)
+    t2 = (1 - e) / (1 + e)
+    o2 = (t2 + b) / ((1 + b * t2) * (ml + b))
+    if abs(o - o2) > 1e-40 * abs(o):
+        raise FormsDifferError(FIN)
+    return o
+
+
+def _annular_o(mp: Dyn, xi: Dyn, xo: Dyn, b: Dyn, *, check: bool = True) -> Dyn:
+    """Annular fin: Bessel closed form, checked by quadrature of the base-normalised solution."""
+    c = mp.besselk(1, xo) - b * mp.besselk(0, xo)
+    d = mp.besseli(1, xo) + b * mp.besseli(0, xo)
+    slope = (d * mp.besselk(1, xi) - c * mp.besseli(1, xi)) / (
+        d * mp.besselk(0, xi) + c * mp.besseli(0, xi)
+    )
+    ideal = (xo * xo - xi * xi) / 2 + b * xo
+    o = xi * slope / ideal
+    if check and xo - xi > 1e-3 * xo:
+        a_coef = c / (c * mp.besseli(0, xi) + d * mp.besselk(0, xi))
+        b_coef = a_coef * d / c if c else None
+        if b_coef is not None:
+
+            def theta(x: Dyn) -> Dyn:
+                return a_coef * mp.besseli(0, x) + b_coef * mp.besselk(0, x)
+
+            # Integral of x theta over the side: int x I0 = x I1 and int x K0 = -x K1.
+            side = a_coef * (xo * mp.besseli(1, xo) - xi * mp.besseli(1, xi)) + b_coef * (
+                xi * mp.besselk(1, xi) - xo * mp.besselk(1, xo)
+            )
+            o2 = (side + b * xo * theta(xo)) / ideal
+            if abs(o - o2) > mp.mpf(10) ** -25 * abs(o):
+                raise FormsDifferError(ANNULAR)
+    return o
+
+
+def _phase_o(mp: Dyn, name: str, f: list, a: list) -> Dyn:
+    """Phase-change oracle: the spec formulas."""
+    rl, rv, ml, kl, cp, hfg, st = f
+    pr = cp * ml / kl
+    if name == "rohsenow_heat_flux":
+        g, csf, n, dt = a
+        return ml * hfg * mp.sqrt(g * (rl - rv) / st) * (cp * dt / (csf * hfg * pr**n)) ** 3
+    if name == "rohsenow_excess_temperature":
+        g, csf, n, q = a
+        base = ml * hfg * mp.sqrt(g * (rl - rv) / st)
+        return csf * hfg * pr**n / cp * (q / base) ** (mp.mpf(1) / 3)
+    if name == "zuber_critical_heat_flux":
+        g, const = a
+        return const * hfg * mp.sqrt(rv) * (st * g * (rl - rv)) ** (mp.mpf(1) / 4)
+    if name in {"nusselt_film_thickness", "nusselt_film_local_coefficient",
+                "nusselt_film_condensation_plate"}:
+        g, x, dt = a
+        d = (4 * ml * kl * dt * x / (g * rl * (rl - rv) * hfg)) ** (mp.mpf(1) / 4)
+        if name == "nusselt_film_thickness":
+            return d
+        return kl / d if name.endswith("coefficient") else mp.mpf(4) / 3 * kl / d
+    raise KeyError(name)
+
+
+def _unc_row(mp: Dyn, name: str, fn: Dyn, point: list[float]) -> list[str]:
+    """Row of a `_u` function: first-order standard deviation from mpmath derivatives."""
+    sds = [to_f32(v * _UNC_SD) for v in point]
+    am = [mp.mpf(v) for v in point]
+    total = mp.mpf(0)
+    for i in range(len(am)):
+
+        def fi(t: Dyn, index: int = i) -> Dyn:
+            aa = am.copy()
+            aa[index] = t
+            return fn(*aa)
+
+        total += (mp.diff(fi, am[i]) * mp.mpf(sds[i])) ** 2
+    sd = mp.sqrt(total)
+    cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
+    variant = "sd=" + ";".join(repr(v) for v in sds)
+    return [name + "_u", variant, *cells, mp.nstr(sd, 17), mp.nstr(sd, 17), "-"]
+
+
+def new_family_rows(mp: Dyn) -> list[list[str]]:
+    """Rows of the fin and phase-change functions and of the uncertainty of the fins."""
+    rows: list[list[str]] = []
+
+    def add(name: str, variant: str, point: list[float], o: Dyn) -> None:
+        cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
+        rows.append([name, variant, *cells, mp.nstr(o, 17), mp.nstr(o, 17), "-"])
+
+    _straight_pin_rows(mp, add)
+    _annular_rows(mp, add)
+    _surface_rows(mp, add)
+    _phase_rows(mp, add)
+    _film_rows(mp, add)
+    rows.extend(_unc_rows(mp))
+    return rows
+
+
+def _straight_pin_rows(mp: Dyn, add: Dyn) -> None:
+    """Straight and pin fin rows."""
+    d = mp.mpf
+    for k, ml in enumerate([0.0, *_FIN_ML]):
+        ml32 = to_f32(ml)
+        add("straight_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
+        if k % 2 == 0:
+            add("pin_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
+        for b in (_FIN_B[1 + k % 4],):
+            b32 = to_f32(b)
+            add("straight_fin_efficiency_convective_tip", "-", [ml32, b32],
+                _fin_o(mp, d(ml32), d(b32)))
+            if k % 2 == 1:
+                add("pin_fin_efficiency_convective_tip", "-", [ml32, b32],
+                    _fin_o(mp, d(ml32), d(b32)))
+
+
+def _annular_rows(mp: Dyn, add: Dyn) -> None:
+    """Annular fin rows."""
+    d = mp.mpf
+    for xi, xo in _ANN:
+        xi32, xo32 = to_f32(xi), to_f32(xo)
+        add("annular_fin_efficiency_adiabatic_tip", "-", [xi32, xo32],
+            _annular_o(mp, d(xi32), d(xo32), d(0)))
+        for b in (_ANN_B[1 + _ANN.index((xi, xo)) % 3],):
+            b32 = to_f32(b)
+            add("annular_fin_efficiency_convective_tip", "-", [xi32, xo32, b32],
+                _annular_o(mp, d(xi32), d(xo32), d(b32)))
+
+
+def _surface_rows(mp: Dyn, add: Dyn) -> None:
+    """Corrected length and overall surface efficiency rows."""
+    d = mp.mpf
+    for ln, ap in ((0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)):
+        ln32, ap32 = to_f32(ln), to_f32(ap)
+        add("corrected_fin_length", "-", [ln32, ap32], d(ln32) + d(ap32))
+    for eta, af, at in ((0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
+                        (1.0, 0.41, 0.77), (0.0, 0.53, 0.93), (0.83, 0.77, 0.77)):
+        e32, f32_, t32 = to_f32(eta), to_f32(af), to_f32(at)
+        add("overall_surface_efficiency", "-", [e32, f32_, t32],
+            1 - d(f32_) / d(t32) * (1 - d(e32)))
+
+
+def _phase_rows(mp: Dyn, add: Dyn) -> None:
+    """Phase-change rows: the variant is the seven fluid properties, rounded to f32."""
+    d = mp.mpf
+    fluids = [[to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F]
+    for fi, fl in enumerate(fluids[:2]):
+        variant = ";".join(repr(v) for v in fl)
+        fm = [d(v) for v in fl]
+        g = to_f32(_PH_G[fi])
+        for j in range(3):
+            dt = to_f32(_PH_DT[(j + fi) % 6])
+            csf = to_f32((0.013, 0.0071, 0.0173)[(j + fi) % 3])
+            n = to_f32((1.0, 1.7, 1.3)[j % 3])
+            q = to_f32(_PH_Q[(j + fi) % 5])
+            x = to_f32(_PH_X[(j + 2 * fi) % 5])
+            args = [d(g), d(csf), d(n), d(dt)]
+            add("rohsenow_heat_flux", variant, [g, csf, n, dt],
+                _phase_o(mp, "rohsenow_heat_flux", fm, args))
+            args = [d(g), d(csf), d(n), d(q)]
+            add("rohsenow_excess_temperature", variant, [g, csf, n, q],
+                _phase_o(mp, "rohsenow_excess_temperature", fm, args))
+            c = to_f32((0.131, 0.149, 0.09)[j % 3])
+            add("zuber_critical_heat_flux", variant, [g, c],
+                _phase_o(mp, "zuber_critical_heat_flux", fm, [d(g), d(c)]))
+            for nm in ("nusselt_film_thickness", "nusselt_film_local_coefficient",
+                       "nusselt_film_condensation_plate"):
+                add(nm, variant, [g, x, dt], _phase_o(mp, nm, fm, [d(g), d(x), d(dt)]))
+            flow = to_f32(_PH_FLOW[(j + fi) % 5])
+            add("film_reynolds_number", variant, [flow, fl[2]], 4 * d(flow) / d(fl[2]))
+
+
+def _film_rows(mp: Dyn, add: Dyn) -> None:
+    """Plate gravity, condensate flow and film Reynolds rows."""
+    d = mp.mpf
+    add("zuber_large_plate_constant", "-", [], mp.pi / 24)
+    for gv, ang in zip(_PH_G * 3, _PH_ANGLE, strict=False):
+        g32, a32 = to_f32(gv), to_f32(ang)
+        add("inclined_plate_gravity", "-", [g32, a32], d(g32) * mp.cos(d(a32)))
+    # Condensate flow: coefficient, delta T, length, latent heat.
+    for h, dt, ln, hfg in ((1.3e3, 3.7, 0.41, 2.257e6), (4.1e3, 11.0, 1.3, 2.4e6),
+                           (7.7e2, 0.41, 0.093, 1.9e6)):
+        p = [to_f32(v) for v in (h, dt, ln, hfg)]
+        add("condensate_flow_per_width", "-", p, d(p[0]) * d(p[1]) * d(p[2]) / d(p[3]))
+    # Film Reynolds number on both sides of 30 (flow = 30 ml/4 = 7.5 ml, ml = 2.8e-4).
+    ml0 = to_f32(2.8e-4)
+    for fac in (0.9, 0.999, 1.001, 1.1):
+        fl = to_f32(30 * ml0 / 4 * fac)
+        add("film_reynolds_number", "-", [fl, ml0], 4 * d(fl) / d(ml0))
+
+
+def _unc_rows(mp: Dyn) -> list[list[str]]:
+    """Uncertainty of the fin functions: variant `sd=...`, first-order standard deviation."""
+    d = mp.mpf
+    unc = [
+        (
+            "straight_fin_efficiency_adiabatic_tip",
+            lambda m: _fin_o(mp, m, d(0)),
+            [[0.31], [2.7], [7.3]],
+        ),
+        ("pin_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.93], [3.7]]),
+        ("straight_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
+         [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]]),
+        ("pin_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
+         [[0.93, 0.43], [3.7, 0.19]]),
+        ("corrected_fin_length", operator.add, [[0.37, 0.011], [1.3, 0.031]]),
+        ("overall_surface_efficiency", lambda e, af, at: 1 - af / at * (1 - e),
+         [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]]),
+        (
+            "annular_fin_efficiency_adiabatic_tip",
+            lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
+            [[0.37, 1.9], [1.3, 3.7]],
+        ),
+        (
+            "annular_fin_efficiency_convective_tip",
+            lambda xi, xo, b: _annular_o(mp, xi, xo, b, check=False),
+            [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]],
+        ),
+    ]
+    return [_unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc]
 
 
 def to_f32(v: float) -> float:
@@ -400,6 +663,7 @@ def main() -> None:
                 )
                 made += 1
     rows.extend(extra_rows(mp))
+    rows.extend(new_family_rows(mp))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (
         f"# generator: tools/sverif/fresh_points.py {DATE} "
