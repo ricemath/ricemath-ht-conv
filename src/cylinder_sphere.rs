@@ -67,6 +67,8 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// `re` (on the cylinder diameter) and `pr` are dimensionless, finite and `> 0`.
 /// Works with `f32` and `f64`. Validity range: `re * pr >= 0.2`, else the flag `"pe"`.
 /// Common mistakes: basing `re` on the radius or length, or ignoring the flag.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -126,6 +128,8 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
 /// finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range, flagged in this order: `1 <= re <= 1e6`, `0.7 <= pr <= 500`.
 /// Common mistakes: swapping `pr` and `pr_wall`, or expecting continuity at table bounds.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -195,6 +199,8 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
 /// Validity, flagged in order: `3.5 <= re <= 7.6e4`, `0.71 <= pr <= 380`,
 /// `1 <= viscosity_ratio <= 3.2`.
 /// Common mistake: passing `mu_wall / mu_free_stream` (the inverse ratio).
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -251,6 +257,8 @@ pub fn whitaker_sphere_nusselt<T: Float>(
 /// `re` is based on diameter; `pr` is dimensionless. Both must be finite and positive.
 /// Valid for `0.1 <= re <= 1e5`; extrapolation sets the `"re"` flag.
 /// Common mistake: using the radius for `re`.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
 /// [`Error::NoValue`] if the result is not finite and positive.
@@ -285,6 +293,8 @@ pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Erro
 /// Supports `f32` and `f64`. Ranges: `2e3 <= re <= 1.2e5`, `1 <= pr <= 7`;
 /// the first exceeded range sets `"re"` or `"pr"`.
 /// Common mistake: reversing the viscosity ratio.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
 /// [`Error::NoValue`] if the result is not finite and positive.
@@ -325,6 +335,8 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(
 /// `2e3 <= re <= 9e4`, `0.7 <= pr <= 176`; first exceeded range flags `"re"` or `"pr"`.
 /// Computes `6.5^-5 exp(-re/1000)` directly to avoid a growing exponential.
 /// Common mistake: ignoring the range flag when extrapolating.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
 /// [`Error::NoValue`] if the result is not finite and positive.

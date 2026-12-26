@@ -991,3 +991,90 @@ fn no_ignore_or_skip_controls_in_test_sources() {
     assert!(scanned > 50, "too few files scanned: {scanned}");
     assert!(hits.is_empty(), "ignore/skip controls: {hits:?}");
 }
+
+// ---- SVERIF-FIX-R4-1: D6.3 precision text and the f64-with-one-rounding functions ----
+
+/// F3 (D6.3): every public free function of `src/` has a `Precision:` paragraph in its doc.
+#[test]
+fn every_public_function_has_a_precision_paragraph() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+    let mut missing = Vec::new();
+    let mut seen = 0_usize;
+    for entry in std::fs::read_dir(dir).expect("src") {
+        let path = entry.expect("entry").path();
+        if path.extension().is_none_or(|e| e != "rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).expect("read");
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, l) in lines.iter().enumerate() {
+            let Some(rest) = l.strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            seen += 1;
+            let mut j = i;
+            let mut found = false;
+            while j > 0 {
+                let p = lines[j - 1].trim_start();
+                if !(p.starts_with("///") || p.starts_with("#[")) {
+                    break;
+                }
+                found |= p.contains("Precision:");
+                j -= 1;
+            }
+            if !found {
+                missing.push(format!("{}::{name}", path.display()));
+            }
+        }
+    }
+    assert!(seen >= 60, "scan found only {seen} public functions");
+    assert!(missing.is_empty(), "F3: no Precision: paragraph: {missing:?}");
+}
+
+/// The f32 call of a function that says "f64 with one rounding" equals the rounded f64 call
+/// at the same (f32-exact) inputs.
+#[test]
+fn annular_fin_f32_rounds_once() {
+    let grid = [0.2_f32, 0.5, 1.0, 1.5, 3.0];
+    let tips = [0.0_f32, 0.1, 2.0];
+    let mut n = 0;
+    for &xi in &grid {
+        for &dx in &[0.0_f32, 0.001, 0.5, 4.0] {
+            for &b in &tips {
+                let xo = xi + dx;
+                let a = annular_fin_efficiency_convective_tip(xi, xo, b).unwrap().value;
+                let w = annular_fin_efficiency_convective_tip(
+                    f64::from(xi),
+                    f64::from(xo),
+                    f64::from(b),
+                )
+                .unwrap()
+                .value;
+                assert_eq!(
+                    a.to_bits(),
+                    <f32 as Float>::from_f64(w).to_bits(),
+                    "{xi} {xo} {b}"
+                );
+                n += 1;
+            }
+        }
+        let a = annular_fin_efficiency_adiabatic_tip(xi, xi + 1.0).unwrap().value;
+        let w = annular_fin_efficiency_adiabatic_tip(f64::from(xi), f64::from(xi) + 1.0)
+            .unwrap()
+            .value;
+        assert_eq!(a.to_bits(), <f32 as Float>::from_f64(w).to_bits());
+    }
+    assert!(n > 0);
+}
+
+/// `pi/24` is evaluated in f64 and rounded once.
+#[test]
+fn zuber_constant_f32_rounds_once() {
+    let a: f32 = ricemath_ht_conv::phase_change::zuber_large_plate_constant();
+    let w: f64 = ricemath_ht_conv::phase_change::zuber_large_plate_constant();
+    assert_eq!(a.to_bits(), <f32 as Float>::from_f64(w).to_bits());
+}

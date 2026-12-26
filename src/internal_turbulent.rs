@@ -108,6 +108,8 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// Validity: `3000 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
 /// Supply the Darcy factor, not the Fanning factor; [`petukhov_friction_factor`] provides it.
 /// `re <= 1000` gives no positive value rather than an extrapolation.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -167,6 +169,8 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 /// Validity: `3000 <= re <= 5e6`; extrapolations are flagged.
 /// Do not substitute this Darcy factor directly into a formula expecting a Fanning factor;
 /// `0.790 ln(re) - 1.64 <= 0` gives no value.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -215,6 +219,8 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
 /// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
 /// extrapolations are flagged.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -262,6 +268,8 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 /// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
 /// finite and not negative. Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`;
 /// extrapolations are flagged.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -312,6 +320,8 @@ pub fn swamee_jain_friction_factor<T: Float>(
 /// extrapolations are flagged. Newton iteration solves
 /// `y + 2 ln(rr/3.7 + 2.51*y/re)/ln(10) = 0` from Haaland's `y`, stopping at
 /// `abs(dy) <= 4*EPSILON*y` within 50 steps. The result is a Darcy factor, not Fanning.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

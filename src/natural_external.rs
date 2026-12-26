@@ -46,6 +46,8 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// Use plate height for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e12`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -94,6 +96,8 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 /// Use plate height for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e9`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -144,6 +148,8 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 /// Use cylinder diameter for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e12`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -195,6 +201,8 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 /// Use sphere diameter for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e11`, `pr >= 0.7`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -243,6 +251,8 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// Use when `Ri` is near 1 and neither forced nor natural convection alone is enough. Get
 /// `nu_forced` and `nu_natural` for the same surface and length scale. Set `assisting` to
 /// `true` when buoyancy and the forced flow have the same direction, `false` otherwise.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -310,6 +320,8 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// Use to judge whether buoyancy matters in forced flow: `Ri` near 1 means mixed convection.
 /// `gr` is the Grashof number and `re` the Reynolds number, both with the same length scale and
 /// properties. Values outside the validity range are flagged.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -356,6 +368,8 @@ pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<
 /// `c = 0.9165 - 0.0043 sqrt(Pr) + 0.01333 ln(Pr) + 0.0004809/Pr`.
 /// Validity: `ra <= 1e12`, `0.01 <= pr <= 100`; extrapolations are flagged in that order.
 /// Spec and validation: `spec/natural_cylinders.yaml`.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -413,6 +427,8 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 /// `q = 0.1 cbrt(Ra)`, then `s = (p^15 + q^15)^(1/15)` and `Nu = 2/ln_1p(2/s)`.
 /// Scaling the power sum by its larger term avoids overflow at large Rayleigh numbers.
 /// Spec and validation: `spec/natural_cylinders.yaml`.
+/// Precision: every operation, including the coefficients and powers, runs in the type of the
+/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
