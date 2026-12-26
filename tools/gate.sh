@@ -50,6 +50,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "shared number crate copy matches its SNAPSHOT (standard library, with self-test)"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "no tracked scratch or build files (git ls-files; standard-library check with self-test)"
 python3 -I tools/check_tracked_artifacts.py --self-test
 python3 -I tools/check_tracked_artifacts.py
