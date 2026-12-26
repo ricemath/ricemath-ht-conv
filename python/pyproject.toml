@@ -54,5 +54,8 @@ python-source = "."
 python-packages = ["pyrmathhtconv"]
 features = ["pyo3/extension-module"]
 locked = true
-include = [{ path = "pyrmathhtconv/_lib/*", format = "wheel" }]
+include = [
+  { path = "pyrmathhtconv/_lib/*", format = "wheel" },
+  { path = "../vendor/generated/num-core/**/*", format = "sdist" },
+]
 exclude = ["pyrmathhtconv/__pycache__/**"]
