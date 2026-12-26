@@ -1,6 +1,0 @@
-HTCONV-SVERIF-4-RECHECK-4: fresh points, tests, report grade C, followups R5
-
-Gate is red: check_lints counts 7 expect attributes in tests/sverif.rs and ruff
-findings in tools/sverif/fresh_points.py.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
