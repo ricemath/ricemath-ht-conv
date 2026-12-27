@@ -1,5 +1,6 @@
 # Release notes
 
+- C library: the shared library names itself (`libricemath_ht_conv_capi.so` on Linux, `@rpath/libricemath_ht_conv_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. No function changes.
 - Licences: NOTICE ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py --write`; the gate runs `--check`). libm is MIT only, and NOTICE says so. The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE in its licences directory, and the gate compares them with the root files. No library function changes.
 - Ada: the gate now runs `gnatcheck` (it adds `$HOME/.local/opt/gnatcheck/gate-bin` to PATH, gives the rules file with a full path and prints the findings of `gnatcheck.out`); `ada/gnatcheck.rules` has the four rule names the tool knows, and `Evaluate` and `Annular_U` are divided into helpers (complexity 20 or less). No result changes.
 - Tests: `tests/bibliography/` (it runs `tools/bibliography.py`, which the package does not hold) is left out of the package, as the other repository tests are. The gate's package step fails when it finds that test in the package. `archive_scripts_pack_reproducibly` runs on Linux only, because the workflow runs its own scripts on each system. No library function changes.
