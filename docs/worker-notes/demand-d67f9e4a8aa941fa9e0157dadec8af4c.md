@@ -1,0 +1,2 @@
+- Plan: add pyright --verifytypes gate step, fix untyped public names in python/pyrmathhtconv, keep behaviour. Focus on pyright output first.
+- Changed functional IntEnum to class syntax in _functions.py; re-running pyright verifytypes.

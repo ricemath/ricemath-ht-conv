@@ -6,6 +6,13 @@ from ._native import LIB, ErrorDetail
 class HtconvError(Exception):
     """A C status with its argument position and core reason."""
 
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the error detail so subsequent calls cannot change it."""
         self.status, self.kind = status, LIB.rm_htconv_error_kind(status)
