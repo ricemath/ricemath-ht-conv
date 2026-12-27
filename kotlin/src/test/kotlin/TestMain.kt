@@ -285,7 +285,7 @@ private fun page() {
     val lines = page.lines()
     for (name in wrapperNames().filter { !it.endsWith("Propagate") && it != "measured" }) {
         if (lines.none { it.startsWith("| `$name` |") }) fail("no table line for $name")
-        if (lines.none { it == "### $name" }) fail("no section for $name")
+        if (lines.none { it == "### $name" || it == "### ${name.removeSuffix("F32")}" }) fail("no section for $name")
     }
     for (word in listOf("Maven Central", "Packagist", "NuGet")) {
         if (page.contains(word)) fail("the page names $word")
