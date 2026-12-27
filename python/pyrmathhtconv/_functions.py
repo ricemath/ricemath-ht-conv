@@ -18,8 +18,19 @@ class Estimate:
     out_of_range: str | None
 
 
-HeatFlow = IntEnum("HeatFlow", {"TO_FLUID": 0, "FROM_FLUID": 1})
-TubeLayout = IntEnum("TubeLayout", {"ALIGNED": 0, "STAGGERED": 1})
+class HeatFlow(IntEnum):
+    """Direction of heat flow between the wall and the fluid."""
+
+    TO_FLUID = 0
+    FROM_FLUID = 1
+
+
+class TubeLayout(IntEnum):
+    """Arrangement of tubes in a tube bank."""
+
+    ALIGNED = 0
+    STAGGERED = 1
+
 
 _RANGES = "re pr ra re_c viscosity_ratio h_over_l st_over_sl pe gz"
 RANGES = dict(enumerate([None, *_RANGES.split()])) | {255: "other"}

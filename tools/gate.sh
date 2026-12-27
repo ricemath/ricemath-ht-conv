@@ -653,6 +653,9 @@ if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/plannin
 fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
+step "Python: public types are complete (pyright --verifytypes, 100 percent)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (verifytypes is not skipped)"
+PYTHONPATH=python pyright --verifytypes pyrmathhtconv --ignoreexternal
 step "Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
