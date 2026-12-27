@@ -583,9 +583,10 @@ test("CI gate job marks the workspace as a safe directory", () => {
 
 test("gate setup installs no tool", () => {
   const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  for (const word of ["apt-get", "apt ", "sudo", "npm install", "pip", "go install", "rustup", "install ", "curl", "wget", "brew"]) {
-    assert.ok(!setup.includes(word), `setup must not run ${word}`);
-  }
+  assert.doesNotMatch(
+    setup,
+    /\b(apt-get|apt|sudo|npm|pip|pip3|go|rustup|curl|wget|brew|install)\b/,
+  );
   for (const line of setup.split("\n")) {
     if (/^\s*(#|$)/.test(line) || /^(set|cd|for|done|do|folder=)/.test(line.trim())) continue;
     assert.match(line.trim(), /^cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/, line);
@@ -600,15 +601,11 @@ test("setup fetches every Cargo.lock of the repository", () => {
   const bin = mkdtempSync(join(tmpdir(), "gate-setup-"));
   try {
     const log = join(bin, "calls.txt");
-    symlinkSync(process.execPath, join(bin, "node"));
     symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
-    symlinkSync(join(dirname(spawnSync("which", ["git"], { encoding: "utf8" }).stdout.trim())), join(bin, "git-dir"));
-    writeFileSync(join(bin, "git"), spawnSync("which", ["git"], { encoding: "utf8" }).stdout.trim() ? "" : "");
-    rmSync(join(bin, "git"), { force: true });
-    symlinkSync(spawnSync("which", ["git"], { encoding: "utf8" }).stdout.trim(), join(bin, "git"));
+    symlinkSync("/usr/bin/git", join(bin, "git"));
     writeFileSync(
       join(bin, "cargo"),
-      `#!${process.execPath}\nimport { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
+      `#!${process.execPath}\nrequire("node:fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
     );
     chmodSync(join(bin, "cargo"), 0o755);
     const result = spawnSync("/bin/bash", [join(repo, ".github/workflows/gate-setup.sh")], {
