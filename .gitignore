@@ -29,3 +29,7 @@ obj/
 
 # Octave session scratch: keep out of git.
 docs/scratch/octave-workspace
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

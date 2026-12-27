@@ -150,3 +150,7 @@ Use compact `Fault` results; `finish` writes the whole detail once, after panic 
 Write order: null checks, conversions, core call, outputs on success, detail, return code.
 The code identifies the C argument position; `field` gives the core input name.
 Each call in progress uses its own struct; there is no stored error state.
+
+## Language folders kotlin, php, swift and vb
+
+Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

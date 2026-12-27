@@ -13,14 +13,14 @@ LANGS = "**Languages:** " + " | ".join(
         ("R", "r/README.md"), ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md"),
     )
 )
@@ -39,6 +39,8 @@ TECH = "## Technical notes"
 LABELS = ("**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
 RUST_ONLY_MODULES: tuple[str, ...] = ()
 SPECIAL = ("functions.md", "under-construction.md")
+PREP = "<!-- package: in preparation -->"
+NEW_LANGUAGE_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 
 
 def key(text: str) -> str:
@@ -217,6 +219,8 @@ def check_page(text: str, name: str, names: list[str], plain: dict[str, str]) ->
         return faults
     if "## Release notes" not in text.splitlines():
         faults.append(f"{name}: '## Release notes' is missing")
+    if name in NEW_LANGUAGE_PAGES and PREP in text.splitlines():
+        return faults
     return faults + check_coverage(text, name, names, plain)
 
 
@@ -288,7 +292,8 @@ def run(root: Path) -> list[str]:
         faults += check_guide(root)
     plain = {k: p for k, p, _ in sections(text)}
     pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md", "r/README.md", "java/README.md", "csharp/README.md")]
+                               "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+                               *NEW_LANGUAGE_PAGES)]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for rel in COVERAGE_PAGES:
         page = root / rel
@@ -404,6 +409,9 @@ def self_test() -> None:
     assert check_terms(terminology.replace(
         'An <abbr title="A thin extra surface.">Fin</abbr>', "A Fin"))
     assert check_terms(terminology.replace('title="A thin extra surface."', 'title=""'))
+    prep = f"# Kotlin\n\n{LANGS}\n\n{PREP}\nText.\n\n## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
+    assert not check_page(prep, "kotlin/README.md", names, plain)
+    assert check_page(prep.replace(PREP, ""), "kotlin/README.md", names, plain)
     print("check_pages self-test ok")
 
 
