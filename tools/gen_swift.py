@@ -312,10 +312,10 @@ def prop_closure(decl: Decl, single: bool) -> str:
     for i, (ctyp, name) in enumerate(decl.params):
         if "*" not in ctyp:
             (before if i < first else after).append(f"{ident(name)}: {swift_type(ctyp)}(c)")
-    args = before + [f"values: x.map({real}.init)", f"stdDevs: s.map({real}.init)"] + after
+    args = before + [f"values: x.map {{ {real}($0) }}", f"stdDevs: s.map {{ {real}($0) }}"] + after
     return (f"{{ (x: [Double], s: [Double], c: Int64) throws -> (Double, Double, [Double]) in "
             f"let r = try {camel(base)}Propagate({', '.join(args)}); "
-            "return (Double(r.value), Double(r.stdDev), r.gradient.map(Double.init)) }")
+            "return (Double(r.value), Double(r.stdDev), r.gradient.map { Double($0) }) }")
 
 
 def plain_sections() -> dict[str, tuple[str, str]]:
