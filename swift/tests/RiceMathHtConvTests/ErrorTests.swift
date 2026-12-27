@@ -59,7 +59,7 @@ final class ErrorTests: XCTestCase {
     }
 
     func testHelperFunctionsOfTheLibrary() {
-        XCTAssertFalse(coreVersion().isEmpty)
+        XCTAssertFalse(version().isEmpty)
         XCTAssertEqual(errorKindName(257), "invalid_input")
         XCTAssertEqual(errorKind(257), 1)
         XCTAssertGreaterThan(zuberLargePlateConstant(), 0)
