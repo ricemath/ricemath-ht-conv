@@ -1,0 +1,4 @@
+- Plan: fix vulture bloat findings in python/pyrmathhtconv/_errors.py:14 and _functions.py:24,25,31,32 (unused variables) by removing or using them, without changing public names.
+- Then run pyright verifytypes and the python-related gate steps only.
+- Whitelisted the 5 public names in python/vulture_whitelist.py (public API, not deleted).
+- vulture on package: the 5 named findings no longer appear. Committing. Not run: full gate, pyright verifytypes (native lib not built here).
