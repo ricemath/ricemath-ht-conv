@@ -30,15 +30,12 @@ The package finds the library in this order: the file named by the environment v
 `RICEMATH_HT_CONV_LIB`, then the `lib/` folder of the package, then the system search path.
 When no place works, the exception names each place that it tried.
 
-PHP must allow FFI. The default value of `ffi.enable` is `preload`: it allows FFI only in a
-preload script, and the package cannot load the library in a web request. Choose one of two ways:
-
-- Set `ffi.enable=1` in `php.ini` (PHP-FPM or Apache) for a trusted server. In the command line,
-  run `php -d ffi.enable=1 your-script.php`.
-- Keep `ffi.enable=preload`, and name a preload script in `opcache.preload` that requires the
-  files of `php/src/` (`opcache.preload_user` must be set). The classes then load once at the start
-  of the server. FFI stays closed to the code of a request, so a call fails with the kind `Library`
-  until you set `ffi.enable=1`.
+PHP must allow FFI. The default value of `ffi.enable` is `preload`: PHP then allows FFI only in
+a preload script, and a web request cannot load the library. Set `ffi.enable=1` in `php.ini` (for
+PHP-FPM or Apache) on a trusted server. In the command line, run `php -d ffi.enable=1 script.php`.
+To save time on a web server, name a script in `opcache.preload` (and set `opcache.preload_user`)
+that requires the files of `php/src/`; the classes then load once when the server starts.
+The library opens at the first call in each worker.
 
 ## Example
 

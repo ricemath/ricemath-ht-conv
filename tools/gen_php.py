@@ -201,7 +201,7 @@ def method_propagate(fn: Func, php: str, count: int) -> str:
     """Write a method for a propagation call."""
     names = [p.name for p in fn.params]
     first, last = names.index("value"), names.index("out_grad")
-    before = [p for p in fn.params[:first]]
+    before = list(fn.params[:first])
     after = [p for p in fn.params[last + 1 :] if p.name != "detail"]
     fixed = before + after
     args = ["array $value", "array $stdDev"]
@@ -260,7 +260,7 @@ def read_functions_page() -> dict[str, Doc]:
         body = match[2]
 
         def field(label: str, body: str = body) -> str:
-            found = re.search(r"\*\*" + label + r":\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.S)
+            found = re.search(r"\*\*" + label + r":\*\*[ \t]*(.*?)(?=\n\s*\n|\Z)", body, re.DOTALL)
             return " ".join(found[1].split()) if found else ""
 
         docs[match[1]] = Doc(
@@ -307,7 +307,8 @@ def sections(funcs: list[Func], docs: dict[str, Doc]) -> str:
         doc = docs.get(base)
         if doc is None:
             continue
-        out.append(f"### {camel(base)}\n\n`HtConv::{camel(base)}`\n\n**In plain words:** {doc.plain}")
+        name = camel(base)
+        out.append(f"### {name}\n\n`HtConv::{name}`\n\n**In plain words:** {doc.plain}")
         out.append(f"**Inputs:** {doc.inputs}\n\n**Result:** {doc.result}\n\n"
                    f"**It fails when:** {doc.fails}\n")
     absent = sorted(n for n in docs if n not in names)
