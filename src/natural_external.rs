@@ -227,9 +227,9 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 ///
 /// # References
 ///
-/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Lienhard and Lienhard (2024), eq. (8.33), p. 433 (read directly).
 /// - Method inside the function: [docs/methods/natural_external.md#churchill_sphere_natural_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/natural_external.md#churchill_sphere_natural_nusselt).
-/// - Status: not complete: no source with a locator was read.
+/// - Status: not complete: differs from the source: the book has 0.492 (eq. 8.33, p. 433); the crate has 0.469.
 pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
