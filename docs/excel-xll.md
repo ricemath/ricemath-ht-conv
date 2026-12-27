@@ -111,7 +111,7 @@ There is no signing step or certificate.
 The XLL supports **64-bit x86 Excel for Windows desktop only**. It is not published and is not
 signed. The add-in is never code-signed.
 
-Build the XLL as shown below. Then follow these steps by hand on your computer.
+Build the XLL as shown above. Then follow these steps by hand on your computer.
 
 1. Copy `ricemath_htconv.xll` to a trusted folder
    on the Windows computer with 64-bit Excel. Keep it in that folder.
