@@ -201,7 +201,7 @@ def method_propagate(fn: Func, php: str, count: int) -> str:
     """Write a method for a propagation call."""
     names = [p.name for p in fn.params]
     first, last = names.index("value"), names.index("out_grad")
-    before = list(fn.params[:first])
+    before = fn.params[:first].copy()
     after = [p for p in fn.params[last + 1 :] if p.name != "detail"]
     fixed = before + after
     args = ["array $value", "array $stdDev"]
@@ -308,9 +308,10 @@ def sections(funcs: list[Func], docs: dict[str, Doc]) -> str:
         if doc is None:
             continue
         name = camel(base)
-        out.append(f"### {name}\n\n`HtConv::{name}`\n\n**In plain words:** {doc.plain}")
-        out.append(f"**Inputs:** {doc.inputs}\n\n**Result:** {doc.result}\n\n"
-                   f"**It fails when:** {doc.fails}\n")
+        head = f"### {name}\n\n`HtConv::{name}`\n\n**In plain words:** {doc.plain}"
+        tail = (f"**Inputs:** {doc.inputs}\n\n**Result:** {doc.result}\n\n"
+                f"**It fails when:** {doc.fails}\n")
+        out.extend((head, tail))
     absent = sorted(n for n in docs if n not in names)
     out.append("Not in this language: " + ", ".join(absent) + ".")
     return "\n\n".join(out)
