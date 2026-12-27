@@ -128,6 +128,7 @@ ending `Propagate`. The table and the sections up to the next heading are genera
 | `filmReynoldsNumber` | flow (no unit), liquid_viscosity (no unit) | see below | `Double`, `Float` |
 | `inclinedPlateGravity` | g (no unit), angle (no unit) | see below | `Double`, `Float` |
 | `zuberLargePlateConstant` | none | no unit | `Double`, `Float` |
+| `zuberLargePlateConstantF32` | none | no unit | `Double`, `Float` |
 | `version` | none | see below | `Double`, `Float` |
 | `errorKindName` | code (no unit) | see below | `Double`, `Float` |
 | `dittusBoelterNusselt` | re (no unit), pr (no unit), heat_flow (no unit) | no unit | `Double`, `Float`, `Measured` |
@@ -160,6 +161,7 @@ ending `Propagate`. The table and the sections up to the next heading are genera
 | `concentricSpheresConductivityRatio` | ra (no unit), pr (no unit), diameter_ratio (no unit) | see below | `Double`, `Float`, `Measured` |
 | `zukauskasTubeBankNusselt` | layout (no unit), re (no unit), pr (no unit), pr_wall (no unit), st_over_sl (no unit) | no unit | `Double`, `Float`, `Measured` |
 | `zukauskasRowCorrection` | layout (no unit), rows (no unit) | see below | `Double`, `Float` |
+| `zukauskasRowCorrectionF32` | layout (no unit), rows (no unit) | see below | `Double`, `Float` |
 | `tubeBankMaxVelocityRatio` | layout (no unit), st_over_d (no unit), sl_over_d (no unit) | see below | `Double`, `Float`, `Measured` |
 | `fandCylinderNusselt` | re (no unit), pr (no unit) | no unit | `Double`, `Float`, `Measured` |
 | `perkinsLeppertCylinderNusselt` | re (no unit), pr (no unit), viscosity_ratio (no unit) | no unit | `Double`, `Float`, `Measured` |

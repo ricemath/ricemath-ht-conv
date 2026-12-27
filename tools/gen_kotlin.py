@@ -327,13 +327,19 @@ def page_block(methods: list[Method]) -> str:
         if m.ret == "Uncertain":
             kinds.setdefault(m.name.removesuffix("Propagate"), set()).add("Uncertain")
     seen: set[str] = set()
+    doubled = {m.name for m in methods if m.ret == "Estimate"}
     for m in methods:
+        base = m.name.removesuffix("F32")
         plain = m.ret in {"Estimate", "EstimateF32", "double", "float", "String"}
-        if m.name in seen or not plain or m.name not in sections or m.ret.endswith("F32"):
+        if m.name in seen or not plain or (m.ret == "EstimateF32" and m.name in doubled):
+            continue
+        body = sections.get(m.name) or sections.get(base)
+        if body is None:
             continue
         seen.add(m.name)
-        rows.append(table_row(m, kinds.get(m.name, set()), sections[m.name]))
-        parts.append(section_text(m, sections[m.name]))
+        rows.append(table_row(m, kinds.get(m.name, set()), body))
+        if m.name in sections:
+            parts.append(section_text(m, body))
     head = ("| Function | Inputs with units | Result unit | Forms |\n|---|---|---|---|\n")
     return head + "".join(rows) + "\n" + absent + "\n\n" + "".join(parts)
 
