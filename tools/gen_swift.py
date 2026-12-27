@@ -62,8 +62,10 @@ def parse(text: str) -> list[Decl]:
             if arg in ("", "void"):
                 continue
             pair = re.fullmatch(r"(.*?)(\w+)", arg)
-            named = pair is not None and ("*" in pair[1] or " " in pair[1].strip())
-            params.append((pair[1].strip(), pair[2]) if named else (arg, f"value{index}"))
+            if pair is not None and pair[1].strip():
+                params.append((pair[1].strip(), pair[2]))
+            else:
+                params.append((arg, f"value{index}"))
         found.append(Decl(ret.strip(), cname, params, doc or ""))
     return found
 
@@ -124,9 +126,8 @@ def emit_plain(decl: Decl, single: bool) -> str:
     params = scalar_params(decl)
     sig = ", ".join(f"{ident(n)}: {swift_type(t)}" for t, n in params)
     args = "".join(f"{ident(n)}, " for _, n in params)
-    est, ctype = ("EstimateFloat", "rm_htconv_estimate_f32") if single else (
+    cls, ctype = ("EstimateFloat", "rm_htconv_estimate_f32") if single else (
         "Estimate", "rm_htconv_estimate")
-    cls = est
     return (
         f"/// {decl.doc}\n" if decl.doc else ""
     ) + (
@@ -164,7 +165,7 @@ def measured_names(single: bool) -> tuple[str, str, str, str]:
 def emit_measured(decl: Decl, single: bool) -> str:
     """Return the Swift source of a measured-number function."""
     _, base, _ = stem(decl.cname)
-    mtype, rtype, ctype, otype = measured_names(single)
+    mtype, rtype, _, otype = measured_names(single)
     sig, prep, args = [], [], []
     for ctyp, name in decl.params[:-2]:
         if "rm_measured" in ctyp:
@@ -193,7 +194,7 @@ def emit_propagate(decl: Decl, count: int, single: bool) -> str:
     rtype = "PropagationFloat" if single else "Propagation"
     pos = [i for i, (t, _) in enumerate(decl.params) if "*" not in t]
     first = next(i for i, (t, _) in enumerate(decl.params) if t.startswith("const") and "*" in t)
-    sig, before, after = [], [], []
+    before, after = [], []
     for i in pos:
         ctyp, name = decl.params[i]
         sig_item = f"{ident(name)}: {swift_type(ctyp)}"
@@ -296,11 +297,11 @@ def prop_closure(decl: Decl, single: bool) -> str:
     """Return the closure text that calls a propagate function."""
     _, base, _ = stem(decl.cname)
     real = "Float" if single else "Double"
-    fixed = [f"{ident(n)}: {swift_type(t)}(c)" for t, n in decl.params if "*" not in t]
     first = next(i for i, (t, _) in enumerate(decl.params) if "*" in t)
-    before = [f for f, (t, _) in zip(fixed, [p for p in decl.params if "*" not in p[0]])
-              if decl.params.index((t, _)) < first]
-    after = fixed[len(before):]
+    before, after = [], []
+    for i, (ctyp, name) in enumerate(decl.params):
+        if "*" not in ctyp:
+            (before if i < first else after).append(f"{ident(name)}: {swift_type(ctyp)}(c)")
     args = before + [f"values: x.map({real}.init)", f"stdDevs: s.map({real}.init)"] + after
     return (f"{{ x, s, c in let r = try {camel(base)}Propagate({', '.join(args)}); "
             "return (Double(r.value), Double(r.stdDev), r.gradient.map(Double.init)) }")
@@ -355,7 +356,7 @@ def table_rows(fams: dict[str, Family], meta: list[Decl], secs: dict) -> str:
             forms.append("not in this package")
         rows.append(f"| `{camel(base)}` | {inputs} | {result} | {', '.join(forms)} |")
     for decl in meta:
-        _, base, single = stem(decl.cname)
+        base = stem(decl.cname)[1]
         name = camel(base) + ("F32" if decl.ret == "float" else "")
         doc = clean(decl.doc) or "A helper of the C library."
         rows.append(f"| `{name}` | {'a code or note number' if decl.params else 'none'} | {doc} | none |")
