@@ -12,13 +12,29 @@ fn manifest() -> &'static Path {
 }
 
 fn shared_library() -> PathBuf {
-    // The test binary lives in target/<profile>/deps; the cdylib is in target/<profile>.
+    // The test binary lives in <target>/<profile>/build/<pkg>/<hash>/out; the cdylib is built
+    // into <target>/<profile>, which cargo test does not build for an integration test.
     let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe
-        .parent()
-        .and_then(Path::parent)
+    let (target_dir, release) = exe
+        .ancestors()
+        .find_map(|dir| match dir.file_name()?.to_str()? {
+            "debug" => Some((dir.parent()?, false)),
+            "release" => Some((dir.parent()?, true)),
+            _ => None,
+        })
         .expect("target profile folder");
-    let lib = profile_dir.join(SHORT);
+    let mut build = Command::new("cargo");
+    build
+        .args(["build", "--offline", "-p", "ricemath-ht-conv-capi", "--lib"])
+        .env("CARGO_TARGET_DIR", target_dir);
+    if release {
+        build.arg("--release");
+    }
+    let status = build.status().expect("cargo must run");
+    assert!(status.success(), "building the shared library failed");
+    let lib = target_dir
+        .join(if release { "release" } else { "debug" })
+        .join(SHORT);
     assert!(lib.exists(), "shared library not built: {}", lib.display());
     lib
 }
