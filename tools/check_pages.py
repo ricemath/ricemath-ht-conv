@@ -409,7 +409,8 @@ def self_test() -> None:
     assert check_terms(terminology.replace(
         'An <abbr title="A thin extra surface.">Fin</abbr>', "A Fin"))
     assert check_terms(terminology.replace('title="A thin extra surface."', 'title=""'))
-    prep = f"# Kotlin\n\n{LANGS}\n\n{PREP}\nText.\n\n## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
+    prep = (f"# Kotlin\n\n{LANGS}\n\n{PREP}\nText.\n\n## Release notes\n\n"
+            f"No release yet.\n\n{FOOTER}\n")
     assert not check_page(prep, "kotlin/README.md", names, plain)
     assert check_page(prep.replace(PREP, ""), "kotlin/README.md", names, plain)
     print("check_pages self-test ok")
