@@ -6,17 +6,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADERS = ("ricemath_htconv.h", "ricemath_ht_conv_uncertain.h", "ricemath_ht_conv_uncertain_calls.h")
+HEADERS = ("ricemath_htconv.h", "ricemath_ht_conv_uncertain.h",
+           "ricemath_ht_conv_uncertain_calls.h")
 SRC = ROOT / "swift/Sources/RiceMathHtConv"
 TABLE = ROOT / "swift/tests/RiceMathHtConvTests/GeneratedTable.swift"
 PAGE = ROOT / "swift/README.md"
 FUNCTIONS = ROOT / "docs/pages/functions.md"
 BANNER = "// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.\n"
 KEYWORDS = {"in", "is", "as", "do", "if", "for", "let", "var", "func", "self", "init", "default",
-            "case", "where", "repeat", "return", "is", "operator", "class", "struct", "enum"}
+            "case", "where", "repeat", "return", "operator", "class", "struct", "enum"}
 SWIFT_TYPES = {"double": "Double", "float": "Float", "int32_t": "Int32", "uint32_t": "UInt32"}
 DECL = re.compile(
-    r"(?:^/\* ([^\n]*?) \*/\n)?^((?:const )?\w+(?: \*)?) ?(rm_\w+)\(([^)]*)\);", re.M)
+    r"(?:^/\* ([^\n]*?) \*/\n)?^((?:const )?\w+(?: \*)?) ?(rm_\w+)\(([^)]*)\);", re.MULTILINE)
 
 
 @dataclass
@@ -39,7 +40,7 @@ class Family:
     propagate: dict[str, Decl]
 
 
-def camel(name: str, upper: bool = False) -> str:
+def camel(name: str, *, upper: bool = False) -> str:
     """Return the camel case of a snake case name."""
     parts = name.split("_")
     text = parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
@@ -120,16 +121,16 @@ def scalar_params(decl: Decl) -> list[tuple[str, str]]:
     return decl.params[:-2]
 
 
-def swift_name(decl: Decl, single: bool) -> str:
+def swift_name(decl: Decl, *, single: bool) -> str:
     """Return the Swift name of a plain function; a Float form with no real input needs a suffix."""
     base = stem(decl.cname)[1]
     real = any(t in ("double", "float") for t, _ in scalar_params(decl))
     return camel(base) + ("F32" if single and not real else "")
 
 
-def emit_plain(decl: Decl, single: bool) -> str:
+def emit_plain(decl: Decl, *, single: bool) -> str:
     """Return the Swift source of a plain function."""
-    _, base, _ = stem(decl.cname)
+    base = stem(decl.cname)[1]
     params = scalar_params(decl)
     sig = ", ".join(f"{ident(n)}: {swift_type(t)}" for t, n in params)
     args = "".join(f"{ident(n)}, " for _, n in params)
@@ -138,7 +139,7 @@ def emit_plain(decl: Decl, single: bool) -> str:
     return (
         f"/// {decl.doc}\n" if decl.doc else ""
     ) + (
-        f"public func {swift_name(decl, single)}({sig}) throws -> {cls} {{\n"
+        f"public func {swift_name(decl, single=single)}({sig}) throws -> {cls} {{\n"
         f"    var out = {ctype}()\n"
         "    var detail = rm_htconv_error_detail()\n"
         f"    let code = {decl.cname}({args}&out, &detail)\n"
@@ -150,7 +151,7 @@ def emit_plain(decl: Decl, single: bool) -> str:
 
 def emit_meta(decl: Decl) -> str:
     """Return the Swift source of a function without an output structure."""
-    _, base, _ = stem(decl.cname)
+    base = stem(decl.cname)[1]
     single = decl.ret == "float"
     name = camel(base) + ("F32" if single else "")
     sig = ", ".join(f"_ {ident(n)}: {swift_type(t)}" for t, n in decl.params)
@@ -162,17 +163,17 @@ def emit_meta(decl: Decl) -> str:
             f"    {decl.cname}({args})\n}}\n\n")
 
 
-def measured_names(single: bool) -> tuple[str, str, str, str]:
+def measured_names(*, single: bool) -> tuple[str, str, str, str]:
     """Return the Swift and C type names of the measured forms."""
     if single:
         return "MeasuredFloat", "MeasuredResultFloat", "rm_measured_f32", "rm_measured_out_f32"
     return "Measured", "MeasuredResult", "rm_measured", "rm_measured_out"
 
 
-def emit_measured(decl: Decl, single: bool) -> str:
+def emit_measured(decl: Decl, *, single: bool) -> str:
     """Return the Swift source of a measured-number function."""
-    _, base, _ = stem(decl.cname)
-    mtype, rtype, _, otype = measured_names(single)
+    base = stem(decl.cname)[1]
+    mtype, rtype, _, otype = measured_names(single=single)
     sig, prep, args = [], [], []
     for ctyp, name in decl.params[:-2]:
         if "rm_measured" in ctyp:
@@ -194,9 +195,9 @@ def emit_measured(decl: Decl, single: bool) -> str:
     )
 
 
-def emit_propagate(decl: Decl, count: int, single: bool) -> str:
+def emit_propagate(decl: Decl, count: int, *, single: bool) -> str:
     """Return the Swift source of a propagate function over arrays."""
-    _, base, _ = stem(decl.cname)
+    base = stem(decl.cname)[1]
     real = "Float" if single else "Double"
     rtype = "PropagationFloat" if single else "Propagation"
     pos = [i for i, (t, _) in enumerate(decl.params) if "*" not in t]
@@ -244,20 +245,20 @@ def wrapper_files(fams: dict[str, Family], meta: list[Decl]) -> dict[Path, str]:
     for base in sorted(fams):
         fam = fams[base]
         for key, decl in sorted(fam.plain.items()):
-            plain += emit_plain(decl, key == "f32")
+            plain += emit_plain(decl, single=key == "f32")
         for key, decl in sorted(fam.measured.items()):
-            measured += emit_measured(decl, key == "f32")
+            measured += emit_measured(decl, single=key == "f32")
         for key, decl in sorted(fam.propagate.items()):
             if input_count(fam):
-                propagate += emit_propagate(decl, input_count(fam), key == "f32")
+                propagate += emit_propagate(decl, input_count(fam), single=key == "f32")
     plain += "".join(emit_meta(d) for d in meta if len(d.params) <= 1)
     return {SRC / "GeneratedPlain.swift": plain, SRC / "GeneratedMeasured.swift": measured,
             SRC / "GeneratedPropagate.swift": propagate}
 
 
-def plain_closure(decl: Decl, single: bool) -> str:
+def plain_closure(decl: Decl, *, single: bool) -> str:
     """Return the closure text that calls a plain function with numbers and codes."""
-    _, base, _ = stem(decl.cname)
+    base = stem(decl.cname)[1]
     nums, ints, args = 0, 0, []
     for ctyp, name in scalar_params(decl):
         if ctyp in ("double", "float"):
@@ -267,7 +268,7 @@ def plain_closure(decl: Decl, single: bool) -> str:
             args.append(f"{ident(name)}: {swift_type(ctyp)}(i[{ints}])")
             ints += 1
     return (f"{{ (d: [Double], i: [Int64]) throws -> (Double, Int32) in "
-            f"let r = try {swift_name(decl, single)}({', '.join(args)}); "
+            f"let r = try {swift_name(decl, single=single)}({', '.join(args)}); "
             "return (Double(r.value), r.outOfRange) }")
 
 
@@ -289,23 +290,23 @@ def table_file(fams: dict[str, Family]) -> str:
         nums = sum(t == "double" for t, _ in scalar_params(d64))
         out += (f'    table["{base}"] = PlainEntry(numeric: {nums}, discrete: '
                 f"{len(scalar_params(d64)) - nums},\n"
-                f"        f64: {plain_closure(d64, False)},\n"
-                f"        f32: {plain_closure(d32, True)})\n")
+                f"        f64: {plain_closure(d64, single=False)},\n"
+                f"        f32: {plain_closure(d32, single=True)})\n")
     out += "    return table\n}\n\nfunc makePropagateTable() -> [String: PropagateEntry] {\n"
     out += "    var table: [String: PropagateEntry] = [:]\n"
     for base in sorted(fams):
         fam = fams[base]
         if "f64" in fam.propagate and "f32" in fam.propagate and input_count(fam):
             out += (f'    table["{base}"] = PropagateEntry(inputs: {input_count(fam)},\n'
-                    f"        f64: {prop_closure(fam.propagate['f64'], False)},\n"
-                    f"        f32: {prop_closure(fam.propagate['f32'], True)})\n")
+                    f"        f64: {prop_closure(fam.propagate['f64'], single=False)},\n"
+                    f"        f32: {prop_closure(fam.propagate['f32'], single=True)})\n")
     out += "    return table\n}\n\nlet plainTable = makePlainTable()\nlet propagateTable = makePropagateTable()\n"
     return out
 
 
-def prop_closure(decl: Decl, single: bool) -> str:
+def prop_closure(decl: Decl, *, single: bool) -> str:
     """Return the closure text that calls a propagate function."""
-    _, base, _ = stem(decl.cname)
+    base = stem(decl.cname)[1]
     real = "Float" if single else "Double"
     first = next(i for i, (t, _) in enumerate(decl.params) if "*" in t)
     before, after = [], []
@@ -329,7 +330,7 @@ def plain_sections() -> dict[str, tuple[str, str]]:
 
 def field(body: str, label: str) -> str:
     """Return the text after a bold label of a section."""
-    match = re.search(r"\*\*" + label + r":\*\*(.*?)(?=\n\*\*[A-Z]|\Z)", body, re.S)
+    match = re.search(r"\*\*" + label + r":\*\*(.*?)(?=\n\*\*[A-Z]|\Z)", body, re.DOTALL)
     return match[1].strip() if match else ""
 
 
@@ -370,7 +371,8 @@ def table_rows(fams: dict[str, Family], meta: list[Decl], secs: dict) -> str:
         base = stem(decl.cname)[1]
         name = camel(base) + ("F32" if decl.ret == "float" else "")
         doc = clean(decl.doc) or "A helper of the C library."
-        rows.append(f"| `{name}` | {'a code or note number' if decl.params else 'none'} | {doc} | none |")
+        inputs = "a code or note number" if decl.params else "none"
+        rows.append(f"| `{name}` | {inputs} | {doc} | none |")
     return "\n".join(rows)
 
 
@@ -384,10 +386,10 @@ def section_text(fams: dict[str, Family], secs: dict) -> str:
             continue
         plain = " ".join(field(body, "In plain words").split())
         out.append(f"### {camel(name)}\n\n`{signature(fam)}`\n\n**In plain words:** {plain}\n")
-        for label in ("Inputs", "Result", "It fails when"):
-            out.append(f"**{label}:** {field(body, label)}\n")
+        out.extend(f"**{label}:** {field(body, label)}\n"
+                   for label in ("Inputs", "Result", "It fails when"))
     note = "Not in this language: " + ", ".join(absent) + "\n" if absent else ""
-    return "\n".join(out) + ("\n" + note if note else "")
+    return "\n".join([*out, "\n" + note] if note else out)
 
 
 def update_page(text: str, blocks: dict[str, str]) -> str:
