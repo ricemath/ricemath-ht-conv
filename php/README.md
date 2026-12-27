@@ -2,8 +2,124 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-ht-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-ht-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-ht-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-ht-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-ht-conv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-ht-conv/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-ht-conv/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-ht-conv/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-ht-conv/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-ht-conv/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-ht-conv/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-ht-conv/blob/main/cobol/README.md)
 
-<!-- BEGIN-BODY -->
+This package lets a PHP program estimate how well heat moves between a surface and a fluid.
+Use it to size pipes, heaters, and coolers. Supply the flow, fluid, and shape numbers.
+Each result holds a value and a flag for inputs outside the useful range of the formula.
+Most inputs and results have no unit. Geometry inputs use the same length unit throughout.
+The package is a thin layer of PHP over the C library of this project. It uses the FFI extension.
+
+## Install
+
+You need PHP 8.2 or later with the `ffi` extension, and a Rust toolchain to build the C library.
+
+1. Copy the `php/` folder of this repository into your project.
+2. Build the C library with cargo: `cargo build --release -p ricemath-ht-conv-capi`.
+3. Copy `target/release/libricemath_ht_conv_capi.so` (on macOS, the `.dylib` file) into the `lib/`
+   folder of the copied `php/` folder.
+4. Add a Composer path repository to the `composer.json` of your project. Set `url` to the copied
+   folder, then require the package `ricemath/ht-conv`.
+
+```json
+{
+    "repositories": [{ "type": "path", "url": "vendor-local/ht-conv" }],
+    "require": { "ricemath/ht-conv": "*" }
+}
+```
+
+The package finds the library in this order: the file named by the environment variable
+`RICEMATH_HT_CONV_LIB`, then the `lib/` folder of the package, then the system search path.
+When no place works, the exception names each place that it tried.
+
+PHP must allow FFI. The default value of `ffi.enable` is `preload`: it allows FFI only in a
+preload script, and the package cannot load the library in a web request. Choose one of two ways:
+
+- Set `ffi.enable=1` in `php.ini` (PHP-FPM or Apache) for a trusted server. In the command line,
+  run `php -d ffi.enable=1 your-script.php`.
+- Keep `ffi.enable=preload`, and name a preload script in `opcache.preload` that requires the
+  files of `php/src/` (`opcache.preload_user` must be set). The classes then load once at the start
+  of the server. FFI stays closed to the code of a request, so a call fails with the kind `Library`
+  until you set `ffi.enable=1`.
+
+## Example
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use RiceMath\HtConv\HtConv;
+use RiceMath\HtConv\HtConvException;
+use RiceMath\HtConv\Measured;
+
+require_once 'vendor/autoload.php';
+
+$estimate = HtConv::dittusBoelterNusselt(10000.0, 0.7, 0);
+printf("Nu = %.4f, out of range = %d\n", $estimate->value, $estimate->outOfRange);
+
+$measured = HtConv::dittusBoelterNusseltU(new Measured(10000.0, 100.0), new Measured(0.7, 0.01), 0);
+printf("Nu = %.4f +- %.4f, note: %s\n", $measured->value, $measured->stdDev, $measured->noteText);
+
+try {
+    HtConv::colburnNusselt(-1.0, 0.7);
+} catch (HtConvException $error) {
+    printf("%s in %s: %s (code %d)\n", $error->kind->name, $error->field, $error->reason, $error->getCode());
+}
+```
+
+Output:
+
+```text
+Nu = 31.6058, out of range = 0
+Nu = 31.6058 +- 0.3107, note: near_limit: input 0
+InvalidInput in re: must be finite and greater than 0 (code 257)
+```
+
+## Results and errors
+
+Each call with plain numbers returns `Estimate`: the readonly properties `value` (float) and
+`outOfRange` (int). Range codes: 0 means in range; 1 `re`; 2 `pr`; 3 `ra`; 4 `re_c`;
+5 `viscosity_ratio`; 6 `h_over_l`; 7 `st_over_sl`; 8 `pe`; 9 `gz`; 255 means another input name.
+A code that is not 0 is a warning on a value that was computed.
+
+The suffix `F32` on the name of a call selects single precision (C `float`). PHP numbers are
+always `double`; the library rounds each input to `float`.
+
+For `heatFlow`, pass 0 when the wall heats the fluid and 1 when it cools the fluid.
+For `layout`, pass 0 for aligned tubes and 1 for staggered tubes.
+For `assisting`, pass 0 for opposing flow and 1 for assisting flow.
+
+A rejected call throws `HtConvException`. Read `$error->kind`: a value of the enum `ErrorKind`
+(`InvalidInput`, `NoValue`, `OutOfRange`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`,
+`BadCorrelation`; `BadArgument` for a wrong PHP argument; `Library` when the library does not load).
+`$error->getCode()` is the C code. The properties `field` and `reason` tell which input
+failed and why. The properties `set`, `expected`, `found`, `index`, `expectedValue` and
+`foundValue` copy the detail of the C library. The mask `set` tells which of them are valid:
+1 `expected`, 2 `found`, 4 `index`, 8 `expectedValue`, 16 `foundValue`. The integer fields hold
+the unsigned 64-bit patterns of C. A call never returns a status code.
+
+## Uncertainty propagation
+
+Some calls take a standard deviation with each input. The suffix `U` names the call with
+`Measured` inputs, for example `dittusBoelterNusseltU(Measured $re, Measured $pr, int $heatFlow)`.
+It returns `MeasuredOut` with the properties `value`, `stdDev`, `note` and `noteText`.
+A note of 0 means there is nothing to report. A note that is not 0 is a warning on a valid result:
+the note kind is `note & 255` (1: near a limit or a corner; 2: no valid standard deviation, and
+the value and the standard deviation are NaN), and `note >> 8` minus 1 is the position of the input.
+`noteText` is the text of the note, for example `near_limit: input 0`.
+
+The suffix `Propagate` names the call with lists. Pass the lists `$value` and `$stdDev` (one entry
+for each input, in the order of the plain call), the fixed choices as integers, and an optional
+`$corr`: a row-major list of the correlation matrix, or `null` when the inputs are independent.
+It returns `Propagation` with `value`, `stdDev`, `note`, `noteText` and `gradient` (one entry for
+each input). A wrong length of a list throws `HtConvException` with the kind `BadArgument`.
+A negative or NaN standard deviation gives `BadStdDev`. A matrix that is not valid gives
+`BadCorrelation`.
+
 ## Functions
+
+The column Forms lists the calls that share a line: `double` is the plain call, `float` is the call
+with the suffix `F32`, `measured` is the suffix `U`, and `propagate` is the suffix `Propagate`.
+Units are in square brackets; a result or an input without a unit has none.
 
 <!-- BEGIN GENERATED: function table -->
 
