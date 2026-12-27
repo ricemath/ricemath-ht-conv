@@ -1,4 +1,0 @@
-- Plan: add pyright --verifytypes gate step, fix untyped public names in python/pyrmathhtconv, keep behaviour. Focus on pyright output first.
-- Changed functional IntEnum to class syntax in _functions.py; re-running pyright verifytypes.
-- pyright verifytypes now 100%, gate step added after ruff; ruff run. Committing.
-- Last: committed; remaining = final report (gate not run in full; lib not built so import smoke test not run).
