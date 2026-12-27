@@ -130,6 +130,7 @@ ending `Propagate`. The table and the sections up to the next heading are genera
 | `zuberLargePlateConstant` | none | no unit | `Double`, `Float` |
 | `zuberLargePlateConstantF32` | none | no unit | `Double`, `Float` |
 | `version` | none | see below | `Double`, `Float` |
+| `errorKind` | code (no unit) | see below | `Double`, `Float` |
 | `errorKindName` | code (no unit) | see below | `Double`, `Float` |
 | `dittusBoelterNusselt` | re (no unit), pr (no unit), heat_flow (no unit) | no unit | `Double`, `Float`, `Measured` |
 | `gnielinskiNusselt` | re (no unit), pr (no unit), fd (no unit) | no unit | `Double`, `Float`, `Measured` |
@@ -280,11 +281,15 @@ Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_
 
 ### version
 
-`version(): String`
+`version()` returns the core library version as a Java string. It has no inputs or units.
+
+### errorKind
+
+`errorKind(int code)` returns the error-kind enum for a C error code. No units.
 
 ### errorKindName
 
-`errorKindName(code: Int): String`
+`errorKindName(int code)` returns the C error-kind name as a Java string. No units.
 
 ### dittusBoelterNusselt
 
@@ -1231,7 +1236,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### straightFinEfficiencyAdiabaticTip
 
-`straightFinEfficiencyAdiabaticTip(ml: Double): Estimate`
+`straightFinEfficiencyAdiabaticTip(0.0).value()` gives `1`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
 
@@ -1239,7 +1244,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### straightFinEfficiencyConvectiveTip
 
-`straightFinEfficiencyConvectiveTip(ml: Double, tipParameter: Double): Estimate`
+`straightFinEfficiencyConvectiveTip(0.0, 0.0).value()` gives `1`.
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
 
@@ -1247,7 +1252,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### pinFinEfficiencyAdiabaticTip
 
-`pinFinEfficiencyAdiabaticTip(ml: Double): Estimate`
+`pinFinEfficiencyAdiabaticTip(0.0).value()` gives `1`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
 
@@ -1255,7 +1260,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### pinFinEfficiencyConvectiveTip
 
-`pinFinEfficiencyConvectiveTip(ml: Double, tipParameter: Double): Estimate`
+`pinFinEfficiencyConvectiveTip(0.0, 0.0).value()` gives `1`.
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
 
@@ -1263,7 +1268,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### correctedFinLength
 
-`correctedFinLength(length: Double, areaOverPerimeter: Double): Estimate`
+`correctedFinLength(1.0, 1.0).value()` gives `2`.
 
 **In plain words:** Adds an equivalent length to account approximately for heat lost from a fin tip.
 
@@ -1271,7 +1276,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### overallSurfaceEfficiency
 
-`overallSurfaceEfficiency(finEfficiency: Double, finArea: Double, totalArea: Double): Estimate`
+`overallSurfaceEfficiency(0.5, 1.0, 2.0).value()` gives `0.75`.
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
 
@@ -1279,7 +1284,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### annularFinEfficiencyAdiabaticTip
 
-`annularFinEfficiencyAdiabaticTip(innerMr: Double, outerMr: Double): Estimate`
+`annularFinEfficiencyAdiabaticTip(1.0, 1.0).value()` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 
@@ -1287,7 +1292,7 @@ The validity range is 100 to 10^4 for `Ra_s`; the flag names `ra`.
 
 ### annularFinEfficiencyConvectiveTip
 
-`annularFinEfficiencyConvectiveTip(innerMr: Double, outerMr: Double, tipParameter: Double): Estimate`
+`annularFinEfficiencyConvectiveTip(1.0, 1.0, 1.0).value()` gives `1`.
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
 

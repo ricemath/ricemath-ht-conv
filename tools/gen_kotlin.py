@@ -317,7 +317,7 @@ def table_row(method: Method, kinds: set[str], body: str) -> str:
 def section_text(method: Method, body: str) -> str:
     """Write one function section of the page for Kotlin."""
     signature = f"`{method.name}({param_text(method)}): {RESULTS[method.ret]}`"
-    body = re.sub(r"(?m)^`HtConv\.[^\n]*$", signature, body, count=1)
+    body = re.sub(r"(?m)^`HtConv\.[^`\n]*`$", signature, body, count=1)
     body = body.replace("HtConv.", "")
     return f"### {method.name}\n\n{body.strip()}\n\n"
 
@@ -334,7 +334,7 @@ def page_block(methods: list[Method]) -> str:
     doubled = {m.name for m in methods if m.ret == "Estimate"}
     for m in methods:
         base = m.name.removesuffix("F32")
-        plain = m.ret in {"Estimate", "EstimateF32", "double", "float", "String"}
+        plain = m.ret in {"Estimate", "EstimateF32", "double", "float", "String", "HtConvException.Kind"}
         if m.name in seen or not plain or (m.ret == "EstimateF32" and m.name in doubled):
             continue
         body = sections.get(m.name) or sections.get(base)
