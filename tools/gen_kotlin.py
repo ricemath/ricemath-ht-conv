@@ -15,7 +15,8 @@ from dataclasses import dataclass, field
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/htconv/HtConv.java"
 JAVA_PAGE = ROOT / "java/README.md"
-HEADERS = ("ricemath_htconv.h", "ricemath_ht_conv_uncertain.h", "ricemath_ht_conv_uncertain_calls.h")
+HEADERS = ("ricemath_htconv.h", "ricemath_ht_conv_uncertain.h",
+           "ricemath_ht_conv_uncertain_calls.h")
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/htconv/kotlin"
 TSV = ROOT / "kotlin/not-in-this-package.tsv"
 PAGE = ROOT / "kotlin/README.md"
@@ -205,13 +206,16 @@ data class UncertainResult(
 fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(value, stdDev)
 
 internal fun com.ricemath.htconv.Uncertain.toResult(): UncertainResult =
-    UncertainResult(value(), stdDev(), gradient(), warnings().map { WarningNote(it.kind(), it.input()) })
+    UncertainResult(
+        value(), stdDev(), gradient(),
+        warnings().map { WarningNote(it.kind(), it.input()) },
+    )
 """
 
 
 def convection(methods: list[Method]) -> str:
     """Write the Convection.kt source."""
-    head = (f"{BANNER}@file:Suppress(\"unused\")\n\npackage com.ricemath.htconv.kotlin\n\n"
+    head = (f'{BANNER}@file:Suppress("unused")\n\npackage com.ricemath.htconv.kotlin\n\n'
             "import com.ricemath.htconv.HtConv\n\n")
     return head + "\n".join(wrapper(m) for m in methods)
 
@@ -242,7 +246,7 @@ def java_call(c_name: str) -> tuple[str, str] | None:
         base = c_name.removeprefix("rm_htconv_").removesuffix("_f32")
         extra = "F32" if base == "zukauskas_row_correction" and c_name.endswith("_f32") else ""
         return camel(base) + extra, "plain32" if c_name.endswith("_f32") else "plain"
-    if c_name.endswith("_f32_u") or c_name.endswith("_f32_propagate"):
+    if c_name.endswith(("_f32_u", "_f32_propagate")):
         return None
     base = c_name.removeprefix("rm_ht_conv_")
     if base.endswith("_propagate"):
@@ -254,7 +258,7 @@ def java_call(c_name: str) -> tuple[str, str] | None:
 
 def reason(c_name: str) -> str:
     """Give the reason why a C function has no Kotlin call."""
-    if c_name.endswith("_f32_u") or c_name.endswith("_f32_propagate"):
+    if c_name.endswith(("_f32_u", "_f32_propagate")):
         return "the Java package has no single precision call with an uncertainty"
     if c_name == "rm_ht_conv_note_text":
         return "the Java package uses it inside and has no public name for it"

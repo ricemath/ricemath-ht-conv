@@ -55,4 +55,7 @@ data class UncertainResult(
 fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(value, stdDev)
 
 internal fun com.ricemath.htconv.Uncertain.toResult(): UncertainResult =
-    UncertainResult(value(), stdDev(), gradient(), warnings().map { WarningNote(it.kind(), it.input()) })
+    UncertainResult(
+        value(), stdDev(), gradient(),
+        warnings().map { WarningNote(it.kind(), it.input()) },
+    )
