@@ -84,7 +84,7 @@ private fun wrapped(source: String, cName: String): Boolean {
     val found = signatures(source, name)
     return when {
         form == "measured" -> found.any { it.contains("Measured") }
-        f32 -> found.any { it.contains("Float") || it.isEmpty() }
+        f32 -> found.any { it.contains("Float") || it.isEmpty() || name.endsWith("F32") }
         else -> found.isNotEmpty()
     }
 }
