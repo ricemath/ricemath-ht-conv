@@ -1,10 +1,5 @@
 # Excel XLL
 
-## Status
-
-The XLL supports **64-bit x86 Excel for Windows desktop only**. It is not published and is not
-signed. Owner decision D55: this add-in is never code-signed.
-
 ## Which route
 
 Use Office.js where it exists: Excel on the web, Mac and Windows. The XLL needs no web server and is
@@ -101,30 +96,26 @@ structure.
 
 ## Build
 
-From the repository root, run the declared gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The offline gate needs `x86_64-w64-mingw32-gcc`, Rust target `x86_64-pc-windows-gnu` and Wine for
-the XLL steps; missing prerequisites produce `SKIPPED`. Success ends with `GATE GREEN`. The Windows
-static-library command is:
+The Windows static-library command is:
 
 ```sh
 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-ht-conv-capi
 ```
 
 MinGW links `excel-xll/src/xll.c` with `-shared` and the static library to produce
-`target/xll/ricemath_htconv.xll`, and `excel-xll/tests/harness.c` to produce
-`target/xll/harness.exe`. Native libraries come from `cargo rustc --print native-static-libs`. There
-is no signing step or certificate.
+`target/xll/ricemath_htconv.xll`. Native libraries come from `cargo rustc --print native-static-libs`.
+There is no signing step or certificate.
 
-## Install and unblock (owner steps)
+## Install
 
-1. Build and test the XLL, then copy `ricemath_htconv.xll` to a trusted folder
+The XLL supports **64-bit x86 Excel for Windows desktop only**. It is not published and is not
+signed. The add-in is never code-signed.
+
+Build the XLL as shown below. Then follow these steps by hand on your computer.
+
+1. Copy `ricemath_htconv.xll` to a trusted folder
    on the Windows computer with 64-bit Excel. Keep it in that folder.
-2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
+2. The add-in is never signed. For a downloaded file, right-click the XLL,
    choose **Properties**, tick **Unblock** on the General tab, then choose
    **Apply** and **OK** before adding it to Excel. The Unblock option appears
    when Windows has marked the file as downloaded.
@@ -132,7 +123,7 @@ is no signing step or certificate.
    **Excel Add-ins**, then **Go > Browse**. Select the copied XLL, select its
    checkbox, and confirm with **OK**.
 4. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow the
-   owner's local trust policy; unblocking does not sign the file. If policy
+   local trust policy of your site; unblocking does not sign the file. If policy
    blocks unsigned add-ins, ask the local administrator about permitted use.
 5. Enter an example formula below. To unload, clear the add-in checkbox. Load
    only one of the Office.js and XLL routes because their function names match.
@@ -148,36 +139,6 @@ redistributed SDK header.
 Compile-time checks pin `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes and `xltype` to offset 24; only
 64-bit x86 Windows is accepted. Harness callbacks check registration, type texts, names, help and
 module-name release without Excel.
-
-## Lint and tests
-
-The gate uses MinGW GCC with `-std=c11 -O2`, the include paths `-Icapi/include` and
-`-Iexcel-xll/src`, and these flags for both the XLL and harness:
-
-```text
--Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
--Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
--Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
-```
-
-When installed, clang-tidy runs with `excel-xll/.clang-tidy`, targeting `x86_64-w64-mingw32` and the
-MinGW system headers. cppcheck runs with `--platform=win64
---enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`.
-Exceptions require a specific check and reason: `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. The repository's exception baseline may only shrink.
-
-The gate generates native C results from the existing fixtures and runs:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_htconv.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The Wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and `mshtml`. Run from the
-repository root so the document and fixture paths resolve. The harness checks registrations,
-exports, C-library result bits, invalid inputs and enums, and registered f64 fixtures; it reports
-unregistered and f32 rows. Its included `excel-xll/tests/docs.c` checks every function table row and
-the example against exported UDFs. Missing documents, missing or duplicate functions and changed
-examples fail; standard error prints the first differing line.
 
 ## Example
 
@@ -382,3 +343,47 @@ The result is a row of three cells: value, std_dev, note. The note is empty, or 
 | `HTCONV.ANNULAR_FIN_EFFICIENCY_CONVECTIVE_TIP_U` | inner_mr, outer_mr, tip_parameter, inner_mr_std_dev, outer_mr_std_dev, tip_parameter_std_dev | `rm_ht_conv_annular_fin_efficiency_convective_tip_propagate` |
 
 <!-- END generated -->
+
+## Technical notes
+
+### Build with the gate
+
+From the repository root, run the declared gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The offline gate needs `x86_64-w64-mingw32-gcc`, Rust target `x86_64-pc-windows-gnu` and Wine for
+the XLL steps; missing prerequisites produce `SKIPPED`. Success ends with `GATE GREEN`. The gate
+also links `excel-xll/tests/harness.c` to produce `target/xll/harness.exe`.
+
+### Lint and tests
+
+The gate uses MinGW GCC with `-std=c11 -O2`, the include paths `-Icapi/include` and
+`-Iexcel-xll/src`, and these flags for both the XLL and harness:
+
+```text
+-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
+-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+```
+
+When installed, clang-tidy runs with `excel-xll/.clang-tidy`, targeting `x86_64-w64-mingw32` and the
+MinGW system headers. cppcheck runs with `--platform=win64
+--enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`.
+Exceptions require a specific check and reason: `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`. The repository's exception baseline may only shrink.
+
+The gate generates native C results from the existing fixtures and runs:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_htconv.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The Wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and `mshtml`. Run from the
+repository root so the document and fixture paths resolve. The harness checks registrations,
+exports, C-library result bits, invalid inputs and enums, and registered f64 fixtures; it reports
+unregistered and f32 rows. Its included `excel-xll/tests/docs.c` checks every function table row and
+the example against exported UDFs. Missing documents, missing or duplicate functions and changed
+examples fail; standard error prints the first differing line.
