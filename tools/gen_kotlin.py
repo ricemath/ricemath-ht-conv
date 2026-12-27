@@ -305,7 +305,7 @@ def snake(name: str) -> str:
 def table_row(method: Method, kinds: set[str], body: str) -> str:
     """Write one line of the function table."""
     names = [name for _, name in method.params]
-    given, result = units(body, [snake(n) if False else n for n in names])
+    given, result = units(body, [snake(n) for n in names])
     forms = "`Double`, `Float`" + (", `Measured`" if "Uncertain" in kinds else "")
     return f"| `{method.name}` | {given or 'none'} | {result} | {forms} |\n"
 
