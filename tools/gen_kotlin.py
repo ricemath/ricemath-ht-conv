@@ -12,6 +12,8 @@ import re
 import sys
 from dataclasses import dataclass, field
 
+from gen_java_uncertain import camel
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/htconv/HtConv.java"
 JAVA_PAGE = ROOT / "java/README.md"
@@ -54,7 +56,7 @@ def clean_doc(block: str) -> str:
     lines = [re.sub(r"^\s*\*? ?", "", line) for line in block.strip("/* \n").splitlines()]
     text = "\n".join(lines)
     text = re.sub(r"\{@code ([^}]*)\}", r"`\1`", text)
-    return text.replace("*/", "").replace("/*", "")
+    return "".join(text.split("*/")).replace("/*", "")
 
 
 def parse_doc(block: str) -> tuple[str, dict[str, str]]:
@@ -224,12 +226,6 @@ def convection(methods: list[Method]) -> str:
 def types_file() -> str:
     """Write the Types.kt source."""
     return BANNER + TYPES_FILE
-
-
-def camel(name: str) -> str:
-    """Make a lowerCamelCase name from a snake_case name."""
-    first, *rest = name.split("_")
-    return first + "".join(part.capitalize() for part in rest)
 
 
 def header_names() -> list[str]:
