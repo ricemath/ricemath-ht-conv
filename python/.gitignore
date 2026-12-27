@@ -7,3 +7,4 @@
 /pyo3/target/
 # The C library that tools/gate.sh and the wheels workflow copy in before a wheel build.
 /pyrmathhtconv/_lib/
+/NOTICE

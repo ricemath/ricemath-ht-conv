@@ -79,6 +79,28 @@ JS_PINS
 step "bibliography register: every public function has its sources and method, or a visible gap (standard library)"
 python3 -I tools/bibliography.py --check
 
+step "NOTICE: the licence texts of the compiled-in crates are current; the npm package and the C archive carry NOTICE"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'NOTICE_COPIES'
+import pathlib
+import sys
+
+problems = []
+root = pathlib.Path(".")
+notice = (root / "NOTICE").read_bytes()
+for part in ("wasm/build-npm.sh", "wasm/js/package.json", ".github/workflows/c-release.yml"):
+    text = (root / part).read_text(encoding="utf-8")
+    if "NOTICE" not in text:
+        problems.append(f"{part} does not carry NOTICE")
+for part in ("python/pyproject.toml",):
+    if '"NOTICE"' not in (root / part).read_text(encoding="utf-8"):
+        problems.append(f"{part} license-files does not name NOTICE")
+if (root / "wasm/js/NOTICE").exists() and (root / "wasm/js/NOTICE").read_bytes() != notice:
+    problems.append("wasm/js/NOTICE differs from NOTICE")
+if problems:
+    sys.exit("NOTICE copies: " + "; ".join(problems))
+NOTICE_COPIES
+
 step "action pin check: old publish pin and short shas"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
@@ -672,10 +694,30 @@ rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathhtconv/_li
 mkdir -p target/wheels target/wheel-run python/pyrmathhtconv/_lib
 # The wheel holds the pyo3 module and the ctypes layer with its C library in pyrmathhtconv/_lib/.
 cp target/release/libricemath_ht_conv_capi.so python/pyrmathhtconv/_lib/
-cp LICENSE-MIT LICENSE-APACHE python/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --quiet --release --offline --locked -i python3 --out ../target/wheels)
 mapfile -t wheels < <(find target/wheels -name '*.whl' | sort)
 [ "${#wheels[@]}" -eq 1 ] || fail "wheel: expected exactly one wheel, found ${#wheels[@]}"
+python3 -I - "${wheels[0]}" <<'WHEEL_LICENCES'
+import pathlib
+import sys
+import zipfile
+
+wheel = sys.argv[1]
+with zipfile.ZipFile(wheel) as archive:
+    names = archive.namelist()
+problems = []
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    found = [n for n in names if n.endswith(".dist-info/licenses/" + name)]
+    if len(found) != 1:
+        problems.append(f"{name} appears {len(found)} times")
+        continue
+    with zipfile.ZipFile(wheel) as archive:
+        if archive.read(found[0]) != pathlib.Path(name).read_bytes():
+            problems.append(f"{name} in the wheel differs from the root file")
+if problems:
+    sys.exit("wheel licence files: " + "; ".join(problems))
+WHEEL_LICENCES
 case "$(basename "${wheels[0]}")" in
   pyrmathhtconv-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel: ${wheels[0]} is not a cp311-abi3 platform wheel" ;;
@@ -715,7 +757,7 @@ rm -rf python/pyrmathhtconv/_lib
 step "Python: source package (keep.rs is current, contents, install with no C library, free-threaded check)"
 python3 -I tools/gen_keep.py --check
 # The licence files of the root crate go into the source package; a copy in python/ would clash.
-rm -rf target/sdist-out python/LICENSE-MIT python/LICENSE-APACHE python/pyrmathhtconv/_lib
+rm -rf target/sdist-out python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE python/pyrmathhtconv/_lib
 mkdir -p target/sdist-out
 (cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'SDIST_CONTENTS'
