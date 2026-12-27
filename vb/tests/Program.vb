@@ -139,9 +139,9 @@ Module Tests
         Check(HtConv.ColburnNusselt(1000.0, 0.7).Value > 0.0, "still works after the error")
     End Sub
 
-    Private Function Capture(call As Action) As HtConvException
+    Private Function Capture(action As Action) As HtConvException
         Try
-            call()
+            action()
         Catch e As HtConvException
             Return e
         End Try
@@ -152,12 +152,12 @@ Module Tests
         Return File.ReadAllText(Path.Combine(Root, "vb", "README.md")).Replace(vbCrLf, vbLf)
     End Function
 
-    ' Each "### Name" heading of the page must be a public method of the assembly.
+    ' Each "### Name" heading above the line "Not in this language:" must be a public method.
     Private Sub PageNames()
         Dim methods As New System.Collections.Generic.HashSet(Of String)(
             GetType(HtConv).GetMethods(BindingFlags.Public Or BindingFlags.Static).Select(Function(m) m.Name))
         Dim n As Integer = 0
-        For Each m As Match In Regex.Matches(PageText(), "^\| `(\w+)` \|", RegexOptions.Multiline)
+        For Each m As Match In Regex.Matches(PageText(), "^### (\w+)$", RegexOptions.Multiline)
             Check(methods.Contains(m.Groups(1).Value), "no method " & m.Groups(1).Value)
             n += 1
         Next
