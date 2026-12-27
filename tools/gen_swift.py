@@ -130,7 +130,6 @@ def swift_name(decl: Decl, *, single: bool) -> str:
 
 def emit_plain(decl: Decl, *, single: bool) -> str:
     """Return the Swift source of a plain function."""
-    base = stem(decl.cname)[1]
     params = scalar_params(decl)
     sig = ", ".join(f"{ident(n)}: {swift_type(t)}" for t, n in params)
     args = "".join(f"{ident(n)}, " for _, n in params)
@@ -158,7 +157,8 @@ def emit_meta(decl: Decl) -> str:
     args = ", ".join(ident(n) for _, n in decl.params)
     doc = f"/// {decl.doc}\n" if decl.doc else ""
     if decl.ret.startswith("const char"):
-        return f"{doc}public func {name}({sig}) -> String {{\n    String(cString: {decl.cname}({args}))\n}}\n\n"
+        body = f"    String(cString: {decl.cname}({args}))"
+        return f"{doc}public func {name}({sig}) -> String {{\n{body}\n}}\n\n"
     return (f"{doc}public func {name}({sig}) -> {swift_type(decl.ret)} {{\n"
             f"    {decl.cname}({args})\n}}\n\n")
 
@@ -258,7 +258,6 @@ def wrapper_files(fams: dict[str, Family], meta: list[Decl]) -> dict[Path, str]:
 
 def plain_closure(decl: Decl, *, single: bool) -> str:
     """Return the closure text that calls a plain function with numbers and codes."""
-    base = stem(decl.cname)[1]
     nums, ints, args = 0, 0, []
     for ctyp, name in scalar_params(decl):
         if ctyp in ("double", "float"):
@@ -276,12 +275,14 @@ def table_file(fams: dict[str, Family]) -> str:
     """Return the text of the generated replay table."""
     out = BANNER + "import RiceMathHtConv\n\n"
     out += "typealias PlainCall = @Sendable ([Double], [Int64]) throws -> (Double, Int32)\n"
-    out += "typealias PropagateCall = @Sendable ([Double], [Double], Int64) throws -> (Double, Double, [Double])\n\n"
+    out += ("typealias PropagateCall = @Sendable ([Double], [Double], Int64) throws\n"
+            "    -> (Double, Double, [Double])\n\n")
     out += "struct PlainEntry: Sendable {\n    let numeric: Int\n    let discrete: Int\n"
     out += "    let f64: PlainCall\n    let f32: PlainCall\n}\n\n"
     out += "struct PropagateEntry: Sendable {\n    let inputs: Int\n"
     out += "    let f64: PropagateCall\n    let f32: PropagateCall\n}\n\n"
-    out += "func makePlainTable() -> [String: PlainEntry] {\n    var table: [String: PlainEntry] = [:]\n"
+    out += "func makePlainTable() -> [String: PlainEntry] {\n"
+    out += "    var table: [String: PlainEntry] = [:]\n"
     for base in sorted(fams):
         fam = fams[base]
         if "f64" not in fam.plain or "f32" not in fam.plain:
@@ -300,7 +301,8 @@ def table_file(fams: dict[str, Family]) -> str:
             out += (f'    table["{base}"] = PropagateEntry(inputs: {input_count(fam)},\n'
                     f"        f64: {prop_closure(fam.propagate['f64'], single=False)},\n"
                     f"        f32: {prop_closure(fam.propagate['f32'], single=True)})\n")
-    out += "    return table\n}\n\nlet plainTable = makePlainTable()\nlet propagateTable = makePropagateTable()\n"
+    out += "    return table\n}\n\nlet plainTable = makePlainTable()\n"
+    out += "let propagateTable = makePropagateTable()\n"
     return out
 
 
@@ -313,7 +315,8 @@ def prop_closure(decl: Decl, *, single: bool) -> str:
     for i, (ctyp, name) in enumerate(decl.params):
         if "*" not in ctyp:
             (before if i < first else after).append(f"{ident(name)}: {swift_type(ctyp)}(c)")
-    args = before + [f"values: x.map {{ {real}($0) }}", f"stdDevs: s.map {{ {real}($0) }}"] + after
+    args = [*before, f"values: x.map {{ {real}($0) }}", f"stdDevs: s.map {{ {real}($0) }}",
+            *after]
     return (f"{{ (x: [Double], s: [Double], c: Int64) throws -> (Double, Double, [Double]) in "
             f"let r = try {camel(base)}Propagate({', '.join(args)}); "
             "return (Double(r.value), Double(r.stdDev), r.gradient.map { Double($0) }) }")

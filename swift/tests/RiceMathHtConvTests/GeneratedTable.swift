@@ -2,7 +2,8 @@
 import RiceMathHtConv
 
 typealias PlainCall = @Sendable ([Double], [Int64]) throws -> (Double, Int32)
-typealias PropagateCall = @Sendable ([Double], [Double], Int64) throws -> (Double, Double, [Double])
+typealias PropagateCall = @Sendable ([Double], [Double], Int64) throws
+    -> (Double, Double, [Double])
 
 struct PlainEntry: Sendable {
     let numeric: Int
