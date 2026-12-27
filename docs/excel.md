@@ -31,7 +31,7 @@ There is no import line. After the add-in loads, the `HTCONV` names work in any 
 
 ### Build and sideload the Office add-in
 
-These instructions require a suitable Excel host and a local HTTPS server. The gate builds and checks files; it does not install certificates, serve HTTPS, sideload into Excel or contact online validators.
+These instructions require a suitable Excel host and a local HTTPS server. Do these steps by hand on your computer.
 
 1. Install the Rust target and host tools if absent. The host tools stay outside the repository:
 
@@ -54,7 +54,7 @@ These instructions require a suitable Excel host and a local HTTPS server. The g
 
 3. Serve `target/excel/dist` as the web root over HTTPS on `localhost:3000`, using a certificate trusted by the Excel host. The manifest URLs are placeholders for this local setup, not deployed services. The page must be available at `https://localhost:3000/excel/src/functions.html`, with the adjacent JavaScript and wasm, and metadata at `https://localhost:3000/excel/generated/functions.json`. Choose an Excel host with `CustomFunctionsRuntime` 1.1 and `SharedRuntime` 1.1 support.
 4. In Excel, use Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`. After initialization, enter a formula from the example. The Node checks do not prove host compatibility or successful sideloading.
-5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check with separately installed tooling and network access. The gate runs only its local manifest checker. Do not publish the add-in as part of these steps.
+5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is a check that you can run with separately installed tooling and network access. Do not publish the add-in as part of these steps.
 
 ## Quick start
 

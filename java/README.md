@@ -54,9 +54,6 @@ and `ricemath.ht-conv.lib` property. Use that property to supply a library on ot
 On Linux the file is `libricemath_ht_conv_capi.so`; on macOS it is
 `libricemath_ht_conv_capi.dylib`; on Windows it is `ricemath_ht_conv_capi.dll`.
 
-To build and test a jar for the current Linux platform offline, run `tools/gate.sh`.
-It writes `target/ricemath-ht-conv.jar`, with source and javadoc jars alongside it.
-
 ## Example
 
 Save this complete program as `Example.java`:
@@ -1261,20 +1258,6 @@ overload, except `rm_htconv_zukauskas_row_correction_f32`, which uses
 **Result:** The constant, dimensionless. It cannot fail. `zuberLargePlateConstantF32` gives the same number as a `float`.  
 **Example:** `HtConv.zuberLargePlateConstant()` takes no input and gives about 0.1309.
 
-## Release notes
-
-Version 0.1.2 adds Java access to every C correlation in both precisions, detailed errors,
-and concurrent calls. Requires Java 22 or later.
-
-[Java source and downloads](https://github.com/ricemath/ricemath-ht-conv/tree/main/java)
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Fin efficiencies
 
 Lengths use one common length unit. Areas use its square. Other inputs and efficiencies have no unit.
@@ -1346,3 +1329,22 @@ The result holds a value and a range flag. Straight and pin fins use the constan
 **Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 Use float arguments for the single precision overload.
+
+## Release notes
+
+Version 0.1.2 adds Java access to every C correlation in both precisions, detailed errors,
+and concurrent calls. Requires Java 22 or later.
+
+[Java source and downloads](https://github.com/ricemath/ricemath-ht-conv/tree/main/java)
+
+## Technical notes
+
+To build and test a jar for the current Linux platform offline, run `tools/gate.sh`.
+It writes `target/ricemath-ht-conv.jar`, with source and javadoc jars alongside it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

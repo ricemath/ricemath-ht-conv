@@ -161,7 +161,7 @@ field = re
 ```
 
 The program `capi/examples/example.c` shows more calls: both float types, a range flag and an error.
-The gate compiles it with the static and the shared library and compares both outputs with this block.
+Compile it with the static and the shared library. Both outputs match this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text

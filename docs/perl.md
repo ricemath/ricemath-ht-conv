@@ -2575,6 +2575,8 @@ The result holds a value and a range flag. Straight and pin fins use the constan
 
 **Inputs:** Inner and outer radius times m, where m = sqrt(2 h/(k thickness)), and outer radius is at least inner radius. Both are finite; inner radius times m is positive. Also supply finite tip parameter h_tip/(m k) >= 0. The isothermal denominator includes the tip, weighted by its film coefficient. **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
+Use the `_f32` function for single precision.
+
 ## Technical notes
 
 These notes are for people who maintain the binding.
@@ -2680,5 +2682,3 @@ in `10-replay.t`, using the generated references from the gate.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-ht-conv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Use the `_f32` function for single precision.
