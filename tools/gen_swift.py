@@ -120,6 +120,13 @@ def scalar_params(decl: Decl) -> list[tuple[str, str]]:
     return decl.params[:-2]
 
 
+def swift_name(decl: Decl, single: bool) -> str:
+    """Return the Swift name of a plain function; a Float form with no real input needs a suffix."""
+    base = stem(decl.cname)[1]
+    real = any(t in ("double", "float") for t, _ in scalar_params(decl))
+    return camel(base) + ("F32" if single and not real else "")
+
+
 def emit_plain(decl: Decl, single: bool) -> str:
     """Return the Swift source of a plain function."""
     _, base, _ = stem(decl.cname)
@@ -131,7 +138,7 @@ def emit_plain(decl: Decl, single: bool) -> str:
     return (
         f"/// {decl.doc}\n" if decl.doc else ""
     ) + (
-        f"public func {camel(base)}({sig}) throws -> {cls} {{\n"
+        f"public func {swift_name(decl, single)}({sig}) throws -> {cls} {{\n"
         f"    var out = {ctype}()\n"
         "    var detail = rm_htconv_error_detail()\n"
         f"    let code = {decl.cname}({args}&out, &detail)\n"
@@ -259,7 +266,8 @@ def plain_closure(decl: Decl, single: bool) -> str:
         else:
             args.append(f"{ident(name)}: {swift_type(ctyp)}(i[{ints}])")
             ints += 1
-    return (f"{{ d, i in let r = try {camel(base)}({', '.join(args)}); "
+    return (f"{{ (d: [Double], i: [Int64]) throws -> (Double, Int32) in "
+            f"let r = try {swift_name(decl, single)}({', '.join(args)}); "
             "return (Double(r.value), r.outOfRange) }")
 
 
@@ -272,25 +280,27 @@ def table_file(fams: dict[str, Family]) -> str:
     out += "    let f64: PlainCall\n    let f32: PlainCall\n}\n\n"
     out += "struct PropagateEntry: Sendable {\n    let inputs: Int\n"
     out += "    let f64: PropagateCall\n    let f32: PropagateCall\n}\n\n"
-    out += "let plainTable: [String: PlainEntry] = [\n"
+    out += "func makePlainTable() -> [String: PlainEntry] {\n    var table: [String: PlainEntry] = [:]\n"
     for base in sorted(fams):
         fam = fams[base]
         if "f64" not in fam.plain or "f32" not in fam.plain:
             continue
         d64, d32 = fam.plain["f64"], fam.plain["f32"]
         nums = sum(t == "double" for t, _ in scalar_params(d64))
-        out += (f'    "{base}": PlainEntry(numeric: {nums}, discrete: '
+        out += (f'    table["{base}"] = PlainEntry(numeric: {nums}, discrete: '
                 f"{len(scalar_params(d64)) - nums},\n"
                 f"        f64: {plain_closure(d64, False)},\n"
-                f"        f32: {plain_closure(d32, True)}),\n")
-    out += "]\n\nlet propagateTable: [String: PropagateEntry] = [\n"
+                f"        f32: {plain_closure(d32, True)})\n")
+    out += "    return table\n}\n\nfunc makePropagateTable() -> [String: PropagateEntry] {\n"
+    out += "    var table: [String: PropagateEntry] = [:]\n"
     for base in sorted(fams):
         fam = fams[base]
         if "f64" in fam.propagate and "f32" in fam.propagate and input_count(fam):
-            out += (f'    "{base}": PropagateEntry(inputs: {input_count(fam)},\n'
+            out += (f'    table["{base}"] = PropagateEntry(inputs: {input_count(fam)},\n'
                     f"        f64: {prop_closure(fam.propagate['f64'], False)},\n"
-                    f"        f32: {prop_closure(fam.propagate['f32'], True)}),\n")
-    return out + "]\n"
+                    f"        f32: {prop_closure(fam.propagate['f32'], True)})\n")
+    out += "    return table\n}\n\nlet plainTable = makePlainTable()\nlet propagateTable = makePropagateTable()\n"
+    return out
 
 
 def prop_closure(decl: Decl, single: bool) -> str:
@@ -303,7 +313,8 @@ def prop_closure(decl: Decl, single: bool) -> str:
         if "*" not in ctyp:
             (before if i < first else after).append(f"{ident(name)}: {swift_type(ctyp)}(c)")
     args = before + [f"values: x.map({real}.init)", f"stdDevs: s.map({real}.init)"] + after
-    return (f"{{ x, s, c in let r = try {camel(base)}Propagate({', '.join(args)}); "
+    return (f"{{ (x: [Double], s: [Double], c: Int64) throws -> (Double, Double, [Double]) in "
+            f"let r = try {camel(base)}Propagate({', '.join(args)}); "
             "return (Double(r.value), Double(r.stdDev), r.gradient.map(Double.init)) }")
 
 

@@ -1244,7 +1244,7 @@ public func zukauskasCylinderNusselt(re: Double, pr: Double, prWall: Double) thr
 }
 
 /// The Zukauskas correction for a tube bank with fewer than 20 rows; 1 from 20 rows.
-public func zukauskasRowCorrection(layout: Int32, rows: UInt32) throws -> EstimateFloat {
+public func zukauskasRowCorrectionF32(layout: Int32, rows: UInt32) throws -> EstimateFloat {
     var out = rm_htconv_estimate_f32()
     var detail = rm_htconv_error_detail()
     let code = rm_htconv_zukauskas_row_correction_f32(layout, rows, &out, &detail)
