@@ -71,7 +71,10 @@ java --enable-native-access=ALL-UNNAMED \
 Output:
 
 ```text
-OUTPUT
+fd = 0.031480
+Nu = 29.8174, range = 0
+Nu = 225.89, deviation = 9.79
+INVALID_INPUT: re: must be finite and greater than 0
 ```
 
 ## Results and errors
@@ -281,7 +284,7 @@ Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_
 
 ### version
 
-`version()` returns the core library version as a Java string. It has no inputs or units.
+`version()` returns the core library version as a string. It has no inputs or units.
 
 ### errorKind
 
@@ -289,7 +292,7 @@ Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_
 
 ### errorKindName
 
-`errorKindName(int code)` returns the C error-kind name as a Java string. No units.
+`errorKindName(int code)` returns the C error-kind name as a string. No units.
 
 ### dittusBoelterNusselt
 
