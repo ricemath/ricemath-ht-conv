@@ -538,15 +538,14 @@ test("release workflow check fails when a stored token, id-token or the environm
   assert.notDeepEqual(releaseWorkflowProblems(noEnvironment), []);
 });
 
-test("CI runs setup, prerequisite tests and the gate on push and pull request", () => {
+test("CI runs the gate in the shared image with setup, prerequisite tests and the gate", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24.04/);
   const commands = [
-    "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt",
-    "rustup default 1.100.1",
+    "git config --global --add safe.directory \"$GITHUB_WORKSPACE\"",
     "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
     "nice -n 10 tools/gate.sh",
@@ -557,146 +556,71 @@ test("CI runs setup, prerequisite tests and the gate on push and pull request", 
     assert.ok(index > previous, `missing or unordered command: ${command}`);
     previous = index;
   }
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain|rustup toolchain|setup-node|setup-go/);
 });
 
-test("CI setup prepares gate tools, targets and locked manifests without running the gate", () => {
-  sandbox((root) => {
-    const bin = join(root, "bin");
-    mkdirSync(bin);
-    symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
-    symlinkSync("/usr/bin/rm", join(bin, "rm")); // the package step clears target/package before its first cargo call
-    for (const name of ["sudo", "rustup", "python3", "npm", "go", "cargo"]) {
-      writeFileSync(
-        join(bin, name),
-        `#!${process.execPath}
-process.stdout.write(JSON.stringify([${JSON.stringify(name)}, ...process.argv.slice(2)]) + '\\n');
-`,
-      );
-      chmodSync(join(bin, name), 0o755);
-    }
-    const result = spawnSync("/bin/bash", [join(repo, ".github/workflows/gate-setup.sh")], {
-      encoding: "utf8",
-      timeout: 5000,
-      env: { ...process.env, PATH: bin },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    const commands = result.stdout
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line));
-    assert.deepEqual(commands, [
-      ["sudo", "apt-get", "update"],
-      [
-        "sudo",
-        "apt-get",
-        "install",
-        "-y",
-        "build-essential",
-        "clang-tidy",
-        "cppcheck",
-        "gcc-mingw-w64-x86-64",
-        "libffi-platypus-perl",
-        "octave-dev",
-        "libperl-critic-perl",
-        "libtest2-suite-perl",
-        "octave",
-        "perltidy",
-        "wine",
-        "wine64",
-        "r-base",
-        "r-cran-testthat",
-      ],
-      ["rustup", "target", "add", ...targets],
-      ["sudo", "npm", "install", "--global", "typescript@5.9.3"],
-      [
-        "python3",
-        "-m",
-        "pip",
-        "install",
-        "--user",
-        "--break-system-packages",
-        "ruff==0.17.6",
-        "pytest==9.2.0",
-        "miss_hit==0.9.44",
-        "maturin==1.9.6",
-      ],
-      [
-        "npm",
-        "install",
-        "--prefix",
-        process.env.RICEMATH_JS_TOOLS ?? join(process.env.HOME, ".local/share/ricemath-js-tools"),
-        "typescript@5.9.3",
-        "eslint@9",
-        "typescript-eslint@8",
-        "prettier@3",
-        "@types/node@22",
-      ],
-      ["go", "install", "mvdan.cc/gofumpt@v0.8.0"],
-      ["go", "install", "golang.org/x/tools/cmd/goimports@v0.31.0"],
-      ["go", "install", "honnef.co/go/tools/cmd/staticcheck@v0.8.2"],
-      ["go", "install", "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"],
-      ["cargo", "fetch", "--locked"],
-      ["cargo", "fetch", "--locked", "--manifest-path", "capi/Cargo.toml"],
-      ["cargo", "fetch", "--locked", "--manifest-path", "python/pyo3/Cargo.toml"],
-    ]);
-  });
+const gateImageDigest = "sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+
+test("CI gate job uses the shared gate image by its sha256 digest", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
+  const images = workflow.match(/^\s*image:\s*(\S+)\s*$/gm) ?? [];
+  assert.deepEqual(
+    images.map((line) => line.trim().replace(/^image:\s*/, "")),
+    [`ghcr.io/ricemath/ricemath-gate@${gateImageDigest}`],
+  );
+  assert.match(workflow, /^    container:\n      image: ghcr.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
 });
 
-// Programs that the runner image ubuntu-24.04 has already.
-const imageTools = new Set("c++ cargo cc dotnet g++ gcc go node perl prove python3 rustup".split(" "));
-// Setup text that installs each program that the image lacks.
-const installedBy = {
-  "clang-tidy": "clang-tidy",
-  cppcheck: "cppcheck",
-  gofumpt: "mvdan.cc/gofumpt@v",
-  goimports: "cmd/goimports@v",
-  "golangci-lint": "golangci-lint@v",
-  mh_lint: "miss_hit==",
-  mh_metric: "miss_hit==",
-  mh_style: "miss_hit==",
-  mkoctfile: "octave-dev",
-  octave: "octave",
-  perlcritic: "libperl-critic-perl",
-  perltidy: "perltidy",
-  R: "r-base",
-  Rscript: "r-base",
-  ruff: "ruff==",
-  staticcheck: "staticcheck@v",
-  tsc: "typescript@",
-  wine: "wine",
-  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
-  eslint: "eslint@",
-  prettier: "prettier@",
-  maturin: "maturin==",
-};
+test("CI gate checkout has fetch-depth 0", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /- uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n        with:\n          fetch-depth: 0\n/);
+});
 
-test("every tool that the gate needs is installed by the setup", () => {
+test("CI gate job marks the workspace as a safe directory", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+});
+
+test("gate setup installs no tool", () => {
   const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  const used = new Set([...tools, ...officeTools]);
-  for (const match of gate.matchAll(/^\s*require_tool\s+([a-z][\w-]*)\s*$/gm)) used.add(match[1]);
-  for (const tool of used) {
-    if (imageTools.has(tool)) continue;
-    const needle = installedBy[tool];
-    assert.ok(needle, `no setup rule for tool ${tool}`);
-    assert.ok(setup.includes(needle), `setup does not install tool ${tool}`);
+  assert.doesNotMatch(
+    setup,
+    /\b(apt-get|apt|sudo|npm|pip|pip3|go|rustup|curl|wget|brew|install)\b/,
+  );
+  for (const line of setup.split("\n")) {
+    if (/^\s*(#|$)/.test(line) || /^(set|cd|for|done|do|folder=)/.test(line.trim())) continue;
+    assert.match(line.trim(), /^cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/, line);
   }
 });
 
 test("setup fetches every Cargo.lock of the repository", () => {
-  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  const listed = spawnSync("git", ["ls-files", "--", "Cargo.lock", "*/Cargo.lock"], {
-    cwd: repo,
-    encoding: "utf8",
-  });
+  const listed = spawnSync("git", ["ls-files", "--", "*Cargo.lock"], { cwd: repo, encoding: "utf8" });
   assert.equal(listed.status, 0, listed.stderr);
-  for (const lock of listed.stdout.split("\n").filter(Boolean)) {
-    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
-    const expected =
-      manifest === "Cargo.toml"
-        ? "cargo fetch --locked\n"
-        : `cargo fetch --locked --manifest-path ${manifest}`;
-    assert.ok(setup.includes(expected), `setup does not fetch ${lock}`);
+  const locks = listed.stdout.split("\n").filter(Boolean);
+  assert.ok(locks.length > 0);
+  const bin = mkdtempSync(join(tmpdir(), "gate-setup-"));
+  try {
+    const log = join(bin, "calls.txt");
+    symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    symlinkSync("/usr/bin/git", join(bin, "git"));
+    writeFileSync(
+      join(bin, "cargo"),
+      `#!${process.execPath}\nrequire("node:fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + "\\n");\n`,
+    );
+    chmodSync(join(bin, "cargo"), 0o755);
+    const result = spawnSync("/bin/bash", [join(repo, ".github/workflows/gate-setup.sh")], {
+      encoding: "utf8",
+      timeout: 20000,
+      env: { PATH: bin },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const calls = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(
+      calls,
+      locks.map((lock) => ["fetch", "--locked", "--manifest-path", `${dirname(lock)}/Cargo.toml`]),
+    );
+  } finally {
+    rmSync(bin, { recursive: true, force: true });
   }
 });
 
