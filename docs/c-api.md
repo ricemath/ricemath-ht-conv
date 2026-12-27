@@ -32,6 +32,8 @@ The build gives these files in `target/release/`:
 - `libricemath_ht_conv_capi.a`, the static library.
 - `libricemath_ht_conv_capi.so` on Linux, the shared library.
 
+A program finds the shared library by its short name: on Linux the library is named `libricemath_ht_conv_capi.so` and on macOS `@rpath/libricemath_ht_conv_capi.dylib`, so link it with an rpath or install it in a standard folder.
+
 Supported: Linux with the system C compiler (`cc`) is the platform that the project tests. The library has no dependency outside the Rust crate and `libm`.
 A static library for a bare-metal target without the standard library is also possible; see "Technical notes".
 
