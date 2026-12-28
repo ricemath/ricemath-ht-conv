@@ -1,0 +1,7 @@
+HTCONV-PAGES-NAME-BOTH-RUST-DEPENDENCIES: name both Rust dependencies in README and lib docs
+
+README.md and src/lib.rs said that libm is the only dependency. The crate also depends on
+ricemath-core (imported as num_core), which supplies the shared uncertainty types
+(Measured, Uncertain, Fraction). Comments and page text only; Cargo.toml unchanged.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
