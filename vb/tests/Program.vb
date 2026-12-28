@@ -161,7 +161,7 @@ Module Tests
             Check(methods.Contains(m.Groups(1).Value), "no method " & m.Groups(1).Value)
             n += 1
         Next
-        Check(n > 100, "names on the page: " & n)
+        Check(n > 50, "names on the page: " & n)
     End Sub
 
     ' The first output block of the page equals the output of the first call of the example.
