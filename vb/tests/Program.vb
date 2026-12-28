@@ -30,7 +30,7 @@ Module Tests
         }
         For Each t As (String, Action) In tests
             Try
-                t.Item2()()
+                t.Item2()
                 Console.WriteLine("PASS " & t.Item1)
             Catch e As Exception
                 failures += 1
