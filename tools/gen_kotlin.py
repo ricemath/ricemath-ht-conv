@@ -7,10 +7,14 @@ those Java sources, the three C headers and the Java page. It writes:
 * kotlin/not-in-this-package.tsv, one line for each C function that has no Kotlin call;
 * the text between the two marker comments of kotlin/README.md.
 """
+import importlib
 import pathlib
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import cast
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/htconv/HtConv.java"
@@ -235,13 +239,30 @@ def header_names() -> list[str]:
     return sorted(set(names))
 
 
-def camel(name: str) -> str:
-    """Return the lowerCamelCase form of a snake_case name.
+def load_camel() -> Callable[[str], str]:
+    """Return camel from the Java uncertainty generator.
 
-    Keep this copy in this file: python3 -I hides the tools folder.
+    python3 -I omits the tools folder, so this inserts that folder on sys.path.
+    Import runs the sibling writer, so this blocks Path.write_text for the import.
     """
-    head, *rest = name.split("_")
-    return head + "".join(part.capitalize() for part in rest)
+    folder = str(pathlib.Path(__file__).resolve().parent)
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+
+    def _block_write(_self: pathlib.Path, data: str, *_args: object, **_kwargs: object) -> int:
+        """Return the length of data and write nothing."""
+        return len(data)
+
+    with patch.object(pathlib.Path, "write_text", _block_write):
+        module = importlib.import_module("gen_java_uncertain")
+    found = getattr(module, "camel", None)
+    if not callable(found):
+        message = "gen_java_uncertain has no camel"
+        raise RuntimeError(message)
+    return cast(Callable[[str], str], found)
+
+
+camel = load_camel()
 
 
 def java_call(c_name: str) -> tuple[str, str] | None:
