@@ -557,6 +557,14 @@ RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so" \
 
 step "C#: NuGet package for this platform, metadata, and replay from the local package"
 bash csharp/pack.sh
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64; nuget_file=libricemath_ht_conv_capi.so ;;
+  Linux-aarch64|Linux-arm64) nuget_rid=linux-arm64; nuget_file=libricemath_ht_conv_capi.so ;;
+  Darwin-x86_64) nuget_rid=osx-x64; nuget_file=libricemath_ht_conv_capi.dylib ;;
+  Darwin-arm64) nuget_rid=osx-arm64; nuget_file=libricemath_ht_conv_capi.dylib ;;
+  *) fail "unsupported NuGet platform $(uname -s)-$(uname -m)" ;;
+esac
+python3 -I csharp/check_nupkg.py target/csharp/pkg Cargo.toml "$nuget_rid" "$nuget_file"
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_ht_conv_capi.a -ldl -lpthread -lm -o target/capi/smoke
