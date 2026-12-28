@@ -1,0 +1,7 @@
+module CRiceMathHtConv [system] {
+    header "../../../capi/include/ricemath_htconv.h"
+    header "../../../capi/include/ricemath_ht_conv_uncertain.h"
+    header "../../../capi/include/ricemath_ht_conv_uncertain_calls.h"
+    link "ricemath_ht_conv_capi"
+    export *
+}
