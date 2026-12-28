@@ -136,17 +136,16 @@ fn wheels_source_package_and_free_threaded_jobs_upload_extra_artifacts() {
 }
 
 #[test]
-fn nuget_workflow_publishes_only_on_a_version_tag_from_the_nuget_environment() {
-    // Given nuget.yml, when read, then only a v* tag publishes, from the nuget environment, with pinned actions.
+fn nuget_workflow_builds_and_uploads_the_artifact_and_publishes_nothing() {
+    // Given nuget.yml, when read, then it uploads nuget-package and has no publish step and no key.
     let workflow = read(".github/workflows/nuget.yml");
     assert!(workflow.contains("tags: ['v*']"));
-    assert!(workflow.contains("environment: nuget"));
-    assert_eq!(workflow.matches("dotnet nuget push").count(), 1);
-    let (before, publish) = workflow.split_once("  publish:").unwrap();
-    assert!(!before.contains("nuget push"));
-    assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
-    assert!(publish.contains("--skip-duplicate"));
-    assert!(publish.contains("NUGET_API_KEY is not set"));
+    assert!(workflow.contains("name: nuget-package"));
+    assert!(workflow.contains("bash csharp/pack.sh target/csharp/native"));
+    assert!(!workflow.contains("nuget push"));
+    assert!(!workflow.contains("environment:"));
+    assert!(!workflow.contains("NUGET_API_KEY"));
+    assert!(!workflow.contains("secrets."));
     for platform in [
         "linux-x64",
         "linux-arm64",

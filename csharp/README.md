@@ -24,6 +24,7 @@ dotnet add reference csharp/src/RiceMath.HtConv.csproj
 Set the environment variable `RICEMATH_HT_CONV_LIB` to the full path of the C library that
 `cargo build` wrote in `target/release/` (for example `libricemath_ht_conv_capi.so` on Linux).
 
+The repository builds and tests the package with `bash csharp/pack.sh`. It does not upload it.
 When the package is on NuGet, this command installs it:
 
 ```

@@ -12,12 +12,12 @@
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
     <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
-    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/csharp-native</NativeStage>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeDir>
   </PropertyGroup>
 
   <PropertyGroup Label="Package">
     <PackageId>RiceMath.HtConv</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Description>Nusselt number correlations for forced and natural convection (Dittus-Boelter, Gnielinski, Churchill-Chu, Zukauskas, Whitaker, Hollands), with validity ranges. The package holds the native C library for each supported platform.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 
 </Project>
