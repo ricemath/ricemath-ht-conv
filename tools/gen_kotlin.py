@@ -12,8 +12,6 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-from gen_java_uncertain import camel
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/htconv/HtConv.java"
 JAVA_PAGE = ROOT / "java/README.md"
@@ -235,6 +233,15 @@ def header_names() -> list[str]:
         text = read(ROOT / "capi/include" / header)
         names += re.findall(r"\b(rm_(?:ht_conv|htconv)_\w+)\(", text)
     return sorted(set(names))
+
+
+def camel(name: str) -> str:
+    """Return the lowerCamelCase form of a snake_case name.
+
+    Keep this copy in this file: python3 -I hides the tools folder.
+    """
+    head, *rest = name.split("_")
+    return head + "".join(part.capitalize() for part in rest)
 
 
 def java_call(c_name: str) -> tuple[str, str] | None:
