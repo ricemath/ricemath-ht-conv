@@ -101,16 +101,6 @@ negative, infinite or NaN throws it with the kind `BadStdDev`. For correlated in
 Method names are the function names in PascalCase, for example `DittusBoelterNusselt`.
 Where the library has a single precision form, call the same method with `float` arguments.
 
-### Abs
-
-**In plain words:** Gives the size of a number without its sign. Use it to compare how far a difference is from zero.
-
-**Inputs:** - `self`: any number; its unit is kept.
-
-**Result:** The absolute value.
-
-**It fails when:** It returns no error; NaN gives NaN.
-
 ### AnnularFinEfficiencyAdiabaticTip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
@@ -131,16 +121,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
-### BatchKernel
-
-**In plain words:** Tells you which kernel runs the batch lanes. Today the answer is scalar.
-
-**Inputs:** None.
-
-**Result:** The text `scalar`.
-
-**It fails when:** It does not fail.
-
 ### CattonVerticalEnclosureNusselt
 
 **In plain words:** Tells you how well heat crosses a fluid layer between two upright plates, when the layer is not very tall. Use it for a double window or a wall cavity.
@@ -152,26 +132,6 @@ Where the library has a single precision form, call the same method with `float`
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
-
-### Cbrt
-
-**In plain words:** Finds the number which gives your input when multiplied by itself three times. Use it when a calculation needs a cube root.
-
-**Inputs:** - `self`: any number; use no unit or account for the cube root of its unit.
-
-**Result:** The real cube root; negative inputs give negative roots.
-
-**It fails when:** It returns no error; NaN gives NaN.
-
-### Checked
-
-**In plain words:** Gives you the value only when the estimate has no range warning. Use it when your program must stop on a value outside the stated range.
-
-**Inputs:** - `self`: an Estimate, passed by value; the value keeps its original unit.
-
-**Result:** The stored value when no range flag is set.
-
-**It fails when:** A range flag is set; the error is OutOfRange with the input name.
 
 ### ChurchillBernsteinCylinderNusselt
 
@@ -319,26 +279,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
-### Exp
-
-**In plain words:** Finds how much a quantity grows under a natural exponential rule. Use it for formulas that describe growth or decay.
-
-**Inputs:** - `self`: any number with no unit.
-
-**Result:** e raised to the input.
-
-**It fails when:** It returns no error; large positive inputs can give infinity and large negative inputs can round to zero.
-
-### ExpM1
-
-**In plain words:** Finds the change from one in an exponential value. Use it when the input is close to zero and small changes matter.
-
-**Inputs:** - `self`: any number with no unit.
-
-**Result:** e raised to the input, minus one.
-
-**It fails when:** It returns no error; large positive inputs can give infinity and NaN gives NaN.
-
 ### FandCylinderNusselt
 
 **In plain words:** Tells you how well heat moves between a round pipe and fluid flowing across it. Use it as another estimate for flow across a cylinder.
@@ -384,17 +324,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
-### FlatPlateLaminarLocalNusseltBatch
-
-**In plain words:** Runs the laminar flat plate local Nusselt number for many inputs in one call. Each result is the same as the single call.
-
-**Inputs:** - One slice for each input of the single function, all of the same length.
-- `out`: a slice of results, of the same length.
-
-**Result:** One result in `out` for each lane. The same bits or the same error as `flat_plate_laminar_local_nusselt`.
-
-**It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
-
 ### FlatPlateMixedAverageNusselt
 
 **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow starts smooth and turns rough part of the way along. Use it for long plates.
@@ -429,16 +358,6 @@ Where the library has a single precision form, call the same method with `float`
 **Result:** An Estimate with the local Nusselt number.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
-
-### FromF64
-
-**In plain words:** Converts a number to the number type your calculation uses. Use it to give the same constant to code that supports either number type.
-
-**Inputs:** - `v`: any f64 number, including infinity and NaN; its unit is kept.
-
-**Result:** The nearest value in the selected type; a value too large for f32 becomes infinity.
-
-**It fails when:** It returns no error; NaN remains NaN.
 
 ### GlobeDropkinHorizontalEnclosureNusselt
 
@@ -516,36 +435,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
-### InRange
-
-**In plain words:** Tells you whether the formula was used within its stated input range. Use it before you rely on an estimate.
-
-**Inputs:** - `self`: a reference to an Estimate; no unit or numeric restriction.
-
-**Result:** True if there is no range flag; false otherwise.
-
-**It fails when:** It does not return an error.
-
-### IsFinite
-
-**In plain words:** Tells you whether a number has a finite value. Use it to reject infinity and undefined results.
-
-**Inputs:** - `self`: any number; no unit restriction.
-
-**Result:** True for a finite number; false for infinity and NaN.
-
-**It fails when:** It does not return an error.
-
-### IsNan
-
-**In plain words:** Tells you whether a number is the undefined-number marker. Use it to detect an undefined calculation.
-
-**Inputs:** - `self`: any number; no unit restriction.
-
-**Result:** True for NaN; false for all other values.
-
-**It fails when:** It does not return an error.
-
 ### KuehnGoldsteinHorizontalCylinderNusselt
 
 **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
@@ -556,26 +445,6 @@ Where the library has a single precision form, call the same method with `float`
 **Result:** An Estimate with the Nusselt number (no unit). It uses diameter as its length and has no range flag.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
-
-### Ln
-
-**In plain words:** Finds the natural logarithm of a number. This is the power of e that would give that number.
-
-**Inputs:** - `self`: a positive number with no unit.
-
-**Result:** The natural logarithm.
-
-**It fails when:** It returns no error; zero gives negative infinity, and negative inputs give NaN.
-
-### Ln1p
-
-**In plain words:** Finds the natural logarithm after adding one to a number. Use it when the input is close to zero and adding one would lose detail.
-
-**Inputs:** - `self`: a number greater than minus one, with no unit.
-
-**Result:** The natural logarithm of one plus the input.
-
-**It fails when:** It returns no error; minus one gives negative infinity, and smaller values give NaN.
 
 ### LyonNusselt
 
@@ -656,17 +525,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
-### PetukhovNusseltBatch
-
-**In plain words:** Runs the Petukhov Nusselt number for many inputs in one call. Each result is the same as the single call.
-
-**Inputs:** - One slice for each input of the single function, all of the same length.
-- `out`: a slice of results, of the same length.
-
-**Result:** One result in `out` for each lane. The same bits or the same error as `petukhov_nusselt`.
-
-**It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
-
 ### PinFinEfficiencyAdiabaticTip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a insulated tip.
@@ -699,17 +557,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
-### Powf
-
-**In plain words:** Raises a number to a chosen power. Use it when a formula calls for a power that is not a whole number.
-
-**Inputs:** - `self`: the base, with no unit.
-- `p`: the power, with no unit; a negative base requires a whole-number power for a real result.
-
-**Result:** The base raised to the power.
-
-**It fails when:** It returns no error; undefined real powers give NaN and results too large can become infinity.
-
 ### RectangularHydraulicDiameter
 
 **In plain words:** Tells you which length to use for flow and heat transfer numbers in a rectangular duct. Use it before you form the Reynolds or Nusselt number.
@@ -732,17 +579,6 @@ Where the library has a single precision form, call the same method with `float`
 **Result:** An Estimate with the Richardson number (no unit). The validity range for the result is 0.1 to 10.
 
 **It fails when:** An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero.
-
-### RichardsonNumberBatch
-
-**In plain words:** Runs the Richardson number for many inputs in one call. Each result is the same as the single call.
-
-**Inputs:** - One slice for each input of the single function, all of the same length.
-- `out`: a slice of results, of the same length.
-
-**Result:** One result in `out` for each lane. The same bits or the same error as `richardson_number`.
-
-**It fails when:** A slice has a different length. The call then returns a length error and writes nothing.
 
 ### SanitjaiGoldsteinCylinderNusselt
 
@@ -832,16 +668,6 @@ Where the library has a single precision form, call the same method with `float`
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
-### Sqrt
-
-**In plain words:** Finds the number which gives your input when multiplied by itself. Use it when a calculation needs a square root.
-
-**Inputs:** - `self`: a number at least zero; use no unit or account for the square root of its unit.
-
-**Result:** The square root.
-
-**It fails when:** It returns no error; negative numbers give NaN.
-
 ### StraightFinEfficiencyAdiabaticTip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a insulated tip.
@@ -872,16 +698,6 @@ Where the library has a single precision form, call the same method with `float`
 **Result:** An Estimate with the Darcy friction factor (no unit).
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
-
-### ToF64
-
-**In plain words:** Converts a number to the wider number type. Use it to read either supported number type as f64.
-
-**Inputs:** - `self`: any f32 or f64 number; its unit is kept.
-
-**Result:** The same value as f64, with no rounding loss.
-
-**It fails when:** It returns no error; infinity and NaN are kept.
 
 ### TubeBankMaxVelocityRatio
 
@@ -978,9 +794,9 @@ Where the library has a single precision form, call the same method with `float`
 
 ## Other public operations
 
-Not in this language: new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate
+Not in this language: new, exact, value, std_dev, dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate, abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln1p, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, to_f64
 
-These Rust helpers build or read an uncertain number. The C# binding has no matching function.
+These Rust helpers and batch calls have no matching function in the C# assembly, so Visual Basic has none.
 
 ### RohsenowHeatFlux
 
