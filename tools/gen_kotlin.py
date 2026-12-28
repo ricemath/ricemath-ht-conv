@@ -258,8 +258,8 @@ def load_camel() -> Callable[[str], str]:
     found = getattr(module, "camel", None)
     if not callable(found):
         message = "gen_java_uncertain has no camel"
-        raise RuntimeError(message)
-    return cast(Callable[[str], str], found)
+        raise TypeError(message)
+    return cast("Callable[[str], str]", found)
 
 
 camel = load_camel()
