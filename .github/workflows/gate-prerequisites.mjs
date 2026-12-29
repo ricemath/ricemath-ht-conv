@@ -559,7 +559,7 @@ test("CI runs the gate in the shared image with setup, prerequisite tests and th
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain|rustup toolchain|setup-node|setup-go/);
 });
 
-const gateImageDigest = "sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9";
+const gateImageDigest = "sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c";
 
 test("CI gate job uses the shared gate image by its sha256 digest", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
