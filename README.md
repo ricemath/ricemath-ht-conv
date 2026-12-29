@@ -17,7 +17,7 @@ Facts about the crate:
 - The crate does not allocate memory.
 - With default features, the crate forbids unsafe code (`#![forbid(unsafe_code)]`).
 - All hard math goes through `libm`. Thus the results are the same bits on every platform.
-- The only dependency is `libm`.
+- The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`, which supplies the measured-value and fraction types of the `uncertain` module.
 
 The crate uses these textbook correlations: Dittus-Boelter, Gnielinski, Sieder-Tate, Colburn, Petukhov, Hausen, Churchill-Bernstein, Zukauskas, Whitaker, Churchill-Chu, Hollands, Catton and Raithby-Hollands. A correlation is a formula that was fitted to test results.
 

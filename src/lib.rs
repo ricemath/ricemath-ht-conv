@@ -19,6 +19,8 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`,
+//! which supplies the measured-value and fraction types of the `uncertain` module.
 //!
 //! ```
 //! use ricemath_ht_conv::{gnielinski_nusselt, petukhov_friction_factor};
