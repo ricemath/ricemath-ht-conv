@@ -1,5 +1,6 @@
 # Release notes
 
+- CI: the GitHub check runs with corrected tool versions.
 - Docs: pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the Languages line links them, and `tools/gate.sh` has a step for each.
 - C library: the shared library names itself (`libricemath_ht_conv_capi.so` on Linux, `@rpath/libricemath_ht_conv_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. No function changes.
 - Licences: NOTICE ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py --write`; the gate runs `--check`). libm is MIT only, and NOTICE says so. The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE in its licences directory, and the gate compares them with the root files. No library function changes.
