@@ -508,7 +508,7 @@ test("release workflow publishes on a v tag with trusted publishing and no store
   assert.match(check, /cargo test --workspace --locked --release/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo package --locked/);
-  assert.equal(job.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.equal(job.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 3);
   const uses = workflow.split("\n").filter((line) => /^\s*(?:-\s*)?uses:/.test(line));
   assert.ok(uses.length >= 4);
   for (const line of uses) {
