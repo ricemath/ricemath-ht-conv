@@ -1,0 +1,1 @@
+- tools/gate_scope.py: review runs only steps of languages the change touches; the whole gate still runs on any failure of the shorter gate or when no SKYBUILD_REVIEW_BASE is set.
