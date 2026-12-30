@@ -503,7 +503,7 @@ test("release workflow publishes on a v tag with trusted publishing and no store
   const job = workflow.slice(publish);
   assert.match(job, /^    needs: check$/m);
   assert.match(job, /^    environment: crates-io$/m);
-  assert.match(job, /^    permissions:\n      contents: read\n      id-token: write\n    steps:/m);
+  assert.match(job, /^    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    steps:/m);
   assert.doesNotMatch(check, /tools\/gate\.sh/);
   assert.match(check, /cargo test --workspace --locked --release/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
