@@ -1,0 +1,1 @@
+- The Fortran and COBOL pages now have the user-page mark, the Languages line, release notes and the footer, like the other language pages.
