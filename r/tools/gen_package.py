@@ -983,7 +983,10 @@ r"""(!is.na(mark$name) && !identical(result$name, mark$name)))) {
 def crate_version() -> str:
     """Return the version of the root Cargo.toml."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    return re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)[1]
+    found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+    if found is None:
+        die("no version in Cargo.toml")
+    return found[1]
 
 
 def write(path: Path, text: str) -> None:
