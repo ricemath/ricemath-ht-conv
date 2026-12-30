@@ -980,6 +980,12 @@ r"""(!is.na(mark$name) && !identical(result$name, mark$name)))) {
 """)
 
 
+def crate_version() -> str:
+    """Return the version of the root Cargo.toml."""
+    text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    return re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)[1]
+
+
 def write(path: Path, text: str) -> None:
     """Write one file and report it."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1147,7 +1153,9 @@ PKG_LIBS = $(RICEMATH_HT_CONV_ROOT)/target/release/libricemath_ht_conv_capi.a -l
     write(PKG / "DESCRIPTION", """Package: ricemath.htconv
 Type: Package
 Title: Convection Correlations for Heat Transfer
-Version: 0.1.1
+Version: """
+        + crate_version()
+        + """
 Date: 2026-12-16
 Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", """
 """"cre", "cph"))
