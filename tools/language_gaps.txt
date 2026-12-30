@@ -1,0 +1,319 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+annular_fin_efficiency_adiabatic_tip_f32: ada excel excel-xll go matlab
+annular_fin_efficiency_adiabatic_tip_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+annular_fin_efficiency_adiabatic_tip_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+annular_fin_efficiency_adiabatic_tip_propagate: ada excel excel-xll matlab perl r wasm
+annular_fin_efficiency_adiabatic_tip_u: ada cobol csharp java matlab perl r wasm
+annular_fin_efficiency_convective_tip_f32: ada excel excel-xll go matlab
+annular_fin_efficiency_convective_tip_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+annular_fin_efficiency_convective_tip_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+annular_fin_efficiency_convective_tip_propagate: ada excel excel-xll matlab perl r wasm
+annular_fin_efficiency_convective_tip_u: ada cobol csharp java matlab perl r wasm
+catton_vertical_enclosure_nusselt_f32: ada excel excel-xll matlab
+catton_vertical_enclosure_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+catton_vertical_enclosure_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+catton_vertical_enclosure_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+catton_vertical_enclosure_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_bernstein_cylinder_nusselt_f32: ada excel excel-xll matlab
+churchill_bernstein_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_bernstein_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_bernstein_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_bernstein_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_chu_horizontal_cylinder_nusselt_f32: ada excel excel-xll matlab
+churchill_chu_horizontal_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_chu_horizontal_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_chu_horizontal_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_chu_horizontal_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_chu_vertical_plate_laminar_nusselt_f32: ada excel excel-xll matlab
+churchill_chu_vertical_plate_laminar_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_chu_vertical_plate_laminar_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_chu_vertical_plate_laminar_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_chu_vertical_plate_laminar_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_chu_vertical_plate_nusselt_f32: ada excel excel-xll matlab
+churchill_chu_vertical_plate_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_chu_vertical_plate_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_chu_vertical_plate_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_chu_vertical_plate_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_ozoe_flat_plate_local_nusselt_f32: ada excel excel-xll matlab
+churchill_ozoe_flat_plate_local_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_ozoe_flat_plate_local_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_ozoe_flat_plate_local_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_ozoe_flat_plate_local_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_ozoe_heat_flux_local_nusselt_f32: ada excel excel-xll go matlab
+churchill_ozoe_heat_flux_local_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_ozoe_heat_flux_local_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_ozoe_heat_flux_local_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_ozoe_heat_flux_local_nusselt_u: ada cobol csharp java matlab perl r wasm
+churchill_sphere_natural_nusselt_f32: ada excel excel-xll matlab
+churchill_sphere_natural_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_sphere_natural_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+churchill_sphere_natural_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+churchill_sphere_natural_nusselt_u: ada cobol csharp java matlab perl r wasm
+colburn_nusselt_f32: ada excel excel-xll matlab
+colburn_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+colburn_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+colburn_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+colburn_nusselt_u: ada cobol csharp java matlab perl r wasm
+colebrook_friction_factor_f32: ada excel excel-xll go matlab
+colebrook_friction_factor_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+colebrook_friction_factor_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+colebrook_friction_factor_propagate: ada excel excel-xll matlab perl r wasm
+colebrook_friction_factor_u: ada cobol csharp java matlab perl r wasm
+concentric_cylinders_conductivity_ratio_f32: ada excel excel-xll matlab
+concentric_cylinders_conductivity_ratio_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+concentric_cylinders_conductivity_ratio_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+concentric_cylinders_conductivity_ratio_propagate: ada excel excel-xll matlab perl r wasm
+concentric_cylinders_conductivity_ratio_u: ada cobol csharp java matlab perl r wasm
+concentric_spheres_conductivity_ratio_f32: ada excel excel-xll matlab
+concentric_spheres_conductivity_ratio_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+concentric_spheres_conductivity_ratio_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+concentric_spheres_conductivity_ratio_propagate: ada excel excel-xll matlab perl r wasm
+concentric_spheres_conductivity_ratio_u: ada cobol csharp java matlab perl r wasm
+condensate_flow_per_width_f32: ada excel excel-xll go matlab
+corrected_fin_length_f32: ada excel excel-xll go matlab
+corrected_fin_length_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+corrected_fin_length_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+corrected_fin_length_propagate: ada excel excel-xll matlab perl r wasm
+corrected_fin_length_u: ada cobol csharp java matlab perl r wasm
+dittus_boelter_nusselt_f32: ada excel excel-xll matlab
+dittus_boelter_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+dittus_boelter_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+dittus_boelter_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+dittus_boelter_nusselt_u: ada cobol csharp java matlab perl r wasm
+fand_cylinder_nusselt_f32: ada excel excel-xll go matlab
+fand_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+fand_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+fand_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+fand_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+film_reynolds_number_f32: ada excel excel-xll go matlab
+flat_plate_laminar_average_nusselt_f32: ada excel excel-xll matlab
+flat_plate_laminar_average_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_laminar_average_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_laminar_average_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+flat_plate_laminar_average_nusselt_u: ada cobol csharp java matlab perl r wasm
+flat_plate_laminar_heat_flux_local_nusselt_f32: ada excel excel-xll go matlab
+flat_plate_laminar_heat_flux_local_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_laminar_heat_flux_local_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_laminar_heat_flux_local_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+flat_plate_laminar_heat_flux_local_nusselt_u: ada cobol csharp java matlab perl r wasm
+flat_plate_laminar_local_nusselt_f32: ada excel excel-xll matlab
+flat_plate_laminar_local_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_laminar_local_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_laminar_local_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+flat_plate_laminar_local_nusselt_u: ada cobol csharp java matlab perl r wasm
+flat_plate_mixed_average_nusselt_f32: ada excel excel-xll matlab
+flat_plate_mixed_average_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_mixed_average_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_mixed_average_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+flat_plate_mixed_average_nusselt_u: ada cobol csharp java matlab perl r wasm
+flat_plate_turbulent_heat_flux_local_nusselt_f32: ada excel excel-xll go matlab
+flat_plate_turbulent_heat_flux_local_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_turbulent_heat_flux_local_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_turbulent_heat_flux_local_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+flat_plate_turbulent_heat_flux_local_nusselt_u: ada cobol csharp java matlab perl r wasm
+flat_plate_turbulent_local_nusselt_f32: ada excel excel-xll matlab
+flat_plate_turbulent_local_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_turbulent_local_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flat_plate_turbulent_local_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+flat_plate_turbulent_local_nusselt_u: ada cobol csharp java matlab perl r wasm
+globe_dropkin_horizontal_enclosure_nusselt_f32: ada excel excel-xll matlab
+globe_dropkin_horizontal_enclosure_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+globe_dropkin_horizontal_enclosure_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+globe_dropkin_horizontal_enclosure_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+globe_dropkin_horizontal_enclosure_nusselt_u: ada cobol csharp java matlab perl r wasm
+gnielinski_nusselt_f32: ada excel excel-xll matlab
+gnielinski_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+gnielinski_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+gnielinski_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+gnielinski_nusselt_u: ada cobol csharp java matlab perl r wasm
+haaland_friction_factor_f32: ada excel excel-xll go matlab
+haaland_friction_factor_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+haaland_friction_factor_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+haaland_friction_factor_propagate: ada excel excel-xll matlab perl r wasm
+haaland_friction_factor_u: ada cobol csharp java matlab perl r wasm
+hausen_nusselt_f32: ada excel excel-xll matlab
+hausen_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hausen_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hausen_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+hausen_nusselt_u: ada cobol csharp java matlab perl r wasm
+hollands_horizontal_enclosure_nusselt_f32: ada excel excel-xll matlab
+hollands_horizontal_enclosure_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hollands_horizontal_enclosure_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hollands_horizontal_enclosure_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+hollands_horizontal_enclosure_nusselt_u: ada cobol csharp java matlab perl r wasm
+horizontal_plate_lower_hot_nusselt_f32: ada excel excel-xll matlab
+horizontal_plate_lower_hot_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+horizontal_plate_lower_hot_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+horizontal_plate_lower_hot_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+horizontal_plate_lower_hot_nusselt_u: ada cobol csharp java matlab perl r wasm
+horizontal_plate_upper_hot_nusselt_f32: ada excel excel-xll matlab
+horizontal_plate_upper_hot_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+horizontal_plate_upper_hot_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+horizontal_plate_upper_hot_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+horizontal_plate_upper_hot_nusselt_u: ada cobol csharp java matlab perl r wasm
+inclined_plate_gravity_f32: ada excel excel-xll go matlab
+kuehn_goldstein_horizontal_cylinder_nusselt_f32: ada excel excel-xll go matlab
+kuehn_goldstein_horizontal_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+kuehn_goldstein_horizontal_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+kuehn_goldstein_horizontal_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+kuehn_goldstein_horizontal_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+lyon_nusselt_f32: ada excel excel-xll go matlab
+lyon_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+lyon_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+lyon_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+lyon_nusselt_u: ada cobol csharp java matlab perl r wasm
+macgregor_emery_vertical_enclosure_nusselt_f32: ada excel excel-xll matlab
+macgregor_emery_vertical_enclosure_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+macgregor_emery_vertical_enclosure_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+macgregor_emery_vertical_enclosure_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+macgregor_emery_vertical_enclosure_nusselt_u: ada cobol csharp java matlab perl r wasm
+mixed_convection_nusselt_f32: ada excel excel-xll go matlab
+mixed_convection_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+mixed_convection_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+mixed_convection_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+mixed_convection_nusselt_u: ada cobol csharp java matlab perl r wasm
+nusselt_film_condensation_plate_f32: ada excel excel-xll go matlab
+nusselt_film_local_coefficient_f32: ada excel excel-xll go matlab
+nusselt_film_thickness_f32: ada excel excel-xll go matlab
+overall_surface_efficiency_f32: ada excel excel-xll go matlab
+overall_surface_efficiency_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+overall_surface_efficiency_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+overall_surface_efficiency_propagate: ada excel excel-xll matlab perl r wasm
+overall_surface_efficiency_u: ada cobol csharp java matlab perl r wasm
+perkins_leppert_cylinder_nusselt_f32: ada excel excel-xll go matlab
+perkins_leppert_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+perkins_leppert_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+perkins_leppert_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+perkins_leppert_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+petukhov_friction_factor_f32: ada excel excel-xll matlab
+petukhov_friction_factor_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+petukhov_friction_factor_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+petukhov_friction_factor_propagate: ada excel excel-xll matlab perl r wasm
+petukhov_friction_factor_u: ada cobol csharp java matlab perl r wasm
+petukhov_nusselt_f32: ada excel excel-xll matlab
+petukhov_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+petukhov_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+petukhov_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+petukhov_nusselt_u: ada cobol csharp java matlab perl r wasm
+pin_fin_efficiency_adiabatic_tip_f32: ada excel excel-xll go matlab
+pin_fin_efficiency_adiabatic_tip_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+pin_fin_efficiency_adiabatic_tip_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+pin_fin_efficiency_adiabatic_tip_propagate: ada excel excel-xll matlab perl r wasm
+pin_fin_efficiency_adiabatic_tip_u: ada cobol csharp java matlab perl r wasm
+pin_fin_efficiency_convective_tip_f32: ada excel excel-xll go matlab
+pin_fin_efficiency_convective_tip_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+pin_fin_efficiency_convective_tip_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+pin_fin_efficiency_convective_tip_propagate: ada excel excel-xll matlab perl r wasm
+pin_fin_efficiency_convective_tip_u: ada cobol csharp java matlab perl r wasm
+popiel_churchill_vertical_cylinder_nusselt_f32: ada excel excel-xll go matlab
+popiel_churchill_vertical_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+popiel_churchill_vertical_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+popiel_churchill_vertical_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+popiel_churchill_vertical_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+rectangular_hydraulic_diameter_f32: ada excel excel-xll go matlab
+rectangular_hydraulic_diameter_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+rectangular_hydraulic_diameter_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+rectangular_hydraulic_diameter_propagate: ada excel excel-xll matlab perl r wasm
+rectangular_hydraulic_diameter_u: ada cobol csharp java matlab perl r wasm
+richardson_number_f32: ada excel excel-xll go matlab
+richardson_number_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+richardson_number_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+richardson_number_propagate: ada excel excel-xll matlab perl r wasm
+richardson_number_u: ada cobol csharp java matlab perl r wasm
+rohsenow_excess_temperature_f32: ada excel excel-xll go matlab
+rohsenow_heat_flux_f32: ada excel excel-xll go matlab
+sanitjai_goldstein_cylinder_nusselt_f32: ada excel excel-xll go matlab
+sanitjai_goldstein_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sanitjai_goldstein_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sanitjai_goldstein_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+sanitjai_goldstein_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+seban_shimazaki_nusselt_f32: ada excel excel-xll go matlab
+seban_shimazaki_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+seban_shimazaki_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+seban_shimazaki_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+seban_shimazaki_nusselt_u: ada cobol csharp java matlab perl r wasm
+shah_entry_mean_nusselt_t_f32: ada excel excel-xll go matlab
+shah_entry_mean_nusselt_t_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+shah_entry_mean_nusselt_t_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+shah_entry_mean_nusselt_t_propagate: ada excel excel-xll matlab perl r wasm
+shah_entry_mean_nusselt_t_u: ada cobol csharp java matlab perl r wasm
+shah_london_rectangular_nusselt_h1_f32: ada excel excel-xll go matlab
+shah_london_rectangular_nusselt_h1_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+shah_london_rectangular_nusselt_h1_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+shah_london_rectangular_nusselt_h1_propagate: ada excel excel-xll matlab perl r wasm
+shah_london_rectangular_nusselt_h1_u: ada cobol csharp java matlab perl r wasm
+shah_london_rectangular_nusselt_t_f32: ada excel excel-xll go matlab
+shah_london_rectangular_nusselt_t_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+shah_london_rectangular_nusselt_t_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+shah_london_rectangular_nusselt_t_propagate: ada excel excel-xll matlab perl r wasm
+shah_london_rectangular_nusselt_t_u: ada cobol csharp java matlab perl r wasm
+sieder_tate_laminar_nusselt_f32: ada excel excel-xll matlab
+sieder_tate_laminar_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sieder_tate_laminar_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sieder_tate_laminar_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+sieder_tate_laminar_nusselt_u: ada cobol csharp java matlab perl r wasm
+sieder_tate_turbulent_nusselt_f32: ada excel excel-xll matlab
+sieder_tate_turbulent_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sieder_tate_turbulent_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sieder_tate_turbulent_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+sieder_tate_turbulent_nusselt_u: ada cobol csharp java matlab perl r wasm
+skupinski_nusselt_f32: ada excel excel-xll go matlab
+skupinski_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+skupinski_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+skupinski_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+skupinski_nusselt_u: ada cobol csharp java matlab perl r wasm
+straight_fin_efficiency_adiabatic_tip_f32: ada excel excel-xll go matlab
+straight_fin_efficiency_adiabatic_tip_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+straight_fin_efficiency_adiabatic_tip_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+straight_fin_efficiency_adiabatic_tip_propagate: ada excel excel-xll matlab perl r wasm
+straight_fin_efficiency_adiabatic_tip_u: ada cobol csharp java matlab perl r wasm
+straight_fin_efficiency_convective_tip_f32: ada excel excel-xll go matlab
+straight_fin_efficiency_convective_tip_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+straight_fin_efficiency_convective_tip_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+straight_fin_efficiency_convective_tip_propagate: ada excel excel-xll matlab perl r wasm
+straight_fin_efficiency_convective_tip_u: ada cobol csharp java matlab perl r wasm
+swamee_jain_friction_factor_f32: ada excel excel-xll go matlab
+swamee_jain_friction_factor_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+swamee_jain_friction_factor_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+swamee_jain_friction_factor_propagate: ada excel excel-xll matlab perl r wasm
+swamee_jain_friction_factor_u: ada cobol csharp java matlab perl r wasm
+tube_bank_max_velocity_ratio_f32: ada excel excel-xll matlab
+tube_bank_max_velocity_ratio_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+tube_bank_max_velocity_ratio_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+tube_bank_max_velocity_ratio_propagate: ada excel excel-xll matlab perl r wasm
+tube_bank_max_velocity_ratio_u: ada cobol csharp java matlab perl r wasm
+unheated_start_laminar_factor_f32: ada excel excel-xll go matlab
+unheated_start_laminar_factor_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+unheated_start_laminar_factor_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+unheated_start_laminar_factor_propagate: ada excel excel-xll matlab perl r wasm
+unheated_start_laminar_factor_u: ada cobol csharp java matlab perl r wasm
+unheated_start_turbulent_factor_f32: ada excel excel-xll go matlab
+unheated_start_turbulent_factor_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+unheated_start_turbulent_factor_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+unheated_start_turbulent_factor_propagate: ada excel excel-xll matlab perl r wasm
+unheated_start_turbulent_factor_u: ada cobol csharp java matlab perl r wasm
+vdi_laminar_mean_nusselt_t_f32: ada excel excel-xll go matlab
+vdi_laminar_mean_nusselt_t_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+vdi_laminar_mean_nusselt_t_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+vdi_laminar_mean_nusselt_t_propagate: ada excel excel-xll matlab perl r wasm
+vdi_laminar_mean_nusselt_t_u: ada cobol csharp java matlab perl r wasm
+version: excel-xll
+whitaker_sphere_nusselt_f32: ada excel excel-xll matlab
+whitaker_sphere_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+whitaker_sphere_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+whitaker_sphere_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+whitaker_sphere_nusselt_u: ada cobol csharp java matlab perl r wasm
+zuber_critical_heat_flux_f32: ada excel excel-xll go matlab
+zuber_large_plate_constant: excel excel-xll r wasm
+zuber_large_plate_constant_f32: ada excel excel-xll go matlab r wasm
+zukauskas_cylinder_nusselt_f32: ada excel excel-xll matlab
+zukauskas_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+zukauskas_cylinder_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+zukauskas_cylinder_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+zukauskas_cylinder_nusselt_u: ada cobol csharp java matlab perl r wasm
+zukauskas_row_correction_f32: ada excel excel-xll matlab
+zukauskas_tube_bank_nusselt_f32: ada excel excel-xll matlab
+zukauskas_tube_bank_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
+zukauskas_tube_bank_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+zukauskas_tube_bank_nusselt_propagate: ada excel excel-xll matlab perl r wasm
+zukauskas_tube_bank_nusselt_u: ada cobol csharp java matlab perl r wasm

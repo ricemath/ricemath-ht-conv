@@ -1,0 +1,1 @@
+- tools/check_language_functions.py: each language is compared with the C header; the gap list is tools/language_gaps.txt and the exceptions are in docs/language-coverage.md.
