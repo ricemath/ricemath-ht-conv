@@ -26,6 +26,8 @@ hdr|rm_htconv_concentric_cylinders_conductivity_ratio|int32_t rm_htconv_concentr
 hdr|rm_htconv_concentric_cylinders_conductivity_ratio_f32|int32_t rm_htconv_concentric_cylinders_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_concentric_spheres_conductivity_ratio|int32_t rm_htconv_concentric_spheres_conductivity_ratio(double ra, double pr, double diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_concentric_spheres_conductivity_ratio_f32|int32_t rm_htconv_concentric_spheres_conductivity_ratio_f32(float ra, float pr, float diameter_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_condensate_flow_per_width|int32_t rm_htconv_condensate_flow_per_width(double mean_coefficient, double delta_t, double length, double latent_heat, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_condensate_flow_per_width_f32|int32_t rm_htconv_condensate_flow_per_width_f32(float mean_coefficient, float delta_t, float length, float latent_heat, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_corrected_fin_length|int32_t rm_htconv_corrected_fin_length(double length, double area_over_perimeter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_corrected_fin_length_f32|int32_t rm_htconv_corrected_fin_length_f32(float length, float area_over_perimeter, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_dittus_boelter_nusselt|int32_t rm_htconv_dittus_boelter_nusselt(double re, double pr, int32_t heat_flow, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
@@ -34,6 +36,8 @@ hdr|rm_htconv_error_kind|int32_t rm_htconv_error_kind(int32_t code);
 hdr|rm_htconv_error_kind_name|const char * rm_htconv_error_kind_name(int32_t code);
 hdr|rm_htconv_fand_cylinder_nusselt|int32_t rm_htconv_fand_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_fand_cylinder_nusselt_f32|int32_t rm_htconv_fand_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_film_reynolds_number|int32_t rm_htconv_film_reynolds_number(double flow, double liquid_viscosity, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_film_reynolds_number_f32|int32_t rm_htconv_film_reynolds_number_f32(float flow, float liquid_viscosity, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_flat_plate_laminar_average_nusselt|int32_t rm_htconv_flat_plate_laminar_average_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_flat_plate_laminar_average_nusselt_f32|int32_t rm_htconv_flat_plate_laminar_average_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_flat_plate_laminar_heat_flux_local_nusselt|int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
@@ -60,6 +64,8 @@ hdr|rm_htconv_horizontal_plate_lower_hot_nusselt|int32_t rm_htconv_horizontal_pl
 hdr|rm_htconv_horizontal_plate_lower_hot_nusselt_f32|int32_t rm_htconv_horizontal_plate_lower_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_horizontal_plate_upper_hot_nusselt|int32_t rm_htconv_horizontal_plate_upper_hot_nusselt(double ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_horizontal_plate_upper_hot_nusselt_f32|int32_t rm_htconv_horizontal_plate_upper_hot_nusselt_f32(float ra, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_inclined_plate_gravity|int32_t rm_htconv_inclined_plate_gravity(double g, double angle, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_inclined_plate_gravity_f32|int32_t rm_htconv_inclined_plate_gravity_f32(float g, float angle, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt|int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt(double ra, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32|int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_f32(float ra, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_lyon_nusselt|int32_t rm_htconv_lyon_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
@@ -68,6 +74,12 @@ hdr|rm_htconv_macgregor_emery_vertical_enclosure_nusselt|int32_t rm_htconv_macgr
 hdr|rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32|int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt_f32(float ra, float pr, float h_over_l, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_mixed_convection_nusselt|int32_t rm_htconv_mixed_convection_nusselt(double nu_forced, double nu_natural, double exponent, int32_t assisting, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_mixed_convection_nusselt_f32|int32_t rm_htconv_mixed_convection_nusselt_f32(float nu_forced, float nu_natural, float exponent, int32_t assisting, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_nusselt_film_condensation_plate|int32_t rm_htconv_nusselt_film_condensation_plate(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double length, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_nusselt_film_condensation_plate_f32|int32_t rm_htconv_nusselt_film_condensation_plate_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float length, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_nusselt_film_local_coefficient|int32_t rm_htconv_nusselt_film_local_coefficient(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_nusselt_film_local_coefficient_f32|int32_t rm_htconv_nusselt_film_local_coefficient_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_nusselt_film_thickness|int32_t rm_htconv_nusselt_film_thickness(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double x, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_nusselt_film_thickness_f32|int32_t rm_htconv_nusselt_film_thickness_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float x, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_overall_surface_efficiency|int32_t rm_htconv_overall_surface_efficiency(double fin_efficiency, double fin_area, double total_area, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_overall_surface_efficiency_f32|int32_t rm_htconv_overall_surface_efficiency_f32(float fin_efficiency, float fin_area, float total_area, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_perkins_leppert_cylinder_nusselt|int32_t rm_htconv_perkins_leppert_cylinder_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
@@ -86,6 +98,10 @@ hdr|rm_htconv_rectangular_hydraulic_diameter|int32_t rm_htconv_rectangular_hydra
 hdr|rm_htconv_rectangular_hydraulic_diameter_f32|int32_t rm_htconv_rectangular_hydraulic_diameter_f32(float width, float height, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_richardson_number|int32_t rm_htconv_richardson_number(double gr, double re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_richardson_number_f32|int32_t rm_htconv_richardson_number_f32(float gr, float re, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_rohsenow_excess_temperature|int32_t rm_htconv_rohsenow_excess_temperature(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double heat_flux, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_rohsenow_excess_temperature_f32|int32_t rm_htconv_rohsenow_excess_temperature_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float heat_flux, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_rohsenow_heat_flux|int32_t rm_htconv_rohsenow_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double csf, double n, double delta_t, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_rohsenow_heat_flux_f32|int32_t rm_htconv_rohsenow_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float csf, float n, float delta_t, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_sanitjai_goldstein_cylinder_nusselt|int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt(double re, double pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32|int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt_f32(float re, float pr, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_seban_shimazaki_nusselt|int32_t rm_htconv_seban_shimazaki_nusselt(double pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
@@ -119,6 +135,10 @@ hdr|rm_htconv_vdi_laminar_mean_nusselt_t_f32|int32_t rm_htconv_vdi_laminar_mean_
 hdr|rm_htconv_version|const char * rm_htconv_version(void);
 hdr|rm_htconv_whitaker_sphere_nusselt|int32_t rm_htconv_whitaker_sphere_nusselt(double re, double pr, double viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_whitaker_sphere_nusselt_f32|int32_t rm_htconv_whitaker_sphere_nusselt_f32(float re, float pr, float viscosity_ratio, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_zuber_critical_heat_flux|int32_t rm_htconv_zuber_critical_heat_flux(double rl, double rv, double ml, double kl, double cpl, double hfg, double st, double g, double constant, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_zuber_critical_heat_flux_f32|int32_t rm_htconv_zuber_critical_heat_flux_f32(float rl, float rv, float ml, float kl, float cpl, float hfg, float st, float g, float constant, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+hdr|rm_htconv_zuber_large_plate_constant|double rm_htconv_zuber_large_plate_constant(void);
+hdr|rm_htconv_zuber_large_plate_constant_f32|float rm_htconv_zuber_large_plate_constant_f32(void);
 hdr|rm_htconv_zukauskas_cylinder_nusselt|int32_t rm_htconv_zukauskas_cylinder_nusselt(double re, double pr, double pr_wall, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_zukauskas_cylinder_nusselt_f32|int32_t rm_htconv_zukauskas_cylinder_nusselt_f32(float re, float pr, float pr_wall, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
 hdr|rm_htconv_zukauskas_row_correction|int32_t rm_htconv_zukauskas_row_correction(int32_t layout, uint32_t rows, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
@@ -188,6 +208,16 @@ sig|natural_external::kuehn_goldstein_horizontal_cylinder_nusselt|pub fn kuehn_g
 sig|natural_external::mixed_convection_nusselt|pub fn mixed_convection_nusselt<T: Float>(nu_forced: T, nu_natural: T, exponent: T, assisting: bool) -> Result<Estimate<T>, Error>
 sig|natural_external::popiel_churchill_vertical_cylinder_nusselt|pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(ra: T, pr: T, l_over_d: T) -> Result<Estimate<T>, Error>
 sig|natural_external::richardson_number|pub fn richardson_number<T: Float>(gr: T, re: T) -> Result<Estimate<T>, Error>
+sig|phase_change::condensate_flow_per_width|pub fn condensate_flow_per_width<T: Float>(mean_coefficient: T, delta_t: T, length: T, latent_heat: T) -> Result<Estimate<T>, Error>
+sig|phase_change::film_reynolds_number|pub fn film_reynolds_number<T: Float>(flow: T, liquid_viscosity: T) -> Result<Estimate<T>, Error>
+sig|phase_change::inclined_plate_gravity|pub fn inclined_plate_gravity<T: Float>(g: T, angle: T) -> Result<Estimate<T>, Error>
+sig|phase_change::nusselt_film_condensation_plate|pub fn nusselt_film_condensation_plate<T: Float>(fluid: &Saturation<T>, g: T, length: T, delta_t: T) -> Result<Estimate<T>, Error>
+sig|phase_change::nusselt_film_local_coefficient|pub fn nusselt_film_local_coefficient<T: Float>(fluid: &Saturation<T>, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error>
+sig|phase_change::nusselt_film_thickness|pub fn nusselt_film_thickness<T: Float>(fluid: &Saturation<T>, g: T, x: T, delta_t: T) -> Result<Estimate<T>, Error>
+sig|phase_change::rohsenow_excess_temperature|pub fn rohsenow_excess_temperature<T: Float>(fluid: &Saturation<T>, g: T, csf: T, n: T, heat_flux: T) -> Result<Estimate<T>, Error>
+sig|phase_change::rohsenow_heat_flux|pub fn rohsenow_heat_flux<T: Float>(fluid: &Saturation<T>, g: T, csf: T, n: T, delta_t: T) -> Result<Estimate<T>, Error>
+sig|phase_change::zuber_critical_heat_flux|pub fn zuber_critical_heat_flux<T: Float>(fluid: &Saturation<T>, g: T, constant: T) -> Result<Estimate<T>, Error>
+sig|phase_change::zuber_large_plate_constant|pub fn zuber_large_plate_constant<T: Float>() -> T
 sig|tube_bank::tube_bank_max_velocity_ratio|pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, longitudinal_pitch: T) -> Result<Estimate<T>, Error>
 sig|tube_bank::zukauskas_row_correction|pub fn zukauskas_row_correction<T: Float>(layout: TubeLayout, rows: u32) -> Result<Estimate<T>, Error>
 sig|tube_bank::zukauskas_tube_bank_nusselt|pub fn zukauskas_tube_bank_nusselt<T: Float>(layout: TubeLayout, re: T, pr: T, pr_wall: T, st_over_sl: T) -> Result<Estimate<T>, Error>

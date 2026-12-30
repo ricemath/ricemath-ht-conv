@@ -266,6 +266,9 @@ pub fn zuber_critical_heat_flux<T: Float>(
     constant: T,
 ) -> Result<Estimate<T>, Error> {
     let drho = density_difference(fluid)?;
+    check_input("liquid_viscosity", fluid.liquid_viscosity, false)?;
+    check_input("liquid_conductivity", fluid.liquid_conductivity, false)?;
+    check_input("liquid_heat_capacity", fluid.liquid_heat_capacity, false)?;
     check_input("latent_heat", fluid.latent_heat, false)?;
     check_input("surface_tension", fluid.surface_tension, false)?;
     check_input("g", g, false)?;
@@ -322,6 +325,8 @@ fn film_scale<T: Float>(f: &Saturation<T>, g: T, delta_t: T) -> Result<T, Error>
     let drho = density_difference(f)?;
     check_input("liquid_viscosity", f.liquid_viscosity, false)?;
     check_input("liquid_conductivity", f.liquid_conductivity, false)?;
+    check_input("liquid_heat_capacity", f.liquid_heat_capacity, false)?;
+    check_input("surface_tension", f.surface_tension, false)?;
     check_input("latent_heat", f.latent_heat, false)?;
     check_input("g", g, false)?;
     check_input("delta_t", delta_t, false)?;
