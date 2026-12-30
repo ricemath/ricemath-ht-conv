@@ -187,7 +187,14 @@ fn the_scope_page_agrees_with_the_ada_coverage() {
     let scope = read("docs/uncertainty-scope.md");
     let ada = &scope[scope.find("## Ada").unwrap()..];
     assert!(ada.contains(&format!("for {n} functions")), "count {n}");
-    let log = read("CHANGELOG.md");
+    // CHANGELOG.md is a joined file: its text comes from the parts at run time.
+    let shown = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(shown.status.success());
+    let log = String::from_utf8(shown.stdout).unwrap();
     assert!(log.contains(&format!(
         "names the {n} functions that have a `Measured` form"
     )));

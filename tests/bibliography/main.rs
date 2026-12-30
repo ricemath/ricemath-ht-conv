@@ -214,12 +214,25 @@ fn a_missing_via_heading_or_locator_fails() {
 }
 
 #[test]
-fn a_written_file_that_differs_fails() {
+fn a_made_file_is_written_and_not_compared() {
     let Some(root) = sample("differs", true) else {
         return;
     };
     put(&root, "docs/pages/bibliography.md", "edited by hand\n");
-    fails(&root, &["docs/pages/bibliography.md: differs"]);
+    let (ok, out) = run(&root, "--check").unwrap();
+    assert!(ok, "{out}");
+    let page = std::fs::read_to_string(root.join("docs/pages/bibliography.md")).unwrap();
+    assert!(page.starts_with("# Bibliography"), "{page}");
+}
+
+#[test]
+fn a_rustdoc_that_differs_fails() {
+    let Some(root) = sample("rustdoc", true) else {
+        return;
+    };
+    let source = std::fs::read_to_string(root.join("src/a.rs")).unwrap();
+    put(&root, "src/a.rs", &source.replace("/// # References", "/// # Refs"));
+    fails(&root, &["src/a.rs: differs"]);
 }
 
 #[test]
