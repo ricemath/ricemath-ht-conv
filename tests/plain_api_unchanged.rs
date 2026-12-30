@@ -27,6 +27,11 @@ use std::io::Write;
 
 type Lines = BTreeMap<String, String>;
 
+// not here: error_kind: C header only; gives a small whole number from a code, no float input or result.
+// not here: error_kind_name: C header only; gives a static text.
+// not here: version: C header only; gives a static text.
+// not here: force_scalar_kernel: a switch for the batch kernel; it takes a bool and gives no number.
+
 fn show_est<T: Float>(r: &Result<Estimate<T>, Error>) -> String {
     match r {
         Ok(e) => format!(

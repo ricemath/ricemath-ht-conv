@@ -18,6 +18,12 @@ use ricemath_ht_conv::tube_bank::*;
 use ricemath_ht_conv::*;
 use std::panic::catch_unwind;
 
+// not here: error_kind: whole number code in, whole number out: no float argument.
+// not here: error_kind_name: whole number code in, static text out: no float argument.
+// not here: version: no argument, gives a static text.
+// not here: force_scalar_kernel: takes a bool, gives no value.
+// not here: batch_kernel: no argument, gives a static text.
+
 const SPECIAL: [f64; 12] = [
     f64::NAN,
     f64::INFINITY,

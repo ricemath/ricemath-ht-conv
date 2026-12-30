@@ -1,0 +1,7 @@
+# function<TAB>reason: plain functions that docs/validation-report.json does not list; tests/api_names.rs reads this file
+batch_kernel	gives a text
+error_kind	gives a whole number from a whole number code, no float input or result
+error_kind_name	gives a text
+force_scalar_kernel	takes a bool and gives no number
+version	gives a text
+richardson_number	open fault: the row gr = 0, re = 1 of tests/data/mixed_convection.tsv expects the value 0 with the flag ri, and the function gives NoValue; see NOT_IN_REPORT in tests/validation_report_coverage.rs
