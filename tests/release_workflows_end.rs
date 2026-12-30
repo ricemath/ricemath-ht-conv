@@ -29,7 +29,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 
 /// The unpacked crate file has no `.github/`: then print a note and let the test pass.
 fn have_workflows() -> bool {
-    let ok = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows").is_dir();
+    let ok = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".github/workflows")
+        .is_dir();
     if !ok {
         eprintln!("no .github/workflows here: skipped");
     }
