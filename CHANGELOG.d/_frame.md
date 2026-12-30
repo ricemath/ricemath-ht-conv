@@ -52,6 +52,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each push of a `task/...` branch; the task branches keep their gate on the local computers before the merge.
 
 - C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows; the normal archives stay baseline.
