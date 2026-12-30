@@ -533,3 +533,17 @@ fn plain_api_is_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     );
     Ok(())
 }
+
+#[test]
+fn libm_version_is_exact() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"))
+        .expect("Cargo.toml is readable");
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
+}
