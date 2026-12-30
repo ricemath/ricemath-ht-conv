@@ -27,6 +27,11 @@ use std::io::Write;
 
 type Lines = BTreeMap<String, String>;
 
+// not here: error_kind: C header only; gives a small whole number from a code, no float input or result.
+// not here: error_kind_name: C header only; gives a static text.
+// not here: version: C header only; gives a static text.
+// not here: force_scalar_kernel: a switch for the batch kernel; it takes a bool and gives no number.
+
 fn show_est<T: Float>(r: &Result<Estimate<T>, Error>) -> String {
     match r {
         Ok(e) => format!(
@@ -532,4 +537,18 @@ fn plain_api_is_unchanged() -> Result<(), Box<dyn core::error::Error>> {
         problems.join("\n")
     );
     Ok(())
+}
+
+#[test]
+fn libm_version_is_exact() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"))
+        .expect("Cargo.toml is readable");
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
 }
