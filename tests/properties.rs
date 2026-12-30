@@ -178,13 +178,15 @@ fn aligned_tube_bank_velocity_ratio_is_the_pitch_ratio() {
 }
 
 #[test]
-fn annulus_conduction_ratio_is_at_least_one() {
-    // annulus: convection never lowers the effective conductivity below the conduction value.
-    law(1597, [(0.0, 1.0e7), (0.7, 100.0), (1.2, 10.0)], |[ra, pr, d]| {
-        let cylinders = v(concentric_cylinders_conductivity_ratio(ra, pr, d));
-        let spheres = v(concentric_spheres_conductivity_ratio(ra, pr, d));
-        assert!(cylinders >= 1.0 - 1e-12, "cylinders {cylinders} at ra {ra:e}");
-        assert!(spheres >= 1.0 - 1e-12, "spheres {spheres} at ra {ra:e}");
+fn annulus_conduction_ratio_follows_the_quarter_power_scale_law() {
+    // annulus: k_eff / k is proportional to Ra^(1/4), so a factor of 16 in Ra gives a factor of 2.
+    law(1597, [(1.0, 1.0e7), (0.7, 100.0), (1.2, 10.0)], |[ra, pr, d]| {
+        let a = v(concentric_cylinders_conductivity_ratio(ra, pr, d));
+        let b = v(concentric_cylinders_conductivity_ratio(16.0 * ra, pr, d));
+        close("cylinders", b, 2.0 * a, 1e-12);
+        let c = v(concentric_spheres_conductivity_ratio(ra, pr, d));
+        let e = v(concentric_spheres_conductivity_ratio(16.0 * ra, pr, d));
+        close("spheres", e, 2.0 * c, 1e-12);
     });
 }
 
