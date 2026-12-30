@@ -73,9 +73,9 @@ jobs:
           tag_version="v${tag_version#v}"
           tarball=$(basename "$(find dist -name 'Math-RiceMath-HtConv-*.tar.gz')")
           file_version="${tarball#Math-RiceMath-HtConv-}"
-          file_version="v${file_version%.tar.gz}"
-          file_version="v${file_version#v}"
-          if [ "$tag_version" != "$file_version" ]; then
+          file_version="${file_version%.tar.gz}"
+          file_compare="v${file_version#v}"
+          if [ "$tag_version" != "$file_compare" ]; then
             echo "Tag version $tag_version does not match tarball version $file_version" >&2
             exit 1
           fi
