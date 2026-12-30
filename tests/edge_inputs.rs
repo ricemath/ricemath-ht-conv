@@ -203,7 +203,10 @@ fn phase_change() {
         film_reynolds_number(flow = 0.01, mu = 2.8e-4) => film_reynolds_number(flow, mu);
     }
     let constant: f64 = zuber_large_plate_constant();
-    assert!(constant.is_finite() && constant > 0.0, "zuber_large_plate_constant gave {constant}");
+    assert!(
+        constant.is_finite() && constant > 0.0,
+        "zuber_large_plate_constant gave {constant}"
+    );
 }
 
 #[test]
@@ -227,14 +230,23 @@ fn empty_and_wrong_length_lists() {
     let empty: [f64; 0] = [];
     let mut none: [Result<Estimate<f64>, Error>; 0] = [];
     assert!(richardson_number_batch(&empty, &empty, &mut none).is_ok());
-    for (a, b) in [(&gr[..], &re[..]), (&re[..], &gr[..]), (&gr[..], &empty[..])] {
+    for (a, b) in [
+        (&gr[..], &re[..]),
+        (&re[..], &gr[..]),
+        (&gr[..], &empty[..]),
+    ] {
         let r = catch_unwind(AssertUnwindSafe(|| richardson_number_batch(a, b, &mut out)));
         assert!(r.expect("richardson_number_batch panicked").is_err());
-        let r = catch_unwind(AssertUnwindSafe(|| petukhov_nusselt_batch(a, b, a, &mut out)));
+        let r = catch_unwind(AssertUnwindSafe(|| {
+            petukhov_nusselt_batch(a, b, a, &mut out)
+        }));
         assert!(r.expect("petukhov_nusselt_batch panicked").is_err());
         let r = catch_unwind(AssertUnwindSafe(|| {
             flat_plate_laminar_local_nusselt_batch(a, b, &mut out)
         }));
-        assert!(r.expect("flat_plate_laminar_local_nusselt_batch panicked").is_err());
+        assert!(
+            r.expect("flat_plate_laminar_local_nusselt_batch panicked")
+                .is_err()
+        );
     }
 }

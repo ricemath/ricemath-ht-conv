@@ -66,11 +66,15 @@ fn water() -> Saturation<f64> {
 fn heat_flux_and_excess_temperature_are_inverse_functions() {
     // phase_change: the heat flux is cubic in the excess temperature, so the inverse is exact
     // to a few rounding steps.
-    law(13, [(0.005, 0.02), (1.0, 1.7), (1.0, 50.0)], |[csf, n, dt]| {
-        let q = v(rohsenow_heat_flux(&water(), 9.81, csf, n, dt));
-        let back = v(rohsenow_excess_temperature(&water(), 9.81, csf, n, q));
-        close("excess temperature", back, dt, 1e-11);
-    });
+    law(
+        13,
+        [(0.005, 0.02), (1.0, 1.7), (1.0, 50.0)],
+        |[csf, n, dt]| {
+            let q = v(rohsenow_heat_flux(&water(), 9.81, csf, n, dt));
+            let back = v(rohsenow_excess_temperature(&water(), 9.81, csf, n, q));
+            close("excess temperature", back, dt, 1e-11);
+        },
+    );
 }
 
 #[test]
@@ -123,19 +127,26 @@ fn friction_factor_falls_with_the_reynolds_number() {
     law(144, [(5.0e3, 1.0e7), (0.0, 0.05)], |[re, rough]| {
         let a = v(haaland_friction_factor(re, rough));
         let b = v(haaland_friction_factor(2.0 * re, rough));
-        assert!(b < a, "haaland rises: {a:e} to {b:e} at re {re:e}, roughness {rough:e}");
+        assert!(
+            b < a,
+            "haaland rises: {a:e} to {b:e} at re {re:e}, roughness {rough:e}"
+        );
     });
 }
 
 #[test]
 fn natural_convection_rises_with_the_rayleigh_number_and_ri_is_gr_over_re_squared() {
     // natural_external: order in Ra, and the identity of the Richardson number.
-    law(233, [(1.0e3, 1.0e11), (0.7, 100.0), (1.0e5, 1.0e9), (10.0, 1.0e5)], |[ra, pr, gr, re]| {
-        let a = v(churchill_chu_vertical_plate_nusselt(ra, pr));
-        let b = v(churchill_chu_vertical_plate_nusselt(1.01 * ra, pr));
-        assert!(b > a, "Nu falls with Ra at {ra:e}");
-        close("ri", v(richardson_number(gr, re)), gr / (re * re), 1e-14);
-    });
+    law(
+        233,
+        [(1.0e3, 1.0e11), (0.7, 100.0), (1.0e5, 1.0e9), (10.0, 1.0e5)],
+        |[ra, pr, gr, re]| {
+            let a = v(churchill_chu_vertical_plate_nusselt(ra, pr));
+            let b = v(churchill_chu_vertical_plate_nusselt(1.01 * ra, pr));
+            assert!(b > a, "Nu falls with Ra at {ra:e}");
+            close("ri", v(richardson_number(gr, re)), gr / (re * re), 1e-14);
+        },
+    );
 }
 
 #[test]
@@ -161,7 +172,10 @@ fn fin_efficiency_is_a_fraction_that_falls_with_length_and_a_convective_tip_adds
         let zero = v(straight_fin_efficiency_convective_tip(ml, 0.0));
         assert_eq!(zero.to_bits(), straight.to_bits());
         let with_tip = v(straight_fin_efficiency_convective_tip(ml, tip));
-        assert!(with_tip > 0.0 && with_tip <= 1.0, "tip efficiency {with_tip}");
+        assert!(
+            with_tip > 0.0 && with_tip <= 1.0,
+            "tip efficiency {with_tip}"
+        );
     });
 }
 
@@ -180,14 +194,18 @@ fn aligned_tube_bank_velocity_ratio_is_the_pitch_ratio() {
 #[test]
 fn annulus_conduction_ratio_follows_the_quarter_power_scale_law() {
     // annulus: k_eff / k is proportional to Ra^(1/4), so a factor of 16 in Ra gives a factor of 2.
-    law(1597, [(1.0, 1.0e7), (0.7, 100.0), (1.2, 10.0)], |[ra, pr, d]| {
-        let a = v(concentric_cylinders_conductivity_ratio(ra, pr, d));
-        let b = v(concentric_cylinders_conductivity_ratio(16.0 * ra, pr, d));
-        close("cylinders", b, 2.0 * a, 1e-12);
-        let c = v(concentric_spheres_conductivity_ratio(ra, pr, d));
-        let e = v(concentric_spheres_conductivity_ratio(16.0 * ra, pr, d));
-        close("spheres", e, 2.0 * c, 1e-12);
-    });
+    law(
+        1597,
+        [(1.0, 1.0e7), (0.7, 100.0), (1.2, 10.0)],
+        |[ra, pr, d]| {
+            let a = v(concentric_cylinders_conductivity_ratio(ra, pr, d));
+            let b = v(concentric_cylinders_conductivity_ratio(16.0 * ra, pr, d));
+            close("cylinders", b, 2.0 * a, 1e-12);
+            let c = v(concentric_spheres_conductivity_ratio(ra, pr, d));
+            let e = v(concentric_spheres_conductivity_ratio(16.0 * ra, pr, d));
+            close("spheres", e, 2.0 * c, 1e-12);
+        },
+    );
 }
 
 #[test]
