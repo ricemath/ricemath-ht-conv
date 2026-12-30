@@ -1,7 +1,7 @@
 Package: ricemath.htconv
 Type: Package
 Title: Convection Correlations for Heat Transfer
-Version: 0.1.1
+Version: 0.1.2
 Date: 2026-12-16
 Authors@R: person("Kevin J.", "Rice", email = "ricemath@justanyone.com", role = c("aut", "cre", "cph"))
 Description: Estimates how well heat moves between a surface and a fluid.
