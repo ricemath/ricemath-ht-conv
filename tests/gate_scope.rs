@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, the program that leaves out the gate steps of the
+//! Runs the self-test of `tools/gate_scope.py`, the program that leaves out the gate steps of the
 //! languages that a review does not touch. The crate package has no tools/ folder: then the test
 //! passes with a message.
 
@@ -33,5 +33,8 @@ fn gate_scope_self_test_passes() {
         "gate_scope self-test failed:\n{text}{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(text.contains("gate_scope self-test: ok"), "unexpected output: {text}");
+    assert!(
+        text.contains("gate_scope self-test: ok"),
+        "unexpected output: {text}"
+    );
 }
