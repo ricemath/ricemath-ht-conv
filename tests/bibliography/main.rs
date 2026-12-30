@@ -231,7 +231,11 @@ fn a_rustdoc_that_differs_fails() {
         return;
     };
     let source = std::fs::read_to_string(root.join("src/a.rs")).unwrap();
-    put(&root, "src/a.rs", &source.replace("/// # References", "/// # Refs"));
+    put(
+        &root,
+        "src/a.rs",
+        &source.replace("/// # References", "/// # Refs"),
+    );
     fails(&root, &["src/a.rs: differs"]);
 }
 
