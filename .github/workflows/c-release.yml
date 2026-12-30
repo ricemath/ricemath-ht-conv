@@ -178,6 +178,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
       - name: Check the processor level of the runner
         run: |
+          mkdir -p target
           rustc --edition 2021 tests/c-archives/cpu.rs -o target/cpu-level
           mkdir -p target/c-archives
           status=0
