@@ -3,8 +3,18 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_ht_conv::natural_external::richardson_number;
+use ricemath_ht_conv::annulus::*;
+use ricemath_ht_conv::cylinder_sphere::*;
+use ricemath_ht_conv::enclosure::*;
+use ricemath_ht_conv::fin::*;
+use ricemath_ht_conv::flat_plate::*;
+use ricemath_ht_conv::horizontal_plate::*;
+use ricemath_ht_conv::internal_classic::*;
+use ricemath_ht_conv::internal_laminar::*;
+use ricemath_ht_conv::internal_turbulent::*;
+use ricemath_ht_conv::natural_external::*;
 use ricemath_ht_conv::phase_change::*;
+use ricemath_ht_conv::tube_bank::*;
 use ricemath_ht_conv::*;
 use std::panic::catch_unwind;
 
