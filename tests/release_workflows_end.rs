@@ -32,7 +32,11 @@ fn workflow_files() -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(dir)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
-        .filter(|n| n.ends_with(".yml"))
+        .filter(|n| {
+            Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        })
         .collect();
     names.sort();
     names
@@ -47,11 +51,15 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
         let start_ok = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
         if start_ok && bytes[i..i + 4].iter().collect::<String>() == "LIB_" {
             let mut j = i;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit()) {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit())
+            {
                 j += 1;
             }
             let name: String = bytes[i..j].iter().collect();
-            let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")));
+            let defined = text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{name}:")));
             if !defined && !undefined.contains(&name) {
                 undefined.push(name);
             }
@@ -86,20 +94,34 @@ fn tools_are_installed_before_use() {
         for (job, text) in jobs(&read(&format!(".github/workflows/{file}"))) {
             let at = |needle: &str| text.find(needle);
             if let Some(first) = at("cpanm --notest") {
-                let install = text.find("apt-get install -y cpanminus").unwrap_or(usize::MAX);
+                let install = text
+                    .find("apt-get install -y cpanminus")
+                    .unwrap_or(usize::MAX);
                 assert!(install < first, "{file}:{job}: cpanm not installed first");
-                assert!(text.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{file}:{job}: no PERL5LIB");
+                assert!(
+                    text.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+                    "{file}:{job}: no PERL5LIB"
+                );
             }
             if let Some(first) = at("-m pytest") {
                 let install = text.find("pip install").unwrap_or(usize::MAX);
                 assert!(install < first, "{file}:{job}: pytest not installed first");
             }
-            let uses_java = ["javac ", "java --", "mvn ", "java/package.sh"].iter().any(|n| text.contains(n));
+            let uses_java = ["javac ", "java --", "mvn ", "java/package.sh"]
+                .iter()
+                .any(|n| text.contains(n));
             if uses_java {
                 let setup = text.find("actions/setup-java@").unwrap_or(usize::MAX);
-                let first = ["javac ", "java --", "mvn ", "java/package.sh"].iter().filter_map(|n| text.find(n)).min().unwrap();
+                let first = ["javac ", "java --", "mvn ", "java/package.sh"]
+                    .iter()
+                    .filter_map(|n| text.find(n))
+                    .min()
+                    .unwrap();
                 assert!(setup < first, "{file}:{job}: no setup-java before Java use");
-                assert!(!text.contains("JAVA_HOME_"), "{file}:{job}: searches for a machine Java");
+                assert!(
+                    !text.contains("JAVA_HOME_"),
+                    "{file}:{job}: searches for a machine Java"
+                );
             }
         }
     }
@@ -109,7 +131,9 @@ fn tools_are_installed_before_use() {
 fn c_release_makes_target_before_rustc() {
     // Given the cpu-level step, when read, then `mkdir -p target` comes before the rustc call.
     let text = read(".github/workflows/c-release.yml");
-    let mk = text.find("mkdir -p target\n          rustc").expect("mkdir before rustc");
+    let mk = text
+        .find("mkdir -p target\n          rustc")
+        .expect("mkdir before rustc");
     assert!(mk < text.find("-o target/cpu-level").unwrap());
 }
 
@@ -120,11 +144,19 @@ fn verify_step_script() -> String {
     let run = rest.find("run: |\n").unwrap() + "run: |\n".len();
     let body = &rest[run..];
     let end = body.find("      - name:").unwrap_or(body.len());
-    body[..end].lines().map(|l| l.strip_prefix("          ").unwrap_or(l)).collect::<Vec<_>>().join("\n")
+    body[..end]
+        .lines()
+        .map(|l| l.strip_prefix("          ").unwrap_or(l))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn run_verify(tag: &str, tarball: &str) -> bool {
-    let tmp = std::env::temp_dir().join(format!("htconv-cpan-{}-{}", std::process::id(), tag.replace('/', "_")));
+    let tmp = std::env::temp_dir().join(format!(
+        "htconv-cpan-{}-{}",
+        std::process::id(),
+        tag.replace('/', "_")
+    ));
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(tmp.join("dist")).unwrap();
     fs::write(tmp.join("dist").join(tarball), "").unwrap();
