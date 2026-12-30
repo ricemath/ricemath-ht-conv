@@ -3,6 +3,7 @@
 Run it in a fresh process: `python3 gil_probe.py`. It prints one JSON line `[before, after]`.
 """
 
+import importlib
 import json
 import sys
 
@@ -23,7 +24,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the lock state, import the package, read it again and print both."""
     before = gil_enabled()
-    import pyrmathhtconv  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathhtconv")
 
     print(json.dumps([before, gil_enabled()]))
 
