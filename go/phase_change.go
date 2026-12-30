@@ -87,8 +87,8 @@ func ZuberCriticalHeatFlux[T Float](fluid Saturation[T], g, constant T) (Estimat
 	if err != nil {
 		return Estimate[T]{}, err
 	}
-	if err := checkAll([]string{"latent_heat", "surface_tension", "g", "constant"},
-		[]T{fluid.LatentHeat, fluid.SurfaceTension, g, constant}); err != nil {
+	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "latent_heat", "surface_tension", "g", "constant"},
+		[]T{fluid.LiquidViscosity, fluid.LiquidConductivity, fluid.LiquidHeatCapacity, fluid.LatentHeat, fluid.SurfaceTension, g, constant}); err != nil {
 		return Estimate[T]{}, err
 	}
 	root := sqrt(sqrt(fluid.SurfaceTension * g * drho))
@@ -115,8 +115,8 @@ func filmScale[T Float](f Saturation[T], g, deltaT T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "latent_heat", "g", "delta_t"},
-		[]T{f.LiquidViscosity, f.LiquidConductivity, f.LatentHeat, g, deltaT}); err != nil {
+	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "surface_tension", "latent_heat", "g", "delta_t"},
+		[]T{f.LiquidViscosity, f.LiquidConductivity, f.LiquidHeatCapacity, f.SurfaceTension, f.LatentHeat, g, deltaT}); err != nil {
 		return 0, err
 	}
 	return 4 * f.LiquidViscosity * f.LiquidConductivity * deltaT / (g * f.LiquidDensity * drho * f.LatentHeat), nil

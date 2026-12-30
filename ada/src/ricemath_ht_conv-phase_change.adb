@@ -139,6 +139,12 @@ package body Ricemath_Ht_Conv.Phase_Change is
    begin
       if Density_Fault (Fluid) /= "" then
          return Density_Result (Fluid);
+      elsif Bad_Name (Fluid.Liquid_Viscosity) then
+         return Bad ("liquid_viscosity", False);
+      elsif Bad_Name (Fluid.Liquid_Conductivity) then
+         return Bad ("liquid_conductivity", False);
+      elsif Bad_Name (Fluid.Liquid_Heat_Capacity) then
+         return Bad ("liquid_heat_capacity", False);
       elsif Bad_Name (Fluid.Latent_Heat) then
          return Bad ("latent_heat", False);
       elsif Bad_Name (Fluid.Surface_Tension) then
@@ -195,6 +201,10 @@ package body Ricemath_Ht_Conv.Phase_Change is
          return Bad ("liquid_viscosity", False);
       elsif Bad_Name (Fluid.Liquid_Conductivity) then
          return Bad ("liquid_conductivity", False);
+      elsif Bad_Name (Fluid.Liquid_Heat_Capacity) then
+         return Bad ("liquid_heat_capacity", False);
+      elsif Bad_Name (Fluid.Surface_Tension) then
+         return Bad ("surface_tension", False);
       elsif Bad_Name (Fluid.Latent_Heat) then
          return Bad ("latent_heat", False);
       elsif Bad_Name (G) then
