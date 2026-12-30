@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Wikipedia, article "Nucleate boiling" | read 2026-12-24 | CC BY-SA (equations only, no text copied) | text | Rohsenow form and the `Csf` examples of `src/phase_change.rs`, taken from the task text (`read: via`) |
 | Lienhard, J. H. V and Lienhard, J. H. IV, A Heat Transfer Textbook, 6th edition (2024) | as published | free book, https://ahtt.mit.edu/ (cite, no text copied) | text | read directly on 2026-12-25 for the locators in `docs/bibliography/functions.toml` (`read: direct`; formulas of other authors that it gives are `read: via`) |
 | The papers in `spec/*.yaml` | as published | papers (cite, no text copied) | text | the original sources of the correlations; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the correlations as the textbooks give them. No upstream code is
 ported. The stable forms of the stub docs (for example `exp_m1((2/3) ln Pr)` for `Pr^(2/3) - 1`) were
