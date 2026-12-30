@@ -450,10 +450,6 @@ step "user text: no plan-row words, task names or task-row words (standard-libra
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
-step "user pages: plain words, Languages line and footer (standard-library check with self-test)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -987,4 +983,8 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, Languages line and footer (standard-library check with self-test)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'
