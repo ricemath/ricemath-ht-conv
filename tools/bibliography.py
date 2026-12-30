@@ -8,8 +8,9 @@ Input (docs/bibliography/README.md explains the form): works.toml, functions.tom
 docs/methods/<module>.md, docs/missing-citations.txt, docs/bibliography/first-gaps.txt, and the
 `work:` and `read:` lines of the citations in spec/*.yaml.
 Output (written by --write, compared by --check): works.bib, docs/pages/bibliography.md, the
-`# References` part of the rustdoc of each public function, a `**Sources:**` line for each
-function in docs/pages/functions.md (when that page exists) and one line of README.md.
+`# References` part of the rustdoc of each public function and a `**Sources:**` line for each
+function in docs/pages/functions.md (when that page exists). works.bib and
+docs/pages/bibliography.md are not in git: --check writes them and does not compare them.
 Standard library only.
 """
 
@@ -26,6 +27,7 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 FN_KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 READS = {"direct": 2, "via": 1, "none": 0}
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 MACROS = (
     "uncertain_smooth",
     "uncertain_fn",
@@ -34,7 +36,6 @@ MACROS = (
     "bank_forms",
     "velocity_forms",
 )
-README_PREFIX = "Sources and methods:"
 
 
 # ---------------------------------------------------------------- reading
@@ -499,20 +500,6 @@ def rewrite_functions_page(text: str, summaries: dict[str, str]) -> str:
     return "\n".join(out)
 
 
-def rewrite_readme(text: str, line: str) -> str:
-    """Return the README text with the Sources and methods line set."""
-    lines = text.split("\n")
-    for i, ln in enumerate(lines):
-        if ln.startswith(README_PREFIX):
-            lines[i] = line
-            return "\n".join(lines)
-    for i, ln in enumerate(lines):
-        if ln.startswith("## "):
-            lines[i:i] = [line, ""]
-            return "\n".join(lines)
-    return text.rstrip("\n") + "\n\n" + line + "\n"
-
-
 def outputs(
     root: Path, works: dict, functions: dict, missing: dict, public: dict
 ) -> dict[str, str]:
@@ -542,16 +529,6 @@ def outputs(
                 f"[Method]({method_url(entry)})."
             )
         result["docs/pages/functions.md"] = rewrite_functions_page(page, summaries)
-    readme = read(root, "README.md")
-    if readme is not None:
-        done, total = counts(public, functions)
-        line = (
-            f"{README_PREFIX} {done} of {total} public functions show a complete source "
-            "and method; "
-            f"see the [bibliography]({BASE_URL}docs/pages/bibliography.md) and "
-            f"[the gap list]({BASE_URL}docs/missing-citations.txt)."
-        )
-        result["README.md"] = rewrite_readme(readme, line)
     return result
 
 
@@ -589,7 +566,9 @@ def main(argv: list[str]) -> int:
         return 0
     if not faults:
         for rel, text in outputs(root, works, functions, missing, public).items():
-            if read(root, rel) != text:
+            if rel in MADE:
+                (root / rel).write_text(text, encoding="utf-8")
+            elif read(root, rel) != text:
                 faults.append(
                     f"{rel}: differs from what `python3 -I tools/bibliography.py --write` "
                     "gives; run it"
