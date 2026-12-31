@@ -2082,3 +2082,20 @@ fn fresh_tuple_exclusion_table() {
         String::from_utf8_lossy(&result.stderr)
     );
 }
+
+/// F1: every spec branch/type must have independently replayed evidence.
+#[test]
+fn spec_branch_matrix_is_complete() {
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/branches.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("spec branch audit");
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(String::from_utf8_lossy(&result.stdout).contains("branch/type cases passed"));
+}
