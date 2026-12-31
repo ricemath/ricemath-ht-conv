@@ -1892,7 +1892,6 @@ fn film_argument_order<T: Float>() {
 }
 
 #[test]
-#[ignore = "F5"]
 fn film_functions_name_x_before_delta_t() {
     film_argument_order::<f64>();
     film_argument_order::<f32>();
