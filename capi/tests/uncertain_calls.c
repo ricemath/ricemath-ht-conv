@@ -1,6 +1,3 @@
-// cppcheck-suppress-file constVariable ; test locals are set up in place
-// cppcheck-suppress-file constVariablePointer ; strtok results are split in place
-// cppcheck-suppress-file uninitvar ; sd is filled in the loop above the call
 /* C99 test of the uncertainty call forms (_u, _f32_u, _propagate, _f32_propagate) of every
  * in-scope function. Run: uncertain_calls <path of tests/data/uncertain_reference.tsv>.
  * The table of functions is capi/tests/uncertain_table.h, written by tools/gen_capi_uncertain.py. */
@@ -127,8 +124,9 @@ static void replay(const char *path) {
     if (!f) { printf("FAIL: cannot open %s\n", path); failed = 1; return; }
     if (!fgets(line, sizeof line, f)) { failed = 1; (void)fclose(f); return; }
     while (fgets(line, sizeof line, f)) {
-        char *name = strtok(line, "\t"), *xs = strtok(NULL, "\t"), *xs_unused_placeholder;
-        const char *vs;
+        char *name = strtok(line, "\t"), *xs = strtok(NULL, "\t");
+        const char *vs = strtok(NULL, "\t");
+        char *gs = strtok(NULL, "\t\n");
         char *colon; const char *p; double x[4], g[4], want, sd[4] = { 0 }, var = 0; int n = 0, ng = 0, choice = 0, f32, i; entry *e;
         if (!name || !xs || !vs || !gs) { continue; }
         colon = strchr(name, ':');
