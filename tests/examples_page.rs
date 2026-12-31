@@ -1,7 +1,7 @@
 //! Checks that docs/pages/examples.md shows what its Rust examples print.
 //!
-//! Each example has a tested copy below, as in tests/doc_examples.rs. The test reads the page at
-//! run time from CARGO_MANIFEST_DIR. When the folder docs/pages is not in the copy, the test prints
+//! Each example has a tested copy below, as in `tests/doc_examples.rs`. The test reads the page at
+//! run time from `CARGO_MANIFEST_DIR`. When the folder `docs/pages` is not in the copy, the test prints
 //! a message and passes.
 
 use ricemath_ht_conv::{
