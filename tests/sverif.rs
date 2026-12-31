@@ -1891,3 +1891,70 @@ fn film_functions_name_x_before_delta_t() {
     film_argument_order::<f64>();
     film_argument_order::<f32>();
 }
+
+/// F5: valid-input arithmetic is the pre-repair expression, in its original order.
+fn film_valid_bits<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    for p in points().into_iter().filter(|p| p.name.starts_with("nusselt_film_")) {
+        let s = sat::<T>(&p.variant);
+        let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+        let (g, x, dt) = (a[0], a[1], a[2]);
+        let scale = T::TWO * T::TWO * s.liquid_viscosity * s.liquid_conductivity * dt
+            / (g * s.liquid_density * (s.liquid_density - s.vapour_density) * s.latent_heat);
+        let d = (scale * x).sqrt().sqrt();
+        let expected = match p.name.as_str() {
+            "nusselt_film_thickness" => d,
+            "nusselt_film_local_coefficient" => s.liquid_conductivity / d,
+            "nusselt_film_condensation_plate" => {
+                T::from_f64(4.0 / 3.0) * (s.liquid_conductivity / d)
+            }
+            _ => unreachable!(),
+        };
+        let got = call_new::<T>(&p.name, &p.variant, &a).unwrap().unwrap();
+        assert_eq!(got.value.to_f64().to_bits(), expected.to_f64().to_bits(), "{}", p.name);
+        // Earlier arguments must retain precedence over the newly moved distance check.
+        assert_eq!(name_of(pc::nusselt_film_thickness(&s, T::ZERO, T::ZERO, dt)), "g");
+    }
+}
+
+#[test]
+fn film_valid_results_keep_their_bits() {
+    film_valid_bits::<f64>();
+    film_valid_bits::<f32>();
+}
+
+fn signature_tokens(text: &str) -> String {
+    text.chars().filter(|c| !c.is_whitespace() && *c != ',').collect()
+}
+
+/// D1.1-D1.19: compare every declared signature with its module, including argument names/order.
+#[test]
+fn spec_signatures_match_public_declarations() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut total = 0;
+    for entry in std::fs::read_dir(root.join("spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "yaml") {
+            continue;
+        }
+        let spec = std::fs::read_to_string(&path).unwrap();
+        let module = spec.lines().find_map(|l| l.strip_prefix("module: ")).unwrap();
+        let source = std::fs::read_to_string(root.join("src").join(format!("{module}.rs"))).unwrap();
+        let mut count = 0;
+        for declaration in spec.lines().map(str::trim).filter(|l| l.starts_with("pub fn ")) {
+            let name = declaration.strip_prefix("pub fn ").unwrap().split('<').next().unwrap();
+            let marker = format!("pub fn {name}<");
+            let (_, tail) = source.split_once(&marker).unwrap_or_else(|| panic!("{}: missing {name}", path.display()));
+            let actual = format!("{marker}{}", tail.split('{').next().unwrap());
+            assert_eq!(signature_tokens(&actual), signature_tokens(declaration), "{}: {name}", path.display());
+            count += 1;
+        }
+        if module != "bessel_mod" {
+            let listed = spec.lines().find_map(|l| l.strip_prefix("functions: [")).unwrap();
+            assert_eq!(count, listed.trim_end_matches(']').split(',').count(), "{}", path.display());
+        }
+        total += count;
+    }
+    assert!(total >= 70, "only {total} signatures audited");
+    assert_ne!(signature_tokens("fn f(x:T,y:T)"), signature_tokens("fn f(y:T,x:T)"));
+}
