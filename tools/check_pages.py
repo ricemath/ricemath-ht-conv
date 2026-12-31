@@ -317,6 +317,14 @@ def run(root: Path) -> list[str]:
     return faults
 
 
+def check_registry_absence_self_test(names: list[str], plain: dict[str, str]) -> None:
+    """Given registry absence wording, when checked, then the page is named."""
+    for registry in ("NuGet", "Maven Central", "npm", "CPAN", "PyPI", "crates.io"):
+        damaged = f"The package is not on {registry} yet."
+        errors = check_page(damaged, "registry.md", names, plain)
+        assert any(e.startswith("registry.md:") for e in errors), (registry, errors)
+
+
 def self_test() -> None:
     """Given damaged pages, when checked, then each fault names its page and cause."""
     labels = "\n\n".join(f"{label} Example." for label in LABELS)
@@ -344,10 +352,7 @@ def self_test() -> None:
                     canonical.replace("**Method:**", "Method:"),
                     canonical.replace("### rafter_length", "## rafter_length")):
         assert check_functions(damaged, names)
-    for registry in ("NuGet", "Maven Central", "npm", "CPAN", "PyPI", "crates.io"):
-        damaged = f"The package is not on {registry}."
-        errors = check_page(damaged, "registry.md", names, plain)
-        assert any(e.startswith("registry.md:") for e in errors), (registry, errors)
+    check_registry_absence_self_test(names, plain)
     omitted = page.replace(section.replace("rafter_length", "RafterLength"),
                            "Not in this language: rafter_length\n")
     assert not check_page(omitted, "p.md", names, plain)
