@@ -32,7 +32,7 @@ RANGES = {
     ],
     "internal_laminar": [
         {0: [2300], 2: [0]},
-        {0: [2300], 1: [0.48, 16700], 2: [0], 3: [0.0044, 9.75]},
+        {0: [2300], 1: [0.48, 16700], 2: [0, 0.0078125], 3: [0.0044, 9.75]},
     ],
     "flat_plate": [
         {0: [5e5], 1: [0.6]},
@@ -56,7 +56,7 @@ RANGES = {
     "enclosure": [
         {0: [0, 1708, 5830, 1e5]},
         {0: [0, 3e5, 7e9]},
-        {0: [0, 1e10], 1: [1e-3, 1e5], 2: [1, 2, 10]},
+        {0: [0, 1200, 1e10], 1: [1e-3, 1e5], 2: [1, 2, 10]},
         {0: [0, 1e4, 1e7], 1: [1, 2e4], 2: [10, 40]},
     ],
     "annulus": [{0: [0], 2: [1]}, {0: [0], 2: [1]}],
@@ -110,13 +110,14 @@ def specs() -> list[tuple[str, str, dict, str]]:
 
 
 def inventory() -> list[str]:
-    """Describe each independently declared endpoint, tied to the current spec text."""
-    return [
-        f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}"
-        for module, name, ranges, digest in specs()
-        for arg, bounds in ranges.items()
-        for bound in bounds
-    ]
+    """Describe endpoint and first-invalid requirements, tied to current spec text."""
+    result = []
+    for module, name, ranges, digest in specs():
+        for arg, bounds in ranges.items():
+            result.extend(f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}" for bound in bounds)
+        for i, _ in enumerate(argument_names(name)):
+            result.append(f"{module}\t{name}\tfirst-invalid\t{i}\t{digest}")
+    return result
 
 
 def load_fresh() -> object:
@@ -201,73 +202,88 @@ def main() -> None:
     rows = []
     for bits in (64, 32):
         cast = np.float64 if bits == 64 else np.float32
-        for module, name, ranges, digest in specs():
-            variant, base = points.get(name, ("aligned", [1.0]))
-            if name == "sieder_tate_laminar_nusselt":
-                base = [1024, 1, 0.01, 1]
-            if name == "richardson_number":
-                base = [1, 1]
-            if name == "churchill_bernstein_cylinder_nusselt":
-                base = [1, 1]
-            if name.startswith("annular_fin"):
-                base = [1, 2] + ([0.1] if "convective" in name else [])
-            if name == "overall_surface_efficiency":
-                base = [0.5, 0.5, 1]
-            if name == "film_reynolds_number":
-                base = [1, 1]
+        for entry in specs():
+            module, name, ranges, digest = entry
+            variant, base = base_inputs(name, points)
             variants = original[name].variants if name in original else [variant]
             if name == "zukauskas_row_correction":
                 variants = ["aligned", "staggered"]
             for variant in variants:
-                fields = (
-                    ["rows"]
-                    if name == "zukauskas_row_correction"
-                    else (original[name].args if name in original else argument_names(name))
-                )
-                for i, field in enumerate(fields):
-                    a = [float(cast(x)) for x in base]
-                    a[i:] = [math.nan] * (len(a) - i)
-                    rows.append(
-                        [
-                            module,
-                            name,
-                            str(bits),
-                            f"first-invalid:{i}",
-                            digest,
-                            variant,
-                            ";".join(repr(x) for x in a),
-                            f"InvalidInput:{field}",
-                            "-",
-                            "-",
-                            "-",
-                        ]
-                    )
-                for arg, bounds in ranges.items():
-                    for bound in bounds:
-                        for side in (-1, 0, 1):
-                            a = [float(cast(x)) for x in base]
-                            a[arg] = neighbour(bound, side, bits)
-                            if name == "zukauskas_row_correction":
-                                a[arg] = min(4294967295, max(0, bound + side))
-                            outcome = evaluate((g, fresh), name, variant, a, cast)
-                            key = f"{arg}:{bound!r}:{side}"
-                            rows.append(
-                                [
-                                    module,
-                                    name,
-                                    str(bits),
-                                    key,
-                                    digest,
-                                    variant,
-                                    ";".join(repr(x) for x in a),
-                                    *outcome,
-                                ]
-                            )
+                rows.extend(function_rows((g, fresh), entry, (bits, cast), variant, base))
     header = (
         "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
     )
     OUT.write_text(header + "\n".join("\t".join(row) for row in rows) + "\n")
     print(f"{len(rows)} endpoint rows")
+
+
+def base_inputs(name: str, points: dict) -> tuple[str, list[float]]:
+    """Choose admissible other inputs, with exact powers of two for subnormal probes."""
+    variant, base = points.get(name, ("aligned", [1.0]))
+    overrides = {
+        "sieder_tate_laminar_nusselt": [1024, 1, 0.01, 1],
+        "richardson_number": [1, 1],
+        "churchill_bernstein_cylinder_nusselt": [1, 1],
+        "churchill_ozoe_flat_plate_local_nusselt": [1e4, 1],
+        "churchill_ozoe_heat_flux_local_nusselt": [1e4, 1],
+        "catton_vertical_enclosure_nusselt": [1e5, 1, 1.5],
+        "rectangular_hydraulic_diameter": [1, 1],
+        "overall_surface_efficiency": [0.5, 0.5, 1],
+        "film_reynolds_number": [1, 1],
+    }
+    if name.startswith("annular_fin"):
+        base = [1, 2] + ([0.1] if "convective" in name else [])
+    return variant, overrides.get(name, base)
+
+
+def function_rows(
+    context: tuple, entry: tuple, typ: tuple, variant: str, base: list[float]
+) -> list[list[str]]:
+    """Make invalid-argument and three-sided endpoint rows for one typed function."""
+    module, name, ranges, digest = entry
+    bits, cast = typ
+    fields = ["rows"] if name == "zukauskas_row_correction" else argument_names(name)
+    rows = []
+    for i, field in enumerate(fields):
+        a = [float(cast(x)) for x in base]
+        a[i:] = [math.nan] * (len(a) - i)
+        rows.append(
+            [
+                module,
+                name,
+                str(bits),
+                f"first-invalid:{i}",
+                digest,
+                variant,
+                ";".join(repr(x) for x in a),
+                f"InvalidInput:{field}",
+                "-",
+                "-",
+                "-",
+            ]
+        )
+    for arg, bounds in ranges.items():
+        for bound in bounds:
+            for side in (-1, 0, 1):
+                a = [float(cast(x)) for x in base]
+                a[arg] = neighbour(bound, side, bits)
+                if name == "zukauskas_row_correction":
+                    a[arg] = min(4294967295, max(0, bound + side))
+                outcome = evaluate(context, name, variant, a, cast)
+                key = f"{arg}:{bound!r}:{side}"
+                rows.append(
+                    [
+                        module,
+                        name,
+                        str(bits),
+                        key,
+                        digest,
+                        variant,
+                        ";".join(repr(x) for x in a),
+                        *outcome,
+                    ]
+                )
+    return rows
 
 
 def field_invalid(field: str, x: float, a: list[float]) -> bool:
@@ -325,6 +341,8 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     bad = domain_error(g, fields, a)
     if bad:
         return [f"InvalidInput:{bad}", "-", "-", "-"]
+    if method_has_no_value(context, name, variant, a, cast):
+        return ["NoValue", "-", "-", "-"]
     if name == "inclined_plate_gravity":
         if math.cos(a[1]) <= 1e-12:
             return ["InvalidInput:angle", "-", "-", "-"]
@@ -359,19 +377,39 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     return [flag, repr(float(value)), repr(float(scale)), str(budget)]
 
 
+def method_has_no_value(
+    context: tuple, name: str, variant: str, a: list[float], cast: object
+) -> bool:
+    """Classify explicit nonrepresentable intermediate results, using the independent mirror."""
+    g, _ = context
+    original = {f.name for f in g.FUNCS}
+    if name in original and any(0 < x < 1e-300 for x in a):
+        with g.np.errstate(all="ignore"):
+            value = g.M.mirror(name, cast, variant, *map(cast, a))
+        return not (g.np.isfinite(value) and value > 0)
+    if name.startswith("annular_fin") and a[0] < float(g.np.finfo(cast).tiny):
+        return True
+    return False
+
+
+def fin_value(fresh: object, mp: object, name: str, x: list) -> object:
+    """Use hyperbolic and Bessel formulas, with the zero-height limit explicitly supplied."""
+    if x[0] == 0 or (name.startswith("annular") and x[0] == x[1]):
+        return mp.mpf(1)
+    if name.startswith("annular"):
+        return getattr(fresh, "_annular_o")(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
+    t = mp.tanh(x[0])
+    b = x[1] if len(x) == 2 else mp.mpf(0)
+    return (t + b) / ((1 + b * t) * (x[0] + b))
+
+
 def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[float]) -> object:
     """Evaluate added-family formulas from their existing independent oracle helpers."""
     x = list(map(mp.mpf, a))
-    if name.startswith(("straight_fin", "pin_fin")):
-        if x[0] == 0:
-            return mp.mpf(1)
-        t = mp.tanh(x[0])
-        b = x[1] if len(x) == 2 else mp.mpf(0)
-        return (t + b) / ((1 + b * t) * (x[0] + b))
-    if name.startswith("annular_fin"):
-        if x[0] == x[1]:
-            return mp.mpf(1)
-        return fresh._annular_o(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
+    if name.startswith(("straight_fin", "pin_fin", "annular_fin")):
+        return fin_value(fresh, mp, name, x)
+    if name == "shah_entry_mean_nusselt_t" and x[2] == 0:
+        return mp.mpf("3.657")
     if name == "corrected_fin_length":
         return sum(x)
     if name == "overall_surface_efficiency":

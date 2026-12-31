@@ -583,7 +583,9 @@ fn unheated_factor<T: Float>(r: T, p: f64, q: f64) -> Result<T, Error> {
             reason: "must be less than 1",
         });
     }
-    let f = (T::ONE - r.powf(T::from_f64(p))).powf(T::from_f64(q));
+    // log/expm1 preserves 1 - r^p next to r = 1.
+    let base = -(T::from_f64(p) * r.ln()).exp_m1();
+    let f = base.powf(T::from_f64(q));
     if f.is_finite() && f > T::ZERO {
         Ok(f)
     } else {

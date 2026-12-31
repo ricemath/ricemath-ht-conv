@@ -33,7 +33,11 @@ fn missing(text: &str) -> Vec<String> {
         let cells: Vec<_> = line.split('\t').collect();
         for bits in ["64", "32"] {
             for side in [-1, 0, 1] {
-                let key = format!("{}:{}:{side}", cells[2], cells[3]);
+                let key = if cells[2] == "first-invalid" {
+                    format!("first-invalid:{}", cells[3])
+                } else {
+                    format!("{}:{}:{side}", cells[2], cells[3])
+                };
                 if !rows.iter().any(|r| {
                     r[0] == cells[0]
                         && r[1] == cells[1]
@@ -131,6 +135,10 @@ fn replay<T: Float>(bits: &str) {
 #[test]
 fn exact_endpoint_outcomes() {
     replay::<f64>("64");
+}
+
+#[test]
+fn exact_endpoint_outcomes_f32() {
     replay::<f32>("32");
 }
 
