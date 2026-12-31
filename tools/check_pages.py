@@ -284,7 +284,15 @@ def run(root: Path) -> list[str]:
         source = path.read_text(encoding="utf-8") if path.is_file() else ""
         rust_only.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    # Measured forms are documented beside their plain function, as macro-made forms are.
+    # Keep checking the explicit form's link rather than requiring it in every binding.
+    measured = {name for name in public if name.endswith("_u") and name[:-2] in public}
+    public -= measured
     faults = check_functions(text, sorted(public))
+    entries = {name: body for name, _, body in sections(text)}
+    for name in sorted(measured):
+        if f"`{name}`" not in entries.get(key(name[:-2]), ""):
+            faults.append(f"docs/pages/functions.md: missing measured form link for {name}")
     faults += check_explanations(text)
     faults += check_drawings(root, text)
     faults += check_terms(text)
@@ -369,6 +377,14 @@ def self_test() -> None:
         errors = run(root)
         for fn in ("extra", "checked"):
             assert any(f"README.md: function {fn} missing" in error for error in errors), errors
+        sample = root / "src/sample.rs"
+        sample.write_text("pub fn extra() {}\npub fn extra_u() {}", encoding="utf-8")
+        errors = run(root)
+        assert any("missing measured form link for extra_u" in e for e in errors), errors
+        assert not any("README.md: function extra_u missing" in e for e in errors), errors
+        document = root / "docs/pages/functions.md"
+        document.write_text(canonical + "\n### extra\n`extra_u`\n", encoding="utf-8")
+        assert not any("missing measured form link" in e for e in run(root))
     explained = canonical.replace(
         "**Inputs:**", "**More detail:** The [method](https://github.com/ricemath/"
         "ricemath-ht-conv/blob/main/src/sample.rs) adds lengths. Use matching units.\n\n"

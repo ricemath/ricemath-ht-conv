@@ -258,7 +258,7 @@ fn domain_errors_edges_and_range_warnings() {
 }
 
 #[test]
-fn f32_nominal_values_are_native_plain_bits_for_all_forms() {
+fn f32_saturation_forms_preserve_native_plain_bits() {
     let a = [958.0_f32, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059];
     let fluid = water(&a);
     let measured = water(&a.map(|v| Measured::new(v, v * 1e-3).unwrap()));
@@ -311,6 +311,11 @@ fn f32_nominal_values_are_native_plain_bits_for_all_forms() {
         0.2,
         5.0
     );
+}
+
+#[test]
+fn f32_scalar_forms_preserve_native_plain_bits() {
+    let m = |v: f32| Measured::new(v, v * 1e-3).unwrap();
     assert_eq!(
         inclined_plate_gravity(9.81_f32, 0.4)
             .unwrap()

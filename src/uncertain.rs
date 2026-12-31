@@ -3,8 +3,9 @@
 //! A caller who does not want uncertainty does not use this module. Each `_u` function takes
 //! one [`Measured`] for each real input of its plain function, in the same order, and
 //! returns an [`Uncertain`] result. The value has the same bits as the plain result. The
-//! `std_dev` follows from the exact partial derivatives g of the function (forward-mode
-//! differentiation of the same code, never finite differences):
+//! `std_dev` of the forms backed by this engine follows from exact partial derivatives g
+//! (forward-mode differentiation of the same code). The struct-based phase-change forms
+//! use checked central differences, as their function documentation describes:
 //! `variance = sum over i, j of g[i] g[j] u[i] u[j] r[i][j]`, with `u` the standard deviations
 //! and `r` the correlation matrix (the identity when none is given).
 //!
