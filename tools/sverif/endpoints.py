@@ -98,6 +98,16 @@ def inventory() -> list[str]:
             result.extend(f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}" for bound in bounds)
         for i, _ in enumerate(argument_names(name)):
             result.append(f"{module}\t{name}\tfirst-invalid\t{i}\t{digest}")
+            for label in (
+                "negative-zero",
+                "negative",
+                "nan",
+                "infinity",
+                "negative-infinity",
+                "min-normal",
+                "max",
+            ):
+                result.append(f"{module}\t{name}\tcase\tspecial:{i}:{label}\t{digest}")
     metadata = {name: (module, digest) for module, name, _, digest in specs()}
     for index, (name, _variant, _values, _sds, _outcome, field) in enumerate(uncertainty_cases()):
         module, digest = metadata[name]
@@ -194,11 +204,15 @@ def main() -> None:
             if name == "zukauskas_row_correction":
                 variants = ["aligned", "staggered"]
             for variant in variants:
-                rows.extend(function_rows((g, fresh), entry, (bits, cast), variant, base))
+                with np.errstate(all="ignore"):
+                    rows.extend(function_rows((g, fresh), entry, (bits, cast), variant, base))
     rows.extend(uncertainty_rows())
     rows.extend(saturation_rows(points))
     header = (
-        "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
+        f"# generator: tools/sverif/endpoints.py 1.0; Python {sys.version.split()[0]}; "
+        f"mpmath {mp.__version__} 70 digits; numpy {np.__version__}; date 2026-12-31\n"
+        "# TSV: module, function, bits, spec sha256, then case columns separated internally by |.\n"
+        "# Cases: key|variant|inputs|error-or-flag|O-or-typed-mirror|scale|k; k=16, no widened bound.\n"
     )
     grouped = {}
     for module, name, bits, key, digest, *case in rows:
@@ -752,7 +766,7 @@ def popiel_mirror(np: object, x: list, cast: object) -> object:
     ra, pr, ld = x
     base = cast(1) + np.power(cast(0.492) / pr, cast(9 / 16))
     plate = (
-        cast(0.825) + cast(0.387) * np.power(ra, cast(1 / 6)) / np.power(base, cast(8 / 27))
+        cast(0.825) + cast(0.387) * np.sqrt(np.cbrt(ra)) / np.power(base, cast(8 / 27))
     ) ** cast(2)
     b = cast(0.0571322) + cast(0.20305) * np.power(pr, cast(-0.43))
     c = (
@@ -906,7 +920,11 @@ def method_has_no_value(
         with g.np.errstate(all="ignore"):
             value = g.M.mirror(name, cast, variant, *map(cast, a))
         return not (g.np.isfinite(value) and value > 0)
-    return cast.__name__ == "float64" and name.startswith("annular_fin") and a[0] < 1e-300
+    return (
+        cast.__name__ == "float64"
+        and name.startswith("annular_fin")
+        and (a[0] < float(g.np.finfo(cast).tiny) or (len(a) == 3 and a[2] > np_max(cast) / a[1]))
+    )
 
 
 def annular_value(mp: object, x: list) -> object:
