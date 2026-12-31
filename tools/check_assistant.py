@@ -6,6 +6,7 @@ PACKAGE is the Python package. --write puts the results of the examples and the 
 
 import copy
 import dataclasses
+import functools
 import importlib
 import inspect
 import json
@@ -72,8 +73,9 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    as_dict = getattr(value, "_asdict", None)
+    if callable(as_dict):
+        return {k: simple(v) for k, v in as_dict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -193,7 +195,10 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        dump = functools.partial(json.dumps, ensure_ascii=False)
+        rows = ",\n".join(dump(e) for e in data["functions"])
+        head = dump({k: v for k, v in data.items() if k != "functions"})[:-1]
+        text = f'{head}, "functions": [\n{rows}\n]}}\n'
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)

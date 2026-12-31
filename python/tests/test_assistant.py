@@ -15,7 +15,7 @@ def test_package_has_assistant_json() -> None:
     names = [e["function"] for e in json.loads(text)["functions"]]
     assert names == sorted(names)
     assert "dittus_boelter_nusselt" in names
-    assert set(names) <= set(pyrmathhtconv.FUNCTIONS)
+    assert set(names) <= set(vars(pyrmathhtconv)["FUNCTIONS"])
 
 
 def test_package_copy_equals_docs() -> None:
