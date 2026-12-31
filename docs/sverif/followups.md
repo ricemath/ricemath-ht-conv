@@ -27,7 +27,8 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   names, counts, version and kind constants; it does not compile every header signature.
 - Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
   cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
-  Existing C, Node, Go/cgo and Python references are partial checks. The wasm phase-change
+  Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
+  error tests also pass, without establishing its full numerical parity. The wasm phase-change
   surface omits the zero-argument constant; retain that explicit surface exclusion.
 - Complete the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32), and

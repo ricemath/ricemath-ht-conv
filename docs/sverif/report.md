@@ -571,7 +571,11 @@ Validation of the package repair:
 
 ## Independent recheck after the final repairs (2026-12-31)
 
-This recheck assesses base ee77cbd8247f2fe945d8b0419710375181511334.
+The task base reference is ee77cbd8247f2fe945d8b0419710375181511334.
+The checked checkout initially had head 1ef1c8390903b3dbe7a21f4e02564e2cd3bc0f50,
+including launcher-supplied repair changes. Checks below run on that checkout plus this
+recheck's documentation edits; no claim is made that the earlier base alone contained
+those repairs.
 Historical sections above retain their earlier results. The statement table and finding
 dispositions below supersede them for this recheck. No library, binding, spec or fixture
 repair is made. The full gate is reserved for merge tests under the session instruction;
@@ -689,15 +693,15 @@ A yes applies to the named evidence, with any stated limitation retained.
 | D5.2 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
 | D5.3 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
 | D5.4 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
-| D5.5 | SKIPPED (partial) | Python phase-change references and invalid-input checks pass; complete original Python ABI/error replay was not rerun in this task. |
+| D5.5 | SKIPPED (partial) | Python phase-change/package checks pass (6 tests); 75 pyo3 error checks also pass. Complete original Python fixture/ABI replay is not rerun in this recheck. |
 | D5.6 | SKIPPED (partial) | C: inventory/version/kind and replay tests pass. Full independent layout and typed-header ABI verification is not established by the name/constant inventory test. |
 | D5.7 | SKIPPED (partial) | C `--test replay`: `c_error_identity_null_and_bad_enum` passes; panic/unknown fallback paths are not triggered by public safe calls. |
 | D5.8 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
 | D5.9 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
-| D5.10 | SKIPPED (partial) | Python phase-change references and invalid-input checks pass; complete original Python ABI/error replay was not rerun in this task. |
+| D5.10 | SKIPPED (partial) | Python phase-change/package checks pass (6 tests); 75 pyo3 error checks also pass. Complete original Python fixture/ABI replay is not rerun in this recheck. |
 | D5.11 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
 | D5.12 | SKIPPED (partial) | C original replay passes; fresh O parity across every binding remains unimplemented. |
-| D5.13 | SKIPPED (partial) | The historical absence of pyo3 is stale: python/pyo3 now exists. Its complete SVERIF inventory and native-extension replay are still required. |
+| D5.13 | SKIPPED (partial) | The historical absence of pyo3 is stale: python/pyo3 now exists. Its release build and 75 native error tests pass; full exported-function inventory and numerical replay remain required. |
 | D6.1 | SKIPPED (partial) | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
 | D6.2 | SKIPPED (partial) | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
 | D6.3 | SKIPPED (partial) | S: `every_public_function_has_a_precision_paragraph` and three round-once regressions pass, closing F3 paragraph absence. The statement also requires every paragraph to agree with its arithmetic; that full semantic audit remains open. |
@@ -804,8 +808,13 @@ counted as a pass.
   6 passed in 0.95 seconds. This validates ctypes references and the package version,
   not the entire original fixture or fresh-point parity surface.
 - `nice -n 10 cargo build --offline --locked -j 2 --release
-  --manifest-path python/pyo3/Cargo.toml` exits 0. Native-extension error tests are
-  checked separately below; build success alone does not close D5.13.
+  --manifest-path python/pyo3/Cargo.toml` exits 0. The focused native check uses
+  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
+  RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so"
+  RICEMATH_HT_CONV_PYO3="$PWD/python/pyo3/target/release/lib_native_pyo3.so"
+  nice -n 10 python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py`:
+  75 passed in 0.23 seconds. D5.13 remains incomplete for exported-function inventory
+  and numerical fixture parity.
 - `python3 -I tools/check_fixtures.py`: 5 files match the manifest.
   `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented.
   `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing.
