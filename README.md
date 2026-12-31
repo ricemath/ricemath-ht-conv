@@ -3081,7 +3081,7 @@ See the example in the rustdoc of `petukhov_nusselt_batch`.
 
 Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time at the result. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. The ratio result is exact when the function has an exact formula and the integer arithmetic fits in 128 bits; otherwise it rounds once to `f64`. A 64-bit integer that `f64` cannot hold is an error, not a rounded input. See [docs/number-forms.tsv](docs/number-forms.tsv) for the list.
 
-Examples: `colburn_nusselt(100_000.0, 1.0)` returns `Ok(Estimate { value: 230.338773559917, out_of_range: None })`; `colburn_nusselt_f32(100_000.0_f32, 1.0)` returns `Ok(Estimate { value: 230.33878, out_of_range: None })`; `colburn_nusselt_u(100_000.0, 1.0)` returns the same measured estimate with no uncertainty; `colburn_nusselt_ratio(100_000_i64, 1_i64)` returns the same estimate rounded once to `f64`.
+Examples: `colburn_nusselt(100_000.0, 1.0)` returns `Ok(Estimate { value: 230.338773559917, out_of_range: None })`; `colburn_nusselt_f32(100_000.0_f32, 1.0)` returns `Ok(Estimate { value: 230.33878, out_of_range: None })`; `colburn_nusselt_u(100_000.0, 1.0)` returns the same measured estimate with no uncertainty; `colburn_nusselt_ratio(100_000_i64, 1_i64)` returns the same estimate rounded once to `f64`. For example, `9_007_199_254_740_993_i64` is refused because `f64` cannot hold it.
 
 ```rust
 use ricemath_ht_conv::colburn_nusselt;
