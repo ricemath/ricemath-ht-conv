@@ -324,7 +324,13 @@ pub fn inclined_plate_gravity<T: Float>(g: T, angle: T) -> Result<Estimate<T>, E
 }
 
 /// Checks the arguments of the film functions and returns `4 ml kl dT/(g rl (rl - rv) hfg)`.
-fn film_scale<T: Float>(f: &Saturation<T>, g: T, delta_t: T) -> Result<T, Error> {
+fn film_scale<T: Float>(
+    f: &Saturation<T>,
+    g: T,
+    distance: T,
+    distance_name: &'static str,
+    delta_t: T,
+) -> Result<T, Error> {
     let drho = density_difference(f)?;
     check_input("liquid_viscosity", f.liquid_viscosity, false)?;
     check_input("liquid_conductivity", f.liquid_conductivity, false)?;
@@ -332,6 +338,7 @@ fn film_scale<T: Float>(f: &Saturation<T>, g: T, delta_t: T) -> Result<T, Error>
     check_input("surface_tension", f.surface_tension, false)?;
     check_input("latent_heat", f.latent_heat, false)?;
     check_input("g", g, false)?;
+    check_input(distance_name, distance, false)?;
     check_input("delta_t", delta_t, false)?;
     let four = T::TWO * T::TWO;
     Ok(four * f.liquid_viscosity * f.liquid_conductivity * delta_t
@@ -383,8 +390,7 @@ pub fn nusselt_film_thickness<T: Float>(
     x: T,
     delta_t: T,
 ) -> Result<Estimate<T>, Error> {
-    let scale = film_scale(fluid, g, delta_t)?;
-    check_input("x", x, false)?;
+    let scale = film_scale(fluid, g, x, "x", delta_t)?;
     Range::new().value((scale * x).sqrt().sqrt())
 }
 
@@ -480,8 +486,7 @@ pub fn nusselt_film_condensation_plate<T: Float>(
     length: T,
     delta_t: T,
 ) -> Result<Estimate<T>, Error> {
-    let scale = film_scale(fluid, g, delta_t)?;
-    check_input("length", length, false)?;
+    let scale = film_scale(fluid, g, length, "length", delta_t)?;
     let h_end = fluid.liquid_conductivity / (scale * length).sqrt().sqrt();
     let h_mean = T::from_f64(4.0 / 3.0) * h_end;
     let flow = h_mean * delta_t * length / fluid.latent_heat;

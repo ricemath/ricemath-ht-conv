@@ -117,3 +117,26 @@ func ExampleRohsenowHeatFlux() {
 	fmt.Printf("%.12g %v\n", q.Value, err)
 	// Output: 142031.200358 <nil>
 }
+
+func filmArgumentOrder[T Float](t *testing.T) {
+	t.Helper()
+	w := Saturation[T]{960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625}
+	for _, name := range []string{"nusselt_film_thickness", "nusselt_film_local_coefficient", "nusselt_film_condensation_plate"} {
+		v := []T{w.LiquidDensity, w.VapourDensity, w.LiquidViscosity, w.LiquidConductivity, w.LiquidHeatCapacity, w.LatentHeat, w.SurfaceTension, 9.75, 0, 0, 0}
+		_, err := phaseCall(name, v)
+		want := "x"
+		if name == "nusselt_film_condensation_plate" {
+			want = "length"
+		}
+		var invalid *InvalidInputError
+		if !errors.As(err, &invalid) || invalid.Name != want {
+			t.Fatalf("%s: want %s, got %v", name, want, err)
+		}
+	}
+}
+
+// Given two invalid film arguments, when either precision runs, then signature order wins.
+func TestFilmArgumentOrder(t *testing.T) {
+	filmArgumentOrder[float64](t)
+	filmArgumentOrder[float32](t)
+}

@@ -7,7 +7,7 @@ functions: [zukauskas_tube_bank_nusselt, zukauskas_row_correction, tube_bank_max
 signatures: |
   pub fn zukauskas_tube_bank_nusselt<T: Float>(layout: TubeLayout, re: T, pr: T, pr_wall: T, st_over_sl: T) -> Result<Estimate<T>, Error>
   pub fn zukauskas_row_correction<T: Float>(layout: TubeLayout, rows: u32) -> Result<Estimate<T>, Error>
-  pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, sl_over_d: T) -> Result<Estimate<T>, Error>
+  pub fn tube_bank_max_velocity_ratio<T: Float>(layout: TubeLayout, st_over_d: T, longitudinal_pitch: T) -> Result<Estimate<T>, Error>
 summary: "the mean Nusselt number of a tube bank in cross flow (Zukauskas), the row correction for fewer than 20 rows, and the largest velocity in the bank over the approach velocity"
 fixture: values.tsv zukauskas_tube_bank_nusselt
 formula: "Nu = C Re_max^m Pr^0.36 (Pr/Pr_s)^(1/4) with C, m by layout and Re (table of the stub doc); C2 by linear interpolation in the row table; V_max/V = S_T/(S_T - D), staggered S_T/(2 (S_D - D)) when 2 (S_D - D) < S_T - D"

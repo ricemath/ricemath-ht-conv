@@ -503,3 +503,68 @@ open findings: F5 (C) and F1 remainder (B) are open, so the grade is C. Statemen
 that are SKIPPED stay as in earlier reports; no grade A is given.
 
 SVERIF: C 2026-12-26 0f748c9cc1111acf22da5925102caa27e63d0c20
+
+## Repair disposition (2026-12-31)
+
+This section records repairs, not a new independent check or grade. The historical sections above
+retain their results for the heads they checked. Current finding and statement dispositions are
+listed individually in `docs/sverif/followups.md#statement-ledger`.
+
+F5 is repaired. The enabled `film_functions_name_x_before_delta_t` first failed with delta_t
+instead of x on the unchanged implementation; it now passes in f32 and f64. The film exclusion
+in the general first-error test is removed. The helper validates fluid and gravity, then distance,
+then temperature, before evaluating precisely the previous expression. `film_valid_results_keep_their_bits`
+checks those expressions at the fresh film inputs. The Go regression similarly fails against the
+base implementation and passes after the corresponding validation-order repair.
+
+The new signature inventory found and repaired a spec/declaration spelling mismatch in
+`tube_bank_max_velocity_ratio`: the Rust parameter is longitudinal_pitch, while the error field
+remains sl_over_d. The citation-status regression found and repaired the contradictory unread
+phase-change citation. Method-link and both-precision uncertainty-jump checks are also enabled.
+The available extension budgets now constrain fresh-point checks without widening their prior caps;
+headerless/absolute-bound exceptions are explicit and remain exploratory evidence.
+
+Focused validation (Cargo commands use `nice -n 10`, `--offline --locked -j 2`):
+
+- Core `--test sverif`: all enabled tests pass, no ignored test. Individual probes are below one second.
+- Core `--test phase_change`: 9 pass; `--test replay_guard`: 15 pass;
+  `--test number_forms`: 2 pass. `uncertain_part2/3/4/u`: 35 pass (longest file 10 seconds).
+- C `--test phase_change --test replay`: 11 pass, including ABI inventory, error identity and both precisions.
+- `node --test wasm/tests/fin.mjs wasm/tests/phase_change.mjs`: 7 pass after rebuilding wasm.
+- Python ctypes phase-change tests against the rebuilt C library: 5 pass.
+- Go `go test -p 2 -run 'Test(PhaseChange|Film)' -count=1 .`: passes in the Go folder.
+- Spec, fixture manifest, number-form completeness and lint-baseline checks pass.
+
+The `mw-test` wrapper cannot collect this Rust target: it passes the unsupported `--collect-only`
+argument to Cargo. Direct focused Cargo commands above were used instead. The full gate is reserved
+for the factory by the session instruction; no GATE GREEN result is claimed on this head.
+
+F1 remains open in part. The ledger names the missing repository-local audits as remaining work,
+separately from unavailable upstream documentation/package evidence. In particular the complete
+branch matrix, extension tuple exclusion, all endpoint cases, per-assertion tolerance reconciliation,
+fresh O parity through every binding, and semantic per-item documentation audit are not closed.
+The presence of python/pyo3 also makes the earlier absent-surface exclusion stale; it needs an
+inventory and replay. No unavailable X value, unwritten audit or unrun gate is counted as a pass.
+
+## Package audit repair (2026-12-31)
+
+The unpacked package failed to compile `tests/sverif.rs` because its new citation audit
+embedded specs excluded from the package. The new signature and method-link audits would
+also require excluded repository files at runtime. These three checks now belong to
+`tests/check_fn_docs.rs`, the existing repository-only documentation target. Their assertions
+are retained; the numerical verification target remains packaged. This is a packaging repair,
+not a new independent grade or a closure of the remaining F1 audits.
+
+Validation of the package repair:
+
+- Before the move, the unpacked archive's `cargo test --offline --locked -j 2 --test sverif
+  --no-run` exits 101 with the two missing-spec errors.
+- After the move, repository `cargo test --offline --locked -j 2 --test sverif --test check_fn_docs`
+  passes 32 + 8 tests, with zero ignored; the same command with `--no-default-features` also passes.
+- `cargo package --no-verify --allow-dirty --offline` followed by the gate's unpacked-package
+  test setup passes `cargo test --offline --locked -j 2`, including 32 numerical verification
+  tests and 88 doctests, with python3, node and git absent from PATH. Both Cargo invocations
+  use the gate's temporary `ricemath-core` path patch; this does not publish a package.
+- Focused Clippy with warnings denied, rustfmt, lint standard v1, and
+  `tools/check_basics.py --self-test` plus `tools/check_basics.py` pass.
+- Full `tools/gate.sh` is not run under the session rule; its final result remains for the factory.
