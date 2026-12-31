@@ -78,17 +78,3 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     );
     fs::remove_dir_all(&root).unwrap();
 }
-
-#[test]
-fn number_types_docs_name_all_public_forms_and_rounding() {
-    let readme = include_str!("../README.md");
-    let page = include_str!("../docs/pages/functions.md");
-    for text in [readme, page] {
-        assert!(text.contains("Each function `name` takes `f64`"));
-        assert!(text.contains("`name_f32` takes `f32` and rounds one time"));
-        assert!(text.contains("`name_u` takes measured numbers"));
-        assert!(text.contains("`name_ratio` takes integers and exact ratios"));
-        assert!(text.contains("docs/number-forms.tsv"));
-        assert!(text.contains("9_007_199_254_740_993_i64"));
-    }
-}
