@@ -5,6 +5,7 @@ PACKAGE is the Python package. --write puts the results of the examples and the 
 """
 
 import copy
+import dataclasses
 import importlib
 import inspect
 import json
@@ -69,6 +70,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
