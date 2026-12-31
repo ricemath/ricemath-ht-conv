@@ -80,13 +80,17 @@ fn removed_function_is_named() {
     }
 }
 
-fn replay<T: Float>(bits: &str) {
+fn replay<T: Float + ricemath_ht_conv::uncertain::MeasuredFloat>(bits: &str) {
     let text = table();
     let mut count = 0;
     let mut failures = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let r: Vec<_> = line.split('\t').collect();
         if r[2] != bits {
+            continue;
+        }
+        if r[3].starts_with("uncertain:") {
+            uncertainty::replay::<T>(&r);
             continue;
         }
         let a: Vec<T> = r[6]
@@ -99,7 +103,7 @@ fn replay<T: Float>(bits: &str) {
         } else {
             call(r[1], r[5], &a).unwrap_or_else(|| panic!("unknown {}", r[1]))
         };
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match r[7] {
+        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| match r[7] {
             "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
             error if error.starts_with("InvalidInput:") => {
                 assert!(
@@ -150,3 +154,6 @@ fn negative_inclination_is_admissible() {
     assert_eq!(result.value.to_bits(), (g * libm::cos(angle)).to_bits());
     assert_eq!(result.out_of_range, None);
 }
+
+#[path = "uncertainty_endpoints.rs"]
+mod uncertainty;

@@ -210,6 +210,7 @@ def main() -> None:
                 variants = ["aligned", "staggered"]
             for variant in variants:
                 rows.extend(function_rows((g, fresh), entry, (bits, cast), variant, base))
+    rows.extend(uncertainty_rows())
     header = (
         "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
     )
@@ -285,6 +286,133 @@ def function_rows(
                         *outcome,
                     ]
                 )
+    return rows
+
+
+def uncertainty_cases() -> list[tuple]:
+    """Enumerate formula jumps, corners and nonfinite slopes from the D3 statements."""
+    cases = [
+        ("horizontal_plate_upper_hot_nusselt", "-", [1e7], [1.0], "Unavailable", "ra"),
+        (
+            "catton_vertical_enclosure_nusselt",
+            "-",
+            [1e5, 1, 2],
+            [0, 0, 1e-6],
+            "Unavailable",
+            "h_over_l",
+        ),
+        ("shah_entry_mean_nusselt_t", "-", [1000, 1, 0.2], [0, 0, 1e-6], "Unavailable", "d_over_l"),
+        (
+            "shah_entry_mean_nusselt_t",
+            "-",
+            [1000, 1, 1 / 30],
+            [0, 0, 1e-6],
+            "Unavailable",
+            "d_over_l",
+        ),
+        ("zukauskas_cylinder_nusselt", "-", [1e4, 10, 1], [0, 1e-6, 0], "Unavailable", "pr"),
+        (
+            "zukauskas_tube_bank_nusselt",
+            "staggered",
+            [1e4, 1, 1, 2],
+            [0, 0, 0, 1e-6],
+            "Unavailable",
+            "st_over_sl",
+        ),
+        (
+            "tube_bank_max_velocity_ratio",
+            "staggered",
+            [2, math.sqrt(1.25)],
+            [0, 1e-5],
+            "NearLimit",
+            "longitudinal_pitch",
+        ),
+        (
+            "mixed_convection_nusselt",
+            "assisting",
+            [0, 1, 3.5],
+            [1e-5, 0, 0],
+            "NearLimit",
+            "nu_forced",
+        ),
+    ]
+    for at in (1708, 5830):
+        cases.append(("hollands_horizontal_enclosure_nusselt", "-", [at], [1.0], "NearLimit", "ra"))
+    for at in (40, 1000, 2e5):
+        cases.append(
+            ("zukauskas_cylinder_nusselt", "-", [at, 1, 1], [1e-3, 0, 0], "Unavailable", "re")
+        )
+    for layout in ("aligned", "staggered"):
+        for at in (100, 1000, 2e5):
+            cases.append(
+                (
+                    "zukauskas_tube_bank_nusselt",
+                    layout,
+                    [at, 1, 1, 1.5],
+                    [1e-3, 0, 0, 0],
+                    "Unavailable",
+                    "re",
+                )
+            )
+    for prefix in ("straight", "pin"):
+        cases.append(
+            (
+                prefix + "_fin_efficiency_convective_tip",
+                "-",
+                [1, 1],
+                [1e-4, 0],
+                "NearLimit",
+                "tip_parameter",
+            )
+        )
+    for suffix in ("adiabatic_tip", "convective_tip"):
+        extra = [0.1] if suffix.startswith("convective") else []
+        cases.append(
+            (
+                "annular_fin_efficiency_" + suffix,
+                "-",
+                [1, 1, *extra],
+                [0, 1e-4, *([0] if extra else [])],
+                "Unavailable",
+                "outer_mr",
+            )
+        )
+        cases.append(
+            (
+                "annular_fin_efficiency_" + suffix,
+                "-",
+                [1, 1.01, *extra],
+                [0, 1e-4, *([0] if extra else [])],
+                "NearLimit",
+                "outer_mr",
+            )
+        )
+    return cases
+
+
+def uncertainty_rows() -> list[list[str]]:
+    """Store all seam cases in the same generated table as the plain endpoint cases."""
+    metadata = {name: (module, digest) for module, name, _, digest in specs()}
+    rows = []
+    for bits in (64, 32):
+        for name, variant, values, sds, outcome, field in uncertainty_cases():
+            module, digest = metadata[name]
+            rounded = [neighbour(x, 0, bits) for x in values]
+            rows.append(
+                [
+                    module,
+                    name,
+                    str(bits),
+                    "uncertain:" + field,
+                    digest,
+                    variant,
+                    ";".join(map(repr, rounded)),
+                    outcome,
+                    ";".join(map(repr, sds)),
+                    field,
+                    "-",
+                ]
+            )
     return rows
 
 
@@ -366,19 +494,15 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
                 if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < 1e-300:
                     # At subnormal Ra, verify the specified typed coefficients and
                     # rounded intermediate, rather than an unrounded decimal power.
-                    group = cast(cast(a[1]) / (cast(.2) + cast(a[1]))) * cast(a[0])
-                    value = mp.mpf(float(cast(.18))) * mp.power(
-                        mp.mpf(float(group)), mp.mpf(float(cast(.29))))
+                    group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
+                    value = mp.mpf(float(cast(0.18))) * mp.power(
+                        mp.mpf(float(group)), mp.mpf(float(cast(0.29)))
+                    )
             else:
                 value = extension_value(fresh, mp, name, variant, a)
         except (g.F.NoValueError, ZeroDivisionError, ValueError):
             return ["NoValue", "-", "-", "-"]
-    if (
-        not mp.isfinite(value)
-        or value > float(np_max(cast))
-        or value < 0
-        or (value == 0 and name not in {"corrected_fin_length", "overall_surface_efficiency"})
-    ):
+    if result_invalid(mp, value, name, cast):
         return ["NoValue", "-", "-", "-"]
     flag = (
         (g.M.flag(name, cast, variant, *map(cast, a)) or "in") if fn else extra_flag(name, a, cast)
@@ -389,6 +513,17 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     if fn and fn.scale == "mixed" and all(x > 1e-60 for x in a):
         scale = g.Gen(g.Typ(cast)).scale_of(fn, variant, list(map(mp.mpf, a)), value)
     return [flag, repr(float(value)), repr(float(scale)), str(budget)]
+
+
+def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
+    """Apply positive finite output rules, retaining the documented zero-valued helpers."""
+    zero_allowed = name in {"corrected_fin_length", "overall_surface_efficiency"}
+    return (
+        not mp.isfinite(value)
+        or value > np_max(cast)
+        or value < 0
+        or (value == 0 and not zero_allowed)
+    )
 
 
 def method_has_no_value(
