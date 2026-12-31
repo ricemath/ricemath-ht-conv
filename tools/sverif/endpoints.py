@@ -626,6 +626,12 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     flag = (
         (g.M.flag(name, cast, variant, *map(cast, a)) or "in") if fn else extra_flag(name, a, cast)
     )
+    if name == "nusselt_film_condensation_plate":
+        fluid = list(map(float, variant.split(";")))
+        with g.np.errstate(all="ignore"):
+            flow = cast(value) * cast(a[2]) * cast(a[1]) / cast(fluid[5])
+            re = cast(4) * flow / cast(fluid[2])
+        flag = "film_reynolds_number" if re > cast(30) else "in"
     # Existing route O budget: never enlarge the declared per-function bound.
     budget = 16
     scale = abs(value)
@@ -692,6 +698,20 @@ def extension_mirror(np: object, name: str, _variant: str, a: list, cast: object
                 / np.log10(x[1] / cast(3.7) + cast(5.74) / np.power(x[0], cast(0.9))) ** cast(2)
             ),
             "film_reynolds_number": lambda: cast(4) * x[0] / x[1],
+            "condensate_flow_per_width": lambda: x[0] * x[1] * x[2] / x[3],
+            "rectangular_hydraulic_diameter": lambda: cast(2) * x[0] * x[1] / (x[0] + x[1]),
+            "seban_shimazaki_nusselt": lambda: cast(5) + cast(0.025) * np.power(x[0], cast(0.8)),
+            "skupinski_nusselt": lambda: cast(4.82) + cast(0.0185) * np.power(x[0], cast(0.827)),
+            "lyon_nusselt": lambda: cast(7) + cast(0.025) * np.power(x[0], cast(0.8)),
+            "churchill_ozoe_heat_flux_local_nusselt": lambda: (
+                cast(0.886)
+                * np.sqrt(x[0])
+                * np.sqrt(x[1])
+                / np.sqrt(np.sqrt(cast(1) + np.cbrt(x[1] / cast(0.0207)) ** cast(2)))
+            ),
+            "vdi_laminar_mean_nusselt_t": lambda: vdi_mirror(np, x, cast),
+            "popiel_churchill_vertical_cylinder_nusselt": lambda: popiel_mirror(np, x, cast),
+            "colebrook_friction_factor": lambda: colebrook_mirror(np, x, cast),
             "haaland_friction_factor": lambda: (
                 cast(1)
                 / (-cast(1.8) * np.log10(np.power(x[1] / cast(3.7), cast(1.11)) + cast(6.9) / x[0]))
@@ -712,6 +732,53 @@ def extension_mirror(np: object, name: str, _variant: str, a: list, cast: object
             "sanitjai_goldstein_cylinder_nusselt": lambda: sanitjai_mirror(np, x, cast),
         }
         return models[name]() if name in models else None
+
+
+def vdi_mirror(np: object, x: list, cast: object) -> object:
+    """Evaluate the stated cubic VDI combination with typed intermediate powers."""
+    re, pr, dl = x
+    gz = re * pr * dl
+    t = np.power(cast(2) / (cast(1) + cast(22) * pr), cast(1 / 6)) * np.sqrt(gz)
+    return np.cbrt(
+        cast(3.66) ** cast(3)
+        + cast(0.7) ** cast(3)
+        + (cast(1.615) * np.cbrt(gz) - cast(0.7)) ** cast(3)
+        + t ** cast(3)
+    )
+
+
+def popiel_mirror(np: object, x: list, cast: object) -> object:
+    """Evaluate the vertical-cylinder multiplier with the spec's typed coefficients."""
+    ra, pr, ld = x
+    base = cast(1) + np.power(cast(0.492) / pr, cast(9 / 16))
+    plate = (
+        cast(0.825) + cast(0.387) * np.power(ra, cast(1 / 6)) / np.power(base, cast(8 / 27))
+    ) ** cast(2)
+    b = cast(0.0571322) + cast(0.20305) * np.power(pr, cast(-0.43))
+    c = (
+        cast(0.9165)
+        - cast(0.0043) * np.sqrt(pr)
+        + cast(0.01333) * np.log(pr)
+        + cast(0.0004809) / pr
+    )
+    return plate * (
+        cast(1) + b * np.power(np.sqrt(cast(32)) * np.power(ra / pr, cast(-0.25)) * ld, c)
+    )
+
+
+def colebrook_mirror(np: object, x: list, cast: object) -> object:
+    """Run exactly the specified fifty-step Newton rule, independently of the crate."""
+    re, rr = x
+    y = -cast(1.8) * np.log10(np.power(rr / cast(3.7), cast(1.11)) + cast(6.9) / re)
+    for _ in range(50):
+        a = rr / cast(3.7) + cast(2.51) * y / re
+        f = y + cast(2) * np.log10(a)
+        derivative = cast(1) + cast(2) * cast(2.51) / (np.log(cast(10)) * re * a)
+        dy = f / derivative
+        y = y - dy
+        if np.abs(dy) <= cast(4) * np.finfo(cast).eps * y:
+            return cast(1) / (y * y)
+    return cast(np.nan)
 
 
 def sanitjai_mirror(np: object, x: list, cast: object) -> object:
@@ -735,6 +802,8 @@ def shah_value(mp: object, a: list[float], cast: object) -> object:
     """Use the specified caller-type x comparisons to select the Shah formula piece."""
     gz = mp.mpf(a[0]) * mp.mpf(a[1]) * mp.mpf(a[2])
     typed_gz = cast(cast(a[0] * a[1]) * a[2])
+    if not math.isfinite(typed_gz):
+        return mp.inf
     x = cast(1) / typed_gz if typed_gz >= 1 / np_max(cast) else math.inf
     if x <= cast(0.005):
         return mp.mpf("1.615") * mp.cbrt(gz) - mp.mpf(".7")
@@ -806,7 +875,15 @@ def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
     zero_allowed = name in {"corrected_fin_length", "overall_surface_efficiency"}
     return (
         not mp.isfinite(value)
-        or value > np_max(cast)
+        or value
+        >= (
+            mp.mpf(np_max(cast))
+            + (
+                mp.mpf(np_max(cast))
+                - mp.mpf(neighbour(np_max(cast), -1, 32 if cast.__name__ == "float32" else 64))
+            )
+            / 2
+        )
         or value < 0
         or (
             value <= (mp.mpf(2) ** (-150 if cast.__name__ == "float32" else -1075))
