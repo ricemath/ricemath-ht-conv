@@ -89,3 +89,18 @@ fn a_function_that_is_absent_is_named() {
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
     assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first));
 }
+
+#[test]
+fn generated_number_forms_have_their_own_tests() {
+    let all = plain_functions();
+    if read("src/generated/fin.rs").is_empty() {
+        return;
+    }
+    assert!(all.contains("annular_fin_efficiency_adiabatic_tip"));
+    for form in [
+        "annular_fin_efficiency_adiabatic_tip_ratio",
+        "annular_fin_efficiency_adiabatic_tip_i64",
+    ] {
+        assert!(!all.contains(form), "{form} has generated tests");
+    }
+}
