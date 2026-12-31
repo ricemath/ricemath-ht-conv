@@ -1958,3 +1958,54 @@ fn spec_signatures_match_public_declarations() {
     assert!(total >= 70, "only {total} signatures audited");
     assert_ne!(signature_tokens("fn f(x:T,y:T)"), signature_tokens("fn f(y:T,x:T)"));
 }
+
+/// D6.8: a citation explicitly described as unread cannot claim a reading through another work.
+#[test]
+fn unread_citations_do_not_claim_a_reading() {
+    for spec in [include_str!("../spec/fin.yaml"), include_str!("../spec/phase_change.yaml")] {
+        for citation in spec.split("  - source:").skip(1) {
+            let citation = citation.split("\nvalidation:").next().unwrap();
+            if citation.contains("source was not read") || citation.contains("read: none") {
+                assert!(citation.contains("read: none"), "{citation}");
+                assert!(citation.contains("locator: \"missing\""), "{citation}");
+            }
+        }
+    }
+}
+
+/// D6.9: rustdoc links to the new method pages resolve to actual headings.
+#[test]
+fn new_family_method_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut checked = 0;
+    for module in ["fin", "phase_change", "batch", "uncertain"] {
+        assert!(root.join(format!("docs/methods/{module}.md")).is_file());
+        let source = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
+        for link in source.split("docs/methods/").skip(1) {
+            let target = link.split([')', ']', ' ']).next().unwrap();
+            let (file, anchor) = target.split_once('#').unwrap();
+            let page = std::fs::read_to_string(root.join("docs/methods").join(file)).unwrap();
+            assert!(page.lines().any(|l| l.strip_prefix("## ") == Some(anchor)), "{target}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 18, "only {checked} method links");
+}
+
+fn uncertain_jump_both_types<T: Float + uncertain::MeasuredFloat>() {
+    use uncertain::{Measured, UncertainError};
+    let ra = T::from_f64(1e7);
+    let uncertain = horizontal_plate::horizontal_plate_upper_hot_nusselt_u(
+        Measured::new(ra, T::from_f64(1e4)).unwrap(),
+    );
+    assert!(matches!(uncertain, Err(UncertainError::Unavailable(_))));
+    let exact = horizontal_plate::horizontal_plate_upper_hot_nusselt_u(Measured::exact(ra)).unwrap();
+    assert_eq!(exact.value.to_f64().to_bits(), horizontal_plate_upper_hot_nusselt(ra).unwrap().value.to_f64().to_bits());
+    assert_eq!(exact.std_dev, T::ZERO);
+}
+
+#[test]
+fn uncertain_jump_and_exact_value_both_precisions() {
+    uncertain_jump_both_types::<f64>();
+    uncertain_jump_both_types::<f32>();
+}
