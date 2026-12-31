@@ -61,10 +61,18 @@ fn k_continue(target: f64) -> (f64, f64) {
     let mut x = 32.0;
     let mut f = asymptotic(x, 0.0, false);
     let mut k1 = asymptotic(x, 1.0, false);
-    while x > target {
-        let candidate = (x * (7.0 / 8.0)).max(target);
+    // Below this anchor the O(x^2 log x) correction is below roundoff.
+    // K0 changes by -log(x), while K1 tends to 1/x. Continuing thousands
+    // of Taylor steps instead accumulates error at tiny normal arguments.
+    let destination = target.max(1e-8);
+    while x > destination {
+        let candidate = (x * (7.0 / 8.0)).max(destination);
         // Subnormal rounding must not leave the continuation at the same x.
-        let next = if candidate < x { candidate } else { target };
+        let next = if candidate < x {
+            candidate
+        } else {
+            destination
+        };
         let z = (next - x) / x;
         let mut previous = f;
         let mut current = x * (f - k1);
@@ -87,7 +95,13 @@ fn k_continue(target: f64) -> (f64, f64) {
         k1 = f - derivative / x;
         x = next;
     }
-    (f, k1)
+    if target < destination {
+        let scale = libm::exp(target);
+        let k0 = f * libm::exp(-destination) + libm::log(destination) - libm::log(target);
+        (scale * k0, scale / target)
+    } else {
+        (f, k1)
+    }
 }
 
 /// Returns (exp(-x)I0, exp(-x)I1, exp(x)K0, exp(x)K1), for finite x>0.
