@@ -5,7 +5,7 @@ use ricemath_ht_conv::{
 };
 use ricemath_ht_conv::{
     cylinder_sphere::*, enclosure::*, fin::*, flat_plate::*, horizontal_plate::*,
-    internal_laminar::*, internal_turbulent::*, natural_external::*, tube_bank::*,
+    internal_classic::*, internal_laminar::*, natural_external::*, tube_bank::*,
 };
 
 type Out<T> = Result<Uncertain<T>, UncertainError>;
