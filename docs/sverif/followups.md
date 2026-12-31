@@ -203,3 +203,15 @@ validation by the session instruction; its result on this head is not claimed he
 | D7.3 | repaired | `cargo test --test replay_guard`: 15 tests pass, including deliberate wrong values, flags and error names. |
 | D7.5 | partial | Focused no-default-features tests and clippy check the changed code; full platform/dependency/build matrix belongs to the factory gate. |
 | D7.9 | partial | Specs/fixture manifest checks pass; no fixture was hand edited. Full fin/phase-change generator/header audit remains unimplemented. |
+
+
+### Continuation requirements
+
+The exhaustive F1 remainder exceeds this task's writing allocation. Continue after these repairs:
+first add a branch-to-fresh-point inventory covering every old formula branch and enforce extension
+fixture/data tuple exclusion; then map every D3/D4 endpoint/property assertion to its defined grid
+and justified tolerance. Add fresh independent O parity through each present binding, including the
+now-present pyo3 surface, and complete the per-item documentation and generator audits. Retain every
+statement in the ledger and every current regression. Source-dependent claims must remain unverified
+until permitted upstream documentation and packages are supplied. The continuation must run focused
+checks; the factory must run the full gate. No new grade follows from this repair record.
