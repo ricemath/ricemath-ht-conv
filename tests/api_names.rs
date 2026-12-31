@@ -19,6 +19,29 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric() && c != '_')
 }
 
+/// Names declared in generated Rust files, including their C integer aliases.
+fn generated_forms() -> BTreeSet<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    fs::read_dir(root.join("src/generated"))
+        .into_iter()
+        .flatten()
+        .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| line.strip_prefix("pub fn "))
+                .filter_map(|rest| rest.split(['(', '<']).next())
+                .flat_map(|name| {
+                    let mut names = vec![name.to_owned()];
+                    if let Some(base) = name.strip_suffix("_ratio") {
+                        names.push(format!("{base}_i64"));
+                    }
+                    names
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
 fn plain_functions() -> BTreeSet<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -50,8 +73,9 @@ fn plain_functions() -> BTreeSet<String> {
                 .is_some_and(|base| all.contains(base))
         })
     };
+    let generated = generated_forms();
     all.iter()
-        .filter(|name| !second(name))
+        .filter(|name| !second(name) && !generated.contains(**name))
         .map(ToString::to_string)
         .collect()
 }
