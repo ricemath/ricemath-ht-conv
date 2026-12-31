@@ -217,4 +217,3 @@ fn new_family_method_links_resolve() {
     }
     assert!(checked >= 18, "only {checked} method links");
 }
-
