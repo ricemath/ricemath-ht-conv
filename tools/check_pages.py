@@ -267,6 +267,16 @@ def check_guide(root: Path) -> list[str]:
     return faults
 
 
+def check_measured_forms(text: str, public: set[str]) -> tuple[set[str], list[str]]:
+    """Require explicit measured forms beside their plain function, as for macro forms."""
+    measured = {name for name in public if name.endswith("_u") and name[:-2] in public}
+    entries = {name: body for name, _, body in sections(text)}
+    faults = [f"docs/pages/functions.md: missing measured form link for {name}"
+              for name in sorted(measured)
+              if f"`{name}`" not in entries.get(key(name[:-2]), "")]
+    return measured, faults
+
+
 def run(root: Path) -> list[str]:
     """Check the canonical document and all designated page locations."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
@@ -284,15 +294,9 @@ def run(root: Path) -> list[str]:
         source = path.read_text(encoding="utf-8") if path.is_file() else ""
         rust_only.update(re.findall(r"(?m)^\s*pub fn (\w+)", source))
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
-    # Measured forms are documented beside their plain function, as macro-made forms are.
-    # Keep checking the explicit form's link rather than requiring it in every binding.
-    measured = {name for name in public if name.endswith("_u") and name[:-2] in public}
+    measured, form_faults = check_measured_forms(text, public)
     public -= measured
-    faults = check_functions(text, sorted(public))
-    entries = {name: body for name, _, body in sections(text)}
-    for name in sorted(measured):
-        if f"`{name}`" not in entries.get(key(name[:-2]), ""):
-            faults.append(f"docs/pages/functions.md: missing measured form link for {name}")
+    faults = check_functions(text, sorted(public)) + form_faults
     faults += check_explanations(text)
     faults += check_drawings(root, text)
     faults += check_terms(text)
@@ -317,6 +321,17 @@ def run(root: Path) -> list[str]:
             wanted = public if is_rust_page else public - rust_only
             faults += check_page(body, str(page.relative_to(root)), sorted(wanted), plain)
     return faults
+
+
+def self_test_measured() -> None:
+    """Given an explicit measured form, require its link only on the plain Rust section."""
+    public = {"extra", "extra_u", "orphan_u"}
+    assert check_measured_forms("### extra\n`extra_u`\n", public) == ({"extra_u"}, [])
+    measured, faults = check_measured_forms("### extra\nNo link.\n", public)
+    assert measured == {"extra_u"}
+    assert len(faults) == 1 and "extra_u" in faults[0]
+    assert not check_coverage("Not in this language: extra, orphan_u.", "l.md",
+                              sorted(public - measured), {})
 
 
 def self_test() -> None:
@@ -377,14 +392,7 @@ def self_test() -> None:
         errors = run(root)
         for fn in ("extra", "checked"):
             assert any(f"README.md: function {fn} missing" in error for error in errors), errors
-        sample = root / "src/sample.rs"
-        sample.write_text("pub fn extra() {}\npub fn extra_u() {}", encoding="utf-8")
-        errors = run(root)
-        assert any("missing measured form link for extra_u" in e for e in errors), errors
-        assert not any("README.md: function extra_u missing" in e for e in errors), errors
-        document = root / "docs/pages/functions.md"
-        document.write_text(canonical + "\n### extra\n`extra_u`\n", encoding="utf-8")
-        assert not any("missing measured form link" in e for e in run(root))
+    self_test_measured()
     explained = canonical.replace(
         "**Inputs:**", "**More detail:** The [method](https://github.com/ricemath/"
         "ricemath-ht-conv/blob/main/src/sample.rs) adds lengths. Use matching units.\n\n"
