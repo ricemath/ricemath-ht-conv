@@ -282,14 +282,14 @@ pub fn zuber_critical_heat_flux<T: Float>(
 /// # Usage
 ///
 /// Supply gravity `g` `[m/s²]`, greater than 0, and `angle` from the vertical in radians, in
-/// `[0, pi/2)`. Result: the effective gravity `[m/s²]` for the film functions. The cosine is
+/// `(-pi/2, pi/2)` when its cosine exceeds `1e-12`. Result: the effective gravity `[m/s²]` for the film functions. The cosine is
 /// computed in `f64` through `libm`. Common mistake: an angle in degrees.
 /// Precision: the cosine is evaluated in `f64` and rounded to the caller type; the product with `g`
 /// is one operation in the caller type.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad `g` or an angle outside `[0, pi/2)`.
+/// [`Error::InvalidInput`] for a bad `g` or a nonfinite angle or a cosine at most `1e-12`.
 ///
 /// # Examples
 ///
@@ -309,7 +309,12 @@ pub fn zuber_critical_heat_flux<T: Float>(
 /// - Status: complete.
 pub fn inclined_plate_gravity<T: Float>(g: T, angle: T) -> Result<Estimate<T>, Error> {
     check_input("g", g, false)?;
-    check_input("angle", angle, true)?;
+    if !angle.is_finite() {
+        return Err(Error::InvalidInput {
+            name: "angle",
+            reason: "must be finite",
+        });
+    }
     let c = libm::cos(angle.to_f64());
     if c <= 1.0e-12 {
         return Err(Error::InvalidInput {

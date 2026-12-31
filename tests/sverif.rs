@@ -626,7 +626,7 @@ fn discontinuities<T: Float>() {
         horizontal_plate_upper_hot_nusselt::<T>,
         horizontal_plate_lower_hot_nusselt::<T>,
     ] {
-        assert!(matches!(f(T::ZERO), Err(Error::NoValue { .. }) | Ok(_)));
+        assert!(matches!(f(T::ZERO), Err(Error::NoValue { .. })));
     }
     // D3.5: Gnielinski at Re = 1000 has no value.
     assert!(matches!(
@@ -985,11 +985,9 @@ fn enclosure_annulus<T: Float>() {
             assert!(invalid(f(t(1e3), pr, d)));
         }
         assert!(no_value(f(T::ZERO, pr, t(2.0))));
-        match f(t(1e3), pr, step(T::ONE, true)) {
-            Ok(e) => assert!(e.value.is_finite()),
-            Err(Error::NoValue { .. }) => {}
-            Err(e) => panic!("ratio just above 1: {e:?}"),
-        }
+        let e = f(t(1e3), pr, step(T::ONE, true)).unwrap();
+        assert!(e.value.is_finite() && e.value > T::ZERO);
+        assert_eq!(e.out_of_range, Some("ra"));
     }
 }
 
