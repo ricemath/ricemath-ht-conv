@@ -664,8 +664,6 @@ def audit_mode() -> bool:
 
 def main() -> None:
     """Write the file after all families pass the tuple guard."""
-    if audit_mode():
-        return
     up = sys.argv[sys.argv.index("--upstream-src") + 1] if "--upstream-src" in sys.argv else None
     g, ht_version = load_oracle(up)
     mp, formulas = g.mp, g.F
@@ -717,6 +715,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
-        main()
+        if not audit_mode():
+            main()
     except tuple_tools().DuplicateTupleError as error:
         sys.exit(str(error))

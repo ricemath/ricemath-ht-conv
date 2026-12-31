@@ -94,7 +94,11 @@ def phase_tuple(row: dict[str, str]) -> tuple[str, str, list[str]]:
     if any("Saturation" in a for a in args):
         fluid = [row[c] for c in ("rl", "rv", "ml", "kl", "cpl", "hfg", "st")]
         return name, ";".join(fluid), [row[c] for c in ("g", "p1", "p2", "p3")][:count]
-    return name, "-", [row[c] for c in ("g", "p1", "p2", "p3")][:count]
+    columns = {
+        "condensate_flow_per_width": ("p1", "p2", "p3", "hfg"),
+        "film_reynolds_number": ("p1", "ml"),
+    }.get(name, ("g", "p1", "p2", "p3"))
+    return name, "-", [row[c] for c in columns][:count]
 
 
 def table_rows(path: pathlib.Path) -> Iterable[tuple[str, str, list[str]]]:
@@ -108,7 +112,8 @@ def table_rows(path: pathlib.Path) -> Iterable[tuple[str, str, list[str]]]:
                 "annular_fin_efficiency_adiabatic_tip",
                 "annular_fin_efficiency_convective_tip",
             ):
-                yield name, "-", cells[:2] if name.endswith("adiabatic_tip") else cells[:3]
+                if not name.endswith("adiabatic_tip") or float(cells[2]) == 0:
+                    yield name, "-", cells[:2] if name.endswith("adiabatic_tip") else cells[:3]
             continue
         name = row["function"]
         variant = row.get("variant", "-")
@@ -174,16 +179,22 @@ def check_cases() -> None:
         source, name, number_type, variant, values = line.split("\t")
         key = (name, number_type, variant, tuple(float(v) for v in values.split(";") if v))
         assert keys[key] == source, (key, source)
-        # A canonical key has already expanded its fluid and integer arguments.
+        # Reconstruct a proposal and exercise exactly the guard used by all row families.
+        numeric = list(key[3])
+        if any("Saturation" in a for a in signatures().get(name, [])):
+            variant = ";".join(map(repr, numeric[:7]))
+            numeric = numeric[7:]
+        cells = list(map(repr, numeric)) + ["-"] * (5 - len(numeric))
+        proposal = [name, variant, *cells]
         try:
-            require_fresh(key, keys)
+            ensure_fresh([proposal], {key: source})
         except DuplicateTupleError as error:
             diagnostic = str(error)
         else:
             raise AssertionError(key)
         assert repr(key) in diagnostic
         assert source in diagnostic
-        seen.add((source, name, number_type, variant))
+        seen.add((source, *key[:3]))
     expected = {(source, *key[:3]) for key, source in keys.items()}
     assert seen == expected, seen ^ expected
     print(f"{len(seen)} tuple exclusion cases passed")

@@ -52,10 +52,10 @@ tests/data/natural_cylinders.tsv	kuehn_goldstein_horizontal_cylinder_nusselt	f64
 tests/data/natural_cylinders.tsv	popiel_churchill_vertical_cylinder_nusselt	f64	-	0.0001;0.01;0.1
 tests/data/natural_cylinders_f32.tsv	kuehn_goldstein_horizontal_cylinder_nusselt	f32	-	9.999999747378752e-05;0.009999999776482582
 tests/data/natural_cylinders_f32.tsv	popiel_churchill_vertical_cylinder_nusselt	f32	-	9.999999747378752e-05;0.009999999776482582;0.10000000149011612
-tests/data/phase_change/phase_change.tsv	condensate_flow_per_width	f32	-	9.75;2048.0;1.0;0.5
-tests/data/phase_change/phase_change.tsv	condensate_flow_per_width	f64	-	9.75;2048.0;1.0;0.5
-tests/data/phase_change/phase_change.tsv	film_reynolds_number	f32	-	9.75;0.0009765625
-tests/data/phase_change/phase_change.tsv	film_reynolds_number	f64	-	9.75;0.0009765625
+tests/data/phase_change/phase_change.tsv	condensate_flow_per_width	f32	-	2048.0;1.0;0.5;2257000.0
+tests/data/phase_change/phase_change.tsv	condensate_flow_per_width	f64	-	2048.0;1.0;0.5;2257000.0
+tests/data/phase_change/phase_change.tsv	film_reynolds_number	f32	-	0.0009765625;0.000244140625
+tests/data/phase_change/phase_change.tsv	film_reynolds_number	f64	-	0.0009765625;0.000244140625
 tests/data/phase_change/phase_change.tsv	inclined_plate_gravity	f32	-	9.75;0.0
 tests/data/phase_change/phase_change.tsv	inclined_plate_gravity	f64	-	9.75;0.0
 tests/data/phase_change/phase_change.tsv	nusselt_film_condensation_plate	f32	-	960.0;0.5;0.000244140625;0.625;4224.0;2257000.0;0.0625;9.75;0.125;1.0
