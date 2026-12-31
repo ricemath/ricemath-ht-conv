@@ -8,11 +8,20 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 
 ## F1: repository-local audits (grade B)
 
-- Complete the formula-branch-to-fresh-input matrix for D2.1-D2.19. Existing 398 independent
-  points replay and regenerate exactly, but branch completeness is not enumerated.
-- Establish D2.20 tuple exclusion against every generated extension/data file in both types.
-  The generator excludes main-fixture tuples; appended extension and new-family rows do
-  not pass through an exhaustive exclusion check.
+- D2.1-D2.19 branch matrix: cannot close under strict D2.20 tuple exclusion.
+  For both layouts and types, `tests/fixtures/values.tsv` and its f32 twin already
+  contain every integer row count 1 through 19. The short row-correction branches
+  therefore have no unused admissible input. The zero-argument Zuber constant also
+  has no alternative tuple. An owner decision is required before completing the matrix;
+  no branch or D2.23 completion is claimed.
+- D2.20 duplicate detection repaired: `fresh_tuple_exclusion_table` in `tests/sverif.rs`
+  replays `tests/sverif/generated/tuple_cases.tsv` through the production tuple guard
+  (286 cases). `fixture_keys` now reads all numerical fixture/data TSV schemas, with
+  typed rounding, integer variants, fluid arguments and padding normalized. Every row
+  family passes the same guard before writing output. `python3 -I
+  tools/sverif/fresh_points.py --validate-tuples` exits 1 and names the existing
+  duplicate `('zukauskas_row_correction', 'f64', 'aligned', (3.0,))` in
+  `tests/fixtures/values.tsv`. Existing points remain unchanged pending the owner decision.
 - Map D3 endpoints, neighbouring floats, first-invalid arguments, table knots and limits
   to every relevant function and type. Existing probes pass, but some assert only
   finite-or-error outcomes rather than the exact required result, flag or O bound.
