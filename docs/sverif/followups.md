@@ -227,3 +227,17 @@ need repository-only files at runtime. All three checks now run unchanged in
 bypass or ignore was added. `tests/sverif.rs` retains the numerical and public-API probes.
 The unpacked package test is the regression: before this repair it cannot compile; after the
 repair it must run successfully with python3, node and git absent from PATH.
+
+Validation of the package repair:
+
+- Before the move, the unpacked archive's `cargo test --offline --locked -j 2 --test sverif
+  --no-run` exits 101 with the two missing-spec errors.
+- After the move, repository `cargo test --offline --locked -j 2 --test sverif --test check_fn_docs`
+  passes 32 + 8 tests, with zero ignored; the same command with `--no-default-features` also passes.
+- `cargo package --no-verify --allow-dirty --offline` followed by the gate's unpacked-package
+  test setup passes `cargo test --offline --locked -j 2`, including 32 numerical verification
+  tests and 88 doctests, with python3, node and git absent from PATH. Both Cargo invocations
+  use the gate's temporary `ricemath-core` path patch; this does not publish a package.
+- Focused Clippy with warnings denied, rustfmt, lint standard v1, and
+  `tools/check_basics.py --self-test` plus `tools/check_basics.py` pass.
+- Full `tools/gate.sh` is not run under the session rule; its final result remains for the factory.

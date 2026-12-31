@@ -554,3 +554,17 @@ also require excluded repository files at runtime. These three checks now belong
 `tests/check_fn_docs.rs`, the existing repository-only documentation target. Their assertions
 are retained; the numerical verification target remains packaged. This is a packaging repair,
 not a new independent grade or a closure of the remaining F1 audits.
+
+Validation of the package repair:
+
+- Before the move, the unpacked archive's `cargo test --offline --locked -j 2 --test sverif
+  --no-run` exits 101 with the two missing-spec errors.
+- After the move, repository `cargo test --offline --locked -j 2 --test sverif --test check_fn_docs`
+  passes 32 + 8 tests, with zero ignored; the same command with `--no-default-features` also passes.
+- `cargo package --no-verify --allow-dirty --offline` followed by the gate's unpacked-package
+  test setup passes `cargo test --offline --locked -j 2`, including 32 numerical verification
+  tests and 88 doctests, with python3, node and git absent from PATH. Both Cargo invocations
+  use the gate's temporary `ricemath-core` path patch; this does not publish a package.
+- Focused Clippy with warnings denied, rustfmt, lint standard v1, and
+  `tools/check_basics.py --self-test` plus `tools/check_basics.py` pass.
+- Full `tools/gate.sh` is not run under the session rule; its final result remains for the factory.
