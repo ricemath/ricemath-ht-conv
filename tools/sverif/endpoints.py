@@ -65,7 +65,7 @@ RANGES = {"internal_turbulent": [{0: [10000.0], 1: [0.6, 160]},
  "natural_cylinders": [{0: [1000000000000.0], 1: [0.01, 100]}, {0: [1000000000000.0]}],
  "fin": [{0: [0]}, {0: [0], 1: [0]}, {0: [0]}, {0: [0], 1: [0]}, {0: [0], 1: [0]},
          {0: [0, 1], 1: [0, 1]}, {0: [0], 1: [1]}, {0: [0], 1: [1], 2: [0]}],
- "phase_change": [{}, {}, {}, {}, {1: [-0.5, 0, 1.5707963267948966]}, {}, {}, {}, {},
+ "phase_change": [{}, {}, {}, {}, {1: [-1.5707963267948966, -0.5, 0, 1.5707963267948966]}, {}, {}, {}, {},
                   {0: [7.5]}]}
 # fmt: on
 
@@ -109,6 +109,11 @@ def inventory() -> list[str]:
                     "min-normal",
                     "max",
                 )
+            )
+        if name.startswith(("rohsenow", "nusselt_film")) or name == "zuber_critical_heat_flux":
+            result.extend(
+                f"{module}\t{name}\tcase\tsaturation:{field}\t{digest}"
+                for field in [*range(7), "densities"]
             )
     metadata = {name: (module, digest) for module, name, _, digest in specs()}
     for index, (name, _variant, _values, _sds, _outcome, field) in enumerate(uncertainty_cases()):
