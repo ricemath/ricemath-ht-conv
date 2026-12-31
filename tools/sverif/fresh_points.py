@@ -20,7 +20,6 @@ from typing import SupportsAbs, TypeAlias
 Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-FIXTURES = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 DATE = "2026-12-26"
 FACTORS = [0.9731, 1.0123, 1.0371, 1.4137, 0.5129]
