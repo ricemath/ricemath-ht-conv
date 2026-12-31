@@ -560,17 +560,15 @@ def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
     return mod, version
 
 
-def fixture_keys() -> set[tuple]:
-    """Read (function, variant, inputs) of both fixture files, as floats."""
-    keys = set()
-    for name in ("values.tsv", "values_f32.tsv"):
-        for line in (FIXTURES / name).read_text().splitlines()[0:]:
-            if line.startswith(("#", "function\t")):
-                continue
-            f = line.split("\t")
-            nums = tuple(float(v) for v in f[2:7] if v != "-")
-            keys.add((f[0], f[1], nums))
-    return keys
+def tuple_tools() -> types.ModuleType:
+    """Load the standard-library tuple reader, also under isolated Python."""
+    sys.path.insert(0, str(ROOT / "tools" / "sverif"))
+    return importlib.import_module("tuples")
+
+
+def fixture_keys() -> dict[tuple, str]:
+    """Index all fixture/data schemas at each consumer's rounded input type."""
+    return tuple_tools().fixture_keys()
 
 
 def point_scale(
@@ -622,6 +620,13 @@ def draw_point(g: types.ModuleType, grid: list, j: int) -> list[float]:
 
 def main() -> None:
     """Write the file."""
+    if "--check-tuples" in sys.argv:
+        tuple_tools().check_cases()
+        return
+    if "--validate-tuples" in sys.argv:
+        rows = [line.split("\t") for line in OUT.read_text().splitlines()[2:]]
+        tuple_tools().ensure_fresh(rows, fixture_keys())
+        return
     up = (
         sys.argv[sys.argv.index("--upstream-src") + 1]
         if "--upstream-src" in sys.argv
@@ -629,7 +634,9 @@ def main() -> None:
     )
     g, ht_version = load_oracle(up)
     mp, formulas = g.mp, g.F
-    seen = fixture_keys()
+    tuples = tuple_tools()
+    retained = fixture_keys()
+    seen = set()
     rows = []
     for fn in g.FUNCS:
         if fn.name in SKIP:
@@ -645,7 +652,10 @@ def main() -> None:
                     for a, v in zip(fn.args, point, strict=True)
                 ):
                     continue
-                if (fn.name, variant, tuple(point)) in seen:
+                if (fn.name, variant, tuple(point)) in seen or any(
+                    tuples.key_for(fn.name, typ, variant, point) in retained
+                    for typ in ("f64", "f32")
+                ):
                     continue
                 am = [mp.mpf(v) for v in point]
                 try:
@@ -664,6 +674,7 @@ def main() -> None:
                 made += 1
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
+    tuple_tools().ensure_fresh(rows, retained)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (
         f"# generator: tools/sverif/fresh_points.py {DATE} "
@@ -675,4 +686,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except tuple_tools().DuplicateTupleError as error:
+        sys.exit(str(error))

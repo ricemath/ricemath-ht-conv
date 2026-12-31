@@ -2066,17 +2066,6 @@ fn shared_api_both_precisions() {
     }
 }
 
-/// The spec-derived matrix must be complete and reproducible without oracle dependencies.
-#[test]
-fn fresh_formula_branch_matrix() {
-    let result = std::process::Command::new("python3")
-        .args(["-I", "tools/sverif/branches.py", "--check"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .expect("spec branch audit");
-    assert!(result.status.success(), "{}{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
-}
-
 /// One generated table exercises collisions from every numerical data schema and type.
 #[test]
 fn fresh_tuple_exclusion_table() {

@@ -6,6 +6,7 @@ Function arities and structured-fluid arguments come from the spec signatures.
 
 from __future__ import annotations
 
+import functools
 import math
 import pathlib
 import re
@@ -28,6 +29,7 @@ class DuplicateTupleError(ValueError):
         super().__init__(f"fresh tuple {key!r} repeats {source}")
 
 
+@functools.cache
 def signatures() -> dict[str, list[str]]:
     """Read argument names/types from specs, without reading Rust implementation files."""
     result = {}
@@ -128,13 +130,18 @@ def fixture_keys() -> dict[Key, str]:
     return keys
 
 
+def require_fresh(key: Key, keys: dict[Key, str]) -> None:
+    """Reject one rounded input tuple, naming the retained source."""
+    if key in keys:
+        raise DuplicateTupleError(key, keys[key])
+
+
 def ensure_fresh(rows: Iterable[list[str]], keys: dict[Key, str]) -> None:
     """Apply the same exclusion check to all generator families, before any output write."""
     for row in rows:
         for number_type in ("f64", "f32"):
             key = key_for(row[0], number_type, row[1], [v for v in row[2:7] if v != "-"])
-            if key in keys:
-                raise DuplicateTupleError(key, keys[key])
+            require_fresh(key, keys)
 
 
 def write_cases() -> None:
@@ -158,8 +165,7 @@ def check_cases() -> None:
         assert keys[key] == source, (key, source)
         # A canonical key has already expanded its fluid and integer arguments.
         try:
-            if key in keys:
-                raise DuplicateTupleError(key, keys[key])
+            require_fresh(key, keys)
         except DuplicateTupleError as error:
             assert repr(key) in str(error)
             assert source in str(error)
