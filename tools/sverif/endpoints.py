@@ -584,14 +584,15 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     """Evaluate the independent formula, retaining stated typed operations at a singularity."""
     g, fresh = context
     mp = g.mp
-    if name == "inclined_plate_gravity":
-        return mp.mpf(a[0]) * mp.cos(a[1])
-    if name == "shah_entry_mean_nusselt_t":
-        return shah_value(mp, a, cast)
+    simple = {
+        "inclined_plate_gravity": lambda: mp.mpf(a[0]) * mp.cos(a[1]),
+        "shah_entry_mean_nusselt_t": lambda: shah_value(mp, a, cast),
+        "zukauskas_row_correction": lambda: g.F.row_correction(f"{variant}/{int(a[0])}"),
+    }
+    if name in simple:
+        return simple[name]()
     if name == "petukhov_friction_factor" and a[0] < 10:
         return pole_value(g, a[0], cast)
-    if name == "zukauskas_row_correction":
-        return g.F.row_correction(f"{variant}/{int(a[0])}")
     if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < float(g.np.finfo(cast).tiny):
         group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
         return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
@@ -611,7 +612,7 @@ def shah_value(mp: object, a: list[float], cast: object) -> object:
     """Use the specified caller-type x comparisons to select the Shah formula piece."""
     gz = mp.mpf(a[0]) * mp.mpf(a[1]) * mp.mpf(a[2])
     typed_gz = cast(cast(a[0] * a[1]) * a[2])
-    x = cast(1) / typed_gz if typed_gz else math.inf
+    x = cast(1) / typed_gz if typed_gz >= 1 / np_max(cast) else math.inf
     if x <= cast(0.005):
         return mp.mpf("1.615") * mp.cbrt(gz) - mp.mpf(".7")
     if x < cast(0.03):
