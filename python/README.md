@@ -17,7 +17,7 @@ A correlation is a formula that engineers fitted to measured data.
 ## Install
 
 ```sh
-pip install pyrmathhtconv
+pip install pyrmathhtconv==0.1.2
 ```
 
 - Python: CPython 3.11 or later. A wheel is a package that is ready to install. One wheel serves all these versions.
@@ -25,16 +25,15 @@ pip install pyrmathhtconv
 - The wheel has no runtime dependency. You do not need a Rust toolchain or a compiler.
 - Import the package with this line: `import pyrmathhtconv as ht`
 
-The package is not on PyPI today. Use the install command when it is available.
-For a build from a checkout, read the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-notes.md).
+If the registry does not have this version, build it from the source. Use the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md) and [package build instructions](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md#build).
 
 ## Packages
 
 | Platform | Package | State |
 | --- | --- | --- |
-| Linux, macOS and Windows (CPython 3.11 or later) | wheel (abi3) | built by the wheels workflow; not on PyPI yet |
-| Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheel (not abi3) | built on tags that end with .0.0 and on manual runs; not on PyPI yet |
+| Linux, macOS and Windows (CPython 3.11 or later) | wheel (abi3) | built by the wheels workflow |
+| Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | source build |
+| Free-threaded Python 3.14t | wheel (not abi3) | built on tags that end with .0.0 and on manual runs |
 
 ## Quick start
 
@@ -2887,7 +2886,7 @@ The [validation report](https://github.com/ricemath/ricemath-ht-conv/blob/main/d
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md) has all notes.
 
 - **0.1.2 (2026-12-14):** new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
-- **0.1.1:** the package `pyrmathhtconv` is in the source repository. Install it with `pip install pyrmathhtconv` when it is on PyPI. It needs no other package.
+- **0.1.1:** the package `pyrmathhtconv` is in the source repository. Install it with `pip install pyrmathhtconv==0.1.2`. If the registry does not have this version, build it from the source using the Install guide. It needs no other package.
 - **0.1.0:** first release of the Rust core, which this package calls.
 
 ## Help
