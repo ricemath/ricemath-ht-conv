@@ -3,6 +3,6 @@
 # in the same change (tools/lint/check_lints.py rule R4 compares it).
 src/lib.rs 1
 src/uncertain.rs 1
-capi/tests/uncertain_calls.c 5
+capi/tests/uncertain_calls.c 2
 excel-xll/src/xll.c 1
 python/pyo3/src/lib.rs 2

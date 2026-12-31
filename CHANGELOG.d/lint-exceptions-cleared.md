@@ -1,0 +1,1 @@
+- Lint: the C test `capi/tests/uncertain_calls.c` no longer needs its three file-level cppcheck suppressions (const-correct locals); its baseline count falls from 5 to 2.
