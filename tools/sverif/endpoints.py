@@ -542,7 +542,7 @@ def angle_error(name: str, a: list[float], bad: str | None) -> str | None:
 
 def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: object) -> list[str]:
     """Return the prescribed error or flag and independent value with an existing bound."""
-    g, fresh = context
+    g, _fresh = context
     mp = g.mp
     functions = {f.name: f for f in g.FUNCS}
     fn = functions.get(name)
@@ -557,30 +557,10 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
         return [f"InvalidInput:{bad}", "-", "-", "-"]
     if method_has_no_value(context, name, variant, a, cast):
         return ["NoValue", "-", "-", "-"]
-    if name == "inclined_plate_gravity":
-        value = mp.mpf(a[0]) * mp.cos(a[1])
-    elif name == "petukhov_friction_factor" and a[0] < 10:
-        b = cast(cast(0.790) * cast(g.np.log(cast(a[0])))) - cast(1.64)
-        if b <= 0:
-            return ["NoValue", "-", "-", "-"]
-        value = 1 / mp.mpf(float(b)) ** 2
-    elif name == "zukauskas_row_correction":
-        value = g.F.row_correction(f"{variant}/{int(a[0])}")
-    else:
-        try:
-            if fn:
-                value = fn.o(variant, *map(mp.mpf, a))
-                if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < 1e-300:
-                    # At subnormal Ra, verify the specified typed coefficients and
-                    # rounded intermediate, rather than an unrounded decimal power.
-                    group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
-                    value = mp.mpf(float(cast(0.18))) * mp.power(
-                        mp.mpf(float(group)), mp.mpf(float(cast(0.29)))
-                    )
-            else:
-                value = extension_value(fresh, mp, name, variant, a)
-        except (g.F.NoValueError, ZeroDivisionError, ValueError):
-            return ["NoValue", "-", "-", "-"]
+    try:
+        value = oracle_value(context, name, variant, a, cast)
+    except (g.F.NoValueError, ZeroDivisionError, ValueError):
+        return ["NoValue", "-", "-", "-"]
     if result_invalid(mp, value, name, cast):
         return ["NoValue", "-", "-", "-"]
     flag = (
@@ -592,6 +572,26 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     if fn and fn.scale == "mixed" and all(x > 1e-60 for x in a):
         scale = g.Gen(g.Typ(cast)).scale_of(fn, variant, list(map(mp.mpf, a)), value)
     return [flag, repr(float(value)), repr(float(scale)), str(budget)]
+
+
+def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: object) -> object:
+    """Evaluate the independent formula, retaining stated typed operations at a singularity."""
+    g, fresh = context
+    mp = g.mp
+    if name == "inclined_plate_gravity":
+        return mp.mpf(a[0]) * mp.cos(a[1])
+    if name == "petukhov_friction_factor" and a[0] < 10:
+        b = cast(cast(0.790) * cast(g.np.log(cast(a[0])))) - cast(1.64)
+        return 1 / mp.mpf(float(b)) ** 2 if b > 0 else mp.mpf(0)
+    if name == "zukauskas_row_correction":
+        return g.F.row_correction(f"{variant}/{int(a[0])}")
+    if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < 1e-300:
+        group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
+        return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
+    functions = {f.name: f for f in g.FUNCS}
+    if name in functions:
+        return functions[name].o(variant, *map(mp.mpf, a))
+    return extension_value(fresh, mp, name, variant, a)
 
 
 def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:

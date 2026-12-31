@@ -178,7 +178,9 @@ fn wave_flag_above_reynolds_30() {
 fn inclined_gravity() {
     let g = inclined_plate_gravity(9.75_f64, 1.0).unwrap().value;
     assert!((g - 9.75 * 1.0_f64.cos()).abs() < 1e-14);
-    for bad in [-0.5, core::f64::consts::FRAC_PI_2, 2.0, f64::NAN] {
+    let negative = inclined_plate_gravity(9.75_f64, -0.5).unwrap();
+    assert_eq!(negative.value.to_bits(), (9.75 * libm::cos(-0.5)).to_bits());
+    for bad in [-2.0, core::f64::consts::FRAC_PI_2, 2.0, f64::NAN] {
         assert!(matches!(
             inclined_plate_gravity(9.75_f64, bad),
             Err(Error::InvalidInput { name: "angle", .. })
