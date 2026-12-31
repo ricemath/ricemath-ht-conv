@@ -13,7 +13,11 @@ This page is for VB.NET on .NET 10 or newer. A Visual Basic program calls the as
 
 ## Install
 
-The package is not on NuGet. Build the C library and the assembly from the source. Start in a clone of the repository:
+```sh
+dotnet add package RiceMath.HtConv --version 0.1.2
+```
+
+If the registry does not have this version, build the C library and the assembly from the source. Start in a clone of the repository:
 
 ```
 cargo build --release -p ricemath-ht-conv-capi
