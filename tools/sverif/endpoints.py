@@ -548,7 +548,11 @@ def domain_error(g: object, fields: list[str], a: list[float]) -> str | None:
 
 def angle_error(name: str, a: list[float], bad: str | None) -> str | None:
     """Preserve the gravity argument's precedence over the cosine domain check."""
-    if name == "inclined_plate_gravity" and not bad and math.cos(a[1]) <= 1e-12:
+    if (
+        name == "inclined_plate_gravity"
+        and not bad
+        and (abs(a[1]) >= math.pi / 2 or math.cos(a[1]) <= 0)
+    ):
         return "angle"
     return bad
 

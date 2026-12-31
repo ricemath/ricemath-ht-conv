@@ -163,6 +163,12 @@ fn negative_inclination_is_admissible() {
     let result = ricemath_ht_conv::phase_change::inclined_plate_gravity(g, angle).unwrap();
     assert_eq!(result.value.to_bits(), (g * libm::cos(angle)).to_bits());
     assert_eq!(result.out_of_range, None);
+    let below = f64::from_bits(core::f64::consts::FRAC_PI_2.to_bits() - 1);
+    let near_horizontal = ricemath_ht_conv::phase_change::inclined_plate_gravity(g, below).unwrap();
+    assert_eq!(
+        near_horizontal.value.to_bits(),
+        (g * libm::cos(below)).to_bits()
+    );
 }
 
 #[path = "uncertainty_endpoints.rs"]
