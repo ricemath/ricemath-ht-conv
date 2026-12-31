@@ -70,7 +70,7 @@ def read() -> tuple[list[Form], list[tuple[str, str]]]:
             skipped.append((name, REASONS["local"]))
         else:
             ratio, integer, example = table.get((path[1], path[2]), ("-", "-", ""))
-            if ratio == "-" and integer == "-":
+            if ratio == integer == "-":
                 skipped.append((name, "the list docs/number-forms.tsv has no such form"))
             else:
                 forms.append(
@@ -164,14 +164,14 @@ def cases() -> str:
         for value in values:
             number = max(1, round(float(value)))
             whole.append(f"({grouped(str(number))}, {grouped(repr(float(number)))}_f64)")
-        lines.append(
-            f"#[test]\n#[rustfmt::skip]\nfn {form.name.removeprefix('rm_htconv_')}_forms() {{"
+        lines.extend(
+            (
+                f"#[test]\n#[rustfmt::skip]\nfn {form.name.removeprefix('rm_htconv_')}_forms() {{",
+                f"    case!({form.name}, {form.name}_ratio, {form.name}_i64, [{plain}], "
+                f"[{', '.join(pairs)}], [{', '.join(whole)}]);",
+                "}\n",
+            )
         )
-        lines.append(
-            f"    case!({form.name}, {form.name}_ratio, {form.name}_i64, [{plain}], "
-            f"[{', '.join(pairs)}], [{', '.join(whole)}]);"
-        )
-        lines.append("}\n")
     return "\n".join(lines)
 
 
