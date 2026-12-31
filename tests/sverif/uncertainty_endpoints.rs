@@ -4,8 +4,8 @@ use ricemath_ht_conv::{
     uncertain::{Measured, MeasuredFloat, Uncertain, UncertainError, WarningKind},
 };
 use ricemath_ht_conv::{
-    cylinder_sphere::*, enclosure::*, fin::*, horizontal_plate::*, internal_laminar::*,
-    natural_external::*, tube_bank::*,
+    cylinder_sphere::*, enclosure::*, fin::*, flat_plate::*, horizontal_plate::*,
+    internal_laminar::*, natural_external::*, tube_bank::*,
 };
 
 type Out<T> = Result<Uncertain<T>, UncertainError>;
@@ -41,6 +41,18 @@ fn call<T: Float + MeasuredFloat>(name: &str, variant: &str, a: &[Measured<T>]) 
         "annular_fin_efficiency_convective_tip" => {
             annular_fin_efficiency_convective_tip_u(a[0], a[1], a[2])
         }
+        "churchill_chu_vertical_plate_nusselt" => {
+            churchill_chu_vertical_plate_nusselt_u(a[0], a[1])
+        }
+        "churchill_chu_vertical_plate_laminar_nusselt" => {
+            churchill_chu_vertical_plate_laminar_nusselt_u(a[0], a[1])
+        }
+        "churchill_chu_horizontal_cylinder_nusselt" => {
+            churchill_chu_horizontal_cylinder_nusselt_u(a[0], a[1])
+        }
+        "churchill_sphere_natural_nusselt" => churchill_sphere_natural_nusselt_u(a[0], a[1]),
+        "unheated_start_laminar_factor" => unheated_start_laminar_factor_u(a[0]),
+        "unheated_start_turbulent_factor" => unheated_start_turbulent_factor_u(a[0]),
         _ => panic!("no uncertainty dispatch for {name}"),
     }
 }

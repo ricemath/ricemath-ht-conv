@@ -396,6 +396,19 @@ def uncertainty_cases() -> list[tuple]:
                 "outer_mr",
             )
         )
+    cases.extend(
+        (name, "-", [0, 1], [1e-5, 0], "Unavailable", "ra")
+        for name in (
+            "churchill_chu_vertical_plate_nusselt",
+            "churchill_chu_vertical_plate_laminar_nusselt",
+            "churchill_chu_horizontal_cylinder_nusselt",
+            "churchill_sphere_natural_nusselt",
+        )
+    )
+    cases.extend(
+        (name, "-", [0], [1e-5], "Unavailable", "xi_over_x")
+        for name in ("unheated_start_laminar_factor", "unheated_start_turbulent_factor")
+    )
     return cases
 
 

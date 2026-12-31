@@ -338,6 +338,13 @@ fn bad_input<T: Float>(bad: f64) {
             let mut a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
             a[i] = T::from_f64(bad);
             let got = call::<T>(&p.name, &p.variant, &a).unwrap();
+            if p.name == "inclined_plate_gravity" && i == 1 && bad < 0.0 && bad.is_finite() {
+                let est = got.unwrap();
+                let expected = a[0] * T::from_f64(libm::cos(bad));
+                assert_eq!(est.value.to_f64().to_bits(), expected.to_f64().to_bits());
+                assert_eq!(est.out_of_range, None);
+                continue;
+            }
             assert!(
                 matches!(got, Err(Error::InvalidInput { .. })),
                 "{} arg {i} = {bad}: {got:?}",
