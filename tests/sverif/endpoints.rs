@@ -91,7 +91,7 @@ fn exact_endpoint_outcomes() {
 
 #[test]
 fn negative_inclination_is_admissible() {
-    let g = 9.81;
+    let g = 9.81_f64;
     let angle = -0.5;
     let result = ricemath_ht_conv::phase_change::inclined_plate_gravity(g, angle).unwrap();
     assert_eq!(result.value.to_bits(), (g * libm::cos(angle)).to_bits());
