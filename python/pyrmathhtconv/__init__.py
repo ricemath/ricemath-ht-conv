@@ -10,7 +10,7 @@ from types import ModuleType
 
 from ._uncertain import NearLimitWarning as NearLimitWarning
 from ._uncertain import UncertainEstimate as UncertainEstimate
-from ._uncertain import plain_first
+from ._uncertain import plain_first as _plain_first
 
 try:
     _impl = importlib.import_module(f"{__name__}._native_pyo3")
@@ -119,4 +119,4 @@ globals()["__all__"] = [*_EXPORTS, "NearLimitWarning", "UncertainEstimate"]
 for _name in _EXPORTS:
     _member = getattr(_impl, _name)
     # A function runs the plain call first; measured inputs are tried only after it refuses.
-    globals()[_name] = _member if _name in _CLASSES else plain_first(_member, _name)
+    globals()[_name] = _member if _name in _CLASSES else _plain_first(_member, _name)

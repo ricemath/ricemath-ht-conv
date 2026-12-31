@@ -1,0 +1,39 @@
+How well does heat pass from hot water into the wall of a pipe in fast flow	dittus_boelter_nusselt
+How much pressure loss factor does a smooth pipe have in turbulent flow	petukhov_friction_factor
+What is the friction factor of a rough pipe when I know the wall roughness	colebrook_friction_factor
+Quick friction factor of a rough pipe without iteration	swamee_jain_friction_factor
+Heat transfer for a rectangular duct with constant wall temperature	shah_london_rectangular_nusselt_t
+Equivalent diameter of a duct with width and height	rectangular_hydraulic_diameter
+Heat transfer of slow laminar flow in the entrance of a pipe	hausen_nusselt
+Heat transfer of oil in a pipe when the oil is thicker at the wall	sieder_tate_turbulent_nusselt
+Local heat transfer at one spot of a plate in smooth flow	flat_plate_laminar_local_nusselt
+Average heat transfer of a whole plate where flow changes from smooth to rough	flat_plate_mixed_average_nusselt
+Heat transfer of a plate that is not heated at its first part in smooth flow	unheated_start_laminar_factor
+How fast does a wire in the wind lose heat	churchill_bernstein_cylinder_nusselt
+Heat transfer of a falling droplet or ball in a stream	whitaker_sphere_nusselt
+Heat transfer for the tubes of a heat exchanger with air across the bundle	zukauskas_tube_bank_nusselt
+Factor for a tube bundle with only a few rows	zukauskas_row_correction
+Largest speed between the tubes of a bundle	tube_bank_max_velocity_ratio
+Heat loss of a tall wall in still air	churchill_chu_vertical_plate_nusselt
+Heat loss of a steam pipe lying flat in a still room	churchill_chu_horizontal_cylinder_nusselt
+Heat transfer of a hot ball cooling in quiet air	churchill_sphere_natural_nusselt
+Heat transfer of a warm table top facing up in a room	horizontal_plate_upper_hot_nusselt
+Heat transfer of a heated ceiling facing down	horizontal_plate_lower_hot_nusselt
+Heat transfer through the air gap of a double window	catton_vertical_enclosure_nusselt
+Heat transfer in a flat layer of air heated from below	hollands_horizontal_enclosure_nusselt
+Heat transfer in the gap between a pipe and a bigger pipe round it	concentric_cylinders_conductivity_ratio
+Heat transfer in the gap between two balls	concentric_spheres_conductivity_ratio
+Heat flux of boiling water on a hot surface	rohsenow_heat_flux
+How much hotter than boiling point must the wall be for a given heat flux	rohsenow_excess_temperature
+Highest heat flux before boiling water burns out	zuber_critical_heat_flux
+Heat transfer when steam condenses on a cold plate	nusselt_film_condensation_plate
+How thick is the water film on a cold wall with condensing vapour	nusselt_film_thickness
+How much condensate runs down a wall for each metre of width	condensate_flow_per_width
+Is natural flow important next to forced flow	richardson_number
+Heat transfer when natural and forced flow work together	mixed_convection_nusselt
+Efficiency of a fin on a heat sink with an insulated tip	straight_fin_efficiency_adiabatic_tip
+Efficiency of a round pin fin	pin_fin_efficiency_adiabatic_tip
+Efficiency of a ring fin on a pipe	annular_fin_efficiency_adiabatic_tip
+Efficiency of a surface with many fins and bare base	overall_surface_efficiency
+Heat transfer of molten sodium in a pipe	seban_shimazaki_nusselt
+Heat transfer of an upright tank wall in still air	popiel_churchill_vertical_cylinder_nusselt
