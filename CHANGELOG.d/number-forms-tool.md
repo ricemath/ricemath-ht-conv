@@ -1,0 +1,1 @@
+- Add `tools/gen_number_forms.py`: it writes the `f32` and ratio forms of each public function (`--write`), checks them (`--check`) and joins the lists (`--join`), with its gate step.
