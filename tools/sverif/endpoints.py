@@ -601,13 +601,13 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     """Evaluate the independent formula, retaining stated typed operations at a singularity."""
     g, fresh = context
     mp = g.mp
-    if ";" in variant:
-        return phase_value(g, name, variant, a, cast)
     simple = {
         "inclined_plate_gravity": lambda: mp.mpf(a[0]) * mp.cos(a[1]),
         "shah_entry_mean_nusselt_t": lambda: shah_value(mp, a, cast),
         "zukauskas_row_correction": lambda: g.F.row_correction(f"{variant}/{int(a[0])}"),
     }
+    if name.startswith(("rohsenow", "nusselt_film")) or name == "zuber_critical_heat_flux":
+        simple[name] = lambda: phase_value(g, name, variant, a, cast)
     if name in simple:
         return simple[name]()
     if name == "petukhov_friction_factor" and a[0] < 10:
