@@ -612,6 +612,9 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     simple = {
         "inclined_plate_gravity": lambda: mp.mpf(a[0]) * mp.cos(a[1]),
         "shah_entry_mean_nusselt_t": lambda: shah_value(mp, a, cast),
+        "mixed_convection_nusselt": lambda: (
+            mp.mpf(a[1]) if a[0] == 0 else mixed_value(g, variant, a, cast)
+        ),
         "zukauskas_row_correction": lambda: g.F.row_correction(f"{variant}/{int(a[0])}"),
     }
     if name.startswith(("rohsenow", "nusselt_film")) or name == "zuber_critical_heat_flux":
@@ -624,12 +627,67 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
         group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
         return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
     functions = {f.name: f for f in g.FUNCS}
+    if name not in functions and any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
+        mirrored = extension_mirror(g.np, name, variant, a, cast)
+        if mirrored is not None:
+            return mp.mpf(float(mirrored))
     if name in functions:
-        if any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
-            with g.np.errstate(all="ignore"):
-                return mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
-        return functions[name].o(variant, *map(mp.mpf, a))
+        with g.np.errstate(all="ignore"):
+            value = (
+                mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
+                if any(0 < x < float(g.np.finfo(cast).tiny) for x in a)
+                else functions[name].o(variant, *map(mp.mpf, a))
+            )
+        return value
     return extension_value(fresh, mp, name, variant, a)
+
+
+def mixed_value(g: object, variant: str, a: list, cast: object) -> object:
+    """Apply the specified typed log/exp form where a ratio overflows or vanishes."""
+    with g.np.errstate(all="ignore"):
+        forced, natural, exponent = map(cast, a)
+        power = g.np.exp(exponent * g.np.log(natural / forced))
+        sign = 1 if variant == "assisting" else -1
+        value = forced * g.np.exp(g.np.log1p(sign * power) / exponent)
+    return g.mp.mpf(float(value))
+
+
+def extension_mirror(np: object, name: str, _variant: str, a: list, cast: object) -> object:
+    """Independently follow caller-type power laws for subnormal extension inputs."""
+    x = list(map(cast, a))
+    with np.errstate(all="ignore"):
+        models = {
+            "haaland_friction_factor": lambda: (
+                cast(1)
+                / (-cast(1.8) * np.log10(np.power(x[1] / cast(3.7), cast(1.11)) + cast(6.9) / x[0]))
+                ** cast(2)
+            ),
+            "flat_plate_turbulent_heat_flux_local_nusselt": lambda: (
+                cast(0.0308) * np.power(x[0], cast(0.8)) * np.cbrt(x[1])
+            ),
+            "fand_cylinder_nusselt": lambda: (
+                (cast(0.35) + cast(0.34) * np.sqrt(x[0]) + cast(0.15) * np.power(x[0], cast(0.58)))
+                * np.power(x[1], cast(0.3))
+            ),
+            "perkins_leppert_cylinder_nusselt": lambda: (
+                (cast(0.31) * np.sqrt(x[0]) + cast(0.11) * np.power(x[0], cast(0.67)))
+                * np.power(x[1], cast(0.4))
+                * np.sqrt(np.sqrt(x[2]))
+            ),
+            "sanitjai_goldstein_cylinder_nusselt": lambda: sanitjai_mirror(np, x, cast),
+        }
+        return models[name]() if name in models else None
+
+
+def sanitjai_mirror(np: object, x: list, cast: object) -> object:
+    """Use the spec's reciprocal-power blend without materializing exp(Re/500)."""
+    re, pr = x
+    base = np.power(cast(6.5), cast(-5)) * np.exp(-re / cast(1000)) + np.power(
+        cast(0.031) * np.power(re, cast(0.8)), cast(-5)
+    )
+    return cast(0.446) * np.sqrt(re) * np.power(pr, cast(0.35)) + cast(0.528) * np.power(
+        base, cast(-0.2)
+    ) * np.power(pr, cast(0.42))
 
 
 def pole_value(g: object, re: float, cast: object) -> object:
@@ -767,8 +825,6 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
         return sum(x)
     if name == "overall_surface_efficiency":
         return 1 - x[1] / x[2] * (1 - x[0])
-    if name == "mixed_convection_nusselt" and x[0] == 0:
-        return x[1]
     if name == "film_reynolds_number":
         return 4 * x[0] / x[1]
     if name == "condensate_flow_per_width":
