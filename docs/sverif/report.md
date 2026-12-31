@@ -568,3 +568,11 @@ Validation of the package repair:
 - Focused Clippy with warnings denied, rustfmt, lint standard v1, and
   `tools/check_basics.py --self-test` plus `tools/check_basics.py` pass.
 - Full `tools/gate.sh` is not run under the session rule; its final result remains for the factory.
+
+## Independent recheck after the final repairs (2026-12-31)
+
+This recheck assesses base ee77cbd8247f2fe945d8b0419710375181511334.
+Historical sections above retain their earlier results. The statement table and finding
+dispositions below supersede them for this recheck. No library, binding, spec or fixture
+repair is made. The full gate is reserved for merge tests under the session instruction;
+no GATE GREEN result is claimed for this base.
