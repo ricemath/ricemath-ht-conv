@@ -1,0 +1,1 @@
+- Assistant data: `docs/assistant/functions.json` describes each public Python function for assistants (summary, other names, units, example, source); `docs/assistant/questions.tsv` holds plain-word questions; `tools/check_assistant.py` checks both in the gate. The wheel carries a copy as `pyrmathhtconv/assistant.json`.
