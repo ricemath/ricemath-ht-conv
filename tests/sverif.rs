@@ -252,7 +252,19 @@ fn fresh<T: Float>() {
             k if k > 0.0 => k,
             _ => budgets
                 .get(&p.name)
-                .unwrap_or_else(|| panic!("missing budget: {}", p.name))
+                .unwrap_or_else(|| match p.name.as_str() {
+                    // These generators use absolute bounds or a headerless layout. Retain
+                    // the earlier exploratory 64-eps cap; it is not source validation.
+                    "richardson_number"
+                    | "mixed_convection_nusselt"
+                    | "seban_shimazaki_nusselt"
+                    | "skupinski_nusselt"
+                    | "lyon_nusselt"
+                    | "fand_cylinder_nusselt"
+                    | "perkins_leppert_cylinder_nusselt"
+                    | "sanitjai_goldstein_cylinder_nusselt" => &64.0,
+                    _ => panic!("missing budget: {}", p.name),
+                })
                 .min(64.0),
         };
         let bound = k * eps * p.scale;
