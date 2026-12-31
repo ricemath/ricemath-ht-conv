@@ -10,7 +10,7 @@ fn table() -> String {
     .expect("generate the D3 endpoint table")
 }
 
-fn missing(text: &str) -> Vec<String> {
+fn requirements() -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/endpoints.py", "--inventory"])
@@ -22,7 +22,10 @@ fn missing(text: &str) -> Vec<String> {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let inventory = String::from_utf8(output.stdout).unwrap();
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn missing(text: &str, inventory: &str) -> Vec<String> {
     let rows: Vec<Vec<&str>> = text
         .lines()
         .filter(|l| !l.starts_with('#'))
@@ -57,12 +60,13 @@ fn missing(text: &str) -> Vec<String> {
 
 #[test]
 fn spec_endpoint_inventory() {
-    assert_eq!(missing(&table()), Vec::<String>::new());
+    assert_eq!(missing(&table(), &requirements()), Vec::<String>::new());
 }
 
 #[test]
 fn removed_function_is_named() {
     let text = table();
+    let inventory = requirements();
     let names: std::collections::BTreeSet<_> = text
         .lines()
         .filter(|l| !l.starts_with('#'))
@@ -74,7 +78,7 @@ fn removed_function_is_named() {
             .filter(|l| l.split('\t').nth(1) != Some(name))
             .collect::<Vec<_>>()
             .join("\n");
-        let lost = missing(&reduced);
+        let lost = missing(&reduced, &inventory);
         assert!(
             !lost.is_empty() && lost.iter().all(|s| s.starts_with(name)),
             "{name}: {lost:?}"

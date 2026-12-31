@@ -23,7 +23,7 @@ RANGES = {
     "internal_turbulent": [
         {0: [1e4], 1: [0.6, 160]},
         {0: [1000, 3000, 5e6], 1: [0.5, 1, 2000]},
-        {0: [3000, 5e6]},
+        {0: [math.exp(1.64 / 0.790), 3000, 5e6]},
     ],
     "internal_classic": [
         {0: [1e4], 1: [0.7, 16700]},
@@ -559,6 +559,11 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
         return ["NoValue", "-", "-", "-"]
     if name == "inclined_plate_gravity":
         value = mp.mpf(a[0]) * mp.cos(a[1])
+    elif name == "petukhov_friction_factor" and a[0] < 10:
+        b = cast(cast(0.790) * cast(g.np.log(cast(a[0])))) - cast(1.64)
+        if b <= 0:
+            return ["NoValue", "-", "-", "-"]
+        value = 1 / mp.mpf(float(b)) ** 2
     elif name == "zukauskas_row_correction":
         value = g.F.row_correction(f"{variant}/{int(a[0])}")
     else:
