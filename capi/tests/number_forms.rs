@@ -180,3 +180,22 @@ fn the_header_has_each_form_of_the_list() -> std::io::Result<()> {
     assert!(found >= 100, "found {found} forms");
     Ok(())
 }
+
+#[test]
+fn the_page_explains_each_skipped_form() -> std::io::Result<()> {
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_capi_forms.py", "--skipped"])
+        .current_dir(format!("{}/..", env!("CARGO_MANIFEST_DIR")))
+        .output()?;
+    assert!(output.status.success());
+    let page = root("docs/c-api.md")?;
+    let skipped = String::from_utf8(output.stdout).expect("UTF-8 generator output");
+    for line in skipped.lines() {
+        let (name, reason) = line.split_once('\t').expect("name and reason");
+        assert!(
+            page.contains(&format!("| `{name}` | {reason} |")),
+            "no page explanation for {name}"
+        );
+    }
+    Ok(())
+}
