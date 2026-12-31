@@ -18,6 +18,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
+MAXIMUM = {
+    "float32": float.fromhex("0x1.fffffep127"),
+    "float64": float.fromhex("0x1.fffffffffffffp1023"),
+}
 # Per function, in the order of functions in its spec: argument index -> endpoints.
 # fmt: off
 RANGES = {"internal_turbulent": [{0: [10000.0], 1: [0.6, 160]},
@@ -304,7 +308,7 @@ def function_rows(
             "infinity": math.inf,
             "negative-infinity": -math.inf,
             "min-normal": float(context[0].np.finfo(cast).tiny),
-            "max": np_max(cast),
+            "max": MAXIMUM[cast.__name__],
         }
     )
     for arg in range(len(fields)):
@@ -698,7 +702,7 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
         return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
     functions = {f.name: f for f in g.FUNCS}
     if name not in functions and any(
-        0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a
+        0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a
     ):
         mirrored = extension_mirror(g.np, name, variant, a, cast)
         if mirrored is not None:
@@ -707,7 +711,9 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
         with g.np.errstate(all="ignore"):
             return (
                 mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
-                if any(0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a)
+                if any(
+                    0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a
+                )
                 else functions[name].o(variant, *map(mp.mpf, a))
             )
     return extension_value(fresh, mp, name, variant, a)
@@ -839,7 +845,7 @@ def shah_value(mp: object, a: list[float], cast: object) -> object:
     typed_gz = cast(cast(a[0] * a[1]) * a[2])
     if not math.isfinite(typed_gz):
         return mp.inf
-    x = cast(1) / typed_gz if typed_gz >= 1 / np_max(cast) else math.inf
+    x = cast(1) / typed_gz if typed_gz >= 1 / MAXIMUM[cast.__name__] else math.inf
     if x <= cast(0.005):
         return mp.mpf("1.615") * mp.cbrt(gz) - mp.mpf(".7")
     if x < cast(0.03):
@@ -851,7 +857,7 @@ def phase_value(g: object, name: str, variant: str, a: list[float], cast: object
     """Evaluate the spec's phase-change formulas independently, including typed underflow."""
     mp = g.mp
     fluid = list(map(mp.mpf, variant.split(";")))
-    if any(0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a):
+    if any(0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a):
         with g.np.errstate(all="ignore"):
             return mp.mpf(
                 float(phase_mirror(g.np, name, list(map(cast, fluid)), list(map(cast, a))))
@@ -912,10 +918,12 @@ def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
         not mp.isfinite(value)
         or value
         >= (
-            mp.mpf(np_max(cast))
+            mp.mpf(MAXIMUM[cast.__name__])
             + (
-                mp.mpf(np_max(cast))
-                - mp.mpf(neighbour(np_max(cast), -1, 32 if cast.__name__ == "float32" else 64))
+                mp.mpf(MAXIMUM[cast.__name__])
+                - mp.mpf(
+                    neighbour(MAXIMUM[cast.__name__], -1, 32 if cast.__name__ == "float32" else 64)
+                )
             )
             / 2
         )
@@ -936,7 +944,7 @@ def method_has_no_value(
     if (
         name in original
         and name != "zukauskas_row_correction"
-        and any(0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a)
+        and any(0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a)
     ):
         with g.np.errstate(all="ignore"):
             value = g.M.mirror(name, cast, variant, *map(cast, a))
@@ -944,7 +952,10 @@ def method_has_no_value(
     return (
         cast.__name__ == "float64"
         and name.startswith("annular_fin")
-        and (a[0] < float(g.np.finfo(cast).tiny) or (len(a) == 3 and a[2] > np_max(cast) / a[1]))
+        and (
+            a[0] < float(g.np.finfo(cast).tiny)
+            or (len(a) == 3 and a[2] > MAXIMUM[cast.__name__] / a[1])
+        )
     )
 
 
@@ -985,13 +996,6 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
     if name == "condensate_flow_per_width":
         return x[0] * x[1] * x[2] / x[3]
     return fresh.extra_oracle(mp, name, variant, x)
-
-
-def np_max(cast: object) -> float:
-    """Return the largest finite value of the selected IEEE type."""
-    return float.fromhex(
-        "0x1.fffffep127" if cast.__name__ == "float32" else "0x1.fffffffffffffp1023"
-    )
 
 
 def argument_names(name: str) -> list[str]:
