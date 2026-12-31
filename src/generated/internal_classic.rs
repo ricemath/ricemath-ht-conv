@@ -82,6 +82,13 @@ mod tests {
     }
 
     #[test]
+    fn petukhov_nusselt_forms() {
+        assert_eq!(petukhov_nusselt_ratio(100_000_i64, 1_i64, (9, 500)), super::super::petukhov_nusselt(100_000.0, 1.0, 0.018));
+        let big = petukhov_nusselt_ratio(9_007_199_254_740_993_i64, 1_i64, (9, 500));
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
     fn seban_shimazaki_nusselt_forms() {
         assert_eq!(seban_shimazaki_nusselt_ratio(1_000_i64), super::super::seban_shimazaki_nusselt(1_000.0));
         let big = seban_shimazaki_nusselt_ratio(9_007_199_254_740_993_i64);

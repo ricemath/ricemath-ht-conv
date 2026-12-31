@@ -123,9 +123,51 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rohsenow_heat_flux_forms() {
+        assert_eq!(rohsenow_heat_flux_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, (981, 100), (13, 1_000), 1_i64, 10_i64), super::super::rohsenow_heat_flux(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 10.0));
+        let big = rohsenow_heat_flux_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9_007_199_254_740_993_i64, (13, 1_000), 1_i64, 10_i64);
+        assert_eq!(big.err(), Some(number::refused("g")));
+    }
+
+    #[test]
+    fn rohsenow_excess_temperature_forms() {
+        assert_eq!(rohsenow_excess_temperature_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, (981, 100), (13, 1_000), 1_i64, 500_000_i64), super::super::rohsenow_excess_temperature(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 500_000.0));
+        let big = rohsenow_excess_temperature_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9_007_199_254_740_993_i64, (13, 1_000), 1_i64, 500_000_i64);
+        assert_eq!(big.err(), Some(number::refused("g")));
+    }
+
+    #[test]
+    fn zuber_critical_heat_flux_forms() {
+        assert_eq!(zuber_critical_heat_flux_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, (981, 100), (1_309, 10_000)), super::super::zuber_critical_heat_flux(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.130_9));
+        let big = zuber_critical_heat_flux_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9_007_199_254_740_993_i64, (1_309, 10_000));
+        assert_eq!(big.err(), Some(number::refused("g")));
+    }
+
+    #[test]
     fn inclined_plate_gravity_forms() {
         assert_eq!(inclined_plate_gravity_ratio((981, 100), 0_i64), super::super::inclined_plate_gravity(9.81, 0.0));
         let big = inclined_plate_gravity_ratio(9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("g")));
+    }
+
+    #[test]
+    fn nusselt_film_thickness_forms() {
+        assert_eq!(nusselt_film_thickness_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, (981, 100), (1, 2), 10_i64), super::super::nusselt_film_thickness(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0));
+        let big = nusselt_film_thickness_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9_007_199_254_740_993_i64, (1, 2), 10_i64);
+        assert_eq!(big.err(), Some(number::refused("g")));
+    }
+
+    #[test]
+    fn nusselt_film_local_coefficient_forms() {
+        assert_eq!(nusselt_film_local_coefficient_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, (981, 100), (1, 2), 10_i64), super::super::nusselt_film_local_coefficient(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0));
+        let big = nusselt_film_local_coefficient_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9_007_199_254_740_993_i64, (1, 2), 10_i64);
+        assert_eq!(big.err(), Some(number::refused("g")));
+    }
+
+    #[test]
+    fn nusselt_film_condensation_plate_forms() {
+        assert_eq!(nusselt_film_condensation_plate_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, (981, 100), (1, 5), 5_i64), super::super::nusselt_film_condensation_plate(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.2, 5.0));
+        let big = nusselt_film_condensation_plate_ratio(&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9_007_199_254_740_993_i64, (1, 5), 5_i64);
         assert_eq!(big.err(), Some(number::refused("g")));
     }
 

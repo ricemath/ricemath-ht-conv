@@ -111,6 +111,13 @@ mod tests {
     }
 
     #[test]
+    fn pin_fin_efficiency_adiabatic_tip_forms() {
+        assert_eq!(pin_fin_efficiency_adiabatic_tip_ratio(1_i64), super::super::pin_fin_efficiency_adiabatic_tip(1.0));
+        let big = pin_fin_efficiency_adiabatic_tip_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("ml")));
+    }
+
+    #[test]
     fn pin_fin_efficiency_convective_tip_forms() {
         assert_eq!(pin_fin_efficiency_convective_tip_ratio(1_i64, (1, 10)), super::super::pin_fin_efficiency_convective_tip(1.0, 0.1));
         let big = pin_fin_efficiency_convective_tip_ratio(9_007_199_254_740_993_i64, (1, 10));
