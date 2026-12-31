@@ -3,3 +3,4 @@
 - Preserve unheated-start factor accuracy immediately below one with log/expm1, without wider bounds.
 - Give Shah entry the documented 3.657 limit for either sign of zero length ratio instead of selecting a negative-valued piece for -0.0.
 - Avoid accumulated Bessel continuation drift at tiny normal inner radii, restoring the annular-fin bound.
+- Correct endpoint-generator module and scalar annotations and reject missing spec inventories or oracle loaders before use.
