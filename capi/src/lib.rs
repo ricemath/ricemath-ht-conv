@@ -393,6 +393,7 @@ macro_rules! export {
 
 }
 
+#[rustfmt::skip]
 pub mod forms;
 pub use forms::*;
 
