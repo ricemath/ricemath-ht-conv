@@ -1,6 +1,7 @@
 //! Tests of `tools/lint.sh` in a temporary git repository with the script, two language folders
 //! (`capi` and `wasm`) and a small PATH of its own with false linters. No real linter is needed.
 //! The crate package has no tools/ folder, no git and no sh: then the tests pass with a message.
+#![cfg(unix)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
