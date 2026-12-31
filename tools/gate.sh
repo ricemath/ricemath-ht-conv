@@ -25,7 +25,18 @@ export RICEMATH_REPO_TESTS=1
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+# require_tools NAME...: every program must be on PATH. Names all missing ones at once, exit 1.
+require_tools() {
+  local missing=0 name
+  for name in "$@"; do
+    if ! command -v "$name" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$name" >&2
+      missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ] || exit 1
+}
+require_tool() { require_tools "$1"; }
 require_target() {
   local name="$1"
   local installed
@@ -36,11 +47,10 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
+require_tools c++ cargo cc clang-tidy cppcheck eslint g++ gcc go gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prettier \
+  prove pyright python3 qemu-aarch64 aarch64-linux-gnu-gcc R Rscript ruff rustup staticcheck tsc wine \
+  x86_64-w64-mingw32-gcc
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
   aarch64-unknown-linux-gnu; do
   require_target "$target"
@@ -49,9 +59,6 @@ perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Plat
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-for tool in eslint prettier; do
-  require_tool "$tool"
-done
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required Office.js package $package is missing"
 done
@@ -427,7 +434,8 @@ mkdir -p "$PKG_DIR/vendor/generated"
 cp -R vendor/generated/num-core "$PKG_DIR/vendor/generated/num-core"
 mkdir "$PKG_TMP/bin"
 for tool in cargo rustc cc gcc ld as ar; do
-  tool_path=$(command -v "$tool") || fail "required tool $tool is missing"
+  require_tools "$tool"
+  tool_path=$(command -v "$tool")
   ln -s "$tool_path" "$PKG_TMP/bin/$tool"
 done
 (
@@ -472,7 +480,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -502,13 +510,9 @@ cargo test --offline --locked $J --features simd --bench batch benchmark_documen
 
 step "cargo clippy and batch tests for aarch64 (NEON kernels)"
 cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
-if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
-else
-  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed; aarch64 batch tests"
-fi
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -678,7 +682,6 @@ fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: public types are complete (pyright --verifytypes, 100 percent)"
-command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (verifytypes is not skipped)"
 PYTHONPATH=python pyright --verifytypes pyrmathhtconv --ignoreexternal
 step "Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
@@ -890,7 +893,7 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"
+  echo "no excel/tools/addin.mjs: functions.json check not applicable"
 fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
@@ -923,7 +926,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
+  echo "no excel/manifest.xml: manifest check not applicable"
 fi
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_HT_CONV_WASM="$PWD/target/wasm/ricemath_ht_conv_wasm.wasm" RICEMATH_HT_CONV_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
@@ -931,7 +934,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
+  echo "no excel/tools/addin.mjs: add-in build not applicable"
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
