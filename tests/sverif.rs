@@ -2065,3 +2065,6 @@ fn shared_api_both_precisions() {
         assert!(source.contains("#[non_exhaustive]"));
     }
 }
+
+#[path = "sverif/endpoints.rs"]
+mod endpoints;
