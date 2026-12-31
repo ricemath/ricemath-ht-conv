@@ -26,6 +26,8 @@ static int equal(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
+#define TYPE_R0 "Q$"
+#define TYPE_T0 "Q$"
 #define TYPE_E1 "QB$"
 #define TYPE_E2 "QBB$"
 #define TYPE_E3 "QBBB$"
@@ -112,6 +114,7 @@ static void invalid(const XLOPER12 *result) {
 #include <errno.h>
 #include <limits.h>
 
+typedef XLOPER12 *(WINAPI *Call0)(void);
 typedef XLOPER12 *(WINAPI *Call1)(double);
 typedef XLOPER12 *(WINAPI *Call4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call5)(double, double, double, double, double);
@@ -124,6 +127,7 @@ static XLOPER12 *invoke(FARPROC address, const double *source, size_t capacity, 
     for (size_t k = 0; k < 11; ++k) { a[k] = (k < count) ? source[k] : 0.0; }
 #define INVOKE(n, args) case n: { Call##n call; memcpy((void *)&call, (const void *)&address, sizeof call); return call args; }
     switch (count) {
+        INVOKE(0, ())
         INVOKE(1, (a[0]))
         INVOKE(2, (a[0], a[1]))
         INVOKE(3, (a[0], a[1], a[2]))
@@ -637,6 +641,8 @@ static void measured_replay(HMODULE library) {
     for (size_t i = 0; i < 3; ++i) { invalid(invoke_u(address, bad[i], 4)); }
 }
 
+#include "scalars.c"
+
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     coverage();
@@ -651,6 +657,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { check(urows[i].seen == 1, "measured function registered once"); }
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) { tests[i](library); }
+    scalar_replay(library);
     docs_check(library);
     fin_replay(library);
     measured_replay(library);
