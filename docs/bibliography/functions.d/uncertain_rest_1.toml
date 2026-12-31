@@ -1,0 +1,36 @@
+["rohsenow_heat_flux_u"]
+kind = "same-as"
+of = "rohsenow_heat_flux"
+
+["rohsenow_excess_temperature_u"]
+kind = "same-as"
+of = "rohsenow_excess_temperature"
+
+["zuber_critical_heat_flux_u"]
+kind = "same-as"
+of = "zuber_critical_heat_flux"
+
+["nusselt_film_thickness_u"]
+kind = "same-as"
+of = "nusselt_film_thickness"
+
+["nusselt_film_local_coefficient_u"]
+kind = "same-as"
+of = "nusselt_film_local_coefficient"
+
+["nusselt_film_condensation_plate_u"]
+kind = "same-as"
+of = "nusselt_film_condensation_plate"
+
+["inclined_plate_gravity_u"]
+kind = "same-as"
+of = "inclined_plate_gravity"
+
+["condensate_flow_per_width_u"]
+kind = "same-as"
+of = "condensate_flow_per_width"
+
+["film_reynolds_number_u"]
+kind = "same-as"
+of = "film_reynolds_number"
+

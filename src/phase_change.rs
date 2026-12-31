@@ -32,6 +32,9 @@
 
 use crate::error::check_input;
 use crate::estimate::Range;
+use crate::uncertain::{
+    Analysis, Measured, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
 use crate::{Error, Estimate, Float};
 
 /// Properties of a saturated liquid and its vapour, in SI units.
@@ -577,3 +580,858 @@ pub fn film_reynolds_number<T: Float>(flow: T, liquid_viscosity: T) -> Result<Es
 #[path = "generated/phase_change.rs"]
 mod forms;
 pub use forms::*;
+
+/// The seven saturation fields in their declaration order.
+fn saturation_inputs<T: Copy>(fluid: &Saturation<T>) -> [T; 7] {
+    [
+        fluid.liquid_density,
+        fluid.vapour_density,
+        fluid.liquid_viscosity,
+        fluid.liquid_conductivity,
+        fluid.liquid_heat_capacity,
+        fluid.latent_heat,
+        fluid.surface_tension,
+    ]
+}
+
+/// Build saturation properties from the seven named fields.
+fn saturation_from<T>(fields: [T; 7]) -> Saturation<T> {
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = fields;
+    Saturation {
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    }
+}
+
+/// Propagate independent saturation fields and scalar inputs through a plain closure.
+fn numeric_uncertain<T: Float, const N: usize>(
+    est: Estimate<T>,
+    names: &[&'static str; N],
+    inputs: [Measured<T>; N],
+    plain: impl Fn(&[f64; N]) -> Result<Estimate<f64>, Error>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let values = inputs.map(|v| v.value().to_f64());
+    let sds = inputs.map(|v| v.std_dev().to_f64());
+    let ([sd], mut warning) =
+        crate::numeric_slope::std_devs(|x| plain(x).ok().map(|e| [e.value]), names, &values, &sds)?;
+    if let Some(input) = est.out_of_range {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input,
+        });
+    }
+    for (i, ((v, sd), name)) in values.iter().zip(sds).zip(names).enumerate() {
+        if warning.is_none() && sd > 0.0 {
+            for side in [-1.0, 1.0] {
+                let mut probe = values;
+                if let Some(p) = probe.get_mut(i) {
+                    *p = v + side * 2.0 * sd;
+                }
+                if plain(&probe).is_ok_and(|e| e.out_of_range.is_some()) {
+                    warning = Some(Warning {
+                        kind: WarningKind::NearLimit,
+                        input: name,
+                    });
+                }
+            }
+        }
+    }
+    let sd = T::from_f64(sd);
+    if !sd.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "standard deviation is not representable in the result type",
+        }));
+    }
+    Ok(Uncertain {
+        value: est.value,
+        std_dev: sd,
+        warning,
+    })
+}
+
+/// Shared analytic propagation with the library's range-warning rules.
+fn analytic_uncertain<T: Float, const N: usize>(
+    est: Estimate<T>,
+    names: &[&'static str; N],
+    inputs: [Measured<T>; N],
+    plain: impl Fn([f64; N]) -> Result<Estimate<f64>, Error>,
+    gradient: impl Fn(&[f64; N]) -> [f64; N],
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(crate::uncertain::engine(
+        est,
+        names,
+        &inputs.map(Measured::value),
+        &inputs.map(Measured::std_dev),
+        None,
+        false,
+        &plain,
+        &|x, _| Ok(Analysis::single(gradient(x))),
+    )?
+    .output)
+}
+
+/// Independent first-order uncertainty of [`rohsenow_heat_flux`].
+///
+/// # Usage
+///
+/// Pass measured saturation fields and measured scalar arguments in the plain order.
+/// Slopes use checked central differences; exact inputs are not varied.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{rohsenow_heat_flux_u, Saturation};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let fluid = Saturation { liquid_density: m(958.0), vapour_density: m(0.6),
+///     liquid_viscosity: m(2.8e-4), liquid_conductivity: m(0.68),
+///     liquid_heat_capacity: m(4216.0), latent_heat: m(2.257e6),
+///     surface_tension: m(0.059) };
+/// let result = rohsenow_heat_flux_u(&fluid, m(9.81), m(0.013), m(1.0), m(10.0)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rohsenow_heat_flux`].
+pub fn rohsenow_heat_flux_u<T: Float>(
+    fluid: &Saturation<Measured<T>>,
+    g: Measured<T>,
+    csf: Measured<T>,
+    n: Measured<T>,
+    delta_t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let est = rohsenow_heat_flux(&nominal, g.value(), csf.value(), n.value(), delta_t.value())?;
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = saturation_inputs(fluid);
+    numeric_uncertain(
+        est,
+        &[
+            "liquid_density",
+            "vapour_density",
+            "liquid_viscosity",
+            "liquid_conductivity",
+            "liquid_heat_capacity",
+            "latent_heat",
+            "surface_tension",
+            "g",
+            "csf",
+            "n",
+            "delta_t",
+        ],
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            csf,
+            n,
+            delta_t,
+        ],
+        |x| {
+            let [
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+                g,
+                csf,
+                n,
+                delta_t,
+            ] = *x;
+            let fluid = saturation_from([
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+            ]);
+            rohsenow_heat_flux(&fluid, g, csf, n, delta_t)
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`rohsenow_excess_temperature`].
+///
+/// # Usage
+///
+/// Pass measured saturation fields and measured scalar arguments in the plain order.
+/// Slopes use checked central differences; exact inputs are not varied.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{rohsenow_excess_temperature_u, Saturation};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let fluid = Saturation { liquid_density: m(958.0), vapour_density: m(0.6),
+///     liquid_viscosity: m(2.8e-4), liquid_conductivity: m(0.68),
+///     liquid_heat_capacity: m(4216.0), latent_heat: m(2.257e6),
+///     surface_tension: m(0.059) };
+/// let result = rohsenow_excess_temperature_u(&fluid, m(9.81), m(0.013), m(1.0), m(5e5)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rohsenow_excess_temperature`].
+pub fn rohsenow_excess_temperature_u<T: Float>(
+    fluid: &Saturation<Measured<T>>,
+    g: Measured<T>,
+    csf: Measured<T>,
+    n: Measured<T>,
+    heat_flux: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let est = rohsenow_excess_temperature(
+        &nominal,
+        g.value(),
+        csf.value(),
+        n.value(),
+        heat_flux.value(),
+    )?;
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = saturation_inputs(fluid);
+    numeric_uncertain(
+        est,
+        &[
+            "liquid_density",
+            "vapour_density",
+            "liquid_viscosity",
+            "liquid_conductivity",
+            "liquid_heat_capacity",
+            "latent_heat",
+            "surface_tension",
+            "g",
+            "csf",
+            "n",
+            "heat_flux",
+        ],
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            csf,
+            n,
+            heat_flux,
+        ],
+        |x| {
+            let [
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+                g,
+                csf,
+                n,
+                heat_flux,
+            ] = *x;
+            let fluid = saturation_from([
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+            ]);
+            rohsenow_excess_temperature(&fluid, g, csf, n, heat_flux)
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`zuber_critical_heat_flux`].
+///
+/// # Usage
+///
+/// Pass measured saturation fields and measured scalar arguments in the plain order.
+/// Slopes use checked central differences; exact inputs are not varied.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{zuber_critical_heat_flux_u, Saturation};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let fluid = Saturation { liquid_density: m(958.0), vapour_density: m(0.6),
+///     liquid_viscosity: m(2.8e-4), liquid_conductivity: m(0.68),
+///     liquid_heat_capacity: m(4216.0), latent_heat: m(2.257e6),
+///     surface_tension: m(0.059) };
+/// let result = zuber_critical_heat_flux_u(&fluid, m(9.81), m(0.1309)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`zuber_critical_heat_flux`].
+pub fn zuber_critical_heat_flux_u<T: Float>(
+    fluid: &Saturation<Measured<T>>,
+    g: Measured<T>,
+    constant: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let est = zuber_critical_heat_flux(&nominal, g.value(), constant.value())?;
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = saturation_inputs(fluid);
+    numeric_uncertain(
+        est,
+        &[
+            "liquid_density",
+            "vapour_density",
+            "liquid_viscosity",
+            "liquid_conductivity",
+            "liquid_heat_capacity",
+            "latent_heat",
+            "surface_tension",
+            "g",
+            "constant",
+        ],
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            constant,
+        ],
+        |x| {
+            let [
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+                g,
+                constant,
+            ] = *x;
+            let fluid = saturation_from([
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+            ]);
+            zuber_critical_heat_flux(&fluid, g, constant)
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`nusselt_film_thickness`].
+///
+/// # Usage
+///
+/// Pass measured saturation fields and measured scalar arguments in the plain order.
+/// Slopes use checked central differences; exact inputs are not varied.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{nusselt_film_thickness_u, Saturation};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let fluid = Saturation { liquid_density: m(958.0), vapour_density: m(0.6),
+///     liquid_viscosity: m(2.8e-4), liquid_conductivity: m(0.68),
+///     liquid_heat_capacity: m(4216.0), latent_heat: m(2.257e6),
+///     surface_tension: m(0.059) };
+/// let result = nusselt_film_thickness_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nusselt_film_thickness`].
+pub fn nusselt_film_thickness_u<T: Float>(
+    fluid: &Saturation<Measured<T>>,
+    g: Measured<T>,
+    x: Measured<T>,
+    delta_t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let est = nusselt_film_thickness(&nominal, g.value(), x.value(), delta_t.value())?;
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = saturation_inputs(fluid);
+    numeric_uncertain(
+        est,
+        &[
+            "liquid_density",
+            "vapour_density",
+            "liquid_viscosity",
+            "liquid_conductivity",
+            "liquid_heat_capacity",
+            "latent_heat",
+            "surface_tension",
+            "g",
+            "x",
+            "delta_t",
+        ],
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            x,
+            delta_t,
+        ],
+        |x| {
+            let [
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+                g,
+                x,
+                delta_t,
+            ] = *x;
+            let fluid = saturation_from([
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+            ]);
+            nusselt_film_thickness(&fluid, g, x, delta_t)
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`nusselt_film_local_coefficient`].
+///
+/// # Usage
+///
+/// Pass measured saturation fields and measured scalar arguments in the plain order.
+/// Slopes use checked central differences; exact inputs are not varied.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{nusselt_film_local_coefficient_u, Saturation};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let fluid = Saturation { liquid_density: m(958.0), vapour_density: m(0.6),
+///     liquid_viscosity: m(2.8e-4), liquid_conductivity: m(0.68),
+///     liquid_heat_capacity: m(4216.0), latent_heat: m(2.257e6),
+///     surface_tension: m(0.059) };
+/// let result = nusselt_film_local_coefficient_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nusselt_film_local_coefficient`].
+pub fn nusselt_film_local_coefficient_u<T: Float>(
+    fluid: &Saturation<Measured<T>>,
+    g: Measured<T>,
+    x: Measured<T>,
+    delta_t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let est = nusselt_film_local_coefficient(&nominal, g.value(), x.value(), delta_t.value())?;
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = saturation_inputs(fluid);
+    numeric_uncertain(
+        est,
+        &[
+            "liquid_density",
+            "vapour_density",
+            "liquid_viscosity",
+            "liquid_conductivity",
+            "liquid_heat_capacity",
+            "latent_heat",
+            "surface_tension",
+            "g",
+            "x",
+            "delta_t",
+        ],
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            x,
+            delta_t,
+        ],
+        |x| {
+            let [
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+                g,
+                x,
+                delta_t,
+            ] = *x;
+            let fluid = saturation_from([
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+            ]);
+            nusselt_film_local_coefficient(&fluid, g, x, delta_t)
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`nusselt_film_condensation_plate`].
+///
+/// # Usage
+///
+/// Pass measured saturation fields and measured scalar arguments in the plain order.
+/// Slopes use checked central differences; exact inputs are not varied.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{nusselt_film_condensation_plate_u, Saturation};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let fluid = Saturation { liquid_density: m(958.0), vapour_density: m(0.6),
+///     liquid_viscosity: m(2.8e-4), liquid_conductivity: m(0.68),
+///     liquid_heat_capacity: m(4216.0), latent_heat: m(2.257e6),
+///     surface_tension: m(0.059) };
+/// let result = nusselt_film_condensation_plate_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nusselt_film_condensation_plate`].
+pub fn nusselt_film_condensation_plate_u<T: Float>(
+    fluid: &Saturation<Measured<T>>,
+    g: Measured<T>,
+    length: Measured<T>,
+    delta_t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let est =
+        nusselt_film_condensation_plate(&nominal, g.value(), length.value(), delta_t.value())?;
+    let [
+        liquid_density,
+        vapour_density,
+        liquid_viscosity,
+        liquid_conductivity,
+        liquid_heat_capacity,
+        latent_heat,
+        surface_tension,
+    ] = saturation_inputs(fluid);
+    numeric_uncertain(
+        est,
+        &[
+            "liquid_density",
+            "vapour_density",
+            "liquid_viscosity",
+            "liquid_conductivity",
+            "liquid_heat_capacity",
+            "latent_heat",
+            "surface_tension",
+            "g",
+            "length",
+            "delta_t",
+        ],
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            length,
+            delta_t,
+        ],
+        |x| {
+            let [
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+                g,
+                length,
+                delta_t,
+            ] = *x;
+            let fluid = saturation_from([
+                liquid_density,
+                vapour_density,
+                liquid_viscosity,
+                liquid_conductivity,
+                liquid_heat_capacity,
+                latent_heat,
+                surface_tension,
+            ]);
+            nusselt_film_condensation_plate(&fluid, g, length, delta_t)
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`inclined_plate_gravity`].
+///
+/// # Usage
+///
+/// Pass measured inputs in the plain order. Slopes are analytic.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{inclined_plate_gravity_u};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let result = inclined_plate_gravity_u(m(9.81), m(0.4)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`inclined_plate_gravity`].
+pub fn inclined_plate_gravity_u<T: Float>(
+    g: Measured<T>,
+    angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let est = inclined_plate_gravity(g.value(), angle.value())?;
+    analytic_uncertain(
+        est,
+        &["g", "angle"],
+        [g, angle],
+        |[g, angle]| inclined_plate_gravity(g, angle),
+        |&[g, angle]| [libm::cos(angle), -g * libm::sin(angle)],
+    )
+}
+
+/// Independent first-order uncertainty of [`condensate_flow_per_width`].
+///
+/// # Usage
+///
+/// Pass measured inputs in the plain order. Slopes are analytic.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{condensate_flow_per_width_u};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let result = condensate_flow_per_width_u(m(6000.0), m(5.0), m(0.2), m(2.257e6)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`condensate_flow_per_width`].
+pub fn condensate_flow_per_width_u<T: Float>(
+    mean_coefficient: Measured<T>,
+    delta_t: Measured<T>,
+    length: Measured<T>,
+    latent_heat: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let est = condensate_flow_per_width(
+        mean_coefficient.value(),
+        delta_t.value(),
+        length.value(),
+        latent_heat.value(),
+    )?;
+    analytic_uncertain(
+        est,
+        &["mean_coefficient", "delta_t", "length", "latent_heat"],
+        [mean_coefficient, delta_t, length, latent_heat],
+        |[mean_coefficient, delta_t, length, latent_heat]| {
+            condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat)
+        },
+        |&[h, dt, length, latent]| {
+            [
+                dt * length / latent,
+                h * length / latent,
+                h * dt / latent,
+                -h * dt * length / (latent * latent),
+            ]
+        },
+    )
+}
+
+/// Independent first-order uncertainty of [`film_reynolds_number`].
+///
+/// # Usage
+///
+/// Pass measured inputs in the plain order. Slopes are analytic.
+/// The nominal value has exactly the bits of the plain call for the caller type.
+/// Correlations between inputs are not included.
+///
+/// # Errors
+///
+/// `UncertainError::Plain` for a plain-call error, or `Unavailable` for a
+/// nonfinite standard deviation or an input with no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::{film_reynolds_number_u};
+/// use ricemath_ht_conv::Measured;
+/// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
+/// let result = film_reynolds_number_u(m(0.001), m(2.8e-4)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`film_reynolds_number`].
+pub fn film_reynolds_number_u<T: Float>(
+    flow: Measured<T>,
+    liquid_viscosity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let est = film_reynolds_number(flow.value(), liquid_viscosity.value())?;
+    analytic_uncertain(
+        est,
+        &["flow", "liquid_viscosity"],
+        [flow, liquid_viscosity],
+        |[flow, liquid_viscosity]| film_reynolds_number(flow, liquid_viscosity),
+        |&[flow, mu]| [4.0 / mu, -4.0 * flow / (mu * mu)],
+    )
+}
