@@ -756,3 +756,109 @@ A yes applies to the named evidence, with any stated limitation retained.
 | D7.8 | SKIPPED (partial) | N: fin, phase_change, batch and uncertainty targets pass; full gate remains unrun. |
 | D7.9 | SKIPPED (partial) | Fixture manifest and 22-spec check pass; fresh generator reproduces 398 rows. Full new-family generator/header and route-to-test audit remains incomplete. |
 | D7.10 | yes for present Rust verification targets | S, R and C report zero ignored. S skip-control scan passes; no ignored reproduction remains for F2/F5. |
+
+### Reproduced commands and results
+
+The focused runner supplies the project's offline/locked Cargo command and CPU limit.
+`--full` below retains exactly the named targets; it does not run the whole suite.
+An initial invocation redundantly supplied `--offline` and failed before running tests;
+removing the duplicate flag produced the successful S/R/G run. No failed invocation is
+counted as a pass.
+
+- S/R/G: `mw-test tests/sverif.rs tests/check_fn_docs.rs tests/replay_guard.rs --full`
+  exits 0: 32, 8 and 15 tests respectively, zero ignored. S finishes in 0.36 seconds.
+  `mw-test tests/check_fn_docs.rs --full` independently confirms all 8 documentation tests.
+- P: `mw-test tests/internal_turbulent.rs tests/internal_classic.rs tests/internal_laminar.rs
+  tests/laminar_entry_mean.rs tests/shah_entry_mean.rs tests/flat_plate.rs
+  tests/heat_flux_plate.rs tests/cylinder_sphere.rs tests/cylinder_more.rs tests/tube_bank.rs
+  tests/natural_external.rs tests/horizontal_plate.rs tests/enclosure.rs tests/annulus.rs
+  tests/liquid_metal.rs tests/rectangular_duct.rs tests/rough_friction.rs
+  tests/mixed_convection.rs tests/natural_cylinders.rs --full` exits 0 (7 seconds including
+  build/runner overhead). These are the nineteen old property targets named by D4.
+- N: `mw-test tests/check_fn_docs.rs tests/sverif.rs tests/fin.rs tests/phase_change.rs
+  tests/batch.rs tests/uncertain_part2.rs tests/uncertain_part3.rs tests/uncertain_part4.rs
+  tests/uncertain_u.rs tests/number_forms.rs --full --no-default-features` exits 0
+  (30 seconds including build/runner overhead). No new tests are introduced by this recheck.
+- C: `mw-test capi/tests/replay.rs capi/tests/phase_change.rs capi/tests/fin.rs --full
+  -p ricemath-ht-conv-capi` exits 0: 5 replay, 6 phase-change and 32 fin tests, zero ignored.
+  This validates the actual assertions of the inventory regression; that regression does
+  not independently compile every header prototype or establish every ABI layout.
+- Build the current bindings with `nice -n 10 cargo build --offline --locked -j 2 --release
+  -p ricemath-ht-conv-capi` and `nice -n 10 cargo build --offline --locked -j 2 --release
+  --target wasm32-unknown-unknown -p ricemath-ht-conv-wasm`: both exit 0.
+- `mw-test wasm/tests/fin.mjs wasm/tests/phase_change.mjs wasm/tests/uncertain.mjs --full`
+  exits 0: 15 passed, zero skipped, 0.47 seconds. The phase-change wrapper deliberately
+  excludes the zero-argument constant; nine offered functions are checked, not ten.
+- `nice -n 10 go test -C go -p 2 -run 'Test(PhaseChange|Film)' -count=1 .` exits 0
+  (package execution 0.009 seconds), including `TestFilmArgumentOrder`.
+- `nice -n 10 go test -C go -p 2 -tags ricemath_capi
+  -run 'Test(FixtureAgreement|StatusErrors|InvalidEnums|CgoErrorSentinels)'
+  -count=1 ./cgo` exits 0 (package execution 0.179 seconds). This replays existing
+  fixture inputs, not an independently complete fresh-input binding audit.
+- `python3 -I tools/check_fixtures.py`: 5 files match the manifest.
+  `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented.
+  `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing.
+  `python3 -I tools/lint/check_lints.py`: lint standard v1 passes, 8 existing baseline
+  exceptions. No exception or check is changed here.
+
+`python3 -I -c 'import mpmath'` succeeds: version 1.3.0. No fallback interpreter is needed.
+The ht lookup returns None. Independent regeneration uses the same generator but writes
+only to temporary storage; it does not overwrite a retained fixture:
+
+```python
+import importlib.util
+import pathlib
+import tempfile
+
+path = pathlib.Path("tools/sverif/fresh_points.py").resolve()
+spec = importlib.util.spec_from_file_location("sverif_recheck", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+with tempfile.TemporaryDirectory(prefix="sverif-recheck-") as directory:
+    module.OUT = pathlib.Path(directory) / "fresh.tsv"
+    module.main()
+    generated = module.OUT.read_text().splitlines()
+    retained = pathlib.Path("tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+    assert generated[1:] == retained[1:]
+    assert all(row.split("\t")[-1] == "-" for row in generated[2:])
+```
+
+Run that snippet with `python3 -I`. Result: 398 rows, every data row identical, 70-digit
+mpmath precision, zero populated X cells. The retained header says mpmath 1.4.1 and the
+regenerated header says 1.3.0; this version-only header difference is disclosed. Agreement
+with the existing independent generator checks reproducibility, not the external origin
+of empirical coefficients. No upstream code, paid standard or denied source was read.
+
+### Current findings and grade
+
+- **F1 — grade B, open: incomplete verification.** Local signature inventory, fresh-point
+  reproducibility, enabled regressions, citation-status syntax and method links now pass.
+  The complete branch/endpoint matrices, row-specific tolerance reconciliation, semantic
+  documentation audit, uncertainty pairing and identical-input binding parity remain open.
+  SKIPPED rows above identify the precise scope of the passing evidence. The earlier C
+  name inventory is not promoted to complete typed ABI verification.
+- **F1 evidence limit — grade B, open.** D1.24/D2.21 and external-source portions of
+  D2.22/D6.4/D6.6 require supplied, permitted upstream evidence. ht is absent and fresh
+  route X is empty. Missing coefficient tables and unread locators cannot be certified
+  from a second evaluation of the spec. Paid standards and incompatible-licence source
+  code cannot be used under the owner rules; no closure is claimed through those sources.
+  A permitted public paper, government publication or compatible upstream work would
+  need provenance review before use. The remaining local audits have no such source excuse.
+- **F2 — closed for its reported Dittus-Boelter precision defect.**
+  S: `dittus_boelter_f32_rounds_once` is enabled and passes. The annular and Zuber
+  round-once probes also pass. This closure does not prove universal D2.23 compliance.
+- **F3 — closed for missing precision paragraphs.**
+  S: `every_public_function_has_a_precision_paragraph` passes, as do R documentation
+  checks. Full semantic agreement of every paragraph with its arithmetic remains under F1.
+- **F4 — closed for stale present-scope wording.** Reading PLAN.md:62-76 shows fin,
+  phase-change, rectangular ducts, rough tubes, liquid metals, mixed convection,
+  uncertainty, batch and language bindings as present. Only the explicit remaining
+  exclusions are labelled absent. Full upstream reconciliation remains under F1.
+- **F5 — closed for film first-error order.** S: `film_functions_name_x_before_delta_t`,
+  `first_invalid_argument_is_reported_first` and `film_valid_results_keep_their_bits`
+  all pass, zero ignored. The film check covers both types. Go `TestFilmArgumentOrder`
+  also passes. No validation-order repair is performed in this recheck.
+
+The lowest grade among open findings is B (F1, including its evidence limits).
+The full gate is not run in this session because the worker instruction prohibits it.
+Acceptance criterion 3 and D7.7 require the factory's merge gate; neither is reported passed.
