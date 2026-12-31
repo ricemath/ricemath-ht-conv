@@ -53,12 +53,13 @@ fn removed_function_is_named() {
 fn replay<T: Float>(bits: &str) {
     let text = table();
     let mut count = 0;
+    let mut failures = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let r: Vec<_> = line.split('\t').collect();
         if r[2] != bits { continue; }
         let a: Vec<T> = r[6].split(';').map(|x| T::from_f64(common::num(x))).collect();
         let got = call(r[1], r[5], &a).unwrap_or_else(|| panic!("unknown {}", r[1]));
-        match r[7] {
+        let result = std::panic::catch_unwind(|| { match r[7] {
             "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
             error if error.starts_with("InvalidInput:") => {
                 assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == &error[13..]), "{line}: {got:?}");
@@ -71,13 +72,25 @@ fn replay<T: Float>(bits: &str) {
                 assert!((est.value.to_f64() - oracle).abs() <= bound, "{line}: {} bound {bound}", est.value.to_f64());
             }
         }
+        }});
+        if result.is_err() { failures.push(format!("{} {} {}", r[1], r[2], r[3])); }
         count += 1;
     }
     assert!(count > 300);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
 fn exact_endpoint_outcomes() {
     replay::<f64>("64");
     replay::<f32>("32");
+}
+
+#[test]
+fn negative_inclination_is_admissible() {
+    let g = 9.81;
+    let angle = -0.5;
+    let result = ricemath_ht_conv::phase_change::inclined_plate_gravity(g, angle).unwrap();
+    assert_eq!(result.value.to_bits(), (g * libm::cos(angle)).to_bits());
+    assert_eq!(result.out_of_range, None);
 }

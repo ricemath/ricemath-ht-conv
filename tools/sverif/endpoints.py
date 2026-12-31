@@ -108,7 +108,7 @@ def extra_flag(name: str, a: list[float], cast: object) -> str:
     if name in {"colebrook_friction_factor", "haaland_friction_factor", "swamee_jain_friction_factor"}:
         sj = name.startswith("swamee")
         return "re" if outside(0, 5000 if sj else 4000, 1e8) else (
-            "relative_roughness" if outside(1, 1e-6 if sj else 0, .05) else "in")
+            "rel_roughness" if outside(1, 1e-6 if sj else 0, .05) else "in")
     if name.endswith("heat_flux_local_nusselt"):
         if name.startswith("flat_plate_laminar"):
             return "re" if a[0] >= cast(5e5) else ("pr" if a[1] < cast(.6) else "in")
@@ -155,6 +155,8 @@ def main() -> None:
         cast = np.float64 if bits == 64 else np.float32
         for module, name, ranges, digest in specs():
             variant, base = points.get(name, ("aligned", [1.0]))
+            if name == "sieder_tate_laminar_nusselt":
+                base = [1024, 1, .01, 1]
             if name == "richardson_number":
                 base = [1, 1]
             if name == "churchill_bernstein_cylinder_nusselt":
@@ -169,6 +171,14 @@ def main() -> None:
             if name == "zukauskas_row_correction":
                 variants = ["aligned", "staggered"]
             for variant in variants:
+                fields = (["rows"] if name == "zukauskas_row_correction" else
+                          (original[name].args if name in original else argument_names(name)))
+                for i, field in enumerate(fields):
+                    a = [float(cast(x)) for x in base]
+                    a[i:] = [math.nan] * (len(a) - i)
+                    rows.append([module, name, str(bits), f"first-invalid:{i}", digest,
+                                 variant, ";".join(repr(x) for x in a),
+                                 f"InvalidInput:{field}", "-", "-", "-"])
                 for arg, bounds in ranges.items():
                     for bound in bounds:
                         for side in (-1, 0, 1):
@@ -198,7 +208,7 @@ def evaluate(g: object, fresh: object, name: str, variant: str,
     else:
         fields = ["rows"] if name == "zukauskas_row_correction" else argument_names(name)
         for i, (field, x) in enumerate(zip(fields, a, strict=True)):
-            zero = field in {"pe", "gr", "relative_roughness", "d_over_l", "aspect", "xi_over_x",
+            zero = field in {"pe", "gr", "rel_roughness", "d_over_l", "aspect", "xi_over_x",
                              "ml", "tip_parameter", "length", "area_over_perimeter", "fin_efficiency", "fin_area", "angle"}
             if not math.isfinite(x) or (x < 0 if zero else x <= 0):
                 if field != "angle" or not math.isfinite(x):
