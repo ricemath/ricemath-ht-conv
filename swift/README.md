@@ -338,7 +338,7 @@ are numbers without a unit.
 
 ### concentricCylindersConductivityRatio
 
-`concentricCylindersConductivityRatio(ra: Double, pr: Double, diameterRatio: Double) throws -> Estimate`
+``
 
 **In plain words:** Tells you how much better a fluid moves heat in the gap between two pipes, one inside the other, than the same fluid with no flow would. Use it for an insulated pipe with a gap. The answer is the ratio of the effective conductivity to the real conductivity.
 
@@ -352,7 +352,7 @@ are numbers without a unit.
 
 ### concentricSpheresConductivityRatio
 
-`concentricSpheresConductivityRatio(ra: Double, pr: Double, diameterRatio: Double) throws -> Estimate`
+``
 
 **In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
 
@@ -984,7 +984,7 @@ are numbers without a unit.
 
 ### tubeBankMaxVelocityRatio
 
-`tubeBankMaxVelocityRatio(layout: Int32, stOverD: Double, slOverD: Double) throws -> Estimate`
+``
 
 **In plain words:** Tells you how much faster the fluid moves in the narrow gaps of a tube bank than in front of the bank. Use it to find the speed for the Reynolds number of `zukauskas_tube_bank_nusselt`.
 

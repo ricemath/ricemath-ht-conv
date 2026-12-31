@@ -76,7 +76,7 @@ def read_headers() -> list[Decl]:
     decls: list[Decl] = []
     for name in HEADERS:
         decls += parse((ROOT / "capi/include" / name).read_text(encoding="utf-8"))
-    return decls
+    return [d for d in decls if not d.cname.endswith(("_ratio", "_i64"))]
 
 
 def stem(cname: str) -> tuple[str, str, bool]:

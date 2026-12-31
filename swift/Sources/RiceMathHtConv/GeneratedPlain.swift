@@ -226,15 +226,6 @@ public func concentricCylindersConductivityRatio(ra: Float, pr: Float, diameterR
     return EstimateFloat(value: out.value, outOfRange: out.out_of_range)
 }
 
-/// The effective conductivity ratio `k_eff / k` between concentric cylinders
-public func concentricCylindersConductivityRatio(ra: Double, pr: Double, diameterRatio: Double) throws -> Estimate {
-    var out = rm_htconv_estimate()
-    var detail = rm_htconv_error_detail()
-    let code = rm_htconv_concentric_cylinders_conductivity_ratio(ra, pr, diameterRatio, &out, &detail)
-    if code != 0 { throw HtConvError(code: code, detail: detail) }
-    return Estimate(value: out.value, outOfRange: out.out_of_range)
-}
-
 /// The effective conductivity ratio `k_eff / k` between concentric spheres
 public func concentricSpheresConductivityRatio(ra: Float, pr: Float, diameterRatio: Float) throws -> EstimateFloat {
     var out = rm_htconv_estimate_f32()
@@ -242,15 +233,6 @@ public func concentricSpheresConductivityRatio(ra: Float, pr: Float, diameterRat
     let code = rm_htconv_concentric_spheres_conductivity_ratio_f32(ra, pr, diameterRatio, &out, &detail)
     if code != 0 { throw HtConvError(code: code, detail: detail) }
     return EstimateFloat(value: out.value, outOfRange: out.out_of_range)
-}
-
-/// The effective conductivity ratio `k_eff / k` between concentric spheres
-public func concentricSpheresConductivityRatio(ra: Double, pr: Double, diameterRatio: Double) throws -> Estimate {
-    var out = rm_htconv_estimate()
-    var detail = rm_htconv_error_detail()
-    let code = rm_htconv_concentric_spheres_conductivity_ratio(ra, pr, diameterRatio, &out, &detail)
-    if code != 0 { throw HtConvError(code: code, detail: detail) }
-    return Estimate(value: out.value, outOfRange: out.out_of_range)
 }
 
 /// Condensate mass flow per unit width of a plate.
@@ -1124,15 +1106,6 @@ public func tubeBankMaxVelocityRatio(layout: Int32, stOverD: Float, slOverD: Flo
     let code = rm_htconv_tube_bank_max_velocity_ratio_f32(layout, stOverD, slOverD, &out, &detail)
     if code != 0 { throw HtConvError(code: code, detail: detail) }
     return EstimateFloat(value: out.value, outOfRange: out.out_of_range)
-}
-
-/// The largest velocity in a tube bank over the approach velocity, `V_max / V`.
-public func tubeBankMaxVelocityRatio(layout: Int32, stOverD: Double, slOverD: Double) throws -> Estimate {
-    var out = rm_htconv_estimate()
-    var detail = rm_htconv_error_detail()
-    let code = rm_htconv_tube_bank_max_velocity_ratio(layout, stOverD, slOverD, &out, &detail)
-    if code != 0 { throw HtConvError(code: code, detail: detail) }
-    return Estimate(value: out.value, outOfRange: out.out_of_range)
 }
 
 /// unheated start laminar factor; No range flag; returns a multiplier; 0 <= `xi_over_x` < 1.
