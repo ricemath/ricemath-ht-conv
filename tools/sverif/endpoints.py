@@ -19,82 +19,55 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
 # Per function, in the order of functions in its spec: argument index -> endpoints.
-RANGES = {
-    "internal_turbulent": [
-        {0: [1e4], 1: [0.6, 160]},
-        {0: [1000, 3000, 5e6], 1: [0.5, 1, 2000]},
-        {0: [math.exp(1.64 / 0.790), 3000, 5e6]},
-    ],
-    "internal_classic": [
-        {0: [1e4], 1: [0.7, 16700]},
-        {0: [1e4], 1: [0.7, 160]},
-        {0: [1e4, 5e6], 1: [0.5, 1, 2000]},
-    ],
-    "internal_laminar": [
-        {0: [2300], 2: [0]},
-        {0: [2300], 1: [0.48, 16700], 2: [0, 0.0078125], 3: [0.0044, 9.75]},
-    ],
-    "flat_plate": [
-        {0: [5e5], 1: [0.6]},
-        {0: [5e5], 1: [0.6]},
-        {0: [5e5, 1e8], 1: [0.6, 60]},
-        {0: [5e5, 1e8], 1: [0.6, 60], 2: [1e5, 3e6]},
-        {0: [5e5]},
-    ],
-    "cylinder_sphere": [
-        {0: [0.2]},
-        {0: [1, 40, 1000, 2e5, 1e6], 1: [0.7, 10, 500]},
-        {0: [3.5, 7.6e4], 1: [0.71, 380], 2: [1, 3.2]},
-    ],
-    "tube_bank": [
-        {0: [10, 100, 1000, 2e5, 2e6], 1: [0.7, 500], 3: [0.7, 2]},
-        {0: [0, 1, 2, 3, 4, 5, 7, 10, 13, 16, 20, 4294967295]},
-        {0: [1]},
-    ],
-    "natural_external": [{0: [0, 1e12]}, {0: [0, 1e9]}, {0: [0, 1e12]}, {0: [0, 1e11], 1: [0.7]}],
-    "horizontal_plate": [{0: [0, 1e4, 1e7, 1e11]}, {0: [0, 1e5, 1e10]}],
-    "enclosure": [
-        {0: [0, 1708, 5830, 1e5]},
-        {0: [0, 3e5, 7e9]},
-        {0: [0, 1200, 1e10], 1: [1e-3, 1e5], 2: [1, 2, 10]},
-        {0: [0, 1e4, 1e7], 1: [1, 2e4], 2: [10, 40]},
-    ],
-    "annulus": [{0: [0, 100, 1e7], 2: [1]}, {0: [0, 100, 1e4], 2: [1]}],
-    "rough_friction": [
-        {0: [4000, 1e8], 1: [0, 0.05]},
-        {0: [4000, 1e8], 1: [0, 0.05]},
-        {0: [5000, 1e8], 1: [1e-6, 0.05]},
-    ],
-    "rectangular_duct": [{0: [0, 1]}, {0: [0, 1]}, {0: [0], 1: [0]}],
-    "liquid_metal": [{0: [0, 100, 1e4]}] * 3,
-    "mixed_convection": [{2: [3, 4]}, {0: [0.1, 10]}],
-    "heat_flux_plate": [
-        {0: [5e5], 1: [0.6]},
-        {0: [5e5, 1e8], 1: [0.6, 60]},
-        {0: [5e5]},
-        {0: [0, 1]},
-        {0: [0, 1]},
-    ],
-    "laminar_entry_mean": [{0: [2300], 1: [0.1, 1000], 2: [0]}],
-    "shah_entry_mean": [{0: [2300], 2: [0, 0.2, 1 / 30]}],
-    "cylinder_more": [
-        {0: [0.1, 1e5]},
-        {0: [2e3, 1.2e5], 1: [1, 7]},
-        {0: [2e3, 9e4, 1e5], 1: [0.7, 176]},
-    ],
-    "natural_cylinders": [{0: [1e12], 1: [0.01, 100]}, {0: [1e12]}],
-    "fin": [
-        {0: [0]},
-        {0: [0], 1: [0]},
-        {0: [0]},
-        {0: [0], 1: [0]},
-        {0: [0], 1: [0]},
-        {0: [0, 1], 1: [0, 1]},
-        {0: [0], 1: [1]},
-        {0: [0], 1: [1], 2: [0]},
-    ],
-    "phase_change": [{}, {}, {}, {}, {1: [-0.5, 0, math.pi / 2]}, {}, {}, {}, {}, {0: [7.5]}],
-}
+# fmt: off
+RANGES = {'internal_turbulent': [{0: [10000.0], 1: [0.6, 160]},
+                        {0: [1000, 3000, 5000000.0], 1: [0.5, 1, 2000]},
+                        {0: [7.972111327669138, 3000, 5000000.0]}],
+ 'internal_classic': [{0: [10000.0], 1: [0.7, 16700]}, {0: [10000.0], 1: [0.7, 160]},
+                      {0: [10000.0, 5000000.0], 1: [0.5, 1, 2000]}],
+ 'internal_laminar': [{0: [2300], 2: [0]},
+                      {0: [2300],
+                       1: [0.48, 16700],
+                       2: [0, 0.0078125],
+                       3: [0.0044, 9.75]}],
+ 'flat_plate': [{0: [500000.0], 1: [0.6]}, {0: [500000.0], 1: [0.6]},
+                {0: [500000.0, 100000000.0], 1: [0.6, 60]},
+                {0: [500000.0, 100000000.0], 1: [0.6, 60], 2: [100000.0, 3000000.0]},
+                {0: [500000.0]}],
+ 'cylinder_sphere': [{0: [0.2]},
+                     {0: [1, 40, 1000, 200000.0, 1000000.0], 1: [0.7, 10, 500]},
+                     {0: [3.5, 76000.0], 1: [0.71, 380], 2: [1, 3.2]}],
+ 'tube_bank': [{0: [10, 100, 1000, 200000.0, 2000000.0], 1: [0.7, 500], 3: [0.7, 2]},
+               {0: [0, 1, 2, 3, 4, 5, 7, 10, 13, 16, 20, 4294967295]},
+               {0: [1], 1: [0.8]}],
+ 'natural_external': [{0: [0, 1000000000000.0]}, {0: [0, 1000000000.0]},
+                      {0: [0, 1000000000000.0]}, {0: [0, 100000000000.0], 1: [0.7]}],
+ 'horizontal_plate': [{0: [0, 10000.0, 10000000.0, 100000000000.0]},
+                      {0: [0, 100000.0, 10000000000.0]}],
+ 'enclosure': [{0: [0, 1708, 5830, 100000.0]}, {0: [0, 300000.0, 7000000000.0]},
+               {0: [0, 1200, 10000000000.0], 1: [0.001, 100000.0], 2: [1, 2, 10]},
+               {0: [0, 10000.0, 10000000.0], 1: [1, 20000.0], 2: [10, 40]}],
+ 'annulus': [{0: [0, 100, 10000000.0], 2: [1]}, {0: [0, 100, 10000.0], 2: [1]}],
+ 'rough_friction': [{0: [4000, 100000000.0], 1: [0, 0.05]},
+                    {0: [4000, 100000000.0], 1: [0, 0.05]},
+                    {0: [5000, 100000000.0], 1: [1e-06, 0.05]}],
+ 'rectangular_duct': [{0: [0, 1]}, {0: [0, 1]}, {0: [0], 1: [0]}],
+ 'liquid_metal': [{0: [0, 100, 10000.0]}, {0: [0, 100, 10000.0]},
+                  {0: [0, 100, 10000.0]}],
+ 'mixed_convection': [{2: [3, 4]}, {0: [0.1, 10]}],
+ 'heat_flux_plate': [{0: [500000.0], 1: [0.6]},
+                     {0: [500000.0, 100000000.0], 1: [0.6, 60]}, {0: [500000.0]},
+                     {0: [0, 1]}, {0: [0, 1]}],
+ 'laminar_entry_mean': [{0: [2300], 1: [0.1, 1000], 2: [0]}],
+ 'shah_entry_mean': [{0: [2300], 2: [0, 0.2, 0.03333333333333333]}],
+ 'cylinder_more': [{0: [0.1, 100000.0]}, {0: [2000.0, 120000.0], 1: [1, 7]},
+                   {0: [2000.0, 90000.0, 100000.0], 1: [0.7, 176]}],
+ 'natural_cylinders': [{0: [1000000000000.0], 1: [0.01, 100]}, {0: [1000000000000.0]}],
+ 'fin': [{0: [0]}, {0: [0], 1: [0]}, {0: [0]}, {0: [0], 1: [0]}, {0: [0], 1: [0]},
+         {0: [0, 1], 1: [0, 1]}, {0: [0], 1: [1]}, {0: [0], 1: [1], 2: [0]}],
+ 'phase_change': [{}, {}, {}, {}, {1: [-0.5, 0, 1.5707963267948966]}, {}, {}, {}, {},
+                  {0: [7.5]}]}
+# fmt: on
 
 
 def specs() -> list[tuple[str, str, dict, str]]:
@@ -226,17 +199,31 @@ def main() -> None:
 def base_inputs(name: str, points: dict) -> tuple[str, list[float]]:
     """Choose admissible other inputs, with exact powers of two for subnormal probes."""
     variant, base = points.get(name, ("aligned", [1.0]))
-    overrides = {
-        "sieder_tate_laminar_nusselt": [1024, 1, 0.01, 1],
-        "richardson_number": [1, 1],
-        "churchill_bernstein_cylinder_nusselt": [1, 1],
-        "churchill_ozoe_flat_plate_local_nusselt": [1e4, 1],
-        "churchill_ozoe_heat_flux_local_nusselt": [1e4, 1],
-        "catton_vertical_enclosure_nusselt": [1e5, 1e20, 1.5],
-        "rectangular_hydraulic_diameter": [1, 1],
-        "overall_surface_efficiency": [0.5, 0.5, 1],
-        "film_reynolds_number": [1, 1],
+    by_module = {
+        "internal_turbulent": [[2e4, 1], [2e4, 1, 0.03], [2e4]],
+        "internal_classic": [[2e4, 1, 1], [2e4, 1], [2e4, 1, 0.03]],
+        "internal_laminar": [[1024, 1, 0.01], [1024, 1, 0.01, 1]],
+        "flat_plate": [[1e4, 1], [1e4, 1], [1e6, 1], [1e6, 1, 5e5], [1e4, 1]],
+        "cylinder_sphere": [[1e4, 1], [1e4, 1, 1], [1e4, 1, 1]],
+        "tube_bank": [[1e4, 1, 1, 1.5], [1], [2, 2]],
+        "natural_external": [[1e6, 1]] * 4,
+        "horizontal_plate": [[1e6], [1e6]],
+        "enclosure": [[1e4], [1e6, 1], [1e5, 1, 1.5], [1e5, 1, 20]],
+        "annulus": [[1e5, 1, 2]] * 2,
+        "rough_friction": [[1e5, 0.001]] * 3,
+        "rectangular_duct": [[0.5], [0.5], [1, 1]],
+        "liquid_metal": [[1000]] * 3,
+        "mixed_convection": [[10, 5, 3.5], [1, 1]],
+        "heat_flux_plate": [[1e4, 1], [1e6, 1], [1e4, 1], [0.5], [0.5]],
+        "laminar_entry_mean": [[1000, 1, 0.01]],
+        "shah_entry_mean": [[1000, 1, 0.01]],
+        "cylinder_more": [[1e4, 1], [1e4, 2, 1], [1e4, 1]],
+        "natural_cylinders": [[1e6, 1, 1], [1e6, 1]],
     }
+    overrides = {}
+    for module, values in by_module.items():
+        names = [n for m, n, _, _ in specs() if m == module]
+        overrides.update(zip(names, values, strict=True))
     if name.startswith("annular_fin"):
         base = [1, 2] + ([0.1] if "convective" in name else [])
     return variant, overrides.get(name, base)
@@ -275,10 +262,10 @@ def function_rows(
                 a[arg] = neighbour(bound, side, bits)
                 if name == "zukauskas_row_correction":
                     a[arg] = min(4294967295, max(0, bound + side))
+                if name == "tube_bank_max_velocity_ratio" and arg == 1:
+                    a[0] = float(cast(1.2))
                 if module == "annulus" and arg == 0 and bound != 0:
                     a = annulus_endpoint(context[0], name, a, (bound, side, bits), cast)
-                if name == "catton_vertical_enclosure_nusselt" and bound == 1200:
-                    a[1] = 1.0
                 outcome = evaluate(context, name, variant, a, cast)
                 key = f"{arg}:{bound!r}:{side}"
                 rows.append(
@@ -570,6 +557,8 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     )
     bad = domain_error(g, fields, a)
     bad = angle_error(name, a, bad)
+    if name == "tube_bank_max_velocity_ratio":
+        bad = bad or g.Gen(g.Typ(cast)).domain_error(fn, variant, a)
     if bad:
         return [f"InvalidInput:{bad}", "-", "-", "-"]
     if method_has_no_value(context, name, variant, a, cast):
@@ -597,6 +586,8 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     mp = g.mp
     if name == "inclined_plate_gravity":
         return mp.mpf(a[0]) * mp.cos(a[1])
+    if name == "shah_entry_mean_nusselt_t":
+        return shah_value(mp, a, cast)
     if name == "petukhov_friction_factor" and a[0] < 10:
         b = cast(cast(0.790) * cast(g.np.log(cast(a[0])))) - cast(1.64)
         return 1 / mp.mpf(float(b)) ** 2 if b > 0 else mp.mpf(0)
@@ -609,6 +600,18 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     if name in functions:
         return functions[name].o(variant, *map(mp.mpf, a))
     return extension_value(fresh, mp, name, variant, a)
+
+
+def shah_value(mp: object, a: list[float], cast: object) -> object:
+    """Use the specified caller-type x comparisons to select the Shah formula piece."""
+    gz = mp.mpf(a[0]) * mp.mpf(a[1]) * mp.mpf(a[2])
+    typed_gz = cast(cast(a[0] * a[1]) * a[2])
+    x = cast(1) / typed_gz if typed_gz else math.inf
+    if x <= cast(0.005):
+        return mp.mpf("1.615") * mp.cbrt(gz) - mp.mpf(".7")
+    if x < cast(0.03):
+        return mp.mpf("1.615") * mp.cbrt(gz) - mp.mpf(".2")
+    return mp.mpf("3.657") + mp.mpf(".0499") * gz
 
 
 def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
@@ -663,8 +666,6 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
     x = list(map(mp.mpf, a))
     if name.startswith(("straight_fin", "pin_fin", "annular_fin")):
         return fin_value(fresh, mp, name, x)
-    if name == "shah_entry_mean_nusselt_t" and x[2] == 0:
-        return mp.mpf("3.657")
     if name == "corrected_fin_length":
         return sum(x)
     if name == "overall_surface_efficiency":
