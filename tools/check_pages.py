@@ -349,6 +349,20 @@ def check_registry_absence_self_test(names: list[str], plain: dict[str, str]) ->
         assert any(e.startswith("registry.md:") for e in errors), (registry, errors)
 
 
+def check_bare_page_self_test(page: str, section: str, names: list[str],
+                              plain: dict[str, str]) -> None:
+    """Given a language page without the marker, when checked, then it is strict."""
+    bare = page.replace(MARK, "")
+    assert not check_coverage(bare, "l.md", names, plain)
+    assert any("missing" in e for e in check_coverage(
+        bare.replace(section.replace("rafter_length", "RafterLength"), ""), "l.md", names, plain))
+    assert any("differs" in e for e in check_coverage(
+        bare.replace("Tells a length.", "Tells a size."), "l.md", names, plain))
+    assert not check_coverage(bare.replace(section.replace("rafter_length", "RafterLength"),
+                                           "Not in this language: rafter_length.\n"),
+                              "l.md", names, plain)
+
+
 def self_test() -> None:
     """Given damaged pages, when checked, then each fault names its page and cause."""
     labels = "\n\n".join(f"{label} Example." for label in LABELS)
@@ -385,16 +399,7 @@ def self_test() -> None:
     assert check_page(page.replace("RafterLength", "NewRafterLength"), "p.md", names, plain)
     assert not check_page(page + f"\n{TECH}\nfixture\n", "p.md", names, plain)
     assert not check_page("no marker", "p.md", names, plain)
-    # A language page is strict without the marker: a missing function or changed words fails.
-    bare = page.replace(MARK, "")
-    assert not check_coverage(bare, "l.md", names, plain)
-    assert any("missing" in e for e in check_coverage(
-        bare.replace(section.replace("rafter_length", "RafterLength"), ""), "l.md", names, plain))
-    assert any("differs" in e for e in check_coverage(
-        bare.replace("Tells a length.", "Tells a size."), "l.md", names, plain))
-    assert not check_coverage(bare.replace(section.replace("rafter_length", "RafterLength"),
-                                           "Not in this language: rafter_length.\n"),
-                              "l.md", names, plain)
+    check_bare_page_self_test(page, section, names, plain)
     assert root_functions("pub use a::{b_c, D};\npub use e::f_g;") == ["b_c", "f_g"]
     with TemporaryDirectory(dir=Path(__file__).resolve().parent) as folder:
         root = Path(folder)
