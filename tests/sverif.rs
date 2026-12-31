@@ -191,10 +191,50 @@ fn max_k(t: &common::Table, name: &str) -> f64 {
         .fold(0.0, f64::max)
 }
 
+/// The extension generators declare their budgets in their generated data, for each type.
+fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
+    let mut budgets = std::collections::BTreeMap::<String, f64>::new();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let mut pending = vec![root];
+    while let Some(path) = pending.pop() {
+        if path.is_dir() {
+            pending.extend(std::fs::read_dir(path).unwrap().map(|e| e.unwrap().path()));
+            continue;
+        }
+        if path.extension().is_none_or(|e| e != "tsv") {
+            continue;
+        }
+        let stem = path.file_stem().unwrap().to_str().unwrap();
+        let is_f32 = T::MANTISSA_DIGITS == 24;
+        if stem.ends_with("_f32") && !is_f32 {
+            continue;
+        }
+        if is_f32 && path.with_file_name(format!("{stem}_f32.tsv")).is_file() {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let header: Vec<_> = lines.next().unwrap_or_default().split('\t').collect();
+        let Some(k_col) = header.iter().position(|s| *s == "k") else {
+            continue;
+        };
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            if let Some(k) = fields.get(k_col).and_then(|s| s.parse::<f64>().ok()) {
+                assert!(k.is_finite() && k > 0.0, "{}: {line}", path.display());
+                let budget = budgets.entry(fields[0].to_string()).or_default();
+                *budget = budget.max(k);
+            }
+        }
+    }
+    budgets
+}
+
 fn fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut failures = Vec::new();
     let table = common::Table::read::<T>();
+    let budgets = extension_budgets::<T>();
     for p in points().into_iter().filter(|p| !p.name.ends_with("_u")) {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
@@ -206,10 +246,14 @@ fn fresh<T: Float>() {
         );
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
-        // Functions with their own generators have no row in the main fixture: k = 64.
+        // Use each extension generator's declared budget, capped by the previous 64-eps
+        // SVERIF limit: this never widens an existing check and rejects missing budgets.
         let k = match max_k(&table, &p.name) {
             k if k > 0.0 => k,
-            _ => 64.0,
+            _ => budgets
+                .get(&p.name)
+                .unwrap_or_else(|| panic!("missing budget: {}", p.name))
+                .min(64.0),
         };
         let bound = k * eps * p.scale;
         match got {
@@ -1895,7 +1939,10 @@ fn film_functions_name_x_before_delta_t() {
 /// F5: valid-input arithmetic is the pre-repair expression, in its original order.
 fn film_valid_bits<T: Float>() {
     use ricemath_ht_conv::phase_change as pc;
-    for p in points().into_iter().filter(|p| p.name.starts_with("nusselt_film_")) {
+    for p in points()
+        .into_iter()
+        .filter(|p| p.name.starts_with("nusselt_film_"))
+    {
         let s = sat::<T>(&p.variant);
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         let (g, x, dt) = (a[0], a[1], a[2]);
@@ -1911,9 +1958,17 @@ fn film_valid_bits<T: Float>() {
             _ => unreachable!(),
         };
         let got = call_new::<T>(&p.name, &p.variant, &a).unwrap().unwrap();
-        assert_eq!(got.value.to_f64().to_bits(), expected.to_f64().to_bits(), "{}", p.name);
+        assert_eq!(
+            got.value.to_f64().to_bits(),
+            expected.to_f64().to_bits(),
+            "{}",
+            p.name
+        );
         // Earlier arguments must retain precedence over the newly moved distance check.
-        assert_eq!(name_of(pc::nusselt_film_thickness(&s, T::ZERO, T::ZERO, dt)), "g");
+        assert_eq!(
+            name_of(pc::nusselt_film_thickness(&s, T::ZERO, T::ZERO, dt)),
+            "g"
+        );
     }
 }
 
@@ -1924,7 +1979,9 @@ fn film_valid_results_keep_their_bits() {
 }
 
 fn signature_tokens(text: &str) -> String {
-    text.chars().filter(|c| !c.is_whitespace() && *c != ',').collect()
+    text.chars()
+        .filter(|c| !c.is_whitespace() && *c != ',')
+        .collect()
 }
 
 /// D1.1-D1.19: compare every declared signature with its module, including argument names/order.
@@ -1938,31 +1995,65 @@ fn spec_signatures_match_public_declarations() {
             continue;
         }
         let spec = std::fs::read_to_string(&path).unwrap();
-        let module = spec.lines().find_map(|l| l.strip_prefix("module: ")).unwrap();
-        let source = std::fs::read_to_string(root.join("src").join(format!("{module}.rs"))).unwrap();
+        let module = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("module: "))
+            .unwrap();
+        let source =
+            std::fs::read_to_string(root.join("src").join(format!("{module}.rs"))).unwrap();
         let mut count = 0;
-        for declaration in spec.lines().map(str::trim).filter(|l| l.starts_with("pub fn ")) {
-            let name = declaration.strip_prefix("pub fn ").unwrap().split('<').next().unwrap();
+        for declaration in spec
+            .lines()
+            .map(str::trim)
+            .filter(|l| l.starts_with("pub fn "))
+        {
+            let name = declaration
+                .strip_prefix("pub fn ")
+                .unwrap()
+                .split('<')
+                .next()
+                .unwrap();
             let marker = format!("\npub fn {name}<");
-            let (_, tail) = source.split_once(&marker).unwrap_or_else(|| panic!("{}: missing {name}", path.display()));
+            let (_, tail) = source
+                .split_once(&marker)
+                .unwrap_or_else(|| panic!("{}: missing {name}", path.display()));
             let actual = format!("{marker}{}", tail.split('{').next().unwrap());
-            assert_eq!(signature_tokens(&actual), signature_tokens(declaration), "{}: {name}", path.display());
+            assert_eq!(
+                signature_tokens(&actual),
+                signature_tokens(declaration),
+                "{}: {name}",
+                path.display()
+            );
             count += 1;
         }
         if module != "bessel_mod" {
-            let listed = spec.lines().find_map(|l| l.strip_prefix("functions: [")).unwrap();
-            assert_eq!(count, listed.trim_end_matches(']').split(',').count(), "{}", path.display());
+            let listed = spec
+                .lines()
+                .find_map(|l| l.strip_prefix("functions: ["))
+                .unwrap();
+            assert_eq!(
+                count,
+                listed.trim_end_matches(']').split(',').count(),
+                "{}",
+                path.display()
+            );
         }
         total += count;
     }
     assert!(total >= 70, "only {total} signatures audited");
-    assert_ne!(signature_tokens("fn f(x:T,y:T)"), signature_tokens("fn f(y:T,x:T)"));
+    assert_ne!(
+        signature_tokens("fn f(x:T,y:T)"),
+        signature_tokens("fn f(y:T,x:T)")
+    );
 }
 
 /// D6.8: a citation explicitly described as unread cannot claim a reading through another work.
 #[test]
 fn unread_citations_do_not_claim_a_reading() {
-    for spec in [include_str!("../spec/fin.yaml"), include_str!("../spec/phase_change.yaml")] {
+    for spec in [
+        include_str!("../spec/fin.yaml"),
+        include_str!("../spec/phase_change.yaml"),
+    ] {
         for citation in spec.split("  - source:").skip(1) {
             let citation = citation.split("\nvalidation:").next().unwrap();
             if citation.contains("source was not read") || citation.contains("read: none") {
@@ -1985,7 +2076,10 @@ fn new_family_method_links_resolve() {
             let target = link.split([')', ']', ' ']).next().unwrap();
             let (file, anchor) = target.split_once('#').unwrap();
             let page = std::fs::read_to_string(root.join("docs/methods").join(file)).unwrap();
-            assert!(page.lines().any(|l| l.strip_prefix("## ") == Some(anchor)), "{target}");
+            assert!(
+                page.lines().any(|l| l.strip_prefix("## ") == Some(anchor)),
+                "{target}"
+            );
             checked += 1;
         }
     }
@@ -1999,8 +2093,16 @@ fn uncertain_jump_both_types<T: Float + uncertain::MeasuredFloat>() {
         Measured::new(ra, T::from_f64(1e4)).unwrap(),
     );
     assert!(matches!(uncertain, Err(UncertainError::Unavailable(_))));
-    let exact = horizontal_plate::horizontal_plate_upper_hot_nusselt_u(Measured::exact(ra)).unwrap();
-    assert_eq!(exact.value.to_f64().to_bits(), horizontal_plate_upper_hot_nusselt(ra).unwrap().value.to_f64().to_bits());
+    let exact =
+        horizontal_plate::horizontal_plate_upper_hot_nusselt_u(Measured::exact(ra)).unwrap();
+    assert_eq!(
+        exact.value.to_f64().to_bits(),
+        horizontal_plate_upper_hot_nusselt(ra)
+            .unwrap()
+            .value
+            .to_f64()
+            .to_bits()
+    );
     assert_eq!(exact.std_dev, T::ZERO);
 }
 

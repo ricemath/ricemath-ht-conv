@@ -21,8 +21,7 @@ range_note: "All inputs finite and >0; rl>rv (InvalidInput on liquid_density oth
 citations:
   - source: "Wikipedia, article Nucleate boiling (Rohsenow form and the Csf examples), read 2026-12-24"
     locator: "missing"
-    read: via
-    via: "the text that asked for this function; the source was not read"
+    read: none
   - source: "Nusselt film condensation theory, derived from the balance of weight and shear in the film"
     locator: "missing"
     read: none
