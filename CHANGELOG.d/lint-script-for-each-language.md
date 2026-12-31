@@ -1,0 +1,1 @@
+- Lint: `tools/lint.sh` lints the languages other than Rust and Python before a task ends; with no argument it takes only the languages that the branch changed. The gate runs `sh tools/lint.sh --all`.
