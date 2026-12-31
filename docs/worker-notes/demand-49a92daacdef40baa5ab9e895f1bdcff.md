@@ -6,3 +6,4 @@ t3: page written; flat plate value 1658.3 from test run; need tall-wall value
 t4: example values now match; next README line, changelog, parts, fmt/clippy
 t5: README bullet, CHANGELOG.d/worked-examples-page.md, parts run; running readme/doc tests and clippy
 t6: tests pass, clippy+fmt clean; committing. Gate not run (per budget).
+t7: final. Done: page, test, README bullet, changelog. Whole gate not run here; factory runs it.
