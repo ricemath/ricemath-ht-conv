@@ -451,8 +451,10 @@ def argument_names(name: str) -> list[str]:
             text = (ROOT / f"spec/{module}.yaml").read_text()
             match = re.search(r"pub fn " + re.escape(name) + r"[^\n]*?\((.*?)\)", text)
             if match:
-                return ["sl_over_d" if x == "longitudinal_pitch" else x
-                        for x in re.findall(r"(\w+): T\b", match[1])]
+                return [
+                    "sl_over_d" if x == "longitudinal_pitch" else x
+                    for x in re.findall(r"(\w+): T\b", match[1])
+                ]
     return []
 
 
