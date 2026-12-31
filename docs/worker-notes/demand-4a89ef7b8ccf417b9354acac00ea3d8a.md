@@ -4,3 +4,4 @@ I will add missing forms, documentation and derivative checks where needed.
 I will run focused Rust tests and applicable gate checks; the factory runs the full gate.
 All nine forms were absent. Added derivative tests first and the supplied central-difference helper; using the crate's error wrapper to preserve its Plain errors.
 - 2026-12-31T14:54:53Z launcher: no commit for 60 s; 258 s elapsed. Files changed so far: CHANGELOG.d/uncertain_rest_1.md, docs/bibliography/functions.d/uncertain_rest_1.toml, docs/number-forms/phase_change.tsv, docs/worker-notes/demand-4a89ef7b8ccf417b9354acac00ea3d8a.md, src/lib.rs, src/numeric_slope.rs, src/phase_change.rs, tests/phase_change_uncertain.rs.
+Implemented all nine forms and added analytic checks for every saturation field, combined deviations, native f32 bits, domain errors and warnings. Running the focused regression tests now.

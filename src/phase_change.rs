@@ -673,8 +673,8 @@ fn analytic_uncertain<T: Float, const N: usize>(
     Ok(crate::uncertain::engine(
         est,
         names,
-        &inputs.map(Measured::value),
-        &inputs.map(Measured::std_dev),
+        &inputs.map(|v| v.value()),
+        &inputs.map(|v| v.std_dev()),
         None,
         false,
         &plain,
@@ -721,7 +721,7 @@ pub fn rohsenow_heat_flux_u<T: Float>(
     n: Measured<T>,
     delta_t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let nominal = saturation_from(saturation_inputs(fluid).map(|v| v.value()));
     let est = rohsenow_heat_flux(&nominal, g.value(), csf.value(), n.value(), delta_t.value())?;
     let [
         liquid_density,
@@ -826,7 +826,7 @@ pub fn rohsenow_excess_temperature_u<T: Float>(
     n: Measured<T>,
     heat_flux: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let nominal = saturation_from(saturation_inputs(fluid).map(|v| v.value()));
     let est = rohsenow_excess_temperature(
         &nominal,
         g.value(),
@@ -935,7 +935,7 @@ pub fn zuber_critical_heat_flux_u<T: Float>(
     g: Measured<T>,
     constant: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let nominal = saturation_from(saturation_inputs(fluid).map(|v| v.value()));
     let est = zuber_critical_heat_flux(&nominal, g.value(), constant.value())?;
     let [
         liquid_density,
@@ -1033,7 +1033,7 @@ pub fn nusselt_film_thickness_u<T: Float>(
     x: Measured<T>,
     delta_t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let nominal = saturation_from(saturation_inputs(fluid).map(|v| v.value()));
     let est = nusselt_film_thickness(&nominal, g.value(), x.value(), delta_t.value())?;
     let [
         liquid_density,
@@ -1134,7 +1134,7 @@ pub fn nusselt_film_local_coefficient_u<T: Float>(
     x: Measured<T>,
     delta_t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let nominal = saturation_from(saturation_inputs(fluid).map(|v| v.value()));
     let est = nusselt_film_local_coefficient(&nominal, g.value(), x.value(), delta_t.value())?;
     let [
         liquid_density,
@@ -1235,7 +1235,7 @@ pub fn nusselt_film_condensation_plate_u<T: Float>(
     length: Measured<T>,
     delta_t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let nominal = saturation_from(saturation_inputs(fluid).map(Measured::value));
+    let nominal = saturation_from(saturation_inputs(fluid).map(|v| v.value()));
     let est =
         nusselt_film_condensation_plate(&nominal, g.value(), length.value(), delta_t.value())?;
     let [
