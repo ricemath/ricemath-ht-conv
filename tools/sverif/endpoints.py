@@ -226,7 +226,7 @@ def base_inputs(name: str, points: dict) -> tuple[str, list[float]]:
         "churchill_bernstein_cylinder_nusselt": [1, 1],
         "churchill_ozoe_flat_plate_local_nusselt": [1e4, 1],
         "churchill_ozoe_heat_flux_local_nusselt": [1e4, 1],
-        "catton_vertical_enclosure_nusselt": [1e5, 1, 1.5],
+        "catton_vertical_enclosure_nusselt": [1e5, 1e20, 1.5],
         "rectangular_hydraulic_diameter": [1, 1],
         "overall_surface_efficiency": [0.5, 0.5, 1],
         "film_reynolds_number": [1, 1],
@@ -269,6 +269,8 @@ def function_rows(
                 a[arg] = neighbour(bound, side, bits)
                 if name == "zukauskas_row_correction":
                     a[arg] = min(4294967295, max(0, bound + side))
+                if name == "catton_vertical_enclosure_nusselt" and bound == 1200:
+                    a[1] = 1.0
                 outcome = evaluate(context, name, variant, a, cast)
                 key = f"{arg}:{bound!r}:{side}"
                 rows.append(
@@ -327,6 +329,13 @@ def domain_error(g: object, fields: list[str], a: list[float]) -> str | None:
     return None
 
 
+def angle_error(name: str, a: list[float], bad: str | None) -> str | None:
+    """Preserve the gravity argument's precedence over the cosine domain check."""
+    if name == "inclined_plate_gravity" and not bad and math.cos(a[1]) <= 1e-12:
+        return "angle"
+    return bad
+
+
 def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: object) -> list[str]:
     """Return the prescribed error or flag and independent value with an existing bound."""
     g, fresh = context
@@ -339,8 +348,7 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
         else (fn.args if fn else argument_names(name))
     )
     bad = domain_error(g, fields, a)
-    if name == "inclined_plate_gravity" and not bad and math.cos(a[1]) <= 1e-12:
-        bad = "angle"
+    bad = angle_error(name, a, bad)
     if bad:
         return [f"InvalidInput:{bad}", "-", "-", "-"]
     if method_has_no_value(context, name, variant, a, cast):
@@ -383,11 +391,11 @@ def method_has_no_value(
     """Classify explicit nonrepresentable intermediate results, using the independent mirror."""
     g, _ = context
     original = {f.name for f in g.FUNCS}
-    if name in original and any(0 < x < 1e-300 for x in a):
+    if name in original and any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
         with g.np.errstate(all="ignore"):
             value = g.M.mirror(name, cast, variant, *map(cast, a))
         return not (g.np.isfinite(value) and value > 0)
-    return name.startswith("annular_fin") and a[0] < float(g.np.finfo(cast).tiny)
+    return cast.__name__ == "float64" and name.startswith("annular_fin") and a[0] < 1e-300
 
 
 def annular_value(mp: object, x: list) -> object:
@@ -402,7 +410,7 @@ def annular_value(mp: object, x: list) -> object:
     return inner * slope / ((outer**2 - inner**2) / 2 + tip * outer)
 
 
-def fin_value(fresh: object, mp: object, name: str, x: list) -> object:
+def fin_value(_fresh: object, mp: object, name: str, x: list) -> object:
     """Use hyperbolic and Bessel formulas, with the zero-height limit explicitly supplied."""
     if x[0] == 0 or (name.startswith("annular") and x[0] == x[1]):
         return mp.mpf(1)
@@ -443,7 +451,8 @@ def argument_names(name: str) -> list[str]:
             text = (ROOT / f"spec/{module}.yaml").read_text()
             match = re.search(r"pub fn " + re.escape(name) + r"[^\n]*?\((.*?)\)", text)
             if match:
-                return re.findall(r"(\w+): T\b", match[1])
+                return ["sl_over_d" if x == "longitudinal_pitch" else x
+                        for x in re.findall(r"(\w+): T\b", match[1])]
     return []
 
 
