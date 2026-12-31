@@ -396,3 +396,8 @@ uncertain_fn!(
     [ra, pr, h_over_l],
     |x, c| Ok(catton_analysis(x, c))
 );
+
+#[rustfmt::skip]
+#[path = "generated/enclosure.rs"]
+mod forms;
+pub use forms::*;

@@ -97,6 +97,9 @@ def main() -> None:
     total = 0
     faults: list[str] = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # The number-forms tool writes the documentation of src/generated/ from the plain function.
+        if "generated" in path.relative_to(root / "src").parts[:1]:
+            continue
         count, found = check_file(path, path.relative_to(root).as_posix())
         total += count
         faults += found

@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rohsenow_heat_flux	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 10.0	uncertain: to do
+rohsenow_excess_temperature	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 5.0e5	uncertain: to do
+zuber_large_plate_constant	yes	native	-	-	-			no real parameter
+zuber_critical_heat_flux	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.1309	uncertain: to do
+inclined_plate_gravity	yes	native	-	rounded	yes		9.81_f64, 0.0	uncertain: to do
+nusselt_film_thickness	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	uncertain: to do
+nusselt_film_local_coefficient	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	uncertain: to do
+nusselt_film_condensation_plate	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.2, 5.0	uncertain: to do
+condensate_flow_per_width	yes	native	-	rounded	yes		6000.0_f64, 5.0, 0.2, 2.257e6	uncertain: to do
+film_reynolds_number	yes	native	-	rounded	yes		0.005_f64, 2.8e-4	uncertain: to do

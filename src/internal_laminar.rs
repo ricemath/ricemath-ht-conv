@@ -553,3 +553,8 @@ uncertain_fn!(
     [re, pr, d_over_l],
     |x, c| Ok(shah_entry_analysis(x, c))
 );
+
+#[rustfmt::skip]
+#[path = "generated/internal_laminar.rs"]
+mod forms;
+pub use forms::*;
