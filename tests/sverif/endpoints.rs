@@ -58,8 +58,11 @@ fn replay<T: Float>(bits: &str) {
         let r: Vec<_> = line.split('\t').collect();
         if r[2] != bits { continue; }
         let a: Vec<T> = r[6].split(';').map(|x| T::from_f64(common::num(x))).collect();
-        let got = call(r[1], r[5], &a).unwrap_or_else(|| panic!("unknown {}", r[1]));
-        let result = std::panic::catch_unwind(|| { match r[7] {
+        let got = if r[1] == "zukauskas_row_correction" {
+            let rows = r[6].strip_suffix(".0").unwrap_or(r[6]).parse().unwrap_or(0);
+            ricemath_ht_conv::zukauskas_row_correction(super::layout(r[5]), rows)
+        } else { call(r[1], r[5], &a).unwrap_or_else(|| panic!("unknown {}", r[1])) };
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { match r[7] {
             "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
             error if error.starts_with("InvalidInput:") => {
                 assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == &error[13..]), "{line}: {got:?}");
@@ -72,7 +75,7 @@ fn replay<T: Float>(bits: &str) {
                 assert!((est.value.to_f64() - oracle).abs() <= bound, "{line}: {} bound {bound}", est.value.to_f64());
             }
         }
-        }});
+        }));
         if result.is_err() { failures.push(format!("{} {} {}", r[1], r[2], r[3])); }
         count += 1;
     }
