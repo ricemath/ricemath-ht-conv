@@ -59,7 +59,7 @@ def key_for(name: str, number_type: str, variant: str, values: Iterable[str | fl
         values = [count]
     if args is not None:
         numeric = [a for a in args if a.endswith((": T", ": u32"))]
-        values = values[:len(numeric)]
+        values = values[: len(numeric)]
         if any("Saturation" in a for a in args):
             values = [*variant.split(";"), *values]
             variant = "-"
@@ -68,26 +68,46 @@ def key_for(name: str, number_type: str, variant: str, values: Iterable[str | fl
     return name, number_type, variant, tuple(rounded(v, number_type) for v in values)
 
 
-def table_rows(path: pathlib.Path) -> Iterable[tuple[str, str, list[str]]]:
-    """Adapt the retained schemas; reject an unknown numerical TSV schema."""
+def read_table(path: pathlib.Path) -> tuple[list[str], list[str]]:
+    """Read a known header, including the two documented headerless formats."""
     lines = [line for line in path.read_text().splitlines() if line and not line.startswith("#")]
     if not lines:
-        return
+        return [], []
     header = lines[0].split("\t")
     if header[0] in {"function", "inner_mr"}:
         lines = lines[1:]
     elif path.stem.removesuffix("_f32") == "cylinder_more":
-        header = "function re pr viscosity_ratio o x k invalid_name range".split()
+        header = ["function", "re", "pr", "viscosity_ratio", "o", "x", "k", "invalid_name", "range"]
     elif path.stem.removesuffix("_f32") == "liquid_metal":
-        header = "function variant a1 o range error".split()
+        header = ["function", "variant", "a1", "o", "range", "error"]
     else:
-        raise ValueError(f"unknown numerical table schema: {path.relative_to(ROOT)}")
-    sigs = signatures()
+        message = f"unknown numerical table schema: {path.relative_to(ROOT)}"
+        raise ValueError(message)
+    return header, lines
+
+
+def phase_tuple(row: dict[str, str]) -> tuple[str, str, list[str]]:
+    """Select actual arguments from the shared phase-change data schema."""
+    name = row["function"]
+    args = signatures()[name]
+    count = sum(a.endswith(": T") for a in args)
+    if any("Saturation" in a for a in args):
+        fluid = [row[c] for c in ("rl", "rv", "ml", "kl", "cpl", "hfg", "st")]
+        return name, ";".join(fluid), [row[c] for c in ("g", "p1", "p2", "p3")][:count]
+    return name, "-", [row[c] for c in ("g", "p1", "p2", "p3")][:count]
+
+
+def table_rows(path: pathlib.Path) -> Iterable[tuple[str, str, list[str]]]:
+    """Adapt retained schemas without consulting implementation files."""
+    header, lines = read_table(path)
     for line in lines:
         cells = line.split("\t")
         row = dict(zip(header, cells, strict=True))
         if header[0] == "inner_mr":
-            for name in ("annular_fin_efficiency_adiabatic_tip", "annular_fin_efficiency_convective_tip"):
+            for name in (
+                "annular_fin_efficiency_adiabatic_tip",
+                "annular_fin_efficiency_convective_tip",
+            ):
                 yield name, "-", cells[:2] if name.endswith("adiabatic_tip") else cells[:3]
             continue
         name = row["function"]
@@ -95,16 +115,7 @@ def table_rows(path: pathlib.Path) -> Iterable[tuple[str, str, list[str]]]:
         if "inputs" in row:
             yield name, variant, row["inputs"].split(",")
         elif "rl" in row:
-            # Phase data contains reusable fluid properties even for functions without a fluid.
-            fluid = [row[c] for c in ("rl", "rv", "ml", "kl", "cpl", "hfg", "st")]
-            args = sigs[name]
-            count = sum(a.endswith(": T") for a in args)
-            if any("Saturation" in a for a in args):
-                variant = ";".join(fluid)
-                values = [row["g"], row["p1"], row["p2"], row["p3"]][:count]
-            else:
-                values = [row[c] for c in ("g", "p1", "p2", "p3")][:count]
-            yield name, variant, values
+            yield phase_tuple(row)
         elif "a1" in row:
             yield name, variant, [row[f"a{i}"] for i in range(1, 6) if row.get(f"a{i}", "-") != "-"]
         else:
@@ -167,13 +178,14 @@ def check_cases() -> None:
         try:
             require_fresh(key, keys)
         except DuplicateTupleError as error:
-            assert repr(key) in str(error)
-            assert source in str(error)
+            diagnostic = str(error)
         else:
             raise AssertionError(key)
+        assert repr(key) in diagnostic
+        assert source in diagnostic
         seen.add((source, name, number_type, variant))
     expected = {(source, *key[:3]) for key, source in keys.items()}
-    assert seen == expected, (seen ^ expected)
+    assert seen == expected, seen ^ expected
     print(f"{len(seen)} tuple exclusion cases passed")
 
 

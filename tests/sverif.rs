@@ -2074,5 +2074,6 @@ fn fresh_tuple_exclusion_table() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("fresh tuple audit");
+    assert!(String::from_utf8_lossy(&result.stdout).contains("tuple exclusion cases passed"));
     assert!(result.status.success(), "{}{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
 }
