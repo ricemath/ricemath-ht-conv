@@ -24,7 +24,8 @@ fn write(path: &Path, text: &str) {
 }
 
 /// A fake linter: it fails when a file that it gets as an argument contains BAD.
-const FAKE: &str = "#!/bin/sh\nfor a in \"$@\"; do [ -f \"$a\" ] && grep -q BAD \"$a\" && exit 1; done\nexit 0\n";
+const FAKE: &str =
+    "#!/bin/sh\nfor a in \"$@\"; do [ -f \"$a\" ] && grep -q BAD \"$a\" && exit 1; done\nexit 0\n";
 
 struct Fixture {
     repo: PathBuf,
