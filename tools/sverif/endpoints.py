@@ -238,9 +238,15 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
     """Evaluate added-family formulas from their existing independent oracle helpers."""
     x = list(map(mp.mpf, a))
     if name.startswith(("straight_fin", "pin_fin")):
-        return fresh._fin_o(mp, x[0], x[1] if len(x) == 2 else mp.mpf(0))
+        if x[0] == 0:
+            return mp.mpf(1)
+        t = mp.tanh(x[0])
+        b = x[1] if len(x) == 2 else mp.mpf(0)
+        return (t + b) / ((1 + b * t) * (x[0] + b))
     if name.startswith("annular_fin"):
-        return fresh._annular_o(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
+        if x[0] == x[1]:
+            return mp.mpf(1)
+        return getattr(fresh, "_annular_o")(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
     if name == "corrected_fin_length":
         return sum(x)
     if name == "overall_surface_efficiency":
