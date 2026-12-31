@@ -203,7 +203,7 @@ def main() -> None:
     for bits in (64, 32):
         cast = np.float64 if bits == 64 else np.float32
         for entry in specs():
-            module, name, ranges, digest = entry
+            _module, name, _ranges, _digest = entry
             variant, base = base_inputs(name, points)
             variants = original[name].variants if name in original else [variant]
             if name == "zukauskas_row_correction":
@@ -339,13 +339,13 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
         else (fn.args if fn else argument_names(name))
     )
     bad = domain_error(g, fields, a)
+    if name == "inclined_plate_gravity" and not bad and math.cos(a[1]) <= 1e-12:
+        bad = "angle"
     if bad:
         return [f"InvalidInput:{bad}", "-", "-", "-"]
     if method_has_no_value(context, name, variant, a, cast):
         return ["NoValue", "-", "-", "-"]
     if name == "inclined_plate_gravity":
-        if math.cos(a[1]) <= 1e-12:
-            return ["InvalidInput:angle", "-", "-", "-"]
         value = mp.mpf(a[0]) * mp.cos(a[1])
     elif name == "zukauskas_row_correction":
         if a[0] == 0:
@@ -387,9 +387,19 @@ def method_has_no_value(
         with g.np.errstate(all="ignore"):
             value = g.M.mirror(name, cast, variant, *map(cast, a))
         return not (g.np.isfinite(value) and value > 0)
-    if name.startswith("annular_fin") and a[0] < float(g.np.finfo(cast).tiny):
-        return True
-    return False
+    return name.startswith("annular_fin") and a[0] < float(g.np.finfo(cast).tiny)
+
+
+def annular_value(mp: object, x: list) -> object:
+    """Evaluate the annular Bessel boundary solution and its surface balance."""
+    inner, outer = x[:2]
+    tip = x[2] if len(x) > 2 else mp.mpf(0)
+    c = mp.besselk(1, outer) - tip * mp.besselk(0, outer)
+    d = mp.besseli(1, outer) + tip * mp.besseli(0, outer)
+    slope = (d * mp.besselk(1, inner) - c * mp.besseli(1, inner)) / (
+        d * mp.besselk(0, inner) + c * mp.besseli(0, inner)
+    )
+    return inner * slope / ((outer**2 - inner**2) / 2 + tip * outer)
 
 
 def fin_value(fresh: object, mp: object, name: str, x: list) -> object:
@@ -397,7 +407,7 @@ def fin_value(fresh: object, mp: object, name: str, x: list) -> object:
     if x[0] == 0 or (name.startswith("annular") and x[0] == x[1]):
         return mp.mpf(1)
     if name.startswith("annular"):
-        return getattr(fresh, "_annular_o")(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
+        return annular_value(mp, x)
     t = mp.tanh(x[0])
     b = x[1] if len(x) == 2 else mp.mpf(0)
     return (t + b) / ((1 + b * t) * (x[0] + b))
