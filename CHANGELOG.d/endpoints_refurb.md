@@ -1,0 +1,1 @@
+- Simplify endpoint generator loops and case appends; preserve exact NumPy-to-mpmath scalar conversion with `item()`.
