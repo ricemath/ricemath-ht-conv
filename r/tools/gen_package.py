@@ -295,6 +295,10 @@ SEXP ricemath_htconv_call(SEXP name, SEXP args, SEXP use_f32) {{
     return R_NilValue;
 }}
 
+SEXP ricemath_htconv_zuber_large_plate_constant(void) {{
+    return Rf_ScalarReal(rm_htconv_zuber_large_plate_constant());
+}}
+
 SEXP ricemath_htconv_version(void) {{
     const char *text = rm_htconv_version();
     SEXP out = PROTECT(Rf_allocVector(STRSXP, 1));
@@ -330,6 +334,7 @@ static const R_CallMethodDef CALL_METHODS[] = {{
     {{"ricemath_htconv_propagate", (DL_FUNC) &ricemath_htconv_propagate, 6}},
     {{"ricemath_htconv_has_propagate", (DL_FUNC) &ricemath_htconv_has_propagate, 1}},
     {{"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3}},
+    {{"ricemath_htconv_zuber_large_plate_constant", (DL_FUNC) &ricemath_htconv_zuber_large_plate_constant, 0}},
     {{"ricemath_htconv_version", (DL_FUNC) &ricemath_htconv_version, 0}},
     {{"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1}},
     {{"ricemath_htconv_error_kind_name", (DL_FUNC) &ricemath_htconv_error_kind_name, 1}},
@@ -509,6 +514,10 @@ print.htconv_estimate <- function(x, ...) {{
   invisible(x)
 }}
 
+zuber_large_plate_constant <- function() {{
+  .Call("ricemath_htconv_zuber_large_plate_constant", PACKAGE = "ricemath.htconv")
+}}
+
 htconv_version <- function() {{
   .Call("ricemath_htconv_version", PACKAGE = "ricemath.htconv")
 }}
@@ -654,6 +663,7 @@ def emit_readme(functions: list[dict], sections: str, plain: dict[str, str]) -> 
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     documented = {fn["name"] for fn in functions}
+    documented.add("zuber_large_plate_constant")
     absent = sorted(public_names() - documented)
     # A public name with no canonical paragraph still has to be named.
     for name in absent:
@@ -764,6 +774,12 @@ A range flag names the first input outside the range for which the formula is in
 `NULL` means every input is inside that range.
 The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, """
 f"""`st_over_sl`, `pe`, `gz`, and `other`.
+
+### zuber_large_plate_constant
+
+**Call:** `zuber_large_plate_constant()`. Takes no arguments and returns a single
+double-precision number from the C library: the large flat plate Zuber constant.
+Give this result as the constant of `zuber_critical_heat_flux`.
 
 {sections}
 Not in this language: {", ".join(absent)}
@@ -1308,6 +1324,13 @@ The source folder is \url{https://github.com/ricemath/ricemath-ht-conv/tree/main
 }
 """
     )
+    write(PKG / "man" / "zuber_large_plate_constant.Rd", r"""\name{zuber_large_plate_constant}
+\alias{zuber_large_plate_constant}
+\title{Large flat plate Zuber constant}
+\description{Returns the large flat plate constant from the C library for use with Zuber critical heat flux.}
+\usage{zuber_large_plate_constant()}
+\value{One double-precision number.}
+""")
     for fn in functions:
         write(PKG / "man" / f"{fn['name']}.Rd", emit_rd(fn, plain[fn["name"]]))
     write(PKG / "README.md", emit_readme(functions, sections, plain))

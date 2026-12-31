@@ -304,7 +304,7 @@ whitaker_sphere_nusselt_f32_u: ada cobol csharp excel excel-xll go java matlab p
 whitaker_sphere_nusselt_propagate: ada excel excel-xll matlab perl r wasm
 whitaker_sphere_nusselt_u: ada cobol csharp java matlab perl r wasm
 zuber_critical_heat_flux_f32: ada excel excel-xll go matlab
-zuber_large_plate_constant: excel excel-xll r wasm
+zuber_large_plate_constant: excel excel-xll wasm
 zuber_large_plate_constant_f32: ada excel excel-xll go matlab r wasm
 zukauskas_cylinder_nusselt_f32: ada excel excel-xll matlab
 zukauskas_cylinder_nusselt_f32_propagate: ada cobol csharp excel excel-xll go java matlab perl r wasm
