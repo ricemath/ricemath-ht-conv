@@ -129,7 +129,7 @@ def generate() -> str:
                 fail(number, line)
             name, _kind, value = match.groups()
             result.append(f"#define {name} {value} /* {' '.join(docs)} */\n")
-        elif line.startswith("pub struct RmHtconv"):
+        elif line.startswith(("pub struct RmHtconv", "pub struct RmRatio")):
             result.append(structs(lines, number, line))
         elif 'extern "C" fn' in line:
             result.append(fixed(line, number, " ".join(docs)))

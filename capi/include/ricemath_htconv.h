@@ -30,6 +30,7 @@ extern "C" {
 #define RM_HTCONV_RANGE_OTHER 255 /* Range code: a name that this table does not know. */
 typedef struct rm_htconv_estimate { double value; int32_t out_of_range; } rm_htconv_estimate;
 typedef struct rm_htconv_estimate_f32 { float value; int32_t out_of_range; } rm_htconv_estimate_f32;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 #define RM_HTCONV_DETAIL_EXPECTED 1 /* The `expected` member is valid. */
 #define RM_HTCONV_DETAIL_FOUND 2 /* The `found` member is valid. */
 #define RM_HTCONV_DETAIL_INDEX 4 /* The `index` member is valid. */
