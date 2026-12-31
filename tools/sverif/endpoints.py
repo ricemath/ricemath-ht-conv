@@ -524,6 +524,8 @@ def field_invalid(field: str, x: float, a: list[float]) -> bool:
         "area_over_perimeter",
         "fin_efficiency",
         "fin_area",
+        "nu_forced",
+        "nu_natural",
     }
     if not math.isfinite(x):
         return True
@@ -534,19 +536,25 @@ def field_invalid(field: str, x: float, a: list[float]) -> bool:
         "fin_efficiency": x > 1,
         "xi_over_x": x >= 1,
         "outer_mr": x < a[0],
-        "fin_area": x > (a[2] if len(a) > 2 else math.inf),
     }
     return extra.get(field, False)
 
 
-def domain_error(g: object, fields: list[str], a: list[float]) -> str | None:
+def domain_error(g: object, fields: list[str], a: list[float], name: str) -> str | None:
     """Find the first invalid field using spec rules, before formula evaluation."""
     for field, x in zip(fields, a, strict=True):
+        if (
+            (field == "ra" and name.startswith(("popiel", "kuehn")))
+            or (field == "length" and name != "corrected_fin_length")
+        ) and x == 0:
+            return field
         invalid = (
             not g.rule_ok(g.RULES[field], x) if field in g.RULES else field_invalid(field, x, a)
         )
         if invalid:
             return field
+    if name == "overall_surface_efficiency" and a[1] > a[2]:
+        return "fin_area"
     return None
 
 
@@ -572,7 +580,7 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
         if name == "zukauskas_row_correction"
         else (fn.args if fn else argument_names(name))
     )
-    bad = domain_error(g, fields, a)
+    bad = domain_error(g, fields, a, name)
     bad = angle_error(name, a, bad)
     if name == "tube_bank_max_velocity_ratio":
         bad = bad or g.Gen(g.Typ(cast)).domain_error(fn, variant, a)
@@ -759,6 +767,8 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
         return sum(x)
     if name == "overall_surface_efficiency":
         return 1 - x[1] / x[2] * (1 - x[0])
+    if name == "mixed_convection_nusselt" and x[0] == 0:
+        return x[1]
     if name == "film_reynolds_number":
         return 4 * x[0] / x[1]
     if name == "condensate_flow_per_width":
