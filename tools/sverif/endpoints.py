@@ -272,6 +272,32 @@ def function_rows(
                 "-",
             ]
         )
+    if name != "zukauskas_row_correction":
+        special = {
+            "negative-zero": -0.0,
+            "negative": -1.0,
+            "nan": math.nan,
+            "infinity": math.inf,
+            "negative-infinity": -math.inf,
+            "min-normal": float(context[0].np.finfo(cast).tiny),
+            "max": np_max(cast),
+        }
+        for arg in range(len(fields)):
+            for label, value in special.items():
+                a = [float(cast(x)) for x in base]
+                a[arg] = value
+                rows.append(
+                    [
+                        module,
+                        name,
+                        str(bits),
+                        f"special:{arg}:{label}",
+                        digest,
+                        variant,
+                        ";".join(map(repr, a)),
+                        *evaluate(context, name, variant, a, cast),
+                    ]
+                )
     for arg, bounds in ranges.items():
         for bound in bounds:
             for side in (-1, 0, 1):
@@ -627,7 +653,9 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
         group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
         return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
     functions = {f.name: f for f in g.FUNCS}
-    if name not in functions and any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
+    if name not in functions and any(
+        0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a
+    ):
         mirrored = extension_mirror(g.np, name, variant, a, cast)
         if mirrored is not None:
             return mp.mpf(float(mirrored))
@@ -635,7 +663,7 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
         with g.np.errstate(all="ignore"):
             return (
                 mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
-                if any(0 < x < float(g.np.finfo(cast).tiny) for x in a)
+                if any(0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a)
                 else functions[name].o(variant, *map(mp.mpf, a))
             )
     return extension_value(fresh, mp, name, variant, a)
@@ -716,7 +744,7 @@ def phase_value(g: object, name: str, variant: str, a: list[float], cast: object
     """Evaluate the spec's phase-change formulas independently, including typed underflow."""
     mp = g.mp
     fluid = list(map(mp.mpf, variant.split(";")))
-    if any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
+    if any(0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a):
         with g.np.errstate(all="ignore"):
             return mp.mpf(
                 float(phase_mirror(g.np, name, list(map(cast, fluid)), list(map(cast, a))))
@@ -790,7 +818,11 @@ def method_has_no_value(
     """Classify explicit nonrepresentable intermediate results, using the independent mirror."""
     g, _ = context
     original = {f.name for f in g.FUNCS}
-    if name in original and any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
+    if (
+        name in original
+        and name != "zukauskas_row_correction"
+        and any(0 < x <= float(g.np.finfo(cast).tiny) or x >= np_max(cast) for x in a)
+    ):
         with g.np.errstate(all="ignore"):
             value = g.M.mirror(name, cast, variant, *map(cast, a))
         return not (g.np.isfinite(value) and value > 0)
