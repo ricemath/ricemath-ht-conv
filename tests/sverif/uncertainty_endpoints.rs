@@ -5,7 +5,7 @@ use ricemath_ht_conv::{
 };
 use ricemath_ht_conv::{
     cylinder_sphere::*, enclosure::*, fin::*, flat_plate::*, horizontal_plate::*,
-    internal_laminar::*, natural_external::*, tube_bank::*,
+    internal_laminar::*, internal_turbulent::*, natural_external::*, tube_bank::*,
 };
 
 type Out<T> = Result<Uncertain<T>, UncertainError>;
@@ -54,6 +54,9 @@ fn call<T: Float + MeasuredFloat>(name: &str, variant: &str, a: &[Measured<T>]) 
         "churchill_sphere_natural_nusselt" => churchill_sphere_natural_nusselt_u(a[0], a[1]),
         "unheated_start_laminar_factor" => unheated_start_laminar_factor_u(a[0]),
         "unheated_start_turbulent_factor" => unheated_start_turbulent_factor_u(a[0]),
+        "seban_shimazaki_nusselt" => seban_shimazaki_nusselt_u(a[0]),
+        "skupinski_nusselt" => skupinski_nusselt_u(a[0]),
+        "lyon_nusselt" => lyon_nusselt_u(a[0]),
         _ => panic!("no uncertainty dispatch for {name}"),
     }
 }

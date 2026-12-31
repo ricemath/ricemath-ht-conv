@@ -478,6 +478,10 @@ def uncertainty_cases() -> list[tuple]:
         )
     )
     cases.extend(
+        (name, "-", [0], [1e-5], "Unavailable", "pe")
+        for name in ("seban_shimazaki_nusselt", "skupinski_nusselt", "lyon_nusselt")
+    )
+    cases.extend(
         (name, "-", [0], [1e-5], "Unavailable", "xi_over_x")
         for name in ("unheated_start_laminar_factor", "unheated_start_turbulent_factor")
     )
