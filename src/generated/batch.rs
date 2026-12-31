@@ -59,6 +59,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn flat_plate_laminar_local_nusselt_batch_forms() {
+        assert_eq!(flat_plate_laminar_local_nusselt_batch_ratio(&[10_000_i64, 20_000_i64], &[(7, 10), (1, 1)], &mut out, &mut [0.0; 64]), super::super::flat_plate_laminar_local_nusselt_batch(&[10_000.0, 20_000.0], &[0.7, 1.0], &mut out));
+        let big = flat_plate_laminar_local_nusselt_batch_ratio(&[9_007_199_254_740_993_i64, 20_000_i64], &[(7, 10), (1, 1)], &mut out, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
     fn richardson_number_batch_forms() {
         assert_eq!(richardson_number_batch_ratio(&[1_000_000_i64], &[1_000_i64], &mut out, &mut [0.0; 64]), super::super::richardson_number_batch(&[1_000_000.0], &[1_000.0], &mut out));
         let big = richardson_number_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_i64], &mut out, &mut [0.0; 64]);
