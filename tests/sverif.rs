@@ -2065,3 +2065,19 @@ fn shared_api_both_precisions() {
         assert!(source.contains("#[non_exhaustive]"));
     }
 }
+
+/// Given each assertion and data row, its used bound must fit its own source.
+#[test]
+fn assertion_bounds_do_not_exceed_their_sources() {
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/assertion_bounds.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
