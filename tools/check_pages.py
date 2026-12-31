@@ -329,7 +329,8 @@ def self_test_measured() -> None:
     assert check_measured_forms("### extra\n`extra_u`\n", public) == ({"extra_u"}, [])
     measured, faults = check_measured_forms("### extra\nNo link.\n", public)
     assert measured == {"extra_u"}
-    assert len(faults) == 1 and "extra_u" in faults[0]
+    assert len(faults) == 1
+    assert "extra_u" in faults[0]
     assert not check_coverage("Not in this language: extra, orphan_u.", "l.md",
                               sorted(public - measured), {})
 
