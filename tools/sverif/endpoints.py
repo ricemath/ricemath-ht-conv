@@ -601,6 +601,8 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     """Evaluate the independent formula, retaining stated typed operations at a singularity."""
     g, fresh = context
     mp = g.mp
+    if ";" in variant:
+        return phase_value(g, name, variant, a, cast)
     simple = {
         "inclined_plate_gravity": lambda: mp.mpf(a[0]) * mp.cos(a[1]),
         "shah_entry_mean_nusselt_t": lambda: shah_value(mp, a, cast),
@@ -640,6 +642,64 @@ def shah_value(mp: object, a: list[float], cast: object) -> object:
     return mp.mpf("3.657") + mp.mpf(".0499") * gz
 
 
+def phase_value(g: object, name: str, variant: str, a: list[float], cast: object) -> object:
+    """Evaluate the spec's phase-change formulas independently, including typed underflow."""
+    mp = g.mp
+    fluid = list(map(mp.mpf, variant.split(";")))
+    if any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
+        with g.np.errstate(all="ignore"):
+            return mp.mpf(
+                float(phase_mirror(g.np, name, list(map(cast, fluid)), list(map(cast, a))))
+            )
+    return phase_formula(mp, name, fluid, list(map(mp.mpf, a)))
+
+
+def phase_formula(mp: object, name: str, fluid: list, a: list) -> object:
+    """Use the documented boiling and film balances with decimal-exact constants."""
+    rl, rv, ml, kl, cp, hfg, st = fluid
+    pr = cp * ml / kl
+    if name.startswith("rohsenow"):
+        g, csf, n, value = a
+        factor = ml * hfg * mp.sqrt(g * (rl - rv) / st)
+        scale = cp / (csf * hfg * pr**n)
+        return (
+            factor * (scale * value) ** 3
+            if name.endswith("flux")
+            else mp.cbrt(value / factor) / scale
+        )
+    if name == "zuber_critical_heat_flux":
+        return a[1] * hfg * mp.sqrt(rv) * mp.root(st * a[0] * (rl - rv), 4)
+    d = mp.root(4 * ml * kl * a[2] * a[1] / (a[0] * rl * (rl - rv) * hfg), 4)
+    return {
+        "nusselt_film_thickness": d,
+        "nusselt_film_local_coefficient": kl / d,
+        "nusselt_film_condensation_plate": mp.mpf(4) / 3 * kl / d,
+    }[name]
+
+
+def phase_mirror(np: object, name: str, f: list, a: list) -> object:
+    """Apply the stated operation order in the caller type at subnormal inputs."""
+    rl, rv, ml, kl, cp, hfg, st = f
+    cast = type(rl)
+    drho = rl - rv
+    if name.startswith("rohsenow"):
+        gravity, csf, exponent, value = a
+        factor = ml * hfg * np.sqrt(gravity * drho / st)
+        pr = cp * ml / kl
+        scale = cp / (csf * hfg * np.power(pr, exponent))
+        x = scale * value
+        return factor * x * x * x if name.endswith("flux") else np.cbrt(value / factor) / scale
+    if name == "zuber_critical_heat_flux":
+        return a[1] * hfg * np.sqrt(rv) * np.sqrt(np.sqrt(st * a[0] * drho))
+    scale = cast(4) * ml * kl * a[2] / (a[0] * rl * drho * hfg)
+    d = np.sqrt(np.sqrt(scale * a[1]))
+    return {
+        "nusselt_film_thickness": d,
+        "nusselt_film_local_coefficient": kl / d,
+        "nusselt_film_condensation_plate": cast(4 / 3) * (kl / d),
+    }[name]
+
+
 def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
     """Apply positive finite output rules, retaining the documented zero-valued helpers."""
     zero_allowed = name in {"corrected_fin_length", "overall_surface_efficiency"}
@@ -647,7 +707,10 @@ def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
         not mp.isfinite(value)
         or value > np_max(cast)
         or value < 0
-        or (value == 0 and not zero_allowed)
+        or (
+            value <= (mp.mpf(2) ** (-150 if cast.__name__ == "float32" else -1075))
+            and not zero_allowed
+        )
     )
 
 
@@ -698,6 +761,8 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
         return 1 - x[1] / x[2] * (1 - x[0])
     if name == "film_reynolds_number":
         return 4 * x[0] / x[1]
+    if name == "condensate_flow_per_width":
+        return x[0] * x[1] * x[2] / x[3]
     return fresh.extra_oracle(mp, name, variant, x)
 
 
