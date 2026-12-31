@@ -1,0 +1,7 @@
+HTCONV-NUMBER-FORMS-TOOL: the tool that writes the f32 and ratio forms, and its gate step
+
+Add tools/gen_number_forms.py (sha256 as the task text), its gate step
+tools/gate.d/12-number-forms.sh, the AGENTS.md section "Number forms" and a CHANGELOG part.
+The repository has no list yet, so --check exits 0 with no module listed.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
