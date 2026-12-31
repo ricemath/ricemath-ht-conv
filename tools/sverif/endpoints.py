@@ -98,16 +98,18 @@ def inventory() -> list[str]:
             result.extend(f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}" for bound in bounds)
         for i, _ in enumerate(argument_names(name)):
             result.append(f"{module}\t{name}\tfirst-invalid\t{i}\t{digest}")
-            for label in (
-                "negative-zero",
-                "negative",
-                "nan",
-                "infinity",
-                "negative-infinity",
-                "min-normal",
-                "max",
-            ):
-                result.append(f"{module}\t{name}\tcase\tspecial:{i}:{label}\t{digest}")
+            result.extend(
+                f"{module}\t{name}\tcase\tspecial:{i}:{label}\t{digest}"
+                for label in (
+                    "negative-zero",
+                    "negative",
+                    "nan",
+                    "infinity",
+                    "negative-infinity",
+                    "min-normal",
+                    "max",
+                )
+            )
     metadata = {name: (module, digest) for module, name, _, digest in specs()}
     for index, (name, _variant, _values, _sds, _outcome, field) in enumerate(uncertainty_cases()):
         module, digest = metadata[name]
@@ -212,7 +214,7 @@ def main() -> None:
         f"# generator: tools/sverif/endpoints.py 1.0; Python {sys.version.split()[0]}; "
         f"mpmath {mp.__version__} 70 digits; numpy {np.__version__}; date 2026-12-31\n"
         "# TSV: module, function, bits, spec sha256, then case columns separated internally by |.\n"
-        "# Cases: key|variant|inputs|error-or-flag|O-or-typed-mirror|scale|k; k=16, no widened bound.\n"
+        "# Cases: key|variant|inputs|error-or-flag|O-or-typed-mirror|scale|k; k=16.\n"
     )
     grouped = {}
     for module, name, bits, key, digest, *case in rows:
