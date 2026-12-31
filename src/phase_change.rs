@@ -670,7 +670,7 @@ fn analytic_uncertain<T: Float, const N: usize>(
     plain: impl Fn([f64; N]) -> Result<Estimate<f64>, Error>,
     gradient: impl Fn(&[f64; N]) -> [f64; N],
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(crate::uncertain::engine(
+    let output = crate::uncertain::engine(
         est,
         names,
         &inputs.map(|v| v.value()),
@@ -680,7 +680,13 @@ fn analytic_uncertain<T: Float, const N: usize>(
         &plain,
         &|x, _| Ok(Analysis::single(gradient(x))),
     )?
-    .output)
+    .output;
+    if !output.std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "standard deviation is not representable in the result type",
+        }));
+    }
+    Ok(output)
 }
 
 /// Independent first-order uncertainty of [`rohsenow_heat_flux`].

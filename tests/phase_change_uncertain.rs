@@ -83,7 +83,12 @@ fn check<const N: usize>(
         let expected = (value * derivative * sd).abs();
         assert_eq!(out.value.to_bits(), value.to_bits());
         assert!(
-            (out.std_dev - expected).abs() <= 1e-6 * expected.max(value.abs() * 1e-3),
+            (out.std_dev - expected).abs()
+                <= if expected > 0.0 {
+                    1e-6 * expected
+                } else {
+                    1e-12 * value.abs()
+                },
             "input {i}: {} vs {expected}",
             out.std_dev
         );
@@ -346,4 +351,15 @@ fn f32_scalar_forms_preserve_native_plain_bits() {
             .value
             .to_bits()
     );
+}
+
+#[test]
+fn an_unrepresentable_f32_standard_deviation_is_unavailable() {
+    let flow = Measured::new(1.0_f32, 1e30).unwrap();
+    let viscosity = Measured::new(1e-20_f32, 0.0).unwrap();
+    assert!(film_reynolds_number(1.0_f32, 1e-20).is_ok());
+    assert!(matches!(
+        film_reynolds_number_u(flow, viscosity),
+        Err(UncertainError::Unavailable(_))
+    ));
 }
