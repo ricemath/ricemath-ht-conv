@@ -81,7 +81,7 @@ fn number_types_docs_name_all_public_forms_and_rounding() {
     let readme = include_str!("../README.md");
     let page = include_str!("../docs/pages/functions.md");
     for text in [readme, page] {
-        assert!(text.contains("`name` takes `f64`"));
+        assert!(text.contains("Each function `name` takes `f64`"));
         assert!(text.contains("`name_f32` takes `f32` and rounds one time"));
         assert!(text.contains("`name_u` takes measured numbers"));
         assert!(text.contains("`name_ratio` takes integers and exact ratios"));
