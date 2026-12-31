@@ -1,0 +1,2 @@
+- Film thickness, local coefficient and plate condensation now report invalid x/length before delta_t, while retaining fluid/gravity precedence and unchanged valid-input arithmetic. The Go port follows the same order.
+- Correct the tube-bank velocity signature's parameter spelling in its spec and mark the unread phase-change citation as read:none. Add signature, citation, method-link, bit-preservation and uncertainty-jump checks; document the remaining verification gaps without assigning a grade.
