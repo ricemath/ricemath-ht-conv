@@ -125,7 +125,6 @@ static XLOPER12 *invoke(FARPROC address, const double *source, size_t capacity, 
     if (count == 0) {
         Call0 call; memcpy((void *)&call, (const void *)&address, sizeof call); return call();
     }
-    if (source == NULL) { return NULL; }
     double a[11];
     if (count > capacity || count > 11) { return NULL; }
     for (size_t k = 0; k < 11; ++k) { a[k] = (k < count) ? source[k] : 0.0; }
@@ -646,7 +645,7 @@ static void measured_replay(HMODULE library) {
     for (size_t i = 0; i < 3; ++i) { invalid(invoke_u(address, bad[i], 4)); }
 }
 
-#include "scalars.c"
+#include "scalars.h"
 
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }

@@ -9,8 +9,8 @@ per session to avoid name collisions.
 ## Functions
 
 The table lists every registered UDF in argument order and its f64 entry point in [the C
-library](c-api.md). Numeric results are Excel doubles; `HTCONV.VERSION()` returns text; range flags are not exposed. Check the core validity
-ranges: extrapolations remain numbers.
+library](c-api.md). Numeric results are Excel doubles; `HTCONV.VERSION()` returns text.
+Range flags are not exposed. Check the core validity ranges: extrapolations remain numbers.
 
 All arguments and results have unit 1 (dimensionless), except `width`, `height` and the result of
 `RECTANGULAR_HYDRAULIC_DIAMETER`, which use the same length unit. `length`, `area_over_perimeter` and the result of
@@ -157,7 +157,7 @@ HTCONV.COLBURN_NUSSELT(-1,0.7) = #NUM!
 
 ## Boiling and film condensation
 
-These functions take 2 to 11 numbers. All units are SI, and the caller gives the fluid properties; no
+The correlations take 2 to 11 numbers; the constant takes no arguments. All units are SI, and the caller gives the fluid properties; no
 property table is built in. The inputs `rl, rv, ml, kl, cpl, hfg, st, g` are the liquid density, the
 vapour density, the liquid viscosity, the liquid conductivity, the liquid specific heat, the latent
 heat, the surface tension and the gravity. An input outside the stated limits gives #NUM!.

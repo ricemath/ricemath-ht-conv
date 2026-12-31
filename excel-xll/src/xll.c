@@ -132,11 +132,7 @@ static XLOPER12 *text0(const char *(*function)(void)) {
 #undef E3
 #undef E4
 #undef E9
-#undef R0
-#undef T0
 #undef E10
-#undef R0
-#undef T0
 #undef E11
 #undef D3
 #undef M4
@@ -180,11 +176,7 @@ static const struct { const char *procedure, *types, *name, *help; } rows[] = {
 #undef E3
 #undef E4
 #undef E9
-#undef R0
-#undef T0
 #undef E10
-#undef R0
-#undef T0
 #undef E11
 #undef D3
 #undef M4
