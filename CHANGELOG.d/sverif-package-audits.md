@@ -1,0 +1,1 @@
+- Keep signature, citation and method-link audits in the repository documentation test target so the unpacked crate tests compile without repository-only files.

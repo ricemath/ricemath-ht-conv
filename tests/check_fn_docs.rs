@@ -108,3 +108,113 @@ fn fails_when_there_is_no_public_function() {
     };
     assert!(!ok, "{out}");
 }
+
+// Repository audits read specs and method pages excluded from the crate package.
+fn signature_tokens(text: &str) -> String {
+    text.chars()
+        .filter(|c| !c.is_whitespace() && *c != ',')
+        .collect()
+}
+
+/// D1.1-D1.19: compare every declared signature with its module, including argument names/order.
+#[test]
+fn spec_signatures_match_public_declarations() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut total = 0;
+    for entry in std::fs::read_dir(root.join("spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "yaml") {
+            continue;
+        }
+        let spec = std::fs::read_to_string(&path).unwrap();
+        let module = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("module: "))
+            .unwrap();
+        let source =
+            std::fs::read_to_string(root.join("src").join(format!("{module}.rs"))).unwrap();
+        let mut count = 0;
+        for declaration in spec
+            .lines()
+            .map(str::trim)
+            .filter(|l| l.starts_with("pub fn "))
+        {
+            let name = declaration
+                .strip_prefix("pub fn ")
+                .unwrap()
+                .split('<')
+                .next()
+                .unwrap();
+            let marker = format!("\npub fn {name}<");
+            let (_, tail) = source
+                .split_once(&marker)
+                .unwrap_or_else(|| panic!("{}: missing {name}", path.display()));
+            let actual = format!("{marker}{}", tail.split('{').next().unwrap());
+            assert_eq!(
+                signature_tokens(&actual),
+                signature_tokens(declaration),
+                "{}: {name}",
+                path.display()
+            );
+            count += 1;
+        }
+        if module != "bessel_mod" {
+            let listed = spec
+                .lines()
+                .find_map(|l| l.strip_prefix("functions: ["))
+                .unwrap();
+            assert_eq!(
+                count,
+                listed.trim_end_matches(']').split(',').count(),
+                "{}",
+                path.display()
+            );
+        }
+        total += count;
+    }
+    assert!(total >= 70, "only {total} signatures audited");
+    assert_ne!(
+        signature_tokens("fn f(x:T,y:T)"),
+        signature_tokens("fn f(y:T,x:T)")
+    );
+}
+
+/// D6.8: a citation explicitly described as unread cannot claim a reading through another work.
+#[test]
+fn unread_citations_do_not_claim_a_reading() {
+    for spec in [
+        include_str!("../spec/fin.yaml"),
+        include_str!("../spec/phase_change.yaml"),
+    ] {
+        for citation in spec.split("  - source:").skip(1) {
+            let citation = citation.split("\nvalidation:").next().unwrap();
+            if citation.contains("source was not read") || citation.contains("read: none") {
+                assert!(citation.contains("read: none"), "{citation}");
+                assert!(citation.contains("locator: \"missing\""), "{citation}");
+            }
+        }
+    }
+}
+
+/// D6.9: rustdoc links to the new method pages resolve to actual headings.
+#[test]
+fn new_family_method_links_resolve() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut checked = 0;
+    for module in ["fin", "phase_change", "batch", "uncertain"] {
+        assert!(root.join(format!("docs/methods/{module}.md")).is_file());
+        let source = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
+        for link in source.split("docs/methods/").skip(1) {
+            let target = link.split([')', ']', ' ']).next().unwrap();
+            let (file, anchor) = target.split_once('#').unwrap();
+            let page = std::fs::read_to_string(root.join("docs/methods").join(file)).unwrap();
+            assert!(
+                page.lines().any(|l| l.strip_prefix("## ") == Some(anchor)),
+                "{target}"
+            );
+            checked += 1;
+        }
+    }
+    assert!(checked >= 18, "only {checked} method links");
+}
+

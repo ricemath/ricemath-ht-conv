@@ -74,30 +74,32 @@ limits explicitly instead of promoting incomplete audits to passes.
 ### Statement ledger
 
 Commands below use `nice -n 10`, Cargo `--offline --locked -j 2`, and named test targets.
-`S` means `cargo test --test sverif` with those options. The full gate is reserved for factory
+`S` means `cargo test --test sverif` with those options.
+`R` means `cargo test --test check_fn_docs`; repository-only signature, citation and method-link
+audits live there because their specs and method pages are excluded from the crate package. The full gate is reserved for factory
 validation by the session instruction; its result on this head is not claimed here.
 
 | Statement | Disposition | Proof or specific remaining limit |
 |---|---|---|
-| D1.1 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.2 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.3 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.4 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.5 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.6 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.7 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.8 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.9 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.10 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.11 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.12 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.13 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.14 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.15 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.16 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.17 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.18 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
-| D1.19 | repaired | S: `spec_signatures_match_public_declarations`, `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.1 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.2 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.3 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.4 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.5 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.6 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.7 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.8 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.9 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.10 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.11 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.12 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.13 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.14 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.15 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.16 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.17 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.18 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
+| D1.19 | repaired | R: `spec_signatures_match_public_declarations`; S: `fresh_points_f64/f32`; exact declarations and both-type consumers. |
 | D1.20 | repaired | S: `shared_api_both_precisions`, both fresh replays; public items, result operations, trait bounds and enum declarations. |
 | D1.22 | repaired | S: `shared_api_both_precisions`, both fresh replays; public items, result operations, trait bounds and enum declarations. |
 | D1.21 | partial | S: `shared_api_both_precisions` checks constants/operations and private seal; an external compile-fail probe remains unwritten. |
@@ -215,3 +217,13 @@ now-present pyo3 surface, and complete the per-item documentation and generator 
 statement in the ledger and every current regression. Source-dependent claims must remain unverified
 until permitted upstream documentation and packages are supplied. The continuation must run focused
 checks; the factory must run the full gate. No new grade follows from this repair record.
+
+### Package test repair (2026-12-31)
+
+Repaired the unpacked-crate compilation failure: `unread_citations_do_not_claim_a_reading`
+embedded two specs omitted from the package. The signature inventory and method-link audit also
+need repository-only files at runtime. All three checks now run unchanged in
+`tests/check_fn_docs.rs`, an existing repository-only target that the gate runs. No missing-file
+bypass or ignore was added. `tests/sverif.rs` retains the numerical and public-API probes.
+The unpacked package test is the regression: before this repair it cannot compile; after the
+repair it must run successfully with python3, node and git absent from PATH.

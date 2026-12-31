@@ -545,3 +545,12 @@ branch matrix, extension tuple exclusion, all endpoint cases, per-assertion tole
 fresh O parity through every binding, and semantic per-item documentation audit are not closed.
 The presence of python/pyo3 also makes the earlier absent-surface exclusion stale; it needs an
 inventory and replay. No unavailable X value, unwritten audit or unrun gate is counted as a pass.
+
+## Package audit repair (2026-12-31)
+
+The unpacked package failed to compile `tests/sverif.rs` because its new citation audit
+embedded specs excluded from the package. The new signature and method-link audits would
+also require excluded repository files at runtime. These three checks now belong to
+`tests/check_fn_docs.rs`, the existing repository-only documentation target. Their assertions
+are retained; the numerical verification target remains packaged. This is a packaging repair,
+not a new independent grade or a closure of the remaining F1 audits.
