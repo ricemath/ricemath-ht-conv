@@ -97,7 +97,7 @@ fn check<const N: usize>(
 #[test]
 fn rohsenow_forms_match_each_analytic_partial() {
     let x = [
-        958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.013, 1.3, 10.0,
+        958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.013, 1.3, 10.0,
     ];
     let [rl, rv, mu, k, cp, h, st, g, csf, n, dt] = x;
     let grad = [
@@ -147,7 +147,7 @@ fn rohsenow_forms_match_each_analytic_partial() {
 #[test]
 fn zuber_form_matches_each_analytic_partial() {
     let x = [
-        958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.1309,
+        958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.1309,
     ];
     let [rl, rv, _, _, _, h, st, g, c] = x;
     check(
@@ -177,7 +177,7 @@ fn zuber_form_matches_each_analytic_partial() {
 #[test]
 fn film_forms_match_each_analytic_partial() {
     let x = [
-        958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.2, 5.0,
+        958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.2, 5.0,
     ];
     let [rl, rv, mu, k, _, h, _, g, length, dt] = x;
     let grad = [

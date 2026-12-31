@@ -714,6 +714,11 @@ fn analytic_uncertain<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`rohsenow_heat_flux`].
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/phase_change_uncertain.md#rohsenow_heat_flux_u](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change_uncertain.md#rohsenow_heat_flux_u).
+/// - Status: complete.
 pub fn rohsenow_heat_flux_u<T: Float>(
     fluid: &Saturation<Measured<T>>,
     g: Measured<T>,
@@ -819,6 +824,11 @@ pub fn rohsenow_heat_flux_u<T: Float>(
 /// # See also
 ///
 /// [`rohsenow_excess_temperature`].
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/phase_change_uncertain.md#rohsenow_excess_temperature_u](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change_uncertain.md#rohsenow_excess_temperature_u).
+/// - Status: complete.
 pub fn rohsenow_excess_temperature_u<T: Float>(
     fluid: &Saturation<Measured<T>>,
     g: Measured<T>,

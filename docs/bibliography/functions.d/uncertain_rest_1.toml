@@ -1,10 +1,14 @@
 ["rohsenow_heat_flux_u"]
-kind = "same-as"
-of = "rohsenow_heat_flux"
+kind = "derived"
+method = "docs/methods/phase_change_uncertain.md#rohsenow_heat_flux_u"
+derivation = true
+note = "Propagation of the implemented plain formula; the source differences documented for rohsenow_heat_flux remain applicable."
 
 ["rohsenow_excess_temperature_u"]
-kind = "same-as"
-of = "rohsenow_excess_temperature"
+kind = "derived"
+method = "docs/methods/phase_change_uncertain.md#rohsenow_excess_temperature_u"
+derivation = true
+note = "Propagation of the implemented plain formula; the source differences documented for rohsenow_excess_temperature remain applicable."
 
 ["zuber_critical_heat_flux_u"]
 kind = "same-as"
