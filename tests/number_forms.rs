@@ -2,7 +2,7 @@
 
 mod tool_present;
 
-use ricemath_ht_conv::{ExactNumber, Fraction, colburn_nusselt};
+use ricemath_ht_conv::{ExactNumber, Fraction, internal_classic::colburn_nusselt_ratio};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,7 +20,6 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
         Fraction::new(1, 3).and_then(Fraction::to_float)
     );
     assert_eq!((1, 0).to_f64(), None);
-    use ricemath_ht_conv::internal_classic::colburn_nusselt_ratio;
     assert!(colburn_nusselt_ratio(10_000_i64, 1_i64).is_ok());
     assert!(colburn_nusselt_ratio(9_007_199_254_740_993_i64, 1_i64).is_err());
 }
