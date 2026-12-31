@@ -56,6 +56,12 @@ func makePlainTable() -> [String: PlainEntry] {
     table["colebrook_friction_factor"] = PlainEntry(numeric: 2, discrete: 0,
         f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try colebrookFrictionFactor(re: Double(d[0]), relRoughness: Double(d[1])); return (Double(r.value), r.outOfRange) },
         f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try colebrookFrictionFactor(re: Float(d[0]), relRoughness: Float(d[1])); return (Double(r.value), r.outOfRange) })
+    table["concentric_cylinders_conductivity_ratio"] = PlainEntry(numeric: 3, discrete: 0,
+        f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try concentricCylindersConductivityRatio(ra: Double(d[0]), pr: Double(d[1]), diameterRatio: Double(d[2])); return (Double(r.value), r.outOfRange) },
+        f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try concentricCylindersConductivityRatio(ra: Float(d[0]), pr: Float(d[1]), diameterRatio: Float(d[2])); return (Double(r.value), r.outOfRange) })
+    table["concentric_spheres_conductivity_ratio"] = PlainEntry(numeric: 3, discrete: 0,
+        f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try concentricSpheresConductivityRatio(ra: Double(d[0]), pr: Double(d[1]), diameterRatio: Double(d[2])); return (Double(r.value), r.outOfRange) },
+        f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try concentricSpheresConductivityRatio(ra: Float(d[0]), pr: Float(d[1]), diameterRatio: Float(d[2])); return (Double(r.value), r.outOfRange) })
     table["condensate_flow_per_width"] = PlainEntry(numeric: 4, discrete: 0,
         f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try condensateFlowPerWidth(meanCoefficient: Double(d[0]), deltaT: Double(d[1]), length: Double(d[2]), latentHeat: Double(d[3])); return (Double(r.value), r.outOfRange) },
         f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try condensateFlowPerWidth(meanCoefficient: Float(d[0]), deltaT: Float(d[1]), length: Float(d[2]), latentHeat: Float(d[3])); return (Double(r.value), r.outOfRange) })
@@ -200,6 +206,9 @@ func makePlainTable() -> [String: PlainEntry] {
     table["swamee_jain_friction_factor"] = PlainEntry(numeric: 2, discrete: 0,
         f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try swameeJainFrictionFactor(re: Double(d[0]), relRoughness: Double(d[1])); return (Double(r.value), r.outOfRange) },
         f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try swameeJainFrictionFactor(re: Float(d[0]), relRoughness: Float(d[1])); return (Double(r.value), r.outOfRange) })
+    table["tube_bank_max_velocity_ratio"] = PlainEntry(numeric: 2, discrete: 1,
+        f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try tubeBankMaxVelocityRatio(layout: Int32(i[0]), stOverD: Double(d[0]), slOverD: Double(d[1])); return (Double(r.value), r.outOfRange) },
+        f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try tubeBankMaxVelocityRatio(layout: Int32(i[0]), stOverD: Float(d[0]), slOverD: Float(d[1])); return (Double(r.value), r.outOfRange) })
     table["unheated_start_laminar_factor"] = PlainEntry(numeric: 1, discrete: 0,
         f64: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try unheatedStartLaminarFactor(xiOverX: Double(d[0])); return (Double(r.value), r.outOfRange) },
         f32: { (d: [Double], i: [Int64]) throws -> (Double, Int32) in let r = try unheatedStartLaminarFactor(xiOverX: Float(d[0])); return (Double(r.value), r.outOfRange) })
