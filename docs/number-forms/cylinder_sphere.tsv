@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+churchill_bernstein_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.7	
+zukauskas_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.7, 0.7	
+whitaker_sphere_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.71, 1.0	
+fand_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 7.0	
+perkins_leppert_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 7.0, 1.5	
+sanitjai_goldstein_cylinder_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	

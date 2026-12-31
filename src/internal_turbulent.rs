@@ -546,6 +546,11 @@ uncertain_fn!(
     }
 );
 
+#[rustfmt::skip]
+#[path = "generated/internal_turbulent.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{dittus_boelter_nusselt, gnielinski_nusselt, petukhov_friction_factor};

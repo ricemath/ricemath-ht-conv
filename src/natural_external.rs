@@ -663,3 +663,8 @@ mixed_forms!(
     mixed_convection_nusselt_u,
     mixed_convection_nusselt_propagate
 );
+
+#[rustfmt::skip]
+#[path = "generated/natural_external.rs"]
+mod forms;
+pub use forms::*;

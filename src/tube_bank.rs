@@ -704,6 +704,11 @@ velocity_forms!(
     tube_bank_max_velocity_ratio_propagate
 );
 
+#[rustfmt::skip]
+#[path = "generated/tube_bank.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::row_factor;

@@ -202,3 +202,8 @@ uncertain_smooth!(
     3,
     [ra, pr, diameter_ratio]
 );
+
+#[rustfmt::skip]
+#[path = "generated/annulus.rs"]
+mod forms;
+pub use forms::*;

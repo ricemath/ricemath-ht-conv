@@ -640,3 +640,8 @@ uncertain_fn!(
     [inner_mr, outer_mr, tip_parameter],
     |x, c| Ok(annular_analysis(x, c))
 );
+
+#[rustfmt::skip]
+#[path = "generated/fin.rs"]
+mod forms;
+pub use forms::*;
