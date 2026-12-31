@@ -15,8 +15,10 @@ import re
 import struct
 import sys
 from pathlib import Path
-from types import ModuleType
-from typing import Any, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 # mpmath numbers have no installed stubs; keep dynamic values at the oracle boundary.
 Number: TypeAlias = Any
@@ -87,7 +89,8 @@ def specs() -> list[tuple[str, str, dict, str]]:
         text = (ROOT / f"spec/{module}.yaml").read_text()
         functions = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)
         if functions is None:
-            raise ValueError(f"spec/{module}.yaml: missing function inventory")
+            message = f"spec/{module}.yaml: missing function inventory"
+            raise ValueError(message)
         names = functions[1].split(", ")
         digest = hashlib.sha256(text.encode()).hexdigest()
         assert len(names) == len(ranges), module
@@ -139,7 +142,8 @@ def load_fresh() -> ModuleType:
     """Load the existing oracle adapter without adding a runtime test dependency."""
     spec = importlib.util.spec_from_file_location("fresh", ROOT / "tools/sverif/fresh_points.py")
     if spec is None or spec.loader is None:
-        raise ImportError("cannot load the fresh-point oracle adapter")
+        message = "cannot load the fresh-point oracle adapter"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -651,7 +655,9 @@ def angle_error(name: str, a: list[float], bad: str | None) -> str | None:
     return bad
 
 
-def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: type[float]) -> list[str]:
+def evaluate(
+    context: tuple, name: str, variant: str, a: list[float], cast: type[float]
+) -> list[str]:
     """Return the prescribed error or flag and independent value with an existing bound."""
     g, _fresh = context
     mp = g.mp
@@ -693,7 +699,9 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: type
     return [flag, repr(float(value)), repr(float(scale)), str(budget)]
 
 
-def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: type[float]) -> Number:
+def oracle_value(
+    context: tuple, name: str, variant: str, a: list[float], cast: type[float]
+) -> Number:
     """Evaluate the independent formula, retaining stated typed operations at a singularity."""
     g, fresh = context
     mp = g.mp
@@ -743,7 +751,9 @@ def mixed_value(g: ModuleType, variant: str, a: list, cast: type[float]) -> Numb
     return g.mp.mpf(float(value))
 
 
-def extension_mirror(np: ModuleType, name: str, _variant: str, a: list, cast: type[float]) -> Number:
+def extension_mirror(
+    np: ModuleType, name: str, _variant: str, a: list, cast: type[float]
+) -> Number:
     """Independently follow caller-type power laws for subnormal extension inputs."""
     x = list(map(cast, a))
     with np.errstate(all="ignore"):
@@ -867,7 +877,9 @@ def shah_value(mp: ModuleType, a: list[float], cast: type[float]) -> Number:
     return mp.mpf("3.657") + mp.mpf(".0499") * gz
 
 
-def phase_value(g: ModuleType, name: str, variant: str, a: list[float], cast: type[float]) -> Number:
+def phase_value(
+    g: ModuleType, name: str, variant: str, a: list[float], cast: type[float]
+) -> Number:
     """Evaluate the spec's phase-change formulas independently, including typed underflow."""
     mp = g.mp
     fluid = list(map(mp.mpf, variant.split(";")))
@@ -996,7 +1008,9 @@ def fin_value(_fresh: ModuleType, mp: ModuleType, name: str, x: list) -> Number:
     return (t + b) / ((1 + b * t) * (x[0] + b))
 
 
-def extension_value(fresh: ModuleType, mp: ModuleType, name: str, variant: str, a: list[float]) -> Number:
+def extension_value(
+    fresh: ModuleType, mp: ModuleType, name: str, variant: str, a: list[float]
+) -> Number:
     """Evaluate added-family formulas from their existing independent oracle helpers."""
     x = list(map(mp.mpf, a))
     if name.startswith(("straight_fin", "pin_fin", "annular_fin")):
