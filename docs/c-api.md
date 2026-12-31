@@ -2412,7 +2412,7 @@ Newest first. This list shows what a C user can see. For all changes, see the fu
 
 ### 0.1.1 (2026-12-08)
 
-- The C library is in this repository: a static library, a shared library and a C header. Every function exists in `f64` and in `f32`. It is in no package registry; build it from a checkout.
+- The C library is in this repository: a static library, a shared library and a C header. Every function exists in `f64` and in `f32`. Build it from a checkout.
 - Status codes, range codes, enum codes and struct layouts are stable.
 
 ### 0.1.0 (2026-12-08)

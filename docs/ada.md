@@ -6,7 +6,11 @@
 
 ## Install
 
-The crate is not in the Alire index yet. With Alire, use a copy of this repository. Replace `<path of the copy>` with the folder of the copy:
+```sh
+alr with ricemath_ht_conv --use=<path of the copy>/ada
+```
+
+If the registry does not have this version, build it from the source. Replace `<path of the copy>` with the folder of the copy:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-ht-conv

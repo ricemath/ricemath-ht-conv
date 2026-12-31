@@ -19,10 +19,9 @@ fixture: ../data/phase_change/phase_change.tsv all
 formula: "q=ml hfg sqrt(g(rl-rv)/st) (cpl dT/(Csf hfg Prl^n))^3; q_crit=C hfg sqrt(rv) (st g (rl-rv))^(1/4), C=pi/24; film d=(4 ml kl dT x/(g rl (rl-rv) hfg))^(1/4), h=kl/d, h_mean=(4/3)h(L); Re=4 flow/ml, flag above 30. Derivation in src/phase_change.rs."
 range_note: "All inputs finite and >0; rl>rv (InvalidInput on liquid_density otherwise). Range flag film_reynolds_number when the film Reynolds number is above 30. Rohsenow error can be 100 percent in q. The latent heat with subcooling (factor 0.68) is not implemented."
 citations:
-  - source: "Wikipedia, article Nucleate boiling (Rohsenow form and the Csf examples), read 2026-12-24"
+  - source: "Wikipedia, article Nucleate boiling (Rohsenow form and the Csf examples; source not read)"
     locator: "missing"
-    read: via
-    via: "the text that asked for this function; the source was not read"
+    read: none
   - source: "Nusselt film condensation theory, derived from the balance of weight and shear in the film"
     locator: "missing"
     read: none

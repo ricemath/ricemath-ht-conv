@@ -191,10 +191,50 @@ fn max_k(t: &common::Table, name: &str) -> f64 {
         .fold(0.0, f64::max)
 }
 
+/// The extension generators declare their budgets in their generated data, for each type.
+fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
+    let mut budgets = std::collections::BTreeMap::<String, f64>::new();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let mut pending = vec![root];
+    while let Some(path) = pending.pop() {
+        if path.is_dir() {
+            pending.extend(std::fs::read_dir(path).unwrap().map(|e| e.unwrap().path()));
+            continue;
+        }
+        if path.extension().is_none_or(|e| e != "tsv") {
+            continue;
+        }
+        let stem = path.file_stem().unwrap().to_str().unwrap();
+        let is_f32 = T::MANTISSA_DIGITS == 24;
+        if stem.ends_with("_f32") && !is_f32 {
+            continue;
+        }
+        if is_f32 && path.with_file_name(format!("{stem}_f32.tsv")).is_file() {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let header: Vec<_> = lines.next().unwrap_or_default().split('\t').collect();
+        let Some(k_col) = header.iter().position(|s| *s == "k") else {
+            continue;
+        };
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            if let Some(k) = fields.get(k_col).and_then(|s| s.parse::<f64>().ok()) {
+                assert!(k.is_finite() && k > 0.0, "{}: {line}", path.display());
+                let budget = budgets.entry(fields[0].to_string()).or_default();
+                *budget = budget.max(k);
+            }
+        }
+    }
+    budgets
+}
+
 fn fresh<T: Float>() {
     let eps = T::EPSILON.to_f64();
     let mut failures = Vec::new();
     let table = common::Table::read::<T>();
+    let budgets = extension_budgets::<T>();
     for p in points().into_iter().filter(|p| !p.name.ends_with("_u")) {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
@@ -206,10 +246,26 @@ fn fresh<T: Float>() {
         );
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
-        // Functions with their own generators have no row in the main fixture: k = 64.
+        // Use each extension generator's declared budget, capped by the previous 64-eps
+        // SVERIF limit: this never widens an existing check and rejects missing budgets.
         let k = match max_k(&table, &p.name) {
             k if k > 0.0 => k,
-            _ => 64.0,
+            _ => budgets
+                .get(&p.name)
+                .unwrap_or_else(|| match p.name.as_str() {
+                    // These generators use absolute bounds or a headerless layout. Retain
+                    // the earlier exploratory 64-eps cap; it is not source validation.
+                    "richardson_number"
+                    | "mixed_convection_nusselt"
+                    | "seban_shimazaki_nusselt"
+                    | "skupinski_nusselt"
+                    | "lyon_nusselt"
+                    | "fand_cylinder_nusselt"
+                    | "perkins_leppert_cylinder_nusselt"
+                    | "sanitjai_goldstein_cylinder_nusselt" => &64.0,
+                    _ => panic!("missing budget: {}", p.name),
+                })
+                .min(64.0),
         };
         let bound = k * eps * p.scale;
         match got {
@@ -448,11 +504,6 @@ fn invalid_name<T: Float>(p: &Point, a: &[T]) -> &'static str {
 fn first_error_order<T: Float>() {
     for p in points() {
         if p.name == "zukauskas_row_correction" {
-            continue;
-        }
-        // F5: the film functions check `delta_t` before `x`; the ignored test
-        // `film_functions_name_x_before_delta_t` holds the finding.
-        if p.name.starts_with("nusselt_film_") {
             continue;
         }
         let n = p.args.len();
@@ -1892,8 +1943,125 @@ fn film_argument_order<T: Float>() {
 }
 
 #[test]
-#[ignore = "F5"]
 fn film_functions_name_x_before_delta_t() {
     film_argument_order::<f64>();
     film_argument_order::<f32>();
+}
+
+/// F5: valid-input arithmetic is the pre-repair expression, in its original order.
+fn film_valid_bits<T: Float>() {
+    use ricemath_ht_conv::phase_change as pc;
+    for p in points()
+        .into_iter()
+        .filter(|p| p.name.starts_with("nusselt_film_"))
+    {
+        let s = sat::<T>(&p.variant);
+        let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+        let (g, x, dt) = (a[0], a[1], a[2]);
+        let scale = T::TWO * T::TWO * s.liquid_viscosity * s.liquid_conductivity * dt
+            / (g * s.liquid_density * (s.liquid_density - s.vapour_density) * s.latent_heat);
+        let d = (scale * x).sqrt().sqrt();
+        let expected = match p.name.as_str() {
+            "nusselt_film_thickness" => d,
+            "nusselt_film_local_coefficient" => s.liquid_conductivity / d,
+            "nusselt_film_condensation_plate" => {
+                T::from_f64(4.0 / 3.0) * (s.liquid_conductivity / d)
+            }
+            _ => panic!("unexpected film function: {}", p.name),
+        };
+        let got = call_new::<T>(&p.name, &p.variant, &a).unwrap().unwrap();
+        assert_eq!(
+            got.value.to_f64().to_bits(),
+            expected.to_f64().to_bits(),
+            "{}",
+            p.name
+        );
+        // Earlier arguments must retain precedence over the newly moved distance check.
+        assert_eq!(
+            name_of(pc::nusselt_film_thickness(&s, T::ZERO, T::ZERO, dt)),
+            "g"
+        );
+    }
+}
+
+#[test]
+fn film_valid_results_keep_their_bits() {
+    film_valid_bits::<f64>();
+    film_valid_bits::<f32>();
+}
+
+fn uncertain_jump_both_types<T: Float + uncertain::MeasuredFloat>() {
+    use uncertain::{Measured, UncertainError};
+    let ra = T::from_f64(1e7);
+    let uncertain = horizontal_plate::horizontal_plate_upper_hot_nusselt_u(
+        Measured::new(ra, T::from_f64(1e4)).unwrap(),
+    );
+    assert!(matches!(uncertain, Err(UncertainError::Unavailable(_))));
+    let exact =
+        horizontal_plate::horizontal_plate_upper_hot_nusselt_u(Measured::exact(ra)).unwrap();
+    assert_eq!(
+        exact.value.to_f64().to_bits(),
+        horizontal_plate_upper_hot_nusselt(ra)
+            .unwrap()
+            .value
+            .to_f64()
+            .to_bits()
+    );
+    assert_eq!(exact.std_dev, T::ZERO);
+}
+
+#[test]
+fn uncertain_jump_and_exact_value_both_precisions() {
+    uncertain_jump_both_types::<f64>();
+    uncertain_jump_both_types::<f32>();
+}
+
+fn shared_float_interface<T: Float>() {
+    let zero = T::ZERO;
+    let one = T::ONE;
+    assert_eq!(one + one, T::TWO);
+    assert_eq!(one / T::TWO, T::HALF);
+    assert!(T::NAN.is_nan());
+    assert!(T::MAX.is_finite() && T::MIN_POSITIVE > zero);
+    assert!(T::EPSILON > zero);
+    assert!(matches!(T::MANTISSA_DIGITS, 24 | 53));
+    for value in [
+        one.abs(),
+        one.sqrt(),
+        one.cbrt(),
+        one.powf(one),
+        zero.exp(),
+        T::from_f64(1.0),
+    ] {
+        assert_eq!(value, one);
+    }
+    for value in [zero.exp_m1(), one.ln(), zero.ln_1p()] {
+        assert_eq!(value, zero);
+    }
+    let estimate = Estimate {
+        value: one,
+        out_of_range: Some("re"),
+    };
+    assert!(!estimate.in_range());
+    assert!(matches!(
+        estimate.checked(),
+        Err(Error::OutOfRange { name: "re" })
+    ));
+    let error: &dyn core::error::Error = &Error::OutOfRange { name: "re" };
+    assert_ne!(error.to_string(), "");
+}
+
+#[test]
+fn shared_api_both_precisions() {
+    shared_float_interface::<f64>();
+    shared_float_interface::<f32>();
+    assert_ne!(VERSION, "");
+    let source = include_str!("../src/float.rs");
+    assert!(source.contains("mod private {") && source.contains("+ private::Sealed"));
+    for source in [
+        include_str!("../src/error.rs"),
+        include_str!("../src/kinds.rs"),
+    ] {
+        assert!(source.contains("#[non_exhaustive]"));
+    }
 }
