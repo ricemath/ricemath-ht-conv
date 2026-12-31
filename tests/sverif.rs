@@ -1943,7 +1943,7 @@ fn spec_signatures_match_public_declarations() {
         let mut count = 0;
         for declaration in spec.lines().map(str::trim).filter(|l| l.starts_with("pub fn ")) {
             let name = declaration.strip_prefix("pub fn ").unwrap().split('<').next().unwrap();
-            let marker = format!("pub fn {name}<");
+            let marker = format!("\npub fn {name}<");
             let (_, tail) = source.split_once(&marker).unwrap_or_else(|| panic!("{}: missing {name}", path.display()));
             let actual = format!("{marker}{}", tail.split('{').next().unwrap());
             assert_eq!(signature_tokens(&actual), signature_tokens(declaration), "{}: {name}", path.display());
