@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
-flat_plate_laminar_local_nusselt_batch	yes	native	-	-	-			no exact ratio for list inputs
-richardson_number_batch	yes	native	-	-	-			no exact ratio for list inputs
-petukhov_nusselt_batch	yes	native	-	-	-			no exact ratio for list inputs
+flat_plate_laminar_local_nusselt_batch	yes	-	-	-	-			no ratio form for list inputs
+richardson_number_batch	yes	-	-	-	-			no ratio form for list inputs
+petukhov_nusselt_batch	yes	-	-	-	-			no ratio form for list inputs
