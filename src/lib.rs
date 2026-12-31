@@ -8,6 +8,8 @@
 //! range of the correlation, or an [`Error`]. The functions are generic over the sealed
 //! trait [`Float`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is unit-neutral: every input and output is dimensionless. Form the groups in one
 //! consistent set of units. The fin corrected-length helper accepts and returns a length
 //! in the caller's chosen unit. The characteristic length of each group is named in the doc of
@@ -40,6 +42,7 @@ mod error;
 mod estimate;
 mod float;
 mod kinds;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -73,6 +76,7 @@ pub use error::Error;
 pub use estimate::Estimate;
 pub use float::Float;
 pub use kinds::{HeatFlow, TubeLayout};
+pub use number::ExactNumber;
 pub use uncertain::{
     Field, Fraction, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind,
