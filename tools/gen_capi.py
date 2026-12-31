@@ -3,6 +3,7 @@ import importlib.util
 import pathlib
 import re
 import sys
+from types import ModuleType
 from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -143,7 +144,7 @@ def generate() -> str:
     return "".join(result) + "#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
-def load_forms():
+def load_forms() -> ModuleType:
     """Load the number-forms generator module from tools/."""
     path = ROOT / "tools/gen_capi_forms.py"
     spec = importlib.util.spec_from_file_location("gen_capi_forms", path)
