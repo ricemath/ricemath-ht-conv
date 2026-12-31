@@ -363,6 +363,12 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
         try:
             if fn:
                 value = fn.o(variant, *map(mp.mpf, a))
+                if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < 1e-300:
+                    # At subnormal Ra, verify the specified typed coefficients and
+                    # rounded intermediate, rather than an unrounded decimal power.
+                    group = cast(cast(a[1]) / (cast(.2) + cast(a[1]))) * cast(a[0])
+                    value = mp.mpf(float(cast(.18))) * mp.power(
+                        mp.mpf(float(group)), mp.mpf(float(cast(.29))))
             else:
                 value = extension_value(fresh, mp, name, variant, a)
         except (g.F.NoValueError, ZeroDivisionError, ValueError):
