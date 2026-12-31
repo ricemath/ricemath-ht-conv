@@ -25,7 +25,7 @@ pip install pyrmathhtconv==0.1.2
 - The wheel has no runtime dependency. You do not need a Rust toolchain or a compiler.
 - Import the package with this line: `import pyrmathhtconv as ht`
 
-If the registry does not have this version, build it from the source. Use the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md) and [package build instructions](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md#build).
+If the registry does not have this version, build it from the source. Use the [install guide](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-install.md), [wheel notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-wheels.md), [Python notes](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/python-notes.md) and [package build instructions](https://github.com/ricemath/ricemath-ht-conv/blob/main/python/README.md#build).
 
 ## Packages
 

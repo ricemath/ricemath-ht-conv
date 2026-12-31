@@ -885,7 +885,7 @@ These Rust helpers and batch calls have no matching function in the C# assembly,
 
 ## Release notes
 
-No release yet.
+The changes of each version are in the [changelog](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
