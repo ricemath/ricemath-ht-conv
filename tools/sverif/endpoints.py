@@ -59,7 +59,7 @@ RANGES = {
         {0: [0, 1200, 1e10], 1: [1e-3, 1e5], 2: [1, 2, 10]},
         {0: [0, 1e4, 1e7], 1: [1, 2e4], 2: [10, 40]},
     ],
-    "annulus": [{0: [0], 2: [1]}, {0: [0], 2: [1]}],
+    "annulus": [{0: [0, 100, 1e7], 2: [1]}, {0: [0, 100, 1e4], 2: [1]}],
     "rough_friction": [
         {0: [4000, 1e8], 1: [0, 0.05]},
         {0: [4000, 1e8], 1: [0, 0.05]},
@@ -117,6 +117,10 @@ def inventory() -> list[str]:
             result.extend(f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}" for bound in bounds)
         for i, _ in enumerate(argument_names(name)):
             result.append(f"{module}\t{name}\tfirst-invalid\t{i}\t{digest}")
+    metadata = {name: (module, digest) for module, name, _, digest in specs()}
+    for index, (name, _variant, _values, _sds, _outcome, field) in enumerate(uncertainty_cases()):
+        module, digest = metadata[name]
+        result.append(f"{module}\t{name}\tcase\tuncertain:{index}:{field}\t{digest}")
     return result
 
 
@@ -271,6 +275,8 @@ def function_rows(
                 a[arg] = neighbour(bound, side, bits)
                 if name == "zukauskas_row_correction":
                     a[arg] = min(4294967295, max(0, bound + side))
+                if module == "annulus" and arg == 0 and bound != 0:
+                    a = annulus_endpoint(context[0], name, a, (bound, side, bits), cast)
                 if name == "catton_vertical_enclosure_nusselt" and bound == 1200:
                     a[1] = 1.0
                 outcome = evaluate(context, name, variant, a, cast)
@@ -398,7 +404,7 @@ def uncertainty_rows() -> list[list[str]]:
     metadata = {name: (module, digest) for module, name, _, digest in specs()}
     rows = []
     for bits in (64, 32):
-        for name, variant, values, sds, outcome, field in uncertainty_cases():
+        for index, (name, variant, values, sds, outcome, field) in enumerate(uncertainty_cases()):
             module, digest = metadata[name]
             rounded = [neighbour(x, 0, bits) for x in values]
             rows.append(
@@ -406,7 +412,7 @@ def uncertainty_rows() -> list[list[str]]:
                     module,
                     name,
                     str(bits),
-                    "uncertain:" + field,
+                    f"uncertain:{index}:{field}",
                     digest,
                     variant,
                     ";".join(map(repr, rounded)),
@@ -419,26 +425,72 @@ def uncertainty_rows() -> list[list[str]]:
     return rows
 
 
-
 def saturation_rows(points: dict) -> list[list[str]]:
     """Each fluid-field row expands the listed invalid values for every fluid consumer."""
-    fields = ["liquid_density", "vapour_density", "liquid_viscosity", "liquid_conductivity",
-              "liquid_heat_capacity", "latent_heat", "surface_tension"]
-    consumers = ["rohsenow_heat_flux", "rohsenow_excess_temperature", "zuber_critical_heat_flux",
-                 "nusselt_film_thickness", "nusselt_film_local_coefficient", "nusselt_film_condensation_plate"]
+    fields = [
+        "liquid_density",
+        "vapour_density",
+        "liquid_viscosity",
+        "liquid_conductivity",
+        "liquid_heat_capacity",
+        "latent_heat",
+        "surface_tension",
+    ]
+    consumers = [
+        "rohsenow_heat_flux",
+        "rohsenow_excess_temperature",
+        "zuber_critical_heat_flux",
+        "nusselt_film_thickness",
+        "nusselt_film_local_coefficient",
+        "nusselt_film_condensation_plate",
+    ]
     metadata = {name: digest for module, name, _, digest in specs() if module == "phase_change"}
     rows = []
     for name in consumers:
         variant, values = points[name]
         for bits in (64, 32):
             for i, field in enumerate(fields):
-                rows.append(["phase_change", name, str(bits), "saturation:" + str(i),
-                             metadata[name], variant, ";".join(map(repr, values)),
-                             "InvalidInput:" + field, "0;-1;nan;inf;-inf", str(i), "-"])
-            rows.append(["phase_change", name, str(bits), "saturation:densities", metadata[name],
-                         variant, ";".join(map(repr, values)), "InvalidInput:liquid_density",
-                         "equal;inverted", "0", "-"])
+                rows.append(
+                    [
+                        "phase_change",
+                        name,
+                        str(bits),
+                        "saturation:" + str(i),
+                        metadata[name],
+                        variant,
+                        ";".join(map(repr, values)),
+                        "InvalidInput:" + field,
+                        "0;-1;nan;inf;-inf",
+                        str(i),
+                        "-",
+                    ]
+                )
+            rows.append(
+                [
+                    "phase_change",
+                    name,
+                    str(bits),
+                    "saturation:densities",
+                    metadata[name],
+                    variant,
+                    ";".join(map(repr, values)),
+                    "InvalidInput:liquid_density",
+                    "equal;inverted",
+                    "0",
+                    "-",
+                ]
+            )
     return rows
+
+
+def annulus_endpoint(g: object, name: str, a: list, point: tuple, cast: object) -> list:
+    """Invert the independently mirrored effective-Rayleigh scale before taking neighbours."""
+    bound, side, bits = point
+    a[2] = 2.0
+    factor = next(iter(g.M.derived(name, cast, cast(1), cast(a[1]), cast(2))))[0]
+    a[0] = neighbour(float(cast(cast(bound) / factor)), side, bits)
+    return a
+
 
 def field_invalid(field: str, x: float, a: list[float]) -> bool:
     """Apply the argument domain, including the admitted signed inclination."""

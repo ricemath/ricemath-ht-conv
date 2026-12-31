@@ -33,7 +33,9 @@ fn missing(text: &str) -> Vec<String> {
         let cells: Vec<_> = line.split('\t').collect();
         for bits in ["64", "32"] {
             for side in [-1, 0, 1] {
-                let key = if cells[2] == "first-invalid" {
+                let key = if cells[2] == "case" {
+                    cells[3].to_string()
+                } else if cells[2] == "first-invalid" {
                     format!("first-invalid:{}", cells[3])
                 } else {
                     format!("{}:{}:{side}", cells[2], cells[3])
