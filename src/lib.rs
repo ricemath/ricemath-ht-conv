@@ -75,8 +75,8 @@ pub use batch::{
 pub use error::Error;
 pub use estimate::Estimate;
 pub use float::Float;
-pub use number::ExactNumber;
 pub use kinds::{HeatFlow, TubeLayout};
+pub use number::ExactNumber;
 pub use uncertain::{
     Field, Fraction, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind,
