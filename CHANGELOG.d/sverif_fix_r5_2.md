@@ -1,0 +1,5 @@
+- Generate and replay the D3 endpoint, neighbour, first-error, table-knot, limit and uncertainty matrix in both precisions, with runtime spec inventory and function-deletion checks.
+- Accept admissible negative inclinations and the float immediately below pi/2; reject the inclination endpoints.
+- Preserve unheated-start factor accuracy immediately below one with log/expm1, without wider bounds.
+- Give Shah entry the documented 3.657 limit for either sign of zero length ratio instead of selecting a negative-valued piece for -0.0.
+- Avoid accumulated Bessel continuation drift at tiny normal inner radii, restoring the annular-fin bound.

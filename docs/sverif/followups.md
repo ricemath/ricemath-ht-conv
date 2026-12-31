@@ -13,10 +13,11 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 - Establish D2.20 tuple exclusion against every generated extension/data file in both types.
   The generator excludes main-fixture tuples; appended extension and new-family rows do
   not pass through an exhaustive exclusion check.
-- Map D3 endpoints, neighbouring floats, first-invalid arguments, table knots and limits
-  to every relevant function and type. Existing probes pass, but some assert only
-  finite-or-error outcomes rather than the exact required result, flag or O bound.
-  Include the admissible negative inclination angle and every uncertainty jump/slope case.
+- D3 endpoints, neighbouring floats, first-invalid arguments, table knots, limits and
+  uncertainty jump/slope cases: repaired by `tools/sverif/endpoints.py` and its generated
+  table. `tests/sverif.rs::endpoints::exact_endpoint_outcomes` and `_f32` replay exact errors,
+  flags and bounded values; `spec_endpoint_inventory` reads specs at runtime and
+  `removed_function_is_named` rejects every function deletion. Negative inclination is tested.
 - Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
   property targets pass; this is partial evidence. Retain missing numerical thresholds
   and unsupported discontinuities explicitly, including the unquantified plate comparison.
