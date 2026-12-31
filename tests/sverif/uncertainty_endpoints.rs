@@ -4,8 +4,8 @@ use ricemath_ht_conv::{
     uncertain::{Measured, MeasuredFloat, Uncertain, UncertainError, WarningKind},
 };
 use ricemath_ht_conv::{
-    cylinder_sphere::*, enclosure::*, fin::*, flat_plate::*, horizontal_plate::*,
-    internal_laminar::*, natural_external::*, tube_bank::*,
+    cylinder_sphere::*, enclosure::*, fin::*, horizontal_plate::*, internal_laminar::*,
+    natural_external::*, tube_bank::*,
 };
 
 type Out<T> = Result<Uncertain<T>, UncertainError>;
@@ -68,7 +68,7 @@ pub(super) fn replay<T: Float + MeasuredFloat>(r: &[&str]) {
     } else {
         let out = got.unwrap_or_else(|e| panic!("{r:?}: {e:?}"));
         let warning = out
-            .note
+            .warning
             .unwrap_or_else(|| panic!("missing corner warning {r:?}"));
         assert_eq!(warning.kind, WarningKind::NearLimit, "{r:?}");
         assert_eq!(warning.input, r[9], "{r:?}");

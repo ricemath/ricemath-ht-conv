@@ -336,35 +336,37 @@ def uncertainty_cases() -> list[tuple]:
             "nu_forced",
         ),
     ]
-    for at in (1708, 5830):
-        cases.append(("hollands_horizontal_enclosure_nusselt", "-", [at], [1.0], "NearLimit", "ra"))
-    for at in (40, 1000, 2e5):
-        cases.append(
-            ("zukauskas_cylinder_nusselt", "-", [at, 1, 1], [1e-3, 0, 0], "Unavailable", "re")
+    cases.extend(
+        ("hollands_horizontal_enclosure_nusselt", "-", [at], [1.0], "NearLimit", "ra")
+        for at in (1708, 5830)
+    )
+    cases.extend(
+        ("zukauskas_cylinder_nusselt", "-", [at, 1, 1], [1e-3, 0, 0], "Unavailable", "re")
+        for at in (40, 1000, 2e5)
+    )
+    cases.extend(
+        (
+            "zukauskas_tube_bank_nusselt",
+            layout,
+            [at, 1, 1, 1.5],
+            [1e-3, 0, 0, 0],
+            "Unavailable",
+            "re",
         )
-    for layout in ("aligned", "staggered"):
-        for at in (100, 1000, 2e5):
-            cases.append(
-                (
-                    "zukauskas_tube_bank_nusselt",
-                    layout,
-                    [at, 1, 1, 1.5],
-                    [1e-3, 0, 0, 0],
-                    "Unavailable",
-                    "re",
-                )
-            )
-    for prefix in ("straight", "pin"):
-        cases.append(
-            (
-                prefix + "_fin_efficiency_convective_tip",
-                "-",
-                [1, 1],
-                [1e-4, 0],
-                "NearLimit",
-                "tip_parameter",
-            )
+        for layout in ("aligned", "staggered")
+        for at in (100, 1000, 2e5)
+    )
+    cases.extend(
+        (
+            prefix + "_fin_efficiency_convective_tip",
+            "-",
+            [1, 1],
+            [1e-4, 0],
+            "NearLimit",
+            "tip_parameter",
         )
+        for prefix in ("straight", "pin")
+    )
     for suffix in ("adiabatic_tip", "convective_tip"):
         extra = [0.1] if suffix.startswith("convective") else []
         cases.append(
@@ -484,8 +486,6 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     if name == "inclined_plate_gravity":
         value = mp.mpf(a[0]) * mp.cos(a[1])
     elif name == "zukauskas_row_correction":
-        if a[0] == 0:
-            return ["InvalidInput:rows", "-", "-", "-"]
         value = g.F.row_correction(f"{variant}/{int(a[0])}")
     else:
         try:
