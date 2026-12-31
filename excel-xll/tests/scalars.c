@@ -18,7 +18,7 @@ static void scalar_replay(HMODULE library) {
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "zuber_large_plate_constant\t", 26) != 0) { continue; }
         char *context = NULL;
-        char *field = strtok_s(line, "\t", &context);
+        const char *field = strtok_s(line, "\t", &context);
         for (size_t i = 0; i < 12 && field != NULL; ++i) { field = strtok_s(NULL, "\t", &context); }
         check(field != NULL, "constant reference value exists");
         if (field == NULL) { continue; }

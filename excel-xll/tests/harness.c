@@ -122,12 +122,15 @@ typedef XLOPER12 *(WINAPI *Call9)(double, double, double, double, double, double
 typedef XLOPER12 *(WINAPI *Call10)(double, double, double, double, double, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call11)(double, double, double, double, double, double, double, double, double, double, double);
 static XLOPER12 *invoke(FARPROC address, const double *source, size_t capacity, size_t count) {
+    if (count == 0) {
+        Call0 call; memcpy((void *)&call, (const void *)&address, sizeof call); return call();
+    }
+    if (source == NULL) { return NULL; }
     double a[11];
     if (count > capacity || count > 11) { return NULL; }
     for (size_t k = 0; k < 11; ++k) { a[k] = (k < count) ? source[k] : 0.0; }
 #define INVOKE(n, args) case n: { Call##n call; memcpy((void *)&call, (const void *)&address, sizeof call); return call args; }
     switch (count) {
-        INVOKE(0, ())
         INVOKE(1, (a[0]))
         INVOKE(2, (a[0], a[1]))
         INVOKE(3, (a[0], a[1], a[2]))
