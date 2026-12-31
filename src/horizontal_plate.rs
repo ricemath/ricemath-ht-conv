@@ -190,3 +190,8 @@ uncertain_smooth!(
     1,
     [ra]
 );
+
+#[rustfmt::skip]
+#[path = "generated/horizontal_plate.rs"]
+mod forms;
+pub use forms::*;

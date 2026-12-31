@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hollands_horizontal_enclosure_nusselt	yes	native	yes	rounded	yes		1e4_f64	
+globe_dropkin_horizontal_enclosure_nusselt	yes	native	yes	rounded	yes		1e6_f64, 7.0	
+catton_vertical_enclosure_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7, 5.0	
+macgregor_emery_vertical_enclosure_nusselt	yes	native	yes	rounded	yes		1e6_f64, 7.0, 20.0	

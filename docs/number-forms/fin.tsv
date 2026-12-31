@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+straight_fin_efficiency_adiabatic_tip	yes	native	yes	rounded	yes		1.0_f64	
+straight_fin_efficiency_convective_tip	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+pin_fin_efficiency_adiabatic_tip	yes	native	yes	rounded	yes		1.0_f64	
+pin_fin_efficiency_convective_tip	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+corrected_fin_length	yes	native	yes	rounded	yes		0.02_f64, 0.001	
+overall_surface_efficiency	yes	native	yes	rounded	yes		0.8_f64, 0.75, 1.0	
+annular_fin_efficiency_adiabatic_tip	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+annular_fin_efficiency_convective_tip	yes	native	yes	rounded	yes		1.0_f64, 2.0, 0.1	

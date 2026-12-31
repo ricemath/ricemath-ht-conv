@@ -678,6 +678,11 @@ uncertain_smooth!(
     [xi_over_x]
 );
 
+#[rustfmt::skip]
+#[path = "generated/flat_plate.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::unheated_factor;

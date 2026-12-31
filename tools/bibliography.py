@@ -81,6 +81,10 @@ def public_names(root: Path) -> dict[str, Path]:
     names = "|".join(MACROS)
     macro = re.compile(rf"^(?:{names})!\(\s*(\w+)\s*,\s*(\w+)", re.MULTILINE)
     for path in src_files(root):
+        # The number-forms tool writes src/generated/ from the plain functions; its `_f32` and
+        # `_ratio` names have no source of their own.
+        if path.relative_to(root / "src").parts[0] == "generated":
+            continue
         text = path.read_text(encoding="utf-8")
         text = text.split("#[cfg(test)]", 1)[0]
         for name in re.findall(r"^pub fn (\w+)", text, re.MULTILINE):

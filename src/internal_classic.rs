@@ -363,3 +363,8 @@ uncertain_smooth!(
     1,
     [pe]
 );
+
+#[rustfmt::skip]
+#[path = "generated/internal_classic.rs"]
+mod forms;
+pub use forms::*;
