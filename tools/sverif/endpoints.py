@@ -15,6 +15,11 @@ import re
 import struct
 import sys
 from pathlib import Path
+from types import ModuleType
+from typing import Any, TypeAlias
+
+# mpmath numbers have no installed stubs; keep dynamic values at the oracle boundary.
+Number: TypeAlias = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
@@ -80,7 +85,10 @@ def specs() -> list[tuple[str, str, dict, str]]:
     result = []
     for module, ranges in RANGES.items():
         text = (ROOT / f"spec/{module}.yaml").read_text()
-        names = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)[1].split(", ")
+        functions = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)
+        if functions is None:
+            raise ValueError(f"spec/{module}.yaml: missing function inventory")
+        names = functions[1].split(", ")
         digest = hashlib.sha256(text.encode()).hexdigest()
         assert len(names) == len(ranges), module
         for name, declaration in zip(names, ranges, strict=True):
@@ -127,9 +135,11 @@ def inventory() -> list[str]:
     return result
 
 
-def load_fresh() -> object:
+def load_fresh() -> ModuleType:
     """Load the existing oracle adapter without adding a runtime test dependency."""
     spec = importlib.util.spec_from_file_location("fresh", ROOT / "tools/sverif/fresh_points.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load the fresh-point oracle adapter")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -169,7 +179,7 @@ def extension_ranges(name: str) -> list[tuple[int, float, float, str]]:
     return rules.get(name, [])
 
 
-def extra_flag(name: str, a: list[float], cast: object) -> str:
+def extra_flag(name: str, a: list[float], cast: type[float]) -> str:
     """Apply extension validity ranges in the caller's type (spec range_note)."""
     for i, low, high, field in extension_ranges(name):
         if not cast(low) <= a[i] <= cast(high):
@@ -182,7 +192,7 @@ def extra_flag(name: str, a: list[float], cast: object) -> str:
     return heat_flux_flag(name, a, cast)
 
 
-def heat_flux_flag(name: str, a: list[float], cast: object) -> str:
+def heat_flux_flag(name: str, a: list[float], cast: type[float]) -> str:
     """Apply the exclusive laminar endpoint and the derived Peclet range."""
     if name == "flat_plate_laminar_heat_flux_local_nusselt":
         return "re" if a[0] >= cast(5e5) else ("pr" if a[1] < cast(0.6) else "in")
@@ -572,7 +582,7 @@ def saturation_rows(points: dict) -> list[list[str]]:
     return rows
 
 
-def annulus_endpoint(g: object, name: str, a: list, point: tuple, cast: object) -> list:
+def annulus_endpoint(g: ModuleType, name: str, a: list, point: tuple, cast: type[float]) -> list:
     """Invert the independently mirrored effective-Rayleigh scale before taking neighbours."""
     bound, side, bits = point
     a[2] = 2.0
@@ -612,7 +622,7 @@ def field_invalid(field: str, x: float, a: list[float]) -> bool:
     return extra.get(field, False)
 
 
-def domain_error(g: object, fields: list[str], a: list[float], name: str) -> str | None:
+def domain_error(g: ModuleType, fields: list[str], a: list[float], name: str) -> str | None:
     """Find the first invalid field using spec rules, before formula evaluation."""
     for field, x in zip(fields, a, strict=True):
         if (
@@ -641,7 +651,7 @@ def angle_error(name: str, a: list[float], bad: str | None) -> str | None:
     return bad
 
 
-def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: object) -> list[str]:
+def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: type[float]) -> list[str]:
     """Return the prescribed error or flag and independent value with an existing bound."""
     g, _fresh = context
     mp = g.mp
@@ -683,7 +693,7 @@ def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: obje
     return [flag, repr(float(value)), repr(float(scale)), str(budget)]
 
 
-def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: object) -> object:
+def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: type[float]) -> Number:
     """Evaluate the independent formula, retaining stated typed operations at a singularity."""
     g, fresh = context
     mp = g.mp
@@ -723,7 +733,7 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     return extension_value(fresh, mp, name, variant, a)
 
 
-def mixed_value(g: object, variant: str, a: list, cast: object) -> object:
+def mixed_value(g: ModuleType, variant: str, a: list, cast: type[float]) -> Number:
     """Apply the specified typed log/exp form where a ratio overflows or vanishes."""
     with g.np.errstate(all="ignore"):
         forced, natural, exponent = map(cast, a)
@@ -733,7 +743,7 @@ def mixed_value(g: object, variant: str, a: list, cast: object) -> object:
     return g.mp.mpf(float(value))
 
 
-def extension_mirror(np: object, name: str, _variant: str, a: list, cast: object) -> object:
+def extension_mirror(np: ModuleType, name: str, _variant: str, a: list, cast: type[float]) -> Number:
     """Independently follow caller-type power laws for subnormal extension inputs."""
     x = list(map(cast, a))
     with np.errstate(all="ignore"):
@@ -779,7 +789,7 @@ def extension_mirror(np: object, name: str, _variant: str, a: list, cast: object
         return models[name]() if name in models else None
 
 
-def vdi_mirror(np: object, x: list, cast: object) -> object:
+def vdi_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
     """Evaluate the stated cubic VDI combination with typed intermediate powers."""
     re, pr, dl = x
     gz = re * pr * dl
@@ -792,7 +802,7 @@ def vdi_mirror(np: object, x: list, cast: object) -> object:
     )
 
 
-def popiel_mirror(np: object, x: list, cast: object) -> object:
+def popiel_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
     """Evaluate the vertical-cylinder multiplier with the spec's typed coefficients."""
     ra, pr, ld = x
     base = cast(1) + np.power(cast(0.492) / pr, cast(9 / 16))
@@ -811,7 +821,7 @@ def popiel_mirror(np: object, x: list, cast: object) -> object:
     )
 
 
-def colebrook_mirror(np: object, x: list, cast: object) -> object:
+def colebrook_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
     """Run exactly the specified fifty-step Newton rule, independently of the crate."""
     re, rr = x
     y = -cast(1.8) * np.log10(np.power(rr / cast(3.7), cast(1.11)) + cast(6.9) / re)
@@ -826,7 +836,7 @@ def colebrook_mirror(np: object, x: list, cast: object) -> object:
     return cast(np.nan)
 
 
-def sanitjai_mirror(np: object, x: list, cast: object) -> object:
+def sanitjai_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
     """Use the spec's reciprocal-power blend without materializing exp(Re/500)."""
     re, pr = x
     base = np.power(cast(6.5), cast(-5)) * np.exp(-re / cast(1000)) + np.power(
@@ -837,13 +847,13 @@ def sanitjai_mirror(np: object, x: list, cast: object) -> object:
     ) * np.power(pr, cast(0.42))
 
 
-def pole_value(g: object, re: float, cast: object) -> object:
+def pole_value(g: ModuleType, re: float, cast: type[float]) -> Number:
     """Apply the sign test to the independently rounded logarithmic pole factor."""
     b = cast(cast(0.790) * cast(g.np.log(cast(re)))) - cast(1.64)
     return 1 / g.mp.mpf(float(b)) ** 2 if b > 0 else g.mp.mpf(0)
 
 
-def shah_value(mp: object, a: list[float], cast: object) -> object:
+def shah_value(mp: ModuleType, a: list[float], cast: type[float]) -> Number:
     """Use the specified caller-type x comparisons to select the Shah formula piece."""
     gz = mp.mpf(a[0]) * mp.mpf(a[1]) * mp.mpf(a[2])
     typed_gz = cast(cast(a[0] * a[1]) * a[2])
@@ -857,7 +867,7 @@ def shah_value(mp: object, a: list[float], cast: object) -> object:
     return mp.mpf("3.657") + mp.mpf(".0499") * gz
 
 
-def phase_value(g: object, name: str, variant: str, a: list[float], cast: object) -> object:
+def phase_value(g: ModuleType, name: str, variant: str, a: list[float], cast: type[float]) -> Number:
     """Evaluate the spec's phase-change formulas independently, including typed underflow."""
     mp = g.mp
     fluid = list(map(mp.mpf, variant.split(";")))
@@ -869,7 +879,7 @@ def phase_value(g: object, name: str, variant: str, a: list[float], cast: object
     return phase_formula(mp, name, fluid, list(map(mp.mpf, a)))
 
 
-def phase_formula(mp: object, name: str, fluid: list, a: list) -> object:
+def phase_formula(mp: ModuleType, name: str, fluid: list, a: list) -> Number:
     """Use the documented boiling and film balances with decimal-exact constants."""
     rl, rv, ml, kl, cp, hfg, st = fluid
     pr = cp * ml / kl
@@ -892,7 +902,7 @@ def phase_formula(mp: object, name: str, fluid: list, a: list) -> object:
     }[name]
 
 
-def phase_mirror(np: object, name: str, f: list, a: list) -> object:
+def phase_mirror(np: ModuleType, name: str, f: list, a: list) -> Number:
     """Apply the stated operation order in the caller type at subnormal inputs."""
     rl, rv, ml, kl, cp, hfg, st = f
     cast = type(rl)
@@ -915,7 +925,7 @@ def phase_mirror(np: object, name: str, f: list, a: list) -> object:
     }[name]
 
 
-def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
+def result_invalid(mp: ModuleType, value: Number, name: str, cast: type[float]) -> bool:
     """Apply positive finite output rules, retaining the documented zero-valued helpers."""
     zero_allowed = name in {"corrected_fin_length", "overall_surface_efficiency"}
     return (
@@ -940,7 +950,7 @@ def result_invalid(mp: object, value: object, name: str, cast: object) -> bool:
 
 
 def method_has_no_value(
-    context: tuple, name: str, variant: str, a: list[float], cast: object
+    context: tuple, name: str, variant: str, a: list[float], cast: type[float]
 ) -> bool:
     """Classify explicit nonrepresentable intermediate results, using the independent mirror."""
     g, _ = context
@@ -963,7 +973,7 @@ def method_has_no_value(
     )
 
 
-def annular_value(mp: object, x: list) -> object:
+def annular_value(mp: ModuleType, x: list) -> Number:
     """Evaluate the annular Bessel boundary solution and its surface balance."""
     inner, outer = x[:2]
     tip = x[2] if len(x) > 2 else mp.mpf(0)
@@ -975,7 +985,7 @@ def annular_value(mp: object, x: list) -> object:
     return inner * slope / ((outer**2 - inner**2) / 2 + tip * outer)
 
 
-def fin_value(_fresh: object, mp: object, name: str, x: list) -> object:
+def fin_value(_fresh: ModuleType, mp: ModuleType, name: str, x: list) -> Number:
     """Use hyperbolic and Bessel formulas, with the zero-height limit explicitly supplied."""
     if x[0] == 0 or (name.startswith("annular") and x[0] == x[1]):
         return mp.mpf(1)
@@ -986,7 +996,7 @@ def fin_value(_fresh: object, mp: object, name: str, x: list) -> object:
     return (t + b) / ((1 + b * t) * (x[0] + b))
 
 
-def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[float]) -> object:
+def extension_value(fresh: ModuleType, mp: ModuleType, name: str, variant: str, a: list[float]) -> Number:
     """Evaluate added-family formulas from their existing independent oracle helpers."""
     x = list(map(mp.mpf, a))
     if name.startswith(("straight_fin", "pin_fin", "annular_fin")):
