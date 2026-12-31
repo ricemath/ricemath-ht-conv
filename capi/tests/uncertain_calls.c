@@ -127,8 +127,9 @@ static void replay(const char *path) {
     if (!f) { printf("FAIL: cannot open %s\n", path); failed = 1; return; }
     if (!fgets(line, sizeof line, f)) { failed = 1; (void)fclose(f); return; }
     while (fgets(line, sizeof line, f)) {
-        char *name = strtok(line, "\t"), *xs = strtok(NULL, "\t"), *vs = strtok(NULL, "\t"), *gs = strtok(NULL, "\t\n");
-        char *colon, *p; double x[4], g[4], want, sd[4], var = 0; int n = 0, ng = 0, choice = 0, f32, i; entry *e;
+        char *name = strtok(line, "\t"), *xs = strtok(NULL, "\t"), *xs_unused_placeholder;
+        const char *vs;
+        char *colon; const char *p; double x[4], g[4], want, sd[4] = { 0 }, var = 0; int n = 0, ng = 0, choice = 0, f32, i; entry *e;
         if (!name || !xs || !vs || !gs) { continue; }
         colon = strchr(name, ':');
         if (colon) { *colon++ = 0;
@@ -178,7 +179,7 @@ static void coverage(void) {
 /* Scenario: Handle linked and exact inputs. */
 static void linked(void) {
     entry *e = need("colburn_nusselt");
-    double x[2] = { 1e5, 1.0 }, sd[2] = { 1000.0, 0.02 };
+    const double x[2] = { 1e5, 1.0 }, sd[2] = { 1000.0, 0.02 };
     int f32;
     for (f32 = 0; f32 < 2; ++f32) {
         call_in in = make(x, sd, 2, 0, f32); call_out a, b, c, d, z;
@@ -205,7 +206,7 @@ static void linked(void) {
 /* Scenario: Leave outputs untouched on errors. */
 static void errors(void) {
     entry *e = need("colburn_nusselt");
-    double x[2] = { 1e5, 1.0 }, bad[3] = { -1.0, INFINITY, NAN };
+    const double x[2] = { 1e5, 1.0 }, bad[3] = { -1.0, INFINITY, NAN };
     int f32, k, form;
     for (f32 = 0; f32 < 2; ++f32) for (k = 0; k < 3; ++k) for (form = 0; form < 2; ++form) {
         double sd[2] = { 0.0, 0.0 };
@@ -219,7 +220,7 @@ static void errors(void) {
         CHECK(memcmp(&o, &before, offsetof(call_out, d)) == 0, "outputs unchanged (std_dev)");
     }
     for (f32 = 0; f32 < 2; ++f32) for (form = 0; form < 2; ++form) {
-        double xs[2] = { -1.0, 1.0 }, sd[2] = { 0.1, 0.0 };
+        const double xs[2] = { -1.0, 1.0 }, sd[2] = { 0.1, 0.0 };
         call_in in = make(xs, sd, 2, 0, f32); call_out o, before, p; int s, sp; call_fn fn = form ? e->prop : e->u;
         memset(&p, 0, sizeof p);
         sp = e->plain(&in, &p);
@@ -229,7 +230,7 @@ static void errors(void) {
         CHECK(memcmp(&o, &before, offsetof(call_out, d)) == 0, "outputs unchanged (nominal)");
     }
     {   /* a bad correlation matrix */
-        double sd[2] = { 1.0, 1.0 };
+        const double sd[2] = { 1.0, 1.0 };
         call_in in = make(x, sd, 2, 0, 0); call_out o, before; int s;
         in.use_corr = 1; in.corr[0] = in.corr[3] = 1; in.corr[1] = 0.5; in.corr[2] = 0.4;
         memset(&o, 0x5A, sizeof o); before = o;
@@ -240,14 +241,15 @@ static void errors(void) {
     {   /* required NULL pointers: every result stays unchanged */
         rm_measured re = { 1e5, 1.0 }, pr = { 1.0, 0.0 };
         rm_measured_out r; rm_htconv_error_detail d;
-        double v[2] = { 1e5, 1.0 }, s2[2] = { 1.0, 0.0 }, ov = 7, os = 7, g[2] = { 7, 7 }; int32_t note = 7;
+        const double v[2] = { 1e5, 1.0 }, s2[2] = { 1.0, 0.0 };
+        double ov = 7, os = 7, g[2] = { 7, 7 }; int32_t note = 7;
         memset(&r, 0x5A, sizeof r);
         { int s = rm_ht_conv_colburn_nusselt_u(NULL, &pr, &r, &d); CHECK((s & 255) == 4 && d.code == s && (s >> 8) == 1, "null input"); }
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, &pr, NULL, &d) & 255) == 4, "null out");
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, &pr, &r, NULL) & 255) == 0, "null detail allowed");
         memset(&r, 0x5A, sizeof r);
         CHECK((rm_ht_conv_colburn_nusselt_u(&re, NULL, &r, &d) & 255) == 4, "null second input");
-        { unsigned char *b = (unsigned char *)&r; size_t i; int same = 1;
+        { const unsigned char *b = (const unsigned char *)&r; size_t i; int same = 1;
           for (i = 0; i < sizeof r; ++i) { if (b[i] != 0x5A) { same = 0; } }
           CHECK(same, "measured output unchanged on NULL"); }
         CHECK((rm_ht_conv_colburn_nusselt_propagate(NULL, s2, NULL, &ov, &os, &note, g, &d) & 255) == 4, "null value");
@@ -260,7 +262,7 @@ static void errors(void) {
     }
     {   /* a jump leaves no valid output */
         entry *z = need("zukauskas_tube_bank_nusselt");
-        double zx[4] = { 1000.0, 0.7, 0.7, 1.5 }, zs[4] = { 50.0, 0.0, 0.0, 0.0 };
+        const double zx[4] = { 1000.0, 0.7, 0.7, 1.5 }, zs[4] = { 50.0, 0.0, 0.0, 0.0 };
         for (f32 = 0; f32 < 2; ++f32) for (form = 0; form < 2; ++form) {
             call_in in = make(zx, zs, 4, 0, f32); call_out o, before; int s; call_fn fn = form ? z->prop : z->u;
             memset(&o, 0x5A, sizeof o); before = o;
@@ -277,7 +279,7 @@ static void limits(void) {
     entry *e = need("colburn_nusselt");
     int f32, form;
     for (f32 = 0; f32 < 2; ++f32) for (form = 0; form < 2; ++form) {
-        double x[2] = { 1e4, 1.0 }, sd[2] = { 600.0, 0.0 }, y[2] = { 1e5, 1.0 }, s2[2] = { 1.0, 0.0 };
+        const double x[2] = { 1e4, 1.0 }, sd[2] = { 600.0, 0.0 }, y[2] = { 1e5, 1.0 }, s2[2] = { 1.0, 0.0 };
         call_in in = make(x, sd, 2, 0, f32), ok = make(y, s2, 2, 0, f32); call_out o; call_fn fn = form ? e->prop : e->u;
         memset(&o, 0, sizeof o);
         CHECK(fn(&in, &o) == 0 && o.note == RM_HT_CONV_NOTE_NEAR_LIMIT + 256 * 1 && isfinite(o.value) && isfinite(o.sd), "near_limit names re");
@@ -291,7 +293,7 @@ static void corner(void) {
     entry *e = need("tube_bank_max_velocity_ratio");
     int f32;
     for (f32 = 0; f32 < 2; ++f32) {
-        double x[2] = { 2.5, 1.224744871 }, sd[2] = { 0.0, 0.01 };
+        const double x[2] = { 2.5, 1.224744871 }, sd[2] = { 0.0, 0.01 };
         call_in in = make(x, sd, 2, 1, f32); call_out o, q; int s;
         memset(&o, 0, sizeof o); q = o;
         s = e->prop(&in, &o);
@@ -307,7 +309,7 @@ static void corner(void) {
 typedef struct { int id, bad; double want_v, want_s; } job;
 static void *worker(void *arg) {
     job *j = (job *)arg; entry *e = need("colburn_nusselt"); int i;
-    double x[2] = { 1e4 * (j->id + 1), 1.0 }, sd[2] = { 10.0 * (j->id + 1), 0.01 }, neg[2] = { -1.0, 0.0 };
+    const double x[2] = { 1e4 * (j->id + 1), 1.0 }, sd[2] = { 10.0 * (j->id + 1), 0.01 }, neg[2] = { -1.0, 0.0 };
     for (i = 0; i < 300; ++i) {
         call_in in = make(x, sd, 2, 0, 0), badin = make(x, neg, 2, 0, 0); call_out o, b;
         memset(&o, 0, sizeof o); memset(&b, 0, sizeof b);
@@ -319,7 +321,7 @@ static void *worker(void *arg) {
 static void threads(void) {
     pthread_t t[4]; job j[4]; entry *e = need("colburn_nusselt"); int i;
     for (i = 0; i < 4; ++i) {
-        double x[2] = { 1e4 * (i + 1), 1.0 }, sd[2] = { 10.0 * (i + 1), 0.01 };
+        const double x[2] = { 1e4 * (i + 1), 1.0 }, sd[2] = { 10.0 * (i + 1), 0.01 };
         call_in in = make(x, sd, 2, 0, 0); call_out o;
         memset(&o, 0, sizeof o);
         CHECK(e->prop(&in, &o) == 0, "single thread");
