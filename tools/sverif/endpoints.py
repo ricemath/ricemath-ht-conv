@@ -128,6 +128,8 @@ def extra_flag(name: str, a: list[float], cast: object) -> str:
         limits = {"fand": (.1, 1e5, 0, math.inf), "perkins": (2e3, 1.2e5, 1, 7),
                   "sanitjai": (2e3, 9e4, .7, 176)}[name.split("_")[0]]
         return "re" if outside(0, *limits[:2]) else ("pr" if outside(1, *limits[2:]) else "in")
+    if name == "film_reynolds_number":
+        return "film_reynolds_number" if cast(4 * a[0] / a[1]) > cast(30) else "in"
     if name.startswith("popiel"):
         return "ra" if a[0] > cast(1e12) else ("pr" if outside(1, .01, 100) else "in")
     return "in"
@@ -194,7 +196,7 @@ def evaluate(g: object, fresh: object, name: str, variant: str,
             if not g.rule_ok(g.RULES[field], x):
                 return [f"InvalidInput:{field}", "-", "-", "-"]
     else:
-        fields = argument_names(name)
+        fields = ["rows"] if name == "zukauskas_row_correction" else argument_names(name)
         for i, (field, x) in enumerate(zip(fields, a, strict=True)):
             zero = field in {"pe", "gr", "relative_roughness", "d_over_l", "aspect", "xi_over_x",
                              "ml", "tip_parameter", "length", "area_over_perimeter", "fin_efficiency", "fin_area", "angle"}
@@ -218,7 +220,7 @@ def evaluate(g: object, fresh: object, name: str, variant: str,
             if fn:
                 value = fn.o(variant, *map(mp.mpf, a))
             else:
-                value = fresh.extra_oracle(mp, name, variant, a)
+                value = extension_value(fresh, mp, name, variant, a)
         except (g.F.NoValueError, ZeroDivisionError, ValueError):
             return ["NoValue", "-", "-", "-"]
     if not mp.isfinite(value) or value > float(np_max(cast)) or value < 0 or (value == 0 and name not in {"corrected_fin_length", "overall_surface_efficiency"}):
@@ -227,9 +229,25 @@ def evaluate(g: object, fresh: object, name: str, variant: str,
     # Existing route O budget: never enlarge the declared per-function bound.
     budget = 16
     scale = abs(value)
-    if fn and fn.scale == "mixed":
+    if fn and fn.scale == "mixed" and all(x > 1e-60 for x in a):
         scale = g.Gen(g.Typ(cast)).scale_of(fn, variant, list(map(mp.mpf, a)), value)
     return [flag, repr(float(value)), repr(float(scale)), str(budget)]
+
+
+def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[float]) -> object:
+    """Evaluate added-family formulas from their existing independent oracle helpers."""
+    x = list(map(mp.mpf, a))
+    if name.startswith(("straight_fin", "pin_fin")):
+        return fresh._fin_o(mp, x[0], x[1] if len(x) == 2 else mp.mpf(0))
+    if name.startswith("annular_fin"):
+        return fresh._annular_o(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
+    if name == "corrected_fin_length":
+        return sum(x)
+    if name == "overall_surface_efficiency":
+        return 1 - x[1] / x[2] * (1 - x[0])
+    if name == "film_reynolds_number":
+        return 4 * x[0] / x[1]
+    return fresh.extra_oracle(mp, name, variant, x)
 
 
 def np_max(cast: object) -> float:
