@@ -450,11 +450,6 @@ fn first_error_order<T: Float>() {
         if p.name == "zukauskas_row_correction" {
             continue;
         }
-        // F5: the film functions check `delta_t` before `x`; the ignored test
-        // `film_functions_name_x_before_delta_t` holds the finding.
-        if p.name.starts_with("nusselt_film_") {
-            continue;
-        }
         let n = p.args.len();
         for i in 0..n {
             let mut one: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
