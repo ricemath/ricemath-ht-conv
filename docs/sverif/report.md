@@ -795,6 +795,17 @@ counted as a pass.
   -run 'Test(FixtureAgreement|StatusErrors|InvalidEnums|CgoErrorSentinels)'
   -count=1 ./cgo` exits 0 (package execution 0.179 seconds). This replays existing
   fixture inputs, not an independently complete fresh-input binding audit.
+- The project-configured `mw-test` cannot dispatch Python files: the two-file invocation
+  exits 1 with Cargo's unexpected-argument error before testing. The focused fallback
+  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
+  RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so"
+  nice -n 10 python3 -m pytest -q -p no:cacheprovider
+  python/tests/test_phase_change.py python/tests/test_package.py` exits 0:
+  6 passed in 0.95 seconds. This validates ctypes references and the package version,
+  not the entire original fixture or fresh-point parity surface.
+- `nice -n 10 cargo build --offline --locked -j 2 --release
+  --manifest-path python/pyo3/Cargo.toml` exits 0. Native-extension error tests are
+  checked separately below; build success alone does not close D5.13.
 - `python3 -I tools/check_fixtures.py`: 5 files match the manifest.
   `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented.
   `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing.
@@ -862,3 +873,5 @@ of empirical coefficients. No upstream code, paid standard or denied source was 
 The lowest grade among open findings is B (F1, including its evidence limits).
 The full gate is not run in this session because the worker instruction prohibits it.
 Acceptance criterion 3 and D7.7 require the factory's merge gate; neither is reported passed.
+
+SVERIF: B 2026-12-31 ee77cbd8247f2fe945d8b0419710375181511334
