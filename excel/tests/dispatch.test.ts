@@ -126,7 +126,7 @@ await test("Excel gate rejects unavailable tools and does not change package fil
       { encoding: "utf8", env: process.env },
     );
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
   const after = await Promise.all(

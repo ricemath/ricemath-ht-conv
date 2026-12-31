@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 const repo = fileURLToPath(new URL("../..", import.meta.url));
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove pyright python3 qemu-aarch64 aarch64-linux-gnu-gcc R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -102,7 +102,8 @@ function failsEarly(options, message) {
   const result = runGate(options);
   assert.equal(result.error, undefined, String(result.error));
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok((result.stderr || "").includes(`gate: ERROR: ${message}`), result.stderr);
+  const expected = message.startsWith("MISSING TOOL: ") ? message : `gate: ERROR: ${message}`;
+  assert.ok((result.stderr || "").includes(expected), result.stderr);
   assert.doesNotMatch(
     `${result.stdout}${result.stderr}`,
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
@@ -111,7 +112,7 @@ function failsEarly(options, message) {
 
 for (const tool of tools) {
   test(`missing tool ${tool}`, () => {
-    failsEarly({ missingTool: tool }, `required tool ${tool} is not installed`);
+    failsEarly({ missingTool: tool }, `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of targets) {
@@ -146,7 +147,7 @@ for (const [command, component] of [
 for (const name of [...officePackages, ...officeTools]) {
   test(`missing Office.js prerequisite ${name}`, () => {
     const message = officeTools.includes(name)
-      ? `required tool ${name} is not installed`
+      ? `MISSING TOOL: ${name}`
       : `required Office.js package ${name} is missing`;
     failsEarly({ missingJs: name }, message);
   });
@@ -206,25 +207,37 @@ test("repository workflow folder passes the pin check", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
-test("tool loop matches the prerequisite list", () => {
-  const match = gate.match(/for tool in([\s\S]*?);\s*do\s*\n\s*require_tool/);
+test("one function checks the tool list at the start", () => {
+  const match = gate.match(/\nrequire_tools ([\s\S]*?)\n(?:for|\w)/);
   assert.ok(match);
   const listed = match[1].replace(/\\/g, " ").split(/\s+/).filter(Boolean);
-  assert.deepEqual(listed, tools);
+  assert.deepEqual([...listed].sort(), [...tools, ...officeTools].sort());
 });
 
-test("skipped lines name only a missing repository file or an optional emulator", () => {
-  const skipped = gate.split("\n").filter((line) => line.includes("SKIPPED"));
-  assert.deepEqual(
-    skipped.map((line) => line.trim()),
-    [
-      'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
-      'echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed; aarch64 batch tests"',
-      'echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"',
-      'echo "SKIPPED: excel/manifest.xml is not present; manifest check"',
-      'echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"',
-    ],
-  );
+test("all missing tools are named at one time", () => {
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+    mkdirSync(join(root, "work", "tools"), { recursive: true });
+    copyFileSync(
+      new URL("../../tools/gate.sh", import.meta.url),
+      join(root, "work", "tools", "gate.sh"),
+    );
+    const result = spawnSync("/bin/bash", ["tools/gate.sh"], {
+      cwd: join(root, "work"),
+      encoding: "utf8",
+      timeout: 5000,
+      env: { HOME: bin, PATH: bin },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /MISSING TOOL: cargo\n/);
+    assert.match(result.stderr, /MISSING TOOL: qemu-aarch64\n/);
+  });
+});
+
+test("no gate line says SKIPPED", () => {
+  assert.doesNotMatch(gate, /SKIPPED/);
   assert.doesNotMatch(gate, /\bhave(_go|_xll)?\b/);
 });
 
