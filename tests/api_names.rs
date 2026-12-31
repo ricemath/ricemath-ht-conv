@@ -55,6 +55,15 @@ fn plain_functions() -> BTreeSet<String> {
         .flatten()
         .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
         .collect();
+    plain_functions_from(&header, &register, &generated_forms())
+}
+
+/// Filter supplied declarations without requiring repository-only files.
+fn plain_functions_from(
+    header: &str,
+    register: &str,
+    generated: &BTreeSet<String>,
+) -> BTreeSet<String> {
     let exports = header
         .split(PREFIX)
         .skip(1)
@@ -73,7 +82,6 @@ fn plain_functions() -> BTreeSet<String> {
                 .is_some_and(|base| all.contains(base))
         })
     };
-    let generated = generated_forms();
     all.iter()
         .filter(|name| !second(name) && !generated.contains(**name))
         .map(ToString::to_string)
@@ -116,15 +124,21 @@ fn a_function_that_is_absent_is_named() {
 
 #[test]
 fn generated_number_forms_have_their_own_tests() {
-    let all = plain_functions();
-    if read("src/generated/fin.rs").is_empty() {
-        return;
-    }
-    assert!(all.contains("annular_fin_efficiency_adiabatic_tip"));
+    let generated = generated_forms();
+    let header = "int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip(double);
+        int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(float);
+        int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_ratio(rm_ratio);
+        int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_i64(int64_t);";
+    let register = "[\"fin::annular_fin_efficiency_adiabatic_tip\"]";
+    let all = plain_functions_from(header, register, &generated);
+    assert_eq!(
+        all,
+        BTreeSet::from(["annular_fin_efficiency_adiabatic_tip".to_owned()])
+    );
     for form in [
         "annular_fin_efficiency_adiabatic_tip_ratio",
         "annular_fin_efficiency_adiabatic_tip_i64",
     ] {
-        assert!(!all.contains(form), "{form} has generated tests");
+        assert!(generated.contains(form), "{form} has generated tests");
     }
 }
