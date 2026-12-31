@@ -75,7 +75,7 @@ print(f"Nu = {nu.value:.1f}")
 ```
 
 ```text
-Nu = 0.0
+Nu = 16.5
 ```
 
-The result shows how much the rising air improves heat transfer compared with still air. A designer uses it to size a cooler or a heater on the wall.
+The result of 16.5 (no unit) means the rising air carries heat about 16.5 times as well as still air would. A designer uses it to size a cooler or a heater on the wall.

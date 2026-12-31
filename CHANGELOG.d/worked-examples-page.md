@@ -1,0 +1,1 @@
+- Docs: a page "Worked examples" (`docs/pages/examples.md`) with three examples from daily work, each in Rust and Python with its printed result. The README links it from the Install section. A test (`tests/examples_page.rs`) checks that each printed result matches its example. No result changes.
