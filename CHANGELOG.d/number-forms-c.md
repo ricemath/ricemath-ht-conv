@@ -1,2 +1,3 @@
 - Keep generated C integer and ratio forms in the ABI inventory and their own number-form tests, while preserving plain API pins and coverage for plain names ending in `_ratio`.
 - Document floating-point binding limits for the new C forms in the language coverage table.
+- Check generated number-form name filtering with supplied declarations so its regression test also runs in the unpacked crate without repository-only headers and registers.
