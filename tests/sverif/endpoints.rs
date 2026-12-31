@@ -3,11 +3,24 @@ use super::{call, common};
 use ricemath_ht_conv::{Error, Float};
 
 fn table() -> String {
-    std::fs::read_to_string(concat!(
+    let packed = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/endpoints.tsv"
     ))
-    .expect("generate the D3 endpoint table")
+    .expect("generate the D3 endpoint table");
+    let mut text = String::new();
+    for line in packed.lines().filter(|l| !l.starts_with('#')) {
+        let columns: Vec<_> = line.split('\t').collect();
+        for case in &columns[4..] {
+            let fields: Vec<_> = case.split('|').collect();
+            assert_eq!(fields.len(), 7, "{case}");
+            let mut row = vec![columns[0], columns[1], columns[2], fields[0], columns[3]];
+            row.extend_from_slice(&fields[1..]);
+            text.push_str(&row.join("\t"));
+            text.push('\n');
+        }
+    }
+    text
 }
 
 fn requirements() -> String {
@@ -31,6 +44,10 @@ fn missing(text: &str, inventory: &str) -> Vec<String> {
         .filter(|l| !l.starts_with('#'))
         .map(|l| l.split('\t').collect())
         .collect();
+    let present: std::collections::BTreeSet<_> = rows
+        .iter()
+        .map(|r| (r[0], r[1], r[2], r[3], r[4]))
+        .collect();
     let mut absent = Vec::new();
     for line in inventory.lines() {
         let cells: Vec<_> = line.split('\t').collect();
@@ -43,13 +60,7 @@ fn missing(text: &str, inventory: &str) -> Vec<String> {
                 } else {
                     format!("{}:{}:{side}", cells[2], cells[3])
                 };
-                if !rows.iter().any(|r| {
-                    r[0] == cells[0]
-                        && r[1] == cells[1]
-                        && r[2] == bits
-                        && r[3] == key
-                        && r[4] == cells[4]
-                }) {
+                if !present.contains(&(cells[0], cells[1], bits, key.as_str(), cells[4])) {
                     absent.push(format!("{} f{bits} {key}", cells[1]));
                 }
             }

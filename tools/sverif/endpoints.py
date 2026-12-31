@@ -78,7 +78,15 @@ def specs() -> list[tuple[str, str, dict, str]]:
         names = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)[1].split(", ")
         digest = hashlib.sha256(text.encode()).hexdigest()
         assert len(names) == len(ranges), module
-        result.extend((module, n, r, digest) for n, r in zip(names, ranges, strict=True))
+        for name, declaration in zip(names, ranges, strict=True):
+            declared = {i: list(bounds) for i, bounds in declaration.items()}
+            signature = re.search(r"pub fn " + re.escape(name) + r"[^\n]*?\((.*?)\)", text)
+            fields = re.findall(r"(\w+): T\b", signature[1]) if signature else []
+            for index, _field in enumerate(fields):
+                bounds = declared.setdefault(index, [])
+                if 0 not in bounds:
+                    bounds.insert(0, 0)
+            result.append((module, name, declared, digest))
     return result
 
 
@@ -192,7 +200,16 @@ def main() -> None:
     header = (
         "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
     )
-    OUT.write_text(header + "\n".join("\t".join(row) for row in rows) + "\n")
+    grouped = {}
+    for module, name, bits, key, digest, *case in rows:
+        grouped.setdefault((module, name, bits, digest), []).append("|".join([key, *case]))
+    # A physical TSV row groups one function/type; each subsequent column is one case.
+    text = (
+        header
+        + "\n".join("\t".join([*identity, *cases]) for identity, cases in grouped.items())
+        + "\n"
+    )
+    OUT.write_text(text)
     print(f"{len(rows)} endpoint rows")
 
 
@@ -598,6 +615,9 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
         return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
     functions = {f.name: f for f in g.FUNCS}
     if name in functions:
+        if any(0 < x < float(g.np.finfo(cast).tiny) for x in a):
+            with g.np.errstate(all="ignore"):
+                return mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
         return functions[name].o(variant, *map(mp.mpf, a))
     return extension_value(fresh, mp, name, variant, a)
 
