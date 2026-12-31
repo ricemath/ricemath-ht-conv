@@ -655,8 +655,12 @@ def main() -> None:
                 elif path.is_file():
                     path.unlink()
     elif args == ["--join"]:
+        listed = sorted(
+            path.relative_to(LISTS).with_suffix("").as_posix()
+            for path in LISTS.rglob("*.tsv")
+        )
         JOINED.write_text(
-            joined([m for m in modules() if (LISTS / f"{m}.tsv").is_file()]), encoding="utf-8"
+            joined(listed), encoding="utf-8"
         )
     elif args and set(args) <= {"--check", "--complete"}:
         check(complete="--complete" in args)
