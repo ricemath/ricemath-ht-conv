@@ -2170,9 +2170,6 @@ fn shared_api_both_precisions() {
         include_str!("../src/error.rs"),
         include_str!("../src/kinds.rs"),
     ] {
-        for declaration in source.split("pub enum ").skip(1) {
-            assert!(!declaration.is_empty());
-        }
         assert!(source.contains("#[non_exhaustive]"));
     }
 }
