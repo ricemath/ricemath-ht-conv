@@ -1,0 +1,2 @@
+- Keep generated C integer and ratio forms in the ABI inventory and their own number-form tests, while preserving plain API pins and coverage for plain names ending in `_ratio`.
+- Document floating-point binding limits for the new C forms in the language coverage table.
