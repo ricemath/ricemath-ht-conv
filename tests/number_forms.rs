@@ -39,7 +39,9 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    // Published packages omit `tools/`; check that first so the package test can skip
+    // without requiring Python on its intentionally restricted PATH.
+    if !here.join("tools").is_dir() || !tool_present::tool_present("python3", "--version") {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
