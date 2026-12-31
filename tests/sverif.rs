@@ -2156,14 +2156,14 @@ fn shared_float_interface<T: Float>() {
         Err(Error::OutOfRange { name: "re" })
     ));
     let error: &dyn core::error::Error = &Error::OutOfRange { name: "re" };
-    assert!(!error.to_string().is_empty());
+    assert_ne!(error.to_string(), "");
 }
 
 #[test]
 fn shared_api_both_precisions() {
     shared_float_interface::<f64>();
     shared_float_interface::<f32>();
-    assert!(!VERSION.is_empty());
+    assert_ne!(VERSION, "");
     let source = include_str!("../src/float.rs");
     assert!(source.contains("mod private {") && source.contains("+ private::Sealed"));
     for source in [
