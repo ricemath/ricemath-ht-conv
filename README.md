@@ -40,6 +40,7 @@ ricemath-ht-conv = "0.1"
 - The crate needs Rust 1.85 or newer.
 - The crate runs on every platform that Rust supports, because it has no code for one platform only.
 - For `no_std`, use `ricemath-ht-conv = { version = "0.1", default-features = false }`.
+- For worked examples from daily work, see [Worked examples](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/pages/examples.md).
 
 ### Optional SIMD batch kernels
 
