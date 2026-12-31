@@ -3,27 +3,44 @@ use super::{call, common};
 use ricemath_ht_conv::{Error, Float};
 
 fn table() -> String {
-    std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/endpoints.tsv"))
-        .expect("generate the D3 endpoint table")
+    std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/endpoints.tsv"
+    ))
+    .expect("generate the D3 endpoint table")
 }
 
 fn missing(text: &str) -> Vec<String> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/endpoints.py", "--inventory"])
-        .current_dir(root).output().expect("endpoint inventory");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        .current_dir(root)
+        .output()
+        .expect("endpoint inventory");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let inventory = String::from_utf8(output.stdout).unwrap();
-    let rows: Vec<Vec<&str>> = text.lines().filter(|l| !l.starts_with('#'))
-        .map(|l| l.split('\t').collect()).collect();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect())
+        .collect();
     let mut absent = Vec::new();
     for line in inventory.lines() {
         let cells: Vec<_> = line.split('\t').collect();
         for bits in ["64", "32"] {
             for side in [-1, 0, 1] {
                 let key = format!("{}:{}:{side}", cells[2], cells[3]);
-                if !rows.iter().any(|r| r[0] == cells[0] && r[1] == cells[1]
-                    && r[2] == bits && r[3] == key && r[4] == cells[4]) {
+                if !rows.iter().any(|r| {
+                    r[0] == cells[0]
+                        && r[1] == cells[1]
+                        && r[2] == bits
+                        && r[3] == key
+                        && r[4] == cells[4]
+                }) {
                     absent.push(format!("{} f{bits} {key}", cells[1]));
                 }
             }
@@ -40,13 +57,22 @@ fn spec_endpoint_inventory() {
 #[test]
 fn removed_function_is_named() {
     let text = table();
-    let names: std::collections::BTreeSet<_> = text.lines().filter(|l| !l.starts_with('#'))
-        .map(|l| l.split('\t').nth(1).unwrap()).collect();
+    let names: std::collections::BTreeSet<_> = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').nth(1).unwrap())
+        .collect();
     for name in names {
-        let reduced = text.lines().filter(|l| l.split('\t').nth(1) != Some(name))
-            .collect::<Vec<_>>().join("\n");
+        let reduced = text
+            .lines()
+            .filter(|l| l.split('\t').nth(1) != Some(name))
+            .collect::<Vec<_>>()
+            .join("\n");
         let lost = missing(&reduced);
-        assert!(!lost.is_empty() && lost.iter().all(|s| s.starts_with(name)), "{name}: {lost:?}");
+        assert!(
+            !lost.is_empty() && lost.iter().all(|s| s.starts_with(name)),
+            "{name}: {lost:?}"
+        );
     }
 }
 
@@ -56,27 +82,46 @@ fn replay<T: Float>(bits: &str) {
     let mut failures = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let r: Vec<_> = line.split('\t').collect();
-        if r[2] != bits { continue; }
-        let a: Vec<T> = r[6].split(';').map(|x| T::from_f64(common::num(x))).collect();
+        if r[2] != bits {
+            continue;
+        }
+        let a: Vec<T> = r[6]
+            .split(';')
+            .map(|x| T::from_f64(common::num(x)))
+            .collect();
         let got = if r[1] == "zukauskas_row_correction" {
             let rows = r[6].strip_suffix(".0").unwrap_or(r[6]).parse().unwrap_or(0);
             ricemath_ht_conv::zukauskas_row_correction(super::layout(r[5]), rows)
-        } else { call(r[1], r[5], &a).unwrap_or_else(|| panic!("unknown {}", r[1])) };
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { match r[7] {
+        } else {
+            call(r[1], r[5], &a).unwrap_or_else(|| panic!("unknown {}", r[1]))
+        };
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match r[7] {
             "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
             error if error.starts_with("InvalidInput:") => {
-                assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == &error[13..]), "{line}: {got:?}");
+                assert!(
+                    matches!(got, Err(Error::InvalidInput { name, .. }) if name == &error[13..]),
+                    "{line}: {got:?}"
+                );
             }
             flag => {
                 let est = got.unwrap_or_else(|e| panic!("{line}: {e:?}"));
-                assert_eq!(est.out_of_range, if flag == "in" { None } else { Some(flag) }, "{line}");
+                assert_eq!(
+                    est.out_of_range,
+                    if flag == "in" { None } else { Some(flag) },
+                    "{line}"
+                );
                 let oracle = common::num(r[8]);
                 let bound = common::num(r[9]) * common::num(r[10]) * T::EPSILON.to_f64();
-                assert!((est.value.to_f64() - oracle).abs() <= bound, "{line}: {} bound {bound}", est.value.to_f64());
+                assert!(
+                    (est.value.to_f64() - oracle).abs() <= bound,
+                    "{line}: {} bound {bound}",
+                    est.value.to_f64()
+                );
             }
-        }
         }));
-        if result.is_err() { failures.push(format!("{} {} {}", r[1], r[2], r[3])); }
+        if result.is_err() {
+            failures.push(format!("{} {} {}", r[1], r[2], r[3]));
+        }
         count += 1;
     }
     assert!(count > 300);

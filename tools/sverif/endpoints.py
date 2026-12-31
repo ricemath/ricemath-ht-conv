@@ -11,52 +11,89 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import math
-from pathlib import Path
 import re
 import struct
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
 # Per function, in the order of functions in its spec: argument index -> endpoints.
 RANGES = {
-    "internal_turbulent": [{0: [1e4], 1: [.6, 160]},
-                           {0: [1000, 3000, 5e6], 1: [.5, 1, 2000]}, {0: [3000, 5e6]}],
-    "internal_classic": [{0: [1e4], 1: [.7, 16700]}, {0: [1e4], 1: [.7, 160]},
-                         {0: [1e4, 5e6], 1: [.5, 1, 2000]}],
-    "internal_laminar": [{0: [2300], 2: [0]},
-                         {0: [2300], 1: [.48, 16700], 2: [0], 3: [.0044, 9.75]}],
-    "flat_plate": [{0: [5e5], 1: [.6]}, {0: [5e5], 1: [.6]},
-                   {0: [5e5, 1e8], 1: [.6, 60]},
-                   {0: [5e5, 1e8], 1: [.6, 60], 2: [1e5, 3e6]}, {0: [5e5]}],
-    "cylinder_sphere": [{0: [.2]}, {0: [1, 40, 1000, 2e5, 1e6], 1: [.7, 10, 500]},
-                        {0: [3.5, 7.6e4], 1: [.71, 380], 2: [1, 3.2]}],
-    "tube_bank": [{0: [10, 100, 1000, 2e5, 2e6], 1: [.7, 500], 3: [.7, 2]},
-                  {0: [0, 1, 2, 3, 4, 5, 7, 10, 13, 16, 20, 4294967295]}, {0: [1]}],
-    "natural_external": [{0: [0, 1e12]}, {0: [0, 1e9]},
-                         {0: [0, 1e12]}, {0: [0, 1e11], 1: [.7]}],
+    "internal_turbulent": [
+        {0: [1e4], 1: [0.6, 160]},
+        {0: [1000, 3000, 5e6], 1: [0.5, 1, 2000]},
+        {0: [3000, 5e6]},
+    ],
+    "internal_classic": [
+        {0: [1e4], 1: [0.7, 16700]},
+        {0: [1e4], 1: [0.7, 160]},
+        {0: [1e4, 5e6], 1: [0.5, 1, 2000]},
+    ],
+    "internal_laminar": [
+        {0: [2300], 2: [0]},
+        {0: [2300], 1: [0.48, 16700], 2: [0], 3: [0.0044, 9.75]},
+    ],
+    "flat_plate": [
+        {0: [5e5], 1: [0.6]},
+        {0: [5e5], 1: [0.6]},
+        {0: [5e5, 1e8], 1: [0.6, 60]},
+        {0: [5e5, 1e8], 1: [0.6, 60], 2: [1e5, 3e6]},
+        {0: [5e5]},
+    ],
+    "cylinder_sphere": [
+        {0: [0.2]},
+        {0: [1, 40, 1000, 2e5, 1e6], 1: [0.7, 10, 500]},
+        {0: [3.5, 7.6e4], 1: [0.71, 380], 2: [1, 3.2]},
+    ],
+    "tube_bank": [
+        {0: [10, 100, 1000, 2e5, 2e6], 1: [0.7, 500], 3: [0.7, 2]},
+        {0: [0, 1, 2, 3, 4, 5, 7, 10, 13, 16, 20, 4294967295]},
+        {0: [1]},
+    ],
+    "natural_external": [{0: [0, 1e12]}, {0: [0, 1e9]}, {0: [0, 1e12]}, {0: [0, 1e11], 1: [0.7]}],
     "horizontal_plate": [{0: [0, 1e4, 1e7, 1e11]}, {0: [0, 1e5, 1e10]}],
-    "enclosure": [{0: [0, 1708, 5830, 1e5]}, {0: [0, 3e5, 7e9]},
-                  {0: [0, 1e10], 1: [1e-3, 1e5], 2: [1, 2, 10]},
-                  {0: [0, 1e4, 1e7], 1: [1, 2e4], 2: [10, 40]}],
+    "enclosure": [
+        {0: [0, 1708, 5830, 1e5]},
+        {0: [0, 3e5, 7e9]},
+        {0: [0, 1e10], 1: [1e-3, 1e5], 2: [1, 2, 10]},
+        {0: [0, 1e4, 1e7], 1: [1, 2e4], 2: [10, 40]},
+    ],
     "annulus": [{0: [0], 2: [1]}, {0: [0], 2: [1]}],
-    "rough_friction": [{0: [4000, 1e8], 1: [0, .05]},
-                       {0: [4000, 1e8], 1: [0, .05]},
-                       {0: [5000, 1e8], 1: [1e-6, .05]}],
+    "rough_friction": [
+        {0: [4000, 1e8], 1: [0, 0.05]},
+        {0: [4000, 1e8], 1: [0, 0.05]},
+        {0: [5000, 1e8], 1: [1e-6, 0.05]},
+    ],
     "rectangular_duct": [{0: [0, 1]}, {0: [0, 1]}, {0: [0], 1: [0]}],
     "liquid_metal": [{0: [0, 100, 1e4]}] * 3,
-    "mixed_convection": [{2: [3, 4]}, {0: [.1, 10]}],
-    "heat_flux_plate": [{0: [5e5], 1: [.6]}, {0: [5e5, 1e8], 1: [.6, 60]},
-                        {0: [5e5]}, {0: [0, 1]}, {0: [0, 1]}],
-    "laminar_entry_mean": [{0: [2300], 1: [.1, 1000], 2: [0]}],
-    "shah_entry_mean": [{0: [2300], 2: [0, .2, 1 / 30]}],
-    "cylinder_more": [{0: [.1, 1e5]}, {0: [2e3, 1.2e5], 1: [1, 7]},
-                      {0: [2e3, 9e4, 1e5], 1: [.7, 176]}],
-    "natural_cylinders": [{0: [1e12], 1: [.01, 100]}, {0: [1e12]}],
-    "fin": [{0: [0]}, {0: [0], 1: [0]}, {0: [0]}, {0: [0], 1: [0]},
-            {0: [0], 1: [0]}, {0: [0, 1], 1: [0, 1]},
-            {0: [0], 1: [1]}, {0: [0], 1: [1], 2: [0]}],
-    "phase_change": [{}, {}, {}, {}, {1: [-.5, 0, math.pi / 2]}, {}, {}, {}, {}, {0: [7.5]}],
+    "mixed_convection": [{2: [3, 4]}, {0: [0.1, 10]}],
+    "heat_flux_plate": [
+        {0: [5e5], 1: [0.6]},
+        {0: [5e5, 1e8], 1: [0.6, 60]},
+        {0: [5e5]},
+        {0: [0, 1]},
+        {0: [0, 1]},
+    ],
+    "laminar_entry_mean": [{0: [2300], 1: [0.1, 1000], 2: [0]}],
+    "shah_entry_mean": [{0: [2300], 2: [0, 0.2, 1 / 30]}],
+    "cylinder_more": [
+        {0: [0.1, 1e5]},
+        {0: [2e3, 1.2e5], 1: [1, 7]},
+        {0: [2e3, 9e4, 1e5], 1: [0.7, 176]},
+    ],
+    "natural_cylinders": [{0: [1e12], 1: [0.01, 100]}, {0: [1e12]}],
+    "fin": [
+        {0: [0]},
+        {0: [0], 1: [0]},
+        {0: [0]},
+        {0: [0], 1: [0]},
+        {0: [0], 1: [0]},
+        {0: [0, 1], 1: [0, 1]},
+        {0: [0], 1: [1]},
+        {0: [0], 1: [1], 2: [0]},
+    ],
+    "phase_change": [{}, {}, {}, {}, {1: [-0.5, 0, math.pi / 2]}, {}, {}, {}, {}, {0: [7.5]}],
 }
 
 
@@ -65,7 +102,7 @@ def specs() -> list[tuple[str, str, dict, str]]:
     result = []
     for module, ranges in RANGES.items():
         text = (ROOT / f"spec/{module}.yaml").read_text()
-        names = re.search(r"^functions: \[(.*)\]", text, re.M)[1].split(", ")
+        names = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)[1].split(", ")
         digest = hashlib.sha256(text.encode()).hexdigest()
         assert len(names) == len(ranges), module
         result.extend((module, n, r, digest) for n, r in zip(names, ranges, strict=True))
@@ -74,9 +111,12 @@ def specs() -> list[tuple[str, str, dict, str]]:
 
 def inventory() -> list[str]:
     """Describe each independently declared endpoint, tied to the current spec text."""
-    return [f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}"
-            for module, name, ranges, digest in specs()
-            for arg, bounds in ranges.items() for bound in bounds]
+    return [
+        f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}"
+        for module, name, ranges, digest in specs()
+        for arg, bounds in ranges.items()
+        for bound in bounds
+    ]
 
 
 def load_fresh() -> object:
@@ -101,37 +141,45 @@ def neighbour(x: float, offset: int, bits: int) -> float:
     return struct.unpack("f", struct.pack("I", raw))[0]
 
 
+def extension_ranges(name: str) -> list[tuple[int, float, float, str]]:
+    """Transcribe extension range comparisons in their specified first-flag order."""
+    rules = {
+        "colebrook_friction_factor": [(0, 4000, 1e8, "re"), (1, 0, 0.05, "rel_roughness")],
+        "haaland_friction_factor": [(0, 4000, 1e8, "re"), (1, 0, 0.05, "rel_roughness")],
+        "swamee_jain_friction_factor": [(0, 5000, 1e8, "re"), (1, 1e-6, 0.05, "rel_roughness")],
+        "flat_plate_turbulent_heat_flux_local_nusselt": [(0, 5e5, 1e8, "re"), (1, 0.6, 60, "pr")],
+        "vdi_laminar_mean_nusselt_t": [(0, 0, 2300, "re"), (1, 0.1, 1000, "pr")],
+        "shah_entry_mean_nusselt_t": [(0, 0, 2300, "re")],
+        "mixed_convection_nusselt": [(2, 3, 4, "exponent")],
+        "fand_cylinder_nusselt": [(0, 0.1, 1e5, "re")],
+        "perkins_leppert_cylinder_nusselt": [(0, 2e3, 1.2e5, "re"), (1, 1, 7, "pr")],
+        "sanitjai_goldstein_cylinder_nusselt": [(0, 2e3, 9e4, "re"), (1, 0.7, 176, "pr")],
+        "popiel_churchill_vertical_cylinder_nusselt": [(0, 0, 1e12, "ra"), (1, 0.01, 100, "pr")],
+    }
+    if name in {"seban_shimazaki_nusselt", "skupinski_nusselt", "lyon_nusselt"}:
+        return [(0, 100, 1e4, "pe")]
+    return rules.get(name, [])
+
+
 def extra_flag(name: str, a: list[float], cast: object) -> str:
     """Apply extension validity ranges in the caller's type (spec range_note)."""
-    def outside(i: int, low: float, high: float) -> bool:
-        return not cast(low) <= a[i] <= cast(high)
-    if name in {"colebrook_friction_factor", "haaland_friction_factor", "swamee_jain_friction_factor"}:
-        sj = name.startswith("swamee")
-        return "re" if outside(0, 5000 if sj else 4000, 1e8) else (
-            "rel_roughness" if outside(1, 1e-6 if sj else 0, .05) else "in")
-    if name.endswith("heat_flux_local_nusselt"):
-        if name.startswith("flat_plate_laminar"):
-            return "re" if a[0] >= cast(5e5) else ("pr" if a[1] < cast(.6) else "in")
-        if name.startswith("flat_plate_turbulent"):
-            return "re" if outside(0, 5e5, 1e8) else ("pr" if outside(1, .6, 60) else "in")
-        return "re" if a[0] > cast(5e5) else ("pe" if cast(a[0] * a[1]) < cast(100) else "in")
-    if name in {"seban_shimazaki_nusselt", "skupinski_nusselt", "lyon_nusselt"}:
-        return "pe" if outside(0, 100, 1e4) else "in"
-    if name == "mixed_convection_nusselt":
-        return "exponent" if outside(2, 3, 4) else "in"
+    for i, low, high, field in extension_ranges(name):
+        if not cast(low) <= a[i] <= cast(high):
+            return field
     if name == "richardson_number":
-        return "ri" if not cast(.1) <= cast(a[0] / cast(a[1] * a[1])) <= cast(10) else "in"
-    if name in {"vdi_laminar_mean_nusselt_t", "shah_entry_mean_nusselt_t"}:
-        return "re" if a[0] > cast(2300) else (
-            "pr" if name.startswith("vdi") and outside(1, .1, 1000) else "in")
-    if name in {"fand_cylinder_nusselt", "perkins_leppert_cylinder_nusselt", "sanitjai_goldstein_cylinder_nusselt"}:
-        limits = {"fand": (.1, 1e5, 0, math.inf), "perkins": (2e3, 1.2e5, 1, 7),
-                  "sanitjai": (2e3, 9e4, .7, 176)}[name.split("_")[0]]
-        return "re" if outside(0, *limits[:2]) else ("pr" if outside(1, *limits[2:]) else "in")
+        value = cast(a[0] / cast(a[1] * a[1]))
+        return "in" if cast(0.1) <= value <= cast(10) else "ri"
     if name == "film_reynolds_number":
-        return "film_reynolds_number" if cast(4 * a[0] / a[1]) > cast(30) else "in"
-    if name.startswith("popiel"):
-        return "ra" if a[0] > cast(1e12) else ("pr" if outside(1, .01, 100) else "in")
+        return "in" if cast(4 * a[0] / a[1]) <= cast(30) else "film_reynolds_number"
+    return heat_flux_flag(name, a, cast)
+
+
+def heat_flux_flag(name: str, a: list[float], cast: object) -> str:
+    """Apply the exclusive laminar endpoint and the derived Peclet range."""
+    if name == "flat_plate_laminar_heat_flux_local_nusselt":
+        return "re" if a[0] >= cast(5e5) else ("pr" if a[1] < cast(0.6) else "in")
+    if name == "churchill_ozoe_heat_flux_local_nusselt":
+        return "re" if a[0] > cast(5e5) else ("pe" if cast(a[0] * a[1]) < cast(100) else "in")
     return "in"
 
 
@@ -156,29 +204,44 @@ def main() -> None:
         for module, name, ranges, digest in specs():
             variant, base = points.get(name, ("aligned", [1.0]))
             if name == "sieder_tate_laminar_nusselt":
-                base = [1024, 1, .01, 1]
+                base = [1024, 1, 0.01, 1]
             if name == "richardson_number":
                 base = [1, 1]
             if name == "churchill_bernstein_cylinder_nusselt":
                 base = [1, 1]
             if name.startswith("annular_fin"):
-                base = [1, 2] + ([.1] if "convective" in name else [])
+                base = [1, 2] + ([0.1] if "convective" in name else [])
             if name == "overall_surface_efficiency":
-                base = [.5, .5, 1]
+                base = [0.5, 0.5, 1]
             if name == "film_reynolds_number":
                 base = [1, 1]
             variants = original[name].variants if name in original else [variant]
             if name == "zukauskas_row_correction":
                 variants = ["aligned", "staggered"]
             for variant in variants:
-                fields = (["rows"] if name == "zukauskas_row_correction" else
-                          (original[name].args if name in original else argument_names(name)))
+                fields = (
+                    ["rows"]
+                    if name == "zukauskas_row_correction"
+                    else (original[name].args if name in original else argument_names(name))
+                )
                 for i, field in enumerate(fields):
                     a = [float(cast(x)) for x in base]
                     a[i:] = [math.nan] * (len(a) - i)
-                    rows.append([module, name, str(bits), f"first-invalid:{i}", digest,
-                                 variant, ";".join(repr(x) for x in a),
-                                 f"InvalidInput:{field}", "-", "-", "-"])
+                    rows.append(
+                        [
+                            module,
+                            name,
+                            str(bits),
+                            f"first-invalid:{i}",
+                            digest,
+                            variant,
+                            ";".join(repr(x) for x in a),
+                            f"InvalidInput:{field}",
+                            "-",
+                            "-",
+                            "-",
+                        ]
+                    )
                 for arg, bounds in ranges.items():
                     for bound in bounds:
                         for side in (-1, 0, 1):
@@ -186,37 +249,82 @@ def main() -> None:
                             a[arg] = neighbour(bound, side, bits)
                             if name == "zukauskas_row_correction":
                                 a[arg] = min(4294967295, max(0, bound + side))
-                            outcome = evaluate(g, fresh, name, variant, a, cast)
+                            outcome = evaluate((g, fresh), name, variant, a, cast)
                             key = f"{arg}:{bound!r}:{side}"
-                            rows.append([module, name, str(bits), key, digest, variant,
-                                         ";".join(repr(x) for x in a), *outcome])
-    header = "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
+                            rows.append(
+                                [
+                                    module,
+                                    name,
+                                    str(bits),
+                                    key,
+                                    digest,
+                                    variant,
+                                    ";".join(repr(x) for x in a),
+                                    *outcome,
+                                ]
+                            )
+    header = (
+        "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
+    )
     OUT.write_text(header + "\n".join("\t".join(row) for row in rows) + "\n")
     print(f"{len(rows)} endpoint rows")
 
 
-def evaluate(g: object, fresh: object, name: str, variant: str,
-             a: list[float], cast: object) -> list[str]:
+def field_invalid(field: str, x: float, a: list[float]) -> bool:
+    """Apply the argument domain, including the admitted signed inclination."""
+    zero = {
+        "pe",
+        "gr",
+        "rel_roughness",
+        "d_over_l",
+        "aspect",
+        "xi_over_x",
+        "ml",
+        "tip_parameter",
+        "length",
+        "area_over_perimeter",
+        "fin_efficiency",
+        "fin_area",
+    }
+    if not math.isfinite(x):
+        return True
+    if field != "angle" and (x < 0 if field in zero else x <= 0):
+        return True
+    extra = {
+        "aspect": x > 1,
+        "fin_efficiency": x > 1,
+        "xi_over_x": x >= 1,
+        "outer_mr": x < a[0],
+        "fin_area": x > (a[2] if len(a) > 2 else math.inf),
+    }
+    return extra.get(field, False)
+
+
+def domain_error(g: object, fields: list[str], a: list[float]) -> str | None:
+    """Find the first invalid field using spec rules, before formula evaluation."""
+    for field, x in zip(fields, a, strict=True):
+        invalid = (
+            not g.rule_ok(g.RULES[field], x) if field in g.RULES else field_invalid(field, x, a)
+        )
+        if invalid:
+            return field
+    return None
+
+
+def evaluate(context: tuple, name: str, variant: str, a: list[float], cast: object) -> list[str]:
     """Return the prescribed error or flag and independent value with an existing bound."""
+    g, fresh = context
     mp = g.mp
     functions = {f.name: f for f in g.FUNCS}
     fn = functions.get(name)
-    if fn and name != "zukauskas_row_correction":
-        for field, x in zip(fn.args, a, strict=True):
-            if not g.rule_ok(g.RULES[field], x):
-                return [f"InvalidInput:{field}", "-", "-", "-"]
-    else:
-        fields = ["rows"] if name == "zukauskas_row_correction" else argument_names(name)
-        for i, (field, x) in enumerate(zip(fields, a, strict=True)):
-            zero = field in {"pe", "gr", "rel_roughness", "d_over_l", "aspect", "xi_over_x",
-                             "ml", "tip_parameter", "length", "area_over_perimeter", "fin_efficiency", "fin_area", "angle"}
-            if not math.isfinite(x) or (x < 0 if zero else x <= 0):
-                if field != "angle" or not math.isfinite(x):
-                    return [f"InvalidInput:{field}", "-", "-", "-"]
-            if field in {"aspect", "fin_efficiency"} and x > 1 or field == "xi_over_x" and x >= 1:
-                return [f"InvalidInput:{field}", "-", "-", "-"]
-            if field == "outer_mr" and x < a[0] or field == "fin_area" and x > a[2]:
-                return [f"InvalidInput:{field}", "-", "-", "-"]
+    fields = (
+        ["rows"]
+        if name == "zukauskas_row_correction"
+        else (fn.args if fn else argument_names(name))
+    )
+    bad = domain_error(g, fields, a)
+    if bad:
+        return [f"InvalidInput:{bad}", "-", "-", "-"]
     if name == "inclined_plate_gravity":
         if math.cos(a[1]) <= 1e-12:
             return ["InvalidInput:angle", "-", "-", "-"]
@@ -233,9 +341,16 @@ def evaluate(g: object, fresh: object, name: str, variant: str,
                 value = extension_value(fresh, mp, name, variant, a)
         except (g.F.NoValueError, ZeroDivisionError, ValueError):
             return ["NoValue", "-", "-", "-"]
-    if not mp.isfinite(value) or value > float(np_max(cast)) or value < 0 or (value == 0 and name not in {"corrected_fin_length", "overall_surface_efficiency"}):
+    if (
+        not mp.isfinite(value)
+        or value > float(np_max(cast))
+        or value < 0
+        or (value == 0 and name not in {"corrected_fin_length", "overall_surface_efficiency"})
+    ):
         return ["NoValue", "-", "-", "-"]
-    flag = (g.M.flag(name, cast, variant, *map(cast, a)) or "in") if fn else extra_flag(name, a, cast)
+    flag = (
+        (g.M.flag(name, cast, variant, *map(cast, a)) or "in") if fn else extra_flag(name, a, cast)
+    )
     # Existing route O budget: never enlarge the declared per-function bound.
     budget = 16
     scale = abs(value)
@@ -256,7 +371,7 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
     if name.startswith("annular_fin"):
         if x[0] == x[1]:
             return mp.mpf(1)
-        return getattr(fresh, "_annular_o")(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
+        return fresh._annular_o(mp, x[0], x[1], x[2] if len(x) == 3 else mp.mpf(0))
     if name == "corrected_fin_length":
         return sum(x)
     if name == "overall_surface_efficiency":
@@ -268,7 +383,9 @@ def extension_value(fresh: object, mp: object, name: str, variant: str, a: list[
 
 def np_max(cast: object) -> float:
     """Return the largest finite value of the selected IEEE type."""
-    return float.fromhex("0x1.fffffep127" if cast.__name__ == "float32" else "0x1.fffffffffffffp1023")
+    return float.fromhex(
+        "0x1.fffffep127" if cast.__name__ == "float32" else "0x1.fffffffffffffp1023"
+    )
 
 
 def argument_names(name: str) -> list[str]:
