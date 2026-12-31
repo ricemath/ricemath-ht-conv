@@ -20,52 +20,52 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
 # Per function, in the order of functions in its spec: argument index -> endpoints.
 # fmt: off
-RANGES = {'internal_turbulent': [{0: [10000.0], 1: [0.6, 160]},
+RANGES = {"internal_turbulent": [{0: [10000.0], 1: [0.6, 160]},
                         {0: [1000, 3000, 5000000.0], 1: [0.5, 1, 2000]},
                         {0: [7.972111327669138, 3000, 5000000.0]}],
- 'internal_classic': [{0: [10000.0], 1: [0.7, 16700]}, {0: [10000.0], 1: [0.7, 160]},
+ "internal_classic": [{0: [10000.0], 1: [0.7, 16700]}, {0: [10000.0], 1: [0.7, 160]},
                       {0: [10000.0, 5000000.0], 1: [0.5, 1, 2000]}],
- 'internal_laminar': [{0: [2300], 2: [0]},
+ "internal_laminar": [{0: [2300], 2: [0]},
                       {0: [2300],
                        1: [0.48, 16700],
                        2: [0, 0.0078125],
                        3: [0.0044, 9.75]}],
- 'flat_plate': [{0: [500000.0], 1: [0.6]}, {0: [500000.0], 1: [0.6]},
+ "flat_plate": [{0: [500000.0], 1: [0.6]}, {0: [500000.0], 1: [0.6]},
                 {0: [500000.0, 100000000.0], 1: [0.6, 60]},
                 {0: [500000.0, 100000000.0], 1: [0.6, 60], 2: [100000.0, 3000000.0]},
                 {0: [500000.0]}],
- 'cylinder_sphere': [{0: [0.2]},
+ "cylinder_sphere": [{0: [0.2]},
                      {0: [1, 40, 1000, 200000.0, 1000000.0], 1: [0.7, 10, 500]},
                      {0: [3.5, 76000.0], 1: [0.71, 380], 2: [1, 3.2]}],
- 'tube_bank': [{0: [10, 100, 1000, 200000.0, 2000000.0], 1: [0.7, 500], 3: [0.7, 2]},
+ "tube_bank": [{0: [10, 100, 1000, 200000.0, 2000000.0], 1: [0.7, 500], 3: [0.7, 2]},
                {0: [0, 1, 2, 3, 4, 5, 7, 10, 13, 16, 20, 4294967295]},
                {0: [1], 1: [0.8]}],
- 'natural_external': [{0: [0, 1000000000000.0]}, {0: [0, 1000000000.0]},
+ "natural_external": [{0: [0, 1000000000000.0]}, {0: [0, 1000000000.0]},
                       {0: [0, 1000000000000.0]}, {0: [0, 100000000000.0], 1: [0.7]}],
- 'horizontal_plate': [{0: [0, 10000.0, 10000000.0, 100000000000.0]},
+ "horizontal_plate": [{0: [0, 10000.0, 10000000.0, 100000000000.0]},
                       {0: [0, 100000.0, 10000000000.0]}],
- 'enclosure': [{0: [0, 1708, 5830, 100000.0]}, {0: [0, 300000.0, 7000000000.0]},
+ "enclosure": [{0: [0, 1708, 5830, 100000.0]}, {0: [0, 300000.0, 7000000000.0]},
                {0: [0, 1200, 10000000000.0], 1: [0.001, 100000.0], 2: [1, 2, 10]},
                {0: [0, 10000.0, 10000000.0], 1: [1, 20000.0], 2: [10, 40]}],
- 'annulus': [{0: [0, 100, 10000000.0], 2: [1]}, {0: [0, 100, 10000.0], 2: [1]}],
- 'rough_friction': [{0: [4000, 100000000.0], 1: [0, 0.05]},
+ "annulus": [{0: [0, 100, 10000000.0], 2: [1]}, {0: [0, 100, 10000.0], 2: [1]}],
+ "rough_friction": [{0: [4000, 100000000.0], 1: [0, 0.05]},
                     {0: [4000, 100000000.0], 1: [0, 0.05]},
                     {0: [5000, 100000000.0], 1: [1e-06, 0.05]}],
- 'rectangular_duct': [{0: [0, 1]}, {0: [0, 1]}, {0: [0], 1: [0]}],
- 'liquid_metal': [{0: [0, 100, 10000.0]}, {0: [0, 100, 10000.0]},
+ "rectangular_duct": [{0: [0, 1]}, {0: [0, 1]}, {0: [0], 1: [0]}],
+ "liquid_metal": [{0: [0, 100, 10000.0]}, {0: [0, 100, 10000.0]},
                   {0: [0, 100, 10000.0]}],
- 'mixed_convection': [{2: [3, 4]}, {0: [0.1, 10]}],
- 'heat_flux_plate': [{0: [500000.0], 1: [0.6]},
+ "mixed_convection": [{2: [3, 4]}, {0: [0.1, 10]}],
+ "heat_flux_plate": [{0: [500000.0], 1: [0.6]},
                      {0: [500000.0, 100000000.0], 1: [0.6, 60]}, {0: [500000.0]},
                      {0: [0, 1]}, {0: [0, 1]}],
- 'laminar_entry_mean': [{0: [2300], 1: [0.1, 1000], 2: [0]}],
- 'shah_entry_mean': [{0: [2300], 2: [0, 0.2, 0.03333333333333333]}],
- 'cylinder_more': [{0: [0.1, 100000.0]}, {0: [2000.0, 120000.0], 1: [1, 7]},
+ "laminar_entry_mean": [{0: [2300], 1: [0.1, 1000], 2: [0]}],
+ "shah_entry_mean": [{0: [2300], 2: [0, 0.2, 0.03333333333333333]}],
+ "cylinder_more": [{0: [0.1, 100000.0]}, {0: [2000.0, 120000.0], 1: [1, 7]},
                    {0: [2000.0, 90000.0, 100000.0], 1: [0.7, 176]}],
- 'natural_cylinders': [{0: [1000000000000.0], 1: [0.01, 100]}, {0: [1000000000000.0]}],
- 'fin': [{0: [0]}, {0: [0], 1: [0]}, {0: [0]}, {0: [0], 1: [0]}, {0: [0], 1: [0]},
+ "natural_cylinders": [{0: [1000000000000.0], 1: [0.01, 100]}, {0: [1000000000000.0]}],
+ "fin": [{0: [0]}, {0: [0], 1: [0]}, {0: [0]}, {0: [0], 1: [0]}, {0: [0], 1: [0]},
          {0: [0, 1], 1: [0, 1]}, {0: [0], 1: [1]}, {0: [0], 1: [1], 2: [0]}],
- 'phase_change': [{}, {}, {}, {}, {1: [-0.5, 0, 1.5707963267948966]}, {}, {}, {}, {},
+ "phase_change": [{}, {}, {}, {}, {1: [-0.5, 0, 1.5707963267948966]}, {}, {}, {}, {},
                   {0: [7.5]}]}
 # fmt: on
 
@@ -589,17 +589,22 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
     if name == "shah_entry_mean_nusselt_t":
         return shah_value(mp, a, cast)
     if name == "petukhov_friction_factor" and a[0] < 10:
-        b = cast(cast(0.790) * cast(g.np.log(cast(a[0])))) - cast(1.64)
-        return 1 / mp.mpf(float(b)) ** 2 if b > 0 else mp.mpf(0)
+        return pole_value(g, a[0], cast)
     if name == "zukauskas_row_correction":
         return g.F.row_correction(f"{variant}/{int(a[0])}")
-    if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < 1e-300:
+    if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < float(g.np.finfo(cast).tiny):
         group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
         return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
     functions = {f.name: f for f in g.FUNCS}
     if name in functions:
         return functions[name].o(variant, *map(mp.mpf, a))
     return extension_value(fresh, mp, name, variant, a)
+
+
+def pole_value(g: object, re: float, cast: object) -> object:
+    """Apply the sign test to the independently rounded logarithmic pole factor."""
+    b = cast(cast(0.790) * cast(g.np.log(cast(re)))) - cast(1.64)
+    return 1 / g.mp.mpf(float(b)) ** 2 if b > 0 else g.mp.mpf(0)
 
 
 def shah_value(mp: object, a: list[float], cast: object) -> object:

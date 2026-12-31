@@ -1372,7 +1372,7 @@ enclosure	catton_vertical_enclosure_nusselt	32	first-invalid:1	55e418033dc83e3c3
 enclosure	catton_vertical_enclosure_nusselt	32	first-invalid:2	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	100000.0;1.0;nan	InvalidInput:h_over_l	-	-	-
 enclosure	catton_vertical_enclosure_nusselt	32	0:0:-1	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	-1.401298464324817e-45;1.0;1.5	InvalidInput:ra	-	-	-
 enclosure	catton_vertical_enclosure_nusselt	32	0:0:0	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	0.0;1.0;1.5	NoValue	-	-	-
-enclosure	catton_vertical_enclosure_nusselt	32	0:0:1	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	1.401298464324817e-45;1.0;1.5	ra	1.6780458810304964e-14	1.6780458810304964e-14	16
+enclosure	catton_vertical_enclosure_nusselt	32	0:0:1	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	1.401298464324817e-45;1.0;1.5	ra	1.769158665567103e-14	1.769158665567103e-14	16
 enclosure	catton_vertical_enclosure_nusselt	32	0:1200:-1	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	1199.9998779296875;1.0;1.5	ra	1.3343583949776419	1.3343583949776419	16
 enclosure	catton_vertical_enclosure_nusselt	32	0:1200:0	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	1200.0;1.0;1.5	in	1.3343584343416515	1.3343584343416515	16
 enclosure	catton_vertical_enclosure_nusselt	32	0:1200:1	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	1200.0001220703125;1.0;1.5	in	1.3343584737056582	1.3343584737056582	16
