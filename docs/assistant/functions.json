@@ -1,0 +1,3788 @@
+{
+ "library": "ricemath-ht-conv",
+ "groups": [
+  {
+   "id": "tube",
+   "title": "Forced flow in a tube"
+  },
+  {
+   "id": "plate",
+   "title": "Forced flow over a flat plate"
+  },
+  {
+   "id": "body",
+   "title": "Forced flow across a cylinder, sphere or tube bank"
+  },
+  {
+   "id": "natural",
+   "title": "Natural convection outside a body"
+  },
+  {
+   "id": "enclosure",
+   "title": "Natural convection in a closed space"
+  },
+  {
+   "id": "metal",
+   "title": "Liquid metals in a tube"
+  },
+  {
+   "id": "fin",
+   "title": "Fins"
+  },
+  {
+   "id": "phase",
+   "title": "Boiling and condensation"
+  },
+  {
+   "id": "number",
+   "title": "Dimensionless numbers and small helpers"
+  }
+ ],
+ "functions": [
+  {
+   "function": "annular_fin_efficiency_adiabatic_tip",
+   "summary": "Efficiency of a ring fin round a tube with an insulated tip",
+   "other_names": [
+    "circular fin",
+    "ring fin",
+    "annular fin",
+    "fin on a pipe",
+    "disc fin"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "inner_mr",
+     "unit": "1",
+     "meaning": "inner radius times m, m = sqrt(2 h/(k thickness))"
+    },
+    {
+     "name": "outer_mr",
+     "unit": "1",
+     "meaning": "outer radius times m, m = sqrt(2 h/(k thickness))"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fin efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "inner_mr": 0.5,
+     "outer_mr": 1.5
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "annular_fin_efficiency_convective_tip",
+   "summary": "Efficiency of a ring fin round a tube whose tip also loses heat",
+   "other_names": [
+    "circular fin tip loss",
+    "ring fin convective tip",
+    "annular fin",
+    "fin on a pipe"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "inner_mr",
+     "unit": "1",
+     "meaning": "inner radius times m, m = sqrt(2 h/(k thickness))"
+    },
+    {
+     "name": "outer_mr",
+     "unit": "1",
+     "meaning": "outer radius times m, m = sqrt(2 h/(k thickness))"
+    },
+    {
+     "name": "tip_parameter",
+     "unit": "1",
+     "meaning": "tip film coefficient divided by m times fin conductivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fin efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "inner_mr": 0.5,
+     "outer_mr": 1.5,
+     "tip_parameter": 0.1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "catton_vertical_enclosure_nusselt",
+   "summary": "Heat transfer across an upright air gap, such as a double window",
+   "other_names": [
+    "double glazing gap",
+    "vertical cavity",
+    "Catton",
+    "vertical air layer",
+    "window cavity heat transfer"
+   ],
+   "group": "enclosure",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "h_over_l",
+     "unit": "1",
+     "meaning": "height of the layer divided by the gap"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000.0,
+     "pr": 0.7,
+     "h_over_l": 5.0
+    },
+    "result": null
+   },
+   "source": "catton1978"
+  },
+  {
+   "function": "churchill_bernstein_cylinder_nusselt",
+   "summary": "Heat transfer of a cylinder in crossflow, averaged around it",
+   "other_names": [
+    "cross flow over a cylinder",
+    "Churchill Bernstein",
+    "wire in wind",
+    "pipe in crossflow",
+    "hot pipe in air stream"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "churchill1977"
+  },
+  {
+   "function": "churchill_chu_horizontal_cylinder_nusselt",
+   "summary": "Heat transfer of a horizontal hot pipe in still air",
+   "other_names": [
+    "natural convection horizontal pipe",
+    "free convection cylinder",
+    "hot pipe in still air",
+    "Churchill Chu cylinder",
+    "steam pipe heat loss"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 10000000.0,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "churchill1975"
+  },
+  {
+   "function": "churchill_chu_vertical_plate_laminar_nusselt",
+   "summary": "Heat transfer of a tall hot wall in still air, smooth flow only",
+   "other_names": [
+    "laminar natural convection vertical plate",
+    "free convection laminar wall",
+    "Churchill Chu laminar"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 10000000.0,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "churchill1975b"
+  },
+  {
+   "function": "churchill_chu_vertical_plate_nusselt",
+   "summary": "Heat transfer of a tall hot wall in still air, all flow types",
+   "other_names": [
+    "vertical wall natural convection",
+    "free convection vertical plate",
+    "Churchill Chu",
+    "hot wall in still air",
+    "radiator panel"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 1000000000.0,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "churchill1975b"
+  },
+  {
+   "function": "churchill_ozoe_flat_plate_local_nusselt",
+   "summary": "Heat transfer at one spot of a plate for any Prandtl number, constant wall temperature",
+   "other_names": [
+    "Churchill Ozoe",
+    "plate for oils and liquid metals",
+    "local Nusselt number of a plate any fluid"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.02
+    },
+    "result": null
+   },
+   "source": "churchill1973b"
+  },
+  {
+   "function": "churchill_ozoe_heat_flux_local_nusselt",
+   "summary": "Heat transfer at one spot of a plate for any Prandtl number, constant heat flux",
+   "other_names": [
+    "Churchill Ozoe flux",
+    "plate any fluid uniform flux",
+    "local Nusselt number constant flux"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.02
+    },
+    "result": null
+   },
+   "source": "churchill1973c"
+  },
+  {
+   "function": "churchill_sphere_natural_nusselt",
+   "summary": "Heat transfer of a hot ball in still air",
+   "other_names": [
+    "natural convection sphere",
+    "free convection of a ball",
+    "hot sphere cooling in air"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 10000000.0,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "colburn_nusselt",
+   "summary": "Heat transfer in a pipe for turbulent flow by the Colburn rule",
+   "other_names": [
+    "Colburn",
+    "Colburn j factor",
+    "pipe heat transfer",
+    "Nusselt number of a pipe"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 50000,
+     "pr": 7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "colebrook_friction_factor",
+   "summary": "Friction factor of a rough pipe found by iteration, Colebrook",
+   "other_names": [
+    "Colebrook White",
+    "rough pipe friction",
+    "Darcy friction factor",
+    "Moody chart",
+    "pipe pressure loss"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "rel_roughness",
+     "unit": "1",
+     "meaning": "wall roughness height divided by inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Darcy friction factor"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 100000,
+     "rel_roughness": 0.001
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "concentric_cylinders_conductivity_ratio",
+   "summary": "Effective conductivity ratio of fluid between two round pipes, one inside the other",
+   "other_names": [
+    "annulus between pipes",
+    "Raithby Hollands",
+    "pipe in pipe insulation gap",
+    "concentric tubes",
+    "effective conductivity"
+   ],
+   "group": "enclosure",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "diameter_ratio",
+     "unit": "1",
+     "meaning": "outer diameter divided by inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "effective conductivity divided by fluid conductivity"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000.0,
+     "pr": 0.7,
+     "diameter_ratio": 2.0
+    },
+    "result": null
+   },
+   "source": "raithby1975"
+  },
+  {
+   "function": "concentric_spheres_conductivity_ratio",
+   "summary": "Effective conductivity ratio of fluid between two balls, one inside the other",
+   "other_names": [
+    "gap between spheres",
+    "Raithby Hollands sphere",
+    "concentric spheres",
+    "spherical shell",
+    "effective conductivity"
+   ],
+   "group": "enclosure",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "diameter_ratio",
+     "unit": "1",
+     "meaning": "outer diameter divided by inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "effective conductivity divided by fluid conductivity"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000.0,
+     "pr": 0.7,
+     "diameter_ratio": 2.0
+    },
+    "result": null
+   },
+   "source": "raithby1975"
+  },
+  {
+   "function": "condensate_flow_per_width",
+   "summary": "Mass of condensate that runs down a wall for each metre of width",
+   "other_names": [
+    "condensate rate",
+    "condensation mass flow",
+    "drainage of condensate",
+    "condensate per width"
+   ],
+   "group": "phase",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mean_coefficient",
+     "unit": "W/(m2 K)",
+     "meaning": "mean heat transfer coefficient"
+    },
+    {
+     "name": "delta_t",
+     "unit": "K",
+     "meaning": "excess temperature, wall minus saturation"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length"
+    },
+    {
+     "name": "latent_heat",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "kg/(s m)",
+     "meaning": "condensate flow per metre of width"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_coefficient": 5000.0,
+     "delta_t": 10.0,
+     "length": 1.0,
+     "latent_heat": 2257000.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "corrected_fin_length",
+   "summary": "Fin length made longer to count the heat lost at the tip",
+   "other_names": [
+    "corrected length",
+    "fin tip correction",
+    "equivalent fin length"
+   ],
+   "group": "fin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length"
+    },
+    {
+     "name": "area_over_perimeter",
+     "unit": "m",
+     "meaning": "tip area divided by lateral perimeter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "corrected length"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "length": 0.05,
+     "area_over_perimeter": 0.001
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "dittus_boelter_nusselt",
+   "summary": "Heat transfer in a pipe for turbulent flow, a quick estimate",
+   "other_names": [
+    "pipe heat transfer",
+    "Dittus Boelter",
+    "Nusselt number of a pipe",
+    "turbulent pipe flow",
+    "convection coefficient in a tube",
+    "heating or cooling a fluid in a pipe"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "heat_flow",
+     "unit": "1",
+     "meaning": "direction of heat flow: 0 the wall heats the fluid, 1 the fluid heats the wall"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 50000,
+     "pr": 7,
+     "heat_flow": 0
+    },
+    "result": null
+   },
+   "source": "dittus1985"
+  },
+  {
+   "function": "fand_cylinder_nusselt",
+   "summary": "Heat transfer of a cylinder in crossflow of liquids, Fand rule",
+   "other_names": [
+    "Fand",
+    "liquid crossflow cylinder",
+    "wire in water",
+    "cylinder in oil"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 1000,
+     "pr": 7
+    },
+    "result": null
+   },
+   "source": "fand1965"
+  },
+  {
+   "function": "film_reynolds_number",
+   "summary": "Reynolds number of a condensate film, for the flow per width",
+   "other_names": [
+    "condensate film Reynolds number",
+    "film Reynolds",
+    "laminar or wavy condensate"
+   ],
+   "group": "phase",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "flow",
+     "unit": "kg/(s m)",
+     "meaning": "condensate flow per metre of width"
+    },
+    {
+     "name": "liquid_viscosity",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "film Reynolds number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "flow": 0.02,
+     "liquid_viscosity": 0.000282
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "flat_plate_laminar_average_nusselt",
+   "summary": "Heat transfer averaged over a whole plate in smooth laminar flow",
+   "other_names": [
+    "mean Nusselt number of a plate",
+    "average plate heat transfer",
+    "laminar plate",
+    "flat plate average"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "flat_plate_laminar_heat_flux_local_nusselt",
+   "summary": "Heat transfer at one spot of a plate in smooth flow, constant heat flux",
+   "other_names": [
+    "laminar plate uniform heat flux",
+    "local plate heat flux",
+    "heated plate with constant flux"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "flat_plate_laminar_local_nusselt",
+   "summary": "Heat transfer at one spot of a plate in smooth laminar flow",
+   "other_names": [
+    "local Nusselt number of a plate",
+    "laminar boundary layer",
+    "Pohlhausen",
+    "flat plate heat transfer at a point"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "flat_plate_mixed_average_nusselt",
+   "summary": "Heat transfer averaged over a plate with smooth flow then rough flow",
+   "other_names": [
+    "mixed boundary layer",
+    "plate with transition",
+    "average plate heat transfer",
+    "laminar then turbulent plate"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "re_c",
+     "unit": "1",
+     "meaning": "Reynolds number where the flow turns rough"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 1000000,
+     "pr": 0.7,
+     "re_c": 500000
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "flat_plate_turbulent_heat_flux_local_nusselt",
+   "summary": "Heat transfer at one spot of a plate in rough flow, constant heat flux",
+   "other_names": [
+    "turbulent plate uniform heat flux",
+    "local plate heat flux turbulent",
+    "rough flow heated plate"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 1000000,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "flat_plate_turbulent_local_nusselt",
+   "summary": "Heat transfer at one spot of a plate in rough turbulent flow",
+   "other_names": [
+    "local turbulent plate",
+    "turbulent boundary layer",
+    "flat plate heat transfer at a point"
+   ],
+   "group": "plate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 1000000,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "globe_dropkin_horizontal_enclosure_nusselt",
+   "summary": "Heat transfer across a flat liquid or gas layer heated from below, Globe and Dropkin rule",
+   "other_names": [
+    "Globe Dropkin",
+    "horizontal enclosure",
+    "heated from below layer",
+    "horizontal fluid layer"
+   ],
+   "group": "enclosure",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000.0,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "globe1959"
+  },
+  {
+   "function": "gnielinski_nusselt",
+   "summary": "Heat transfer in a pipe for turbulent flow from the friction factor",
+   "other_names": [
+    "Gnielinski",
+    "pipe heat transfer with friction factor",
+    "Nusselt number of a pipe",
+    "transition flow in a tube"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "fd",
+     "unit": "1",
+     "meaning": "Darcy friction factor of the tube"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 50000,
+     "pr": 7,
+     "fd": 0.02
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "haaland_friction_factor",
+   "summary": "Friction factor of a rough pipe by a direct formula, Haaland",
+   "other_names": [
+    "Haaland",
+    "rough pipe friction",
+    "Darcy friction factor",
+    "pressure drop in a pipe"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "rel_roughness",
+     "unit": "1",
+     "meaning": "wall roughness height divided by inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Darcy friction factor"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 100000,
+     "rel_roughness": 0.001
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "hausen_nusselt",
+   "summary": "Heat transfer in a smooth pipe for slow laminar flow at constant wall temperature",
+   "other_names": [
+    "Hausen",
+    "laminar pipe heat transfer",
+    "entrance region Nusselt number",
+    "thermal entry length"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "d_over_l",
+     "unit": "1",
+     "meaning": "inner diameter divided by tube length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 500,
+     "pr": 7,
+     "d_over_l": 0.05
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "hollands_horizontal_enclosure_nusselt",
+   "summary": "Heat transfer across a flat air gap heated from below",
+   "other_names": [
+    "horizontal air layer",
+    "Hollands",
+    "heated from below enclosure",
+    "Rayleigh Benard layer"
+   ],
+   "group": "enclosure",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000.0
+    },
+    "result": null
+   },
+   "source": "hollands1976"
+  },
+  {
+   "function": "horizontal_plate_lower_hot_nusselt",
+   "summary": "Heat transfer of a flat plate with the hot side facing down, in still air",
+   "other_names": [
+    "hot plate facing down",
+    "natural convection horizontal plate bottom",
+    "heated ceiling underside"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 1000000.0
+    },
+    "result": null
+   },
+   "source": "lloyd1974"
+  },
+  {
+   "function": "horizontal_plate_upper_hot_nusselt",
+   "summary": "Heat transfer of a flat plate with the hot side facing up, in still air",
+   "other_names": [
+    "hot plate facing up",
+    "natural convection horizontal plate top",
+    "heated table top",
+    "Lloyd Moran"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 10000000.0
+    },
+    "result": null
+   },
+   "source": "lloyd1974"
+  },
+  {
+   "function": "inclined_plate_gravity",
+   "summary": "Gravity along a tilted plate, for condensation on an inclined wall",
+   "other_names": [
+    "inclined wall condensation",
+    "tilted plate gravity",
+    "effective gravity"
+   ],
+   "group": "phase",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "angle of the plate from the vertical"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m/s2",
+     "meaning": "effective gravity"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "g": 9.81,
+     "angle": 0.5
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "kuehn_goldstein_horizontal_cylinder_nusselt",
+   "summary": "Heat transfer of a horizontal hot cylinder in still fluid, Kuehn and Goldstein",
+   "other_names": [
+    "Kuehn Goldstein",
+    "horizontal cylinder free convection",
+    "natural convection of a rod"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 10000000.0,
+     "pr": 0.7
+    },
+    "result": null
+   },
+   "source": "kuehn1976"
+  },
+  {
+   "function": "lyon_nusselt",
+   "summary": "Heat transfer of molten metal in a pipe at constant heat flux, Lyon rule",
+   "other_names": [
+    "Lyon",
+    "Lyon Martinelli",
+    "liquid metal pipe",
+    "mercury in a tube"
+   ],
+   "group": "metal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pe",
+     "unit": "1",
+     "meaning": "Peclet number on the inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "pe": 1000.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "macgregor_emery_vertical_enclosure_nusselt",
+   "summary": "Heat transfer across an upright liquid layer, MacGregor and Emery rule",
+   "other_names": [
+    "MacGregor Emery",
+    "vertical enclosure",
+    "vertical slot liquid",
+    "vertical cavity"
+   ],
+   "group": "enclosure",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "h_over_l",
+     "unit": "1",
+     "meaning": "height of the layer divided by the gap"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000.0,
+     "pr": 7,
+     "h_over_l": 5.0
+    },
+    "result": null
+   },
+   "source": "macgregor1969"
+  },
+  {
+   "function": "mixed_convection_nusselt",
+   "summary": "Heat transfer when forced and natural flow act together",
+   "other_names": [
+    "mixed convection",
+    "combined convection",
+    "forced plus natural convection",
+    "buoyancy assisted flow"
+   ],
+   "group": "number",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nu_forced",
+     "unit": "1",
+     "meaning": "Nusselt number from forced flow"
+    },
+    {
+     "name": "nu_natural",
+     "unit": "1",
+     "meaning": "Nusselt number from natural flow"
+    },
+    {
+     "name": "exponent",
+     "unit": "1",
+     "meaning": "combination power, 3 to 4"
+    },
+    {
+     "name": "assisting",
+     "unit": "1",
+     "meaning": "true if natural flow helps forced flow, false if it opposes it"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "combined Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nu_forced": 100.0,
+     "nu_natural": 30.0,
+     "exponent": 3.0,
+     "assisting": true
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "nusselt_film_condensation_plate",
+   "summary": "Mean heat transfer coefficient of vapour condensing on a cold vertical plate",
+   "other_names": [
+    "condensation on a plate",
+    "mean condensation coefficient",
+    "steam condenser plate",
+    "film condensation average",
+    "Nusselt condensation"
+   ],
+   "group": "phase",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rl",
+     "unit": "kg/m3",
+     "meaning": "liquid density"
+    },
+    {
+     "name": "rv",
+     "unit": "kg/m3",
+     "meaning": "vapour density"
+    },
+    {
+     "name": "ml",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    },
+    {
+     "name": "kl",
+     "unit": "W/(m K)",
+     "meaning": "liquid conductivity"
+    },
+    {
+     "name": "cpl",
+     "unit": "J/(kg K)",
+     "meaning": "liquid heat capacity"
+    },
+    {
+     "name": "hfg",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    },
+    {
+     "name": "st",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length"
+    },
+    {
+     "name": "delta_t",
+     "unit": "K",
+     "meaning": "excess temperature, wall minus saturation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "W/(m2 K)",
+     "meaning": "mean heat transfer coefficient"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rl": 958.4,
+     "rv": 0.5956,
+     "ml": 0.000282,
+     "kl": 0.679,
+     "cpl": 4217.0,
+     "hfg": 2257000.0,
+     "st": 0.0589,
+     "g": 9.81,
+     "length": 1.0,
+     "delta_t": 10.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "nusselt_film_local_coefficient",
+   "summary": "Local heat transfer coefficient of vapour condensing on a cold vertical wall",
+   "other_names": [
+    "local condensation coefficient",
+    "film condensation local",
+    "Nusselt condensation",
+    "steam condensing on a wall"
+   ],
+   "group": "phase",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rl",
+     "unit": "kg/m3",
+     "meaning": "liquid density"
+    },
+    {
+     "name": "rv",
+     "unit": "kg/m3",
+     "meaning": "vapour density"
+    },
+    {
+     "name": "ml",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    },
+    {
+     "name": "kl",
+     "unit": "W/(m K)",
+     "meaning": "liquid conductivity"
+    },
+    {
+     "name": "cpl",
+     "unit": "J/(kg K)",
+     "meaning": "liquid heat capacity"
+    },
+    {
+     "name": "hfg",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    },
+    {
+     "name": "st",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "distance from the top of the plate"
+    },
+    {
+     "name": "delta_t",
+     "unit": "K",
+     "meaning": "excess temperature, wall minus saturation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "W/(m2 K)",
+     "meaning": "local heat transfer coefficient"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rl": 958.4,
+     "rv": 0.5956,
+     "ml": 0.000282,
+     "kl": 0.679,
+     "cpl": 4217.0,
+     "hfg": 2257000.0,
+     "st": 0.0589,
+     "g": 9.81,
+     "x": 0.5,
+     "delta_t": 10.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "nusselt_film_thickness",
+   "summary": "Thickness of the condensate film on a cold vertical wall at a distance from the top",
+   "other_names": [
+    "condensate film thickness",
+    "film condensation",
+    "Nusselt water film",
+    "liquid film on wall"
+   ],
+   "group": "phase",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rl",
+     "unit": "kg/m3",
+     "meaning": "liquid density"
+    },
+    {
+     "name": "rv",
+     "unit": "kg/m3",
+     "meaning": "vapour density"
+    },
+    {
+     "name": "ml",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    },
+    {
+     "name": "kl",
+     "unit": "W/(m K)",
+     "meaning": "liquid conductivity"
+    },
+    {
+     "name": "cpl",
+     "unit": "J/(kg K)",
+     "meaning": "liquid heat capacity"
+    },
+    {
+     "name": "hfg",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    },
+    {
+     "name": "st",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "distance from the top of the plate"
+    },
+    {
+     "name": "delta_t",
+     "unit": "K",
+     "meaning": "excess temperature, wall minus saturation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "film thickness"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rl": 958.4,
+     "rv": 0.5956,
+     "ml": 0.000282,
+     "kl": 0.679,
+     "cpl": 4217.0,
+     "hfg": 2257000.0,
+     "st": 0.0589,
+     "g": 9.81,
+     "x": 0.5,
+     "delta_t": 10.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "overall_surface_efficiency",
+   "summary": "Efficiency of a finned surface with fins and bare base together",
+   "other_names": [
+    "finned surface efficiency",
+    "overall fin efficiency",
+    "extended surface efficiency"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "fin_efficiency",
+     "unit": "1",
+     "meaning": "efficiency of one fin"
+    },
+    {
+     "name": "fin_area",
+     "unit": "m2",
+     "meaning": "total area of the fins"
+    },
+    {
+     "name": "total_area",
+     "unit": "m2",
+     "meaning": "total exposed area, fins and base"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "surface efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "fin_efficiency": 0.8,
+     "fin_area": 0.6,
+     "total_area": 0.7
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "perkins_leppert_cylinder_nusselt",
+   "summary": "Heat transfer of a cylinder in crossflow with viscosity change, Perkins and Leppert",
+   "other_names": [
+    "Perkins Leppert",
+    "cylinder crossflow viscosity",
+    "wire in liquid with viscosity change"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "viscosity_ratio",
+     "unit": "1",
+     "meaning": "fluid viscosity in the bulk divided by the viscosity at the wall"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 1000,
+     "pr": 7,
+     "viscosity_ratio": 1.1
+    },
+    "result": null
+   },
+   "source": "perkins1964"
+  },
+  {
+   "function": "petukhov_friction_factor",
+   "summary": "Friction factor of a smooth pipe for turbulent flow",
+   "other_names": [
+    "Darcy friction factor",
+    "pressure drop factor",
+    "smooth pipe friction",
+    "Petukhov"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Darcy friction factor"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 100000
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "petukhov_nusselt",
+   "summary": "Heat transfer in a pipe for turbulent flow, accurate, with the friction factor",
+   "other_names": [
+    "Petukhov Kirillov",
+    "Nusselt number of a pipe",
+    "pipe heat transfer with friction factor",
+    "accurate turbulent pipe flow"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "fd",
+     "unit": "1",
+     "meaning": "Darcy friction factor of the tube"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 50000,
+     "pr": 7,
+     "fd": 0.02
+    },
+    "result": null
+   },
+   "source": "petukhov1970"
+  },
+  {
+   "function": "pin_fin_efficiency_adiabatic_tip",
+   "summary": "Efficiency of a round pin fin with an insulated tip",
+   "other_names": [
+    "pin fin",
+    "cylindrical fin",
+    "peg fin efficiency"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ml",
+     "unit": "1",
+     "meaning": "fin parameter m times fin length, with m = sqrt(h P/(k A))"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fin efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ml": 1.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "pin_fin_efficiency_convective_tip",
+   "summary": "Efficiency of a round pin fin whose tip also loses heat",
+   "other_names": [
+    "pin fin tip loss",
+    "cylindrical fin convective tip",
+    "peg fin efficiency"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ml",
+     "unit": "1",
+     "meaning": "fin parameter m times fin length, with m = sqrt(h P/(k A))"
+    },
+    {
+     "name": "tip_parameter",
+     "unit": "1",
+     "meaning": "tip film coefficient divided by m times fin conductivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fin efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ml": 1.0,
+     "tip_parameter": 0.1
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "popiel_churchill_vertical_cylinder_nusselt",
+   "summary": "Heat transfer of an upright cylinder, such as a tank or pole, in still air",
+   "other_names": [
+    "vertical cylinder natural convection",
+    "Popiel Churchill",
+    "tank wall in still air",
+    "chimney free convection"
+   ],
+   "group": "natural",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ra",
+     "unit": "1",
+     "meaning": "Rayleigh number"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "l_over_d",
+     "unit": "1",
+     "meaning": "cylinder height divided by diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ra": 100000000.0,
+     "pr": 0.7,
+     "l_over_d": 10.0
+    },
+    "result": null
+   },
+   "source": "popiel2007"
+  },
+  {
+   "function": "rectangular_hydraulic_diameter",
+   "summary": "Equivalent pipe diameter of a rectangular duct from its width and height",
+   "other_names": [
+    "hydraulic diameter",
+    "duct diameter",
+    "equivalent diameter of a duct"
+   ],
+   "group": "number",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "duct width"
+    },
+    {
+     "name": "height",
+     "unit": "m",
+     "meaning": "duct height"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "hydraulic diameter"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "width": 0.2,
+     "height": 0.1
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "richardson_number",
+   "summary": "Ratio of buoyancy to flow force, to decide if natural flow matters",
+   "other_names": [
+    "Richardson number",
+    "Grashof over Reynolds squared",
+    "buoyancy ratio",
+    "mixed convection criterion"
+   ],
+   "group": "number",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "gr",
+     "unit": "1",
+     "meaning": "Grashof number"
+    },
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Richardson number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "gr": 100000000.0,
+     "re": 10000.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "rohsenow_excess_temperature",
+   "summary": "Wall excess temperature of a boiling pool for a given heat flux",
+   "other_names": [
+    "boiling wall superheat",
+    "nucleate boiling temperature",
+    "Rohsenow inverse",
+    "wall temperature above boiling point"
+   ],
+   "group": "phase",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rl",
+     "unit": "kg/m3",
+     "meaning": "liquid density"
+    },
+    {
+     "name": "rv",
+     "unit": "kg/m3",
+     "meaning": "vapour density"
+    },
+    {
+     "name": "ml",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    },
+    {
+     "name": "kl",
+     "unit": "W/(m K)",
+     "meaning": "liquid conductivity"
+    },
+    {
+     "name": "cpl",
+     "unit": "J/(kg K)",
+     "meaning": "liquid heat capacity"
+    },
+    {
+     "name": "hfg",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    },
+    {
+     "name": "st",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "csf",
+     "unit": "1",
+     "meaning": "surface-liquid constant Csf"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "exponent n of the Prandtl number, 1.0 for water, 1.7 for other fluids"
+    },
+    {
+     "name": "heat_flux",
+     "unit": "W/m2",
+     "meaning": "heat flux"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "K",
+     "meaning": "excess temperature"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rl": 958.4,
+     "rv": 0.5956,
+     "ml": 0.000282,
+     "kl": 0.679,
+     "cpl": 4217.0,
+     "hfg": 2257000.0,
+     "st": 0.0589,
+     "g": 9.81,
+     "csf": 0.013,
+     "n": 1.0,
+     "heat_flux": 100000.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "rohsenow_heat_flux",
+   "summary": "Heat flux of a boiling pool from the wall excess temperature",
+   "other_names": [
+    "pool boiling",
+    "nucleate boiling heat flux",
+    "Rohsenow",
+    "boiling curve",
+    "boiling heat transfer"
+   ],
+   "group": "phase",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rl",
+     "unit": "kg/m3",
+     "meaning": "liquid density"
+    },
+    {
+     "name": "rv",
+     "unit": "kg/m3",
+     "meaning": "vapour density"
+    },
+    {
+     "name": "ml",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    },
+    {
+     "name": "kl",
+     "unit": "W/(m K)",
+     "meaning": "liquid conductivity"
+    },
+    {
+     "name": "cpl",
+     "unit": "J/(kg K)",
+     "meaning": "liquid heat capacity"
+    },
+    {
+     "name": "hfg",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    },
+    {
+     "name": "st",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "csf",
+     "unit": "1",
+     "meaning": "surface-liquid constant Csf"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "exponent n of the Prandtl number, 1.0 for water, 1.7 for other fluids"
+    },
+    {
+     "name": "delta_t",
+     "unit": "K",
+     "meaning": "excess temperature, wall minus saturation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "W/m2",
+     "meaning": "heat flux"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rl": 958.4,
+     "rv": 0.5956,
+     "ml": 0.000282,
+     "kl": 0.679,
+     "cpl": 4217.0,
+     "hfg": 2257000.0,
+     "st": 0.0589,
+     "g": 9.81,
+     "csf": 0.013,
+     "n": 1.0,
+     "delta_t": 10.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "sanitjai_goldstein_cylinder_nusselt",
+   "summary": "Heat transfer of a cylinder in crossflow for a wide range of fluids, Sanitjai and Goldstein",
+   "other_names": [
+    "Sanitjai Goldstein",
+    "cylinder any fluid",
+    "cylinder crossflow wide range"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 1000,
+     "pr": 7
+    },
+    "result": null
+   },
+   "source": "sanitjai2004"
+  },
+  {
+   "function": "seban_shimazaki_nusselt",
+   "summary": "Heat transfer of molten metal in a pipe at constant wall temperature",
+   "other_names": [
+    "liquid metal in a tube",
+    "Seban Shimazaki",
+    "sodium in a pipe",
+    "low Prandtl number pipe flow"
+   ],
+   "group": "metal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pe",
+     "unit": "1",
+     "meaning": "Peclet number on the inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "pe": 1000.0
+    },
+    "result": null
+   },
+   "source": "seban1951"
+  },
+  {
+   "function": "shah_entry_mean_nusselt_t",
+   "summary": "Mean heat transfer of a pipe entry region in laminar flow, Shah rule",
+   "other_names": [
+    "Shah entry",
+    "laminar entrance Nusselt",
+    "Graetz problem",
+    "developing flow in a tube"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "d_over_l",
+     "unit": "1",
+     "meaning": "inner diameter divided by tube length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 500,
+     "pr": 7,
+     "d_over_l": 0.05
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "shah_london_rectangular_nusselt_h1",
+   "summary": "Heat transfer of a rectangular duct, fully developed, constant heat flux",
+   "other_names": [
+    "rectangular duct constant flux",
+    "Shah London H1",
+    "square duct",
+    "duct heat transfer"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect",
+     "unit": "1",
+     "meaning": "shorter side divided by longer side of the duct"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect": 0.5
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "shah_london_rectangular_nusselt_t",
+   "summary": "Heat transfer of a rectangular duct, fully developed, constant wall temperature",
+   "other_names": [
+    "rectangular duct",
+    "Shah London",
+    "square duct",
+    "duct heat transfer",
+    "laminar duct Nusselt"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect",
+     "unit": "1",
+     "meaning": "shorter side divided by longer side of the duct"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect": 0.5
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "sieder_tate_laminar_nusselt",
+   "summary": "Heat transfer in a pipe for slow laminar flow with changing viscosity",
+   "other_names": [
+    "Sieder Tate laminar",
+    "laminar pipe flow with viscosity change",
+    "Nusselt number of a pipe",
+    "oil heating in laminar flow"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "d_over_l",
+     "unit": "1",
+     "meaning": "inner diameter divided by tube length"
+    },
+    {
+     "name": "viscosity_ratio",
+     "unit": "1",
+     "meaning": "fluid viscosity in the bulk divided by the viscosity at the wall"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 500,
+     "pr": 7,
+     "d_over_l": 0.05,
+     "viscosity_ratio": 1.1
+    },
+    "result": null
+   },
+   "source": "sieder1936"
+  },
+  {
+   "function": "sieder_tate_turbulent_nusselt",
+   "summary": "Heat transfer in a pipe for turbulent flow with viscous oils",
+   "other_names": [
+    "Sieder Tate",
+    "viscosity correction pipe",
+    "heat transfer of oil in a tube",
+    "Nusselt number of a pipe"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "viscosity_ratio",
+     "unit": "1",
+     "meaning": "fluid viscosity in the bulk divided by the viscosity at the wall"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 50000,
+     "pr": 7,
+     "viscosity_ratio": 1.1
+    },
+    "result": null
+   },
+   "source": "sieder1936"
+  },
+  {
+   "function": "skupinski_nusselt",
+   "summary": "Heat transfer of molten metal in a pipe at constant heat flux, Skupinski rule",
+   "other_names": [
+    "Skupinski",
+    "sodium potassium in a tube",
+    "liquid metal constant flux",
+    "low Prandtl number pipe flow"
+   ],
+   "group": "metal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pe",
+     "unit": "1",
+     "meaning": "Peclet number on the inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "pe": 1000.0
+    },
+    "result": null
+   },
+   "source": "skupinski1965"
+  },
+  {
+   "function": "straight_fin_efficiency_adiabatic_tip",
+   "summary": "Efficiency of a straight fin with an insulated tip",
+   "other_names": [
+    "fin efficiency",
+    "rectangular fin",
+    "heat sink fin",
+    "fin with insulated tip"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ml",
+     "unit": "1",
+     "meaning": "fin parameter m times fin length, with m = sqrt(h P/(k A))"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fin efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ml": 1.0
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "straight_fin_efficiency_convective_tip",
+   "summary": "Efficiency of a straight fin whose tip also loses heat",
+   "other_names": [
+    "fin efficiency with tip loss",
+    "rectangular fin convective tip",
+    "heat sink fin"
+   ],
+   "group": "fin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "ml",
+     "unit": "1",
+     "meaning": "fin parameter m times fin length, with m = sqrt(h P/(k A))"
+    },
+    {
+     "name": "tip_parameter",
+     "unit": "1",
+     "meaning": "tip film coefficient divided by m times fin conductivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "fin efficiency"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ml": 1.0,
+     "tip_parameter": 0.1
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "swamee_jain_friction_factor",
+   "summary": "Friction factor of a rough pipe by a direct formula, Swamee and Jain",
+   "other_names": [
+    "Swamee Jain",
+    "rough pipe friction",
+    "Darcy friction factor",
+    "explicit Colebrook"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "rel_roughness",
+     "unit": "1",
+     "meaning": "wall roughness height divided by inner diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Darcy friction factor"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 100000,
+     "rel_roughness": 0.001
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "tube_bank_max_velocity_ratio",
+   "summary": "Ratio of the fastest speed in a tube bank to the approach speed",
+   "other_names": [
+    "maximum velocity in tube bank",
+    "tube bundle velocity ratio",
+    "gap velocity"
+   ],
+   "group": "body",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "layout",
+     "unit": "1",
+     "meaning": "tube layout: 0 aligned, 1 staggered"
+    },
+    {
+     "name": "st_over_d",
+     "unit": "1",
+     "meaning": "pitch across the flow divided by tube diameter"
+    },
+    {
+     "name": "sl_over_d",
+     "unit": "1",
+     "meaning": "pitch along the flow divided by tube diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "ratio of largest speed to approach speed"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "layout": 1,
+     "st_over_d": 2.0,
+     "sl_over_d": 2.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "unheated_start_laminar_factor",
+   "summary": "Reduction of plate heat transfer when the first part is not heated, smooth flow",
+   "other_names": [
+    "unheated starting length",
+    "laminar factor unheated",
+    "plate heated after a gap"
+   ],
+   "group": "plate",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "xi_over_x",
+     "unit": "1",
+     "meaning": "unheated length divided by the distance from the front edge"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "factor on the Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "xi_over_x": 0.3
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "unheated_start_turbulent_factor",
+   "summary": "Reduction of plate heat transfer when the first part is not heated, rough flow",
+   "other_names": [
+    "unheated starting length turbulent",
+    "turbulent factor unheated",
+    "plate heated after a gap"
+   ],
+   "group": "plate",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "xi_over_x",
+     "unit": "1",
+     "meaning": "unheated length divided by the distance from the front edge"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "factor on the Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "xi_over_x": 0.3
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "vdi_laminar_mean_nusselt_t",
+   "summary": "Mean heat transfer of a pipe in laminar flow at constant wall temperature, VDI rule",
+   "other_names": [
+    "VDI Heat Atlas",
+    "laminar pipe mean Nusselt",
+    "thermally developing laminar flow"
+   ],
+   "group": "tube",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "d_over_l",
+     "unit": "1",
+     "meaning": "inner diameter divided by tube length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 500,
+     "pr": 7,
+     "d_over_l": 0.05
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "whitaker_sphere_nusselt",
+   "summary": "Heat transfer of a ball in a flowing fluid",
+   "other_names": [
+    "sphere in flow",
+    "Whitaker",
+    "falling droplet heat transfer",
+    "ball in a stream",
+    "heat transfer of a sphere"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "viscosity_ratio",
+     "unit": "1",
+     "meaning": "fluid viscosity in the bulk divided by the viscosity at the wall"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.7,
+     "viscosity_ratio": 1.0
+    },
+    "result": null
+   },
+   "source": "whitaker1972"
+  },
+  {
+   "function": "zuber_critical_heat_flux",
+   "summary": "Highest heat flux of a boiling pool before the film of vapour forms",
+   "other_names": [
+    "burnout heat flux",
+    "critical heat flux",
+    "Zuber",
+    "departure from nucleate boiling",
+    "boiling crisis"
+   ],
+   "group": "phase",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rl",
+     "unit": "kg/m3",
+     "meaning": "liquid density"
+    },
+    {
+     "name": "rv",
+     "unit": "kg/m3",
+     "meaning": "vapour density"
+    },
+    {
+     "name": "ml",
+     "unit": "Pa s",
+     "meaning": "liquid viscosity"
+    },
+    {
+     "name": "kl",
+     "unit": "W/(m K)",
+     "meaning": "liquid conductivity"
+    },
+    {
+     "name": "cpl",
+     "unit": "J/(kg K)",
+     "meaning": "liquid heat capacity"
+    },
+    {
+     "name": "hfg",
+     "unit": "J/kg",
+     "meaning": "latent heat of evaporation"
+    },
+    {
+     "name": "st",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "constant",
+     "unit": "1",
+     "meaning": "constant of the critical heat flux"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "W/m2",
+     "meaning": "critical heat flux"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rl": 958.4,
+     "rv": 0.5956,
+     "ml": 0.000282,
+     "kl": 0.679,
+     "cpl": 4217.0,
+     "hfg": 2257000.0,
+     "st": 0.0589,
+     "g": 9.81,
+     "constant": 0.131
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "zuber_large_plate_constant",
+   "summary": "Constant of the critical heat flux for a large flat plate",
+   "other_names": [
+    "Zuber constant",
+    "Lienhard Dhir constant",
+    "large plate burnout constant"
+   ],
+   "group": "phase",
+   "whole_task": false,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "constant"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "lienhard2024"
+  },
+  {
+   "function": "zukauskas_cylinder_nusselt",
+   "summary": "Heat transfer of a cylinder in crossflow with the wall Prandtl number",
+   "other_names": [
+    "Zukauskas cylinder",
+    "cylinder in crossflow for liquids",
+    "cross flow cylinder with wall property"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "pr_wall",
+     "unit": "1",
+     "meaning": "Prandtl number at the wall temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "re": 10000,
+     "pr": 0.7,
+     "pr_wall": 0.7
+    },
+    "result": null
+   },
+   "source": "zukauskas1972"
+  },
+  {
+   "function": "zukauskas_row_correction",
+   "summary": "Correction factor for a tube bank with fewer than 20 rows",
+   "other_names": [
+    "row correction",
+    "few rows factor",
+    "tube bank row factor"
+   ],
+   "group": "body",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "layout",
+     "unit": "1",
+     "meaning": "tube layout: 0 aligned, 1 staggered"
+    },
+    {
+     "name": "rows",
+     "unit": "1",
+     "meaning": "number of tube rows along the flow"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "correction factor"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "layout": 1,
+     "rows": 5
+    },
+    "result": null
+   },
+   "source": "zukauskas1972"
+  },
+  {
+   "function": "zukauskas_tube_bank_nusselt",
+   "summary": "Heat transfer of a bank of tubes in crossflow, such as a heat exchanger",
+   "other_names": [
+    "tube bundle",
+    "heat exchanger tube bank",
+    "Zukauskas",
+    "bank of tubes",
+    "shell and tube cross flow",
+    "air across tubes"
+   ],
+   "group": "body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "layout",
+     "unit": "1",
+     "meaning": "tube layout: 0 aligned, 1 staggered"
+    },
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number of the flow"
+    },
+    {
+     "name": "pr",
+     "unit": "1",
+     "meaning": "Prandtl number of the fluid"
+    },
+    {
+     "name": "pr_wall",
+     "unit": "1",
+     "meaning": "Prandtl number at the wall temperature"
+    },
+    {
+     "name": "st_over_sl",
+     "unit": "1",
+     "meaning": "pitch across the flow divided by pitch along the flow"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Nusselt number"
+    },
+    {
+     "name": "out_of_range",
+     "unit": "none",
+     "meaning": "name of the first input outside the good range, or null"
+    }
+   ],
+   "forms": [
+    "_f32"
+   ],
+   "example": {
+    "arguments": {
+     "layout": 1,
+     "re": 10000,
+     "pr": 0.7,
+     "pr_wall": 0.7,
+     "st_over_sl": 1.5
+    },
+    "result": null
+   },
+   "source": "lienhard2024"
+  }
+ ]
+}
