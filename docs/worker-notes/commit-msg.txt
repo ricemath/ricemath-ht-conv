@@ -1,3 +1,0 @@
-HTCONV-LINT-EXCEPTIONS-ARE-CLEARED: clear cppcheck suppressions in the C uncertainty test
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
