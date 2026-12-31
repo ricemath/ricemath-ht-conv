@@ -272,8 +272,10 @@ def function_rows(
                 "-",
             ]
         )
-    if name != "zukauskas_row_correction":
-        special = {
+    special = (
+        {}
+        if name == "zukauskas_row_correction"
+        else {
             "negative-zero": -0.0,
             "negative": -1.0,
             "nan": math.nan,
@@ -282,22 +284,23 @@ def function_rows(
             "min-normal": float(context[0].np.finfo(cast).tiny),
             "max": np_max(cast),
         }
-        for arg in range(len(fields)):
-            for label, value in special.items():
-                a = [float(cast(x)) for x in base]
-                a[arg] = value
-                rows.append(
-                    [
-                        module,
-                        name,
-                        str(bits),
-                        f"special:{arg}:{label}",
-                        digest,
-                        variant,
-                        ";".join(map(repr, a)),
-                        *evaluate(context, name, variant, a, cast),
-                    ]
-                )
+    )
+    for arg in range(len(fields)):
+        for label, value in special.items():
+            a = [float(cast(x)) for x in base]
+            a[arg] = value
+            rows.append(
+                [
+                    module,
+                    name,
+                    str(bits),
+                    f"special:{arg}:{label}",
+                    digest,
+                    variant,
+                    ";".join(map(repr, a)),
+                    *evaluate(context, name, variant, a, cast),
+                ]
+            )
     for arg, bounds in ranges.items():
         for bound in bounds:
             for side in (-1, 0, 1):
