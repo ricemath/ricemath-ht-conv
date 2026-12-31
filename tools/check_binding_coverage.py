@@ -33,7 +33,9 @@ def c_names(header: Path) -> list:
     """
     out = []
     for name, params in FUNCTION.findall(header.read_text(encoding="utf-8")):
-        if name.endswith(("_f32", "_i64", "_ratio")) or name in ("error_kind", "error_kind_name", "version"):
+        if name.endswith(("_f32", "_i64", "_ratio")):
+            continue
+        if name in ("error_kind", "error_kind_name", "version"):
             continue
         if params == "void" or "estimate *out" in params:
             out.append(name)
