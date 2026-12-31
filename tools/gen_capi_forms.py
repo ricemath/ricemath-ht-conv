@@ -167,8 +167,10 @@ def cases() -> str:
         lines.extend(
             (
                 f"#[test]\n#[rustfmt::skip]\nfn {form.name.removeprefix('rm_htconv_')}_forms() {{",
-                f"    case!({form.name}, {form.name}_ratio, {form.name}_i64, [{plain}], "
-                f"[{', '.join(pairs)}], [{', '.join(whole)}]);",
+                (
+                    f"    case!({form.name}, {form.name}_ratio, {form.name}_i64, [{plain}], "
+                    f"[{', '.join(pairs)}], [{', '.join(whole)}]);"
+                ),
                 "}\n",
             )
         )

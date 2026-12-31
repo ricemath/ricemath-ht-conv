@@ -138,14 +138,20 @@ def generate() -> str:
             result.append(declarations(line, number))
         if not line.startswith("#["):
             docs = []
+    module = load_forms()
+    result.append(module.declarations(module.read()[0]))
+    return "".join(result) + "#ifdef __cplusplus\n}\n#endif\n#endif\n"
+
+
+def load_forms():
+    """Load the number-forms generator module from tools/."""
     path = ROOT / "tools/gen_capi_forms.py"
     spec = importlib.util.spec_from_file_location("gen_capi_forms", path)
     if spec is None or spec.loader is None:
         sys.exit(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    result.append(module.declarations(module.read()[0]))
-    return "".join(result) + "#ifdef __cplusplus\n}\n#endif\n#endif\n"
+    return module
 
 
 def main() -> int:
