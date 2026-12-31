@@ -97,7 +97,7 @@ fn removed_function_is_named() {
     }
 }
 
-fn replay<T: Float + ricemath_ht_conv::uncertain::MeasuredFloat>(bits: &str) {
+pub(super) fn replay<T: Float + ricemath_ht_conv::uncertain::MeasuredFloat>(bits: &str) {
     let text = table();
     let mut count = 0;
     let mut failures = Vec::new();

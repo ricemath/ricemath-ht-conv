@@ -445,6 +445,19 @@ def uncertainty_cases() -> list[tuple]:
                 "outer_mr",
             )
         )
+    cases.append(
+        ("vdi_laminar_mean_nusselt_t", "-", [1000, 1, 0], [0, 0, 1e-6], "Unavailable", "d_over_l")
+    )
+    cases.append(
+        (
+            "mixed_convection_nusselt",
+            "opposing",
+            [0, 1, 3.5],
+            [1e-5, 0, 0],
+            "Unavailable",
+            "nu_forced",
+        )
+    )
     cases.extend(
         (name, "-", [0, 1], [1e-5, 0], "Unavailable", "ra")
         for name in (

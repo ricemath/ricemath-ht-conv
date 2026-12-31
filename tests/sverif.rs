@@ -459,7 +459,10 @@ fn step<T: Float>(x: T, up: bool) -> T {
 
 /// D3.1: zero, signed zero, subnormal, `MIN_POSITIVE` and `MAX` in each argument either give an
 /// error or a finite, nonnegative value; a value is never NaN or infinite.
-fn edge_values<T: Float>() {
+fn edge_values<T: Float + uncertain::MeasuredFloat>() {
+    // Preserve the original non-NaN invariant and independently replay exact
+    // errors, flags and numerical outcomes for the complete D3 argument matrix.
+    endpoints::replay::<T>(if T::MANTISSA_DIGITS == 24 { "32" } else { "64" });
     let specials = [
         T::ZERO,
         -T::ZERO,
@@ -494,7 +497,7 @@ fn edge_values<T: Float>() {
 }
 
 #[test]
-fn edge_zero_subnormal_extreme_give_finite_or_error() {
+fn edge_zero_subnormal_extreme_have_exact_outcomes() {
     edge_values::<f64>();
     edge_values::<f32>();
 }

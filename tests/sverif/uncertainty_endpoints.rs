@@ -21,6 +21,7 @@ fn call<T: Float + MeasuredFloat>(name: &str, variant: &str, a: &[Measured<T>]) 
         "catton_vertical_enclosure_nusselt" => {
             catton_vertical_enclosure_nusselt_u(a[0], a[1], a[2])
         }
+        "vdi_laminar_mean_nusselt_t" => vdi_laminar_mean_nusselt_t_u(a[0], a[1], a[2]),
         "shah_entry_mean_nusselt_t" => shah_entry_mean_nusselt_t_u(a[0], a[1], a[2]),
         "zukauskas_cylinder_nusselt" => zukauskas_cylinder_nusselt_u(a[0], a[1], a[2]),
         "zukauskas_tube_bank_nusselt" => {
