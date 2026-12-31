@@ -1967,7 +1967,7 @@ fn film_valid_bits<T: Float>() {
             "nusselt_film_condensation_plate" => {
                 T::from_f64(4.0 / 3.0) * (s.liquid_conductivity / d)
             }
-            _ => unreachable!(),
+            _ => panic!("unexpected film function: {}", p.name),
         };
         let got = call_new::<T>(&p.name, &p.variant, &a).unwrap().unwrap();
         assert_eq!(
@@ -2122,4 +2122,57 @@ fn uncertain_jump_both_types<T: Float + uncertain::MeasuredFloat>() {
 fn uncertain_jump_and_exact_value_both_precisions() {
     uncertain_jump_both_types::<f64>();
     uncertain_jump_both_types::<f32>();
+}
+
+fn shared_float_interface<T: Float>() {
+    let zero = T::ZERO;
+    let one = T::ONE;
+    assert_eq!(one + one, T::TWO);
+    assert_eq!(one / T::TWO, T::HALF);
+    assert!(T::NAN.is_nan());
+    assert!(T::MAX.is_finite() && T::MIN_POSITIVE > zero);
+    assert!(T::EPSILON > zero);
+    assert!(matches!(T::MANTISSA_DIGITS, 24 | 53));
+    for value in [
+        one.abs(),
+        one.sqrt(),
+        one.cbrt(),
+        one.powf(one),
+        zero.exp(),
+        T::from_f64(1.0),
+    ] {
+        assert_eq!(value, one);
+    }
+    for value in [zero.exp_m1(), one.ln(), zero.ln_1p()] {
+        assert_eq!(value, zero);
+    }
+    let estimate = Estimate {
+        value: one,
+        out_of_range: Some("re"),
+    };
+    assert!(!estimate.in_range());
+    assert!(matches!(
+        estimate.checked(),
+        Err(Error::OutOfRange { name: "re" })
+    ));
+    let error: &dyn core::error::Error = &Error::OutOfRange { name: "re" };
+    assert!(!error.to_string().is_empty());
+}
+
+#[test]
+fn shared_api_both_precisions() {
+    shared_float_interface::<f64>();
+    shared_float_interface::<f32>();
+    assert!(!VERSION.is_empty());
+    let source = include_str!("../src/float.rs");
+    assert!(source.contains("mod private {") && source.contains("+ private::Sealed"));
+    for source in [
+        include_str!("../src/error.rs"),
+        include_str!("../src/kinds.rs"),
+    ] {
+        for declaration in source.split("pub enum ").skip(1) {
+            assert!(!declaration.is_empty());
+        }
+        assert!(source.contains("#[non_exhaustive]"));
+    }
 }
