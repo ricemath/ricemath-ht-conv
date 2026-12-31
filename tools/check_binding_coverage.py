@@ -26,10 +26,14 @@ FUNCTION = re.compile(r"(?m)^(?:int32_t|double) rm_htconv_(\w+?)\((.*)\);$")
 
 
 def c_names(header: Path) -> list:
-    """Return the names of the f64 functions that give a value (no `_f32` form)."""
+    """Return the names of the f64 functions that give a value.
+
+    The `_f32`, `_i64` and `_ratio` forms are left out: the forms of each language come with its
+    own task.
+    """
     out = []
     for name, params in FUNCTION.findall(header.read_text(encoding="utf-8")):
-        if name.endswith("_f32") or name in ("error_kind", "error_kind_name", "version"):
+        if name.endswith(("_f32", "_i64", "_ratio")) or name in ("error_kind", "error_kind_name", "version"):
             continue
         if params == "void" or "estimate *out" in params:
             out.append(name)
