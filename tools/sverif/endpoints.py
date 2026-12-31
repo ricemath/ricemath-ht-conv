@@ -211,6 +211,7 @@ def main() -> None:
             for variant in variants:
                 rows.extend(function_rows((g, fresh), entry, (bits, cast), variant, base))
     rows.extend(uncertainty_rows())
+    rows.extend(saturation_rows(points))
     header = (
         "# generator: tools/sverif/endpoints.py; mpmath 70 digits; spec ranges and independent O\n"
     )
@@ -417,6 +418,27 @@ def uncertainty_rows() -> list[list[str]]:
             )
     return rows
 
+
+
+def saturation_rows(points: dict) -> list[list[str]]:
+    """Each fluid-field row expands the listed invalid values for every fluid consumer."""
+    fields = ["liquid_density", "vapour_density", "liquid_viscosity", "liquid_conductivity",
+              "liquid_heat_capacity", "latent_heat", "surface_tension"]
+    consumers = ["rohsenow_heat_flux", "rohsenow_excess_temperature", "zuber_critical_heat_flux",
+                 "nusselt_film_thickness", "nusselt_film_local_coefficient", "nusselt_film_condensation_plate"]
+    metadata = {name: digest for module, name, _, digest in specs() if module == "phase_change"}
+    rows = []
+    for name in consumers:
+        variant, values = points[name]
+        for bits in (64, 32):
+            for i, field in enumerate(fields):
+                rows.append(["phase_change", name, str(bits), "saturation:" + str(i),
+                             metadata[name], variant, ";".join(map(repr, values)),
+                             "InvalidInput:" + field, "0;-1;nan;inf;-inf", str(i), "-"])
+            rows.append(["phase_change", name, str(bits), "saturation:densities", metadata[name],
+                         variant, ";".join(map(repr, values)), "InvalidInput:liquid_density",
+                         "equal;inverted", "0", "-"])
+    return rows
 
 def field_invalid(field: str, x: float, a: list[float]) -> bool:
     """Apply the argument domain, including the admitted signed inclination."""

@@ -89,6 +89,10 @@ fn replay<T: Float + ricemath_ht_conv::uncertain::MeasuredFloat>(bits: &str) {
         if r[2] != bits {
             continue;
         }
+        if r[3].starts_with("saturation:") {
+            saturation::<T>(&r);
+            continue;
+        }
         if r[3].starts_with("uncertain:") {
             uncertainty::replay::<T>(&r);
             continue;
@@ -157,3 +161,24 @@ fn negative_inclination_is_admissible() {
 
 #[path = "uncertainty_endpoints.rs"]
 mod uncertainty;
+
+fn saturation<T: Float>(r: &[&str]) {
+    let index: usize = r[9].parse().unwrap();
+    let inputs: Vec<T> = r[6]
+        .split(';')
+        .map(|s| T::from_f64(common::num(s)))
+        .collect();
+    for bad in r[8].split(';') {
+        let mut fluid: Vec<_> = r[5].split(';').map(str::to_string).collect();
+        fluid[index] = match bad {
+            "equal" => fluid[1].clone(),
+            "inverted" => (common::num(&fluid[1]) * 0.5).to_string(),
+            _ => bad.to_string(),
+        };
+        let got = call(r[1], &fluid.join(";"), &inputs).unwrap();
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name, .. }) if name == &r[7][13..]),
+            "{r:?} {bad}: {got:?}"
+        );
+    }
+}
