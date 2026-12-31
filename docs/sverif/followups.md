@@ -198,8 +198,8 @@ validation by the session instruction; its result on this head is not claimed he
 | D6.2 | partial | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
 | D6.4 | partial | Unread new-family citation status is tested; external locators cannot be validated merely by checking local syntax. |
 | D6.5 | repaired | S: `shared_api_both_precisions`, existing range/error tests and phase-change tests distinguish invalid input, NoValue, flagged values and checked OutOfRange. |
-| D6.8 | repaired | S: `unread_citations_do_not_claim_a_reading`; unread phase-change citation corrected; fin/film derivations remain identified in specs/method pages. |
-| D6.9 | repaired | S: `new_family_method_links_resolve` checks links to actual method-page headings. |
+| D6.8 | repaired | R: `unread_citations_do_not_claim_a_reading`; unread phase-change citation corrected; fin/film derivations remain identified in specs/method pages. |
+| D6.9 | repaired | R: `new_family_method_links_resolve` checks links to actual method-page headings. |
 | D7.1 | partial | Fixture manifest command passes; fresh oracle has no upstream X; exhaustive generator/header inspection remains unimplemented. |
 | D7.2 | partial | S uses available declared extension k values and explicit retained caps; complete tolerance derivation for all assertions remains unverified. |
 | D7.3 | repaired | `cargo test --test replay_guard`: 15 tests pass, including deliberate wrong values, flags and error names. |
