@@ -568,3 +568,319 @@ Validation of the package repair:
 - Focused Clippy with warnings denied, rustfmt, lint standard v1, and
   `tools/check_basics.py --self-test` plus `tools/check_basics.py` pass.
 - Full `tools/gate.sh` is not run under the session rule; its final result remains for the factory.
+
+## Independent recheck after the final repairs (2026-12-31)
+
+The task base reference is ee77cbd8247f2fe945d8b0419710375181511334.
+The checked checkout initially had head 1ef1c8390903b3dbe7a21f4e02564e2cd3bc0f50,
+including launcher-supplied repair changes. Checks below run on that checkout plus this
+recheck's documentation edits; no claim is made that the earlier base alone contained
+those repairs.
+Historical sections above retain their earlier results. The statement table and finding
+dispositions below supersede them for this recheck. No library, binding, spec or fixture
+repair is made. The full gate is reserved for merge tests under the session instruction;
+no GATE GREEN result is claimed for this base.
+
+### Current statement table
+
+S = numerical verification target; R = repository documentation target; G = replay guards.
+P = nineteen original property targets. N = focused no-default-features targets.
+C = C replay, fin and phase-change targets. Exact commands and outcomes follow below.
+"SKIPPED (partial)" means the named check ran and passed but does not prove the whole statement.
+A yes applies to the named evidence, with any stated limitation retained.
+
+| Statement | Result | Rechecked evidence and remaining limit |
+|---|---|---|
+| D1.1 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.2 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.3 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.4 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.5 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.6 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.7 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.8 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.9 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.10 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.11 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.12 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.13 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.14 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.15 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.16 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.17 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.18 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.19 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.20 | yes | S: `shared_api_both_precisions`, both fresh replays; public items, result operations, trait bounds and enum declarations. |
+| D1.21 | SKIPPED (partial) | S: `shared_api_both_precisions` passes; private seal inspected. No external compile-fail test establishes rejection of a third-party implementation. |
+| D1.22 | yes | S: `shared_api_both_precisions`, both fresh replays; public items, result operations, trait bounds and enum declarations. |
+| D1.23 | yes | `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented. S calls every represented function; no stub failure occurs. |
+| D1.24 | SKIPPED (evidence limit) | No supplied upstream inventory. `python3 -I -c "import importlib.util; print(importlib.util.find_spec('ht'))"` prints None. Local spec completeness cannot prove upstream completeness. |
+| D1.25 | yes (scope discrepancy documented) | PLAN.md:62-76 classifies present extensions and remaining exclusions; checked against the present spec inventory. This supersedes the older blanket exclusion wording in this criterion. |
+| D2.1 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.2 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.3 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.4 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.5 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.6 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.7 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.8 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.9 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.10 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.11 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.12 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.13 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.14 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.15 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.16 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.17 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.18 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.19 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
+| D2.20 | SKIPPED (partial) | Temporary generator replay reproduces 398 rows. `fixture_keys` checks only values.tsv and values_f32.tsv; extra_rows/new_family_rows are appended without exhaustive extension-data tuple exclusion. |
+| D2.21 | SKIPPED (evidence limit) | Import lookup reports ht absent; regenerated TSV has zero populated X cells. No fresh upstream comparison can be run offline; retained fixture X values are separate evidence. |
+| D2.22 | SKIPPED (partial) | S fresh replays pass. Inspected `extension_budgets`: maximum k per function, capped at 64 eps, with explicit exploratory exceptions. This does not prove row-specific forward-error bounds or missing coefficient provenance. |
+| D2.23 | SKIPPED (partial) | S: `dittus_boelter_f32_rounds_once`, `annular_fin_f32_rounds_once`, `zuber_constant_f32_rounds_once` pass. F2 is closed for its reproduced Dittus-Boelter defect; universal arithmetic-policy compliance is not established by these spot checks. |
+| D3.1 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.2 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.3 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.4 | yes | S: `shared_api_both_precisions` checks in_range and checked, preserving the value or the OutOfRange name. |
+| D3.5 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.6 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.7 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.8 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.9 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.10 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.11 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.12 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.13 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.14 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.15 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.16 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.17 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.18 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.19 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.20 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.21 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.22 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.23 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.24 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.25 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D3.26 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D4.1 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.1 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.2 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.2 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.3 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.3 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.4 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.4 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.5 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.5 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.6 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.6 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.7 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.7 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.8 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.8 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.9 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.9 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.10 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.10 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.11 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.11 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.12 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.12 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.13 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.13 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.14 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.14 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.15 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.15 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.16 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.16 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.17 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.17 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.18 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.18 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.19 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.19 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.20 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.20 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.21 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.21 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.22 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.22 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.23 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.23 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D4.24 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.24 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
+| D5.1 | SKIPPED (partial) | C: `present_c_surface_inventory_and_abi`, replay_f64/f32 pass. Inspected inventory checks names/counts and constants, not every prototype with a typed C consumer; complete header argument-order audit remains open. |
+| D5.2 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
+| D5.3 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
+| D5.4 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
+| D5.5 | SKIPPED (partial) | Python phase-change/package checks pass (6 tests); 75 pyo3 error checks also pass. Complete original Python fixture/ABI replay is not rerun in this recheck. |
+| D5.6 | SKIPPED (partial) | C: inventory/version/kind and replay tests pass. Full independent layout and typed-header ABI verification is not established by the name/constant inventory test. |
+| D5.7 | SKIPPED (partial) | C `--test replay`: `c_error_identity_null_and_bad_enum` passes; panic/unknown fallback paths are not triggered by public safe calls. |
+| D5.8 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
+| D5.9 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
+| D5.10 | SKIPPED (partial) | Python phase-change/package checks pass (6 tests); 75 pyo3 error checks also pass. Complete original Python fixture/ABI replay is not rerun in this recheck. |
+| D5.11 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
+| D5.12 | SKIPPED (partial) | C original replay passes; fresh O parity across every binding remains unimplemented. |
+| D5.13 | SKIPPED (partial) | The historical absence of pyo3 is stale: python/pyo3 now exists. Its release build and 75 native error tests pass; full exported-function inventory and numerical replay remain required. |
+| D6.1 | SKIPPED (partial) | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
+| D6.2 | SKIPPED (partial) | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
+| D6.3 | SKIPPED (partial) | S: `every_public_function_has_a_precision_paragraph` and three round-once regressions pass, closing F3 paragraph absence. The statement also requires every paragraph to agree with its arithmetic; that full semantic audit remains open. |
+| D6.4 | SKIPPED (partial) | Unread new-family citation status is tested; external locators cannot be validated merely by checking local syntax. |
+| D6.5 | yes | S: `shared_api_both_precisions`, existing range/error tests and phase-change tests distinguish invalid input, NoValue, flagged values and checked OutOfRange. |
+| D6.6 | SKIPPED (partial) | F4 stale scope text is closed by PLAN.md:62-76. Remaining upstream-form differences and unsupported X cases cannot be reconciled against unavailable upstream documentation. |
+| D7.1 | SKIPPED (partial) | Fixture manifest command passes; fresh oracle has no upstream X; exhaustive generator/header inspection remains unimplemented. |
+| D7.2 | SKIPPED (partial) | S uses available declared extension k values and explicit retained caps; complete tolerance derivation for all assertions remains unverified. |
+| D7.3 | yes | G: all 15 replay guards pass, rejecting changed values, flags and errors. |
+| D7.4 | yes within scanned surfaces | S: `no_ignore_or_skip_controls_in_test_sources` passes. Selected Rust/C targets report zero ignored. The scan permits F-number ignores; no ignored test is counted as evidence here. |
+| D7.5 | SKIPPED (partial) | N: focused targets pass without default features; manifest permits libm and owner-approved num_core, no dev-dependencies. Complete platform/build and allocation audit remains for merge validation. |
+| D7.6 | yes for this documentation recheck | Only report, follow-ups, changelog part and required worker notes change. No new tests, board/database/service operation or Petri change; focused evidence tests pass. |
+| D7.7 | SKIPPED (merge validation) | tools/gate.sh is explicitly prohibited in this worker session. No gate run or GATE GREEN result is claimed; factory merge tests must establish this statement. |
+| D1.26 | yes (named probes) | S: call_new/new_fin_edges and both fresh replays instantiate fin functions; R signature comparison passes. |
+| D1.27 | SKIPPED (partial) | S: call_u and measured_and_propagate execute fin uncertainty forms; complete pairing is retained under D1.31. |
+| D1.28 | yes (named probes) | S: call_new/new_phase_change_edges; R signature comparison passes. |
+| D1.29 | yes (named probes) | S: new_batch_checks compiles and calls batch functions in both types. |
+| D1.30 | yes (named probes) | S: measured_and_propagate and shared_api_both_precisions. |
+| D1.31 | SKIPPED (partial) | `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing; S fin consumers pass. This command covers f32/ratio forms, not every uncertainty pair; full _u/_propagate pairing audit is still absent. |
+| D1.32 | yes (named probes) | PLAN.md:70-73 names fin, phase_change, uncertainty and batch as present. |
+| D2.24 | yes (named probes) | S: fresh_points_f64/f32 and new_family_properties. |
+| D2.25 | yes (named probes) | S: fresh_points_f64/f32 and new_family_properties. |
+| D2.26 | yes (named probes) | S: fresh_points_f64/f32 including large annular arguments; independent generator integral check passes. |
+| D2.27 | yes (named probes) | S: fresh_points_f64/f32 for corrected length and surface efficiency. |
+| D2.28 | yes (named probes) | S: fresh_points_f64/f32 for Rohsenow and inverse. |
+| D2.29 | yes (named probes) | S: fresh_points_f64/f32 for Zuber; zuber_constant_f32_rounds_once. |
+| D2.30 | yes (named probes) | S: fresh_points_f64/f32 for gravity. |
+| D2.31 | yes (named probes) | S: fresh_points_f64/f32 for all film functions; film_valid_results_keep_their_bits. |
+| D2.32 | yes (named probes) | S: fresh_points_f64/f32 for flow and film Reynolds number. |
+| D2.33 | yes (named probes) | S: new_batch_checks compares complete scalar results for both types. |
+| D2.34 | SKIPPED (partial) | S: fresh_uncertainty_f64/f32 pass for eight fin forms. Other modules lack this independent fresh derivative comparison. |
+| D3.27 | yes (named probes) | S: new_fin_edges. |
+| D3.28 | yes (named probes) | S: new_fin_edges. |
+| D3.29 | yes (named probes) | S: new_fin_edges. |
+| D3.30 | yes for the F5 regression; SKIPPED for exhaustive field audit | S: `film_functions_name_x_before_delta_t`, `film_valid_results_keep_their_bits`, `first_invalid_argument_is_reported_first`, `new_phase_change_edges` pass in both types. No complete field/value matrix establishes every clause. |
+| D3.31 | yes (named probes) | S: new_phase_change_edges. |
+| D3.32 | SKIPPED (partial) | S: new_phase_change_edges covers 0 and positive angles; the required admissible negative angle is not tested. |
+| D3.33 | yes (named probes) | S: new_batch_checks. |
+| D3.34 | yes (named probes) | S: new_batch_checks. |
+| D3.35 | yes (named probes) | S: measured_and_propagate. |
+| D3.36 | SKIPPED (partial) | S: `uncertain_jump_and_exact_value_both_precisions` and U jump tests pass. All applicable modules and non-finite slopes are not mapped to both-type cases. |
+| D4.25 | yes (named probes) | S: new_family_properties. |
+| D4.26 | yes (named probes) | S: new_family_properties. |
+| D4.27 | yes (named probes) | S: new_family_properties. |
+| D4.28 | yes (named probes) | S: new_family_properties. |
+| D4.29 | yes (named probes) | S: new_family_properties. |
+| D4.30 | yes (named probes) | S: new_family_properties. |
+| D4.31 | SKIPPED (partial) | S: new_batch_checks covers lengths 0..17; explicit reversal requirement is not established. |
+| D4.32 | SKIPPED (partial) | S: measured_and_propagate tests one fin pair; required one function per module remains unmapped. |
+| D5.14 | SKIPPED (partial) | C phase-change references, Node fin/phase-change replays and Python phase-change references pass in both precisions. Full fresh-input cross-binding bit/error parity remains unimplemented. |
+| D5.15 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
+| D5.16 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
+| D6.7 | SKIPPED (partial) | R: passes_on_the_crate and new_family_method_links_resolve; S: precision-paragraph scan. Semantic arithmetic and source-locator accuracy remains incomplete. |
+| D6.8 | yes | R: `unread_citations_do_not_claim_a_reading`; unread phase-change citation corrected; fin/film derivations remain identified in specs/method pages. |
+| D6.9 | yes | R: `new_family_method_links_resolve` checks links to actual method-page headings. |
+| D7.8 | SKIPPED (partial) | N: fin, phase_change, batch and uncertainty targets pass; full gate remains unrun. |
+| D7.9 | SKIPPED (partial) | Fixture manifest and 22-spec check pass; fresh generator reproduces 398 rows. Full new-family generator/header and route-to-test audit remains incomplete. |
+| D7.10 | yes for present Rust verification targets | S, R and C report zero ignored. S skip-control scan passes; no ignored reproduction remains for F2/F5. |
+
+### Reproduced commands and results
+
+The focused runner supplies the project's offline/locked Cargo command and CPU limit.
+`--full` below retains exactly the named targets; it does not run the whole suite.
+An initial invocation redundantly supplied `--offline` and failed before running tests;
+removing the duplicate flag produced the successful S/R/G run. No failed invocation is
+counted as a pass.
+
+- S/R/G: `mw-test tests/sverif.rs tests/check_fn_docs.rs tests/replay_guard.rs --full`
+  exits 0: 32, 8 and 15 tests respectively, zero ignored. S finishes in 0.36 seconds.
+  `mw-test tests/check_fn_docs.rs --full` independently confirms all 8 documentation tests.
+- P: `mw-test tests/internal_turbulent.rs tests/internal_classic.rs tests/internal_laminar.rs
+  tests/laminar_entry_mean.rs tests/shah_entry_mean.rs tests/flat_plate.rs
+  tests/heat_flux_plate.rs tests/cylinder_sphere.rs tests/cylinder_more.rs tests/tube_bank.rs
+  tests/natural_external.rs tests/horizontal_plate.rs tests/enclosure.rs tests/annulus.rs
+  tests/liquid_metal.rs tests/rectangular_duct.rs tests/rough_friction.rs
+  tests/mixed_convection.rs tests/natural_cylinders.rs --full` exits 0 (7 seconds including
+  build/runner overhead). These are the nineteen old property targets named by D4.
+- N: `mw-test tests/check_fn_docs.rs tests/sverif.rs tests/fin.rs tests/phase_change.rs
+  tests/batch.rs tests/uncertain_part2.rs tests/uncertain_part3.rs tests/uncertain_part4.rs
+  tests/uncertain_u.rs tests/number_forms.rs --full --no-default-features` exits 0
+  (30 seconds including build/runner overhead). No new tests are introduced by this recheck.
+- C: `mw-test capi/tests/replay.rs capi/tests/phase_change.rs capi/tests/fin.rs --full
+  -p ricemath-ht-conv-capi` exits 0: 5 replay, 6 phase-change and 32 fin tests, zero ignored.
+  This validates the actual assertions of the inventory regression; that regression does
+  not independently compile every header prototype or establish every ABI layout.
+- Build the current bindings with `nice -n 10 cargo build --offline --locked -j 2 --release
+  -p ricemath-ht-conv-capi` and `nice -n 10 cargo build --offline --locked -j 2 --release
+  --target wasm32-unknown-unknown -p ricemath-ht-conv-wasm`: both exit 0.
+- `mw-test wasm/tests/fin.mjs wasm/tests/phase_change.mjs wasm/tests/uncertain.mjs --full`
+  exits 0: 15 passed, zero skipped, 0.47 seconds. The phase-change wrapper deliberately
+  excludes the zero-argument constant; nine offered functions are checked, not ten.
+- `nice -n 10 go test -C go -p 2 -run 'Test(PhaseChange|Film)' -count=1 .` exits 0
+  (package execution 0.009 seconds), including `TestFilmArgumentOrder`.
+- `nice -n 10 go test -C go -p 2 -tags ricemath_capi
+  -run 'Test(FixtureAgreement|StatusErrors|InvalidEnums|CgoErrorSentinels)'
+  -count=1 ./cgo` exits 0 (package execution 0.179 seconds). This replays existing
+  fixture inputs, not an independently complete fresh-input binding audit.
+- The project-configured `mw-test` cannot dispatch Python files: the two-file invocation
+  exits 1 with Cargo's unexpected-argument error before testing. The focused fallback
+  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
+  RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so"
+  nice -n 10 python3 -m pytest -q -p no:cacheprovider
+  python/tests/test_phase_change.py python/tests/test_package.py` exits 0:
+  6 passed in 0.95 seconds. This validates ctypes references and the package version,
+  not the entire original fixture or fresh-point parity surface.
+- `nice -n 10 cargo build --offline --locked -j 2 --release
+  --manifest-path python/pyo3/Cargo.toml` exits 0. The focused native check uses
+  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
+  RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so"
+  RICEMATH_HT_CONV_PYO3="$PWD/python/pyo3/target/release/lib_native_pyo3.so"
+  nice -n 10 python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py`:
+  75 passed in 0.23 seconds. D5.13 remains incomplete for exported-function inventory
+  and numerical fixture parity.
+- `python3 -I tools/check_fixtures.py`: 5 files match the manifest.
+  `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented.
+  `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing.
+  `python3 -I tools/lint/check_lints.py`: lint standard v1 passes, 8 existing baseline
+  exceptions. No exception or check is changed here.
+
+`python3 -I -c 'import mpmath'` succeeds: version 1.3.0. No fallback interpreter is needed.
+The ht lookup returns None. Independent regeneration uses the same generator but writes
+only to temporary storage; it does not overwrite a retained fixture:
+
+```python
+import importlib.util
+import pathlib
+import tempfile
+
+path = pathlib.Path("tools/sverif/fresh_points.py").resolve()
+spec = importlib.util.spec_from_file_location("sverif_recheck", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+with tempfile.TemporaryDirectory(prefix="sverif-recheck-") as directory:
+    module.OUT = pathlib.Path(directory) / "fresh.tsv"
+    module.main()
+    generated = module.OUT.read_text().splitlines()
+    retained = pathlib.Path("tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+    assert generated[1:] == retained[1:]
+    assert all(row.split("\t")[-1] == "-" for row in generated[2:])
+```
+
+Run that snippet with `python3 -I`. Result: 398 rows, every data row identical, 70-digit
+mpmath precision, zero populated X cells. The retained header says mpmath 1.4.1 and the
+regenerated header says 1.3.0; this version-only header difference is disclosed. Agreement
+with the existing independent generator checks reproducibility, not the external origin
+of empirical coefficients. No upstream code, paid standard or denied source was read.
+
+### Current findings and grade
+
+- **F1 — grade B, open: incomplete verification.** Local signature inventory, fresh-point
+  reproducibility, enabled regressions, citation-status syntax and method links now pass.
+  The complete branch/endpoint matrices, row-specific tolerance reconciliation, semantic
+  documentation audit, uncertainty pairing and identical-input binding parity remain open.
+  SKIPPED rows above identify the precise scope of the passing evidence. The earlier C
+  name inventory is not promoted to complete typed ABI verification.
+- **F1 evidence limit — grade B, open.** D1.24/D2.21 and external-source portions of
+  D2.22/D6.4/D6.6 require supplied, permitted upstream evidence. ht is absent and fresh
+  route X is empty. Missing coefficient tables and unread locators cannot be certified
+  from a second evaluation of the spec. Paid standards and incompatible-licence source
+  code cannot be used under the owner rules; no closure is claimed through those sources.
+  A permitted public paper, government publication or compatible upstream work would
+  need provenance review before use. The remaining local audits have no such source excuse.
+- **F2 — closed for its reported Dittus-Boelter precision defect.**
+  S: `dittus_boelter_f32_rounds_once` is enabled and passes. The annular and Zuber
+  round-once probes also pass. This closure does not prove universal D2.23 compliance.
+- **F3 — closed for missing precision paragraphs.**
+  S: `every_public_function_has_a_precision_paragraph` passes, as do R documentation
+  checks. Full semantic agreement of every paragraph with its arithmetic remains under F1.
+- **F4 — closed for stale present-scope wording.** Reading PLAN.md:62-76 shows fin,
+  phase-change, rectangular ducts, rough tubes, liquid metals, mixed convection,
+  uncertainty, batch and language bindings as present. Only the explicit remaining
+  exclusions are labelled absent. Full upstream reconciliation remains under F1.
+- **F5 — closed for film first-error order.** S: `film_functions_name_x_before_delta_t`,
+  `first_invalid_argument_is_reported_first` and `film_valid_results_keep_their_bits`
+  all pass, zero ignored. The film check covers both types. Go `TestFilmArgumentOrder`
+  also passes. No validation-order repair is performed in this recheck.
+
+The lowest grade among open findings is B (F1, including its evidence limits).
+The full gate is not run in this session because the worker instruction prohibits it.
+Acceptance criterion 3 and D7.7 require the factory's merge gate; neither is reported passed.
+
+SVERIF: B 2026-12-31 ee77cbd8247f2fe945d8b0419710375181511334
