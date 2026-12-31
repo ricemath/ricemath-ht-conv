@@ -91,6 +91,14 @@ A range flag names the first input outside the range for which the formula is in
 `NULL` means every input is inside that range.
 The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_over_sl`, `pe`, `gz`, and `other`.
 
+### zuber_large_plate_constant
+
+**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
+
+**Call:** `zuber_large_plate_constant()`. Takes no arguments and returns a single
+double-precision number from the C library: the large flat plate Zuber constant.
+Give this result as the constant of `zuber_critical_heat_flux`.
+
 ## Forced convection in a tube, turbulent flow
 
 ### dittus_boelter_nusselt
@@ -109,6 +117,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
+**Uncertain form:** `dittus_boelter_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.6 to 160.0. No corner and no jump.
+
 ### gnielinski_nusselt
 
 **In plain words:** Tells you how well heat moves between a smooth tube and the fluid in it, when you know the friction factor of the tube. Use it when you have a friction factor and need a heat transfer estimate at lower flow speeds.
@@ -125,6 +135,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, when `re` is 1 000 or less, or when the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `gnielinski_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3000.0 to 5e6; `pr` from 0.5 to 2000.0. No corner and no jump.
+
 ### petukhov_friction_factor
 
 **In plain words:** Tells you the Darcy friction factor of a smooth tube. Use it when you must give a friction factor to another function, for example `gnielinski_nusselt`.
@@ -138,6 +150,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Darcy friction factor (dimensionless).
 
 **It fails when:** `re` is not finite or is not greater than 0, or when 0.790 times the natural logarithm of `re`, minus 1.64, is not greater than zero. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `petukhov_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3000.0 to 5e6. No corner and no jump.
 
 ### sieder_tate_turbulent_nusselt
 
@@ -155,6 +169,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `sieder_tate_turbulent_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.7 to 16700.0. No corner and no jump.
+
 ### colburn_nusselt
 
 **In plain words:** Tells you how well heat moves in a smooth tube with rough flow, when the fluid properties stay almost the same from the wall to the middle. It is a simple choice for gases and thin liquids.
@@ -169,6 +185,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `colburn_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` of 1e4 or more; `pr` from 0.7 to 160.0. No corner and no jump.
 
 ### petukhov_nusselt
 
@@ -185,6 +203,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `re`, `pr` or `fd` is not finite or is not greater than 0, or the formula denominator is not greater than zero. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `petukhov_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 1e4 to 5e6; `pr` from 0.5 to 2000.0. No corner and no jump.
 
 ## Forced convection in a tube, smooth laminar flow
 
@@ -204,6 +224,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `hausen_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### sieder_tate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves in a tube with smooth flow when the fluid is much thicker at the wall than in the middle. Use it for oils in short tubes.
@@ -220,6 +242,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the mean Nusselt number over the tube length. The range flag `gz` is set when `re * pr * d_over_l` is less than 2.
 
 **It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0, or when `d_over_l` is not finite or is less than 0, or when `d_over_l` is 0 (the formula gives no positive value). It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `sieder_tate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.48 to 16700.0; `viscosity_ratio` from 0.0044 to 9.75; `gz` of 2.0 or more. No corner and no jump.
 
 ## Forced convection over a flat plate
 
@@ -238,6 +262,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_laminar_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.6 or more. No corner and no jump.
+
 ### flat_plate_laminar_average_nusselt
 
 **In plain words:** Tells you the mean heat transfer of a whole flat plate, when the flow stays smooth over the full length. Use it when the plate is short or the flow is slow.
@@ -253,6 +279,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_laminar_average_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.6 or more. No corner and no jump.
+
 ### flat_plate_turbulent_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate, when the flow there is rough. Use it for spots far from the front edge, or for fast flows.
@@ -267,6 +295,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the local Nusselt number.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `flat_plate_turbulent_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 ### flat_plate_mixed_average_nusselt
 
@@ -284,6 +314,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re`, `pr` or `re_c` is not finite or is not greater than 0, or when the computed mean Nusselt number is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_mixed_average_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.6 to 60.0; `re_c` from 1e5 to 3e6. No corner and no jump.
+
 ### churchill_ozoe_flat_plate_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot of a flat plate in smooth flow, for any fluid. Use it for liquid metals and other fluids with a very low Prandtl number.
@@ -298,6 +330,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the local Nusselt number. The range flag `pe` shows when `re` times `pr` is below 100.
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `churchill_ozoe_flat_plate_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 100.0 or more. No corner and no jump.
 
 ## Forced convection over a cylinder or a sphere
 
@@ -316,6 +350,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re` or `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_bernstein_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 0.2 or more. No corner and no jump.
+
 ### zukauskas_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a round rod and a fluid that flows across it, when the fluid changes a lot between the wall and the stream. Use it for oils and for large temperature differences.
@@ -332,6 +368,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re`, `pr` or `pr_wall` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `zukauskas_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 1.0 to 1e6; `pr` from 0.7 to 500.0. Jumps (the output is unavailable, with the reason): `re` near 40.0; `re` near 1000.0; `re` near 200000.0; `pr` near 10.0.
+
 ### whitaker_sphere_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and a fluid that flows past it. Use it for a drop, a sensor bead or a ball in a stream.
@@ -347,6 +385,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `re`, `pr` or `viscosity_ratio` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `whitaker_sphere_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 3.5 to 7.6e4; `pr` from 0.71 to 380.0; `viscosity_ratio` from 1.0 to 3.2. No corner and no jump.
 
 ## Forced convection over a bank of tubes
 
@@ -368,6 +408,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `re`, `pr`, `pr_wall` or `st_over_sl` is not finite or is not greater than 0, or when the result is not a finite positive number.
 
+**Uncertain form:** `zukauskas_tube_bank_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 10.0 to 2e6; `pr` from 0.7 to 500.0; `st_over_sl` of 0.7 or more. Jumps (the output is unavailable, with the reason): `re` near 100.0; `re` near 1000.0; `re` near 200000.0; `re` near 100.0; `re` near 1000.0; `re` near 200000.0; `st_over_sl` near 2.0.
+
 ### zukauskas_row_correction
 
 **In plain words:** Tells you by how much to lower the heat transfer for a bank with fewer than 20 rows. Multiply the result of `zukauskas_tube_bank_nusselt` by this factor.
@@ -382,6 +424,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the factor (dimensionless, 1 or less). It has no range flag.
 
 **It fails when:** `rows` is 0.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 ### tube_bank_max_velocity_ratio
 
@@ -398,6 +442,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the ratio of the largest speed to the approach speed (dimensionless). It has no range flag.
 
 **It fails when:** `st_over_d` is not finite or is 1 or less, when `sl_over_d` is not finite or is not greater than 0, or when the tubes of a staggered bank touch or overlap along the diagonal. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `tube_bank_max_velocity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `longitudinal_pitch` near 1.224744871.
 
 ## Natural convection on plates, cylinders and spheres
 
@@ -416,6 +462,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_chu_vertical_plate_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### churchill_chu_vertical_plate_laminar_nusselt
 
 **In plain words:** Tells you how well heat moves between a tall wall and the still fluid next to it, when the flow along the wall is smooth. Use it when the Rayleigh number is below one billion.
@@ -430,6 +478,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `churchill_chu_vertical_plate_laminar_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 ### churchill_chu_horizontal_cylinder_nusselt
 
@@ -446,6 +496,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_chu_horizontal_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### churchill_sphere_natural_nusselt
 
 **In plain words:** Tells you how well heat moves between a ball and the still fluid around it. Use it for a hot ball, a tank or a sensor head in still air.
@@ -460,6 +512,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, or when `pr` is not finite or is not greater than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `churchill_sphere_natural_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.7 or more. No corner and no jump.
 
 ## Natural convection on a horizontal plate
 
@@ -477,6 +531,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `horizontal_plate_upper_hot_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e4 to 1e11. Jumps (the output is unavailable, with the reason): `ra` near 10000000.0.
+
 ### horizontal_plate_lower_hot_nusselt
 
 **In plain words:** Tells you how well heat moves for a flat plate that lies flat, when the hot side faces down or the cold side faces up. Heat moves less well in this case.
@@ -490,6 +546,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the mean Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `horizontal_plate_lower_hot_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e5 to 1e10. No corner and no jump.
 
 ## Natural convection in a closed box
 
@@ -507,6 +565,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `ra` is not finite or is less than 0. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `hollands_horizontal_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `ra` near 1708.0; `ra` near 5830.0.
+
 ### globe_dropkin_horizontal_enclosure_nusselt
 
 **In plain words:** Tells you how well heat crosses a fluid layer between two horizontal plates with a hot lower plate, when the flow is strong. Use it for gases and liquids at high Rayleigh numbers.
@@ -521,6 +581,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, or `pr` is not finite or is not greater than 0, or when `ra` is 0. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `globe_dropkin_horizontal_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 3e5 to 7e9. No corner and no jump.
 
 ### catton_vertical_enclosure_nusselt
 
@@ -538,6 +600,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `catton_vertical_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` of 1e3 or more; `pr` from 1e-3 to 1e5; `h_over_l` from 1.0 to 10.0. Jumps (the output is unavailable, with the reason): `h_over_l` near 2.0.
+
 ### macgregor_emery_vertical_enclosure_nusselt
 
 **In plain words:** Tells you how well heat crosses a tall, narrow fluid layer between two upright plates. Use it when the layer is 10 to 40 times higher than its gap.
@@ -553,6 +617,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number.
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` or `h_over_l` is not finite or is not greater than 0, or when `ra` is zero. It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `macgregor_emery_vertical_enclosure_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e4 to 1e7; `pr` from 1.0 to 2e4; `h_over_l` from 10.0 to 40.0. No corner and no jump.
 
 ## Natural convection between round shells
 
@@ -572,6 +638,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
 
+**Uncertain form:** `concentric_cylinders_conductivity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e2 to 1e7. No corner and no jump.
+
 ### concentric_spheres_conductivity_ratio
 
 **In plain words:** Tells you how much better a fluid moves heat in the gap between two balls, one inside the other, than the same fluid with no flow would. Use it for a tank within a tank. The answer is the ratio of the effective conductivity to the real conductivity.
@@ -587,6 +655,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the ratio of the effective conductivity to the fluid conductivity (dimensionless and greater than zero; it can be less than 1).
 
 **It fails when:** `ra` is not finite or is less than 0, when `pr` is not finite or is not greater than 0, when `diameter_ratio` is not finite or is 1 or less, or when `ra` is 0 (the formula gives no value). It also fails if the computed result is not finite and greater than zero.
+
+**Uncertain form:** `concentric_spheres_conductivity_ratio_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `ra` from 1e2 to 1e4. No corner and no jump.
 
 ## More tube flow functions
 
@@ -605,6 +675,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `haaland_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 4000.0 to 1e8; `rel_roughness` from 0.0 to 0.05. No corner and no jump.
+
 ### swamee_jain_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
@@ -620,6 +692,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `swamee_jain_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5000.0 to 1e8; `rel_roughness` from 1e-6 to 0.05. No corner and no jump.
+
 ### colebrook_friction_factor
 
 **In plain words:** Tells you how much a rough pipe resists the fluid flowing through it. Use the Darcy friction factor to estimate pressure loss or to supply a heat transfer function.
@@ -634,6 +708,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Darcy friction factor (no unit).
 
 **It fails when:** An input is not finite, `re` is not greater than zero, or `rel_roughness` is negative. It also fails if the solver does not converge within 50 steps. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `colebrook_friction_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 4000.0 to 1e8; `rel_roughness` from 0.0 to 0.05. No corner and no jump.
 
 ### vdi_laminar_mean_nusselt_t
 
@@ -651,6 +727,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `vdi_laminar_mean_nusselt_t_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.1 to 1000.0. No corner and no jump.
+
 ### shah_entry_mean_nusselt_t
 
 **In plain words:** Tells you the mean heat transfer as fluid warms or cools along a tube with smooth flow. Use it when the speed pattern across the tube has already settled.
@@ -667,6 +745,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite, `re` or `pr` is not greater than zero, or `d_over_l` is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `shah_entry_mean_nusselt_t_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Jumps (the output is unavailable, with the reason): `gz` near 200.0; `gz` near 33.33333333.
+
 ### shah_london_rectangular_nusselt_t
 
 **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when the wall stays at one temperature. Use it after the flow and temperature patterns have settled along the duct.
@@ -681,6 +761,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `shah_london_rectangular_nusselt_t_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### shah_london_rectangular_nusselt_h1
 
 **In plain words:** Tells you the heat transfer in a rectangular duct with smooth flow, when heat input per unit length stays the same and the temperature is the same around each cross section. Use it after the flow and temperature patterns have settled along the duct.
@@ -694,6 +776,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number (no unit). It uses the hydraulic diameter and has no range flag.
 
 **It fails when:** The aspect ratio is not finite or is outside 0 to 1. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `shah_london_rectangular_nusselt_h1_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 ### rectangular_hydraulic_diameter
 
@@ -711,6 +795,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `rectangular_hydraulic_diameter_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ## Heat transfer in liquid metals
 
 ### seban_shimazaki_nusselt
@@ -727,6 +813,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `seban_shimazaki_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
+
 ### skupinski_nusselt
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
@@ -741,6 +829,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `skupinski_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
+
 ### lyon_nusselt
 
 **In plain words:** Tells you how well heat moves between a liquid metal and its tube when heat enters the wall at a fixed rate per unit area. Use it for fluids such as liquid sodium that spread heat very quickly.
@@ -754,6 +844,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number (no unit).
 
 **It fails when:** `pe` is not finite or is negative. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `lyon_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` from 100.0 to 1e4. No corner and no jump.
 
 ## More flat plate functions
 
@@ -773,6 +865,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `flat_plate_laminar_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` of 0.6 or more. No corner and no jump.
+
 ### flat_plate_turbulent_heat_flux_local_nusselt
 
 **In plain words:** Tells you how well heat moves at one spot on a plate with rough flow and a fixed heat input per unit area. Use it for an evenly heated plate in fast flow.
@@ -788,6 +882,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number (no unit). It describes the spot, not the mean over the plate.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `flat_plate_turbulent_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 5e5 to 1e8; `pr` from 0.6 to 60.0. No corner and no jump.
 
 ### churchill_ozoe_heat_flux_local_nusselt
 
@@ -805,6 +901,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `churchill_ozoe_heat_flux_local_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pe` of 100.0 or more. No corner and no jump.
+
 ### unheated_start_laminar_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with smooth flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
@@ -819,6 +917,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `unheated_start_laminar_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### unheated_start_turbulent_factor
 
 **In plain words:** Tells you how an unheated front part changes heat transfer farther along a plate with rough flow. Multiply the local Nusselt number by this factor when heating starts after the front edge.
@@ -832,6 +932,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** A factor with no unit, without an Estimate wrapper. Zero unheated length gives 1.
 
 **It fails when:** `xi_over_x` is not finite, is negative, or is at least 1. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `unheated_start_turbulent_factor_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 ## More cylinder functions
 
@@ -850,6 +952,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `fand_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 0.1 to 1e5. No corner and no jump.
+
 ### perkins_leppert_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves across a pipe when fluid thickness changes between the main flow and the wall. Use it when that temperature change affects viscosity.
@@ -866,6 +970,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `perkins_leppert_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 2e3 to 1.2e5; `pr` from 1.0 to 7.0. No corner and no jump.
+
 ### sanitjai_goldstein_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a pipe and fluid flowing across it. Use it for a cylinder in a moderate or fast flow.
@@ -880,6 +986,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number (no unit). It is the mean around the cylinder.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `sanitjai_goldstein_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `re` from 2e3 to 9e4; `pr` from 0.7 to 176.0. No corner and no jump.
 
 ### popiel_churchill_vertical_cylinder_nusselt
 
@@ -897,6 +1005,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `popiel_churchill_vertical_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `pr` from 0.01 to 100.0. No corner and no jump.
+
 ### kuehn_goldstein_horizontal_cylinder_nusselt
 
 **In plain words:** Tells you how well heat moves between a horizontal pipe and still fluid around it. Use it across a wide range of natural flow strengths.
@@ -911,6 +1021,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** An Estimate with the Nusselt number (no unit). It uses diameter as its length and has no range flag.
 
 **It fails when:** An input is not finite or is not greater than zero. It also fails if the result is not finite and greater than zero.
+
+**Uncertain form:** `kuehn_goldstein_horizontal_cylinder_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 ## Combined natural and forced flow
 
@@ -931,6 +1043,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** A number is not finite, either Nusselt number is negative, or the exponent is not greater than zero. With positive forced flow and opposing flow, it fails when the natural term is at least the forced term. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `mixed_convection_nusselt_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range: `exponent` from 3.0 to 4.0; `exponent` from 3.0 to 4.0. Corners (the result comes with a warning and the larger spread): `nu_forced` near 1.0e-30.
+
 ### richardson_number
 
 **In plain words:** Tells you whether natural flow matters next to a forced flow. Use it to decide whether to include both in a heat transfer estimate.
@@ -946,6 +1060,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An input is not finite, `gr` is negative, or `re` is not greater than zero. A zero `gr` gives NoValue. It also fails if the result is not finite and greater than zero.
 
+**Uncertain form:** `richardson_number_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ## Fin efficiencies
 
 ### straight_fin_efficiency_adiabatic_tip
@@ -960,6 +1076,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `straight_fin_efficiency_adiabatic_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### straight_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a thin straight fin transfers heat with a convective tip.
@@ -971,6 +1089,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `straight_fin_efficiency_convective_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. Corners (the result comes with a warning and the larger spread): `tip_parameter` near 1.2; `ml` near 1.0e-30.
 
 ### pin_fin_efficiency_adiabatic_tip
 
@@ -984,6 +1104,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `pin_fin_efficiency_adiabatic_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### pin_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a cylindrical pin fin transfers heat with a convective tip.
@@ -995,6 +1117,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** Efficiency, dimensionless, with no empirical range flag; zero length gives 1.
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `pin_fin_efficiency_convective_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 ### corrected_fin_length
 
@@ -1008,6 +1132,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `corrected_fin_length_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### overall_surface_efficiency
 
 **In plain words:** Tells how well a base surface and all its fins transfer heat together.
@@ -1019,6 +1145,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** Dimensionless surface efficiency in [0,1].
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
+
+**Uncertain form:** `overall_surface_efficiency_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
 
 ### annular_fin_efficiency_adiabatic_tip
 
@@ -1032,6 +1160,8 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `annular_fin_efficiency_adiabatic_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ### annular_fin_efficiency_convective_tip
 
 **In plain words:** Tells how well a ring-shaped fin uses its two faces to transfer heat.
@@ -1044,206 +1174,119 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 
 **It fails when:** An argument violates these limits or a finite result cannot be computed.
 
+**Uncertain form:** `annular_fin_efficiency_convective_tip_u` takes one measured number for each input, in the order of the plain function. Warning `near_limit` when the value plus or minus two standard deviations of an input leaves its good range. No corner and no jump.
+
 ## Boiling and film condensation
 
 ### rohsenow_heat_flux
 
 **In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
 
-**Call:** `rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t)`. `rohsenow_heat_flux_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the constant Csf (dimensionless, for water on copper 0.013, on nickel 0.006, on polished stainless steel 0.0132); the exponent n (1.0 for water, 1.7 for other fluids as a rule); and the excess temperature |Tw - Tsat| [K].  
-**Result:** Heat flux [W/m²]; it is 8 times larger when the excess temperature doubles.  
+**Call:** `rohsenow_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t)`. `rohsenow_heat_flux_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the constant Csf (dimensionless, for water on copper 0.013, on nickel 0.006, on polished stainless steel 0.0132); the exponent n (1.0 for water, 1.7 for other fluids as a rule); and the excess temperature |Tw - Tsat| [K].
+
+**Result:** Heat flux [W/m²]; it is 8 times larger when the excess temperature doubles.
+
 **It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
 
 ### rohsenow_excess_temperature
 
 **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
 
-**Call:** `rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)`. `rohsenow_excess_temperature_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; Csf; n; and the heat flux q [W/m²].  
-**Result:** Excess temperature [K].  
+**Call:** `rohsenow_excess_temperature(rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux)`. `rohsenow_excess_temperature_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; Csf; n; and the heat flux q [W/m²].
+
+**Result:** Excess temperature [K].
+
 **It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
 
 ### zuber_critical_heat_flux
 
 **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
 
-**Call:** `zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant)`. `zuber_critical_heat_flux_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** The `Saturation` value (rl, rv, hfg and st are used), gravity g [m/s²] and the constant C (dimensionless, above 0).  
-**Result:** Critical heat flux [W/m²].  
+**Call:** `zuber_critical_heat_flux(rl, rv, ml, kl, cpl, hfg, st, g, constant)`. `zuber_critical_heat_flux_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The `Saturation` value (rl, rv, hfg and st are used), gravity g [m/s²] and the constant C (dimensionless, above 0).
+
+**Result:** Critical heat flux [W/m²].
+
 **It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
 
 ### inclined_plate_gravity
 
 **In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
 
-**Call:** `inclined_plate_gravity(g, angle)`. `inclined_plate_gravity_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** Gravity g [m/s²] above 0 and the angle from the vertical in radians, from 0 up to but not including pi/2.  
-**Result:** Effective gravity [m/s²].  
+**Call:** `inclined_plate_gravity(g, angle)`. `inclined_plate_gravity_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Gravity g [m/s²] above 0 and the angle from the vertical in radians, from 0 up to but not including pi/2.
+
+**Result:** Effective gravity [m/s²].
+
 **It fails when:** The angle is outside its range or g is not above 0.
 
 ### nusselt_film_thickness
 
 **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
 
-**Call:** `nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`. `nusselt_film_thickness_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the distance x [m]; and the excess temperature [K].  
-**Result:** Film thickness [m].  
+**Call:** `nusselt_film_thickness(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`. `nusselt_film_thickness_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; the distance x [m]; and the excess temperature [K].
+
+**Result:** Film thickness [m].
+
 **It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
 
 ### nusselt_film_local_coefficient
 
 **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
-**Call:** `nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`. `nusselt_film_local_coefficient_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** The same arguments as the film thickness.  
-**Result:** Local coefficient [W/(m² K)].  
+**Call:** `nusselt_film_local_coefficient(rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t)`. `nusselt_film_local_coefficient_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The same arguments as the film thickness.
+
+**Result:** Local coefficient [W/(m² K)].
+
 **It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
 
 ### nusselt_film_condensation_plate
 
 **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
-**Call:** `nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)`. `nusselt_film_condensation_plate_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; plate length L [m]; and the excess temperature [K].  
-**Result:** Mean coefficient [W/(m² K)], with a range flag above film Reynolds number 30.  
+**Call:** `nusselt_film_condensation_plate(rl, rv, ml, kl, cpl, hfg, st, g, length, delta_t)`. `nusselt_film_condensation_plate_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** Liquid density rl [kg/m³], vapour density rv [kg/m³] (below rl), viscosity ml [Pa s], conductivity kl [W/(m K)], heat capacity cpl [J/(kg K)], latent heat hfg [J/kg] and surface tension st [N/m], all finite and above 0, in a `Saturation` value; gravity g [m/s²]; plate length L [m]; and the excess temperature [K].
+
+**Result:** Mean coefficient [W/(m² K)], with a range flag above film Reynolds number 30.
+
 **It fails when:** An argument is not finite and above 0, the liquid density is not above the vapour density, or the result cannot be computed.
 
 ### condensate_flow_per_width
 
 **In plain words:** Tells how much liquid runs off one metre of plate width.
 
-**Call:** `condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat)`. `condensate_flow_per_width_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** The mean coefficient [W/(m² K)], the excess temperature [K], the length [m] and the latent heat [J/kg], all above 0.  
-**Result:** Flow [kg/(s m)].  
+**Call:** `condensate_flow_per_width(mean_coefficient, delta_t, length, latent_heat)`. `condensate_flow_per_width_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The mean coefficient [W/(m² K)], the excess temperature [K], the length [m] and the latent heat [J/kg], all above 0.
+
+**Result:** Flow [kg/(s m)].
+
 **It fails when:** An argument is not finite and above 0.
 
 ### film_reynolds_number
 
 **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 
-**Call:** `film_reynolds_number(flow, liquid_viscosity)`. `film_reynolds_number_f32` takes the same arguments and calculates in binary32.  
-**Inputs:** The flow per metre of width [kg/(s m)] and the liquid viscosity [Pa s], both above 0.  
-**Result:** Reynolds number, dimensionless, with a range flag above 30.  
+**Call:** `film_reynolds_number(flow, liquid_viscosity)`. `film_reynolds_number_f32` takes the same arguments and calculates in binary32.
+
+**Inputs:** The flow per metre of width [kg/(s m)] and the liquid viscosity [Pa s], both above 0.
+
+**Result:** Reynolds number, dimensionless, with a range flag above 30.
+
 **It fails when:** An argument is not finite and above 0.
 
-Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, new, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, std_dev, to_f64, value, zuber_large_plate_constant
-
-### rohsenow_heat_flux
-
-**In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `rohsenow_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10)$value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 10` gives about 81 550 W/m².
-
-### rohsenow_excess_temperature
-
-**In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `rohsenow_excess_temperature(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000)$value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.015625, 1, 100000` gives about 10.70 K.
-
-### zuber_critical_heat_flux
-
-**In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `zuber_critical_heat_flux(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131)$value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.131` gives about 1.028e6 W/m².
-
-### nusselt_film_thickness
-
-**In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `nusselt_film_thickness(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10)$value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 1.108e-4 m.
-
-### nusselt_film_local_coefficient
-
-**In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `nusselt_film_local_coefficient(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10)$value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 0.5, 10` gives about 5642 W/(m² K).
-
-### nusselt_film_condensation_plate
-
-**In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `nusselt_film_condensation_plate(960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10)$value` with `960, 0.5, 0.000244140625, 0.625, 4224, 2257000, 0.0625, 9.75, 1, 10` gives about 6326 W/(m² K), with the wave flag set.
-
-### condensate_flow_per_width
-
-**In plain words:** Tells how much liquid runs off one metre of plate width.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `condensate_flow_per_width(5000, 10, 1, 2257000)$value` with `5000, 10, 1, 2257000` gives about 0.02215 kg/(m s).
-
-### film_reynolds_number
-
-**In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `film_reynolds_number(0.02, 0.000244140625)$value` with `0.02, 0.000244140625` gives 327.68, with the wave flag set.
-
-### inclined_plate_gravity
-
-**In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
-
-**Inputs:** SI units, in the order of the Rust function: liquid density rl, vapour density rv, liquid viscosity ml, liquid conductivity kl, liquid heat capacity cpl, latent heat hfg, surface tension st, gravity g, then the values that the function names. A function without a fluid takes only its own values.  
-**Result:** The value in SI units and a range flag. The plate and Reynolds functions set the flag above a film Reynolds number of 30.  
-**It fails when:** An input is not finite, is not above 0, or the liquid density is not above the vapour density. The error names the input.  
-**Example:** `inclined_plate_gravity(9.75, 0.5)$value` with `9.75, 0.5` gives about 8.556 m/s².
-
-### zuber_large_plate_constant
-
-**In plain words:** Gives the number pi/24, about 0.1309, of the critical heat flux theory for a large flat plate.
-
-**Inputs:** None.  
-**Result:** The constant, dimensionless. It cannot fail.  
-**Example:** `zuber_large_plate_constant()` with `` gives about 0.1309.
-
-## Measured inputs
-
-See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md) for when to use it, a worked example and what a warning looks like.
-
-A function also accepts a measured number in place of a plain number. A measured number is an S3
-object for which the generics `nominal()` and `std_dev()` answer in your environment. Give one
-measured number for each uncertain input, in the original argument order. The plain call does not
-change: plain numbers give the same type and the same result bits as before, and the package
-reads no `nominal()` or `std_dev()` for them.
-
-```r
-library(ricemath.htconv)
-
-# Plain call: a number in, a result list out.
-plain <- colburn_nusselt(1e4, 0.7)
-
-# Uncertain call: the same function name and the same argument order.
-# re_m is a measured Reynolds number, an S3 object with nominal() and std_dev().
-uncertain <- colburn_nusselt(re_m, 0.7)
-```
-
-Two calls that use one measured input keep their correlation: the difference of the two results
-has the `std_dev` of the combined derivative, not of independent values. A bad `std_dev` stops the
-call with an error that names `std_dev` and the input. A call near a corner or an input limit gives
-the result with the `near_limit` warning. The scope of each function is in the
-[uncertainty scope](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/uncertainty-scope.md).
+Not in this language: abs, batch_kernel, cbrt, checked, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, to_f64
 
 ## Release notes
 

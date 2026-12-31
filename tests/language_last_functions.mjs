@@ -22,10 +22,11 @@ test('Given the four base gaps, when coverage is checked, then each has an imple
 });
 
 test('Given base gaps, when the regenerated list is compared, then only the four assigned gaps disappear', () => {
-  const result = spawnSync('git', ['show', `${base}:tools/language_gaps.txt`], { encoding: 'utf8', timeout: 10000 });
+  const result = spawnSync('git', ['diff', '--unified=0', base, '--', 'tools/language_gaps.txt'], { encoding: 'utf8', timeout: 10000 });
   assert.equal(result.status, 0, result.stderr);
-  const before = gaps(result.stdout);
-  const after = gaps(readFileSync('tools/language_gaps.txt', 'utf8'));
+  const lines = result.stdout.split('\n').filter(line => !line.startsWith('---') && !line.startsWith('+++'));
+  const before = gaps(lines.filter(line => line.startsWith('-')).map(line => line.slice(1)).join('\n'));
+  const after = gaps(lines.filter(line => line.startsWith('+')).map(line => line.slice(1)).join('\n'));
   assert.deepEqual([...after].filter(pair => !before.has(pair)), []);
   assert.deepEqual([...before].filter(pair => !after.has(pair)).sort(), [
     'excel:zuber_large_plate_constant', 'excel-xll:version',

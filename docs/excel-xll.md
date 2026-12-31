@@ -9,7 +9,7 @@ per session to avoid name collisions.
 ## Functions
 
 The table lists every registered UDF in argument order and its f64 entry point in [the C
-library](c-api.md). Results are Excel doubles; range flags are not exposed. Check the core validity
+library](c-api.md). Numeric results are Excel doubles; `HTCONV.VERSION()` returns text; range flags are not exposed. Check the core validity
 ranges: extrapolations remain numbers.
 
 All arguments and results have unit 1 (dimensionless), except `width`, `height` and the result of
@@ -32,6 +32,7 @@ leading edge; `aspect` is shorter / longer duct side; `rel_roughness` is roughne
 
 | Excel name | Arguments (unit 1 unless stated) | C function |
 |---|---|---|
+| `HTCONV.VERSION` | none; returns the core version as text | `rm_htconv_version` |
 | `HTCONV.CONCENTRIC_CYLINDERS_CONDUCTIVITY_RATIO` | ra, pr, diameter_ratio | `rm_htconv_concentric_cylinders_conductivity_ratio` |
 | `HTCONV.CONCENTRIC_SPHERES_CONDUCTIVITY_RATIO` | ra, pr, diameter_ratio | `rm_htconv_concentric_spheres_conductivity_ratio` |
 | `HTCONV.CHURCHILL_BERNSTEIN_CYLINDER_NUSSELT` | re, pr | `rm_htconv_churchill_bernstein_cylinder_nusselt` |
@@ -160,15 +161,15 @@ These functions take 2 to 11 numbers. All units are SI, and the caller gives the
 property table is built in. The inputs `rl, rv, ml, kl, cpl, hfg, st, g` are the liquid density, the
 vapour density, the liquid viscosity, the liquid conductivity, the liquid specific heat, the latent
 heat, the surface tension and the gravity. An input outside the stated limits gives #NUM!.
-The function `zuber_large_plate_constant` (pi/24, about 0.1309) is not in the XLL: it has no
-argument, and each XLL function has at least one. Give 0.1309 as the constant of
-`HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. These functions have no `_U` twin, because the C library has no
-measured form for them.
+`HTCONV.ZUBER_LARGE_PLATE_CONSTANT()` returns the large flat plate constant from the C library.
+Give it as the constant of `HTCONV.ZUBER_CRITICAL_HEAT_FLUX`. These functions have no `_U` twin,
+because the C library has no measured form for them.
 
 | Function | Arguments | C function |
 | --- | --- | --- |
 | `HTCONV.ROHSENOW_HEAT_FLUX` | rl, rv, ml, kl, cpl, hfg, st, g, csf, n, delta_t | `rm_htconv_rohsenow_heat_flux` |
 | `HTCONV.ROHSENOW_EXCESS_TEMPERATURE` | rl, rv, ml, kl, cpl, hfg, st, g, csf, n, heat_flux | `rm_htconv_rohsenow_excess_temperature` |
+| `HTCONV.ZUBER_LARGE_PLATE_CONSTANT` | none | `rm_htconv_zuber_large_plate_constant` |
 | `HTCONV.ZUBER_CRITICAL_HEAT_FLUX` | rl, rv, ml, kl, cpl, hfg, st, g, constant | `rm_htconv_zuber_critical_heat_flux` |
 | `HTCONV.NUSSELT_FILM_THICKNESS` | rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t | `rm_htconv_nusselt_film_thickness` |
 | `HTCONV.NUSSELT_FILM_LOCAL_COEFFICIENT` | rl, rv, ml, kl, cpl, hfg, st, g, x, delta_t | `rm_htconv_nusselt_film_local_coefficient` |

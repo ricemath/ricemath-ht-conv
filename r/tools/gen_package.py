@@ -777,6 +777,8 @@ f"""`st_over_sl`, `pe`, `gz`, and `other`.
 
 ### zuber_large_plate_constant
 
+**In plain words:** {plain["zuber_large_plate_constant"]}
+
 **Call:** `zuber_large_plate_constant()`. Takes no arguments and returns a single
 double-precision number from the C library: the large flat plate Zuber constant.
 Give this result as the constant of `zuber_critical_heat_flux`.
