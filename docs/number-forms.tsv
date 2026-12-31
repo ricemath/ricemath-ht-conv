@@ -3,9 +3,9 @@ annulus	concentric_cylinders_conductivity_ratio	yes	native	yes	rounded	yes		1e5_
 annulus	concentric_spheres_conductivity_ratio	yes	native	yes	rounded	yes		1e5_f64, 0.7, 2.0	
 batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	flat_plate_laminar_local_nusselt_batch	yes	native	-	rounded	yes		&[1e4, 2e4], &[0.7, 1.0], &mut out	no real parameter
-batch	richardson_number_batch	yes	native	-	rounded	yes		&[1e6], &[1e3], &mut out	no real parameter
-batch	petukhov_nusselt_batch	yes	native	-	rounded	yes		&[1e5], &[1.0], &[0.018], &mut out	no real parameter
+batch	flat_plate_laminar_local_nusselt_batch	yes	native	-	-	-			no exact ratio for list inputs
+batch	richardson_number_batch	yes	native	-	-	-			no exact ratio for list inputs
+batch	petukhov_nusselt_batch	yes	native	-	-	-			no exact ratio for list inputs
 cylinder_sphere	churchill_bernstein_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.7	
 cylinder_sphere	zukauskas_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.7, 0.7	
 cylinder_sphere	whitaker_sphere_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.71, 1.0	
