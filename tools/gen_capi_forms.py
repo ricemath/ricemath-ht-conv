@@ -134,6 +134,8 @@ def cases() -> str:
         if not (form.ratio and form.integer and form.example):
             continue
         values = [item.strip().removesuffix("_f64") for item in form.example.split(",")]
+        if not all(re.fullmatch(r"[0-9.]+(e[-+]?[0-9]+)?", v) for v in values):
+            continue
         plain = ", ".join(f"{float(v)!r}_f64" for v in values)
         pairs = []
         for value in values:
