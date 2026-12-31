@@ -110,13 +110,13 @@ func InclinedPlateGravity[T Float](g, angle T) (Estimate[T], error) {
 	return rangeCheck[T]{}.value(g * fromF64[T](c))
 }
 
-func filmScale[T Float](f Saturation[T], g, deltaT T) (T, error) {
+func filmScale[T Float](f Saturation[T], g, distance T, distanceName string, deltaT T) (T, error) {
 	drho, err := f.densityDifference()
 	if err != nil {
 		return 0, err
 	}
-	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "surface_tension", "latent_heat", "g", "delta_t"},
-		[]T{f.LiquidViscosity, f.LiquidConductivity, f.LiquidHeatCapacity, f.SurfaceTension, f.LatentHeat, g, deltaT}); err != nil {
+	if err := checkAll([]string{"liquid_viscosity", "liquid_conductivity", "liquid_heat_capacity", "surface_tension", "latent_heat", "g", distanceName, "delta_t"},
+		[]T{f.LiquidViscosity, f.LiquidConductivity, f.LiquidHeatCapacity, f.SurfaceTension, f.LatentHeat, g, distance, deltaT}); err != nil {
 		return 0, err
 	}
 	return 4 * f.LiquidViscosity * f.LiquidConductivity * deltaT / (g * f.LiquidDensity * drho * f.LatentHeat), nil
@@ -124,11 +124,8 @@ func filmScale[T Float](f Saturation[T], g, deltaT T) (T, error) {
 
 // NusseltFilmThickness returns the condensate film thickness [m] at the distance x [m] from the top.
 func NusseltFilmThickness[T Float](fluid Saturation[T], g, x, deltaT T) (Estimate[T], error) {
-	scale, err := filmScale(fluid, g, deltaT)
+	scale, err := filmScale(fluid, g, x, "x", deltaT)
 	if err != nil {
-		return Estimate[T]{}, err
-	}
-	if err := checkInput("x", x, false); err != nil {
 		return Estimate[T]{}, err
 	}
 	return rangeCheck[T]{}.value(sqrt(sqrt(scale * x)))
@@ -146,11 +143,8 @@ func NusseltFilmLocalCoefficient[T Float](fluid Saturation[T], g, x, deltaT T) (
 // NusseltFilmCondensationPlate returns the mean coefficient [W/(m2 K)] over a plate of height length [m].
 // OutOfRange is "film_reynolds_number" when the film Reynolds number is above 30.
 func NusseltFilmCondensationPlate[T Float](fluid Saturation[T], g, length, deltaT T) (Estimate[T], error) {
-	scale, err := filmScale(fluid, g, deltaT)
+	scale, err := filmScale(fluid, g, length, "length", deltaT)
 	if err != nil {
-		return Estimate[T]{}, err
-	}
-	if err := checkInput("length", length, false); err != nil {
 		return Estimate[T]{}, err
 	}
 	hEnd := fluid.LiquidConductivity / sqrt(sqrt(scale*length))
