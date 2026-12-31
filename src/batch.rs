@@ -193,7 +193,3 @@ pub fn petukhov_nusselt_batch<T: Float>(
 #[doc(hidden)]
 pub use kernel::force_scalar_kernel;
 
-#[rustfmt::skip]
-#[path = "generated/batch.rs"]
-mod forms;
-pub use forms::*;
