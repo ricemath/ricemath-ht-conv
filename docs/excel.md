@@ -20,12 +20,12 @@ The batch functions are in the Rust library only.
 
 ## Install
 
-The Excel functions are in this repository. They are in no package registry and in no add-in store. You build them from a checkout of the repository. You can choose one of two routes:
+Build the Excel functions from a checkout of this repository. You can choose one of two routes:
 
 - **Office add-in (Office.js).** Use it in Excel on the web, on a Mac or on Windows. It needs a local web server over HTTPS and Excel with `CustomFunctionsRuntime` 1.1 and `SharedRuntime` 1.1. This page gives its steps below.
 - **XLL.** An XLL is a native add-in file for Excel on the desktop. Use it only in 64-bit Excel for Windows (x86). It needs no web server and it is faster on large sheets. Its steps are in [the XLL page](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/excel-xll.md).
 
-Load only one route in one Excel session, because both use the names `HTCONV.<ID>`. If you have no special need, choose the Office add-in. The add-in is not published: it has no AppSource listing and no npm release.
+Load only one route in one Excel session, because both use the names `HTCONV.<ID>`. If you have no special need, choose the Office add-in.
 
 There is no import line. After the add-in loads, the `HTCONV` names work in any cell.
 
@@ -2509,7 +2509,7 @@ A cell holds one number, so a function with the same name cannot also return a s
 
 Newest first. This list holds only what an Excel user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** The Excel functions are in this repository: the Office add-in (54 functions) and the XLL. They are not in a package registry. Build them from a checkout.
+- **0.1.1 (2026-12-08):** The Excel functions are in this repository: the Office add-in (54 functions) and the XLL. Build them from a checkout as shown in the Install section.
 - **0.1.0 (2026-12-08):** The first release was the Rust crate only. It had no Excel functions.
 
 ## Help

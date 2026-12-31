@@ -691,6 +691,8 @@ fn analytic_uncertain<T: Float, const N: usize>(
 
 /// Independent first-order uncertainty of [`rohsenow_heat_flux`].
 ///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+///
 /// # Usage
 ///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
@@ -800,6 +802,8 @@ pub fn rohsenow_heat_flux_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`rohsenow_excess_temperature`].
+///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
 ///
 /// # Usage
 ///
@@ -917,6 +921,8 @@ pub fn rohsenow_excess_temperature_u<T: Float>(
 
 /// Independent first-order uncertainty of [`zuber_critical_heat_flux`].
 ///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+///
 /// # Usage
 ///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
@@ -1013,6 +1019,8 @@ pub fn zuber_critical_heat_flux_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nusselt_film_thickness`].
+///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
 ///
 /// # Usage
 ///
@@ -1115,6 +1123,8 @@ pub fn nusselt_film_thickness_u<T: Float>(
 
 /// Independent first-order uncertainty of [`nusselt_film_local_coefficient`].
 ///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+///
 /// # Usage
 ///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
@@ -1215,6 +1225,8 @@ pub fn nusselt_film_local_coefficient_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`nusselt_film_condensation_plate`].
+///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
 ///
 /// # Usage
 ///
@@ -1318,6 +1330,8 @@ pub fn nusselt_film_condensation_plate_u<T: Float>(
 
 /// Independent first-order uncertainty of [`inclined_plate_gravity`].
 ///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+///
 /// # Usage
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
@@ -1357,6 +1371,8 @@ pub fn inclined_plate_gravity_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`condensate_flow_per_width`].
+///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
 ///
 /// # Usage
 ///
@@ -1413,6 +1429,8 @@ pub fn condensate_flow_per_width_u<T: Float>(
 }
 
 /// Independent first-order uncertainty of [`film_reynolds_number`].
+///
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
 ///
 /// # Usage
 ///

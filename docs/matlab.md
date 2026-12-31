@@ -12,7 +12,7 @@ The library returns a value and warns you when an input is outside the range of 
 
 ## Install
 
-The package is in this repository only. It is not on File Exchange or in any package registry. You build it from a checkout.
+Build the MATLAB and Octave package from a checkout of this repository, using the commands below.
 
 - **Supported versions:** Octave 8 or newer, and MATLAB R2017b or newer.
 - **Supported platform for the commands below:** Linux. On other platforms, adapt the system libraries in the build command.
@@ -1770,7 +1770,7 @@ The project tests compare each result with a value from a high-precision calcula
 
 Newest first. Only changes that a MATLAB or Octave user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-ht-conv/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** The MATLAB and Octave functions are in this repository, with no package registry. Build them from a checkout (see Install). The Octave package version is 0.1.1.
+- **0.1.1 (2026-12-08):** The MATLAB and Octave functions are in this repository. Build them from a checkout (see Install). The Octave package version is 0.1.1.
 - **0.1.0 (2026-12-08):** First release of the Rust library. It has the 31 functions that this package also binds.
 
 ## Help
