@@ -2,3 +2,4 @@ Plan: read AGENTS.md, find how doc examples are checked (tools/document_examples
 Why: task needs worked examples page checked by the existing doc-example runner.
 t1: read AGENTS, doc tests; plan 3 examples, new tests/examples_page.rs, README line in Help
 t2: writing tests/examples_page.rs (tested copies + parse), page next; README line in Install block
+t3: page written; flat plate value 1658.3 from test run; need tall-wall value
