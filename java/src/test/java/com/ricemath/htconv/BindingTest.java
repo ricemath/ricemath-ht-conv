@@ -263,7 +263,7 @@ public final class BindingTest {
     @SuppressWarnings("restricted")
     static void directC(String header) throws Exception {
         var functions = Pattern.compile("int32_t (rm_htconv_\\w+)\\(([^;]*)\\);").matcher(header);
-        long expected = 2 * functions.results()
+        long expectedComparisons = 2 * functions.results()
             .filter(f -> f.group(2).contains("estimate") && !deferredNumberForm(f.group(2)))
             .count();
         functions.reset();
@@ -331,7 +331,8 @@ public final class BindingTest {
                 count++;
             }
         }
-        if (expected == 0 || count != expected) throw new AssertionError("C comparisons: " + count + ", expected " + expected);
+        if (expectedComparisons == 0 || count != expectedComparisons)
+            throw new AssertionError("C comparisons: " + count + ", expected " + expectedComparisons);
         System.out.println("Java direct C comparisons: " + count);
     }
 
