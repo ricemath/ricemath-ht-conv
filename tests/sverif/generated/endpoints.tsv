@@ -1806,6 +1806,12 @@ fin	annular_fin_efficiency_adiabatic_tip	64	uncertain:21:outer_mr	85ca3422d46411
 fin	annular_fin_efficiency_adiabatic_tip	64	uncertain:22:outer_mr	85ca3422d4641184ebd6dad6a95d7f5dcc1e0c8b69dc895a320e775d94f9d1fc	-	1;1.01	NearLimit	0;0.0001	outer_mr	-
 fin	annular_fin_efficiency_convective_tip	64	uncertain:23:outer_mr	85ca3422d4641184ebd6dad6a95d7f5dcc1e0c8b69dc895a320e775d94f9d1fc	-	1;1;0.1	Unavailable	0;0.0001;0	outer_mr	-
 fin	annular_fin_efficiency_convective_tip	64	uncertain:24:outer_mr	85ca3422d4641184ebd6dad6a95d7f5dcc1e0c8b69dc895a320e775d94f9d1fc	-	1;1.01;0.1	NearLimit	0;0.0001;0	outer_mr	-
+natural_external	churchill_chu_vertical_plate_nusselt	64	uncertain:25:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0;1	Unavailable	1e-05;0	ra	-
+natural_external	churchill_chu_vertical_plate_laminar_nusselt	64	uncertain:26:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0;1	Unavailable	1e-05;0	ra	-
+natural_external	churchill_chu_horizontal_cylinder_nusselt	64	uncertain:27:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0;1	Unavailable	1e-05;0	ra	-
+natural_external	churchill_sphere_natural_nusselt	64	uncertain:28:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0;1	Unavailable	1e-05;0	ra	-
+heat_flux_plate	unheated_start_laminar_factor	64	uncertain:29:xi_over_x	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	-	0	Unavailable	1e-05	xi_over_x	-
+heat_flux_plate	unheated_start_turbulent_factor	64	uncertain:30:xi_over_x	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	-	0	Unavailable	1e-05	xi_over_x	-
 horizontal_plate	horizontal_plate_upper_hot_nusselt	32	uncertain:0:ra	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	-	10000000.0	Unavailable	1.0	ra	-
 enclosure	catton_vertical_enclosure_nusselt	32	uncertain:1:h_over_l	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	-	100000.0;1.0;2.0	Unavailable	0;0;1e-06	h_over_l	-
 shah_entry_mean	shah_entry_mean_nusselt_t	32	uncertain:2:d_over_l	4c0804ab3e10468d7ba4a0518367644b9e15a73a2cf24a6c26ff2ce100e91a2a	-	1000.0;1.0;0.20000000298023224	Unavailable	0;0;1e-06	d_over_l	-
@@ -1831,6 +1837,12 @@ fin	annular_fin_efficiency_adiabatic_tip	32	uncertain:21:outer_mr	85ca3422d46411
 fin	annular_fin_efficiency_adiabatic_tip	32	uncertain:22:outer_mr	85ca3422d4641184ebd6dad6a95d7f5dcc1e0c8b69dc895a320e775d94f9d1fc	-	1.0;1.0099999904632568	NearLimit	0;0.0001	outer_mr	-
 fin	annular_fin_efficiency_convective_tip	32	uncertain:23:outer_mr	85ca3422d4641184ebd6dad6a95d7f5dcc1e0c8b69dc895a320e775d94f9d1fc	-	1.0;1.0;0.10000000149011612	Unavailable	0;0.0001;0	outer_mr	-
 fin	annular_fin_efficiency_convective_tip	32	uncertain:24:outer_mr	85ca3422d4641184ebd6dad6a95d7f5dcc1e0c8b69dc895a320e775d94f9d1fc	-	1.0;1.0099999904632568;0.10000000149011612	NearLimit	0;0.0001;0	outer_mr	-
+natural_external	churchill_chu_vertical_plate_nusselt	32	uncertain:25:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0.0;1.0	Unavailable	1e-05;0	ra	-
+natural_external	churchill_chu_vertical_plate_laminar_nusselt	32	uncertain:26:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0.0;1.0	Unavailable	1e-05;0	ra	-
+natural_external	churchill_chu_horizontal_cylinder_nusselt	32	uncertain:27:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0.0;1.0	Unavailable	1e-05;0	ra	-
+natural_external	churchill_sphere_natural_nusselt	32	uncertain:28:ra	64b22ef23459b8035105b9d3d75202e0a258ae13cc88bcea6d6ded8448140854	-	0.0;1.0	Unavailable	1e-05;0	ra	-
+heat_flux_plate	unheated_start_laminar_factor	32	uncertain:29:xi_over_x	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	-	0.0	Unavailable	1e-05	xi_over_x	-
+heat_flux_plate	unheated_start_turbulent_factor	32	uncertain:30:xi_over_x	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	-	0.0	Unavailable	1e-05	xi_over_x	-
 phase_change	rohsenow_heat_flux	64	saturation:0	cd39ef194ba54d4930df32894a74a4140aa73718a3005bd9496cee06f878b0ff	932.2297973632812;0.6222599744796753;0.00028344400925561786;0.6617079973220825;4372.41357421875;2284761.0;0.057412900030612946	9.8100004196167;0.013000000268220901;1.0;0.01730000041425228	InvalidInput:liquid_density	0;-1;nan;inf;-inf	0	-
 phase_change	rohsenow_heat_flux	64	saturation:1	cd39ef194ba54d4930df32894a74a4140aa73718a3005bd9496cee06f878b0ff	932.2297973632812;0.6222599744796753;0.00028344400925561786;0.6617079973220825;4372.41357421875;2284761.0;0.057412900030612946	9.8100004196167;0.013000000268220901;1.0;0.01730000041425228	InvalidInput:vapour_density	0;-1;nan;inf;-inf	1	-
 phase_change	rohsenow_heat_flux	64	saturation:2	cd39ef194ba54d4930df32894a74a4140aa73718a3005bd9496cee06f878b0ff	932.2297973632812;0.6222599744796753;0.00028344400925561786;0.6617079973220825;4372.41357421875;2284761.0;0.057412900030612946	9.8100004196167;0.013000000268220901;1.0;0.01730000041425228	InvalidInput:liquid_viscosity	0;-1;nan;inf;-inf	2	-
