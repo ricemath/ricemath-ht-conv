@@ -1,7 +1,7 @@
 test_that("Given phase references, when the zero argument constant is called, then every reference bound holds", {
   path <- file.path(repo_root(), "tests", "data", "phase_change", "phase_change.tsv")
   rows <- read.delim(path, comment.char = "#")
-  rows <- rows[rows$function == "zuber_large_plate_constant", ]
+  rows <- rows[rows[["function"]] == "zuber_large_plate_constant", ]
   expect_gt(nrow(rows), 0L)
   value <- zuber_large_plate_constant()
   expect_type(value, "double")

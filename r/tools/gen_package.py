@@ -1153,6 +1153,41 @@ def patch_agents() -> None:
         print("patched AGENTS.md")
 
 
+def write_scalar() -> None:
+    """Refresh the infallible scalar binding without regenerating estimate wrappers."""
+    path = PKG / "src" / "htconv.c"
+    text = path.read_text(encoding="utf-8")
+    if "SEXP ricemath_htconv_zuber_large_plate_constant(void)" not in text:
+        text = text.replace("SEXP ricemath_htconv_version(void)",
+            "SEXP ricemath_htconv_zuber_large_plate_constant(void) {\n"
+            "    return Rf_ScalarReal(rm_htconv_zuber_large_plate_constant());\n}\n\n"
+            "SEXP ricemath_htconv_version(void)", 1)
+        text = text.replace('    {"ricemath_htconv_version",',
+            '    {"ricemath_htconv_zuber_large_plate_constant", '
+            '(DL_FUNC) &ricemath_htconv_zuber_large_plate_constant, 0},\n'
+            '    {"ricemath_htconv_version",', 1)
+        write(path, text)
+    path = PKG / "R" / "htconv.R"
+    text = path.read_text(encoding="utf-8")
+    if "zuber_large_plate_constant <- function()" not in text:
+        text += ('\nzuber_large_plate_constant <- function() {\n'
+                 '  .Call("ricemath_htconv_zuber_large_plate_constant", PACKAGE = "ricemath.htconv")\n}\n')
+        write(path, text)
+    path = PKG / "README.md"
+    text = path.read_text(encoding="utf-8")
+    text = text.replace(", value, zuber_large_plate_constant\n", ", value\n")
+    text = text.replace("**Example:** `zuber_large_plate_constant()` with `` gives about 0.1309.",
+        "**Call:** `zuber_large_plate_constant()` takes no arguments and returns one double-precision number from the C library. Give it to `zuber_critical_heat_flux` as its constant.")
+    write(path, text)
+    write(PKG / "man" / "zuber_large_plate_constant.Rd", r"""\name{zuber_large_plate_constant}
+\alias{zuber_large_plate_constant}
+\title{Large flat plate Zuber constant}
+\description{Returns the large flat plate constant from the C library for use with Zuber critical heat flux.}
+\usage{zuber_large_plate_constant()}
+\value{One double-precision number.}
+""")
+
+
 def main() -> None:
     """Write the R package and patch the files that name it."""
     functions = parse_header()
@@ -1343,4 +1378,9 @@ The source folder is \url{https://github.com/ricemath/ricemath-ht-conv/tree/main
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if sys.argv[1:] == ["--write-scalar"]:
+        write_scalar()
+    else:
+        main()
