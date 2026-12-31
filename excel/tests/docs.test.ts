@@ -112,7 +112,8 @@ await test("guide contains user sections and marks owner sideload checks", async
   }
   assert.doesNotMatch(document, /TODO/);
   assert.match(document, /Owner steps|These instructions require/);
-  assert.match(document, /not published/i);
+  assert.match(document, /Build the Excel functions from a checkout/);
+  assert.doesNotMatch(document, /not published|not on (?:npm|NuGet|PyPI|CPAN|Maven Central)/i);
   assert.match(document, /XLL/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);

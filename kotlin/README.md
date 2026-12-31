@@ -14,7 +14,23 @@ which calls the C library.
 
 ## Install
 
-The package is not on a package index. Build it from the source folder. You need Java 22 or
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-ht-conv</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-ht-conv:0.1.2")
+```
+
+If the registry does not have this version, build it from the source folder. You need Java 22 or
 later, `kotlinc` and `cargo`. Start in a clone of the repository:
 
 ```sh

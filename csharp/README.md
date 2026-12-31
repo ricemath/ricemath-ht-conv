@@ -9,11 +9,15 @@ Most inputs and results have no unit. Geometry inputs use the same length unit t
 
 ## Install
 
-Use .NET 10 or later. The package is `RiceMath.HtConv`; it is not on NuGet yet. It needs no other package and no
+Use .NET 10 or later. The package is `RiceMath.HtConv`. It needs no other package and no
 separate C library: the package holds the C library `ricemath_ht_conv_capi` for each platform.
 The assembly calls it through source-generated P/Invoke.
 
-Until then, build it from the source. Start in a clone of the repository:
+```sh
+dotnet add package RiceMath.HtConv --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Start in a clone of the repository:
 
 ```
 cargo build --release -p ricemath-ht-conv-capi
@@ -25,11 +29,6 @@ Set the environment variable `RICEMATH_HT_CONV_LIB` to the full path of the C li
 `cargo build` wrote in `target/release/` (for example `libricemath_ht_conv_capi.so` on Linux).
 
 The repository builds and tests the package with `bash csharp/pack.sh`. It does not upload it.
-When the package is on NuGet, this command installs it:
-
-```
-dotnet add package RiceMath.HtConv
-```
 
 Platforms in the package (folder `runtimes/<rid>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`,
 `osx-arm64` and `win-x64`. The package has no library for `win-arm64`, because no release workflow
