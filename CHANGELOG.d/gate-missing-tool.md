@@ -1,0 +1,1 @@
+- tools/gate.sh: one function `require_tools` checks every program at the start; a missing tool prints `MISSING TOOL: name` (all at one time) and ends with exit code 1. The aarch64 batch test no longer skips when qemu is absent.
