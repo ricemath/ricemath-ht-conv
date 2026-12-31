@@ -73,13 +73,11 @@ fn fixture(name: &str, with_cc: bool) -> Option<Fixture> {
     let bin = base.join("bin");
     fs::create_dir_all(&bin).unwrap();
     for tool in TOOLS {
-        match find(tool) {
-            Some(real) => std::os::unix::fs::symlink(real, bin.join(tool)).unwrap(),
-            None => {
-                println!("lint script test skipped: {tool} is not on PATH");
-                return None;
-            }
-        }
+        let Some(real) = find(tool) else {
+            println!("lint script test skipped: {tool} is not on PATH");
+            return None;
+        };
+        std::os::unix::fs::symlink(real, bin.join(tool)).unwrap();
     }
     let fake_tools: &[&str] = if with_cc {
         &["cc", "c++", "node", "tsc"]
