@@ -1,0 +1,78 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+annulus	concentric_cylinders_conductivity_ratio	yes	native	yes	rounded	yes		1e5_f64, 0.7, 2.0	
+annulus	concentric_spheres_conductivity_ratio	yes	native	yes	rounded	yes		1e5_f64, 0.7, 2.0	
+batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	flat_plate_laminar_local_nusselt_batch	yes	native	-	rounded	yes		?	?
+batch	richardson_number_batch	yes	native	-	rounded	yes		&[1e6], &[1e3], &mut out	?
+batch	petukhov_nusselt_batch	yes	native	-	rounded	yes		&[1e5], &[1.0], &[0.018], &mut out	?
+cylinder_sphere	churchill_bernstein_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.7	
+cylinder_sphere	zukauskas_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.7, 0.7	
+cylinder_sphere	whitaker_sphere_nusselt	yes	native	yes	rounded	yes		1e4_f64, 0.71, 1.0	
+cylinder_sphere	fand_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 7.0	
+cylinder_sphere	perkins_leppert_cylinder_nusselt	yes	native	yes	rounded	yes		1e4_f64, 7.0, 1.5	
+cylinder_sphere	sanitjai_goldstein_cylinder_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	
+enclosure	hollands_horizontal_enclosure_nusselt	yes	native	yes	rounded	yes		1e4_f64	
+enclosure	globe_dropkin_horizontal_enclosure_nusselt	yes	native	yes	rounded	yes		1e6_f64, 7.0	
+enclosure	catton_vertical_enclosure_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7, 5.0	
+enclosure	macgregor_emery_vertical_enclosure_nusselt	yes	native	yes	rounded	yes		1e6_f64, 7.0, 20.0	
+fin	straight_fin_efficiency_adiabatic_tip	yes	native	yes	rounded	yes		1.0_f64	
+fin	straight_fin_efficiency_convective_tip	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+fin	pin_fin_efficiency_adiabatic_tip	yes	native	yes	rounded	yes		1.0_f64	
+fin	pin_fin_efficiency_convective_tip	yes	native	yes	rounded	yes		1.0_f64, 0.1	
+fin	corrected_fin_length	yes	native	yes	rounded	yes		0.02_f64, 0.001	
+fin	overall_surface_efficiency	yes	native	yes	rounded	yes		0.8_f64, 0.75, 1.0	
+fin	annular_fin_efficiency_adiabatic_tip	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+fin	annular_fin_efficiency_convective_tip	yes	native	yes	rounded	yes		1.0_f64, 2.0, 0.1	
+flat_plate	flat_plate_laminar_local_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	
+flat_plate	flat_plate_laminar_average_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	
+flat_plate	flat_plate_turbulent_local_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+flat_plate	flat_plate_mixed_average_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7, 5e5	
+flat_plate	churchill_ozoe_flat_plate_local_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	
+flat_plate	flat_plate_laminar_heat_flux_local_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	
+flat_plate	flat_plate_turbulent_heat_flux_local_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+flat_plate	churchill_ozoe_heat_flux_local_nusselt	yes	native	yes	rounded	yes		1e5_f64, 0.7	
+flat_plate	unheated_start_laminar_factor	yes	native	yes	rounded	yes		0.0_f64	
+flat_plate	unheated_start_turbulent_factor	yes	native	yes	rounded	yes		0.0_f64	
+horizontal_plate	horizontal_plate_upper_hot_nusselt	yes	native	yes	rounded	yes		1e8_f64	
+horizontal_plate	horizontal_plate_lower_hot_nusselt	yes	native	yes	rounded	yes		1e8_f64	
+internal_classic	sieder_tate_turbulent_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0, 1.0	
+internal_classic	colburn_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0	
+internal_classic	petukhov_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0, 0.018	
+internal_classic	seban_shimazaki_nusselt	yes	native	yes	rounded	yes		1000.0_f64	
+internal_classic	skupinski_nusselt	yes	native	yes	rounded	yes		1000.0_f64	
+internal_classic	lyon_nusselt	yes	native	yes	rounded	yes		1000.0_f64	
+internal_laminar	hausen_nusselt	yes	native	yes	rounded	yes		1000.0_f64, 1.0, 0.0	
+internal_laminar	sieder_tate_laminar_nusselt	yes	native	yes	rounded	yes		1000.0_f64, 1.0, 0.008, 1.0	
+internal_laminar	vdi_laminar_mean_nusselt_t	yes	native	yes	rounded	yes		1000.0_f64, 7.0, 1.0 / 14.0	
+internal_laminar	shah_entry_mean_nusselt_t	yes	native	yes	rounded	yes		1000.0_f64, 7.0, 0.0	
+internal_laminar	shah_london_rectangular_nusselt_t	yes	native	yes	rounded	yes		1.0_f64	
+internal_laminar	shah_london_rectangular_nusselt_h1	yes	native	yes	rounded	yes		1.0_f64	
+internal_laminar	rectangular_hydraulic_diameter	yes	native	yes	rounded	yes		2.0_f64, 2.0	
+internal_turbulent	dittus_boelter_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0, HeatFlow::ToFluid	
+internal_turbulent	gnielinski_nusselt	yes	native	yes	rounded	yes		9000.0_f64, 1.0, 0.04	
+internal_turbulent	petukhov_friction_factor	yes	native	yes	rounded	yes		1e5_f64	
+internal_turbulent	haaland_friction_factor	yes	native	yes	rounded	yes		1e5_f64, 0.001	
+internal_turbulent	swamee_jain_friction_factor	yes	native	yes	rounded	yes		1e5_f64, 0.001	
+internal_turbulent	colebrook_friction_factor	yes	native	yes	rounded	yes		1e5_f64, 0.001	
+natural_external	churchill_chu_vertical_plate_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+natural_external	churchill_chu_vertical_plate_laminar_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+natural_external	churchill_chu_horizontal_cylinder_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+natural_external	churchill_sphere_natural_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+natural_external	mixed_convection_nusselt	yes	native	yes	rounded	yes		10.0_f64, 5.0, 3.0, true	
+natural_external	richardson_number	yes	native	yes	rounded	yes		1.0e6_f64, 1.0e3	
+natural_external	popiel_churchill_vertical_cylinder_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7, 10.0	
+natural_external	kuehn_goldstein_horizontal_cylinder_nusselt	yes	native	yes	rounded	yes		1e9_f64, 0.7	
+phase_change	rohsenow_heat_flux	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 10.0	uncertain: to do
+phase_change	rohsenow_excess_temperature	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 5.0e5	uncertain: to do
+phase_change	zuber_large_plate_constant	yes	native	-	-	-			no real parameter
+phase_change	zuber_critical_heat_flux	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.1309	uncertain: to do
+phase_change	inclined_plate_gravity	yes	native	-	rounded	yes		9.81_f64, 0.0	uncertain: to do
+phase_change	nusselt_film_thickness	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	uncertain: to do
+phase_change	nusselt_film_local_coefficient	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	uncertain: to do
+phase_change	nusselt_film_condensation_plate	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.2, 5.0	uncertain: to do
+phase_change	condensate_flow_per_width	yes	native	-	rounded	yes		6000.0_f64, 5.0, 0.2, 2.257e6	uncertain: to do
+phase_change	film_reynolds_number	yes	native	-	rounded	yes		0.005_f64, 2.8e-4	uncertain: to do
+tube_bank	zukauskas_tube_bank_nusselt	yes	native	yes	rounded	yes		TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0	
+tube_bank	zukauskas_row_correction	yes	native	-	-	-			no real parameter
+tube_bank	tube_bank_max_velocity_ratio	yes	native	yes	rounded	yes		TubeLayout::Aligned, 2.0_f64, 2.0	

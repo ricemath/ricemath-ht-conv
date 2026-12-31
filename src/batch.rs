@@ -192,3 +192,8 @@ pub fn petukhov_nusselt_batch<T: Float>(
 #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 #[doc(hidden)]
 pub use kernel::force_scalar_kernel;
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
