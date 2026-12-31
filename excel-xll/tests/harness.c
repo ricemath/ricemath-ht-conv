@@ -327,6 +327,8 @@ static void docs_check(HMODULE library) {
         check(useen[i] == 1, "document names each measured function once");
     }
 }
+#define TEST_R0(name) do { expected.value = rm_htconv_##name(); numeric(invoke(address, NULL, 0, 0), &expected); } while (0)
+#define TEST_T0(name) do { (void)expected; check(equal(invoke(address, NULL, 0, 0), rm_htconv_##name()), "C text result"); } while (0)
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
