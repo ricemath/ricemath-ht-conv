@@ -394,6 +394,7 @@ macro_rules! export {
 }
 
 pub mod forms;
+pub use forms::*;
 
 /// The error kind of a code (`code & 255`).
 #[unsafe(no_mangle)]
