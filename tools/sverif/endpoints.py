@@ -633,12 +633,11 @@ def oracle_value(context: tuple, name: str, variant: str, a: list[float], cast: 
             return mp.mpf(float(mirrored))
     if name in functions:
         with g.np.errstate(all="ignore"):
-            value = (
+            return (
                 mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
                 if any(0 < x < float(g.np.finfo(cast).tiny) for x in a)
                 else functions[name].o(variant, *map(mp.mpf, a))
             )
-        return value
     return extension_value(fresh, mp, name, variant, a)
 
 
@@ -657,6 +656,11 @@ def extension_mirror(np: object, name: str, _variant: str, a: list, cast: object
     x = list(map(cast, a))
     with np.errstate(all="ignore"):
         models = {
+            "swamee_jain_friction_factor": lambda: (
+                cast(0.25)
+                / np.log10(x[1] / cast(3.7) + cast(5.74) / np.power(x[0], cast(0.9))) ** cast(2)
+            ),
+            "film_reynolds_number": lambda: cast(4) * x[0] / x[1],
             "haaland_friction_factor": lambda: (
                 cast(1)
                 / (-cast(1.8) * np.log10(np.power(x[1] / cast(3.7), cast(1.11)) + cast(6.9) / x[0]))
