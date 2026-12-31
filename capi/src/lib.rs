@@ -83,6 +83,16 @@ pub struct RmHtconvEstimate<T> {
     pub out_of_range: i32,
 }
 
+/// An exact ratio `num / den` as the C caller sees it; `den` 0 is an error.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator.
+    pub den: i64,
+}
+
 /// The `expected` member is valid.
 pub const RM_HTCONV_DETAIL_EXPECTED: u32 = 1;
 /// The `found` member is valid.
@@ -382,6 +392,8 @@ macro_rules! export {
     (@type $t:ty, rows) => { u32 };
 
 }
+
+pub mod forms;
 
 /// The error kind of a code (`code & 255`).
 #[unsafe(no_mangle)]
