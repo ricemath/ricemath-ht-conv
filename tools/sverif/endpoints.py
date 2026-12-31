@@ -96,9 +96,11 @@ def specs() -> list[tuple[str, str, dict, str]]:
         assert len(names) == len(ranges), module
         for name, declaration in zip(names, ranges, strict=True):
             declared = {i: list(bounds) for i, bounds in declaration.items()}
-            signature = re.search(r"pub fn " + re.escape(name) + r"[^\n]*?\((.*?)\)", text)
+            signature = re.search(
+                r"pub fn " + re.escape(name) + r"[^\n]*?\((.*?)\)", text
+            )
             fields = re.findall(r"(\w+): T\b", signature[1]) if signature else []
-            for index, _field in enumerate(fields):
+            for index in range(len(fields)):
                 bounds = declared.setdefault(index, [])
                 if 0 not in bounds:
                     bounds.insert(0, 0)
@@ -111,8 +113,10 @@ def inventory() -> list[str]:
     result = []
     for module, name, ranges, digest in specs():
         for arg, bounds in ranges.items():
-            result.extend(f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}" for bound in bounds)
-        for i, _ in enumerate(argument_names(name)):
+            result.extend(
+                f"{module}\t{name}\t{arg}\t{bound!r}\t{digest}" for bound in bounds
+            )
+        for i in range(len(argument_names(name))):
             result.append(f"{module}\t{name}\tfirst-invalid\t{i}\t{digest}")
             result.extend(
                 f"{module}\t{name}\tcase\tspecial:{i}:{label}\t{digest}"
@@ -126,13 +130,18 @@ def inventory() -> list[str]:
                     "max",
                 )
             )
-        if name.startswith(("rohsenow", "nusselt_film")) or name == "zuber_critical_heat_flux":
+        if (
+            name.startswith(("rohsenow", "nusselt_film"))
+            or name == "zuber_critical_heat_flux"
+        ):
             result.extend(
                 f"{module}\t{name}\tcase\tsaturation:{field}\t{digest}"
-                for field in [*range(7), "densities"]
+                for field in (*range(7), "densities")
             )
     metadata = {name: (module, digest) for module, name, _, digest in specs()}
-    for index, (name, _variant, _values, _sds, _outcome, field) in enumerate(uncertainty_cases()):
+    for index, (name, _variant, _values, _sds, _outcome, field) in enumerate(
+        uncertainty_cases()
+    ):
         module, digest = metadata[name]
         result.append(f"{module}\t{name}\tcase\tuncertain:{index}:{field}\t{digest}")
     return result
@@ -140,7 +149,9 @@ def inventory() -> list[str]:
 
 def load_fresh() -> ModuleType:
     """Load the existing oracle adapter without adding a runtime test dependency."""
-    spec = importlib.util.spec_from_file_location("fresh", ROOT / "tools/sverif/fresh_points.py")
+    spec = importlib.util.spec_from_file_location(
+        "fresh", ROOT / "tools/sverif/fresh_points.py"
+    )
     if spec is None or spec.loader is None:
         message = "cannot load the fresh-point oracle adapter"
         raise ImportError(message)
@@ -166,17 +177,35 @@ def neighbour(x: float, offset: int, bits: int) -> float:
 def extension_ranges(name: str) -> list[tuple[int, float, float, str]]:
     """Transcribe extension range comparisons in their specified first-flag order."""
     rules = {
-        "colebrook_friction_factor": [(0, 4000, 1e8, "re"), (1, 0, 0.05, "rel_roughness")],
-        "haaland_friction_factor": [(0, 4000, 1e8, "re"), (1, 0, 0.05, "rel_roughness")],
-        "swamee_jain_friction_factor": [(0, 5000, 1e8, "re"), (1, 1e-6, 0.05, "rel_roughness")],
-        "flat_plate_turbulent_heat_flux_local_nusselt": [(0, 5e5, 1e8, "re"), (1, 0.6, 60, "pr")],
+        "colebrook_friction_factor": [
+            (0, 4000, 1e8, "re"),
+            (1, 0, 0.05, "rel_roughness"),
+        ],
+        "haaland_friction_factor": [
+            (0, 4000, 1e8, "re"),
+            (1, 0, 0.05, "rel_roughness"),
+        ],
+        "swamee_jain_friction_factor": [
+            (0, 5000, 1e8, "re"),
+            (1, 1e-6, 0.05, "rel_roughness"),
+        ],
+        "flat_plate_turbulent_heat_flux_local_nusselt": [
+            (0, 5e5, 1e8, "re"),
+            (1, 0.6, 60, "pr"),
+        ],
         "vdi_laminar_mean_nusselt_t": [(0, 0, 2300, "re"), (1, 0.1, 1000, "pr")],
         "shah_entry_mean_nusselt_t": [(0, 0, 2300, "re")],
         "mixed_convection_nusselt": [(2, 3, 4, "exponent")],
         "fand_cylinder_nusselt": [(0, 0.1, 1e5, "re")],
         "perkins_leppert_cylinder_nusselt": [(0, 2e3, 1.2e5, "re"), (1, 1, 7, "pr")],
-        "sanitjai_goldstein_cylinder_nusselt": [(0, 2e3, 9e4, "re"), (1, 0.7, 176, "pr")],
-        "popiel_churchill_vertical_cylinder_nusselt": [(0, 0, 1e12, "ra"), (1, 0.01, 100, "pr")],
+        "sanitjai_goldstein_cylinder_nusselt": [
+            (0, 2e3, 9e4, "re"),
+            (1, 0.7, 176, "pr"),
+        ],
+        "popiel_churchill_vertical_cylinder_nusselt": [
+            (0, 0, 1e12, "ra"),
+            (1, 0.01, 100, "pr"),
+        ],
     }
     if name in {"seban_shimazaki_nusselt", "skupinski_nusselt", "lyon_nusselt"}:
         return [(0, 100, 1e4, "pe")]
@@ -201,7 +230,11 @@ def heat_flux_flag(name: str, a: list[float], cast: type[float]) -> str:
     if name == "flat_plate_laminar_heat_flux_local_nusselt":
         return "re" if a[0] >= cast(5e5) else ("pr" if a[1] < cast(0.6) else "in")
     if name == "churchill_ozoe_heat_flux_local_nusselt":
-        return "re" if a[0] > cast(5e5) else ("pe" if cast(a[0] * a[1]) < cast(100) else "in")
+        return (
+            "re"
+            if a[0] > cast(5e5)
+            else ("pe" if cast(a[0] * a[1]) < cast(100) else "in")
+        )
     return "in"
 
 
@@ -217,9 +250,13 @@ def main() -> None:
     np = g.np
     original = {f.name: f for f in g.FUNCS}
     points = {}
-    for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[2:]:
+    for line in (
+        (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[2:]
+    ):
         cells = line.split("\t")
-        points.setdefault(cells[0], (cells[1], [float(x) for x in cells[2:7] if x != "-"]))
+        points.setdefault(
+            cells[0], (cells[1], [float(x) for x in cells[2:7] if x != "-"])
+        )
     rows = []
     for bits in (64, 32):
         cast = np.float64 if bits == 64 else np.float32
@@ -231,7 +268,9 @@ def main() -> None:
                 variants = ["aligned", "staggered"]
             for variant in variants:
                 with np.errstate(all="ignore"):
-                    rows.extend(function_rows((g, fresh), entry, (bits, cast), variant, base))
+                    rows.extend(
+                        function_rows((g, fresh), entry, (bits, cast), variant, base)
+                    )
     rows.extend(uncertainty_rows())
     rows.extend(saturation_rows(points))
     header = (
@@ -242,11 +281,15 @@ def main() -> None:
     )
     grouped = {}
     for module, name, bits, key, digest, *case in rows:
-        grouped.setdefault((module, name, bits, digest), []).append("|".join([key, *case]))
+        grouped.setdefault((module, name, bits, digest), []).append(
+            "|".join([key, *case])
+        )
     # A physical TSV row groups one function/type; each subsequent column is one case.
     text = (
         header
-        + "\n".join("\t".join([*identity, *cases]) for identity, cases in grouped.items())
+        + "\n".join(
+            "\t".join([*identity, *cases]) for identity, cases in grouped.items()
+        )
         + "\n"
     )
     OUT.write_text(text)
@@ -381,7 +424,14 @@ def uncertainty_cases() -> list[tuple]:
             "Unavailable",
             "h_over_l",
         ),
-        ("shah_entry_mean_nusselt_t", "-", [1000, 1, 0.2], [0, 0, 1e-6], "Unavailable", "d_over_l"),
+        (
+            "shah_entry_mean_nusselt_t",
+            "-",
+            [1000, 1, 0.2],
+            [0, 0, 1e-6],
+            "Unavailable",
+            "d_over_l",
+        ),
         (
             "shah_entry_mean_nusselt_t",
             "-",
@@ -390,7 +440,14 @@ def uncertainty_cases() -> list[tuple]:
             "Unavailable",
             "d_over_l",
         ),
-        ("zukauskas_cylinder_nusselt", "-", [1e4, 10, 1], [0, 1e-6, 0], "Unavailable", "pr"),
+        (
+            "zukauskas_cylinder_nusselt",
+            "-",
+            [1e4, 10, 1],
+            [0, 1e-6, 0],
+            "Unavailable",
+            "pr",
+        ),
         (
             "zukauskas_tube_bank_nusselt",
             "staggered",
@@ -421,7 +478,14 @@ def uncertainty_cases() -> list[tuple]:
         for at in (1708, 5830)
     )
     cases.extend(
-        ("zukauskas_cylinder_nusselt", "-", [at, 1, 1], [1e-3, 0, 0], "Unavailable", "re")
+        (
+            "zukauskas_cylinder_nusselt",
+            "-",
+            [at, 1, 1],
+            [1e-3, 0, 0],
+            "Unavailable",
+            "re",
+        )
         for at in (40, 1000, 2e5)
     )
     cases.extend(
@@ -449,37 +513,44 @@ def uncertainty_cases() -> list[tuple]:
     )
     for suffix in ("adiabatic_tip", "convective_tip"):
         extra = [0.1] if suffix.startswith("convective") else []
-        cases.append(
+        cases.extend(
             (
-                "annular_fin_efficiency_" + suffix,
-                "-",
-                [1, 1, *extra],
-                [0, 1e-4, *([0] if extra else [])],
-                "Unavailable",
-                "outer_mr",
+                (
+                    "annular_fin_efficiency_" + suffix,
+                    "-",
+                    [1, 1, *extra],
+                    [0, 1e-4, *([0] if extra else [])],
+                    "Unavailable",
+                    "outer_mr",
+                ),
+                (
+                    "annular_fin_efficiency_" + suffix,
+                    "-",
+                    [1, 1.01, *extra],
+                    [0, 1e-4, *([0] if extra else [])],
+                    "NearLimit",
+                    "outer_mr",
+                ),
             )
         )
-        cases.append(
-            (
-                "annular_fin_efficiency_" + suffix,
-                "-",
-                [1, 1.01, *extra],
-                [0, 1e-4, *([0] if extra else [])],
-                "NearLimit",
-                "outer_mr",
-            )
-        )
-    cases.append(
-        ("vdi_laminar_mean_nusselt_t", "-", [1000, 1, 0], [0, 0, 1e-6], "Unavailable", "d_over_l")
-    )
-    cases.append(
+    cases.extend(
         (
-            "mixed_convection_nusselt",
-            "opposing",
-            [0, 1, 3.5],
-            [1e-5, 0, 0],
-            "Unavailable",
-            "nu_forced",
+            (
+                "vdi_laminar_mean_nusselt_t",
+                "-",
+                [1000, 1, 0],
+                [0, 0, 1e-6],
+                "Unavailable",
+                "d_over_l",
+            ),
+            (
+                "mixed_convection_nusselt",
+                "opposing",
+                [0, 1, 3.5],
+                [1e-5, 0, 0],
+                "Unavailable",
+                "nu_forced",
+            ),
         )
     )
     cases.extend(
@@ -507,7 +578,9 @@ def uncertainty_rows() -> list[list[str]]:
     metadata = {name: (module, digest) for module, name, _, digest in specs()}
     rows = []
     for bits in (64, 32):
-        for index, (name, variant, values, sds, outcome, field) in enumerate(uncertainty_cases()):
+        for index, (name, variant, values, sds, outcome, field) in enumerate(
+            uncertainty_cases()
+        ):
             module, digest = metadata[name]
             rounded = [neighbour(x, 0, bits) for x in values]
             rows.append(
@@ -547,7 +620,9 @@ def saturation_rows(points: dict) -> list[list[str]]:
         "nusselt_film_local_coefficient",
         "nusselt_film_condensation_plate",
     ]
-    metadata = {name: digest for module, name, _, digest in specs() if module == "phase_change"}
+    metadata = {
+        name: digest for module, name, _, digest in specs() if module == "phase_change"
+    }
     rows = []
     for name in consumers:
         variant, values = points[name]
@@ -586,7 +661,9 @@ def saturation_rows(points: dict) -> list[list[str]]:
     return rows
 
 
-def annulus_endpoint(g: ModuleType, name: str, a: list, point: tuple, cast: type[float]) -> list:
+def annulus_endpoint(
+    g: ModuleType, name: str, a: list, point: tuple, cast: type[float]
+) -> list:
     """Invert the independently mirrored effective-Rayleigh scale before taking neighbours."""
     bound, side, bits = point
     a[2] = 2.0
@@ -626,7 +703,9 @@ def field_invalid(field: str, x: float, a: list[float]) -> bool:
     return extra.get(field, False)
 
 
-def domain_error(g: ModuleType, fields: list[str], a: list[float], name: str) -> str | None:
+def domain_error(
+    g: ModuleType, fields: list[str], a: list[float], name: str
+) -> str | None:
     """Find the first invalid field using spec rules, before formula evaluation."""
     for field, x in zip(fields, a, strict=True):
         if (
@@ -635,7 +714,9 @@ def domain_error(g: ModuleType, fields: list[str], a: list[float], name: str) ->
         ) and x == 0:
             return field
         invalid = (
-            not g.rule_ok(g.RULES[field], x) if field in g.RULES else field_invalid(field, x, a)
+            not g.rule_ok(g.RULES[field], x)
+            if field in g.RULES
+            else field_invalid(field, x, a)
         )
         if invalid:
             return field
@@ -683,7 +764,9 @@ def evaluate(
     if result_invalid(mp, value, name, cast):
         return ["NoValue", "-", "-", "-"]
     flag = (
-        (g.M.flag(name, cast, variant, *map(cast, a)) or "in") if fn else extra_flag(name, a, cast)
+        (g.M.flag(name, cast, variant, *map(cast, a)) or "in")
+        if fn
+        else extra_flag(name, a, cast)
     )
     if name == "nusselt_film_condensation_plate":
         fluid = list(map(float, variant.split(";")))
@@ -711,17 +794,26 @@ def oracle_value(
         "mixed_convection_nusselt": lambda: (
             mp.mpf(a[1]) if a[0] == 0 else mixed_value(g, variant, a, cast)
         ),
-        "zukauskas_row_correction": lambda: g.F.row_correction(f"{variant}/{int(a[0])}"),
+        "zukauskas_row_correction": lambda: g.F.row_correction(
+            f"{variant}/{int(a[0])}"
+        ),
     }
-    if name.startswith(("rohsenow", "nusselt_film")) or name == "zuber_critical_heat_flux":
+    if (
+        name.startswith(("rohsenow", "nusselt_film"))
+        or name == "zuber_critical_heat_flux"
+    ):
         simple[name] = lambda: phase_value(g, name, variant, a, cast)
     if name in simple:
         return simple[name]()
     if name == "petukhov_friction_factor" and a[0] < 10:
         return pole_value(g, a[0], cast)
-    if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < float(g.np.finfo(cast).tiny):
+    if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < float(
+        g.np.finfo(cast).tiny
+    ):
         group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
-        return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
+        return mp.mpf(float(cast(0.18))) * mp.power(
+            mp.mpf(group), mp.mpf(float(cast(0.29)))
+        )
     functions = {f.name: f for f in g.FUNCS}
     if name not in functions and any(
         0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a
@@ -734,7 +826,8 @@ def oracle_value(
             return (
                 mp.mpf(float(g.M.mirror(name, cast, variant, *map(cast, a))))
                 if any(
-                    0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a
+                    0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__]
+                    for x in a
                 )
                 else functions[name].o(variant, *map(mp.mpf, a))
             )
@@ -760,13 +853,20 @@ def extension_mirror(
         models = {
             "swamee_jain_friction_factor": lambda: (
                 cast(0.25)
-                / np.log10(x[1] / cast(3.7) + cast(5.74) / np.power(x[0], cast(0.9))) ** cast(2)
+                / np.log10(x[1] / cast(3.7) + cast(5.74) / np.power(x[0], cast(0.9)))
+                ** cast(2)
             ),
             "film_reynolds_number": lambda: cast(4) * x[0] / x[1],
             "condensate_flow_per_width": lambda: x[0] * x[1] * x[2] / x[3],
-            "rectangular_hydraulic_diameter": lambda: cast(2) * x[0] * x[1] / (x[0] + x[1]),
-            "seban_shimazaki_nusselt": lambda: cast(5) + cast(0.025) * np.power(x[0], cast(0.8)),
-            "skupinski_nusselt": lambda: cast(4.82) + cast(0.0185) * np.power(x[0], cast(0.827)),
+            "rectangular_hydraulic_diameter": lambda: (
+                cast(2) * x[0] * x[1] / (x[0] + x[1])
+            ),
+            "seban_shimazaki_nusselt": lambda: (
+                cast(5) + cast(0.025) * np.power(x[0], cast(0.8))
+            ),
+            "skupinski_nusselt": lambda: (
+                cast(4.82) + cast(0.0185) * np.power(x[0], cast(0.827))
+            ),
             "lyon_nusselt": lambda: cast(7) + cast(0.025) * np.power(x[0], cast(0.8)),
             "churchill_ozoe_heat_flux_local_nusselt": lambda: (
                 cast(0.886)
@@ -775,18 +875,29 @@ def extension_mirror(
                 / np.sqrt(np.sqrt(cast(1) + np.cbrt(x[1] / cast(0.0207)) ** cast(2)))
             ),
             "vdi_laminar_mean_nusselt_t": lambda: vdi_mirror(np, x, cast),
-            "popiel_churchill_vertical_cylinder_nusselt": lambda: popiel_mirror(np, x, cast),
+            "popiel_churchill_vertical_cylinder_nusselt": lambda: popiel_mirror(
+                np, x, cast
+            ),
             "colebrook_friction_factor": lambda: colebrook_mirror(np, x, cast),
             "haaland_friction_factor": lambda: (
                 cast(1)
-                / (-cast(1.8) * np.log10(np.power(x[1] / cast(3.7), cast(1.11)) + cast(6.9) / x[0]))
+                / (
+                    -cast(1.8)
+                    * np.log10(
+                        np.power(x[1] / cast(3.7), cast(1.11)) + cast(6.9) / x[0]
+                    )
+                )
                 ** cast(2)
             ),
             "flat_plate_turbulent_heat_flux_local_nusselt": lambda: (
                 cast(0.0308) * np.power(x[0], cast(0.8)) * np.cbrt(x[1])
             ),
             "fand_cylinder_nusselt": lambda: (
-                (cast(0.35) + cast(0.34) * np.sqrt(x[0]) + cast(0.15) * np.power(x[0], cast(0.58)))
+                (
+                    cast(0.35)
+                    + cast(0.34) * np.sqrt(x[0])
+                    + cast(0.15) * np.power(x[0], cast(0.58))
+                )
                 * np.power(x[1], cast(0.3))
             ),
             "perkins_leppert_cylinder_nusselt": lambda: (
@@ -827,7 +938,8 @@ def popiel_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
         + cast(0.0004809) / pr
     )
     return plate * (
-        cast(1) + b * np.power(np.sqrt(cast(32)) * np.power(ra / pr, cast(-0.25)) * ld, c)
+        cast(1)
+        + b * np.power(np.sqrt(cast(32)) * np.power(ra / pr, cast(-0.25)) * ld, c)
     )
 
 
@@ -852,15 +964,15 @@ def sanitjai_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
     base = np.power(cast(6.5), cast(-5)) * np.exp(-re / cast(1000)) + np.power(
         cast(0.031) * np.power(re, cast(0.8)), cast(-5)
     )
-    return cast(0.446) * np.sqrt(re) * np.power(pr, cast(0.35)) + cast(0.528) * np.power(
-        base, cast(-0.2)
-    ) * np.power(pr, cast(0.42))
+    return cast(0.446) * np.sqrt(re) * np.power(pr, cast(0.35)) + cast(
+        0.528
+    ) * np.power(base, cast(-0.2)) * np.power(pr, cast(0.42))
 
 
 def pole_value(g: ModuleType, re: float, cast: type[float]) -> Number:
     """Apply the sign test to the independently rounded logarithmic pole factor."""
     b = cast(cast(0.790) * cast(g.np.log(cast(re)))) - cast(1.64)
-    return 1 / g.mp.mpf(float(b)) ** 2 if b > 0 else g.mp.mpf(0)
+    return 1 / g.mp.mpf(b) ** 2 if b > 0 else g.mp.mpf(0)
 
 
 def shah_value(mp: ModuleType, a: list[float], cast: type[float]) -> Number:
@@ -883,10 +995,14 @@ def phase_value(
     """Evaluate the spec's phase-change formulas independently, including typed underflow."""
     mp = g.mp
     fluid = list(map(mp.mpf, variant.split(";")))
-    if any(0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a):
+    if any(
+        0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a
+    ):
         with g.np.errstate(all="ignore"):
             return mp.mpf(
-                float(phase_mirror(g.np, name, list(map(cast, fluid)), list(map(cast, a))))
+                float(
+                    phase_mirror(g.np, name, list(map(cast, fluid)), list(map(cast, a)))
+                )
             )
     return phase_formula(mp, name, fluid, list(map(mp.mpf, a)))
 
@@ -925,7 +1041,11 @@ def phase_mirror(np: ModuleType, name: str, f: list, a: list) -> Number:
         pr = cp * ml / kl
         scale = cp / (csf * hfg * np.power(pr, exponent))
         x = scale * value
-        return factor * x * x * x if name.endswith("flux") else np.cbrt(value / factor) / scale
+        return (
+            factor * x * x * x
+            if name.endswith("flux")
+            else np.cbrt(value / factor) / scale
+        )
     if name == "zuber_critical_heat_flux":
         return a[1] * hfg * np.sqrt(rv) * np.sqrt(np.sqrt(st * a[0] * drho))
     scale = cast(4) * ml * kl * a[2] / (a[0] * rl * drho * hfg)
@@ -948,7 +1068,11 @@ def result_invalid(mp: ModuleType, value: Number, name: str, cast: type[float]) 
             + (
                 mp.mpf(MAXIMUM[cast.__name__])
                 - mp.mpf(
-                    neighbour(MAXIMUM[cast.__name__], -1, 32 if cast.__name__ == "float32" else 64)
+                    neighbour(
+                        MAXIMUM[cast.__name__],
+                        -1,
+                        32 if cast.__name__ == "float32" else 64,
+                    )
                 )
             )
             / 2
@@ -970,7 +1094,10 @@ def method_has_no_value(
     if (
         name in original
         and name != "zukauskas_row_correction"
-        and any(0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a)
+        and any(
+            0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__]
+            for x in a
+        )
     ):
         with g.np.errstate(all="ignore"):
             value = g.M.mirror(name, cast, variant, *map(cast, a))
