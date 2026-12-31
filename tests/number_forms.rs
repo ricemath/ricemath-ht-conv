@@ -2,7 +2,7 @@
 
 mod tool_present;
 
-use ricemath_ht_conv::{colburn_nusselt, ExactNumber, Fraction};
+use ricemath_ht_conv::{ExactNumber, Fraction, colburn_nusselt};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -15,7 +15,10 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
     assert_eq!(7_u32.to_f64(), Some(7.0));
-    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
     assert_eq!((1, 0).to_f64(), None);
     assert!(colburn_nusselt(10_000_i64, 1_i64).is_ok());
     assert!(colburn_nusselt(9_007_199_254_740_993_i64, 1_i64).is_err());
