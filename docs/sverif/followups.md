@@ -28,7 +28,9 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
   struct, each `RM_HTCONV_` constant and the version; shown by
   `cargo test -p ricemath-ht-conv-capi --test header_types` and the gate step
-  `tools/gate.d/50-capi-header-types.sh`.
+  `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
+  `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
+  and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
 - Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
   cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
   Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
