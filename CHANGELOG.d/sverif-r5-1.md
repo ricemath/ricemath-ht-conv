@@ -1,2 +1,3 @@
 - Add a spec-indexed branch replay matrix for both floating types with independent 80-digit references and direct nearest-even f32 rounding; count and replay exhausted finite input sets explicitly.
 - Reject appended verification tuples that repeat any fixture/data input, with generated regression cases for every numerical data layout. Correct the independent Shah reference at zero Graetz number to return the spec limit instead of dividing by zero.
+- Correct verification-tool module and numeric annotations, remove the unused fixture path, and simplify tuple iteration and dynamic imports without changing reference values or checks.

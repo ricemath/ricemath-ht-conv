@@ -667,7 +667,7 @@ def point_scale(
     for i, a in enumerate(am):
 
         def fi(t: object, index: int = i) -> object:
-            aa = list(am)
+            aa = am.copy()
             aa[index] = t
             return fn.o(variant, *aa)
 

@@ -184,8 +184,7 @@ def main() -> None:
     """Make and replay the table of collision regressions from actual data inputs."""
     keys = fixture_keys()
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    importlib = __import__("importlib")
-    fresh = importlib.import_module("fresh_points")
+    fresh = __import__("importlib").import_module("fresh_points")
     if "--write" in sys.argv:
         rows = []
         arities = signatures()
