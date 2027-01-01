@@ -35,7 +35,7 @@ def render():
 
 
 def missing(text):
-    have = set(re.findall(r"^PTR\((rm_\w+),", text, re.M))
+    have = set(re.findall(r"^PTR\((rm_\w+),", text, re.MULTILINE))
     return [fn for fn, _, _ in functions() if fn not in have]
 
 
