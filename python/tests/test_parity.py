@@ -13,7 +13,7 @@ from types import ModuleType
 
 import pyrmathhtconv as ht
 import pytest
-from pyrmathhtconv import _functions
+from pyrmathhtconv import _errors, _functions
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests/sverif/generated/rust_parity.tsv"
@@ -104,7 +104,7 @@ def test_results_equal_rust_bits_errors_and_flags(layer: str, name: str, width: 
     for i, (args, value, kind, reason, note) in enumerate(ROWS[f"{name}/{width}"]):
         try:
             estimate = function(*arguments(name, args))
-        except (ht.HtconvError, module.HtconvError) as error:
+        except (_errors.HtconvError, getattr(PYO3, 'HtconvError', _errors.HtconvError)) as error:
             got = (error.kind_name, f"{error.name}: {error.reason}" if error.name else error.reason)
             if got != (KIND.get(kind, kind), reason):
                 differences.append((i, got, (kind, reason)))
