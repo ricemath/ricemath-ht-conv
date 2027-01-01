@@ -29,6 +29,7 @@ use crate::{Error, Estimate, Float};
 /// # Examples
 ///
 /// ```
+/// println!("{}", ricemath_ht_conv::batch_kernel());
 /// assert!(matches!(ricemath_ht_conv::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 ///
@@ -80,8 +81,9 @@ fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
 ///
 /// Pass one slice for each argument and an output slice. All slices have the same length.
 /// Each output lane is the scalar result for that element.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -96,6 +98,7 @@ fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
 /// let mut out = [flat_plate_laminar_local_nusselt(1.0_f64, 1.0); 2];
 /// flat_plate_laminar_local_nusselt_batch(&re, &pr, &mut out).unwrap();
 /// assert_eq!(out[0], flat_plate_laminar_local_nusselt(1e4, 0.7));
+/// println!("{:?}", out);
 /// ```
 ///
 /// # See also
@@ -118,8 +121,9 @@ pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
 ///
 /// Pass one slice for each argument and an output slice. All slices have the same length.
 /// Each output lane is the scalar result for that element.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -134,6 +138,7 @@ pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
 /// let mut out = [richardson_number(1.0_f64, 1.0); 1];
 /// richardson_number_batch(&[1e6], &[1e3], &mut out).unwrap();
 /// assert_eq!(out[0], richardson_number(1e6, 1e3));
+/// println!("{:?}", out);
 /// ```
 ///
 /// # See also
@@ -156,8 +161,9 @@ pub fn richardson_number_batch<T: Float>(
 ///
 /// Pass one slice for each argument and an output slice. All slices have the same length.
 /// Each output lane is the scalar result for that element.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -171,6 +177,7 @@ pub fn richardson_number_batch<T: Float>(
 /// let mut out = [petukhov_nusselt(1e5_f64, 1.0, 0.018); 1];
 /// petukhov_nusselt_batch(&[1e5], &[1.0], &[0.018], &mut out).unwrap();
 /// assert_eq!(out[0], petukhov_nusselt(1e5, 1.0, 0.018));
+/// println!("{:?}", out);
 /// ```
 ///
 /// # See also

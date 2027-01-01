@@ -128,7 +128,7 @@ public final class AcceptanceTest {
         // Scenario: Java results match the uncertainty reference.
         int rows = 0;
         var covered = new TreeSet<String>();
-        for (String line : lines.subList(1, lines.size())) {
+        for (String line : lines.subList(2, lines.size())) {
             if (line.isBlank()) continue;
             String[] c = line.split("\t");
             String[] head = c[0].split(":");
@@ -177,7 +177,7 @@ public final class AcceptanceTest {
             covered.add(name);
             rows++;
         }
-        check(rows == lines.size() - 1 && rows >= 132, "rows replayed: " + rows);
+        check(rows == lines.size() - 2 && rows >= 132, "rows replayed: " + rows);
         // Every in-scope method has a replayed row.
         var scoped = new TreeSet<String>();
         for (Method m : HtConv.class.getDeclaredMethods()) {

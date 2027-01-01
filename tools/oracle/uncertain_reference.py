@@ -7,7 +7,9 @@ and point: function, inputs, value, partial derivatives (all comma separated,
 Run: python3 -I tools/oracle/uncertain_reference.py
 """
 
+import datetime as dt
 import operator
+import platform
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -191,29 +193,48 @@ CASES = [
     ("pin_fin_efficiency_convective_tip", fin, [[0.7, 1.0], [2.0, 0.5]]),
     ("corrected_fin_length", operator.add, [[0.05, 0.002], [0.3, 0.01]]),
     ("overall_surface_efficiency", overall, [[0.8, 0.75, 1.0], [0.5, 0.3, 2.0]]),
-    ("annular_fin_efficiency_adiabatic_tip", lambda a, b: annular(a, b, mpf(0)),
-     [[1.0, 2.0], [0.5, 1.2]]),
+    (
+        "annular_fin_efficiency_adiabatic_tip",
+        lambda a, b: annular(a, b, mpf(0)),
+        [[1.0, 2.0], [0.5, 1.2]],
+    ),
     ("annular_fin_efficiency_convective_tip", annular, [[1.0, 2.0, 0.1], [0.7, 1.5, 2.0]]),
-    ("flat_plate_laminar_local_nusselt", lambda r, p: plate("0.332", r, p, mpf("0.5")),
-     [[1e5, 0.7], [2e4, 7.0]]),
-    ("flat_plate_laminar_average_nusselt", lambda r, p: plate("0.664", r, p, mpf("0.5")),
-     [[1e5, 0.7], [2e4, 7.0]]),
-    ("flat_plate_turbulent_local_nusselt", lambda r, p: plate("0.0296", r, p, mpf("0.8")),
-     [[1e6, 0.7], [5e7, 30.0]]),
+    (
+        "flat_plate_laminar_local_nusselt",
+        lambda r, p: plate("0.332", r, p, mpf("0.5")),
+        [[1e5, 0.7], [2e4, 7.0]],
+    ),
+    (
+        "flat_plate_laminar_average_nusselt",
+        lambda r, p: plate("0.664", r, p, mpf("0.5")),
+        [[1e5, 0.7], [2e4, 7.0]],
+    ),
+    (
+        "flat_plate_turbulent_local_nusselt",
+        lambda r, p: plate("0.0296", r, p, mpf("0.8")),
+        [[1e6, 0.7], [5e7, 30.0]],
+    ),
     ("flat_plate_mixed_average_nusselt", mixed, [[1e6, 0.7, 5e5], [5e7, 30.0, 3e5]]),
     ("churchill_ozoe_flat_plate_local_nusselt", co_local, [[1e5, 0.01], [2e4, 7.0]]),
-    ("flat_plate_laminar_heat_flux_local_nusselt", lambda r, p: plate("0.453", r, p, mpf("0.5")),
-     [[1e5, 0.7], [2e4, 7.0]]),
-    ("flat_plate_turbulent_heat_flux_local_nusselt",
-     lambda r, p: plate("0.0308", r, p, mpf("0.8")), [[1e6, 0.7], [5e7, 30.0]]),
+    (
+        "flat_plate_laminar_heat_flux_local_nusselt",
+        lambda r, p: plate("0.453", r, p, mpf("0.5")),
+        [[1e5, 0.7], [2e4, 7.0]],
+    ),
+    (
+        "flat_plate_turbulent_heat_flux_local_nusselt",
+        lambda r, p: plate("0.0308", r, p, mpf("0.8")),
+        [[1e6, 0.7], [5e7, 30.0]],
+    ),
     ("churchill_ozoe_heat_flux_local_nusselt", co_flux, [[1e5, 0.01], [2e4, 7.0]]),
-    ("unheated_start_laminar_factor", lambda r: unheated(r, "0.75", -mpf(1) / 3),
-     [[0.3], [0.8]]),
-    ("unheated_start_turbulent_factor", lambda r: unheated(r, "0.9", -mpf(1) / 9),
-     [[0.3], [0.8]]),
+    ("unheated_start_laminar_factor", lambda r: unheated(r, "0.75", -mpf(1) / 3), [[0.3], [0.8]]),
+    ("unheated_start_turbulent_factor", lambda r: unheated(r, "0.9", -mpf(1) / 9), [[0.3], [0.8]]),
     ("horizontal_plate_upper_hot_nusselt", upper, [[1e6], [1e9]]),
-    ("horizontal_plate_lower_hot_nusselt", lambda ra: mpf("0.27") * ra ** mpf("0.25"),
-     [[1e6], [1e9]]),
+    (
+        "horizontal_plate_lower_hot_nusselt",
+        lambda ra: mpf("0.27") * ra ** mpf("0.25"),
+        [[1e6], [1e9]],
+    ),
 ]
 
 
@@ -294,26 +315,42 @@ def petukhov_f(re: Num) -> Num:
 
 PART3 = [
     ("sieder_tate_turbulent_nusselt", sieder_tate_turb, [[1e5, 0.7, 1.1], [3e4, 20.0, 0.8]]),
-    ("colburn_nusselt", lambda re, pr: mpf("0.023") * re ** mpf("0.8") * pr ** (mpf(1) / 3),
-     [[1e5, 0.7], [3e4, 20.0]]),
+    (
+        "colburn_nusselt",
+        lambda re, pr: mpf("0.023") * re ** mpf("0.8") * pr ** (mpf(1) / 3),
+        [[1e5, 0.7], [3e4, 20.0]],
+    ),
     ("petukhov_nusselt", petukhov, [[1e5, 0.7, 0.018], [3e5, 7.0, 0.015]]),
     ("seban_shimazaki_nusselt", power("0.025", "0.8", "5"), [[1000.0], [300.0]]),
     ("skupinski_nusselt", power("0.0185", "0.827", "4.82"), [[1000.0], [300.0]]),
     ("lyon_nusselt", power("0.025", "0.8", "7"), [[1000.0], [300.0]]),
     ("hausen_nusselt", hausen, [[1500.0, 7.0, 0.01], [800.0, 0.7, 0.05]]),
-    ("sieder_tate_laminar_nusselt", st_laminar,
-     [[1500.0, 7.0, 0.01, 1.1], [800.0, 20.0, 0.05, 0.9]]),
+    (
+        "sieder_tate_laminar_nusselt",
+        st_laminar,
+        [[1500.0, 7.0, 0.01, 1.1], [800.0, 20.0, 0.05, 0.9]],
+    ),
     ("vdi_laminar_mean_nusselt_t", vdi, [[1500.0, 7.0, 0.01], [800.0, 0.7, 0.05]]),
-    ("shah_entry_mean_nusselt_t", shah_entry,
-     [[1000.0, 7.0, 0.1], [1000.0, 7.0, 0.01], [100.0, 1.0, 0.1]]),
-    ("shah_london_rectangular_nusselt_t",
-     poly_nu("7.541", ["-0.548", "2.702", "-5.119", "4.970", "-2.610"]),
-     [[0.5], [0.2]]),
-    ("shah_london_rectangular_nusselt_h1",
-     poly_nu("8.235", ["-0.1861", "1.0578", "-2.4765", "3.0853", "-2.0421"]),
-     [[0.5], [0.2]]),
-    ("rectangular_hydraulic_diameter", lambda w, h: 2 * w * h / (w + h),
-     [[0.02, 0.05], [1.0, 3.0]]),
+    (
+        "shah_entry_mean_nusselt_t",
+        shah_entry,
+        [[1000.0, 7.0, 0.1], [1000.0, 7.0, 0.01], [100.0, 1.0, 0.1]],
+    ),
+    (
+        "shah_london_rectangular_nusselt_t",
+        poly_nu("7.541", ["-0.548", "2.702", "-5.119", "4.970", "-2.610"]),
+        [[0.5], [0.2]],
+    ),
+    (
+        "shah_london_rectangular_nusselt_h1",
+        poly_nu("8.235", ["-0.1861", "1.0578", "-2.4765", "3.0853", "-2.0421"]),
+        [[0.5], [0.2]],
+    ),
+    (
+        "rectangular_hydraulic_diameter",
+        lambda w, h: 2 * w * h / (w + h),
+        [[0.02, 0.05], [1.0, 3.0]],
+    ),
     ("dittus_boelter_nusselt:to_fluid", dittus("0.4"), [[1e5, 4.0], [3e4, 0.9]]),
     ("dittus_boelter_nusselt:from_fluid", dittus("0.3"), [[1e5, 4.0], [3e4, 0.9]]),
     ("gnielinski_nusselt", gnielinski, [[1e5, 0.7, 0.018], [8e3, 7.0, 0.03]]),
@@ -339,9 +376,7 @@ def swamee_f(re: Num, rr: Num) -> Num:
 def colebrook_f(re: Num, rr: Num) -> Num:
     """Colebrook Darcy friction factor: the root y of y + 2 log10(rr/3.7 + 2.51 y/re)."""
     y0 = -mpf("1.8") * mpmath.log10((rr / mpf("3.7")) ** mpf("1.11") + mpf("6.9") / re)
-    y = mpmath.findroot(
-        lambda t: t + 2 * mpmath.log10(rr / mpf("3.7") + mpf("2.51") * t / re), y0
-    )
+    y = mpmath.findroot(lambda t: t + 2 * mpmath.log10(rr / mpf("3.7") + mpf("2.51") * t / re), y0)
     return 1 / (y * y)
 
 
@@ -401,9 +436,7 @@ def popiel(ra: Num, pr: Num, ld: Num) -> Num:
 
 def kuehn(ra: Num, pr: Num) -> Num:
     """Kuehn-Goldstein horizontal cylinder."""
-    p = mpf("0.518") * ra ** mpf("0.25") * (1 + (mpf("0.559") / pr) ** mpf("0.6")) ** (
-        -mpf(5) / 12
-    )
+    p = mpf("0.518") * ra ** mpf("0.25") * (1 + (mpf("0.559") / pr) ** mpf("0.6")) ** (-mpf(5) / 12)
     q15 = (mpf("0.1") * ra ** (mpf(1) / 3)) ** 15
     s = (p**15 + q15) ** (mpf(1) / 15)
     return 2 / mpmath.log(1 + 2 / s)
@@ -458,10 +491,16 @@ PART4: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("richardson_number", lambda gr, re: gr / (re * re), [[1e6, 1e3], [2e6, 700.0]]),
     ("popiel_churchill_vertical_cylinder_nusselt", popiel, [[1e8, 0.7, 5.0], [1e9, 7.0, 20.0]]),
     ("kuehn_goldstein_horizontal_cylinder_nusselt", kuehn, [[1e6, 0.7], [1e8, 7.0]]),
-    ("zukauskas_tube_bank_nusselt:aligned", bank("aligned"),
-     [[50.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.2], [5e5, 0.9, 0.9, 1.0]]),
-    ("zukauskas_tube_bank_nusselt:staggered", bank("staggered"),
-     [[500.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.5], [5e3, 5.0, 4.0, 2.5]]),
+    (
+        "zukauskas_tube_bank_nusselt:aligned",
+        bank("aligned"),
+        [[50.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.2], [5e5, 0.9, 0.9, 1.0]],
+    ),
+    (
+        "zukauskas_tube_bank_nusselt:staggered",
+        bank("staggered"),
+        [[500.0, 0.7, 0.8, 1.5], [5e3, 5.0, 4.0, 1.5], [5e3, 5.0, 4.0, 2.5]],
+    ),
     ("tube_bank_max_velocity_ratio:aligned", velocity("aligned"), [[2.0, 2.0], [1.5, 1.1]]),
     ("tube_bank_max_velocity_ratio:staggered", velocity("staggered"), [[2.5, 2.0], [3.0, 1.0]]),
 ]
@@ -484,7 +523,13 @@ def main(out: str) -> None:
     """Write the reference table to out."""
     with mpmath.workdps(50):
         rows = _rows()
-    Path(out).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    header = (
+        "# generator: tools/oracle/uncertain_reference.py version 1; "
+        f"Python={platform.python_version()}; mpmath={mpmath.__version__}; "
+        "numpy=unused; ht=unused; precision=50 digits; "
+        f"date={dt.datetime.now(tz=dt.UTC).date().isoformat()}\n"
+    )
+    Path(out).write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
 def _rows() -> list[str]:

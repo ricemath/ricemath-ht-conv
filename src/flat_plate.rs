@@ -70,8 +70,9 @@ use crate::uncertain::uncertain_smooth;
 /// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
 /// Common mistakes: passing `Re_L` and treating the result as the mean.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -87,6 +88,7 @@ use crate::uncertain::uncertain_smooth;
 ///     let nu = flat_plate_laminar_local_nusselt(1e5_f64, 0.7)?;
 ///     assert!((nu.value - 93.22).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -123,8 +125,9 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
 /// both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
 /// Common mistakes: passing `Re_x` of a mid-plate point, or ignoring the flag.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -140,6 +143,7 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
 ///     let nu = flat_plate_laminar_average_nusselt(1e5_f64, 0.7)?;
 ///     assert!((nu.value - 186.44).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -175,8 +179,9 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range: `5e5 <= re <= 1e8`, `0.6 <= pr <= 60`, else a range flag.
 /// Common mistakes: using it for laminar `re`, or reading the local value as a mean.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -192,6 +197,7 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 ///     let nu = flat_plate_turbulent_local_nusselt(1e6_f64, 0.7)?;
 ///     assert!((nu.value - 1658.28).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -231,8 +237,9 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// Validity: `re_c <= re <= 1e8`, `0.6 <= pr <= 60`, `1e5 <= re_c <= 3e6` (first flag).
 /// Works with `f32` and `f64`.
 /// Common mistakes: swapping `pr` and `re_c`, or using `re` far below `re_c` (no value).
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -249,6 +256,7 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 ///     let nu = flat_plate_mixed_average_nusselt(1e6_f64, 0.7, 5e5)?;
 ///     assert!((nu.value - 1299.20).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -294,8 +302,9 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(
 /// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity: `re <= 5e5`, `re * pr >= 100` (flag `"pe"`); no separate `pr` restriction.
 /// Common mistakes: reading the local value as the plate mean, or passing `Re_L` for it.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -311,6 +320,7 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(
 ///     let nu = churchill_ozoe_flat_plate_local_nusselt(1e5_f64, 0.7)?;
 ///     assert!((nu.value - 91.54).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -349,8 +359,9 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
 /// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
 /// and `f64`. Validity range: `re < 5e5`, `pr >= 0.6`, else a range flag.
 /// Common mistakes: using it for an isothermal plate.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -365,6 +376,7 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
 /// let nu = flat_plate_laminar_heat_flux_local_nusselt(1e5_f64, 0.7)?;
 /// assert!((nu.value - 127.2).abs() < 0.1);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// # Ok::<(), ricemath_ht_conv::Error>(())
 /// ```
 ///
@@ -402,8 +414,9 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
 /// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
 /// and `f64`. Validity range: `5e5 <= re <= 1e8`, `0.6 <= pr <= 60`, else a range flag.
 /// Common mistakes: using it for laminar `re`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -418,6 +431,7 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
 /// let nu = flat_plate_turbulent_heat_flux_local_nusselt(1e6_f64, 0.7)?;
 /// assert!((nu.value - 1725.4).abs() < 0.5);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// # Ok::<(), ricemath_ht_conv::Error>(())
 /// ```
 ///
@@ -454,8 +468,9 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
 /// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
 /// and `f64`. Validity: `re <= 5e5`, `re * pr >= 100` (flag `"pe"`).
 /// Common mistakes: passing `Re_L` for it.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -470,6 +485,7 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
 /// let nu = churchill_ozoe_heat_flux_local_nusselt(1e5_f64, 0.7)?;
 /// assert!(nu.value > 100.0 && nu.value < 140.0);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// # Ok::<(), ricemath_ht_conv::Error>(())
 /// ```
 ///
@@ -506,8 +522,9 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
 /// Multiply a laminar local Nusselt number by it when the wall is unheated for `xi` from the
 /// leading edge. `xi_over_x` is `xi/x`, finite, `>= 0` and `< 1`. Works with `f32` and `f64`.
 /// Common mistakes: passing `x/xi`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -519,7 +536,9 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
 /// ```
 /// use ricemath_ht_conv::flat_plate::unheated_start_laminar_factor;
 ///
-/// assert_eq!(unheated_start_laminar_factor(0.0_f64), Ok(1.0));
+/// let factor = unheated_start_laminar_factor(0.0_f64);
+/// println!("{factor:?}");
+/// assert_eq!(factor, Ok(1.0));
 /// ```
 ///
 /// # See also
@@ -544,8 +563,9 @@ pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
 /// Multiply a turbulent local Nusselt number by it when the wall is unheated for `xi` from
 /// the leading edge. `xi_over_x` is `xi/x`, finite, `>= 0` and `< 1`. Works with `f32` and
 /// `f64`. Common mistakes: passing `x/xi`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -557,7 +577,9 @@ pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
 /// ```
 /// use ricemath_ht_conv::flat_plate::unheated_start_turbulent_factor;
 ///
-/// assert_eq!(unheated_start_turbulent_factor(0.0_f64), Ok(1.0));
+/// let factor = unheated_start_turbulent_factor(0.0_f64);
+/// println!("{factor:?}");
+/// assert_eq!(factor, Ok(1.0));
 /// ```
 ///
 /// # See also

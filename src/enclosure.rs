@@ -67,8 +67,9 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// Works with `f32` and `f64`. Validity range: `ra <= 1e5`, else the flag `"ra"`.
 /// `ra <= 1708` gives 1 (conduction only).
 /// Common mistakes: using it for liquids (there is no `pr` input), or heating from above.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -84,6 +85,7 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 ///     let nu = hollands_horizontal_enclosure_nusselt(1e4_f64)?;
 ///     assert!((nu.value - 2.391).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -122,8 +124,9 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 /// both dimensionless. Works with `f32` and `f64`.
 /// Validity range: `3e5 <= ra <= 7e9`, else the flag `"ra"`.
 /// Common mistakes: basing `ra` on the plate width, or passing `ra = 0` (no value).
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -139,6 +142,7 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 ///     let nu = globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 7.0)?;
 ///     assert!((nu.value - 7.969).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -177,8 +181,9 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 /// Validity: `g >= 1e3`, `ra <= 1e10`, `1e-3 <= pr <= 1e5`, `1 <= h_over_l <= 10`.
 /// A `g` below its bound is flagged `"ra"`.
 /// Common mistakes: passing `L / H` instead of `H / L`, or basing `ra` on the height.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -194,6 +199,7 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 ///     let nu = catton_vertical_enclosure_nusselt(1e6_f64, 0.7, 5.0)?;
 ///     assert!((nu.value - 6.563).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -243,8 +249,9 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 /// `pr` and `h_over_l` (height over gap) finite and `> 0`. Works with `f32` and `f64`.
 /// Validity: `1e4 <= ra <= 1e7`, `1 <= pr <= 2e4`, `10 <= h_over_l <= 40`.
 /// Common mistakes: passing `L / H`, or using it for gases with `pr < 1` (flagged).
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -260,6 +267,7 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 ///     let nu = macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 7.0, 20.0)?;
 ///     assert!((nu.value - 5.535).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```

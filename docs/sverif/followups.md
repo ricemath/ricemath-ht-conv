@@ -156,11 +156,45 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `cargo test --test sverif fresh_uncertainty` (ten module rows from
   `tools/sverif/fresh_points.py`). The compile_fail example proves a refusal, not the exact
   reason; the seal itself is the private `Sealed` supertrait.
-- Audit every documentation argument, property-evaluation location, example, citation
-  and arithmetic-policy statement (D6). Presence and link checks pass; semantic coverage
-  remains incomplete. F3 paragraph absence and F4 stale scope are independently closed.
-- Complete generator/header/route audits (D7.1/D7.9) and the platform/no_std/dependency
-  checks reserved for merge validation (D7.5/D7.8). No fixture is changed here.
+- Repaired the repository-local D6 argument/property/example/arithmetic inventory:
+  `tests/check_fn_docs.rs` rejects missing argument names and specified property locations;
+  `docs/sverif/function-audit.md` records each declared, generated and macro numerical form.
+  `document_inventory_and_printed_examples_are_current` rejects missing example output;
+  `documented_examples_compile_and_run` and `tests/doc_examples.rs` execute examples.
+  Generic bounds and callback names are excluded from the signature argument list,
+  as proved by `generic_bounds_and_callback_names_are_not_arguments`. The nine phase-change
+  uncertainty wrappers name their measured arguments and print computed outputs.
+  The nine merged `_propagate` wrappers also name `values`, `std_devs` and `correlation`,
+  inherit the plain argument units/domains, and print their computed outputs.
+  `phase_change_propagation_audit_records_full_gradient_arithmetic` distinguishes
+  their forward-differentiation and analytic full-gradient contracts.
+  Warnings-as-errors `cargo doc --offline --locked -j 2 --no-deps
+  -p ricemath-ht-conv` passes with `RUSTDOCFLAGS='-D warnings'`; SI unit brackets are quoted.
+  `phase_change_uncertainty_audit_distinguishes_slope_methods` verifies that the inventory
+  distinguishes their six numerical-slope and three analytic-slope arithmetic contracts.
+  Existing citation
+  locators are retained only as already recorded; external accuracy remains limited below.
+- Repaired D7.1/D7.9 generator/header/route audits: `tools/check_fixtures.py` validates
+  every extension and main-fixture TSV header;
+  `rejects_removed_generator_and_each_metadata_field`,
+  `every_new_family_rejects_a_removed_generator_line` and
+  `main_fixture_metadata_is_checked_too` prove rejection; `spec_validation_routes_name_existing_tests` reads every spec at run time.
+  All 23 TSV data files retain every noncomment line compared with the assigned base.
+  Metadata-only migration retains historical dependency versions for ht-dependent files.
+  XLL metadata consumption repaired: `excel-xll/tests/harness.c::measured_replay`
+  skips generator comments before parsing uncertainty reference columns. The gate's
+  "XLL: UDF harness under wine" step was run separately: the unchanged reader
+  exits 1 with `FAIL: reference columns`; the repaired reader exits 0 with
+  `134 registrations and UDFs checked; 0 failures` and 4026 f64 rows with zero
+  differences. Both runs use the same generated data and library. The cross build
+  with warnings denied, clang-tidy and cppcheck pass; no data or bound changed.
+  D7.5/D7.8 gate steps are named in `dod.md`; `tools/gate.d/45-document-audit.sh`
+  enforces permitted core dependencies. Its failure propagation is repaired with `set -eu`:
+  `core_dependency_policy_failure_cannot_be_hidden_by_inventory_success` rejects an
+  unapproved manifest even when the inventory command would succeed. Focused
+  `mw-test --full tests/check_fn_docs.rs tests/doc_examples.rs tests/phase_change_uncertain.rs
+  tests/sverif_pairs.rs` passes with default features and with `--no-default-features`.
+  Full-gate/platform execution remains merge work.
 
 ## F1: permitted-evidence limits (grade B)
 

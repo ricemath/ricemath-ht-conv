@@ -136,7 +136,7 @@ final class ReplayTests: XCTestCase {
     func testUncertaintyReferenceReplay() throws {
         var rows = 0
         var covered = Set<String>()
-        for line in readLines("tests/data/uncertain_reference.tsv").dropFirst() where !line.isEmpty {
+        for line in readLines("tests/data/uncertain_reference.tsv").dropFirst(2) where !line.isEmpty {
             let c = line.components(separatedBy: "\t")
             let head = c[0].components(separatedBy: ":")
             let suffix = head.count > 1 ? head[1] : ""

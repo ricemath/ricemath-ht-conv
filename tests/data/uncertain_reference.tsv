@@ -1,3 +1,4 @@
+# generator: tools/oracle/uncertain_reference.py version 1; Python=3.14.4; mpmath=1.3.0; numpy=unused; ht=unused; precision=50 digits; date=2026-12-31
 function	inputs	value	gradient
 concentric_cylinders_conductivity_ratio	100000.0,0.7,2.0	3.475797018379739	8.6894925459493475e-6,0.68469415961035864,0.41852217071610427
 concentric_cylinders_conductivity_ratio	30000.0,5.0,1.5	2.7155392018965855	2.2629493349138212e-5,0.019946077911900359,0.9882974812724165

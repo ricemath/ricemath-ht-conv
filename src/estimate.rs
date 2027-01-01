@@ -38,6 +38,7 @@ impl<T: Float> Estimate<T> {
     /// fn main() -> Result<(), ricemath_ht_conv::Error> {
     ///     let nu: Estimate<f64> = dittus_boelter_nusselt(5e4, 3.0, HeatFlow::ToFluid)?;
     ///     assert!(nu.in_range());
+    ///     println!("{:?}", nu.in_range());
     ///     Ok(())
     /// }
     /// ```
@@ -75,6 +76,7 @@ impl<T: Float> Estimate<T> {
     /// let outside: Estimate<f64> =
     ///     dittus_boelter_nusselt(2000.0, 3.0, HeatFlow::ToFluid).unwrap();
     /// assert_eq!(outside.checked(), Err(Error::OutOfRange { name: "re" }));
+    /// println!("{:?}", outside);
     /// ```
     ///
     /// # See also

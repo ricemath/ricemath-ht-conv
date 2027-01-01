@@ -1,9 +1,11 @@
 """Generate focused mixed convection values independently of the Rust implementation."""
+
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import pathlib
+import platform
 import struct
 from typing import TYPE_CHECKING
 
@@ -40,8 +42,10 @@ def mixed_case(
     floor = 1e-7 if cast is not float else 1e-12
     bound = max(abs(value) * relative, floor)
     flag = "exponent" if exponent_t < 3 or exponent_t > 4 else "-"
-    return (f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}"
-            f"\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
+    return (
+        f"mixed_convection_nusselt\t{variant}\t{forced_t}\t{natural}\t{exponent_t}"
+        f"\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n"
+    )
 
 
 def mixed_rows(cast: Callable[[float], float]) -> list[str]:
@@ -57,8 +61,20 @@ def mixed_rows(cast: Callable[[float], float]) -> list[str]:
 
 def richardson_rows(cast: Callable[[float], float]) -> list[str]:
     """Build Richardson-number fixture rows."""
-    pairs = ((0, 1), (1, 1), (0.1, 1), (10, 1), (100, 1), (1, 10), (100, 10),
-             (1000, 10), (1, 100), (1000, 100), (1e4, 100), (1e6, 100))
+    pairs = (
+        (0, 1),
+        (1, 1),
+        (0.1, 1),
+        (10, 1),
+        (100, 1),
+        (1, 10),
+        (100, 10),
+        (1000, 10),
+        (1, 100),
+        (1000, 100),
+        (1e4, 100),
+        (1e6, 100),
+    )
     rows = []
     for gr, re in pairs:
         value = cast(gr) / (cast(re) * cast(re))
@@ -66,7 +82,9 @@ def richardson_rows(cast: Callable[[float], float]) -> list[str]:
         floor = 1e-7 if cast is not float else 1e-12
         bound = max(abs(value) * relative, floor)
         flag = "ri" if value < 0.1 or value > 10 else "-"
-        rows.append(f"richardson_number\t-\t{cast(gr)}\t{cast(re)}\t-\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n")
+        rows.append(
+            f"richardson_number\t-\t{cast(gr)}\t{cast(re)}\t-\t-\t{value:.17g}\t{bound:.17g}\t{flag}\n"
+        )
     return rows
 
 
@@ -84,7 +102,11 @@ def main() -> None:
         ("mixed_convection_f32.tsv", cast_f32),
     ):
         path = ROOT / "tests" / "data" / name
-        header = f"# generator=gen_mixed_convection.py date={args.date} precision=python-float\n"
+        header = (
+            f"# generator=tools/oracle/gen_mixed_convection.py version=1 "
+            f"Python={platform.python_version()}; mpmath=unused; numpy=unused; ht=unused; "
+            f"date={args.date} precision=python-float\n"
+        )
         data = mixed_rows(cast)
         path.write_text(header + HEADER + "".join(data), encoding="utf-8")
 

@@ -60,6 +60,7 @@ use crate::uncertain::{
 /// let nu = dittus_boelter_nusselt(1e5_f64, 1.0, HeatFlow::ToFluid).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -109,8 +110,9 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// Validity: `3000 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
 /// Supply the Darcy factor, not the Fanning factor; [`petukhov_friction_factor`] provides it.
 /// `re <= 1000` gives no positive value rather than an extrapolation.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -125,6 +127,7 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// let nu = gnielinski_nusselt(9000.0_f64, 1.0, 0.04).unwrap();
 /// assert_eq!(nu.value, 40.0);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -170,8 +173,9 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 /// Validity: `3000 <= re <= 5e6`; extrapolations are flagged.
 /// Do not substitute this Darcy factor directly into a formula expecting a Fanning factor;
 /// `0.790 ln(re) - 1.64 <= 0` gives no value.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -187,6 +191,7 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 /// assert!(fd.in_range());
 /// let nu = gnielinski_nusselt(1e5_f64, 1.0, fd.value).unwrap();
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -220,8 +225,9 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
 /// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
 /// extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -235,6 +241,7 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// let fd = haaland_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// println!("{:?}", fd);
 /// ```
 ///
 /// # See also
@@ -269,8 +276,9 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 /// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
 /// finite and not negative. Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`;
 /// extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -284,6 +292,7 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 /// let fd = swamee_jain_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// println!("{:?}", fd);
 /// ```
 ///
 /// # See also
@@ -321,8 +330,9 @@ pub fn swamee_jain_friction_factor<T: Float>(
 /// extrapolations are flagged. Newton iteration solves
 /// `y + 2 ln(rr/3.7 + 2.51*y/re)/ln(10) = 0` from Haaland's `y`, stopping at
 /// `abs(dy) <= 4*EPSILON*y` within 50 steps. The result is a Darcy factor, not Fanning.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -336,6 +346,7 @@ pub fn swamee_jain_friction_factor<T: Float>(
 /// let fd = colebrook_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// println!("{:?}", fd);
 /// ```
 ///
 /// # See also
@@ -446,6 +457,7 @@ macro_rules! dittus_boelter_forms {
         /// let pr = Measured::new(4.0_f64, 0.1).unwrap();
         /// let nu = dittus_boelter_nusselt_u(re, pr, HeatFlow::ToFluid).unwrap();
         /// assert!(nu.std_dev > 0.0);
+        /// println!("{:?}", nu);
         /// ```
         ///
         /// # See also
@@ -483,6 +495,7 @@ macro_rules! dittus_boelter_forms {
         ///     .unwrap();
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] > 0.0);
+        /// println!("{:?}", p);
         /// ```
         ///
         /// # See also
