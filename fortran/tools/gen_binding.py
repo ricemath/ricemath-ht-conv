@@ -222,8 +222,12 @@ contains
 def parse(text: str) -> list[tuple[str, list[tuple[str, str]], str]]:
     """Return (name, [(ctype, argname)], precision) for each estimate function."""
     out = []
-    for m in re.finditer(r"(?m)^int32_t rm_htconv_(\w+)\((.*)\);$", text):
-        name, params = m.groups()
+    declarations = re.findall(r"(?m)^int32_t rm_htconv_(\w+)\((.*)\);$", text)
+    names = {name for name, _params in declarations}
+    for name, params in declarations:
+        # The forms of this language come with its own task.
+        if any(name.endswith(s) and name.removesuffix(s) in names for s in ("_ratio", "_i64")):
+            continue
         if name in HAND:
             continue
         pairs = (p.rsplit(" ", 1) for p in params.split(", "))
