@@ -11,7 +11,6 @@ import pathlib
 import struct
 from types import ModuleType
 
-import pyrmathhtconv as ht
 import pytest
 from pyrmathhtconv import _errors, _functions
 
@@ -69,7 +68,7 @@ if PYO3 is not None:
 # Corpus names that no Python layer offers as a function (docs/sverif/parity-wasm-python.md).
 EXCLUDED_SUFFIX = ("_batch", "_u", "_propagate")
 EXCLUDED_NAMES: set[str] = set()
-OFFERED = set(ht.FUNCTIONS)
+OFFERED = set(_functions.FUNCTIONS)
 
 
 def number(bits: str) -> float:
