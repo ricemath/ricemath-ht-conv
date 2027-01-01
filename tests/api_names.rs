@@ -8,7 +8,7 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_htconv_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = ["_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64"];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -141,4 +141,21 @@ fn generated_number_forms_have_their_own_tests() {
     ] {
         assert!(generated.contains(form), "{form} has generated tests");
     }
+}
+
+#[test]
+fn ratio_and_integer_forms_need_a_plain_function() {
+    let header = "int32_t rm_htconv_example(double);
+        int32_t rm_htconv_example_ratio(rm_ratio);
+        int32_t rm_htconv_example_i64(int64_t);
+        int32_t rm_htconv_standalone_ratio(rm_ratio);
+        int32_t rm_htconv_standalone_i64(int64_t);";
+    assert_eq!(
+        plain_functions_from(header, "", &BTreeSet::new()),
+        BTreeSet::from([
+            "example".to_owned(),
+            "standalone_ratio".to_owned(),
+            "standalone_i64".to_owned(),
+        ])
+    );
 }
