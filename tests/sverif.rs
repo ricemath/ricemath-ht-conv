@@ -1,9 +1,18 @@
 //! SVERIF-2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
 //! `tools/sverif/fresh_points.py`) replayed through the public functions in f64 and f32,
-//! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
-//! fixture rows of the function), plus error-path checks over the same inputs.
+//! with the route tolerance of `tests/common/` (`k * eps * scale`, per-row extension bounds and conservative
+//! intersections for fresh inputs without their own declared bound), plus error-path checks over the same inputs.
+
+#[path = "sverif/assertion_audit.rs"]
+mod assertion_audit;
+#[path = "sverif/bounds.rs"]
+mod bounds;
+#[path = "sverif/rows.rs"]
+mod rows;
 
 mod common;
+#[path = "sverif/tuples.rs"]
+mod tuples;
 
 use ricemath_ht_conv::*;
 use ricemath_ht_conv::{
@@ -120,7 +129,7 @@ fn call_more<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
             kuehn_goldstein_horizontal_cylinder_nusselt(a[0], a[1])
         }
         "zukauskas_row_correction" => {
-            let rows = (0..=20_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
+            let rows = (0..=1000_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
             zukauskas_row_correction(layout(v), rows.unwrap_or(0))
         }
         _ => return None,
@@ -181,53 +190,19 @@ fn all_points() -> Vec<Point> {
         .collect()
 }
 
-/// The largest `k` of the fixture rows of `name` in the file of `T`.
-fn max_k(t: &common::Table, name: &str) -> f64 {
+/// A conservative intersection for fresh inputs; actual source rows retain their own k.
+fn min_k(t: &common::Table, name: &str) -> f64 {
     let (fc, kc) = (t.col("function"), t.col("k"));
     t.rows
         .iter()
         .filter(|r| r[fc] == name)
         .filter_map(|r| common::opt(&r[kc]))
-        .fold(0.0, f64::max)
+        .fold(f64::INFINITY, f64::min)
 }
 
-/// The extension generators declare their budgets in their generated data, for each type.
-fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
-    let mut budgets = std::collections::BTreeMap::<String, f64>::new();
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-    let mut pending = vec![root];
-    while let Some(path) = pending.pop() {
-        if path.is_dir() {
-            pending.extend(std::fs::read_dir(path).unwrap().map(|e| e.unwrap().path()));
-            continue;
-        }
-        if path.extension().is_none_or(|e| e != "tsv") {
-            continue;
-        }
-        let stem = path.file_stem().unwrap().to_str().unwrap();
-        let is_f32 = T::MANTISSA_DIGITS == 24;
-        if stem.ends_with("_f32") && !is_f32 {
-            continue;
-        }
-        if is_f32 && path.with_file_name(format!("{stem}_f32.tsv")).is_file() {
-            continue;
-        }
-        let text = std::fs::read_to_string(&path).unwrap();
-        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let header: Vec<_> = lines.next().unwrap_or_default().split('\t').collect();
-        let Some(k_col) = header.iter().position(|s| *s == "k") else {
-            continue;
-        };
-        for line in lines {
-            let fields: Vec<_> = line.split('\t').collect();
-            if let Some(k) = fields.get(k_col).and_then(|s| s.parse::<f64>().ok()) {
-                assert!(k.is_finite() && k > 0.0, "{}: {line}", path.display());
-                let budget = budgets.entry(fields[0].to_string()).or_default();
-                *budget = budget.max(k);
-            }
-        }
-    }
-    budgets
+/// Keep each extension row identified; never collapse rows to a function maximum.
+fn extension_budgets<T: Float>() -> Vec<(String, String, f64)> {
+    bounds::budgets::<T>()
 }
 
 fn fresh<T: Float>() {
@@ -246,26 +221,15 @@ fn fresh<T: Float>() {
         );
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
-        // Use each extension generator's declared budget, capped by the previous 64-eps
-        // SVERIF limit: this never widens an existing check and rejects missing budgets.
-        let k = match max_k(&table, &p.name) {
-            k if k > 0.0 => k,
+        // Fresh inputs have no matching generated row. Intersect all supplied budgets
+        // as an additional conservative probe; bounds::replay certifies actual rows.
+        let k = match min_k(&table, &p.name) {
+            k if k.is_finite() => k,
             _ => budgets
-                .get(&p.name)
-                .unwrap_or_else(|| match p.name.as_str() {
-                    // These generators use absolute bounds or a headerless layout. Retain
-                    // the earlier exploratory 64-eps cap; it is not source validation.
-                    "richardson_number"
-                    | "mixed_convection_nusselt"
-                    | "seban_shimazaki_nusselt"
-                    | "skupinski_nusselt"
-                    | "lyon_nusselt"
-                    | "fand_cylinder_nusselt"
-                    | "perkins_leppert_cylinder_nusselt"
-                    | "sanitjai_goldstein_cylinder_nusselt" => &64.0,
-                    _ => panic!("missing budget: {}", p.name),
-                })
-                .min(64.0),
+                .iter()
+                .filter(|(_, name, _)| name == &p.name)
+                .map(|(_, _, k)| *k)
+                .fold(64.0, f64::min),
         };
         let bound = k * eps * p.scale;
         match got {
@@ -2103,3 +2067,162 @@ fn shared_api_both_precisions() {
 
 #[path = "sverif/endpoints.rs"]
 mod endpoints;
+
+/// Given every spec branch and type, the matrix must cover and replay every identity.
+#[test]
+fn branch_and_tuple_replay_needs_no_external_tools() {
+    for name in [
+        "spec_branch_matrix_replays_both_types",
+        "fresh_tuple_exclusion_regressions",
+    ] {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", name])
+            .env("PATH", "")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{name} requires an external tool: {} {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+/// Given every spec branch and type, the matrix must cover and replay every identity.
+#[test]
+fn spec_branch_matrix_replays_both_types() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    // The repository gate checks this spec-derived inventory against current specs.
+    // The package includes the metadata and always performs numerical replay in Rust.
+    let inventory = include_str!("sverif/generated/branch_inventory.tsv");
+    let expected: std::collections::BTreeSet<_> = inventory.lines().collect();
+    let fixtures = tuples::Fixtures::read();
+    let text = std::fs::read_to_string(root.join("tests/sverif/generated/branches.tsv"))
+        .expect("generate the spec branch matrix");
+    let mut found = std::collections::BTreeMap::<String, Vec<Vec<&str>>>::new();
+    for line in text.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 11, "{line}");
+        found
+            .entry(fields[..5].join("\t"))
+            .or_default()
+            .push(fields);
+    }
+    let actual: std::collections::BTreeSet<_> = found.keys().map(String::as_str).collect();
+    assert_eq!(actual, expected, "missing or stale spec branch/type");
+    for rows in found.values() {
+        if rows[0][5] == "complete set" {
+            assert_eq!(rows[0][1], "zukauskas_row_correction");
+            assert_eq!(rows[0][6], "19");
+            let inputs: std::collections::BTreeSet<_> = rows.iter().map(|r| r[8]).collect();
+            let complete: std::collections::BTreeSet<_> =
+                (1..20).map(|n| format!("{n}.0")).collect();
+            assert_eq!(inputs, complete.iter().map(String::as_str).collect());
+        } else {
+            assert!(rows.iter().all(|r| r[5] == "fresh" && r[6] == "0"));
+        }
+        for row in rows {
+            if row[5] == "fresh" {
+                let args: Vec<_> = row[8].split(',').map(common::num).collect();
+                fixtures.require_unused(row[1], row[7], &args).unwrap();
+            }
+            match row[2] {
+                "f64" => replay_branch::<f64>(row),
+                "f32" => replay_branch::<f32>(row),
+                other => panic!("unexpected number type {other}"),
+            }
+        }
+    }
+}
+
+/// Compare with the independently generated reference and the existing route budget.
+fn replay_branch<T: Float>(row: &[&str]) {
+    let name = row[1];
+    let args: Vec<T> = row[8]
+        .split(',')
+        .filter(|s| !s.is_empty())
+        .map(|s| T::from_f64(common::num(s)))
+        .collect();
+    let oracle = common::num(row[9]);
+    let scale = common::num(row[10]);
+    let got = call::<T>(name, row[7], &args).unwrap().unwrap();
+    let table = common::Table::read::<T>();
+    let main_k = min_k(&table, name);
+    let budgets = extension_budgets::<T>();
+    let k = if main_k.is_finite() {
+        main_k
+    } else {
+        let declared: Vec<f64> = budgets
+            .iter()
+            .filter(|(_, n, _)| n == name)
+            .map(|(_, _, k)| *k)
+            .collect();
+        if declared.is_empty() {
+            match name {
+                "seban_shimazaki_nusselt" | "skupinski_nusselt" | "lyon_nusselt" => 16.0,
+                // Retain the existing SVERIF exploratory cap where the spec has no numeric bound.
+                "richardson_number"
+                | "mixed_convection_nusselt"
+                | "fand_cylinder_nusselt"
+                | "perkins_leppert_cylinder_nusselt"
+                | "sanitjai_goldstein_cylinder_nusselt" => 64.0,
+                other => panic!("missing declared budget: {other}"),
+            }
+        } else {
+            declared.into_iter().fold(64.0, f64::min)
+        }
+    };
+    assert!(
+        (got.value.to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
+        "{} {} {}: actual {:?}, oracle {oracle}, k {k}",
+        row[1],
+        row[2],
+        row[3],
+        got.value
+    );
+}
+
+/// Given duplicate rounded inputs in any data layout, tuple exclusion must name the tuple.
+#[test]
+fn fresh_tuple_exclusion_regressions() {
+    let fixtures = tuples::Fixtures::read();
+    let cases = include_str!("sverif/generated/tuple_cases.tsv");
+    let mut count = 0;
+    for line in cases.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 4);
+        let args: Vec<_> = fields[3]
+            .split(',')
+            .filter(|v| !v.is_empty())
+            .map(common::num)
+            .collect();
+        let message = fixtures
+            .require_unused(fields[1], fields[2], &args)
+            .unwrap_err();
+        assert!(message.starts_with("fresh tuple repeats fixture/data:"));
+        assert!(message.contains(fields[1]) && message.contains(&format!("{args:?}")));
+        let mut unused = args;
+        unused[0] = 1.234_567_890_123_456_7;
+        assert!(
+            fixtures
+                .require_unused(fields[1], fields[2], &unused)
+                .is_ok(),
+            "unused control tuple rejected: {line}"
+        );
+        count += 1;
+    }
+    assert!(count > 0);
+}
+
+/// Given each assertion and data row, its used bound must fit its own source.
+#[test]
+fn assertion_bounds_do_not_exceed_their_sources() {
+    assertion_audit::check();
+}
+
+/// Given deliberate widened tolerances, the independent bound comparison rejects them.
+#[test]
+fn assertion_bound_negative_controls() {
+    assertion_audit::negative_controls();
+}

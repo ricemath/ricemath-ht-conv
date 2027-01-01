@@ -2252,6 +2252,46 @@ The result has `outOfRange` set to the name of the first input that is outside i
 - One module instance is for one thread.
 - TypeScript: each result has the type `Estimate`, `{ value: number; outOfRange: string | null }`. The file `htconv.d.ts` has the exact type of each function.
 
+### Single precision, integer and ratio forms
+
+Most functions have two more forms, with the ending `F32` or `Ratio` on the name.
+
+`nameF32` takes numbers. It rounds each one to single precision with `Math.fround`, and the result is a single precision number.
+A number above the range of single precision becomes infinity and is a bad input.
+
+```js
+const single = htconv.f64.colburnNusseltF32(10000.1, 0.7);
+console.log(single.value, Math.fround(single.value) === single.value);
+```
+
+Output:
+
+```text
+32.36662292480469 true
+```
+
+`nameRatio` takes each real input as a `bigint` or as `{ num, den }` with `bigint` parts. The two kinds may be mixed.
+The result is a number, rounded one time from the exact value of the inputs.
+A `bigint` must be in the range of a 64-bit integer, and a bare `bigint` must be exact in `f64`: `2n ** 53n + 1n` is an error.
+A `{ num, den }` ratio is rounded one time, and a denominator of 0 is an error.
+
+```js
+const exact = htconv.f64.colburnNusseltRatio(10000n, { num: 7n, den: 10n });
+console.log(exact.value.toPrecision(6), exact.value === htconv.f64.colburnNusselt(10000, 0.7).value);
+```
+
+Output:
+
+```text
+32.3664 true
+```
+
+These functions have no `Ratio` form, because their inputs are not all real numbers that one ratio can carry:
+`dittusBoelterNusselt`, `zukauskasTubeBankNusselt`, `zukauskasRowCorrection`, `tubeBankMaxVelocityRatio` and `mixedConvectionNusselt` take a fixed choice or a count;
+`rohsenowHeatFlux`, `rohsenowExcessTemperature`, `zuberCriticalHeatFlux`, `nusseltFilmThickness`, `nusseltFilmLocalCoefficient` and `nusseltFilmCondensationPlate` take the properties of a saturated fluid as a group of real numbers;
+`unheatedStartLaminarFactor`, `unheatedStartTurbulentFactor` and `rectangularHydraulicDiameter` have a C function of another shape.
+The functions for lists (`batch`) are not in this package, so they have neither form.
+
 ### Measured inputs
 
 Every function also accepts `{ value, stdDev }` records in place of numbers.

@@ -8,11 +8,32 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 
 ## F1: repository-local audits (grade B)
 
-- Complete the formula-branch-to-fresh-input matrix for D2.1-D2.19. Existing 398 independent
-  points replay and regenerate exactly, but branch completeness is not enumerated.
-- Establish D2.20 tuple exclusion against every generated extension/data file in both types.
-  The generator excludes main-fixture tuples; appended extension and new-family rows do
-  not pass through an exhaustive exclusion check.
+- Repaired the D2.1-D2.19 formula-branch replay inventory: `tests/sverif.rs::
+  spec_branch_matrix_replays_both_types` checks spec hashes, branch membership, both
+  types and independent 80-digit references in `tests/sverif/generated/branches.tsv`.
+  Exhausted row counts 1..19 are labelled `complete set`, counted and replayed in full;
+  rows >=20 have unused inputs. Zero-argument constants and the finite zero-length fin
+  branch are labelled and counted separately, never claimed as fresh inputs.
+  `python3 -I tools/sverif/fresh_points.py` regenerates both tables deterministically.
+  Package replay is repaired: `branch_and_tuple_replay_needs_no_external_tools`
+  runs both matrix and tuple tests with empty PATH. Spec-derived branch and argument
+  metadata is packaged with the tables; `python3 -I tools/sverif/check_replay.py`
+  checks it against current specs and retains regime and generator rejection checks
+  in the repository gate. Rust always checks inventory coverage and numerical replay.
+  For D2.23 every matrix f32 reference is rounded directly once from the 80-digit value
+  at exact f32 inputs, with nearest-even tie handling. This numerical replay does not
+  establish universal compliance of implementation arithmetic with D2.23; the existing
+  three arithmetic-policy probes remain unchanged. Zukauskas specs omit their tables;
+  `oracle-table` branch labels expose that limitation. The oracle regimes are covered,
+  but external table validation and missing spec details remain under D2.22 below.
+- Repaired D2.20 fixture/data tuple exclusion: all numerical files in both folders are
+  read and rounded for their caller type, including headerless, aggregate-fluid and
+  gradient-reference layouts. All appended rows use the same rejection path. Evidence:
+  `tests/sverif.rs::fresh_tuple_exclusion_regressions` replays the generated cases in
+  `tests/sverif/generated/tuple_cases.tsv` through the generator checker and requires
+  a rejection naming the tuple. Runtime matrix validation also rejects reused inputs.
+  The packaged Rust replay reads fixture/data files directly with generated argument
+  metadata and checks rounded aliases and unused control tuples without Python.
 - D3 endpoints, neighbouring floats, first-invalid arguments, table knots, limits and
   uncertainty jump/slope cases: repaired by `tools/sverif/endpoints.py` and its generated
   table. `tests/sverif.rs::endpoints::exact_endpoint_outcomes` and `_f32` replay exact errors,
@@ -36,19 +57,66 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   cannot execute their Rust tests: the wrapper passes unsupported `--collect-only`
   to Cargo. Merge validation must rerun the named endpoint tests and retained
   regressions; this attempt does not claim a Rust test or gate pass.
-- Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
-  property targets pass; this is partial evidence. Retain missing numerical thresholds
-  and unsupported discontinuities explicitly, including the unquantified plate comparison.
-- Complete row-specific error-budget reconciliation for D2.22/D7.2. Taking the maximum
-  declared k per function, or retaining an exploratory 64-eps cap, does not establish the
-  permitted bound for every new assertion. Do not widen tolerances to obtain a pass.
-- Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
-  names, counts, version and kind constants; it does not compile every header signature.
-- Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
-  cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
-  Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
-  error tests also pass, without establishing its full numerical parity. The wasm phase-change
-  surface omits the zero-argument constant; retain that explicit surface exclusion.
+- D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
+  Package execution repaired: the bound guards and row replay now run in native Rust.
+  `assertion_audit::reviewed_tests_need_no_external_executable` reruns all six
+  reported failures with empty PATH; each runs and passes. The unpacked package's
+  focused `tests/sverif.rs` and `tests/properties.rs` tests also pass. Generated
+  validation excerpts preserve the spec text omitted from the archive; originals
+  are compared when present, and the repository auditor rejects stale excerpts.
+  `tools/gate.d/21-sverif-assertion-bounds.sh` runs that auditor and its negative
+  controls during merge validation. No tolerance or data value changed.
+  `mw-test --full tests/sverif.rs tests/properties.rs` passes the assertion inventory,
+  widening negative controls and tighter gamma_n randomized checks. Checker complexity
+  and optional-match access repaired: `ruff check --select C901
+  tools/sverif/assertion_bounds.py` and `pyright tools/sverif/assertion_bounds.py`
+  pass after extracting balanced scanning and explicit threshold resolution. Full Ruff
+  compliance repaired with typed signatures, split assertions and named exception
+  messages: `ruff check --config tools/lint/ruff-baseline.toml tools tests` passes
+  without new exceptions or changes to bounds. The command
+  `python3 -I tools/sverif/assertion_bounds.py` lists assertions, source references,
+  used bounds, typed epsilon and scales. D4.15 remains `no threshold in the spec`.
+  The inventory preserves assertions without numerical thresholds; it does not certify
+  every D4 grid/limit or supply missing independent propagation for those assertions.
+  Remaining implementation: interpret each original test's bound expression against
+  its own row/header and derive input-specific O or independently justified rounding
+  bounds for all D4 identities; the mirror's minimum k is not a uniform error proof.
+- D2.22/D7.2 extension-row replay repaired: the two
+  `bounds::extension_rows_use_their_own_bound_f64`/`_f32` tests use each actual row's
+  k and scale, header-relative bound or absolute bound. No function maximum remains.
+  Every fresh row without its own bound is named in the tool's listing; its tightened
+  conservative probe is explicitly exploratory, not a row-specific certification.
+  Retained data/spec conflict: both `tests/data/mixed_convection*.tsv:227` declare
+  Richardson `(gr=0,re=1)` equal to zero with absolute bound
+  `9.9999999999999998e-13`; the positive-result spec requires `NoValue`.
+  Error/bound is undefined (no numerical result). The ignored F1 probe
+  `bounds::richardson_zero_data_conflicts_with_positive_result_spec` still fails
+  explicitly. Generated data/generator repair is outside this task's file list;
+  no tolerance was widened. Details and the propagation derivation: `bounds.md`.
+- repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
+  assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
+  made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
+  struct, each `RM_HTCONV_` constant and the version; shown by
+  `cargo test -p ricemath-ht-conv-capi --test header_types` and the gate step
+  `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
+  `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
+  and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
+- D5.1-D5.16 C/Go/cgo parity infrastructure repaired in part: the shared direct-Rust
+  corpus and C consumer pass `mw-test capi/tests/parity.rs --full -p
+  ricemath-ht-conv-capi`; offered cgo functions pass `go test -C go -p 2 -tags
+  ricemath_capi -run TestRust -count=1 ./cgo`. Missing-function mutations pass in
+  C, pure Go, and cgo. Go unavailable-slope reason text is repaired, proved by
+  `TestRustUnavailableDetail` (failing first). F1 numerical/error/flag parity remains
+  open for pure Go: the strict `go/cmd/rust-parity` command exits 1; inputs, both
+  bit patterns, causes, and remaining coverage limits are in [parity.md](parity.md).
+  Standalone Go corpus access is repaired: `TestRustParityAudit` and
+  `TestRustMissingFunction` use a generator-produced gzip copy inside the module,
+  also consumed by cgo. `shared_rust_bits_and_missing_function` checks its decompressed
+  bytes against the shared Rust corpus before running C comparisons. The standalone
+  tests keep checking rows when the parent repository is absent.
+  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
+  pyo3, complete gradients and exhaustive reachable-error coverage remain open.
+  The wasm zero-argument-constant exclusion remains; no other finding is changed.
 - repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
   batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
