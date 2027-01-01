@@ -19,7 +19,7 @@ const text = (address, at = 0) => {
 const corpus = (await readFile(new URL('../../tests/sverif/generated/rust_parity.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1);
 const signatures = await readFile(new URL('../src/lib.rs', import.meta.url), 'utf8');
 const inputs = new Map([...signatures.matchAll(/\((\d+), c"\w+", \w+, \w+, \[([^\]]*)\]\)/g)]
-    .map(r => [Number(r[1]), r[2].split(', ').filter(a => a.endsWith(': float')).map(a => a.split(':')[0])]));
+    .map(r => [Number(r[1]), r[2].split(', ').map(a => a.split(':')[0])]));
 const table = await readFile(new URL('../src/uncertain_table.inc', import.meta.url), 'utf8');
 /** function number -> count of real inputs, from the generated numbered table of the uncertain calls. */
 const reals = new Map([...table.matchAll(/\((\d+), \w+, (\d+), \d+, \d+\)/g)].map(r => [Number(r[1]), Number(r[2])]));
