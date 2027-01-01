@@ -17,22 +17,63 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   to every relevant function and type. Existing probes pass, but some assert only
   finite-or-error outcomes rather than the exact required result, flag or O bound.
   Include the admissible negative inclination angle and every uncertainty jump/slope case.
-- Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
-  property targets pass; this is partial evidence. Retain missing numerical thresholds
-  and unsupported discontinuities explicitly, including the unquantified plate comparison.
-- Complete row-specific error-budget reconciliation for D2.22/D7.2. Taking the maximum
-  declared k per function, or retaining an exploratory 64-eps cap, does not establish the
-  permitted bound for every new assertion. Do not widen tolerances to obtain a pass.
-- Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
-  names, counts, version and kind constants; it does not compile every header signature.
+- D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
+  Package execution repaired: the bound guards and row replay now run in native Rust.
+  `assertion_audit::reviewed_tests_need_no_external_executable` reruns all six
+  reported failures with empty PATH; each runs and passes. The unpacked package's
+  focused `tests/sverif.rs` and `tests/properties.rs` tests also pass. Generated
+  validation excerpts preserve the spec text omitted from the archive; originals
+  are compared when present, and the repository auditor rejects stale excerpts.
+  `tools/gate.d/21-sverif-assertion-bounds.sh` runs that auditor and its negative
+  controls during merge validation. No tolerance or data value changed.
+  `mw-test --full tests/sverif.rs tests/properties.rs` passes the assertion inventory,
+  widening negative controls and tighter gamma_n randomized checks. Checker complexity
+  and optional-match access repaired: `ruff check --select C901
+  tools/sverif/assertion_bounds.py` and `pyright tools/sverif/assertion_bounds.py`
+  pass after extracting balanced scanning and explicit threshold resolution. Full Ruff
+  compliance repaired with typed signatures, split assertions and named exception
+  messages: `ruff check --config tools/lint/ruff-baseline.toml tools tests` passes
+  without new exceptions or changes to bounds. The command
+  `python3 -I tools/sverif/assertion_bounds.py` lists assertions, source references,
+  used bounds, typed epsilon and scales. D4.15 remains `no threshold in the spec`.
+  The inventory preserves assertions without numerical thresholds; it does not certify
+  every D4 grid/limit or supply missing independent propagation for those assertions.
+  Remaining implementation: interpret each original test's bound expression against
+  its own row/header and derive input-specific O or independently justified rounding
+  bounds for all D4 identities; the mirror's minimum k is not a uniform error proof.
+- D2.22/D7.2 extension-row replay repaired: the two
+  `bounds::extension_rows_use_their_own_bound_f64`/`_f32` tests use each actual row's
+  k and scale, header-relative bound or absolute bound. No function maximum remains.
+  Every fresh row without its own bound is named in the tool's listing; its tightened
+  conservative probe is explicitly exploratory, not a row-specific certification.
+  Retained data/spec conflict: both `tests/data/mixed_convection*.tsv:227` declare
+  Richardson `(gr=0,re=1)` equal to zero with absolute bound
+  `9.9999999999999998e-13`; the positive-result spec requires `NoValue`.
+  Error/bound is undefined (no numerical result). The ignored F1 probe
+  `bounds::richardson_zero_data_conflicts_with_positive_result_spec` still fails
+  explicitly. Generated data/generator repair is outside this task's file list;
+  no tolerance was widened. Details and the propagation derivation: `bounds.md`.
+- repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
+  assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
+  made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
+  struct, each `RM_HTCONV_` constant and the version; shown by
+  `cargo test -p ricemath-ht-conv-capi --test header_types` and the gate step
+  `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
+  `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
+  and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
 - Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
   cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
   Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
   error tests also pass, without establishing its full numerical parity. The wasm phase-change
   surface omits the zero-argument constant; retain that explicit surface exclusion.
-- Complete the external Float implementation compile-fail probe (D1.21), uncertainty
-  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32), and
-  batch reversal/position requirements (D4.31).
+- repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
+  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
+  batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
+  (compile_fail example at `Float`); `cargo test --test sverif_pairs`
+  (`u_and_propagate_names_pair`, `matrix_cases_each_module`, `batch_bits_and_reverse_order`);
+  `cargo test --test sverif fresh_uncertainty` (ten module rows from
+  `tools/sverif/fresh_points.py`). The compile_fail example proves a refusal, not the exact
+  reason; the seal itself is the private `Sealed` supertrait.
 - Audit every documentation argument, property-evaluation location, example, citation
   and arithmetic-policy statement (D6). Presence and link checks pass; semantic coverage
   remains incomplete. F3 paragraph absence and F4 stale scope are independently closed.
