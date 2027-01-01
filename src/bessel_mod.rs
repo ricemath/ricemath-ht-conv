@@ -64,7 +64,7 @@ fn k_continue(target: f64) -> (f64, f64) {
     // Below this anchor the O(x^2 log x) correction is below roundoff.
     // K0 changes by -log(x), while K1 tends to 1/x. Continuing thousands
     // of Taylor steps instead accumulates error at tiny normal arguments.
-    let destination = target.max(1e-8);
+    let destination = target.max(1.0 / 100_000_000.0);
     while x > destination {
         let candidate = (x * (7.0 / 8.0)).max(destination);
         // Subnormal rounding must not leave the continuation at the same x.
