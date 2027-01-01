@@ -569,158 +569,159 @@ Validation of the package repair:
   `tools/check_basics.py --self-test` plus `tools/check_basics.py` pass.
 - Full `tools/gate.sh` is not run under the session rule; its final result remains for the factory.
 
-## Independent recheck after the final repairs (2026-12-31)
+## Independent R5 recheck (2027-01-01)
 
-The task base reference is ee77cbd8247f2fe945d8b0419710375181511334.
-The checked checkout initially had head 1ef1c8390903b3dbe7a21f4e02564e2cd3bc0f50,
-including launcher-supplied repair changes. Checks below run on that checkout plus this
-recheck's documentation edits; no claim is made that the earlier base alone contained
-those repairs.
-Historical sections above retain their earlier results. The statement table and finding
-dispositions below supersede them for this recheck. No library, binding, spec or fixture
-repair is made. The full gate is reserved for merge tests under the session instruction;
-no GATE GREEN result is claimed for this base.
+Assigned base: de30ba3ae459a6bbc96c23d639e1d5d309b5117c. The supplied checkout
+also includes the endpoint repair at f9d2d11b9bd9c76c02a43fbeea9b2e415502e0f9.
+All commands below ran on that checkout. Historical sections above retain their earlier
+results; this statement table and these findings supersede earlier dispositions.
+No implementation, spec, fixture or tolerance is repaired. The Go difference report is
+refreshed through its generator, rather than edited by hand. The full gate is reserved
+for factory merge validation under the session rule; no GATE GREEN is claimed here.
 
 ### Current statement table
 
-S = numerical verification target; R = repository documentation target; G = replay guards.
-P = nineteen original property targets. N = focused no-default-features targets.
-C = C replay, fin and phase-change targets. Exact commands and outcomes follow below.
-"SKIPPED (partial)" means the named check ran and passed but does not prove the whole statement.
-A yes applies to the named evidence, with any stated limitation retained.
+S = verification target; E = its endpoint tests; D = documentation audit and examples;
+Q = pairing/matrix/batch-order tests; P = original property and new-family targets;
+N = focused no-default-features targets; C = C targets; H = focused gate fragments;
+W = wasm; Y = Python; G = Go; B = assertion/row-bound audit; T = oracle regeneration;
+M = manifest/spec/number-form/lint checks; F = Float compile-fail doctest;
+L = unavailable permitted external evidence. Commands and outcomes follow the table.
+A partial result is not a pass for the full statement. A case-limited yes certifies
+only the stated inventory; neither finite replay nor regeneration proves every float.
 
 | Statement | Result | Rechecked evidence and remaining limit |
 |---|---|---|
-| D1.1 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.2 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.3 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.4 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.5 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.6 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.7 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.8 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.9 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.10 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.11 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.12 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.13 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.14 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.15 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.16 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.17 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.18 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
-| D1.19 | yes | R: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.1 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.2 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.3 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.4 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.5 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.6 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.7 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.8 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.9 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.10 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.11 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.12 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.13 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.14 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.15 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.16 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.17 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.18 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
+| D1.19 | yes | D: `spec_signatures_match_public_declarations`; S: both fresh replays. Exact spec/declaration signatures and both-type consumers pass. |
 | D1.20 | yes | S: `shared_api_both_precisions`, both fresh replays; public items, result operations, trait bounds and enum declarations. |
-| D1.21 | SKIPPED (partial) | S: `shared_api_both_precisions` passes; private seal inspected. No external compile-fail test establishes rejection of a third-party implementation. |
+| D1.21 | yes | S: `shared_api_both_precisions`; F: external Float implementation compile-fail doctest passes. The private Sealed supertrait is retained. |
 | D1.22 | yes | S: `shared_api_both_precisions`, both fresh replays; public items, result operations, trait bounds and enum declarations. |
-| D1.23 | yes | `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented. S calls every represented function; no stub failure occurs. |
-| D1.24 | SKIPPED (evidence limit) | No supplied upstream inventory. `python3 -I -c "import importlib.util; print(importlib.util.find_spec('ht'))"` prints None. Local spec completeness cannot prove upstream completeness. |
+| D1.23 | yes | M: 22 specs, 73 listed functions, 91 implementations, all consistent; S calls the represented functions without a stub failure. |
+| D1.24 | SKIPPED (evidence limit) | L: no supplied upstream inventory; ht lookup returns None. All 408 fresh route X cells are empty. Local replay cannot certify upstream completeness or agreement. |
 | D1.25 | yes (scope discrepancy documented) | PLAN.md:62-76 classifies present extensions and remaining exclusions; checked against the present spec inventory. This supersedes the older blanket exclusion wording in this criterion. |
-| D2.1 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.2 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.3 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.4 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.5 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.6 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.7 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.8 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.9 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.10 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.11 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.12 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.13 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.14 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.15 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.16 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.17 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.18 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.19 | SKIPPED (partial) | S: `fresh_points_f64`, `fresh_points_f32` pass; temporary regeneration reproduces all data. No per-branch matrix proves every formula branch is represented. |
-| D2.20 | SKIPPED (partial) | Temporary generator replay reproduces 398 rows. `fixture_keys` checks only values.tsv and values_f32.tsv; extra_rows/new_family_rows are appended without exhaustive extension-data tuple exclusion. |
-| D2.21 | SKIPPED (evidence limit) | Import lookup reports ht absent; regenerated TSV has zero populated X cells. No fresh upstream comparison can be run offline; retained fixture X values are separate evidence. |
-| D2.22 | SKIPPED (partial) | S fresh replays pass. Inspected `extension_budgets`: maximum k per function, capped at 64 eps, with explicit exploratory exceptions. This does not prove row-specific forward-error bounds or missing coefficient provenance. |
-| D2.23 | SKIPPED (partial) | S: `dittus_boelter_f32_rounds_once`, `annular_fin_f32_rounds_once`, `zuber_constant_f32_rounds_once` pass. F2 is closed for its reproduced Dittus-Boelter defect; universal arithmetic-policy compliance is not established by these spot checks. |
-| D3.1 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.2 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.3 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
+| D2.1 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.2 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.3 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.4 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.5 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.6 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.7 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.8 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.9 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.10 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.11 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.12 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.13 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.14 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.15 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.16 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.17 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.18 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.19 | SKIPPED (partial; branch coverage closed) | S: `spec_branch_matrix_replays_both_types` and T reproduce 244 rows covering the spec regimes in both widths. Fresh-input row-specific forward bounds remain unresolved; see F1 tolerance finding. Zukauskas table origin is an evidence limit. |
+| D2.20 | yes with finite-domain exceptions | S: `fresh_tuple_exclusion_regressions` and package replay; T: `check_replay.py` checks all fixture/data tuple layouts after type rounding. Complete sets 1..19, zero-argument constants and finite zero-height fin cases are counted exceptions, not fresh tuples. |
+| D2.21 | SKIPPED (evidence limit) | L: no supplied upstream inventory; ht lookup returns None. All 408 fresh route X cells are empty. Local replay cannot certify upstream completeness or agreement. |
+| D2.22 | SKIPPED (partial; limits recorded) | B lists missing bounds and the Richardson data/spec conflict; D4.15 has no numeric spec threshold. T labels oracle-table regimes. External origin, ranges, table values and locators remain limits; no new bound or source is invented. |
+| D2.23 | SKIPPED (partial) | S: Dittus-Boelter, annular-fin and Zuber round-once regressions pass. T rounds each matrix f32 reference directly once from 80-digit O at exact f32 inputs. This does not prove every implementation follows the universal arithmetic rule; D records caller-type arithmetic elsewhere. |
+| D3.1 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.2 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.3 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
 | D3.4 | yes | S: `shared_api_both_precisions` checks in_range and checked, preserving the value or the OutOfRange name. |
-| D3.5 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.6 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.7 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.8 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.9 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.10 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.11 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.12 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.13 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.14 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.15 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.16 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.17 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.18 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.19 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.20 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.21 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.22 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.23 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.24 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.25 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D3.26 | SKIPPED (partial) | S: `edge_zero_subnormal_extreme_give_finite_or_error`, `first_invalid_argument_is_reported_first`, `range_endpoints_and_neighbours`, `branch_and_limit_probes_d3`; complete per-function endpoints and branch matrix remains unwritten. |
-| D4.1 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.1 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.2 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.2 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.3 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.3 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.4 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.4 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.5 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.5 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.6 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.6 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.7 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.7 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.8 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.8 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.9 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.9 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.10 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.10 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.11 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.11 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.12 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.12 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.13 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.13 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.14 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.14 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.15 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.15 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.16 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.16 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.17 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.17 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.18 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.18 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.19 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.19 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.20 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.20 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.21 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.21 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.22 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.22 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.23 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.23 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D4.24 | SKIPPED (partial) | P: corresponding property target named in dod.md passes; S property probes pass. Full D4.24 grid, limit and tolerance reconciliation is not supplied; a passing existing assertion does not establish the stronger statement. |
-| D5.1 | SKIPPED (partial) | C: `present_c_surface_inventory_and_abi`, replay_f64/f32 pass. Inspected inventory checks names/counts and constants, not every prototype with a typed C consumer; complete header argument-order audit remains open. |
-| D5.2 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
-| D5.3 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
-| D5.4 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
-| D5.5 | SKIPPED (partial) | Python phase-change/package checks pass (6 tests); 75 pyo3 error checks also pass. Complete original Python fixture/ABI replay is not rerun in this recheck. |
-| D5.6 | SKIPPED (partial) | C: inventory/version/kind and replay tests pass. Full independent layout and typed-header ABI verification is not established by the name/constant inventory test. |
-| D5.7 | SKIPPED (partial) | C `--test replay`: `c_error_identity_null_and_bad_enum` passes; panic/unknown fallback paths are not triggered by public safe calls. |
-| D5.8 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
-| D5.9 | SKIPPED (partial) | Go phase-change replay and film-order regression pass; fresh independent O through pure Go/cgo remains unimplemented. |
-| D5.10 | SKIPPED (partial) | Python phase-change/package checks pass (6 tests); 75 pyo3 error checks also pass. Complete original Python fixture/ABI replay is not rerun in this recheck. |
-| D5.11 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
-| D5.12 | SKIPPED (partial) | C original replay passes; fresh O parity across every binding remains unimplemented. |
-| D5.13 | SKIPPED (partial) | The historical absence of pyo3 is stale: python/pyo3 now exists. Its release build and 75 native error tests pass; full exported-function inventory and numerical replay remain required. |
-| D6.1 | SKIPPED (partial) | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
-| D6.2 | SKIPPED (partial) | Signature/precision/method-link tests pass; semantic per-argument property-location and per-type example/citation audit remains unimplemented. |
-| D6.3 | SKIPPED (partial) | S: `every_public_function_has_a_precision_paragraph` and three round-once regressions pass, closing F3 paragraph absence. The statement also requires every paragraph to agree with its arithmetic; that full semantic audit remains open. |
-| D6.4 | SKIPPED (partial) | Unread new-family citation status is tested; external locators cannot be validated merely by checking local syntax. |
+| D3.5 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.6 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.7 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.8 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.9 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.10 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.11 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.12 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.13 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.14 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.15 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.16 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.17 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.18 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.19 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.20 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.21 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.22 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.23 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.24 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.25 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D3.26 | yes for generated D3 cases | E: exact outcomes in both types, runtime inventory and removed-function controls pass. T reproduces 5048 cases, including endpoint neighbors, first-invalid order, special inputs, knots, limits and exact error/flag identity. This certifies the declared cases, not an exhaustive floating-point proof. |
+| D4.1 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.2 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.3 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.4 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.5 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.6 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.7 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.8 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.9 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.10 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.11 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.12 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.13 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.14 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.15 | SKIPPED (missing acceptance detail) | P heat-flux/isothermal comparisons pass; B explicitly reports no threshold in the spec for the stated few-per-cent comparison. No test constant is promoted to a spec acceptance bound. |
+| D4.16 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.17 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.18 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.19 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.20 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.21 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.22 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.23 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D4.24 | SKIPPED (partial) | P: the original property target passes; S identity/limit probes and B explicit-bound/negative controls pass. Every original assertion still needs its own row/header interpretation and independently justified propagation over its full grid. A smaller borrowed budget is not a proof. |
+| D5.1 | yes for typed C headers and ABI | C: header_types target and H runtime C consumer pass. Generated exact prototype assignments, every struct size/alignment/offset, constants and version are checked; removed-function control fails as required. |
+| D5.2 | yes for offered wasm surface | W: 27884 exact corpus comparisons and 15 wrapper tests pass. Generated per-function exclusions record absent constant/batch/measured entry points and propagation restrictions; no absent surface is counted as a failure. |
+| D5.3 | SKIPPED (strict parity fails) | G: pure-Go audit/missing-function/detail tests pass, but strict rust-parity exits 1 with 18434 exact differences, including 1794 error/flag differences. Audit success is not parity success. |
+| D5.4 | yes for offered cgo surface | G: cgo TestRust and fixture/status/enum/sentinel tests pass with exact corpus replay. The package offers 31 scalar correlations; exclusions are explicit in parity-surfaces.md. |
+| D5.5 | yes for offered Python scalar surface | Y: both required ctypes and native pyo3 layers replay the exact corpus; the constant is included. Missing-function mutations and pyo3 error tests pass; absent named measured/propagation/batch surfaces are documented. |
+| D5.6 | yes for typed C headers and ABI | C: header_types target and H runtime C consumer pass. Generated exact prototype assignments, every struct size/alignment/offset, constants and version are checked; removed-function control fails as required. |
+| D5.7 | SKIPPED (partial) | C: null, enum, input, NoValue, output preservation and encoded error checks pass. Public safe calls do not trigger panic/unknown fallback paths; no injected-fault proof is supplied. |
+| D5.8 | yes for exercised wasm errors | W compares exact error kinds, encoded positions, warnings and standard-deviation input names; wrapper error tests pass. Derived warning names absent from the ABI remain explicitly excluded. |
+| D5.9 | SKIPPED (partial; pure-Go differences) | G: sentinel/status/enum and unavailable-detail tests pass for offered surfaces; strict pure-Go corpus still differs in error identity and flags. See generated parity.md for reproduced inputs and bits. |
+| D5.10 | yes for exercised Python errors | Y: native error tests and exact scalar parity pass for both layers. This proves the exercised errors; loader/error paths outside the named targets are not an exhaustive fault-injection audit. |
+| D5.11 | yes for exercised shared items | S shared API, G Go shared/status tests, W wrapper tests and Y package/error/parity consumers pass; no binding-surface absence is hidden. |
+| D5.12 | SKIPPED (partial; pure-Go parity fails) | C, cgo, W and Y compare identical inputs with Rust bits on offered surfaces. Strict pure-Go comparison fails. Full cross-binding parity therefore remains open; fixture replay cannot substitute for exact parity. |
+| D5.13 | yes for offered Python scalar surface | Y: both required ctypes and native pyo3 layers replay the exact corpus; the constant is included. Missing-function mutations and pyo3 error tests pass; absent named measured/propagation/batch surfaces are documented. |
+| D6.1 | yes for repository-local argument inventory | D: missing argument/property-location negative controls, signature inventory, current generated function audit and printed examples all pass. External accuracy of empirical ranges remains under L. |
+| D6.2 | yes for repository-local documentation | D: examples execute, missing sections are rejected, links resolve and generated function-audit.md is current. Existing provenance is recorded; no unread external locator is certified. |
+| D6.3 | SKIPPED (partial; local inventory closed) | D records each plain/generated/uncertainty arithmetic contract and distinguishes phase-change slope/gradient methods; S paragraph and three round-once probes pass. This structured inventory is not independent semantic proof of every coefficient operation; D2.23 remains partial. |
+| D6.4 | SKIPPED (evidence limit) | D local citation/scope/link checks and PLAN present-extension classification pass. L: external origin, tables, ranges, locators and upstream-form differences require permitted source evidence not supplied offline. |
 | D6.5 | yes | S: `shared_api_both_precisions`, existing range/error tests and phase-change tests distinguish invalid input, NoValue, flagged values and checked OutOfRange. |
-| D6.6 | SKIPPED (partial) | F4 stale scope text is closed by PLAN.md:62-76. Remaining upstream-form differences and unsupported X cases cannot be reconciled against unavailable upstream documentation. |
-| D7.1 | SKIPPED (partial) | Fixture manifest command passes; fresh oracle has no upstream X; exhaustive generator/header inspection remains unimplemented. |
-| D7.2 | SKIPPED (partial) | S uses available declared extension k values and explicit retained caps; complete tolerance derivation for all assertions remains unverified. |
-| D7.3 | yes | G: all 15 replay guards pass, rejecting changed values, flags and errors. |
-| D7.4 | yes within scanned surfaces | S: `no_ignore_or_skip_controls_in_test_sources` passes. Selected Rust/C targets report zero ignored. The scan permits F-number ignores; no ignored test is counted as evidence here. |
-| D7.5 | SKIPPED (partial) | N: focused targets pass without default features; manifest permits libm and owner-approved num_core, no dev-dependencies. Complete platform/build and allocation audit remains for merge validation. |
-| D7.6 | yes for this documentation recheck | Only report, follow-ups, changelog part and required worker notes change. No new tests, board/database/service operation or Petri change; focused evidence tests pass. |
-| D7.7 | SKIPPED (merge validation) | tools/gate.sh is explicitly prohibited in this worker session. No gate run or GATE GREEN result is claimed; factory merge tests must establish this statement. |
+| D6.6 | SKIPPED (evidence limit) | D local citation/scope/link checks and PLAN present-extension classification pass. L: external origin, tables, ranges, locators and upstream-form differences require permitted source evidence not supplied offline. |
+| D7.1 | yes for local generator/header/route audit | M manifest/spec checks and D generator/header metadata-removal controls, new-family headers and spec-to-existing-test route inventory pass; T independently regenerates retained verification data. Absent fresh X stays an L limit. |
+| D7.2 | SKIPPED (partial) | B and S extension-row replay use the actual row k/scale, typed epsilon, header-relative or absolute bound. Widening controls pass. Fresh-point transfer budgets and remaining D4 forward-bound proofs are unresolved; Richardson zero-data conflict is reproduced. |
+| D7.3 | yes | S: all 15 replay guards pass, rejecting changed values, flags and errors. |
+| D7.4 | yes within scanned surfaces | S skip-control scan passes. Its one F1 ignore is explicitly rerun with --ignored --exact and fails as reported; no ignored failure is counted as a pass. |
+| D7.5 | SKIPPED (merge/platform validation) | N focused no-default-features targets pass; H dependency policy permits only libm and approved num_core without dev/build dependencies. Embedded/platform/allocation-wide gate checks remain with merge validation. |
+| D7.6 | yes for this documentation recheck | Only verification report/follow-ups, generator-made Go parity report, changelog part and required worker notes change. No tests or production code are added; no board/service/Petri operation is performed. |
+| D7.7 | SKIPPED (merge validation) | The worker rule prohibits the whole gate. Factory merge validation must establish tools/gate.sh exit 0 and final GATE GREEN; this session makes no gate-pass claim. |
 | D1.26 | yes (named probes) | S: call_new/new_fin_edges and both fresh replays instantiate fin functions; R signature comparison passes. |
-| D1.27 | SKIPPED (partial) | S: call_u and measured_and_propagate execute fin uncertainty forms; complete pairing is retained under D1.31. |
+| D1.27 | yes (local inventory) | Q: `u_and_propagate_names_pair` checks both name sets; S fin consumers and Q matrix calls execute paired forms. This is a name/call inventory, not a universal derivative proof. |
 | D1.28 | yes (named probes) | S: call_new/new_phase_change_edges; R signature comparison passes. |
 | D1.29 | yes (named probes) | S: new_batch_checks compiles and calls batch functions in both types. |
 | D1.30 | yes (named probes) | S: measured_and_propagate and shared_api_both_precisions. |
-| D1.31 | SKIPPED (partial) | `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing; S fin consumers pass. This command covers f32/ratio forms, not every uncertainty pair; full _u/_propagate pairing audit is still absent. |
+| D1.31 | yes (local inventory) | Q: `u_and_propagate_names_pair` checks both name sets; S fin consumers and Q matrix calls execute paired forms. This is a name/call inventory, not a universal derivative proof. |
 | D1.32 | yes (named probes) | PLAN.md:70-73 names fin, phase_change, uncertainty and batch as present. |
 | D2.24 | yes (named probes) | S: fresh_points_f64/f32 and new_family_properties. |
 | D2.25 | yes (named probes) | S: fresh_points_f64/f32 and new_family_properties. |
@@ -732,164 +733,35 @@ A yes applies to the named evidence, with any stated limitation retained.
 | D2.31 | yes (named probes) | S: fresh_points_f64/f32 for all film functions; film_valid_results_keep_their_bits. |
 | D2.32 | yes (named probes) | S: fresh_points_f64/f32 for flow and film Reynolds number. |
 | D2.33 | yes (named probes) | S: new_batch_checks compares complete scalar results for both types. |
-| D2.34 | SKIPPED (partial) | S: fresh_uncertainty_f64/f32 pass for eight fin forms. Other modules lack this independent fresh derivative comparison. |
+| D2.34 | SKIPPED (partial) | S: both fresh uncertainty replays pass, now including ten additional module rows as well as fin cases; Q checks paired nominal/deviation results per module. A full independent derivative comparison for every measured function is not supplied. |
 | D3.27 | yes (named probes) | S: new_fin_edges. |
 | D3.28 | yes (named probes) | S: new_fin_edges. |
 | D3.29 | yes (named probes) | S: new_fin_edges. |
-| D3.30 | yes for the F5 regression; SKIPPED for exhaustive field audit | S: `film_functions_name_x_before_delta_t`, `film_valid_results_keep_their_bits`, `first_invalid_argument_is_reported_first`, `new_phase_change_edges` pass in both types. No complete field/value matrix establishes every clause. |
+| D3.30 | yes for generated field/order cases | E: saturation field/domain cases and first-invalid cases pass in both types; S film order and preserved-bit regressions pass. The generated matrix replaces the earlier missing-field-audit evidence. |
 | D3.31 | yes (named probes) | S: new_phase_change_edges. |
-| D3.32 | SKIPPED (partial) | S: new_phase_change_edges covers 0 and positive angles; the required admissible negative angle is not tested. |
+| D3.32 | yes | E: `negative_inclination_is_admissible` and both outcome replays accept negative inclination and zero, check signed angular endpoints and reject invalid gravity. S phase-change edges pass. |
 | D3.33 | yes (named probes) | S: new_batch_checks. |
 | D3.34 | yes (named probes) | S: new_batch_checks. |
 | D3.35 | yes (named probes) | S: measured_and_propagate. |
-| D3.36 | SKIPPED (partial) | S: `uncertain_jump_and_exact_value_both_precisions` and U jump tests pass. All applicable modules and non-finite slopes are not mapped to both-type cases. |
+| D3.36 | yes for mapped jump/slope cases | E: both typed uncertainty tables replay jumps, corners and nonfinite slopes with nonzero and exact deviations; S jump and U uncertainty tests pass. This is the mapped seam inventory, not an exhaustive derivative theorem. |
 | D4.25 | yes (named probes) | S: new_family_properties. |
 | D4.26 | yes (named probes) | S: new_family_properties. |
 | D4.27 | yes (named probes) | S: new_family_properties. |
 | D4.28 | yes (named probes) | S: new_family_properties. |
 | D4.29 | yes (named probes) | S: new_family_properties. |
 | D4.30 | yes (named probes) | S: new_family_properties. |
-| D4.31 | SKIPPED (partial) | S: new_batch_checks covers lengths 0..17; explicit reversal requirement is not established. |
-| D4.32 | SKIPPED (partial) | S: measured_and_propagate tests one fin pair; required one function per module remains unmapped. |
-| D5.14 | SKIPPED (partial) | C phase-change references, Node fin/phase-change replays and Python phase-change references pass in both precisions. Full fresh-input cross-binding bit/error parity remains unimplemented. |
-| D5.15 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
-| D5.16 | SKIPPED (partial) | Node fin/phase-change and core batch/uncertainty consumers pass; complete wasm/batch/uncertainty binding inventory and identical-input parity remains unimplemented. |
-| D6.7 | SKIPPED (partial) | R: passes_on_the_crate and new_family_method_links_resolve; S: precision-paragraph scan. Semantic arithmetic and source-locator accuracy remains incomplete. |
-| D6.8 | yes | R: `unread_citations_do_not_claim_a_reading`; unread phase-change citation corrected; fin/film derivations remain identified in specs/method pages. |
-| D6.9 | yes | R: `new_family_method_links_resolve` checks links to actual method-page headings. |
-| D7.8 | SKIPPED (partial) | N: fin, phase_change, batch and uncertainty targets pass; full gate remains unrun. |
-| D7.9 | SKIPPED (partial) | Fixture manifest and 22-spec check pass; fresh generator reproduces 398 rows. Full new-family generator/header and route-to-test audit remains incomplete. |
-| D7.10 | yes for present Rust verification targets | S, R and C report zero ignored. S skip-control scan passes; no ignored reproduction remains for F2/F5. |
+| D4.31 | yes | Q: `batch_bits_and_reverse_order` checks both widths, lane position, tested lengths and reversed order against scalar bits; S batch checks and P batch target pass. |
+| D4.32 | yes for per-module matrix cases | Q: `matrix_cases_each_module` checks paired calls, no matrix, identity, asymmetric, nonunit diagonal and non-positive-semidefinite matrices. Per-module checks pass; tolerance derivation remains subject to B. |
+| D5.14 | SKIPPED (partial; pure-Go parity fails) | C, cgo, W and Y compare identical inputs with Rust bits on offered surfaces. Strict pure-Go comparison fails. Full cross-binding parity therefore remains open; fixture replay cannot substitute for exact parity. |
+| D5.15 | yes for audited offered surfaces | Q proves Rust batch/scalar bits and order. The C, pure-Go, cgo, wasm and Python parity inventories explicitly record absent batch entry points; no absent entry point is treated as a failure. Other language-folder coverage is outside this corpus. |
+| D5.16 | SKIPPED (partial; pure-Go parity fails) | C measured/propagation corpus and W offered f64 propagation comparisons pass. Python and cgo absent named surfaces are excluded explicitly. Pure-Go measured/propagation outputs still differ; complete gradients and all covariance errors remain outside the corpus. |
+| D6.7 | SKIPPED (partial; external/semantic limits) | D per-argument, printed-example, method-link and phase-change arithmetic inventory checks pass; S precision paragraphs pass. Universal semantic arithmetic proof and external locator accuracy remain as D6.3/L. |
+| D6.8 | yes | D: `unread_citations_do_not_claim_a_reading`; unread phase-change citation corrected; fin/film derivations remain identified in specs/method pages. |
+| D6.9 | yes | D: `new_family_method_links_resolve` checks links to actual method-page headings. |
+| D7.8 | SKIPPED (gate portion) | P and N new-family targets pass, with focused test execution below one minute per target. Full gate/platform completion is reserved for the factory. |
+| D7.9 | yes for local generator/header/route audit | M manifest/spec checks and D generator/header metadata-removal controls, new-family headers and spec-to-existing-test route inventory pass; T independently regenerates retained verification data. Absent fresh X stays an L limit. |
+| D7.10 | yes for present verification ignore | S has one F1-named ignored Richardson conflict; its explicit isolated run exits 101 with the reported NoValue. All ordinary verification tests pass; no failing reproduction is promoted to a pass. |
 
 ### Reproduced commands and results
 
-The focused runner supplies the project's offline/locked Cargo command and CPU limit.
-`--full` below retains exactly the named targets; it does not run the whole suite.
-An initial invocation redundantly supplied `--offline` and failed before running tests;
-removing the duplicate flag produced the successful S/R/G run. No failed invocation is
-counted as a pass.
-
-- S/R/G: `mw-test tests/sverif.rs tests/check_fn_docs.rs tests/replay_guard.rs --full`
-  exits 0: 32, 8 and 15 tests respectively, zero ignored. S finishes in 0.36 seconds.
-  `mw-test tests/check_fn_docs.rs --full` independently confirms all 8 documentation tests.
-- P: `mw-test tests/internal_turbulent.rs tests/internal_classic.rs tests/internal_laminar.rs
-  tests/laminar_entry_mean.rs tests/shah_entry_mean.rs tests/flat_plate.rs
-  tests/heat_flux_plate.rs tests/cylinder_sphere.rs tests/cylinder_more.rs tests/tube_bank.rs
-  tests/natural_external.rs tests/horizontal_plate.rs tests/enclosure.rs tests/annulus.rs
-  tests/liquid_metal.rs tests/rectangular_duct.rs tests/rough_friction.rs
-  tests/mixed_convection.rs tests/natural_cylinders.rs --full` exits 0 (7 seconds including
-  build/runner overhead). These are the nineteen old property targets named by D4.
-- N: `mw-test tests/check_fn_docs.rs tests/sverif.rs tests/fin.rs tests/phase_change.rs
-  tests/batch.rs tests/uncertain_part2.rs tests/uncertain_part3.rs tests/uncertain_part4.rs
-  tests/uncertain_u.rs tests/number_forms.rs --full --no-default-features` exits 0
-  (30 seconds including build/runner overhead). No new tests are introduced by this recheck.
-- C: `mw-test capi/tests/replay.rs capi/tests/phase_change.rs capi/tests/fin.rs --full
-  -p ricemath-ht-conv-capi` exits 0: 5 replay, 6 phase-change and 32 fin tests, zero ignored.
-  This validates the actual assertions of the inventory regression; that regression does
-  not independently compile every header prototype or establish every ABI layout.
-- Build the current bindings with `nice -n 10 cargo build --offline --locked -j 2 --release
-  -p ricemath-ht-conv-capi` and `nice -n 10 cargo build --offline --locked -j 2 --release
-  --target wasm32-unknown-unknown -p ricemath-ht-conv-wasm`: both exit 0.
-- `mw-test wasm/tests/fin.mjs wasm/tests/phase_change.mjs wasm/tests/uncertain.mjs --full`
-  exits 0: 15 passed, zero skipped, 0.47 seconds. The phase-change wrapper deliberately
-  excludes the zero-argument constant; nine offered functions are checked, not ten.
-- `nice -n 10 go test -C go -p 2 -run 'Test(PhaseChange|Film)' -count=1 .` exits 0
-  (package execution 0.009 seconds), including `TestFilmArgumentOrder`.
-- `nice -n 10 go test -C go -p 2 -tags ricemath_capi
-  -run 'Test(FixtureAgreement|StatusErrors|InvalidEnums|CgoErrorSentinels)'
-  -count=1 ./cgo` exits 0 (package execution 0.179 seconds). This replays existing
-  fixture inputs, not an independently complete fresh-input binding audit.
-- The project-configured `mw-test` cannot dispatch Python files: the two-file invocation
-  exits 1 with Cargo's unexpected-argument error before testing. The focused fallback
-  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
-  RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so"
-  nice -n 10 python3 -m pytest -q -p no:cacheprovider
-  python/tests/test_phase_change.py python/tests/test_package.py` exits 0:
-  6 passed in 0.95 seconds. This validates ctypes references and the package version,
-  not the entire original fixture or fresh-point parity surface.
-- `nice -n 10 cargo build --offline --locked -j 2 --release
-  --manifest-path python/pyo3/Cargo.toml` exits 0. The focused native check uses
-  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
-  RICEMATH_HT_CONV_LIB="$PWD/target/release/libricemath_ht_conv_capi.so"
-  RICEMATH_HT_CONV_PYO3="$PWD/python/pyo3/target/release/lib_native_pyo3.so"
-  nice -n 10 python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py`:
-  75 passed in 0.23 seconds. D5.13 remains incomplete for exported-function inventory
-  and numerical fixture parity.
-- `python3 -I tools/check_fixtures.py`: 5 files match the manifest.
-  `python3 -I tools/check_specs.py`: 22 specs, 73 functions, 73 implemented.
-  `python3 -I tools/gen_number_forms.py --check --complete`: 14 modules, none missing.
-  `python3 -I tools/lint/check_lints.py`: lint standard v1 passes, 8 existing baseline
-  exceptions. No exception or check is changed here.
-
-`python3 -I -c 'import mpmath'` succeeds: version 1.3.0. No fallback interpreter is needed.
-The ht lookup returns None. Independent regeneration uses the same generator but writes
-only to temporary storage; it does not overwrite a retained fixture:
-
-```python
-import importlib.util
-import pathlib
-import tempfile
-
-path = pathlib.Path("tools/sverif/fresh_points.py").resolve()
-spec = importlib.util.spec_from_file_location("sverif_recheck", path)
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
-with tempfile.TemporaryDirectory(prefix="sverif-recheck-") as directory:
-    module.OUT = pathlib.Path(directory) / "fresh.tsv"
-    module.main()
-    generated = module.OUT.read_text().splitlines()
-    retained = pathlib.Path("tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
-    assert generated[1:] == retained[1:]
-    assert all(row.split("\t")[-1] == "-" for row in generated[2:])
-```
-
-Run that snippet with `python3 -I`. Result: 398 rows, every data row identical, 70-digit
-mpmath precision, zero populated X cells. The retained header says mpmath 1.4.1 and the
-regenerated header says 1.3.0; this version-only header difference is disclosed. Agreement
-with the existing independent generator checks reproducibility, not the external origin
-of empirical coefficients. No upstream code, paid standard or denied source was read.
-
-### Current findings and grade
-
-- **F1 — grade B, open: incomplete verification.** Local signature inventory, fresh-point
-  reproducibility, enabled regressions, citation-status syntax and method links now pass.
-  The complete branch/endpoint matrices, row-specific tolerance reconciliation, semantic
-  documentation audit, uncertainty pairing and identical-input binding parity remain open.
-  SKIPPED rows above identify the precise scope of the passing evidence. The earlier C
-  name inventory is not promoted to complete typed ABI verification.
-- **F1 evidence limit — grade B, open.** D1.24/D2.21 and external-source portions of
-  D2.22/D6.4/D6.6 require supplied, permitted upstream evidence. ht is absent and fresh
-  route X is empty. Missing coefficient tables and unread locators cannot be certified
-  from a second evaluation of the spec. Paid standards and incompatible-licence source
-  code cannot be used under the owner rules; no closure is claimed through those sources.
-  A permitted public paper, government publication or compatible upstream work would
-  need provenance review before use. The remaining local audits have no such source excuse.
-- **F2 — closed for its reported Dittus-Boelter precision defect.**
-  S: `dittus_boelter_f32_rounds_once` is enabled and passes. The annular and Zuber
-  round-once probes also pass. This closure does not prove universal D2.23 compliance.
-- **F3 — closed for missing precision paragraphs.**
-  S: `every_public_function_has_a_precision_paragraph` passes, as do R documentation
-  checks. Full semantic agreement of every paragraph with its arithmetic remains under F1.
-- **F4 — closed for stale present-scope wording.** Reading PLAN.md:62-76 shows fin,
-  phase-change, rectangular ducts, rough tubes, liquid metals, mixed convection,
-  uncertainty, batch and language bindings as present. Only the explicit remaining
-  exclusions are labelled absent. Full upstream reconciliation remains under F1.
-- **F5 — closed for film first-error order.** S: `film_functions_name_x_before_delta_t`,
-  `first_invalid_argument_is_reported_first` and `film_valid_results_keep_their_bits`
-  all pass, zero ignored. The film check covers both types. Go `TestFilmArgumentOrder`
-  also passes. No validation-order repair is performed in this recheck.
-
-The lowest grade among open findings is B (F1, including its evidence limits).
-The full gate is not run in this session because the worker instruction prohibits it.
-Acceptance criterion 3 and D7.7 require the factory's merge gate; neither is reported passed.
-
-SVERIF: B 2026-12-31 ee77cbd8247f2fe945d8b0419710375181511334
-
-## Independent R5 recheck (2027-01-01)
-
-This recheck assesses assigned base de30ba3ae459a6bbc96c23d639e1d5d309b5117c
-with the supplied endpoint repair at f9d2d11b9bd9c76c02a43fbeea9b2e415502e0f9.
-The earlier sections are historical. The R5 results below supersede their statement
-statuses only where new executable evidence is recorded. No numerical implementation,
-fixture, spec or tolerance is repaired in this recheck. Full-gate execution belongs
-to factory merge validation under the session rule.
+Evidence is recorded below as each focused command completes.
