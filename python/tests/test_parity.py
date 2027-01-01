@@ -91,12 +91,24 @@ def test_each_offered_function_has_rows_and_each_absence_is_listed() -> None:
     for name in OFFERED:
         assert f"{name}/64" in ROWS, name
         assert f"{name}/32" in ROWS, name
+    expected = {name + suffix for name in OFFERED for suffix in ("", "_f32")}
+    for layer, module in LAYERS.items():
+        exported = {
+            name
+            for name, member in vars(module).items()
+            if not name.startswith("_")
+            and callable(member)
+            and not isinstance(member, type)
+            and getattr(member, "__module__", None) == module.__name__
+        }
+        assert exported == expected, (layer, exported ^ expected)
     text = DOC.read_text()
     for key in ROWS:
         base = key.split("/")[0]
         if base in OFFERED:
             continue
         assert base in EXCLUDED_NAMES or base.endswith(EXCLUDED_SUFFIX), base
+        assert f"`{base}`" in text, f"undocumented exclusion: {base}"
     for word in ("_batch", "_u", "_propagate"):
         assert word in text, word
 
@@ -128,3 +140,13 @@ def test_results_equal_rust_bits_errors_and_flags(layer: str, name: str, width: 
         if (kind, got) != ("ok", (value.split(",")[0], flag)):
             differences.append((i, got, (kind, value, flag)))
     assert not differences, differences[:5]
+
+
+@pytest.mark.parametrize("width", ["64", "32"])
+def test_inventory_rejects_missing_constant_rows(
+    width: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Given an offered constant, when its rows are removed, then inventory fails."""
+    monkeypatch.delitem(ROWS, f"zuber_large_plate_constant/{width}")
+    with pytest.raises(AssertionError, match="zuber_large_plate_constant"):
+        test_each_offered_function_has_rows_and_each_absence_is_listed()
