@@ -1,0 +1,1 @@
+- Repair phase-change uncertainty documentation: name measured arguments and their units, print computed example results, and describe analytic slopes accurately. Regenerate the function inventory and test its uncertainty arithmetic classifications. No public signature or numerical result changes.

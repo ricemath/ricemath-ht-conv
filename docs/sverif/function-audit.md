@@ -16,7 +16,8 @@ phase-change powers and the shared `Float` methods follow these stated contracts
 Batch lanes delegate to the scalar contract. Integer/ratio forms convert inputs
 to the plain f64 API; f32 number forms convert inputs and output around that API.
 Uncertainty nominal values delegate to plain functions; gradients use the f64
-dual engine and seam analysis. This does not make an independent reference route.
+dual engine and seam analysis, or checked central differences and analytic slopes
+for phase-change wrappers. This does not make an independent reference route.
 
 All numerical rustdoc examples print a computed variable and run as doctests.
 An Estimate Debug print includes the computed value and its range flag; no output
