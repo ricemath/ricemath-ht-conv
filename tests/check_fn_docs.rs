@@ -523,3 +523,39 @@ fn document_inventory_and_printed_examples_are_current() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[test]
+fn phase_change_uncertainty_audit_distinguishes_slope_methods() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let out = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy; m = runpy.run_path('tools/oracle/gen_document_audit.py'); print(m['build']())",
+        ])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let table = String::from_utf8(out.stdout).unwrap();
+    for (name, method) in [
+        ("rohsenow_heat_flux_u", "central-difference"),
+        ("rohsenow_excess_temperature_u", "central-difference"),
+        ("zuber_critical_heat_flux_u", "central-difference"),
+        ("nusselt_film_thickness_u", "central-difference"),
+        ("nusselt_film_local_coefficient_u", "central-difference"),
+        ("nusselt_film_condensation_plate_u", "central-difference"),
+        ("inclined_plate_gravity_u", "analytic"),
+        ("condensate_flow_per_width_u", "analytic"),
+        ("film_reynolds_number_u", "analytic"),
+    ] {
+        let row = table
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` (")))
+            .unwrap();
+        assert!(
+            row.contains(&format!("Plain nominal value; f64 {method} slopes")),
+            "{row}"
+        );
+    }
+}
