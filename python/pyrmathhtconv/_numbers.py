@@ -37,7 +37,12 @@ def _checked_float(value: object) -> object:
 
 def ratio_call(name: str, values: list[object]) -> object:
     """Call the C ratio ABI without reducing inputs to floating point first."""
-    ratios = [Fraction(value) for value in values]
+    ratios = []
+    for value in values:
+        if not isinstance(value, (int, Fraction)):
+            message = "ratio inputs must be integers or fractions"
+            raise TypeError(message)
+        ratios.append(Fraction(value))
     if any(not -(2**63) <= r.numerator < 2**63 or r.denominator >= 2**63 for r in ratios):
         message = "ratio numerator and denominator must fit in signed 64 bits"
         raise OverflowError(message)
@@ -55,7 +60,7 @@ def ratio_call(name: str, values: list[object]) -> object:
         ct.byref(result),
         ct.byref(detail),
     )
-    backend = vars(sys.modules[__package__])["_impl"]
+    backend = vars(sys.modules[__name__.rpartition(".")[0]])["_impl"]
     raise_status = getattr(backend, "_raise_status", None)
     if code and raise_status is not None:
         raise_status(code, detail.field.decode(), detail.reason.decode())

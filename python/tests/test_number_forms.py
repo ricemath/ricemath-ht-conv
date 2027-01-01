@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pyrmathhtconv as ht
 import pytest
-from pyrmathhtconv import _impl, _numbers
+from pyrmathhtconv import _numbers
 from pyrmathhtconv._functions import FUNCTIONS
 from pyrmathhtconv._native import PROTOTYPES
 from pyrmathhtconv._number_forms import FORMS
@@ -43,7 +43,7 @@ def inventory() -> dict[str, dict[str, str]]:
         return {row["function"]: row for row in csv.DictReader(source, delimiter="\t")}
 
 
-def example(name: str) -> list[object]:
+def example(name: str) -> list[float | int]:
     """Translate an inventory example to Python's existing flattened scalar ABI."""
     text = inventory()[name]["example"].replace("_f64", "")
     text = re.sub(r"&Saturation \{(.*?)\}", lambda m: re.sub(r"\w+: ", "", m[1]), text)
@@ -71,7 +71,7 @@ def test_inventory_coverage() -> None:
     """Given each inventory form, when coverage runs, then it exists or has a page reason."""
     page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
     rows = inventory()
-    assert set(FORMS) == set(ht.FUNCTIONS)
+    assert set(FORMS) == set(vars(ht)["FUNCTIONS"])
     for name, row in rows.items():
         if name not in FORMS:
             assert f"`{name}`" in page, name
@@ -83,7 +83,7 @@ def test_inventory_coverage() -> None:
         assert callable(getattr(ht, name))
 
 
-@pytest.mark.parametrize("name", ht.FUNCTIONS)
+@pytest.mark.parametrize("name", vars(ht)["FUNCTIONS"])
 def test_every_form_example(name: str) -> None:
     """Given each listed example, when its forms run, then plain results are preserved."""
     row = FORMS[name]
@@ -92,7 +92,7 @@ def test_every_form_example(name: str) -> None:
     args = example(name)
     real_positions = [i for i, kind in enumerate(PROTOTYPES[name].split()) if kind == "f"]
     plain = getattr(ht, name)
-    expected = getattr(_impl, name)(*args)
+    expected = getattr(vars(ht)["_impl"], name)(*args)
     got = plain(*args)
     assert (got.value, got.out_of_range) == (expected.value, expected.out_of_range)
     fractions = [Fraction(str(v)) if i in real_positions else v for i, v in enumerate(args)]
@@ -113,7 +113,7 @@ def test_every_form_example(name: str) -> None:
         assert integer.out_of_range == want.out_of_range
     if row[0] != "-":
         narrow = getattr(ht, name + "_f32")(*args)
-        native = getattr(_impl, name + "_f32")(*args)
+        native = getattr(vars(ht)["_impl"], name + "_f32")(*args)
         assert (narrow.value, narrow.out_of_range) == (native.value, native.out_of_range)
         numpy = pytest.importorskip("numpy")
         singles = [numpy.float32(v) if i in real_positions else v for i, v in enumerate(args)]

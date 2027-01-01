@@ -5,6 +5,7 @@ import csv
 import json
 import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +71,7 @@ def generate() -> str:
     return "\n".join(lines)
 
 
-def declarations(name: str, params: list[str], same: dict[str, str]) -> list[str]:
+def declarations(name: str, params: Sequence[str], same: dict[str, str]) -> list[str]:
     """Return compatible numeric and measured signatures for one entry point."""
     has_real = any(p not in same for p in params)
     signatures = [("_Real", "Estimate")]
@@ -112,7 +113,11 @@ def stubs() -> str:
         ):
             arguments += ast.literal_eval(node.value)
     native = (root / "_native.py").read_text(encoding="utf-8")
-    prototypes = re.search(r'for entry in """(.*?)"""', native, re.DOTALL)[1]
+    match = re.search(r'for entry in """(.*?)"""', native, re.DOTALL)
+    if match is None:
+        message = "native prototype table is missing"
+        raise ValueError(message)
+    prototypes = match[1]
     names = [entry.split(":")[0] for entry in prototypes.replace("\n", "").split(";") if entry]
     parameters = dict(zip(names, (part.split() for part in arguments.split(";")), strict=True))
     lines = [
