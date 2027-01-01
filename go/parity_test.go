@@ -14,7 +14,7 @@ func TestRustParityAudit(t *testing.T) {
 	if err := parity.Inventory(".", parityFunctions()); err != nil {
 		t.Fatal(err)
 	}
-	differences, err := parity.Check("../tests/sverif/generated/rust_parity.tsv", parityFunctions())
+	differences, err := parity.Check("testdata/sverif/rust_parity.tsv", parityFunctions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestRustParityAudit(t *testing.T) {
 }
 
 func TestRustMissingFunction(t *testing.T) {
-	data, err := os.ReadFile("../tests/sverif/generated/rust_parity.tsv")
+	data, err := os.ReadFile("testdata/sverif/rust_parity.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

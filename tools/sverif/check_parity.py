@@ -20,6 +20,12 @@ spec.loader.exec_module(runner)
 
 def main() -> None:
     """Run the exact C comparison and its missing-function mutation."""
+    corpus = ROOT / "tests/sverif/generated/rust_parity.tsv"
+    go_corpus = ROOT / "go/testdata/sverif/rust_parity.tsv"
+    assert go_corpus.read_bytes() == corpus.read_bytes(), (
+        "Go standalone corpus differs from the shared Rust corpus; regenerate with "
+        "tools/sverif/parity.py"
+    )
     declarations = set()
     for header in (ROOT / "capi/include").glob("*.h"):
         declarations.update(
@@ -75,7 +81,6 @@ def main() -> None:
             str(exe),
         ],
     )
-    corpus = ROOT / "tests/sverif/generated/rust_parity.tsv"
     print(runner.run([str(exe), str(corpus)]), end="")
     missing = "dittus_boelter_nusselt"
     with tempfile.TemporaryDirectory(dir=build) as temp:
