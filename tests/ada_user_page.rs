@@ -180,7 +180,7 @@ fn generated_pages_are_current() {
 #[cfg(unix)]
 #[test]
 fn explicit_uncertainty_forms_need_links_beside_the_plain_function() {
-    let script = r#"
+    let script = r"
 import pathlib, runpy
 checker = runpy.run_path('tools/check_pages.py')
 check = checker['check_measured_forms']
@@ -204,7 +204,7 @@ names = set(checker['re'].findall(r'(?m)^pub fn (\w+)', source))
 found, faults = check((root / 'docs/pages/functions.md').read_text(), names)
 assert len([name for name in found if name.endswith('_propagate')]) == 9, found
 assert not faults, faults
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(ROOT)
