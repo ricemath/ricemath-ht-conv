@@ -15,6 +15,11 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   rows >=20 have unused inputs. Zero-argument constants and the finite zero-length fin
   branch are labelled and counted separately, never claimed as fresh inputs.
   `python3 -I tools/sverif/fresh_points.py` regenerates both tables deterministically.
+  Package replay is repaired: `branch_and_tuple_replay_needs_no_external_tools`
+  runs both matrix and tuple tests with empty PATH. Spec-derived branch and argument
+  metadata is packaged with the tables; `python3 -I tools/sverif/check_replay.py`
+  checks it against current specs and retains regime and generator rejection checks
+  in the repository gate. Rust always checks inventory coverage and numerical replay.
   For D2.23 every matrix f32 reference is rounded directly once from the 80-digit value
   at exact f32 inputs, with nearest-even tie handling. This numerical replay does not
   establish universal compliance of implementation arithmetic with D2.23; the existing
@@ -27,6 +32,8 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `tests/sverif.rs::fresh_tuple_exclusion_regressions` replays the generated cases in
   `tests/sverif/generated/tuple_cases.tsv` through the generator checker and requires
   a rejection naming the tuple. Runtime matrix validation also rejects reused inputs.
+  The packaged Rust replay reads fixture/data files directly with generated argument
+  metadata and checks rounded aliases and unused control tuples without Python.
 - Map D3 endpoints, neighbouring floats, first-invalid arguments, table knots and limits
   to every relevant function and type. Existing probes pass, but some assert only
   finite-or-error outcomes rather than the exact required result, flag or O bound.

@@ -12,3 +12,5 @@ The empty-PATH regression failed on the original Python subprocess, as expected.
 Generated 172 branch identities and 72 function argument schemas from specs. Fixed a strict Rust qualification lint; focused replay and clippy are running.
 
 Focused suite found the positive-control input overflowed to an existing f32 infinity fixture; replace that control with a finite off-grid tuple. Clippy also requires core::iter.
+
+All 35 sverif tests pass in 5.07 s, including empty-PATH replay. Focused clippy and lint-standard checks pass; checking the unpacked crate next.
