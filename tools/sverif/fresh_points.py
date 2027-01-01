@@ -716,11 +716,10 @@ def complete_set_size(name: str, variant: str, point: list, seen: set) -> int:
     if name in {
         "straight_fin_efficiency_adiabatic_tip",
         "pin_fin_efficiency_adiabatic_tip",
-    }:
-        if point == [0.0]:
-            assert "Zero-length efficiency 1" in (ROOT / "spec/fin.yaml").read_text()
-            assert all((name, kind, "-", (0.0,)) in seen for kind in ["f64", "f32"])
-            return 1
+    } and point == [0.0]:
+        assert "Zero-length efficiency 1" in (ROOT / "spec/fin.yaml").read_text()
+        assert all((name, kind, "-", (0.0,)) in seen for kind in ["f64", "f32"])
+        return 1
     return 0
 
 
@@ -734,7 +733,7 @@ def check_rows(rows: list, seen: set) -> None:
         complete = complete_set_size(name, variant, point, seen)
         if not complete:
             require_unused(name, variant, point, seen)
-        row.append("complete set" if complete else "fresh")
+        row.extend(["complete set" if complete else "fresh", str(complete)])
 
 
 def main() -> None:
@@ -791,7 +790,7 @@ def main() -> None:
         f"# generator: tools/sverif/fresh_points.py {DATE} "
         f"mpmath {mp.__version__} precision 80 digits upstream {ht_version}"
     )
-    cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx\tstatus"
+    cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx\tstatus\tcount"
     OUT.write_text("\n".join([head, cols, *("\t".join(r) for r in rows)]) + "\n")
     sys.stdout.write(f"{len(rows)} rows\n")
 

@@ -8,11 +8,25 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 
 ## F1: repository-local audits (grade B)
 
-- Complete the formula-branch-to-fresh-input matrix for D2.1-D2.19. Existing 398 independent
-  points replay and regenerate exactly, but branch completeness is not enumerated.
-- Establish D2.20 tuple exclusion against every generated extension/data file in both types.
-  The generator excludes main-fixture tuples; appended extension and new-family rows do
-  not pass through an exhaustive exclusion check.
+- Repaired the D2.1-D2.19 formula-branch replay inventory: `tests/sverif.rs::
+  spec_branch_matrix_replays_both_types` checks spec hashes, branch membership, both
+  types and independent 80-digit references in `tests/sverif/generated/branches.tsv`.
+  Exhausted row counts 1..19 are labelled `complete set`, counted and replayed in full;
+  rows >=20 have unused inputs. Zero-argument constants and the finite zero-length fin
+  branch are labelled and counted separately, never claimed as fresh inputs.
+  `python3 -I tools/sverif/fresh_points.py` regenerates both tables deterministically.
+  For D2.23 every matrix f32 reference is rounded directly once from the 80-digit value
+  at exact f32 inputs, with nearest-even tie handling. This numerical replay does not
+  establish universal compliance of implementation arithmetic with D2.23; the existing
+  three arithmetic-policy probes remain unchanged. Zukauskas specs omit their tables;
+  `oracle-table` branch labels expose that limitation. The oracle regimes are covered,
+  but external table validation and missing spec details remain under D2.22 below.
+- Repaired D2.20 fixture/data tuple exclusion: all numerical files in both folders are
+  read and rounded for their caller type, including headerless, aggregate-fluid and
+  gradient-reference layouts. All appended rows use the same rejection path. Evidence:
+  `tests/sverif.rs::fresh_tuple_exclusion_regressions` replays the generated cases in
+  `tests/sverif/generated/tuple_cases.tsv` through the generator checker and requires
+  a rejection naming the tuple. Runtime matrix validation also rejects reused inputs.
 - Map D3 endpoints, neighbouring floats, first-invalid arguments, table knots and limits
   to every relevant function and type. Existing probes pass, but some assert only
   finite-or-error outcomes rather than the exact required result, flag or O bound.

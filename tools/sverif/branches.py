@@ -79,7 +79,11 @@ def regimes(name: str, text: str) -> list[str]:
     if name == "tube_bank_max_velocity_ratio":
         assert "2 (S_D - D) < S_T - D" in text
         return ["aligned", "staggered:diagonal", "staggered:transverse"]
-    return continuous_regimes(name, text)
+    result = continuous_regimes(name, text)
+    if name == "kuehn_goldstein_horizontal_cylinder_nusselt":
+        assert "s=max(p,q)" in text
+        result = ["p>=q", "p<q"]
+    return result
 
 
 def continuous_regimes(name: str, text: str) -> list[str]:
@@ -151,6 +155,10 @@ def classify_continuous(name: str, a: list[float]) -> str:
         x = 1 / gz
         return "x<=0.005" if x <= 0.005 else "0.005<x<0.03" if x < 0.03 else "x>=0.03"
     result = "formula"
+    if name == "kuehn_goldstein_horizontal_cylinder_nusselt":
+        p = 0.518 * a[0] ** 0.25 * (1 + (0.559 / a[1]) ** 0.6) ** (-5 / 12)
+        q = 0.1 * a[0] ** (1 / 3)
+        result = "p>=q" if p >= q else "p<q"
     if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
         result = "d/l=0" if a[2] == 0 else "d/l>0"
     return result
