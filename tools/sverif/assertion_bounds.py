@@ -164,21 +164,24 @@ def property_bound(path, line, body, specs):
             permitted = 0.05
         elif "approx.unwrap().value / fd" in body and "3 percent" in validations:
             permitted = 0.03
-    if path.endswith("shah_entry_mean.rs") and "y - exact" in body:
-        if "5 percent" in validations:
-            permitted = 0.05
-    if path.endswith(("cylinder_more.rs", "natural_cylinders.rs", "liquid_metal.rs")):
-        if (
-            "1e-5" in validations
-            and function
-            in (
-                "rising_reynolds_float_agreement_and_finite_extrapolation",
-                "cylinder_properties_and_precision",
-                "f32_agrees_with_f64",
-            )
-            and ".abs()" in body
-        ):
-            permitted = 1e-5
+    if (
+        path.endswith("shah_entry_mean.rs")
+        and "y - exact" in body
+        and "5 percent" in validations
+    ):
+        permitted = 0.05
+    if (
+        path.endswith(("cylinder_more.rs", "natural_cylinders.rs", "liquid_metal.rs"))
+        and "1e-5" in validations
+        and function
+        in (
+            "rising_reynolds_float_agreement_and_finite_extrapolation",
+            "cylinder_properties_and_precision",
+            "f32_agrees_with_f64",
+        )
+        and ".abs()" in body
+    ):
+        permitted = 1e-5
     if permitted is not None:
         if used is None:
             raise ValueError(
@@ -241,6 +244,44 @@ def check():
     assert "no threshold in the spec" in (ROOT / "docs/sverif/bounds.md").read_text()
 
 
+def fresh_inventory():
+    """Name every fresh row without its own bound; no borrowed k is a certificate."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    for kind in ("f64", "f32"):
+        eps = 2.0 ** (-23 if kind == "f32" else -52)
+        source = {}
+        fixture = (
+            ROOT
+            / "tests/fixtures"
+            / ("values_f32.tsv" if kind == "f32" else "values.tsv")
+        )
+        lines = [s for s in fixture.read_text().splitlines() if not s.startswith("#")]
+        columns = lines.pop(0).split("\t")
+        for text in lines:
+            r = dict(zip(columns, text.split("\t"), strict=True))
+            if r["k"] != "-":
+                source.setdefault(r["function"], []).append(float(r["k"]))
+        extension = {}
+        for _row, name, _v, _a, bound, _formula in replay_rows(kind):
+            o = float(_row["o"])
+            k = bound / (eps * abs(o)) if o else 64
+            extension.setdefault(name, []).append(k)
+        for line, text in enumerate(path.read_text().splitlines()[2:], 3):
+            f = text.split("\t")
+            if f[0].endswith("_u"):
+                k = 1024
+            elif f[0] in source:
+                k = min(source[f[0]])
+            else:
+                k = min([64, *extension.get(f[0], [])])
+            bound = k * eps * float(f[8])
+            print(
+                f"{path.relative_to(ROOT)}:{line} {kind} {f[0]} inputs={f[2:7]}\t"
+                f"no bound of its own; no threshold in the spec at this input\t"
+                f"{k:g} * {eps.hex()} * {f[8]} = {bound:.17g}; exploratory"
+            )
+
+
 def main():
     """Emit an audit listing or the machine-readable replay stream."""
     if "--rows" in sys.argv:
@@ -273,6 +314,7 @@ def main():
         refs = "; ".join(p + ":validation" for p, _ in specs)
         permitted, used = property_bound(path, line, body, specs)
         print(f"{path}:{line}\t{refs or 'D4.24'}: {permitted}\t{used}; {body}")
+    fresh_inventory()
     for kind in ("f64", "f32"):
         for row, name, _variant, _args, bound, formula in replay_rows(kind):
             print(

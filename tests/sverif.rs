@@ -1,7 +1,7 @@
 //! SVERIF-2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
 //! `tools/sverif/fresh_points.py`) replayed through the public functions in f64 and f32,
-//! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
-//! fixture rows of the function), plus error-path checks over the same inputs.
+//! with the route tolerance of `tests/common/` (`k * eps * scale`, per-row extension bounds and conservative
+//! intersections for fresh inputs without their own declared bound), plus error-path checks over the same inputs.
 
 #[path = "sverif/bounds.rs"]
 mod bounds;
@@ -184,14 +184,14 @@ fn all_points() -> Vec<Point> {
         .collect()
 }
 
-/// The largest `k` of the fixture rows of `name` in the file of `T`.
-fn max_k(t: &common::Table, name: &str) -> f64 {
+/// A conservative intersection for fresh inputs; actual source rows retain their own k.
+fn min_k(t: &common::Table, name: &str) -> f64 {
     let (fc, kc) = (t.col("function"), t.col("k"));
     t.rows
         .iter()
         .filter(|r| r[fc] == name)
         .filter_map(|r| common::opt(&r[kc]))
-        .fold(0.0, f64::max)
+        .fold(f64::INFINITY, f64::min)
 }
 
 /// Keep each extension row identified; never collapse rows to a function maximum.
@@ -217,8 +217,8 @@ fn fresh<T: Float>() {
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
         // Fresh inputs have no matching generated row. Intersect all supplied budgets
         // as an additional conservative probe; bounds::replay certifies actual rows.
-        let k = match max_k(&table, &p.name) {
-            k if k > 0.0 => k,
+        let k = match min_k(&table, &p.name) {
+            k if k.is_finite() => k,
             _ => budgets
                 .iter()
                 .filter(|(_, name, _)| name == &p.name)
@@ -2029,6 +2029,22 @@ fn shared_api_both_precisions() {
 fn assertion_bounds_do_not_exceed_their_sources() {
     let result = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/assertion_bounds.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+/// Given deliberate widened tolerances, the independent bound comparison rejects them.
+#[test]
+fn assertion_bound_negative_controls() {
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/assertion_bounds.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
