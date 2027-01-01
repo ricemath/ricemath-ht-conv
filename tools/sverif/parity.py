@@ -9,6 +9,7 @@ import asyncio
 import csv
 import importlib.util
 import json
+import math
 import pathlib
 import re
 import struct
@@ -427,6 +428,16 @@ def uncertain_dispatch(
             )
 
 
+def native(value: float, width: int) -> float:
+    """Round an input to the language's actual floating argument type."""
+    if width == 64:
+        return value
+    try:
+        return struct.unpack("f", struct.pack("f", value))[0]
+    except OverflowError:
+        return math.copysign(math.inf, value)
+
+
 def exclude_fixtures(text: str, rows: list[dict]) -> str:
     """Keep successful input tuples disjoint from all rounded fixture inputs."""
     definitions = {r["name"]: r for r in rows}
@@ -440,7 +451,9 @@ def exclude_fixtures(text: str, rows: list[dict]) -> str:
         for row in reader:
             key = (row["function"], width)
             numbers = [float(row[f"a{i}"]) for i in range(1, 6) if row[f"a{i}"] != "-"]
-            fixtures.setdefault(key, set()).add(tuple(numbers))
+            fixtures.setdefault(key, set()).add(
+                tuple(native(x, width) for x in numbers)
+            )
     filtered = [text.splitlines()[0]]
     for line in text.splitlines()[1:]:
         cells = line.split("\t")
@@ -466,13 +479,7 @@ def exclude_fixtures(text: str, rows: list[dict]) -> str:
                 if s
             ]
             args = [values[i] for i in real]
-            if width == "32":
-                args = [
-                    struct.unpack("f", struct.pack("f", x))[0]
-                    if abs(x) < 3.4e38
-                    else float("inf")
-                    for x in args
-                ]
+            args = [native(x, int(width)) for x in args]
             if tuple(args) not in fixtures.get((name, int(width)), set()):
                 kept.append(cell)
                 valid += 1
