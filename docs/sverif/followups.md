@@ -18,6 +18,14 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   finite-or-error outcomes rather than the exact required result, flag or O bound.
   Include the admissible negative inclination angle and every uncertainty jump/slope case.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
+  Package execution repaired: the bound guards and row replay now run in native Rust.
+  `assertion_audit::reviewed_tests_need_no_external_executable` reruns all six
+  reported failures with empty PATH; each runs and passes. The unpacked package's
+  focused `tests/sverif.rs` and `tests/properties.rs` tests also pass. Generated
+  validation excerpts preserve the spec text omitted from the archive; originals
+  are compared when present, and the repository auditor rejects stale excerpts.
+  `tools/gate.d/21-sverif-assertion-bounds.sh` runs that auditor and its negative
+  controls during merge validation. No tolerance or data value changed.
   `mw-test --full tests/sverif.rs tests/properties.rs` passes the assertion inventory,
   widening negative controls and tighter gamma_n randomized checks. Checker complexity
   and optional-match access repaired: `ruff check --select C901

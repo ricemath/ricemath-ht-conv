@@ -1,0 +1,1 @@
+- Repair assertion-bound and extension-row tests in the unpacked package: use native Rust parsing and source guards without Python, preserve each row's k, epsilon and scale, and retain repository audit checks with generated spec validation excerpts. The six package failures now pass, including an empty-PATH regression; no numeric tolerance or library result changed.
