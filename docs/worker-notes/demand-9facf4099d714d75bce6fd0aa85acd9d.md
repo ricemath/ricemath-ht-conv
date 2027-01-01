@@ -1,0 +1,3 @@
+Plan: fix the uncertainty sum at src/fin.rs:619 and src/tube_bank.rs:594 via one private helper (skip zero terms, rescale by max |slope*dev| when sum is non-finite).
+Add focused tests, check the Rust parity test, and run only focused tests (no whole gate).
+- turn ~6: helper std_of_sum in src/uncertain.rs already rescales; fin/tube_bank call it. Checking tests + Ada line 219 compile error.
