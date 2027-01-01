@@ -42,7 +42,8 @@ def specs() -> dict[str, tuple[str, str]]:
     result = {}
     for module in MODULES:
         text = (ROOT / "spec" / (module + ".yaml")).read_text()
-        assert "formula:" in text and "range_note:" in text, module
+        assert "formula:" in text, module
+        assert "range_note:" in text, module
         names = re.search(r"^functions: \[(.*)\]$", text, re.MULTILINE)
         assert names is not None, module
         for name in names[1].split(","):
@@ -103,16 +104,15 @@ def continuous_regimes(name: str, text: str) -> list[str]:
         assert "assisting" in text
         assert "opposing" in text
         return ["assisting", "opposing"]
-    if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
-        assert "d_over_l" in text
-        return ["d/l=0", "d/l>0"]
-    return ["formula"]
+    return (
+        ["d/l=0", "d/l>0"]
+        if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]
+        else ["formula"]
+    )
 
 
 def classify(name: str, v: str, a: list[float]) -> str:
     """Classify exact caller inputs by the spec formula conditions, independently of Rust."""
-    if name in ["dittus_boelter_nusselt", "mixed_convection_nusselt"]:
-        return v
     if name == "zukauskas_cylinder_nusselt":
         i = sum(a[0] >= x for x in [40, 1000, 200000])
         return f"oracle-table:re{i}:pr{int(a[1] > 10)}"
@@ -127,7 +127,11 @@ def classify(name: str, v: str, a: list[float]) -> str:
             return v
         diagonal = (a[1] ** 2 + (a[0] / 2) ** 2) ** 0.5
         return v + (":diagonal" if 2 * (diagonal - 1) < a[0] - 1 else ":transverse")
-    return classify_continuous(name, a)
+    return (
+        v
+        if name in ["dittus_boelter_nusselt", "mixed_convection_nusselt"]
+        else classify_continuous(name, a)
+    )
 
 
 def classify_continuous(name: str, a: list[float]) -> str:
@@ -146,22 +150,25 @@ def classify_continuous(name: str, a: list[float]) -> str:
             return "gz=0"
         x = 1 / gz
         return "x<=0.005" if x <= 0.005 else "0.005<x<0.03" if x < 0.03 else "x>=0.03"
+    result = "formula"
     if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
-        return "d/l=0" if a[2] == 0 else "d/l>0"
-    return "formula"
+        result = "d/l=0" if a[2] == 0 else "d/l>0"
+    return result
 
 
 def seeds() -> list[tuple]:
     """Supply off-grid inputs on every side of the piecewise conditions, never output values."""
     result = []
     for re_ in [13.7, 173.1, 1731.0, 317311.0]:
-        for pr in [3.13, 23.17]:
-            result.append(("zukauskas_cylinder_nusselt", "-", [re_, pr, 1.731]))
+        result.extend(
+            ("zukauskas_cylinder_nusselt", "-", [re_, pr, 1.731])
+            for pr in [3.13, 23.17]
+        )
         for v in ["aligned", "staggered"]:
-            for pitch in [1.371, 2.371]:
-                result.append(
-                    ("zukauskas_tube_bank_nusselt", v, [re_, 3.13, 1.731, pitch])
-                )
+            result.extend(
+                ("zukauskas_tube_bank_nusselt", v, [re_, 3.13, 1.731, pitch])
+                for pitch in [1.371, 2.371]
+            )
     result.extend(continuous_seeds())
     return result
 
@@ -171,23 +178,30 @@ def continuous_seeds() -> list[tuple]:
     result = []
     for v in ["aligned", "staggered"]:
         result.append(("zukauskas_row_correction", v, [23.0]))
-        for n in range(1, 20):
-            result.append(("zukauskas_row_correction", v, [float(n)]))
+        result.extend(("zukauskas_row_correction", v, [float(n)]) for n in range(1, 20))
     for v, sl in [("aligned", 1.371), ("staggered", 0.731), ("staggered", 2.371)]:
         result.append(("tube_bank_max_velocity_ratio", v, [2.731, sl]))
-    for ra in [731.3, 3173.1, 17313.0]:
-        result.append(("hollands_horizontal_enclosure_nusselt", "-", [ra]))
-    for h in [1.371, 3.731]:
-        result.append(("catton_vertical_enclosure_nusselt", "-", [73131.0, 3.13, h]))
-    for ra in [731313.0, 73131313.0]:
-        result.append(("horizontal_plate_upper_hot_nusselt", "-", [ra]))
+    result.extend(
+        ("hollands_horizontal_enclosure_nusselt", "-", [ra])
+        for ra in [731.3, 3173.1, 17313.0]
+    )
+    result.extend(
+        ("catton_vertical_enclosure_nusselt", "-", [73131.0, 3.13, h])
+        for h in [1.371, 3.731]
+    )
+    result.extend(
+        ("horizontal_plate_upper_hot_nusselt", "-", [ra])
+        for ra in [731313.0, 73131313.0]
+    )
     for dl in [0.0, 0.000731, 0.00731, 0.0731, 0.1371]:
-        for name in [
-            "shah_entry_mean_nusselt_t",
-            "hausen_nusselt",
-            "vdi_laminar_mean_nusselt_t",
-        ]:
-            result.append((name, "-", [731.3, 3.13, dl]))
+        result.extend(
+            (name, "-", [731.3, 3.13, dl])
+            for name in [
+                "shah_entry_mean_nusselt_t",
+                "hausen_nusselt",
+                "vdi_laminar_mean_nusselt_t",
+            ]
+        )
     return result
 
 
@@ -216,7 +230,7 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
     for identity in inventory().splitlines():
         module, name, kind, branch, digest = identity.split("\t")
         complete = branch.endswith("complete set 1..19")
-        selected = select_points(fresh, candidates, keys, name, kind, branch)
+        selected = select_points(fresh, candidates, keys, (name, kind, branch))
         for v, point in selected:
             args = [mp.mpf(x) for x in point]
             if name == "zukauskas_row_correction":
@@ -255,9 +269,10 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
 
 
 def select_points(
-    fresh: object, candidates: list, keys: set, name: str, kind: str, branch: str
+    fresh: object, candidates: list, keys: set, identity: tuple[str, str, str]
 ) -> list:
     """Require unused points or prove the entire discrete domain is replayed."""
+    name, kind, branch = identity
     complete = branch.endswith("complete set 1..19")
     selected = []
     for n, v, a in candidates:

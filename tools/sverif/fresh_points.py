@@ -138,7 +138,7 @@ def _vdi(_name: str, a: list) -> object:
 def _shah_entry(_name: str, a: list) -> object:
     d = _D
     gz = a[0] * a[1] * a[2]
-    x = 1 / gz
+    x = _MP.inf if gz == 0 else 1 / gz
     if x <= d("0.005"):
         return d("1.615") * _MP.cbrt(gz) - d("0.7")
     if x < d("0.03"):

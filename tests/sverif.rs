@@ -2075,7 +2075,11 @@ fn spec_branch_matrix_replays_both_types() {
         .current_dir(root)
         .output()
         .expect("spec inventory");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let inventory = String::from_utf8(output.stdout).unwrap();
     let expected: std::collections::BTreeSet<_> = inventory.lines().collect();
     let text = std::fs::read_to_string(root.join("tests/sverif/generated/branches.tsv"))
@@ -2084,7 +2088,10 @@ fn spec_branch_matrix_replays_both_types() {
     for line in text.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 11, "{line}");
-        found.entry(fields[..5].join("\t")).or_default().push(fields);
+        found
+            .entry(fields[..5].join("\t"))
+            .or_default()
+            .push(fields);
     }
     let actual: std::collections::BTreeSet<_> = found.keys().map(String::as_str).collect();
     assert_eq!(actual, expected, "missing or stale spec branch/type");
@@ -2112,19 +2119,30 @@ fn spec_branch_matrix_replays_both_types() {
 /// Compare with the independently generated reference and the existing route budget.
 fn replay_branch<T: Float>(row: &[&str]) {
     let name = row[1];
-    let args: Vec<T> = row[8].split(',').filter(|s| !s.is_empty())
-        .map(|s| T::from_f64(common::num(s))).collect();
+    let args: Vec<T> = row[8]
+        .split(',')
+        .filter(|s| !s.is_empty())
+        .map(|s| T::from_f64(common::num(s)))
+        .collect();
     let oracle = common::num(row[9]);
     let scale = common::num(row[10]);
     let got = call::<T>(name, row[7], &args).unwrap().unwrap();
     let table = common::Table::read::<T>();
     let main_k = max_k(&table, name);
     let budgets = extension_budgets::<T>();
-    let k = if main_k > 0.0 { main_k } else {
+    let k = if main_k > 0.0 {
+        main_k
+    } else {
         budgets.get(name).copied().unwrap_or(16.0).min(64.0)
     };
-    assert!((got.value.to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
-        "{} {} {}: actual {:?}, oracle {oracle}, k {k}", row[1], row[2], row[3], got.value);
+    assert!(
+        (got.value.to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
+        "{} {} {}: actual {:?}, oracle {oracle}, k {k}",
+        row[1],
+        row[2],
+        row[3],
+        got.value
+    );
 }
 
 /// Given duplicate rounded inputs in any data layout, tuple exclusion must name the tuple.
@@ -2135,6 +2153,10 @@ fn fresh_tuple_exclusion_regressions() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("tuple exclusion checker");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert!(String::from_utf8_lossy(&output.stdout).contains("tuple exclusion cases passed"));
 }
