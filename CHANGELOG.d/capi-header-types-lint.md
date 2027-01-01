@@ -1,0 +1,1 @@
+- Repair the typed C header test under the C99 lint command: replace _Alignof with an offsetof alignment probe, pass the Rust crate version at runtime, and generate direct pointer assignments that pass macro lint. Add a regression check for C99 compilation without preprocessor definitions.

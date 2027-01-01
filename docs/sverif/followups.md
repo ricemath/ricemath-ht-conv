@@ -8,11 +8,32 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 
 ## F1: repository-local audits (grade B)
 
-- Complete the formula-branch-to-fresh-input matrix for D2.1-D2.19. Existing 398 independent
-  points replay and regenerate exactly, but branch completeness is not enumerated.
-- Establish D2.20 tuple exclusion against every generated extension/data file in both types.
-  The generator excludes main-fixture tuples; appended extension and new-family rows do
-  not pass through an exhaustive exclusion check.
+- Repaired the D2.1-D2.19 formula-branch replay inventory: `tests/sverif.rs::
+  spec_branch_matrix_replays_both_types` checks spec hashes, branch membership, both
+  types and independent 80-digit references in `tests/sverif/generated/branches.tsv`.
+  Exhausted row counts 1..19 are labelled `complete set`, counted and replayed in full;
+  rows >=20 have unused inputs. Zero-argument constants and the finite zero-length fin
+  branch are labelled and counted separately, never claimed as fresh inputs.
+  `python3 -I tools/sverif/fresh_points.py` regenerates both tables deterministically.
+  Package replay is repaired: `branch_and_tuple_replay_needs_no_external_tools`
+  runs both matrix and tuple tests with empty PATH. Spec-derived branch and argument
+  metadata is packaged with the tables; `python3 -I tools/sverif/check_replay.py`
+  checks it against current specs and retains regime and generator rejection checks
+  in the repository gate. Rust always checks inventory coverage and numerical replay.
+  For D2.23 every matrix f32 reference is rounded directly once from the 80-digit value
+  at exact f32 inputs, with nearest-even tie handling. This numerical replay does not
+  establish universal compliance of implementation arithmetic with D2.23; the existing
+  three arithmetic-policy probes remain unchanged. Zukauskas specs omit their tables;
+  `oracle-table` branch labels expose that limitation. The oracle regimes are covered,
+  but external table validation and missing spec details remain under D2.22 below.
+- Repaired D2.20 fixture/data tuple exclusion: all numerical files in both folders are
+  read and rounded for their caller type, including headerless, aggregate-fluid and
+  gradient-reference layouts. All appended rows use the same rejection path. Evidence:
+  `tests/sverif.rs::fresh_tuple_exclusion_regressions` replays the generated cases in
+  `tests/sverif/generated/tuple_cases.tsv` through the generator checker and requires
+  a rejection naming the tuple. Runtime matrix validation also rejects reused inputs.
+  The packaged Rust replay reads fixture/data files directly with generated argument
+  metadata and checks rounded aliases and unused control tuples without Python.
 - Map D3 endpoints, neighbouring floats, first-invalid arguments, table knots and limits
   to every relevant function and type. Existing probes pass, but some assert only
   finite-or-error outcomes rather than the exact required result, flag or O bound.
@@ -53,13 +74,30 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `bounds::richardson_zero_data_conflicts_with_positive_result_spec` still fails
   explicitly. Generated data/generator repair is outside this task's file list;
   no tolerance was widened. Details and the propagation derivation: `bounds.md`.
-- Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
-  names, counts, version and kind constants; it does not compile every header signature.
-- Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
-  cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
-  Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
-  error tests also pass, without establishing its full numerical parity. The wasm phase-change
-  surface omits the zero-argument constant; retain that explicit surface exclusion.
+- repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
+  assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
+  made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
+  struct, each `RM_HTCONV_` constant and the version; shown by
+  `cargo test -p ricemath-ht-conv-capi --test header_types` and the gate step
+  `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
+  `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
+  and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
+- D5.1-D5.16 C/Go/cgo parity infrastructure repaired in part: the shared direct-Rust
+  corpus and C consumer pass `mw-test capi/tests/parity.rs --full -p
+  ricemath-ht-conv-capi`; offered cgo functions pass `go test -C go -p 2 -tags
+  ricemath_capi -run TestRust -count=1 ./cgo`. Missing-function mutations pass in
+  C, pure Go, and cgo. Go unavailable-slope reason text is repaired, proved by
+  `TestRustUnavailableDetail` (failing first). F1 numerical/error/flag parity remains
+  open for pure Go: the strict `go/cmd/rust-parity` command exits 1; inputs, both
+  bit patterns, causes, and remaining coverage limits are in [parity.md](parity.md).
+  Standalone Go corpus access is repaired: `TestRustParityAudit` and
+  `TestRustMissingFunction` use a generator-produced gzip copy inside the module,
+  also consumed by cgo. `shared_rust_bits_and_missing_function` checks its decompressed
+  bytes against the shared Rust corpus before running C comparisons. The standalone
+  tests keep checking rows when the parent repository is absent.
+  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
+  pyo3, complete gradients and exhaustive reachable-error coverage remain open.
+  The wasm zero-argument-constant exclusion remains; no other finding is changed.
 - repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
   batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`

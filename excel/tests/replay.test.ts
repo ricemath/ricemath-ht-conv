@@ -12,7 +12,14 @@ const wasm = process.env.RICEMATH_HT_CONV_WASM;
 assert.ok(wasm, "RICEMATH_HT_CONV_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
-const members = Object.keys(wrapper.f64).filter((name: string): boolean => name !== "call");
+const allMembers = Object.keys(wrapper.f64).filter((name: string): boolean => name !== "call");
+// The `F32` and `Ratio` forms come from a generated table of the wasm package. The add-in calls the
+// plain function with numbers of a sheet: a cell has no `bigint` and no single precision number, so
+// a form has no custom function. A form is a member whose plain name is also a member.
+const isForm = (name: string): boolean =>
+  /(F32|Ratio)$/.test(name) && allMembers.includes(name.replace(/(F32|Ratio)$/, ""));
+const members = allMembers.filter((name: string): boolean => !isForm(name));
+const forms = allMembers.filter(isForm);
 const functionSource = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 const customIds = [...functionSource.matchAll(/@customfunction (\w+)/g)].map(
   (match): string => match[1] ?? "",
@@ -34,6 +41,8 @@ function checkCoverage(exports: object): void {
   assert.equal(customIds.length, members.length);
 }
 checkCoverage(functions);
+assert.ok(forms.length > 0);
+assert.equal(allMembers.length, members.length + forms.length);
 
 await test("Given a missing custom function, when coverage runs, then it names the wrapper member", (): void => {
   for (const member of members) {

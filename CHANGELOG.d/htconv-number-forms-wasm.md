@@ -1,0 +1,1 @@
+- JavaScript package: each function with real inputs gets `nameF32` (inputs rounded with `Math.fround`) and `nameRatio` (inputs as `bigint` or `{ num, den }`). `tools/wasm/gen_number_forms.py` writes the table from `docs/number-forms.tsv`.
