@@ -177,7 +177,7 @@ def continuous_seeds() -> list[tuple]:
     """Generate geometry, enclosure and entry-length inputs off the existing grids."""
     result = []
     for v in ["aligned", "staggered"]:
-        result.append(("zukauskas_row_correction", v, [23.0]))
+        result.append(("zukauskas_row_correction", v, [731.0]))
         result.extend(("zukauskas_row_correction", v, [float(n)]) for n in range(1, 20))
     for v, sl in [("aligned", 1.371), ("staggered", 0.731), ("staggered", 2.371)]:
         result.append(("tube_bank_max_velocity_ratio", v, [2.731, sl]))
