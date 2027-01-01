@@ -56,7 +56,7 @@ class Meas:
         return math.sqrt(max(self.covariance(self), 0.0))
 
     def _combine(self, other: "Meas | float", sign: float) -> "Meas":
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         if isinstance(other, Meas):
             for k, c in other.terms.items():
                 terms[k] = terms.get(k, 0.0) + sign * c
