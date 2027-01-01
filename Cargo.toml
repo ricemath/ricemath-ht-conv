@@ -27,7 +27,7 @@ include = [
     # compiler, so the package leaves them out. tools/gate.sh still runs them in the repository.
     "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_gate.rs", "!/tests/ada_user_page.rs",
     "!/tests/check_fn_docs.rs", "!/tests/check_lints.rs", "!/tests/cobol_uncertain.rs",
-    "!/tests/htconv_uncertainty_docs.rs", "!/tests/plain_api_unchanged.rs", "!/tests/python_number_forms.rs",
+    "!/tests/htconv_uncertainty_docs.rs", "!/tests/plain_api_unchanged.rs",
     "!/tests/repo_doc_links.rs", "!/tests/uncertainty_scope_doc.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/wheels_manylinux.rs",
     "!/tests/bibliography/**",
