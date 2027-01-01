@@ -47,22 +47,6 @@ pub fn seban_shimazaki_nusselt_ratio(pe: impl ExactNumber) -> Result<Estimate<f6
     super::seban_shimazaki_nusselt(number::real(pe, "pe")?)
 }
 
-/// [`skupinski_nusselt`](super::skupinski_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn skupinski_nusselt_ratio(pe: impl ExactNumber) -> Result<Estimate<f64>, Error> {
-    super::skupinski_nusselt(number::real(pe, "pe")?)
-}
-
-/// [`lyon_nusselt`](super::lyon_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn lyon_nusselt_ratio(pe: impl ExactNumber) -> Result<Estimate<f64>, Error> {
-    super::lyon_nusselt(number::real(pe, "pe")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -92,20 +76,6 @@ mod tests {
     fn seban_shimazaki_nusselt_forms() {
         assert_eq!(seban_shimazaki_nusselt_ratio(1_000_i64), super::super::seban_shimazaki_nusselt(1_000.0));
         let big = seban_shimazaki_nusselt_ratio(9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("pe")));
-    }
-
-    #[test]
-    fn skupinski_nusselt_forms() {
-        assert_eq!(skupinski_nusselt_ratio(1_000_i64), super::super::skupinski_nusselt(1_000.0));
-        let big = skupinski_nusselt_ratio(9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("pe")));
-    }
-
-    #[test]
-    fn lyon_nusselt_forms() {
-        assert_eq!(lyon_nusselt_ratio(1_000_i64), super::super::lyon_nusselt(1_000.0));
-        let big = lyon_nusselt_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("pe")));
     }
 }

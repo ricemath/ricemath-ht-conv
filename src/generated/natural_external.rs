@@ -48,53 +48,6 @@ pub fn churchill_sphere_natural_nusselt_ratio(
     super::churchill_sphere_natural_nusselt(number::real(ra, "ra")?, number::real(pr, "pr")?)
 }
 
-/// [`mixed_convection_nusselt`](super::mixed_convection_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mixed_convection_nusselt_ratio(
-    nu_forced: impl ExactNumber,
-    nu_natural: impl ExactNumber,
-    exponent: impl ExactNumber,
-    assisting: bool,
-) -> Result<Estimate<f64>, Error> {
-    super::mixed_convection_nusselt(number::real(nu_forced, "nu_forced")?, number::real(nu_natural, "nu_natural")?, number::real(exponent, "exponent")?, assisting)
-}
-
-/// [`richardson_number`](super::richardson_number) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn richardson_number_ratio(
-    gr: impl ExactNumber,
-    re: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::richardson_number(number::real(gr, "gr")?, number::real(re, "re")?)
-}
-
-/// [`popiel_churchill_vertical_cylinder_nusselt`](super::popiel_churchill_vertical_cylinder_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn popiel_churchill_vertical_cylinder_nusselt_ratio(
-    ra: impl ExactNumber,
-    pr: impl ExactNumber,
-    l_over_d: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::popiel_churchill_vertical_cylinder_nusselt(number::real(ra, "ra")?, number::real(pr, "pr")?, number::real(l_over_d, "l_over_d")?)
-}
-
-/// [`kuehn_goldstein_horizontal_cylinder_nusselt`](super::kuehn_goldstein_horizontal_cylinder_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn kuehn_goldstein_horizontal_cylinder_nusselt_ratio(
-    ra: impl ExactNumber,
-    pr: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::kuehn_goldstein_horizontal_cylinder_nusselt(number::real(ra, "ra")?, number::real(pr, "pr")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,34 +77,6 @@ mod tests {
     fn churchill_sphere_natural_nusselt_forms() {
         assert_eq!(churchill_sphere_natural_nusselt_ratio(1_000_000_i64, (7, 10)), super::super::churchill_sphere_natural_nusselt(1_000_000.0, 0.7));
         let big = churchill_sphere_natural_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10));
-        assert_eq!(big.err(), Some(number::refused("ra")));
-    }
-
-    #[test]
-    fn mixed_convection_nusselt_forms() {
-        assert_eq!(mixed_convection_nusselt_ratio(10_i64, 5_i64, 3_i64, true), super::super::mixed_convection_nusselt(10.0, 5.0, 3.0, true));
-        let big = mixed_convection_nusselt_ratio(9_007_199_254_740_993_i64, 5_i64, 3_i64, true);
-        assert_eq!(big.err(), Some(number::refused("nu_forced")));
-    }
-
-    #[test]
-    fn richardson_number_forms() {
-        assert_eq!(richardson_number_ratio(1_000_000_i64, 1_000_i64), super::super::richardson_number(1_000_000.0, 1_000.0));
-        let big = richardson_number_ratio(9_007_199_254_740_993_i64, 1_000_i64);
-        assert_eq!(big.err(), Some(number::refused("gr")));
-    }
-
-    #[test]
-    fn popiel_churchill_vertical_cylinder_nusselt_forms() {
-        assert_eq!(popiel_churchill_vertical_cylinder_nusselt_ratio(1_000_000_i64, (7, 10), 10_i64), super::super::popiel_churchill_vertical_cylinder_nusselt(1_000_000.0, 0.7, 10.0));
-        let big = popiel_churchill_vertical_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10), 10_i64);
-        assert_eq!(big.err(), Some(number::refused("ra")));
-    }
-
-    #[test]
-    fn kuehn_goldstein_horizontal_cylinder_nusselt_forms() {
-        assert_eq!(kuehn_goldstein_horizontal_cylinder_nusselt_ratio(1_000_000_000_i64, (7, 10)), super::super::kuehn_goldstein_horizontal_cylinder_nusselt(1_000_000_000.0, 0.7));
-        let big = kuehn_goldstein_horizontal_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10));
         assert_eq!(big.err(), Some(number::refused("ra")));
     }
 }

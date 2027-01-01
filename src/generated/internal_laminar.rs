@@ -41,49 +41,6 @@ pub fn vdi_laminar_mean_nusselt_t_ratio(
     super::vdi_laminar_mean_nusselt_t(number::real(re, "re")?, number::real(pr, "pr")?, number::real(d_over_l, "d_over_l")?)
 }
 
-/// [`shah_entry_mean_nusselt_t`](super::shah_entry_mean_nusselt_t) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn shah_entry_mean_nusselt_t_ratio(
-    re: impl ExactNumber,
-    pr: impl ExactNumber,
-    d_over_l: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::shah_entry_mean_nusselt_t(number::real(re, "re")?, number::real(pr, "pr")?, number::real(d_over_l, "d_over_l")?)
-}
-
-/// [`shah_london_rectangular_nusselt_t`](super::shah_london_rectangular_nusselt_t) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn shah_london_rectangular_nusselt_t_ratio(
-    aspect: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::shah_london_rectangular_nusselt_t(number::real(aspect, "aspect")?)
-}
-
-/// [`shah_london_rectangular_nusselt_h1`](super::shah_london_rectangular_nusselt_h1) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn shah_london_rectangular_nusselt_h1_ratio(
-    aspect: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::shah_london_rectangular_nusselt_h1(number::real(aspect, "aspect")?)
-}
-
-/// [`rectangular_hydraulic_diameter`](super::rectangular_hydraulic_diameter) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn rectangular_hydraulic_diameter_ratio(
-    width: impl ExactNumber,
-    height: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::rectangular_hydraulic_diameter(number::real(width, "width")?, number::real(height, "height")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,33 +64,5 @@ mod tests {
         assert_eq!(vdi_laminar_mean_nusselt_t_ratio(1_000_i64, 7_i64, (1, 14)), super::super::vdi_laminar_mean_nusselt_t(1_000.0, 7.0, 0.071_428_571_428_571_42));
         let big = vdi_laminar_mean_nusselt_t_ratio(9_007_199_254_740_993_i64, 7_i64, (1, 14));
         assert_eq!(big.err(), Some(number::refused("re")));
-    }
-
-    #[test]
-    fn shah_entry_mean_nusselt_t_forms() {
-        assert_eq!(shah_entry_mean_nusselt_t_ratio(1_000_i64, 7_i64, 0_i64), super::super::shah_entry_mean_nusselt_t(1_000.0, 7.0, 0.0));
-        let big = shah_entry_mean_nusselt_t_ratio(9_007_199_254_740_993_i64, 7_i64, 0_i64);
-        assert_eq!(big.err(), Some(number::refused("re")));
-    }
-
-    #[test]
-    fn shah_london_rectangular_nusselt_t_forms() {
-        assert_eq!(shah_london_rectangular_nusselt_t_ratio(1_i64), super::super::shah_london_rectangular_nusselt_t(1.0));
-        let big = shah_london_rectangular_nusselt_t_ratio(9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("aspect")));
-    }
-
-    #[test]
-    fn shah_london_rectangular_nusselt_h1_forms() {
-        assert_eq!(shah_london_rectangular_nusselt_h1_ratio(1_i64), super::super::shah_london_rectangular_nusselt_h1(1.0));
-        let big = shah_london_rectangular_nusselt_h1_ratio(9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("aspect")));
-    }
-
-    #[test]
-    fn rectangular_hydraulic_diameter_forms() {
-        assert_eq!(rectangular_hydraulic_diameter_ratio(2_i64, 2_i64), super::super::rectangular_hydraulic_diameter(2.0, 2.0));
-        let big = rectangular_hydraulic_diameter_ratio(9_007_199_254_740_993_i64, 2_i64);
-        assert_eq!(big.err(), Some(number::refused("width")));
     }
 }

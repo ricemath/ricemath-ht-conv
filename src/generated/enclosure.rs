@@ -37,18 +37,6 @@ pub fn catton_vertical_enclosure_nusselt_ratio(
     super::catton_vertical_enclosure_nusselt(number::real(ra, "ra")?, number::real(pr, "pr")?, number::real(h_over_l, "h_over_l")?)
 }
 
-/// [`macgregor_emery_vertical_enclosure_nusselt`](super::macgregor_emery_vertical_enclosure_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn macgregor_emery_vertical_enclosure_nusselt_ratio(
-    ra: impl ExactNumber,
-    pr: impl ExactNumber,
-    h_over_l: impl ExactNumber,
-) -> Result<Estimate<f64>, Error> {
-    super::macgregor_emery_vertical_enclosure_nusselt(number::real(ra, "ra")?, number::real(pr, "pr")?, number::real(h_over_l, "h_over_l")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,13 +59,6 @@ mod tests {
     fn catton_vertical_enclosure_nusselt_forms() {
         assert_eq!(catton_vertical_enclosure_nusselt_ratio(1_000_000_i64, (7, 10), 5_i64), super::super::catton_vertical_enclosure_nusselt(1_000_000.0, 0.7, 5.0));
         let big = catton_vertical_enclosure_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10), 5_i64);
-        assert_eq!(big.err(), Some(number::refused("ra")));
-    }
-
-    #[test]
-    fn macgregor_emery_vertical_enclosure_nusselt_forms() {
-        assert_eq!(macgregor_emery_vertical_enclosure_nusselt_ratio(1_000_000_i64, 7_i64, 20_i64), super::super::macgregor_emery_vertical_enclosure_nusselt(1_000_000.0, 7.0, 20.0));
-        let big = macgregor_emery_vertical_enclosure_nusselt_ratio(9_007_199_254_740_993_i64, 7_i64, 20_i64);
         assert_eq!(big.err(), Some(number::refused("ra")));
     }
 }

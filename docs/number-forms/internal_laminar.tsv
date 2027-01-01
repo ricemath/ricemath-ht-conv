@@ -1,8 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-hausen_nusselt	yes	native	yes	rounded	yes		1000.0_f64, 1.0, 0.0	
-sieder_tate_laminar_nusselt	yes	native	yes	rounded	yes		1000.0_f64, 1.0, 0.008, 1.0	
-vdi_laminar_mean_nusselt_t	yes	native	yes	rounded	yes		1000.0_f64, 7.0, 1.0 / 14.0	
-shah_entry_mean_nusselt_t	yes	native	yes	rounded	yes		1000.0_f64, 7.0, 0.0	
-shah_london_rectangular_nusselt_t	yes	native	yes	rounded	yes		1.0_f64	
-shah_london_rectangular_nusselt_h1	yes	native	yes	rounded	yes		1.0_f64	
-rectangular_hydraulic_diameter	yes	native	yes	rounded	yes		2.0_f64, 2.0	
+hausen_nusselt	yes	native	-	rounded	yes		1000.0_f64, 1.0, 0.0	?
+sieder_tate_laminar_nusselt	yes	native	-	rounded	yes		1000.0_f64, 1.0, 0.008, 1.0	?
+vdi_laminar_mean_nusselt_t	yes	native	-	rounded	yes		1000.0_f64, 7.0, 1.0 / 14.0	?
