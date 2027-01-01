@@ -3,10 +3,21 @@
 use std::path::Path;
 use std::process::Command;
 
+/// Repository checks do not run in the crate archive, which has no site or tools.
+fn repository_root() -> Option<&'static Path> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(".git").exists() && !root.join("tools").is_dir() {
+        return None;
+    }
+    Some(root)
+}
+
 #[test]
 fn checker_rejects_missing_empty_copied_and_repeated_texts() {
     // Given invalid texts, when the checker self-test runs, then each fault is detected.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Some(root) = repository_root() else {
+        return;
+    };
     let output = Command::new("python3")
         .args(["-I", "-c"])
         .arg("import runpy; runpy.run_path('tools/check_plain_words.py')['self_test']()")
@@ -24,7 +35,9 @@ fn checker_rejects_missing_empty_copied_and_repeated_texts() {
 #[test]
 fn function_pages_have_plain_word_texts() {
     // Given the function pages, when the checker runs, then no text is missing or copied.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Some(root) = repository_root() else {
+        return;
+    };
     let output = Command::new("python3")
         .args(["-I", "tools/check_plain_words.py"])
         .current_dir(root)
@@ -42,7 +55,9 @@ fn function_pages_have_plain_word_texts() {
 #[test]
 fn scaled_text_is_short_and_the_gate_runs_the_checker() {
     // Given the scaled page, when its text and gate part are read, then the required form holds.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Some(root) = repository_root() else {
+        return;
+    };
     let page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-1.md")).unwrap();
     assert_eq!(page.matches("### ").count(), 1);
     assert!(page.contains("### scaled\n"));
