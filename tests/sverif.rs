@@ -120,8 +120,9 @@ fn call_more<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
             kuehn_goldstein_horizontal_cylinder_nusselt(a[0], a[1])
         }
         "zukauskas_row_correction" => {
-            let rows = (0..=20_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
-            zukauskas_row_correction(layout(v), rows.unwrap_or(0))
+            let text = a[0].to_f64().to_string();
+            let rows = text.parse::<u32>().unwrap_or(0);
+            zukauskas_row_correction(layout(v), rows)
         }
         _ => return None,
     })
@@ -1321,8 +1322,12 @@ fn fresh_uncertainty_f32() {
 }
 
 #[test]
-fn fresh_points_cover_new_families() {
-    let names: std::collections::BTreeSet<String> = points().into_iter().map(|p| p.name).collect();
+fn independent_points_cover_new_families() {
+    let names: std::collections::BTreeSet<String> = points()
+        .into_iter()
+        .chain(read_points("complete_points.tsv"))
+        .map(|p| p.name)
+        .collect();
     for want in [
         "straight_fin_efficiency_adiabatic_tip",
         "straight_fin_efficiency_convective_tip",
@@ -1343,7 +1348,7 @@ fn fresh_points_cover_new_families() {
         "condensate_flow_per_width",
         "film_reynolds_number",
     ] {
-        assert!(names.contains(want), "no fresh point for {want}");
+        assert!(names.contains(want), "no independent point for {want}");
     }
 }
 
@@ -2116,4 +2121,43 @@ fn spec_branch_matrix_is_complete() {
     replay_points::<f32>(read_points("fresh_points.tsv"));
     replay_points::<f64>(read_points("complete_points.tsv"));
     replay_points::<f32>(read_points("complete_points.tsv"));
+}
+
+/// D2.23: coefficient correlations use the independently rounded 80-digit reference.
+#[test]
+fn branch_coefficients_f32_round_once() {
+    let matrix = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/branches.tsv"
+    ))
+    .unwrap();
+    let names: std::collections::BTreeSet<&str> = matrix
+        .lines()
+        .skip(2)
+        .map(|line| line.split('\t').nth(2).unwrap())
+        .collect();
+    let mut failures = Vec::new();
+    for p in points()
+        .into_iter()
+        .chain(read_points("complete_points.tsv"))
+    {
+        // Colebrook is an iterative general algorithm, evaluated in the caller type.
+        if !names.contains(p.name.as_str()) || p.name == "colebrook_friction_factor" {
+            continue;
+        }
+        let a: Vec<f32> = p
+            .args
+            .iter()
+            .map(|&v| <f32 as Float>::from_f64(v))
+            .collect();
+        let got = call::<f32>(&p.name, &p.variant, &a).unwrap().unwrap().value;
+        let expected = <f32 as Float>::from_f64(p.o_f32);
+        if got.to_bits() != expected.to_bits() {
+            failures.push(format!(
+                "{} {:?}: got {got:?}, round-once {expected:?}",
+                p.name, p.args
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

@@ -397,7 +397,7 @@ def _straight_pin_rows(mp: Dyn, add: Dyn) -> None:
     for k, ml in enumerate([0.0, *_FIN_ML]):
         ml32 = to_f32(ml)
         add("straight_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
-        if k % 2 == 0:
+        if k % 2 == 0 or k == 1:
             add("pin_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
         for b in (_FIN_B[1 + k % 4],):
             b32 = to_f32(b)
