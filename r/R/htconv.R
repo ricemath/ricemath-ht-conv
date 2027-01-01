@@ -930,3 +930,7 @@ annular_fin_efficiency_convective_tip_f32 <- function(inner_mr, outer_mr, tip_pa
   .htconv_invoke("annular_fin_efficiency_convective_tip", list(inner_mr, outer_mr, tip_parameter), TRUE)
 }
 
+
+zuber_large_plate_constant <- function() {
+  .Call("ricemath_htconv_zuber_large_plate_constant", PACKAGE = "ricemath.htconv")
+}
