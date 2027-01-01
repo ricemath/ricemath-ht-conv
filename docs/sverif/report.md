@@ -984,4 +984,27 @@ The lowest grade of open findings is **B** (F1, including its evidence limits).
 D7.7 and acceptance criterion 3 require the factory merge gate. The worker rule
 prohibits that command here; neither a gate pass nor GATE GREEN is claimed.
 
-SVERIF: B 2027-01-01 de30ba3ae459a6bbc96c23d639e1d5d309b5117c
+### Retained review recheck (2027-01-01)
+
+Declared base: `35026c55b55ee4537abae07cb1f526dd3645dc3a`.
+The earlier command evidence above remains historical evidence from its stated checkout.
+This continuation checks the two retained review findings against the declared base:
+
+- `git diff --exit-code 35026c55b55ee4537abae07cb1f526dd3645dc3a --
+  .github/workflows/gate-prerequisites.mjs` exits **0**. The workflow prerequisite
+  test file already equals its base text; no workflow change or timeout relaxation
+  is needed or made.
+- `nice -n 10 node --test --test-name-pattern='CI JDK installer selects all runner platforms'
+  .github/workflows/gate-prerequisites.mjs` exits **0**, one test passes.
+- `nice -n 10 node --test .github/workflows/gate-prerequisites.mjs` exits **0**,
+  **90 passed, zero failed, zero skipped**, including test 88, the offline JDK
+  platform/checksum regression. The complete prerequisite file takes 9.14 seconds.
+  The previously reported null exit status does not recur in either invocation;
+  these passes do not establish the cause of that earlier failure.
+
+The prerequisite gate step passes on the restored base version. The complete gate
+remains for factory merge validation under the session rule. D7.7 is still pending
+that gate, and no GATE GREEN is claimed. The open F1 findings and evidence limits
+retain grade B; the closed F2–F5 findings retain their stated scope.
+
+SVERIF: B 2027-01-01 35026c55b55ee4537abae07cb1f526dd3645dc3a

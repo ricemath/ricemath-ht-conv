@@ -1,7 +1,7 @@
 # Open verification work after the independent R5 recheck
 
-Date: 2027-01-01. Assigned base: de30ba3ae459a6bbc96c23d639e1d5d309b5117c.
-The checked checkout also includes endpoint repair f9d2d11b9bd9c76c02a43fbeea9b2e415502e0f9.
+Date: 2027-01-01. Current declared base: 35026c55b55ee4537abae07cb1f526dd3645dc3a.
+The earlier R5 recheck evidence identifies its own checkout in the report.
 Current grade: **B**. F1 remains open, including its evidence limits. F2–F5 are
 closed for their reported defects with rerun evidence. The authoritative table,
 commands and finding dispositions are in
@@ -78,3 +78,8 @@ checks pass except the two explicit known-failure reproductions above; no gate p
 is claimed. Full platform/build/allocation checks under D7.5 and gate completion
 under D7.8 remain for factory validation. This pending test run is not unfinished
 report-writing work and does not change the B grade.
+
+The retained prerequisite failure was rechecked: all 90 tests in
+`.github/workflows/gate-prerequisites.mjs` pass, including the offline JDK installer
+regression. That file equals its declared base text. This focused gate-step pass
+does not replace the required factory gate result.
