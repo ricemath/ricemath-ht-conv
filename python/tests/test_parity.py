@@ -12,7 +12,7 @@ import struct
 from types import ModuleType
 
 import pytest
-from pyrmathhtconv import _errors, _functions
+from pyrmathhtconv import FUNCTIONS, _errors, _functions
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests/sverif/generated/rust_parity.tsv"
@@ -34,14 +34,10 @@ KIND = {"invalid": "invalid_input"}  # corpus name -> C kind name
 FIXED = {"heat_flow", "layout", "rows", "assisting"}
 
 
-def load_pyo3() -> ModuleType | None:
-    """Load the built pyo3 module; it is required when RICEMATH_HT_CONV_REQUIRE_PYO3 is set."""
+def load_pyo3() -> ModuleType:
+    """Load the built pyo3 module; both layers are required for parity verification."""
     path = os.environ.get("RICEMATH_HT_CONV_PYO3", str(DEFAULT))
-    if not pathlib.Path(path).exists():
-        assert not os.environ.get("RICEMATH_HT_CONV_REQUIRE_PYO3"), (
-            "pyo3 module missing"
-        )
-        return None
+    assert pathlib.Path(path).is_file(), "pyo3 module missing; build python/pyo3 first"
     name = "pyrmathhtconv._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
@@ -56,19 +52,19 @@ def read_corpus() -> dict[str, list[list[str]]]:
     rows = {}
     for line in CORPUS.read_text().splitlines()[1:]:
         key, *cases = line.split("\t")
+        assert key not in rows, f"duplicate corpus group: {key}"
+        assert cases, f"empty corpus group: {key}"
         rows[key] = [c.split("|") for c in cases]
     return rows
 
 
 ROWS = read_corpus()
-LAYERS = {"ctypes": _functions}
 PYO3 = load_pyo3()
-if PYO3 is not None:
-    LAYERS["pyo3"] = PYO3
+LAYERS = {"ctypes": _functions, "pyo3": PYO3}
 # Corpus names that no Python layer offers as a function (docs/sverif/parity-wasm-python.md).
 EXCLUDED_SUFFIX = ("_batch", "_u", "_propagate")
 EXCLUDED_NAMES: set[str] = set()
-OFFERED = set(_functions.FUNCTIONS)
+OFFERED = set(FUNCTIONS)
 
 
 def number(bits: str) -> float:
@@ -108,9 +104,7 @@ def test_each_offered_function_has_rows_and_each_absence_is_listed() -> None:
 @pytest.mark.parametrize("layer", sorted(LAYERS))
 @pytest.mark.parametrize("name", sorted(OFFERED))
 @pytest.mark.parametrize("width", ["64", "32"])
-def test_results_equal_rust_bits_errors_and_flags(
-    layer: str, name: str, width: str
-) -> None:
+def test_results_equal_rust_bits_errors_and_flags(layer: str, name: str, width: str) -> None:
     """Given the Rust rows, when a layer runs the same inputs, then bits, error and flag agree."""
     module = LAYERS[layer]
     function = getattr(module, name + ("_f32" if width == "32" else ""))
@@ -120,7 +114,7 @@ def test_results_equal_rust_bits_errors_and_flags(
             estimate = function(*arguments(name, args))
         except (
             _errors.HtconvError,
-            getattr(PYO3, "HtconvError", _errors.HtconvError),
+            PYO3.HtconvError,
         ) as error:
             got = (
                 error.kind_name,
