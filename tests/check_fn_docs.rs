@@ -390,3 +390,105 @@ fn documented_examples_compile_and_run() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[test]
+fn generic_bounds_and_callback_names_are_not_arguments() {
+    let source = "\
+/// `callback` receives a byte.
+/// # Usage
+/// # Examples
+/// # See also
+pub fn callback<T: Copy, U: Copy>(callback: fn(inner: T) -> U) {}
+";
+    let Some((ok, out)) = check(&scratch("nested-signature", source)) else {
+        return;
+    };
+    assert!(ok, "{out}");
+    let source = source.replace("/// `callback` receives a byte.", "/// Receives a byte.");
+    let Some((ok, out)) = check(&scratch("nested-missing", &source)) else {
+        return;
+    };
+    assert!(!ok, "{out}");
+    assert!(out.contains("argument `callback`"), "{out}");
+}
+
+#[test]
+fn property_temperature_phrasings_require_documentation() {
+    for (index, note) in [
+        "properties evaluated at the bulk temperature",
+        "fluid properties are taken at wall temperature",
+        "properties at the mean film temperature",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let root = scratch(&format!("location-phrasing-{index}"), FULL);
+        std::fs::create_dir_all(root.join("spec")).unwrap();
+        std::fs::write(
+            root.join("spec/lib.yaml"),
+            format!("module: lib\nrange_note: \"{note}\"\n"),
+        )
+        .unwrap();
+        let Some((ok, out)) = check(&root) else {
+            return;
+        };
+        assert!(!ok, "accepted {note}: {out}");
+        assert!(out.contains("property location"), "{out}");
+    }
+}
+
+#[test]
+fn main_fixture_metadata_is_checked_too() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let original = std::fs::read_to_string(root.join("tests/fixtures/values.tsv")).unwrap();
+    let copy = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("main-header-{}.tsv", std::process::id()));
+    std::fs::write(&copy, &original).unwrap();
+    let run = || {
+        Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/check_fixtures.py"))
+            .arg(&copy)
+            .output()
+            .unwrap()
+    };
+    let out = run();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    for (field, replacement) in [
+        ("gen_fixtures.py 1.0", "gen_fixtures.py unknown"),
+        ("mpmath 1.4.1", "mpmath unknown"),
+        ("at 70 digits", "at unknown precision"),
+    ] {
+        std::fs::write(&copy, original.replace(field, replacement)).unwrap();
+        let out = run();
+        assert!(!out.status.success(), "accepted missing {field}");
+        assert!(String::from_utf8_lossy(&out.stderr).contains("header"));
+    }
+}
+
+#[test]
+fn every_new_family_rejects_a_removed_generator_line() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for relative in [
+        "tests/data/fin/fin.tsv",
+        "tests/data/fin/annular_fin.tsv",
+        "tests/data/fin/bessel_mod.tsv",
+        "tests/data/phase_change/phase_change.tsv",
+        "tests/data/uncertain_reference.tsv",
+    ] {
+        let original = std::fs::read_to_string(root.join(relative)).unwrap();
+        let copy = Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("removed-{}-{}", std::process::id(), relative.replace('/', "-")));
+        std::fs::write(&copy, original.split_once('\n').unwrap().1).unwrap();
+        let out = Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/check_fixtures.py"))
+            .arg(&copy)
+            .output()
+            .unwrap();
+        assert!(!out.status.success(), "accepted {relative} without its generator");
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains(copy.file_name().unwrap().to_str().unwrap()), "{error}");
+        assert!(error.contains("header missing generator"), "{error}");
+    }
+}
