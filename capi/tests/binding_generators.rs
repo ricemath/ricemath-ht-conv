@@ -39,11 +39,12 @@ with TemporaryDirectory() as temporary:
     root = Path(temporary)
     native = root / 'python/pyo3/src'
     native.mkdir(parents=True)
-    (native / 'keep.rs').write_text('rm_htconv_example_ratio rm_htconv_example_i64')
+    (native / 'keep.rs').write_text('rm_htconv_example rm_htconv_example_ratio rm_htconv_example_i64 rm_htconv_example_u rm_htconv_standalone_ratio')
     (root / 'python/wrapper.py').write_text('def example(): pass')
     names = checker['names'](root, 'python')
     assert 'example' in names
     assert 'exampleratio' not in names and 'examplei64' not in names
+    assert 'exampleu' in names and 'standaloneratio' in names
 print('deferred forms omitted; unknown types, orphan forms and linker-only names rejected')
 ",
         ])
