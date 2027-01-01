@@ -56,7 +56,12 @@ def example(name: str) -> list[object]:
     if not text:
         return []
     return [
-        replacements[v.strip()] if v.strip() in replacements else float(v) for v in text.split(",")
+        replacements[v.strip()]
+        if v.strip() in replacements
+        else float(Fraction(v.split("/")[0].strip()) / Fraction(v.split("/")[1].strip()))
+        if "/" in v
+        else float(v)
+        for v in text.split(",")
     ]
 
 
@@ -156,6 +161,6 @@ def test_numpy_is_optional_and_dispatch_is_native() -> None:
 
 def test_ratio_is_not_preconverted_to_float() -> None:
     """Given a fractional ratio, when called, then the C ratio entry receives exact components."""
-    with patch.object(_numbers, "_native_ratio", wraps=_numbers._native_ratio) as native:
+    with patch.object(_numbers, "ratio_call", wraps=_numbers.ratio_call) as native:
         ht.petukhov_friction_factor(Fraction(200000, 2))
         native.assert_called_once_with("petukhov_friction_factor", [Fraction(100000)])

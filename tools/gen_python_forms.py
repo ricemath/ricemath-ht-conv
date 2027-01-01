@@ -57,8 +57,15 @@ def generate() -> str:
                     ]
                     lines.append("        ),")
             lines.append("    ),")
-        if native:
-            lines += [f"    # {name}_ratio", f"    # {name}_i64"]
+    lines += ["}", "", "# Native entry names for the exact-input dispatcher.", "NATIVE = {"]
+    for name in names:
+        if re.search(rf"\brm_htconv_{name}_ratio\(", header):
+            lines += [
+                f'    "{name}": (',
+                f'        "rm_htconv_{name}_ratio",',
+                f'        "rm_htconv_{name}_i64",',
+                "    ),",
+            ]
     lines += ["}", ""]
     return "\n".join(lines)
 

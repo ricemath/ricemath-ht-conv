@@ -12,6 +12,7 @@ from typing import Any
 from ._errors import check
 from ._functions import FUNCTIONS, RANGES, Estimate
 from ._native import LIB, PROTOTYPES, ErrorDetail, NativeEstimate
+from ._number_forms import NATIVE
 
 
 class Ratio(ct.Structure):
@@ -34,22 +35,25 @@ def _checked_float(value: object) -> object:
     return float(value) if isinstance(value, Fraction) else value
 
 
-def _native_ratio(name: str, values: list[object]) -> object:
+def ratio_call(name: str, values: list[object]) -> object:
     """Call the C ratio ABI without reducing inputs to floating point first."""
     ratios = [Fraction(value) for value in values]
     if any(not -(2**63) <= r.numerator < 2**63 or r.denominator >= 2**63 for r in ratios):
         message = "ratio numerator and denominator must fit in signed 64 bits"
         raise OverflowError(message)
-    function = getattr(LIB, "rm_htconv_" + name + "_ratio")
+    integer = all(isinstance(v, int) for v in values)
+    function = getattr(LIB, NATIVE[name][int(integer)])
     function.argtypes = [
-        *([Ratio] * len(values)),
+        *([ct.c_int64 if integer else Ratio] * len(values)),
         ct.POINTER(NativeEstimate),
         ct.POINTER(ErrorDetail),
     ]
     function.restype = ct.c_int32
     result, detail = NativeEstimate(), ErrorDetail()
     code = function(
-        *[Ratio(r.numerator, r.denominator) for r in ratios], ct.byref(result), ct.byref(detail)
+        *[r.numerator if integer else Ratio(r.numerator, r.denominator) for r in ratios],
+        ct.byref(result),
+        ct.byref(detail),
     )
     check(code, detail)
     return Estimate(result.value, RANGES[result.out_of_range])
@@ -94,8 +98,14 @@ def _factory(
                     raise ValueError(message)
         has_exact = any(isinstance(v, (int, Fraction)) for v in values)
         has_float = any(isinstance(v, float) for v in values)
-        if has_exact and not has_float and not single and native_ratio:
-            return _native_ratio(name, values)
+        if (
+            has_exact
+            and not has_float
+            and all(isinstance(v, (int, Fraction)) for v in values)
+            and not single
+            and native_ratio
+        ):
+            return ratio_call(name, values)
         bound.arguments.update(zip(real_names, converted, strict=True))
         function = narrow if single or all_single else plain
         return function(*bound.args, **bound.kwargs)

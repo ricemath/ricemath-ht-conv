@@ -11,23 +11,11 @@ FORMS = {
         "1e5_f64, 1.0, HeatFlow::ToFluid",
     ),
     "gnielinski_nusselt": ("native", "rounded", "yes", True, "9000.0_f64, 1.0, 0.04"),
-    # gnielinski_nusselt_ratio
-    # gnielinski_nusselt_i64
     "petukhov_friction_factor": ("native", "rounded", "yes", True, "1e5_f64"),
-    # petukhov_friction_factor_ratio
-    # petukhov_friction_factor_i64
     "sieder_tate_turbulent_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 1.0, 1.0"),
-    # sieder_tate_turbulent_nusselt_ratio
-    # sieder_tate_turbulent_nusselt_i64
     "colburn_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 1.0"),
-    # colburn_nusselt_ratio
-    # colburn_nusselt_i64
     "petukhov_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 1.0, 0.018"),
-    # petukhov_nusselt_ratio
-    # petukhov_nusselt_i64
     "hausen_nusselt": ("native", "rounded", "yes", True, "1000.0_f64, 1.0, 0.0"),
-    # hausen_nusselt_ratio
-    # hausen_nusselt_i64
     "sieder_tate_laminar_nusselt": (
         "native",
         "rounded",
@@ -35,35 +23,15 @@ FORMS = {
         True,
         "1000.0_f64, 1.0, 0.008, 1.0",
     ),
-    # sieder_tate_laminar_nusselt_ratio
-    # sieder_tate_laminar_nusselt_i64
     "flat_plate_laminar_local_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
-    # flat_plate_laminar_local_nusselt_ratio
-    # flat_plate_laminar_local_nusselt_i64
     "flat_plate_laminar_average_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
-    # flat_plate_laminar_average_nusselt_ratio
-    # flat_plate_laminar_average_nusselt_i64
     "flat_plate_turbulent_local_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
-    # flat_plate_turbulent_local_nusselt_ratio
-    # flat_plate_turbulent_local_nusselt_i64
     "flat_plate_mixed_average_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7, 5e5"),
-    # flat_plate_mixed_average_nusselt_ratio
-    # flat_plate_mixed_average_nusselt_i64
     "churchill_ozoe_flat_plate_local_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
-    # churchill_ozoe_flat_plate_local_nusselt_ratio
-    # churchill_ozoe_flat_plate_local_nusselt_i64
     "churchill_bernstein_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 0.7"),
-    # churchill_bernstein_cylinder_nusselt_ratio
-    # churchill_bernstein_cylinder_nusselt_i64
     "zukauskas_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 0.7, 0.7"),
-    # zukauskas_cylinder_nusselt_ratio
-    # zukauskas_cylinder_nusselt_i64
     "whitaker_sphere_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 0.71, 1.0"),
-    # whitaker_sphere_nusselt_ratio
-    # whitaker_sphere_nusselt_i64
     "churchill_chu_vertical_plate_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
-    # churchill_chu_vertical_plate_nusselt_ratio
-    # churchill_chu_vertical_plate_nusselt_i64
     "churchill_chu_vertical_plate_laminar_nusselt": (
         "native",
         "rounded",
@@ -71,23 +39,11 @@ FORMS = {
         True,
         "1e6_f64, 0.7",
     ),
-    # churchill_chu_vertical_plate_laminar_nusselt_ratio
-    # churchill_chu_vertical_plate_laminar_nusselt_i64
     "churchill_chu_horizontal_cylinder_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
-    # churchill_chu_horizontal_cylinder_nusselt_ratio
-    # churchill_chu_horizontal_cylinder_nusselt_i64
     "churchill_sphere_natural_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
-    # churchill_sphere_natural_nusselt_ratio
-    # churchill_sphere_natural_nusselt_i64
     "horizontal_plate_upper_hot_nusselt": ("native", "rounded", "yes", True, "1e8_f64"),
-    # horizontal_plate_upper_hot_nusselt_ratio
-    # horizontal_plate_upper_hot_nusselt_i64
     "horizontal_plate_lower_hot_nusselt": ("native", "rounded", "yes", True, "1e8_f64"),
-    # horizontal_plate_lower_hot_nusselt_ratio
-    # horizontal_plate_lower_hot_nusselt_i64
     "hollands_horizontal_enclosure_nusselt": ("native", "rounded", "yes", True, "1e4_f64"),
-    # hollands_horizontal_enclosure_nusselt_ratio
-    # hollands_horizontal_enclosure_nusselt_i64
     "globe_dropkin_horizontal_enclosure_nusselt": (
         "native",
         "rounded",
@@ -95,11 +51,7 @@ FORMS = {
         True,
         "1e6_f64, 7.0",
     ),
-    # globe_dropkin_horizontal_enclosure_nusselt_ratio
-    # globe_dropkin_horizontal_enclosure_nusselt_i64
     "catton_vertical_enclosure_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7, 5.0"),
-    # catton_vertical_enclosure_nusselt_ratio
-    # catton_vertical_enclosure_nusselt_i64
     "macgregor_emery_vertical_enclosure_nusselt": (
         "native",
         "rounded",
@@ -107,8 +59,6 @@ FORMS = {
         True,
         "1e6_f64, 7.0, 20.0",
     ),
-    # macgregor_emery_vertical_enclosure_nusselt_ratio
-    # macgregor_emery_vertical_enclosure_nusselt_i64
     "concentric_cylinders_conductivity_ratio": (
         "native",
         "rounded",
@@ -116,8 +66,6 @@ FORMS = {
         True,
         "1e5_f64, 0.7, 2.0",
     ),
-    # concentric_cylinders_conductivity_ratio_ratio
-    # concentric_cylinders_conductivity_ratio_i64
     "concentric_spheres_conductivity_ratio": (
         "native",
         "rounded",
@@ -125,8 +73,6 @@ FORMS = {
         True,
         "1e5_f64, 0.7, 2.0",
     ),
-    # concentric_spheres_conductivity_ratio_ratio
-    # concentric_spheres_conductivity_ratio_i64
     "zukauskas_tube_bank_nusselt": (
         "native",
         "rounded",
@@ -143,26 +89,12 @@ FORMS = {
         "TubeLayout::Aligned, 2.0_f64, 2.0",
     ),
     "straight_fin_efficiency_adiabatic_tip": ("native", "rounded", "yes", True, "1.0_f64"),
-    # straight_fin_efficiency_adiabatic_tip_ratio
-    # straight_fin_efficiency_adiabatic_tip_i64
     "straight_fin_efficiency_convective_tip": ("native", "rounded", "yes", True, "1.0_f64, 0.1"),
-    # straight_fin_efficiency_convective_tip_ratio
-    # straight_fin_efficiency_convective_tip_i64
     "pin_fin_efficiency_adiabatic_tip": ("native", "rounded", "yes", True, "1.0_f64"),
-    # pin_fin_efficiency_adiabatic_tip_ratio
-    # pin_fin_efficiency_adiabatic_tip_i64
     "pin_fin_efficiency_convective_tip": ("native", "rounded", "yes", True, "1.0_f64, 0.1"),
-    # pin_fin_efficiency_convective_tip_ratio
-    # pin_fin_efficiency_convective_tip_i64
     "corrected_fin_length": ("native", "rounded", "yes", True, "0.02_f64, 0.001"),
-    # corrected_fin_length_ratio
-    # corrected_fin_length_i64
     "overall_surface_efficiency": ("native", "rounded", "yes", True, "0.8_f64, 0.75, 1.0"),
-    # overall_surface_efficiency_ratio
-    # overall_surface_efficiency_i64
     "annular_fin_efficiency_adiabatic_tip": ("native", "rounded", "yes", True, "1.0_f64, 2.0"),
-    # annular_fin_efficiency_adiabatic_tip_ratio
-    # annular_fin_efficiency_adiabatic_tip_i64
     "annular_fin_efficiency_convective_tip": (
         "native",
         "rounded",
@@ -170,12 +102,8 @@ FORMS = {
         True,
         "1.0_f64, 2.0, 0.1",
     ),
-    # annular_fin_efficiency_convective_tip_ratio
-    # annular_fin_efficiency_convective_tip_i64
     "mixed_convection_nusselt": ("native", "rounded", "yes", False, "10.0_f64, 5.0, 3.0, true"),
     "richardson_number": ("native", "rounded", "yes", True, "1.0e6_f64, 1.0e3"),
-    # richardson_number_ratio
-    # richardson_number_i64
     "popiel_churchill_vertical_cylinder_nusselt": (
         "native",
         "rounded",
@@ -183,8 +111,6 @@ FORMS = {
         True,
         "1e6_f64, 0.7, 10.0",
     ),
-    # popiel_churchill_vertical_cylinder_nusselt_ratio
-    # popiel_churchill_vertical_cylinder_nusselt_i64
     "kuehn_goldstein_horizontal_cylinder_nusselt": (
         "native",
         "rounded",
@@ -192,11 +118,7 @@ FORMS = {
         True,
         "1e9_f64, 0.7",
     ),
-    # kuehn_goldstein_horizontal_cylinder_nusselt_ratio
-    # kuehn_goldstein_horizontal_cylinder_nusselt_i64
     "churchill_ozoe_heat_flux_local_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
-    # churchill_ozoe_heat_flux_local_nusselt_ratio
-    # churchill_ozoe_heat_flux_local_nusselt_i64
     "flat_plate_laminar_heat_flux_local_nusselt": (
         "native",
         "rounded",
@@ -204,8 +126,6 @@ FORMS = {
         True,
         "1e5_f64, 0.7",
     ),
-    # flat_plate_laminar_heat_flux_local_nusselt_ratio
-    # flat_plate_laminar_heat_flux_local_nusselt_i64
     "flat_plate_turbulent_heat_flux_local_nusselt": (
         "native",
         "rounded",
@@ -213,49 +133,21 @@ FORMS = {
         True,
         "1e6_f64, 0.7",
     ),
-    # flat_plate_turbulent_heat_flux_local_nusselt_ratio
-    # flat_plate_turbulent_heat_flux_local_nusselt_i64
     "unheated_start_laminar_factor": ("native", "rounded", "yes", False, "0.0_f64"),
     "unheated_start_turbulent_factor": ("native", "rounded", "yes", False, "0.0_f64"),
     "fand_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 7.0"),
-    # fand_cylinder_nusselt_ratio
-    # fand_cylinder_nusselt_i64
     "perkins_leppert_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 7.0, 1.5"),
-    # perkins_leppert_cylinder_nusselt_ratio
-    # perkins_leppert_cylinder_nusselt_i64
     "sanitjai_goldstein_cylinder_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
-    # sanitjai_goldstein_cylinder_nusselt_ratio
-    # sanitjai_goldstein_cylinder_nusselt_i64
     "colebrook_friction_factor": ("native", "rounded", "yes", True, "1e5_f64, 0.001"),
-    # colebrook_friction_factor_ratio
-    # colebrook_friction_factor_i64
     "haaland_friction_factor": ("native", "rounded", "yes", True, "1e5_f64, 0.001"),
-    # haaland_friction_factor_ratio
-    # haaland_friction_factor_i64
     "swamee_jain_friction_factor": ("native", "rounded", "yes", True, "1e5_f64, 0.001"),
-    # swamee_jain_friction_factor_ratio
-    # swamee_jain_friction_factor_i64
     "lyon_nusselt": ("native", "rounded", "yes", True, "1000.0_f64"),
-    # lyon_nusselt_ratio
-    # lyon_nusselt_i64
     "seban_shimazaki_nusselt": ("native", "rounded", "yes", True, "1000.0_f64"),
-    # seban_shimazaki_nusselt_ratio
-    # seban_shimazaki_nusselt_i64
     "skupinski_nusselt": ("native", "rounded", "yes", True, "1000.0_f64"),
-    # skupinski_nusselt_ratio
-    # skupinski_nusselt_i64
     "vdi_laminar_mean_nusselt_t": ("native", "rounded", "yes", True, "1000.0_f64, 7.0, 1.0 / 14.0"),
-    # vdi_laminar_mean_nusselt_t_ratio
-    # vdi_laminar_mean_nusselt_t_i64
     "shah_entry_mean_nusselt_t": ("native", "rounded", "yes", True, "1000.0_f64, 7.0, 0.0"),
-    # shah_entry_mean_nusselt_t_ratio
-    # shah_entry_mean_nusselt_t_i64
     "shah_london_rectangular_nusselt_t": ("native", "rounded", "yes", True, "1.0_f64"),
-    # shah_london_rectangular_nusselt_t_ratio
-    # shah_london_rectangular_nusselt_t_i64
     "shah_london_rectangular_nusselt_h1": ("native", "rounded", "yes", True, "1.0_f64"),
-    # shah_london_rectangular_nusselt_h1_ratio
-    # shah_london_rectangular_nusselt_h1_i64
     "rectangular_hydraulic_diameter": ("native", "rounded", "yes", False, "2.0_f64, 2.0"),
     "rohsenow_heat_flux": (
         "native",
@@ -330,13 +222,239 @@ FORMS = {
         True,
         "6000.0_f64, 5.0, 0.2, 2.257e6",
     ),
-    # condensate_flow_per_width_ratio
-    # condensate_flow_per_width_i64
     "film_reynolds_number": ("native", "rounded", "yes", True, "0.005_f64, 2.8e-4"),
-    # film_reynolds_number_ratio
-    # film_reynolds_number_i64
     "inclined_plate_gravity": ("native", "rounded", "yes", True, "9.81_f64, 0.0"),
-    # inclined_plate_gravity_ratio
-    # inclined_plate_gravity_i64
     "zuber_large_plate_constant": ("native", "-", "-", False, ""),
+}
+
+# Native entry names for the exact-input dispatcher.
+NATIVE = {
+    "gnielinski_nusselt": (
+        "rm_htconv_gnielinski_nusselt_ratio",
+        "rm_htconv_gnielinski_nusselt_i64",
+    ),
+    "petukhov_friction_factor": (
+        "rm_htconv_petukhov_friction_factor_ratio",
+        "rm_htconv_petukhov_friction_factor_i64",
+    ),
+    "sieder_tate_turbulent_nusselt": (
+        "rm_htconv_sieder_tate_turbulent_nusselt_ratio",
+        "rm_htconv_sieder_tate_turbulent_nusselt_i64",
+    ),
+    "colburn_nusselt": (
+        "rm_htconv_colburn_nusselt_ratio",
+        "rm_htconv_colburn_nusselt_i64",
+    ),
+    "petukhov_nusselt": (
+        "rm_htconv_petukhov_nusselt_ratio",
+        "rm_htconv_petukhov_nusselt_i64",
+    ),
+    "hausen_nusselt": (
+        "rm_htconv_hausen_nusselt_ratio",
+        "rm_htconv_hausen_nusselt_i64",
+    ),
+    "sieder_tate_laminar_nusselt": (
+        "rm_htconv_sieder_tate_laminar_nusselt_ratio",
+        "rm_htconv_sieder_tate_laminar_nusselt_i64",
+    ),
+    "flat_plate_laminar_local_nusselt": (
+        "rm_htconv_flat_plate_laminar_local_nusselt_ratio",
+        "rm_htconv_flat_plate_laminar_local_nusselt_i64",
+    ),
+    "flat_plate_laminar_average_nusselt": (
+        "rm_htconv_flat_plate_laminar_average_nusselt_ratio",
+        "rm_htconv_flat_plate_laminar_average_nusselt_i64",
+    ),
+    "flat_plate_turbulent_local_nusselt": (
+        "rm_htconv_flat_plate_turbulent_local_nusselt_ratio",
+        "rm_htconv_flat_plate_turbulent_local_nusselt_i64",
+    ),
+    "flat_plate_mixed_average_nusselt": (
+        "rm_htconv_flat_plate_mixed_average_nusselt_ratio",
+        "rm_htconv_flat_plate_mixed_average_nusselt_i64",
+    ),
+    "churchill_ozoe_flat_plate_local_nusselt": (
+        "rm_htconv_churchill_ozoe_flat_plate_local_nusselt_ratio",
+        "rm_htconv_churchill_ozoe_flat_plate_local_nusselt_i64",
+    ),
+    "churchill_bernstein_cylinder_nusselt": (
+        "rm_htconv_churchill_bernstein_cylinder_nusselt_ratio",
+        "rm_htconv_churchill_bernstein_cylinder_nusselt_i64",
+    ),
+    "zukauskas_cylinder_nusselt": (
+        "rm_htconv_zukauskas_cylinder_nusselt_ratio",
+        "rm_htconv_zukauskas_cylinder_nusselt_i64",
+    ),
+    "whitaker_sphere_nusselt": (
+        "rm_htconv_whitaker_sphere_nusselt_ratio",
+        "rm_htconv_whitaker_sphere_nusselt_i64",
+    ),
+    "churchill_chu_vertical_plate_nusselt": (
+        "rm_htconv_churchill_chu_vertical_plate_nusselt_ratio",
+        "rm_htconv_churchill_chu_vertical_plate_nusselt_i64",
+    ),
+    "churchill_chu_vertical_plate_laminar_nusselt": (
+        "rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_ratio",
+        "rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_i64",
+    ),
+    "churchill_chu_horizontal_cylinder_nusselt": (
+        "rm_htconv_churchill_chu_horizontal_cylinder_nusselt_ratio",
+        "rm_htconv_churchill_chu_horizontal_cylinder_nusselt_i64",
+    ),
+    "churchill_sphere_natural_nusselt": (
+        "rm_htconv_churchill_sphere_natural_nusselt_ratio",
+        "rm_htconv_churchill_sphere_natural_nusselt_i64",
+    ),
+    "horizontal_plate_upper_hot_nusselt": (
+        "rm_htconv_horizontal_plate_upper_hot_nusselt_ratio",
+        "rm_htconv_horizontal_plate_upper_hot_nusselt_i64",
+    ),
+    "horizontal_plate_lower_hot_nusselt": (
+        "rm_htconv_horizontal_plate_lower_hot_nusselt_ratio",
+        "rm_htconv_horizontal_plate_lower_hot_nusselt_i64",
+    ),
+    "hollands_horizontal_enclosure_nusselt": (
+        "rm_htconv_hollands_horizontal_enclosure_nusselt_ratio",
+        "rm_htconv_hollands_horizontal_enclosure_nusselt_i64",
+    ),
+    "globe_dropkin_horizontal_enclosure_nusselt": (
+        "rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_ratio",
+        "rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_i64",
+    ),
+    "catton_vertical_enclosure_nusselt": (
+        "rm_htconv_catton_vertical_enclosure_nusselt_ratio",
+        "rm_htconv_catton_vertical_enclosure_nusselt_i64",
+    ),
+    "macgregor_emery_vertical_enclosure_nusselt": (
+        "rm_htconv_macgregor_emery_vertical_enclosure_nusselt_ratio",
+        "rm_htconv_macgregor_emery_vertical_enclosure_nusselt_i64",
+    ),
+    "concentric_cylinders_conductivity_ratio": (
+        "rm_htconv_concentric_cylinders_conductivity_ratio_ratio",
+        "rm_htconv_concentric_cylinders_conductivity_ratio_i64",
+    ),
+    "concentric_spheres_conductivity_ratio": (
+        "rm_htconv_concentric_spheres_conductivity_ratio_ratio",
+        "rm_htconv_concentric_spheres_conductivity_ratio_i64",
+    ),
+    "straight_fin_efficiency_adiabatic_tip": (
+        "rm_htconv_straight_fin_efficiency_adiabatic_tip_ratio",
+        "rm_htconv_straight_fin_efficiency_adiabatic_tip_i64",
+    ),
+    "straight_fin_efficiency_convective_tip": (
+        "rm_htconv_straight_fin_efficiency_convective_tip_ratio",
+        "rm_htconv_straight_fin_efficiency_convective_tip_i64",
+    ),
+    "pin_fin_efficiency_adiabatic_tip": (
+        "rm_htconv_pin_fin_efficiency_adiabatic_tip_ratio",
+        "rm_htconv_pin_fin_efficiency_adiabatic_tip_i64",
+    ),
+    "pin_fin_efficiency_convective_tip": (
+        "rm_htconv_pin_fin_efficiency_convective_tip_ratio",
+        "rm_htconv_pin_fin_efficiency_convective_tip_i64",
+    ),
+    "corrected_fin_length": (
+        "rm_htconv_corrected_fin_length_ratio",
+        "rm_htconv_corrected_fin_length_i64",
+    ),
+    "overall_surface_efficiency": (
+        "rm_htconv_overall_surface_efficiency_ratio",
+        "rm_htconv_overall_surface_efficiency_i64",
+    ),
+    "annular_fin_efficiency_adiabatic_tip": (
+        "rm_htconv_annular_fin_efficiency_adiabatic_tip_ratio",
+        "rm_htconv_annular_fin_efficiency_adiabatic_tip_i64",
+    ),
+    "annular_fin_efficiency_convective_tip": (
+        "rm_htconv_annular_fin_efficiency_convective_tip_ratio",
+        "rm_htconv_annular_fin_efficiency_convective_tip_i64",
+    ),
+    "richardson_number": (
+        "rm_htconv_richardson_number_ratio",
+        "rm_htconv_richardson_number_i64",
+    ),
+    "popiel_churchill_vertical_cylinder_nusselt": (
+        "rm_htconv_popiel_churchill_vertical_cylinder_nusselt_ratio",
+        "rm_htconv_popiel_churchill_vertical_cylinder_nusselt_i64",
+    ),
+    "kuehn_goldstein_horizontal_cylinder_nusselt": (
+        "rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_ratio",
+        "rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_i64",
+    ),
+    "churchill_ozoe_heat_flux_local_nusselt": (
+        "rm_htconv_churchill_ozoe_heat_flux_local_nusselt_ratio",
+        "rm_htconv_churchill_ozoe_heat_flux_local_nusselt_i64",
+    ),
+    "flat_plate_laminar_heat_flux_local_nusselt": (
+        "rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_ratio",
+        "rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_i64",
+    ),
+    "flat_plate_turbulent_heat_flux_local_nusselt": (
+        "rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_ratio",
+        "rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_i64",
+    ),
+    "fand_cylinder_nusselt": (
+        "rm_htconv_fand_cylinder_nusselt_ratio",
+        "rm_htconv_fand_cylinder_nusselt_i64",
+    ),
+    "perkins_leppert_cylinder_nusselt": (
+        "rm_htconv_perkins_leppert_cylinder_nusselt_ratio",
+        "rm_htconv_perkins_leppert_cylinder_nusselt_i64",
+    ),
+    "sanitjai_goldstein_cylinder_nusselt": (
+        "rm_htconv_sanitjai_goldstein_cylinder_nusselt_ratio",
+        "rm_htconv_sanitjai_goldstein_cylinder_nusselt_i64",
+    ),
+    "colebrook_friction_factor": (
+        "rm_htconv_colebrook_friction_factor_ratio",
+        "rm_htconv_colebrook_friction_factor_i64",
+    ),
+    "haaland_friction_factor": (
+        "rm_htconv_haaland_friction_factor_ratio",
+        "rm_htconv_haaland_friction_factor_i64",
+    ),
+    "swamee_jain_friction_factor": (
+        "rm_htconv_swamee_jain_friction_factor_ratio",
+        "rm_htconv_swamee_jain_friction_factor_i64",
+    ),
+    "lyon_nusselt": (
+        "rm_htconv_lyon_nusselt_ratio",
+        "rm_htconv_lyon_nusselt_i64",
+    ),
+    "seban_shimazaki_nusselt": (
+        "rm_htconv_seban_shimazaki_nusselt_ratio",
+        "rm_htconv_seban_shimazaki_nusselt_i64",
+    ),
+    "skupinski_nusselt": (
+        "rm_htconv_skupinski_nusselt_ratio",
+        "rm_htconv_skupinski_nusselt_i64",
+    ),
+    "vdi_laminar_mean_nusselt_t": (
+        "rm_htconv_vdi_laminar_mean_nusselt_t_ratio",
+        "rm_htconv_vdi_laminar_mean_nusselt_t_i64",
+    ),
+    "shah_entry_mean_nusselt_t": (
+        "rm_htconv_shah_entry_mean_nusselt_t_ratio",
+        "rm_htconv_shah_entry_mean_nusselt_t_i64",
+    ),
+    "shah_london_rectangular_nusselt_t": (
+        "rm_htconv_shah_london_rectangular_nusselt_t_ratio",
+        "rm_htconv_shah_london_rectangular_nusselt_t_i64",
+    ),
+    "shah_london_rectangular_nusselt_h1": (
+        "rm_htconv_shah_london_rectangular_nusselt_h1_ratio",
+        "rm_htconv_shah_london_rectangular_nusselt_h1_i64",
+    ),
+    "condensate_flow_per_width": (
+        "rm_htconv_condensate_flow_per_width_ratio",
+        "rm_htconv_condensate_flow_per_width_i64",
+    ),
+    "film_reynolds_number": (
+        "rm_htconv_film_reynolds_number_ratio",
+        "rm_htconv_film_reynolds_number_i64",
+    ),
+    "inclined_plate_gravity": (
+        "rm_htconv_inclined_plate_gravity_ratio",
+        "rm_htconv_inclined_plate_gravity_i64",
+    ),
 }

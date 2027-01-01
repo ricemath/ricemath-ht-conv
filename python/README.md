@@ -2755,13 +2755,59 @@ an input limit gives the result with a `NearLimitWarning`. The scope of each fun
 
 ## Number types
 
-- `Estimate` is immutable. It has `value: float` and `out_of_range: str | None`.
-- `None` means that the inputs are in the validity range.
-- `HeatFlow` is an integer enum: `TO_FLUID` = 0, `FROM_FLUID` = 1.
-- `TubeLayout` is an integer enum: `ALIGNED` = 0, `STAGGERED` = 1.
-- An enum argument accepts its enum member or its integer code.
-- The functions without a suffix use binary64 (about 16 decimal digits). The `_f32` functions use binary32 (about 7 decimal digits) and give the exact binary32 result as a Python `float`. Dittus-Boelter uses binary64 for its intermediate calculations, then rounds the result to binary32.
-- `rows` must be a whole number from 1 to 4 294 967 295. A call with wrong arguments can raise `TypeError`.
+Use the same function name for Python `float`, `int`, `fractions.Fraction`, or
+`numpy.float32`. All real arguments that are Python floats keep the binary64 result.
+An integer or Fraction selects the ratio form. These correlations have rounded
+results, returned in `Estimate.value` as a Python float. An exact result, when a
+function offers one, is a `fractions.Fraction`; the current inventory has no exact
+result forms.
+
+If a Python float is beside an integer or Fraction, the call uses binary64. Each
+integer must fit exactly in a float: `2**53 + 1` raises `ValueError`, while `2**53`
+is accepted. A Fraction is rounded once. A Fraction with a zero denominator raises
+`ZeroDivisionError` when it is constructed. Native ratios require numerator and
+denominator to fit signed 64-bit integers; larger components raise `OverflowError`.
+
+When all real arguments are `numpy.float32`, the same name selects native binary32.
+The package does not import numpy. Mixed numpy.float32 and other real types raise
+`TypeError`. You can also keep using the explicit `_f32` names with Python floats;
+a finite input above the binary32 range raises `ValueError`. Results remain Python
+floats holding the binary32 value. `bool` is refused in real arguments.
+
+```python
+from fractions import Fraction
+import pyrmathhtconv as ht
+
+print(round(ht.petukhov_friction_factor(100000.0).value, 8))
+print(round(ht.petukhov_friction_factor(100000).value, 8))
+print(round(ht.petukhov_friction_factor(Fraction(100000, 1)).value, 8))
+print(round(ht.petukhov_friction_factor_f32(100000.0).value, 8))
+```
+
+Output:
+
+```text
+0.01799203
+0.01799203
+0.01799203
+0.01799203
+```
+
+With numpy already imported, `ht.petukhov_friction_factor(numpy.float32(100000))`
+also gives `Estimate(value=0.017992034062743187, out_of_range=None)`.
+
+`Estimate` is immutable; `out_of_range` is `None` inside the validity range.
+`HeatFlow` and `TubeLayout` still accept their enum members or integer codes.
+The direction argument of mixed convection accepts a bool. `rows` remains an
+integer from 1 to 4 294 967 295. These control arguments do not select a number form.
+
+The scalar binding has no list or output-buffer ABI for
+`flat_plate_laminar_local_nusselt_batch`, `richardson_number_batch`, or
+`petukhov_nusselt_batch`, so those functions have no Python number forms.
+`batch_kernel` and `force_scalar_kernel` are Rust kernel controls rather than
+correlations and have no Python binding. `zuber_large_plate_constant` and
+`zukauskas_row_correction` have no real inputs, so they retain their existing
+plain and explicit `_f32` calls without ratio or integer dispatch.
 
 ## Accuracy
 
