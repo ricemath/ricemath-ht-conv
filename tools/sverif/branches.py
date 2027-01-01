@@ -306,8 +306,26 @@ def round_f32(mp: object, value: object, fresh: object) -> float:
     return min(choices, key=lambda pair: (abs(mp.mpf(pair[0]) - value), pair[1] % 2))[0]
 
 
+def validate() -> None:
+    """Check table identity, regime membership, exact inputs and fresh-tuple exclusion."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    tuples = __import__("tuples")
+    keys = tuples.fixture_keys()
+    for line in OUT.read_text().splitlines()[1:]:
+        fields = line.split("\t")
+        name, kind, branch = fields[1:4]
+        point = [float(v) for v in fields[8].split(",") if v]
+        assert classify(name, fields[7], point) == branch, line
+        assert all(tuples.rounded(x, kind) == x for x in point), line
+        if fields[5] == "fresh":
+            tuples.require_unused(name, fields[7], point, keys)
+        else:
+            assert fields[5:7] == ["complete set", "19"], line
+
+
 if __name__ == "__main__":
     if "--inventory" in sys.argv:
+        validate()
         print(inventory(), end="")
     else:
         print(json.dumps({"error": "run fresh_points.py to generate references"}))

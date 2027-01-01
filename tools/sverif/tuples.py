@@ -105,13 +105,28 @@ def phase_inputs(name: str, row: dict[str, str]) -> list[str]:
         "zuber_critical_heat_flux": ["g", "p1"],
         "zuber_large_plate_constant": [],
         "inclined_plate_gravity": ["g", "p1"],
-        "nusselt_film_thickness": ["g", "p2", "p1"],
-        "nusselt_film_local_coefficient": ["g", "p2", "p1"],
-        "nusselt_film_condensation_plate": ["g", "p2", "p1"],
-        "condensate_flow_per_width": ["p1", "p2", "p3", "g"],
+        "nusselt_film_thickness": ["g", "p1", "p2"],
+        "nusselt_film_local_coefficient": ["g", "p1", "p2"],
+        "nusselt_film_condensation_plate": ["g", "p1", "p2"],
+        "condensate_flow_per_width": ["p1", "p2", "p3", "hfg"],
         "film_reynolds_number": ["p1", "ml"],
     }
     return [row[k] for k in fields[name]]
+
+
+def canonical_variant(name: str, variant: str, kind: str) -> str:
+    """Preserve only arguments actually present in the public function signature."""
+    if name in {
+        "dittus_boelter_nusselt",
+        "mixed_convection_nusselt",
+        "zukauskas_tube_bank_nusselt",
+        "zukauskas_row_correction",
+        "tube_bank_max_velocity_ratio",
+    } or name.endswith("_u"):
+        return variant
+    if name.startswith(("rohsenow_", "zuber_critical", "nusselt_film_")):
+        return ";".join(repr(rounded(float(x), kind)) for x in variant.split(";"))
+    return "-"
 
 
 def fixture_keys() -> set[tuple]:
@@ -127,11 +142,7 @@ def fixture_keys() -> set[tuple]:
                 kinds.append("f32")
             for name, variant, args in data_rows(path, arities):
                 for kind in kinds:
-                    v = variant
-                    if ";" in v and "=" not in v:
-                        v = ";".join(
-                            repr(rounded(float(x), kind)) for x in v.split(";")
-                        )
+                    v = canonical_variant(name, variant, kind)
                     keys.add((name, kind, v, tuple(rounded(x, kind) for x in args)))
     return keys
 
@@ -141,9 +152,7 @@ def require_unused(
 ) -> None:
     """Reject collisions for either type, naming the complete rounded tuple."""
     for kind in ["f64", "f32"]:
-        v = variant
-        if ";" in v and "=" not in v:
-            v = ";".join(repr(rounded(float(x), kind)) for x in v.split(";"))
+        v = canonical_variant(name, variant, kind)
         key = (name, kind, v, tuple(rounded(x, kind) for x in args))
         if key in keys:
             message = f"fresh tuple repeats fixture/data: {key!r}"
@@ -153,13 +162,24 @@ def require_unused(
 def main() -> None:
     """Make and replay the table of collision regressions from actual data inputs."""
     keys = fixture_keys()
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    importlib = __import__("importlib")
+    fresh = importlib.import_module("fresh_points")
     if "--write" in sys.argv:
         rows = []
         arities = signatures()
         for path in sorted((ROOT / "tests/data").rglob("*.tsv")):
             decoded = data_rows(path, arities)
-            if decoded:
-                name, variant, args = decoded[0]
+            seen = set()
+            for name, variant, args in decoded:
+                if name in seen or name == "zuber_large_plate_constant":
+                    continue
+                if name in {
+                    "straight_fin_efficiency_adiabatic_tip",
+                    "pin_fin_efficiency_adiabatic_tip",
+                } and args == (0.0,):
+                    continue
+                seen.add(name)
                 rows.append(
                     "\t".join(
                         [
@@ -175,7 +195,8 @@ def main() -> None:
         source, name, variant, raw = line.split("\t")
         args = [float(v) for v in raw.split(",") if v]
         try:
-            require_unused(name, variant, args, keys)
+            cells = [repr(x) for x in args] + ["-"] * (5 - len(args))
+            fresh.check_rows([[name, variant, *cells]], keys)
         except ValueError as error:
             message = str(error)
         else:

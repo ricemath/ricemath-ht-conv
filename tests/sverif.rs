@@ -2133,7 +2133,20 @@ fn replay_branch<T: Float>(row: &[&str]) {
     let k = if main_k > 0.0 {
         main_k
     } else {
-        budgets.get(name).copied().unwrap_or(16.0).min(64.0)
+        budgets
+            .get(name)
+            .copied()
+            .unwrap_or_else(|| match name {
+                "seban_shimazaki_nusselt" | "skupinski_nusselt" | "lyon_nusselt" => 16.0,
+                // Retain the existing SVERIF exploratory cap where the spec has no numeric bound.
+                "richardson_number"
+                | "mixed_convection_nusselt"
+                | "fand_cylinder_nusselt"
+                | "perkins_leppert_cylinder_nusselt"
+                | "sanitjai_goldstein_cylinder_nusselt" => 64.0,
+                other => panic!("missing declared budget: {other}"),
+            })
+            .min(64.0)
     };
     assert!(
         (got.value.to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,

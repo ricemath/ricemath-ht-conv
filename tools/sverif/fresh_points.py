@@ -1,4 +1,4 @@
-"""Make tests/sverif/generated/fresh_points.tsv: oracle points that are not in tests/fixtures/.
+"""Make independent replay points, excluding fixture/data tuples except counted complete sets.
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 
@@ -701,6 +701,29 @@ def draw_point(g: types.ModuleType, grid: list, j: int) -> list[float]:
     ]
 
 
+def complete_set_size(name: str, variant: str, point: list, seen: set) -> int:
+    """Count the whole finite branch before granting a duplicate-input exception."""
+    if name == "zukauskas_row_correction" and point and 1 <= point[0] < 20:
+        text = (ROOT / "spec/tube_bank.yaml").read_text()
+        assert "fewer than 20 rows" in text
+        for kind in ["f64", "f32"]:
+            assert all((name, kind, variant, (float(n),)) in seen for n in range(1, 20))
+        return 19
+    if name == "zuber_large_plate_constant" and not point:
+        assert tuples.signatures()[name] == []
+        assert all((name, kind, "-", ()) in seen for kind in ["f64", "f32"])
+        return 1
+    if name in {
+        "straight_fin_efficiency_adiabatic_tip",
+        "pin_fin_efficiency_adiabatic_tip",
+    }:
+        if point == [0.0]:
+            assert "Zero-length efficiency 1" in (ROOT / "spec/fin.yaml").read_text()
+            assert all((name, kind, "-", (0.0,)) in seen for kind in ["f64", "f32"])
+            return 1
+    return 0
+
+
 def check_rows(rows: list, seen: set) -> None:
     """Check appended candidates against all numerical data, labelling finite exceptions."""
     # Appended rows take the same exhaustive comparison route as the original grid.
@@ -708,11 +731,7 @@ def check_rows(rows: list, seen: set) -> None:
     for row in rows:
         name, variant = row[:2]
         point = [float(v) for v in row[2:7] if v != "-"]
-        complete = name in {"zukauskas_row_correction", "zuber_large_plate_constant"}
-        complete |= name in {
-            "straight_fin_efficiency_adiabatic_tip",
-            "pin_fin_efficiency_adiabatic_tip",
-        } and point == [0.0]
+        complete = complete_set_size(name, variant, point, seen)
         if not complete:
             require_unused(name, variant, point, seen)
         row.append("complete set" if complete else "fresh")
