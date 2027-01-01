@@ -2137,15 +2137,18 @@ fn replay_branch<T: Float>(row: &[&str]) {
     let scale = common::num(row[10]);
     let got = call::<T>(name, row[7], &args).unwrap().unwrap();
     let table = common::Table::read::<T>();
-    let main_k = max_k(&table, name);
+    let main_k = min_k(&table, name);
     let budgets = extension_budgets::<T>();
-    let k = if main_k > 0.0 {
+    let k = if main_k.is_finite() {
         main_k
     } else {
-        budgets
-            .get(name)
-            .copied()
-            .unwrap_or_else(|| match name {
+        let declared: Vec<f64> = budgets
+            .iter()
+            .filter(|(_, n, _)| n == name)
+            .map(|(_, _, k)| *k)
+            .collect();
+        if declared.is_empty() {
+            match name {
                 "seban_shimazaki_nusselt" | "skupinski_nusselt" | "lyon_nusselt" => 16.0,
                 // Retain the existing SVERIF exploratory cap where the spec has no numeric bound.
                 "richardson_number"
@@ -2154,8 +2157,10 @@ fn replay_branch<T: Float>(row: &[&str]) {
                 | "perkins_leppert_cylinder_nusselt"
                 | "sanitjai_goldstein_cylinder_nusselt" => 64.0,
                 other => panic!("missing declared budget: {other}"),
-            })
-            .min(64.0)
+            }
+        } else {
+            declared.into_iter().fold(64.0, f64::min)
+        }
     };
     assert!(
         (got.value.to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
