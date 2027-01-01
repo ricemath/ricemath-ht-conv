@@ -110,7 +110,7 @@ def call(name: str, choice: tuple, values: list) -> ht.Estimate | ht.UncertainEs
 def test_plain_unchanged() -> None:
     """Given plain numbers, when called, then the plain result, signature and errors are kept."""
     function = ht.colburn_nusselt
-    plain = getattr(function, "__wrapped__")(1e4, 0.7)
+    plain = inspect.unwrap(function)(1e4, 0.7)
     require(bits(function(1e4, 0.7).value) == bits(plain.value))
     require(type(function(1e4, 0.7)) is ht.Estimate)
     require(list(inspect.signature(function).parameters) == ["re", "pr"])
