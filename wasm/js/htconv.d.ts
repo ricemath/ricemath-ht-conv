@@ -170,6 +170,9 @@ export interface Functions {
     condensateFlowPerWidth(mean_coefficient: number, delta_t: number, length: number, latent_heat: number): Estimate;
     filmReynoldsNumber(flow: number, liquid_viscosity: number): Estimate;
     inclinedPlateGravity(g: number, angle: number): Estimate;
+}
+/** The functions of `f64`: the plain ones and the forms `NameF32` (single precision) and `NameRatio` (exact ratios). */
+export interface WideFunctions extends Functions {
     // BEGIN number forms (tools/wasm/gen_number_forms.py)
     dittusBoelterNusseltF32(re: number, pr: number, heatFlow: number): Estimate;
     gnielinskiNusseltF32(re: number, pr: number, fd: number): Estimate;
@@ -305,7 +308,7 @@ export interface Htconv {
     version: string;
     exports: WebAssembly.Exports & { memory: WebAssembly.Memory };
     functionNames: readonly string[];
-    f64: Functions;
+    f64: WideFunctions;
     f32: Functions;
 }
 /** With no argument, load the htconv.wasm file packaged next to htconv.js. */
