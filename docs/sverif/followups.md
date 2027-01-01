@@ -74,10 +74,6 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `bounds::richardson_zero_data_conflicts_with_positive_result_spec` still fails
   explicitly. Generated data/generator repair is outside this task's file list;
   no tolerance was widened. Details and the propagation derivation: `bounds.md`.
-<<<<<<< HEAD
-- Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
-  names, counts, version and kind constants; it does not compile every header signature.
-=======
 - repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
   assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
   made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
@@ -86,7 +82,6 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
   `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
   and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
->>>>>>> 6179d5af40858b0f70f2ce2bb880bc446ca89b08
 - D5.1-D5.16 C/Go/cgo parity infrastructure repaired in part: the shared direct-Rust
   corpus and C consumer pass `mw-test capi/tests/parity.rs --full -p
   ricemath-ht-conv-capi`; offered cgo functions pass `go test -C go -p 2 -tags
@@ -100,7 +95,6 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   also consumed by cgo. `shared_rust_bits_and_missing_function` checks its decompressed
   bytes against the shared Rust corpus before running C comparisons. The standalone
   tests keep checking rows when the parent repository is absent.
-<<<<<<< HEAD
   Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). Complete gradients and
   exhaustive reachable-error coverage remain open.
 - repaired: wasm, ctypes and pyo3 exact parity with Rust (D5.1-D5.16, plain functions, f64 and
@@ -109,11 +103,7 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   python/tests/test_parity.py` (ctypes and pyo3 layers, 289 passed). Each package function has
   rows, or the test fails; absent surfaces, with reasons, are in
   [parity-wasm-python.md](parity-wasm-python.md). The wasm zero-argument-constant exclusion remains.
-=======
-  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
-  pyo3, complete gradients and exhaustive reachable-error coverage remain open.
-  The wasm zero-argument-constant exclusion remains; no other finding is changed.
->>>>>>> 6179d5af40858b0f70f2ce2bb880bc446ca89b08
+
 - repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
   batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
