@@ -71,7 +71,9 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   refreshes the exact Rust corpus and its generated compressed Go copy after the
   unheated-start and signed-angle uncertainty changes. `mw-test capi/tests/parity.rs
   --full -p ricemath-ht-conv-capi` passes both tests: 388 function/type groups,
-  52972 exact comparisons and the rejected missing-function mutation. No tolerance,
+  52972 exact comparisons and the rejected missing-function mutation.
+  `go test -C go -p 2 -tags ricemath_capi -run TestRust -count=1 ./cgo`
+  also passes against the refreshed corpus. No tolerance,
   fixture or numerical implementation changed in this refresh.
   Full gate execution remains with merge validation.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
