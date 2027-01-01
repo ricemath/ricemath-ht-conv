@@ -3,12 +3,12 @@
 //! with the route tolerance of `tests/common/` (`k * eps * scale`, per-row extension bounds and conservative
 //! intersections for fresh inputs without their own declared bound), plus error-path checks over the same inputs.
 
+#[path = "sverif/assertion_audit.rs"]
+mod assertion_audit;
 #[path = "sverif/bounds.rs"]
 mod bounds;
 #[path = "sverif/rows.rs"]
 mod rows;
-#[path = "sverif/assertion_audit.rs"]
-mod assertion_audit;
 
 mod common;
 

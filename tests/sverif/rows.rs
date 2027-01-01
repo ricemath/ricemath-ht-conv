@@ -26,7 +26,17 @@ fn files(path: &Path, result: &mut Vec<PathBuf>) {
 fn columns<'a>(path: &Path, lines: &mut impl Iterator<Item = (usize, &'a str)>) -> Vec<&'a str> {
     let stem = path.file_stem().unwrap().to_str().unwrap();
     if stem.starts_with("cylinder_more") {
-        vec!["function", "re", "pr", "viscosity_ratio", "o", "x", "k", "error", "range"]
+        vec![
+            "function",
+            "re",
+            "pr",
+            "viscosity_ratio",
+            "o",
+            "x",
+            "k",
+            "error",
+            "range",
+        ]
     } else if stem.starts_with("liquid_metal") {
         vec!["function", "variant", "a1", "o", "range", "error"]
     } else {
@@ -36,12 +46,16 @@ fn columns<'a>(path: &Path, lines: &mut impl Iterator<Item = (usize, &'a str)>) 
 
 fn arguments(row: &BTreeMap<&str, &str>) -> (String, Vec<f64>) {
     let parse = |keys: &[&str]| {
-        keys.iter().filter_map(|key| row.get(key)).filter(|s| **s != "-")
-            .map(|s| s.parse().unwrap()).collect()
+        keys.iter()
+            .filter_map(|key| row.get(key))
+            .filter(|s| **s != "-")
+            .map(|s| s.parse().unwrap())
+            .collect()
     };
     if row.contains_key("rl") {
         let variant = ["rl", "rv", "ml", "kl", "cpl", "hfg", "st"]
-            .map(|key| row[key]).join(";");
+            .map(|key| row[key])
+            .join(";");
         let keys: &[&str] = match row["function"] {
             "condensate_flow_per_width" => &["p1", "p2", "p3", "hfg"],
             "film_reynolds_number" => &["p1", "ml"],
@@ -64,17 +78,29 @@ fn bound<T: Float>(path: &Path, text: &str, row: &BTreeMap<&str, &str>, oracle: 
     if let Some(k) = row.get("k") {
         let k: f64 = k.parse().unwrap();
         assert!(k.is_finite() && k > 0.0);
-        let scale = row.get("scale").map_or(oracle.abs(), |s| s.parse().unwrap());
+        let scale = row
+            .get("scale")
+            .map_or(oracle.abs(), |s| s.parse().unwrap());
         k * T::EPSILON.to_f64() * scale
     } else if let Some(bound) = row.get("bound") {
         bound.parse().unwrap()
-    } else if path.file_stem().unwrap().to_str().unwrap().starts_with("liquid_metal") {
+    } else if path
+        .file_stem()
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .starts_with("liquid_metal")
+    {
         assert!(text.contains("16 * eps * |o|"));
         16.0 * T::EPSILON.to_f64() * oracle.abs()
     } else {
         assert_eq!(path.file_stem().unwrap(), "annular_fin");
         assert!(text.contains("Relative bound: 2e-11 f64, 4e-6 f32"));
-        let relative = if T::MANTISSA_DIGITS == 24 { 4e-6 } else { 2e-11 };
+        let relative = if T::MANTISSA_DIGITS == 24 {
+            4e-6
+        } else {
+            2e-11
+        };
         relative * oracle.abs()
     }
 }
@@ -89,26 +115,44 @@ pub(super) fn rows<T: Float>() -> Vec<Row> {
         let stem = path.file_stem().unwrap().to_str().unwrap();
         let is_f32 = T::MANTISSA_DIGITS == 24;
         if stem.ends_with("_f32") != is_f32
-            && (!is_f32 || path.with_file_name(format!("{stem}_f32.tsv")).exists()) {
+            && (!is_f32 || path.with_file_name(format!("{stem}_f32.tsv")).exists())
+        {
             continue;
         }
         let text = std::fs::read_to_string(&path).unwrap();
-        let mut lines = text.lines().enumerate().filter(|(_, s)| !s.is_empty() && !s.starts_with('#'));
+        let mut lines = text
+            .lines()
+            .enumerate()
+            .filter(|(_, s)| !s.is_empty() && !s.starts_with('#'));
         let columns = columns(&path, &mut lines);
         for (line, value) in lines {
             let values: Vec<_> = value.split('\t').collect();
             assert_eq!(columns.len(), values.len());
             let row: BTreeMap<_, _> = columns.iter().copied().zip(values).collect();
-            let Some(oracle) = row.get("o").filter(|s| **s != "-") else { continue };
-            if row.get("error").is_some_and(|s| *s != "-") { continue; }
+            let Some(oracle) = row.get("o").filter(|s| **s != "-") else {
+                continue;
+            };
+            if row.get("error").is_some_and(|s| *s != "-") {
+                continue;
+            }
             let oracle = oracle.parse().unwrap();
             let bound = bound::<T>(&path, &text, &row, oracle);
             assert!(bound.is_finite() && bound >= 0.0);
             let (variant, args) = arguments(&row);
             result.push(Row {
-                id: format!("{}:{}", path.strip_prefix(root).unwrap().display(), line + 1),
-                name: row.get("function").unwrap_or(&"annular_fin_efficiency_convective_tip").to_string(),
-                variant, args, oracle, bound,
+                id: format!(
+                    "{}:{}",
+                    path.strip_prefix(root).unwrap().display(),
+                    line + 1
+                ),
+                name: row
+                    .get("function")
+                    .unwrap_or(&"annular_fin_efficiency_convective_tip")
+                    .to_string(),
+                variant,
+                args,
+                oracle,
+                bound,
             });
         }
     }

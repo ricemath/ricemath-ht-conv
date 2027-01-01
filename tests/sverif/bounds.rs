@@ -21,7 +21,14 @@ fn replay<T: Float>() {
         }
         let y = call::<T>(&row.name, &row.variant, &args)
             .unwrap()
-            .unwrap_or_else(|e| panic!("{} {} inputs={}: {e:?}", row.id, &row.name, format!("{:?}", row.args)))
+            .unwrap_or_else(|e| {
+                panic!(
+                    "{} {} inputs={}: {e:?}",
+                    row.id,
+                    &row.name,
+                    format!("{:?}", row.args)
+                )
+            })
             .value
             .to_f64();
         assert!(
@@ -49,12 +56,17 @@ fn extension_rows_use_their_own_bound_f32() {
 
 /// The intersection is only an extra probe for fresh inputs, never a row certificate.
 pub(super) fn budgets<T: Float>() -> Vec<(String, String, f64)> {
-    super::rows::rows::<T>().into_iter().map(|row| {
-        let k = if row.oracle == 0.0 { 64.0 } else {
-            row.bound / (T::EPSILON.to_f64() * row.oracle.abs())
-        };
-        (row.id, row.name, k)
-    }).collect()
+    super::rows::rows::<T>()
+        .into_iter()
+        .map(|row| {
+            let k = if row.oracle == 0.0 {
+                64.0
+            } else {
+                row.bound / (T::EPSILON.to_f64() * row.oracle.abs())
+            };
+            (row.id, row.name, k)
+        })
+        .collect()
 }
 
 /// The data currently asks for zero while the spec requires a positive result.
