@@ -131,7 +131,7 @@ package body Ricemath_Ht_Conv.Uncertain is
    end Corr_Ok;
 
    function Combined_Spread
-     (G : Real_Array; Sd : Real_Array; Corr : Correlation) return Real_Type
+     (G : Real_Array; Sd : Real_Array; Corr : Correlation) return Result
    is
       N        : constant Positive := G'Length;
       Variance : Real_Type := Zero;
@@ -160,7 +160,16 @@ package body Ricemath_Ht_Conv.Uncertain is
          end loop;
       end loop;
       if not Overflow then
-         return (if Variance > Zero then Ops.Sqrt (Variance) else Zero);
+         return
+           (Success,
+            0,
+            0,
+            0,
+            N,
+            Zero,
+            (if Variance > Zero then Ops.Sqrt (Variance) else Zero),
+            G,
+            "");
       end if;
       for I in 1 .. N loop
          declare
@@ -168,7 +177,13 @@ package body Ricemath_Ht_Conv.Uncertain is
               abs G (G'First + I - 1) * Sd (Sd'First + I - 1);
          begin
             if not Ops.Is_Finite (Magnitude) then
-               return Zero;
+               return
+                 (No_Value,
+                  0,
+                  0,
+                  0,
+                  0,
+                  No_Result ("uncertainty sum is not finite"));
             end if;
             if Magnitude > Scale then
                Scale := Magnitude;
@@ -176,7 +191,7 @@ package body Ricemath_Ht_Conv.Uncertain is
          end;
       end loop;
       if Scale = Zero then
-         return Zero;
+         return (Success, 0, 0, 0, N, Zero, Zero, G, "");
       end if;
       for I in 1 .. N loop
          for J in 1 .. N loop
@@ -196,11 +211,12 @@ package body Ricemath_Ht_Conv.Uncertain is
          end loop;
       end loop;
       if not Ops.Is_Finite (Scaled) then
-         return Zero;
+         return
+           (No_Value, 0, 0, 0, 0, No_Result ("uncertainty sum is not finite"));
       elsif Scaled > Zero then
-         return Scale * Ops.Sqrt (Scaled);
+         return (Success, 0, 0, 0, N, Zero, Scale * Ops.Sqrt (Scaled), G, "");
       else
-         return Zero;
+         return (Success, 0, 0, 0, N, Zero, Zero, G, "");
       end if;
    end Combined_Spread;
 
@@ -237,7 +253,14 @@ package body Ricemath_Ht_Conv.Uncertain is
       elsif not Corr_Ok (Corr, N) then
          return Bad_Corr (N);
       end if;
-      Spread := Combined_Spread (G, Sd, Corr);
+      declare
+         Combined : constant Result := Combined_Spread (G, Sd, Corr);
+      begin
+         if Combined.Kind /= Success then
+            return Combined;
+         end if;
+         Spread := Combined.Std_Dev;
+      end;
       for I in 1 .. N loop
          declare
             V  : constant Real_Type := Input (Input'First + I - 1);
