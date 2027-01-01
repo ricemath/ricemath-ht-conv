@@ -16,3 +16,5 @@ Focused suite found the positive-control input overflowed to an existing f32 inf
 All 35 sverif tests pass in 5.07 s, including empty-PATH replay. Focused clippy and lint-standard checks pass; checking the unpacked crate next.
 
 Repository replay and strict checks pass. The first package probe nested under target hit Cargo workspace discovery; retry uses a separate temporary extraction, matching gate isolation. Checking deterministic regeneration too.
+
+Completed: checkout sverif 35/35, unpacked crate sverif 35/35 (6.46 s), empty-PATH regression passes, clippy and lint standard pass, and all generated tables reproduce byte for byte. Full gate remains reserved for merge tests. Shellcheck is unavailable; the new gate part passes bash syntax validation.
