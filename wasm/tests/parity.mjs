@@ -20,9 +20,15 @@ const table = await readFile(new URL('../src/uncertain_table.inc', import.meta.u
 /** function number -> count of real inputs, from the generated numbered table of the uncertain calls. */
 const reals = new Map([...table.matchAll(/\((\d+), \w+, (\d+), \d+, \d+\)/g)].map(r => [Number(r[1]), Number(r[2])]));
 
+// The address is taken first: a call may grow the memory and replace its buffer.
+const put = (address, values) => new Float64Array(e.memory.buffer, address, values.length).set(values);
+const kindOf = { invalid: 'invalid_input' }; // corpus name -> C kind name
+// The C ABI codes nine input names and one 'other' code; a Rust name outside the nine is 'other'.
+const coded = new Set(['re', 'pr', 'ra', 're_c', 'viscosity_ratio', 'h_over_l', 'st_over_sl', 'pe', 'gz']);
+const flagOf = n => (n === '' || coded.has(n) ? n : 'other');
 const seen = new Set(), differences = [];
 let compared = 0, excluded = 0;
-const detail = () => { const d = e.rm_htconv_wasm_detail_ptr(); return `${text(d, 48)}: ${text(d, 80)}`; };
+const detail = () => { const d = e.rm_htconv_wasm_detail_ptr(); const field = text(d, 48); return field === '' ? text(d, 80) : `${field}: ${text(d, 80)}`; };
 for (const line of corpus) {
     const [key, ...cases] = line.split('\t');
     const [name, width] = key.split('/');
@@ -47,15 +53,15 @@ for (const line of corpus) {
                 const n = reals.get(index);
                 assert.ok(n !== undefined, 'no uncertain entry');
                 const sds = Array.from({ length: n }, (_, i) => (i === 0 && mode === 1 ? -1 : 0.000001));
-                new Float64Array(e.memory.buffer, e.rm_htconv_wasm_args(list.length), list.length).set(list);
-                new Float64Array(e.memory.buffer, e.rm_htconv_wasm_sds(n), n).set(sds);
+                put(e.rm_htconv_wasm_args(list.length), list);
+                put(e.rm_htconv_wasm_sds(n), sds);
                 code = e.rm_htconv_wasm_call_u(index);
                 if (code === 0) {
                     const out = new Float64Array(e.memory.buffer, e.rm_htconv_wasm_result_ptr(), e.rm_htconv_wasm_result_len());
                     got = { v: bits64(out[0]), s: bits64(out[1]), flag: (out[2] & 255) === 1 ? 'near_limit' : '' };
                 }
             } else {
-                new Float64Array(e.memory.buffer, e.rm_htconv_wasm_args(list.length), list.length).set(list);
+                put(e.rm_htconv_wasm_args(list.length), list);
                 code = width === '32' ? e.rm_htconv_wasm_call_f32(index) : e.rm_htconv_wasm_call(index);
                 if (code === 0) {
                     const out = new Float64Array(e.memory.buffer, e.rm_htconv_wasm_result_ptr(), 2);
@@ -64,11 +70,11 @@ for (const line of corpus) {
                 }
             }
             const kindName = code === 0 ? 'ok' : text(e.rm_htconv_wasm_kind_name(code & 255));
-            assert.equal(kindName, kind, 'error kind');
+            assert.equal(kindName, kindOf[kind] ?? kind, 'error kind');
             if (code === 0) {
                 assert.equal(got.v, valueBits, 'value bits');
                 assert.equal(got.s, propagate ? secondBits : '0', 'deviation bits');
-                const expectedFlag = propagate ? (note.startsWith('near_limit') ? 'near_limit' : '') : note;
+                const expectedFlag = propagate ? (note.startsWith('near_limit') ? 'near_limit' : '') : flagOf(note);
                 assert.equal(got.flag, expectedFlag, 'flag');
             } else {
                 assert.equal(detail(), reason, 'error detail');
