@@ -1,4 +1,4 @@
-# generator=gen_rectangular_duct.py python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=70 bound=|y-o|<=k*eps*scale
+# generator=tools/oracle/gen_rectangular_duct.py version=1 python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=70 bound=|y-o|<=k*eps*scale
 function	a1	a2	o	o_dec	x	k	error	range
 shah_london_rectangular_nusselt_t	0.0	-	7.5410000000000004	7.541	7.5410000000000004	8	-	-
 shah_london_rectangular_nusselt_t	9.5367431640625e-07	-	7.5409812298066541	7.540981229806654458285193984176847758884	7.540981229806655	8	-	-

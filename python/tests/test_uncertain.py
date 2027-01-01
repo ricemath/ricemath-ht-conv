@@ -86,7 +86,7 @@ def bits(value: float) -> bytes:
 def rows() -> list[tuple[str, tuple, list[float], list[float]]]:
     """Read the reference rows of the functions that Python has."""
     result = []
-    lines = (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines()[1:]
+    lines = (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines()[2:]
     for line in lines:
         key, inputs, _, gradient = line.split("\t")
         name, _, variant = key.partition(":")

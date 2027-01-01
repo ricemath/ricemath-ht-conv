@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_liquid_metal.py 1.0; python 3.12.3; decimal at 70 digits; date 2026-12-01
+# generator: tools/oracle/gen_liquid_metal.py version 1.0; python 3.14.4; precision=70 decimal digits; mpmath=unused; numpy=unused; ht=unused; date 2026-12-31
 # file: f32 values of the three liquid-metal correlations
 # bound: |y - o| <= 16 * eps * |o|, eps = 2^-23; f32 inputs are rounded to binary32 and the oracle is computed at the rounded input
 # range: in (inside 100 <= pe <= 1e4) or pe (the first input outside the range)

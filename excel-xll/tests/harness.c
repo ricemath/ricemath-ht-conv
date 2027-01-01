@@ -620,7 +620,7 @@ static void measured_replay(HMODULE library) {
     if (file == NULL) { return; }
     char line[2048]; unsigned count = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        if (strncmp(line, "function", 8) == 0) { continue; }
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
         char *fields[4] = {0}; char *context = NULL; size_t k = 0;
         for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && k < 4; part = strtok_s(NULL, "\t\r\n", &context)) { fields[k++] = part; }
         check(k == 4, "reference columns");

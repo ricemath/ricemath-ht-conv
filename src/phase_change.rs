@@ -6,14 +6,13 @@
 //! gravity `[m/s²]` and `dT = |Tw - Tsat|` `[K]`. They are the fields of [`Saturation`].
 //!
 //! Sources (equations as given in the task text; no source code of another library was read):
-//! the article "Nucleate boiling" of Wikipedia, read on 2026-12-24, for the Rohsenow form; the
+//! the article "Nucleate boiling" of Wikipedia (not read, as recorded in the spec); the
 //! theory of the critical heat flux of a large flat plate with the constant pi/24; the Nusselt
 //! film theory, which is derived here.
 //!
 //! Rohsenow: `q = ml hfg sqrt(g (rl - rv)/st) (cpl dT/(Csf hfg Prl^n))^3`, `Prl = cpl ml/kl`.
-//! The caller gives `Csf` and `n`. Examples of `Csf` for water: copper 0.013, nickel 0.006,
-//! mechanically polished stainless steel 0.0132. As a rule `n` is 1.0 for water and 1.7 for other
-//! fluids. The error of this correlation can be 100 percent in `q`.
+//! The caller gives `Csf` and `n` from a suitable surface-fluid source. The error of this
+//! correlation can be 100 percent in `q`, as recorded in the spec.
 //!
 //! Zuber: `q = C hfg sqrt(rv) (st g (rl - rv))^(1/4)`, with `C = pi/24 = 0.1309` for a large flat
 //! plate; the caller may give another constant.
@@ -98,8 +97,9 @@ fn rohsenow_factor<T: Float>(f: &Saturation<T>, g: T, csf: T, n: T) -> Result<(T
 /// fluids as a rule) and the excess temperature `delta_t = |Tw - Tsat|` `[K]`, greater than 0.
 /// Result: heat flux `[W/m²]`. The error of the correlation can be 100 percent in `q`.
 /// Common mistake: a `csf` for another surface.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -118,6 +118,7 @@ fn rohsenow_factor<T: Float>(f: &Saturation<T>, g: T, csf: T, n: T) -> Result<(T
 /// };
 /// let q = rohsenow_heat_flux(&water, 9.81, 0.013, 1.0, 10.0).unwrap();
 /// assert!(q.value > 1.0e5 && q.value < 1.0e7);
+/// println!("{:?}", q);
 /// ```
 ///
 /// # See also
@@ -147,11 +148,14 @@ pub fn rohsenow_heat_flux<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` contains saturation properties as in the forward function; `g` is gravity [m/s²],
+/// `csf` and `n` are dimensionless surface-fluid parameters, and `heat_flux` is `[W/m²]`.
 /// Same arguments as [`rohsenow_heat_flux`], with the heat flux `q` `[W/m²]`, greater than 0,
 /// in place of `delta_t`. Result: `dT = |Tw - Tsat|` `[K]`.
 /// Common mistake: using the same `csf` for a different surface.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -169,6 +173,7 @@ pub fn rohsenow_heat_flux<T: Float>(
 /// };
 /// let dt = rohsenow_excess_temperature(&water, 9.81, 0.013, 1.0, 5.0e5).unwrap();
 /// assert!(dt.value > 1.0 && dt.value < 50.0);
+/// println!("{:?}", dt);
 /// ```
 ///
 /// # See also
@@ -209,6 +214,7 @@ pub fn rohsenow_excess_temperature<T: Float>(
 /// ```
 /// let c = ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f64>();
 /// assert!((c - 0.1309).abs() < 1.0e-4);
+/// println!("{:?}", c);
 /// ```
 ///
 /// # See also
@@ -229,12 +235,14 @@ pub fn zuber_large_plate_constant<T: Float>() -> T {
 ///
 /// # Usage
 ///
+/// `fluid` supplies the saturation properties.
 /// Supply the [`Saturation`] properties (only densities, latent heat and surface tension are
 /// used), gravity `g` `[m/s²]` and the `constant`, dimensionless and greater than 0;
 /// [`zuber_large_plate_constant`] gives pi/24 for a large flat plate. Result: heat flux
 /// `[W/m²]`. Common mistake: using the constant of a large plate for a small heater.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -252,6 +260,7 @@ pub fn zuber_large_plate_constant<T: Float>() -> T {
 /// };
 /// let q = zuber_critical_heat_flux(&water, 9.81, zuber_large_plate_constant()).unwrap();
 /// assert!(q.value > 5.0e5 && q.value < 5.0e6);
+/// println!("{:?}", q);
 /// ```
 ///
 /// # See also
@@ -300,6 +309,7 @@ pub fn zuber_critical_heat_flux<T: Float>(
 /// use ricemath_ht_conv::phase_change::inclined_plate_gravity;
 /// let g = inclined_plate_gravity(9.81_f64, 0.0).unwrap();
 /// assert_eq!(g.value, 9.81);
+/// println!("{:?}", g);
 /// ```
 ///
 /// # See also
@@ -349,13 +359,15 @@ fn film_scale<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` supplies the saturation properties in SI units.
 /// Supply the [`Saturation`] properties, gravity `g` `[m/s²]` (use
 /// [`inclined_plate_gravity`] for an inclined plate), `x` `[m]` greater than 0 and
 /// `delta_t = |Tw - Tsat|` `[K]` greater than 0. Result: thickness
 /// `(4 ml kl dT x/(g rl (rl - rv) hfg))^(1/4)` `[m]`.
 /// Common mistake: using the thickness at `x` as the mean thickness.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -373,6 +385,7 @@ fn film_scale<T: Float>(
 /// };
 /// let d = nusselt_film_thickness(&water, 9.81, 0.5, 10.0).unwrap();
 /// assert!(d.value > 1.0e-5 && d.value < 1.0e-3);
+/// println!("{:?}", d);
 /// ```
 ///
 /// # See also
@@ -398,11 +411,14 @@ pub fn nusselt_film_thickness<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` supplies the saturation properties in SI units.
+/// `g` is gravity `[m/s²]`, `x` is distance `[m]` from the plate top, and `delta_t` is `[K]`.
 /// The arguments are those of [`nusselt_film_thickness`]. Result: the local coefficient
 /// `[W/(m² K)]` at `x`. It is infinite at the top (`x = 0`), so `x` must be greater than 0.
 /// Common mistake: using it as the mean value for the plate.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -419,6 +435,7 @@ pub fn nusselt_film_thickness<T: Float>(
 /// };
 /// let h = nusselt_film_local_coefficient(&water, 9.81, 0.5, 10.0).unwrap();
 /// assert!(h.value > 1.0e3 && h.value < 1.0e5);
+/// println!("{:?}", h);
 /// ```
 ///
 /// # See also
@@ -444,14 +461,16 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` supplies the saturation properties in SI units.
 /// Supply the [`Saturation`] properties, gravity `g` `[m/s²]` (for an inclined plate use
 /// [`inclined_plate_gravity`]), plate length along the film `length` `[m]` and
 /// `delta_t = |Tw - Tsat|` `[K]`, each greater than 0. Result: the mean coefficient
 /// `0.9428 (g rl (rl - rv) hfg kl^3/(ml L dT))^(1/4)` `[W/(m² K)]`, that is 4/3 of the local value
 /// at `L`. The range flag is `film_reynolds_number` when the film Reynolds number is above 30,
 /// where waves begin and the result is low. Common mistake: using it for a turbulent film.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -469,6 +488,7 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 /// };
 /// let h = nusselt_film_condensation_plate(&water, 9.81, 0.2, 5.0).unwrap();
 /// assert!(h.value > 3.0e3 && h.value < 2.0e4);
+/// println!("{:?}", h);
 /// ```
 ///
 /// # See also
@@ -500,11 +520,13 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 ///
 /// # Usage
 ///
+/// `mean_coefficient` is `[W/(m² K)]` and `latent_heat` is `[J/kg]`.
 /// Supply the mean coefficient `h` `[W/(m² K)]`, `delta_t` `[K]`, plate length `length` `[m]`
 /// and latent heat `hfg` `[J/kg]`, each greater than 0. Result: the flow `[kg/(s m)]`.
 /// Common mistake: giving the local coefficient instead of the mean.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -517,6 +539,7 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 /// use ricemath_ht_conv::phase_change::condensate_flow_per_width;
 /// let f = condensate_flow_per_width(6000.0_f64, 5.0, 0.2, 2.257e6).unwrap();
 /// assert!(f.value > 1.0e-3 && f.value < 1.0e-2);
+/// println!("{:?}", f);
 /// ```
 ///
 /// # See also
@@ -544,12 +567,14 @@ pub fn condensate_flow_per_width<T: Float>(
 ///
 /// # Usage
 ///
+/// `liquid_viscosity` is the liquid dynamic viscosity [Pa s] at film temperature.
 /// Supply the flow per metre of width `[kg/(s m)]` and the liquid viscosity `ml` `[Pa s]`,
 /// each greater than 0. Result: the dimensionless Reynolds number. The range flag
 /// `film_reynolds_number` is set above 30, where waves begin and the laminar model is low.
 /// Common mistake: using the flow of the whole plate.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -562,6 +587,7 @@ pub fn condensate_flow_per_width<T: Float>(
 /// use ricemath_ht_conv::phase_change::film_reynolds_number;
 /// let re = film_reynolds_number(0.005_f64, 2.8e-4).unwrap();
 /// assert!(re.value > 70.0 && !re.in_range());
+/// println!("{:?}", re);
 /// ```
 ///
 /// # See also
@@ -700,6 +726,10 @@ fn analytic_uncertain<T: Float, const N: usize>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `csf` and `n` are dimensionless, and `delta_t` is the positive excess temperature (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -722,6 +752,7 @@ fn analytic_uncertain<T: Float, const N: usize>(
 ///     surface_tension: m(0.059) };
 /// let result = rohsenow_heat_flux_u(&fluid, m(9.81), m(0.013), m(1.0), m(10.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -812,6 +843,10 @@ pub fn rohsenow_heat_flux_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `csf` and `n` are dimensionless, and `heat_flux` is positive heat flux (W/m²).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -834,6 +869,7 @@ pub fn rohsenow_heat_flux_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = rohsenow_excess_temperature_u(&fluid, m(9.81), m(0.013), m(1.0), m(5e5)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -930,6 +966,10 @@ pub fn rohsenow_excess_temperature_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²)
+/// and `constant` is the positive dimensionless Zuber coefficient.
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -952,6 +992,7 @@ pub fn rohsenow_excess_temperature_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = zuber_critical_heat_flux_u(&fluid, m(9.81), m(0.1309)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1029,6 +1070,10 @@ pub fn zuber_critical_heat_flux_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `x` is distance down the plate (m), and `delta_t` is the positive temperature difference (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1051,6 +1096,7 @@ pub fn zuber_critical_heat_flux_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = nusselt_film_thickness_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1132,6 +1178,10 @@ pub fn nusselt_film_thickness_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `x` is distance down the plate (m), and `delta_t` is the positive temperature difference (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1154,6 +1204,7 @@ pub fn nusselt_film_thickness_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = nusselt_film_local_coefficient_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1235,6 +1286,10 @@ pub fn nusselt_film_local_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `length` is plate length (m), and `delta_t` is the positive temperature difference (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1257,6 +1312,7 @@ pub fn nusselt_film_local_coefficient_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = nusselt_film_condensation_plate_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1335,9 +1391,13 @@ pub fn nusselt_film_condensation_plate_u<T: Float>(
 
 /// Independent first-order uncertainty of [`inclined_plate_gravity`].
 ///
-/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with analytic slopes.
 ///
 /// # Usage
+///
+/// `g` is positive gravitational acceleration (m/s²); `angle` is inclination
+/// from vertical in radians, with the plain function’s domain and validity range.
+/// Nominal domains and validity flags are inherited from the linked plain function.
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1356,6 +1416,7 @@ pub fn nusselt_film_condensation_plate_u<T: Float>(
 /// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
 /// let result = inclined_plate_gravity_u(m(9.81), m(0.4)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1377,9 +1438,14 @@ pub fn inclined_plate_gravity_u<T: Float>(
 
 /// Independent first-order uncertainty of [`condensate_flow_per_width`].
 ///
-/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with analytic slopes.
 ///
 /// # Usage
+///
+/// `mean_coefficient` is positive heat-transfer coefficient (W/(m² K)),
+/// `delta_t` is temperature difference (K), `length` is plate length (m),
+/// and `latent_heat` is specific latent heat (J/kg); all nominal inputs are positive.
+/// Nominal domains and validity flags are inherited from the linked plain function.
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1398,6 +1464,7 @@ pub fn inclined_plate_gravity_u<T: Float>(
 /// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
 /// let result = condensate_flow_per_width_u(m(6000.0), m(5.0), m(0.2), m(2.257e6)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1435,9 +1502,13 @@ pub fn condensate_flow_per_width_u<T: Float>(
 
 /// Independent first-order uncertainty of [`film_reynolds_number`].
 ///
-/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with analytic slopes.
 ///
 /// # Usage
+///
+/// `flow` is positive condensate mass flow per width (kg/(m s));
+/// `liquid_viscosity` is positive dynamic viscosity (Pa s).
+/// Nominal domains and validity flags are inherited from the linked plain function.
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1456,6 +1527,7 @@ pub fn condensate_flow_per_width_u<T: Float>(
 /// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
 /// let result = film_reynolds_number_u(m(0.001), m(2.8e-4)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1496,10 +1568,13 @@ macro_rules! phase_propagate_body {
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, csf, n, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, csf, n, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1516,6 +1591,7 @@ macro_rules! phase_propagate_body {
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = rohsenow_heat_flux_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1562,10 +1638,13 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, csf, n, heat_flux`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, csf, n, heat_flux`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1582,6 +1661,7 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = rohsenow_excess_temperature_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1628,10 +1708,13 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, constant`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, constant`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1648,6 +1731,7 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = zuber_critical_heat_flux_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1692,10 +1776,13 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, x, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1712,6 +1799,7 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = nusselt_film_thickness_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1757,10 +1845,13 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, x, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1777,6 +1868,7 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = nusselt_film_local_coefficient_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1822,10 +1914,13 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, length, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, length, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1842,6 +1937,7 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = nusselt_film_condensation_plate_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1887,8 +1983,11 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations follow the plain argument order: `g, angle`.
-/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// `values` and `std_devs` follow the plain argument order: `g, angle`.
+/// The optional `correlation` matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1905,6 +2004,7 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = inclined_plate_gravity_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1931,8 +2031,11 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
-/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// `values` and `std_devs` follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
+/// The optional `correlation` matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1949,6 +2052,7 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = condensate_flow_per_width_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1980,8 +2084,11 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations follow the plain argument order: `flow, liquid_viscosity`.
-/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// `values` and `std_devs` follow the plain argument order: `flow, liquid_viscosity`.
+/// The optional `correlation` matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1998,6 +2105,7 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = film_reynolds_number_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also

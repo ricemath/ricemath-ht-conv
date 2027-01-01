@@ -46,8 +46,9 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// Use plate height for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e12`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -62,6 +63,7 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 0.825 * 0.825);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -96,8 +98,9 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 /// Use plate height for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e9`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -112,6 +115,7 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 0.68);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -148,8 +152,9 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 /// Use cylinder diameter for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e12`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -164,6 +169,7 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 0.60 * 0.60);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -201,8 +207,9 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 /// Use sphere diameter for `Nu = h L / k` and `ra = g beta |delta_T| L^3 / (nu alpha)`.
 /// Validity: `ra <= 1e11`, `pr >= 0.7`; extrapolations are flagged.
 /// Supply a Rayleigh number, not a Grashof number; `ra = 0` is allowed, `pr = 0` is not.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -217,6 +224,7 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 2.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -251,8 +259,9 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// Use when `Ri` is near 1 and neither forced nor natural convection alone is enough. Get
 /// `nu_forced` and `nu_natural` for the same surface and length scale. Set `assisting` to
 /// `true` when buoyancy and the forced flow have the same direction, `false` otherwise.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -267,6 +276,7 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// assert!(nu.in_range());
 /// // Assisting buoyancy raises Nu above the forced value.
 /// assert!(nu.value > 10.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -320,8 +330,9 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// Use to judge whether buoyancy matters in forced flow: `Ri` near 1 means mixed convection.
 /// `gr` is the Grashof number and `re` the Reynolds number, both with the same length scale and
 /// properties. Values outside the validity range are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -334,6 +345,7 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// let ri = richardson_number(1.0e6_f64, 1.0e3).unwrap();
 /// assert!(ri.in_range());
 /// assert!((ri.value - 1.0).abs() < 1e-12);
+/// println!("{:?}", ri);
 /// ```
 ///
 /// # See also
@@ -368,8 +380,9 @@ pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<
 /// `c = 0.9165 - 0.0043 sqrt(Pr) + 0.01333 ln(Pr) + 0.0004809/Pr`.
 /// Validity: `ra <= 1e12`, `0.01 <= pr <= 100`; extrapolations are flagged in that order.
 /// Spec and validation: `spec/natural_cylinders.yaml`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -382,6 +395,7 @@ pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<
 /// use ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt;
 /// let nu = popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 0.7, 10.0).unwrap();
 /// assert!(nu.in_range() && nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -427,8 +441,9 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 /// `q = 0.1 cbrt(Ra)`, then `s = (p^15 + q^15)^(1/15)` and `Nu = 2/ln_1p(2/s)`.
 /// Scaling the power sum by its larger term avoids overflow at large Rayleigh numbers.
 /// Spec and validation: `spec/natural_cylinders.yaml`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -441,6 +456,7 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 /// use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt;
 /// let nu = kuehn_goldstein_horizontal_cylinder_nusselt(1e12_f32, 0.7).unwrap();
 /// assert!(nu.in_range() && nu.value.is_finite() && nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -602,6 +618,7 @@ macro_rules! mixed_forms {
         /// let ex = Measured::exact(3.0_f64);
         /// let nu = mixed_convection_nusselt_u(nf, nn, ex, true).unwrap();
         /// assert!(nu.std_dev > 0.0);
+        /// println!("{:?}", nu);
         /// ```
         ///
         /// # See also
@@ -643,6 +660,7 @@ macro_rules! mixed_forms {
         ///     .unwrap();
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] > 0.0);
+        /// println!("{:?}", p);
         /// ```
         ///
         /// # See also

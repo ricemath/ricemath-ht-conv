@@ -1,4 +1,4 @@
-# generator=gen_mixed_convection.py date=2026-12-01 precision=python-float
+# generator=tools/oracle/gen_mixed_convection.py version=1 Python=3.14.4; mpmath=unused; numpy=unused; ht=unused; date=2026-12-31 precision=python-float
 function	variant	a1	a2	a3	error	o	bound	range
 mixed_convection_nusselt	assisting	0.0	0.0	3.0	no_value	-	-	-
 mixed_convection_nusselt	opposing	0.0	0.0	3.0	no_value	-	-	-
