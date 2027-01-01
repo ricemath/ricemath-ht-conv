@@ -2,7 +2,6 @@ package htconv
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -32,9 +31,18 @@ func TestRustMissingFunction(t *testing.T) {
 			kept = append(kept, line)
 		}
 	}
-	path := filepath.Join(t.TempDir(), "removed.tsv")
-	if err := os.WriteFile(path, []byte(strings.Join(kept, "\n")), 0o600); err != nil {
+	file, err := os.CreateTemp(t.TempDir(), "removed-*.tsv")
+	if err != nil {
 		t.Fatal(err)
+	}
+	path := file.Name()
+	_, writeErr := file.WriteString(strings.Join(kept, "\n"))
+	closeErr := file.Close()
+	if writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	if closeErr != nil {
+		t.Fatal(closeErr)
 	}
 	_, err = parity.Check(path, parityFunctions())
 	if err == nil || !strings.Contains(err.Error(), "dittus_boelter_nusselt") {

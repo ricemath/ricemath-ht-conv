@@ -48,7 +48,7 @@ static int range_code(const char *name) {
 }
 static int note_code(const char *name, const char *args) {
     if (!name[0]) { return 0; }
-    if (strncmp(name, "near_limit:", 11)) { return -1; }
+    if (strncmp(name, "near_limit:", 11) != 0) { return -1; }
     char key[64];
     (void)snprintf(key, sizeof key, "|%s|", name + 11);
     const char *found = strstr(args, key);
@@ -61,11 +61,13 @@ static int note_code(const char *name, const char *args) {
     return expected;
 }
 static int output_diff(parity_result o, char **fields, const char *name) {
-    const int kind = !strcmp(fields[2], "ok") ? 0 : !strcmp(fields[2], "invalid") ? 1 : 2;
+    int kind = 2;
+    if (!strcmp(fields[2], "ok")) { kind = 0; }
+    if (!strcmp(fields[2], "invalid")) { kind = 1; }
     char detail[200];
     if (o.d.field[0]) { (void)snprintf(detail, sizeof detail, "%s: %s", o.d.field, o.d.reason); }
     else { (void)snprintf(detail, sizeof detail, "%s", o.d.reason); }
-    if ((o.code & 255) != kind || o.d.code != o.code || strcmp(fields[3], detail)) { return 1; }
+    if ((o.code & 255) != kind || o.d.code != o.code || strcmp(fields[3], detail) != 0) { return 1; }
     if (o.d.set || o.d.expected || o.d.found || o.d.index || bits64(o.d.expected_value) || bits64(o.d.found_value)) { return 1; }
     if (kind) { return 0; }
     char *comma = strchr(fields[1], ',');
@@ -101,9 +103,10 @@ static int group(char *line, unsigned *seen, unsigned *cases) {
     char *slash = strchr(name, '/');
     if (!slash) { return 1; }
     *slash = '\0';
-    const int width = atoi(slash + 1);
+    const int width = !strcmp(slash + 1, "32") ? 32 : 64;
+    if (width == 64 && strcmp(slash + 1, "64") != 0) { return 1; }
     for (size_t i = 0; i < sizeof entries / sizeof entries[0]; ++i) {
-        if (strcmp(name, entries[i].name) || width != entries[i].width) { continue; }
+        if (strcmp(name, entries[i].name) != 0 || width != entries[i].width) { continue; }
         ++seen[i];
         int failed = 0;
         while (rest) {
@@ -124,7 +127,8 @@ int main(int argc, char **argv) {
     int failed = 0;
     while (fgets(line, sizeof line, f)) {
         if (line[0] == '#') { continue; }
-        line[strcspn(line, "\r\n")] = '\0';
+        char *newline = strchr(line, '\n');
+        if (newline) { *newline = '\0'; }
         failed |= group(line, seen, &cases);
     }
     if (ferror(f)) { failed = 1; }
