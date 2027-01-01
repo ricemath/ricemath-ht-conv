@@ -753,7 +753,7 @@ only the stated inventory; neither finite replay nor regeneration proves every f
 | D4.31 | yes | Q: `batch_bits_and_reverse_order` checks both widths, lane position, tested lengths and reversed order against scalar bits; S batch checks and P batch target pass. |
 | D4.32 | yes for per-module matrix cases | Q: `matrix_cases_each_module` checks paired calls, no matrix, identity, asymmetric, nonunit diagonal and non-positive-semidefinite matrices. Per-module checks pass; tolerance derivation remains subject to B. |
 | D5.14 | SKIPPED (partial; pure-Go parity fails) | C, cgo, W and Y compare identical inputs with Rust bits on offered surfaces. Strict pure-Go comparison fails. Full cross-binding parity therefore remains open; fixture replay cannot substitute for exact parity. |
-| D5.15 | yes for audited offered surfaces | Q proves Rust batch/scalar bits and order. The C, pure-Go, cgo, wasm and Python parity inventories explicitly record absent batch entry points; no absent entry point is treated as a failure. Other language-folder coverage is outside this corpus. |
+| D5.15 | SKIPPED (partial; audited surfaces pass) | Q proves Rust batch/scalar bits and order. The C, pure-Go, cgo, wasm and Python parity inventories explicitly record absent batch entry points; no absent entry point is treated as a failure. Other language-folder coverage is outside this corpus. |
 | D5.16 | SKIPPED (partial; pure-Go parity fails) | C measured/propagation corpus and W offered f64 propagation comparisons pass. Python and cgo absent named surfaces are excluded explicitly. Pure-Go measured/propagation outputs still differ; complete gradients and all covariance errors remain outside the corpus. |
 | D6.7 | SKIPPED (partial; external/semantic limits) | D per-argument, printed-example, method-link and phase-change arithmetic inventory checks pass; S precision paragraphs pass. Universal semantic arithmetic proof and external locator accuracy remain as D6.3/L. |
 | D6.8 | yes | D: `unread_citations_do_not_claim_a_reading`; unread phase-change citation corrected; fin/film derivations remain identified in specs/method pages. |
@@ -763,8 +763,6 @@ only the stated inventory; neither finite replay nor regeneration proves every f
 | D7.10 | yes for present verification ignore | S has one F1-named ignored Richardson conflict; its explicit isolated run exits 101 with the reported NoValue. All ordinary verification tests pass; no failing reproduction is promoted to a pass. |
 
 ### Reproduced commands and results
-
-Evidence is recorded below as each focused command completes.
 
 The focused runner supplies offline/locked Cargo options and the two-job CPU limit.
 `--full` keeps the named targets; none of the commands below is the whole gate.
@@ -810,7 +808,8 @@ All successful commands exit 0 unless a deliberate failure is explicitly stated.
 - **H:** the isolated `tools/gate.d/50-capi-header-types.sh` fragment is run with a
   printing `step` helper and `set -eu`. The first run cannot create its executable
   because its build-output directory is absent. After `mkdir -p target/capi`, the
-  unchanged fragment is rerun. This prerequisite failure is not counted as a pass.
+  unchanged fragment passes, exit 0, including runtime layouts/constants/version.
+  The prerequisite failure is not counted as a pass.
   `bash tools/gate.d/45-document-audit.sh` passes: only libm and approved num_core,
   no dev/build dependencies, and a current generated document inventory.
 - **W:** `nice -n 10 cargo build --offline --locked -j 2 --release
@@ -964,7 +963,7 @@ No unavailable X cell is counted as upstream agreement.
 - **F4 — closed for stale present-scope wording.** PLAN.md:62–76 names fin,
   phase-change, ducts, rough tubes, liquid metals, mixed convection, batch,
   uncertainty and bindings as present; it names the remaining exclusions separately.
-  D1.25/D1.32 consumers and D local inventory pass. External upstream differences
+  The D1.25/D1.32 scope comparison and D local inventory pass. External upstream differences
   remain a limit, rather than a reason to reopen this wording defect.
 - **F5 — closed for film first-error order.** S
   `film_functions_name_x_before_delta_t`, `first_invalid_argument_is_reported_first`
