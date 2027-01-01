@@ -2142,7 +2142,7 @@ fn branch_coefficients_f32_round_once() {
         .into_iter()
         .chain(read_points("complete_points.tsv"))
     {
-        // Colebrook is an iterative general algorithm, evaluated in the caller type.
+        // Iteration and coefficient-free algebra retain caller-type arithmetic.
         if !names.contains(p.name.as_str())
             || matches!(
                 p.name.as_str(),

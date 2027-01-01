@@ -83,9 +83,9 @@ def metric(key: str, a: list[float]) -> float:
 
 def stub(module: str) -> str:
     """Resolve only the leading stub documentation referenced by a spec table."""
-    lines = (ROOT / "src" / f"{module}.rs").read_text().splitlines()
-    end = next(i for i, line in enumerate(lines) if not line.startswith("//!"))
-    return "\n".join(lines[:end])
+    with (ROOT / "src" / f"{module}.rs").open() as source:
+        lines = itertools.takewhile(lambda line: line.startswith("//!"), source)
+        return "\n".join(line.rstrip("\n") for line in lines)
 
 
 def spec_text(module: str) -> str:
@@ -159,7 +159,18 @@ def regimes(module: str, name: str, variant: str, text: str) -> list[Branch]:
         pieces = other_regimes(name, text)
     result = []
     for i, tests in enumerate(pieces):
-        label = ";".join(f"{key}{op}{value:g}" for key, op, value in tests) or "single formula"
+        arguments = [
+            arg.split(":", 1)[0]
+            for arg in tuples.signatures()[name]
+            if arg.endswith((": T", ": u32"))
+        ]
+        label = (
+            ";".join(
+                f"{arguments[int(key)] if key.isdecimal() else key}{op}{value:g}"
+                for key, op, value in tests
+            )
+            or "single formula"
+        )
         admissible = finite[i] if finite else ()
         result.append(Branch(module, name, variant, label, tests, admissible))
     return result

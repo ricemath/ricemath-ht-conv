@@ -12,36 +12,36 @@ spec/cylinder_more.yaml	fc995bb56c054b1da7da65d1dce98a9b9abb26abcae7d49bad4c233b
 spec/cylinder_more.yaml	fc995bb56c054b1da7da65d1dce98a9b9abb26abcae7d49bad4c233b10d9e0df	sanitjai_goldstein_cylinder_nusselt	f32	-	single formula	fresh	-	235,236,237,238,239
 spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	churchill_bernstein_cylinder_nusselt	f64	-	single formula	fresh	-	70,71,72,73,74
 spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	churchill_bernstein_cylinder_nusselt	f32	-	single formula	fresh	-	70,71,72,73,74
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0<40;1<=10	fresh	-	75
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0<40;1<=10	fresh	-	75
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0<40;1>10	fresh	-	396
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0<40;1>10	fresh	-	396
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0>=40;0<1000;1<=10	fresh	-	397
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0>=40;0<1000;1<=10	fresh	-	397
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0>=40;0<1000;1>10	fresh	-	76
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0>=40;0<1000;1>10	fresh	-	76
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0>=1000;0<200000;1<=10	fresh	-	77
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0>=1000;0<200000;1<=10	fresh	-	77
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0>=1000;0<200000;1>10	fresh	-	398
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0>=1000;0<200000;1>10	fresh	-	398
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0>=200000;1<=10	fresh	-	78,79
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0>=200000;1<=10	fresh	-	78,79
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	0>=200000;1>10	fresh	-	399
-spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	0>=200000;1>10	fresh	-	399
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re<40;pr<=10	fresh	-	75
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re<40;pr<=10	fresh	-	75
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re<40;pr>10	fresh	-	396
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re<40;pr>10	fresh	-	396
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re>=40;re<1000;pr<=10	fresh	-	397
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re>=40;re<1000;pr<=10	fresh	-	397
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re>=40;re<1000;pr>10	fresh	-	76
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re>=40;re<1000;pr>10	fresh	-	76
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re>=1000;re<200000;pr<=10	fresh	-	77
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re>=1000;re<200000;pr<=10	fresh	-	77
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re>=1000;re<200000;pr>10	fresh	-	398
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re>=1000;re<200000;pr>10	fresh	-	398
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re>=200000;pr<=10	fresh	-	78,79
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re>=200000;pr<=10	fresh	-	78,79
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f64	-	re>=200000;pr>10	fresh	-	399
+spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	zukauskas_cylinder_nusselt	f32	-	re>=200000;pr>10	fresh	-	399
 spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	whitaker_sphere_nusselt	f64	-	single formula	fresh	-	80,81,82,83,84
 spec/cylinder_sphere.yaml	90dc7528590a39cd56ac3dbc5c8ed8a8cbaed1115ff872e64a757dc3a02eebcf	whitaker_sphere_nusselt	f32	-	single formula	fresh	-	80,81,82,83,84
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f64	-	0<=1708	fresh	-	138
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f32	-	0<=1708	fresh	-	138
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f64	-	0>1708;0<=5830	fresh	-	135,139
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f32	-	0>1708;0<=5830	fresh	-	135,139
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f64	-	0>5830	fresh	-	136,137
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f32	-	0>5830	fresh	-	136,137
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f64	-	ra<=1708	fresh	-	138
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f32	-	ra<=1708	fresh	-	138
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f64	-	ra>1708;ra<=5830	fresh	-	135,139
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f32	-	ra>1708;ra<=5830	fresh	-	135,139
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f64	-	ra>5830	fresh	-	136,137
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	hollands_horizontal_enclosure_nusselt	f32	-	ra>5830	fresh	-	136,137
 spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	globe_dropkin_horizontal_enclosure_nusselt	f64	-	single formula	fresh	-	140,141,142,143,144
 spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	globe_dropkin_horizontal_enclosure_nusselt	f32	-	single formula	fresh	-	140,141,142,143,144
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f64	-	2<2	fresh	-	148
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f32	-	2<2	fresh	-	148
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f64	-	2>=2	fresh	-	145,146,147,149
-spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f32	-	2>=2	fresh	-	145,146,147,149
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f64	-	h_over_l<2	fresh	-	148
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f32	-	h_over_l<2	fresh	-	148
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f64	-	h_over_l>=2	fresh	-	145,146,147,149
+spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	catton_vertical_enclosure_nusselt	f32	-	h_over_l>=2	fresh	-	145,146,147,149
 spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	macgregor_emery_vertical_enclosure_nusselt	f64	-	single formula	fresh	-	150,151,152,153,154
 spec/enclosure.yaml	55e418033dc83e3c3132ac517b04dfd6da7137b1e59772dce88208d23daa15ea	macgregor_emery_vertical_enclosure_nusselt	f32	-	single formula	fresh	-	150,151,152,153,154
 spec/flat_plate.yaml	87e40bc2558e2c87f950335ca7bccd84c7fc17ebd62456e38e2c8da1ea244606	flat_plate_laminar_local_nusselt	f64	-	single formula	fresh	-	45,46,47,48,49
@@ -64,10 +64,10 @@ spec/heat_flux_plate.yaml	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596
 spec/heat_flux_plate.yaml	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	unheated_start_laminar_factor	f32	-	single formula	fresh	-	255,256,257,258,259
 spec/heat_flux_plate.yaml	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	unheated_start_turbulent_factor	f64	-	single formula	fresh	-	260,261,262,263,264
 spec/heat_flux_plate.yaml	9574046b01a817df2a1ea4e7184f072f7f3e7b2f775b308310a596c4ee133abb	unheated_start_turbulent_factor	f32	-	single formula	fresh	-	260,261,262,263,264
-spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f64	-	0<=1e+07	fresh	-	125,128,129
-spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f32	-	0<=1e+07	fresh	-	125,128,129
-spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f64	-	0>1e+07	fresh	-	126,127
-spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f32	-	0>1e+07	fresh	-	126,127
+spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f64	-	ra<=1e+07	fresh	-	125,128,129
+spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f32	-	ra<=1e+07	fresh	-	125,128,129
+spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f64	-	ra>1e+07	fresh	-	126,127
+spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_upper_hot_nusselt	f32	-	ra>1e+07	fresh	-	126,127
 spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_lower_hot_nusselt	f64	-	single formula	fresh	-	130,131,132,133,134
 spec/horizontal_plate.yaml	d7068ebe81a073ecae7437101e36373462392a355042170a319ff3f92b1edacb	horizontal_plate_lower_hot_nusselt	f32	-	single formula	fresh	-	130,131,132,133,134
 spec/internal_classic.yaml	59c1f2f1dabc676228e6576e2ee7598cb411cd8970074b47b746e7d405c4b01e	sieder_tate_turbulent_nusselt	f64	-	single formula	fresh	-	30,31,32,33,34
@@ -134,64 +134,64 @@ spec/shah_entry_mean.yaml	4c0804ab3e10468d7ba4a0518367644b9e15a73a2cf24a6c26ff2c
 spec/shah_entry_mean.yaml	4c0804ab3e10468d7ba4a0518367644b9e15a73a2cf24a6c26ff2ce100e91a2a	shah_entry_mean_nusselt_t	f32	-	x>0.005;x<0.03	fresh	-	222
 spec/shah_entry_mean.yaml	4c0804ab3e10468d7ba4a0518367644b9e15a73a2cf24a6c26ff2ce100e91a2a	shah_entry_mean_nusselt_t	f64	-	x>=0.03	fresh	-	220,221,223,224
 spec/shah_entry_mean.yaml	4c0804ab3e10468d7ba4a0518367644b9e15a73a2cf24a6c26ff2ce100e91a2a	shah_entry_mean_nusselt_t	f32	-	x>=0.03	fresh	-	220,221,223,224
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	0<100	fresh	-	85
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	0<100	fresh	-	85
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	0>=100;0<1000	fresh	-	86
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	0>=100;0<1000	fresh	-	86
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	0>=1000;0<200000	fresh	-	87
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	0>=1000;0<200000	fresh	-	87
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	0>=200000	fresh	-	88,89
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	0>=200000	fresh	-	88,89
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	0<100	fresh	-	90
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	0<100	fresh	-	90
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	0>=100;0<1000	fresh	-	91
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	0>=100;0<1000	fresh	-	91
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	0>=200000	fresh	-	93,94
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	0>=200000	fresh	-	93,94
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	0>=1000;0<200000;3<2	fresh	-	92
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	0>=1000;0<200000;3<2	fresh	-	92
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	0>=1000;0<200000;3>=2	fresh	-	401
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	0>=1000;0<200000;3>=2	fresh	-	401
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0<2	complete set	1	0
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0<2	complete set	1	0
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=2;0<3	complete set	1	1
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=2;0<3	complete set	1	1
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=3;0<4	complete set	1	2
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=3;0<4	complete set	1	2
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=4;0<5	complete set	1	3
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=4;0<5	complete set	1	3
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=5;0<7	complete set	2	4,5
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=5;0<7	complete set	2	4,5
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=7;0<10	complete set	3	6,7,8
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=7;0<10	complete set	3	6,7,8
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=10;0<13	complete set	3	9,10,11
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=10;0<13	complete set	3	9,10,11
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=13;0<16	complete set	3	12,13,14
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=13;0<16	complete set	3	12,13,14
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=16;0<20	complete set	4	15,16,17,18
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=16;0<20	complete set	4	15,16,17,18
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	0>=20	fresh	-	285,286,287,288,289
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	0>=20	fresh	-	285,286,287,288,289
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0<2	complete set	1	19
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0<2	complete set	1	19
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=2;0<3	complete set	1	20
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=2;0<3	complete set	1	20
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=3;0<4	complete set	1	21
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=3;0<4	complete set	1	21
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=4;0<5	complete set	1	22
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=4;0<5	complete set	1	22
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=5;0<7	complete set	2	23,24
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=5;0<7	complete set	2	23,24
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=7;0<10	complete set	3	25,26,27
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=7;0<10	complete set	3	25,26,27
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=10;0<13	complete set	3	28,29,30
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=10;0<13	complete set	3	28,29,30
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=13;0<16	complete set	3	31,32,33
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=13;0<16	complete set	3	31,32,33
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=16;0<20	complete set	4	34,35,36,37
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=16;0<20	complete set	4	34,35,36,37
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	0>=20	fresh	-	290,291,292,293,294
-spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	0>=20	fresh	-	290,291,292,293,294
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	re<100	fresh	-	85
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	re<100	fresh	-	85
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	re>=100;re<1000	fresh	-	86
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	re>=100;re<1000	fresh	-	86
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	re>=1000;re<200000	fresh	-	87
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	re>=1000;re<200000	fresh	-	87
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	aligned	re>=200000	fresh	-	88,89
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	aligned	re>=200000	fresh	-	88,89
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	re<100	fresh	-	90
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	re<100	fresh	-	90
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	re>=100;re<1000	fresh	-	91
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	re>=100;re<1000	fresh	-	91
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	re>=200000	fresh	-	93,94
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	re>=200000	fresh	-	93,94
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	re>=1000;re<200000;st_over_sl<2	fresh	-	92
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	re>=1000;re<200000;st_over_sl<2	fresh	-	92
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f64	staggered	re>=1000;re<200000;st_over_sl>=2	fresh	-	401
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_tube_bank_nusselt	f32	staggered	re>=1000;re<200000;st_over_sl>=2	fresh	-	401
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows<2	complete set	1	0
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows<2	complete set	1	0
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=2;rows<3	complete set	1	1
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=2;rows<3	complete set	1	1
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=3;rows<4	complete set	1	2
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=3;rows<4	complete set	1	2
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=4;rows<5	complete set	1	3
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=4;rows<5	complete set	1	3
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=5;rows<7	complete set	2	4,5
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=5;rows<7	complete set	2	4,5
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=7;rows<10	complete set	3	6,7,8
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=7;rows<10	complete set	3	6,7,8
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=10;rows<13	complete set	3	9,10,11
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=10;rows<13	complete set	3	9,10,11
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=13;rows<16	complete set	3	12,13,14
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=13;rows<16	complete set	3	12,13,14
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=16;rows<20	complete set	4	15,16,17,18
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=16;rows<20	complete set	4	15,16,17,18
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	aligned	rows>=20	fresh	-	285,286,287,288,289
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	aligned	rows>=20	fresh	-	285,286,287,288,289
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows<2	complete set	1	19
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows<2	complete set	1	19
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=2;rows<3	complete set	1	20
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=2;rows<3	complete set	1	20
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=3;rows<4	complete set	1	21
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=3;rows<4	complete set	1	21
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=4;rows<5	complete set	1	22
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=4;rows<5	complete set	1	22
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=5;rows<7	complete set	2	23,24
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=5;rows<7	complete set	2	23,24
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=7;rows<10	complete set	3	25,26,27
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=7;rows<10	complete set	3	25,26,27
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=10;rows<13	complete set	3	28,29,30
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=10;rows<13	complete set	3	28,29,30
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=13;rows<16	complete set	3	31,32,33
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=13;rows<16	complete set	3	31,32,33
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=16;rows<20	complete set	4	34,35,36,37
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=16;rows<20	complete set	4	34,35,36,37
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f64	staggered	rows>=20	fresh	-	290,291,292,293,294
+spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	zukauskas_row_correction	f32	staggered	rows>=20	fresh	-	290,291,292,293,294
 spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	tube_bank_max_velocity_ratio	f64	aligned	single formula	fresh	-	95,96,97,98,99
 spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	tube_bank_max_velocity_ratio	f32	aligned	single formula	fresh	-	95,96,97,98,99
 spec/tube_bank.yaml	8263ab78500d417767d0c47fe14eb40ffcae07fb176194609935bd24c82ab356	tube_bank_max_velocity_ratio	f64	staggered	diagonal<0	fresh	-	101,103,104
