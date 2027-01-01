@@ -41,15 +41,27 @@ assert_type(ht.zukauskas_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estima
 """,
         encoding="utf-8",
     )
-    stub = Path(__file__).resolve().parents[1] / "pyrmathhtconv/__init__.pyi"
-    result = subprocess.run(
-        [sys.executable, "-m", "pyright", str(stub), str(sample)],
+    package = Path(__file__).resolve().parents[1]
+    checker = shutil.which("pyright")
+    assert checker is not None, "pyright is required to check generated type hints"
+    stub_result = subprocess.run(
+        [checker, "pyrmathhtconv/__init__.pyi"],
+        cwd=package,
         capture_output=True,
         text=True,
         check=False,
         timeout=20,
     )
-    assert result.returncode == 0, result.stdout + result.stderr
+    assert stub_result.returncode == 0, stub_result.stdout + stub_result.stderr
+    sample_result = subprocess.run(
+        [checker, "number_types.py"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert sample_result.returncode == 0, sample_result.stdout + sample_result.stderr
 
 
 def test_integer_not_representable_is_refused() -> None:
