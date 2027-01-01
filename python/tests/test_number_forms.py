@@ -36,7 +36,6 @@ def test_boolean_real_is_refused() -> None:
 
 def inventory() -> dict[str, dict[str, str]]:
     """Read the authoritative form inventory independently of the generated manifest."""
-
     path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
     with path.open(encoding="utf-8") as source:
         return {row["function"]: row for row in csv.DictReader(source, delimiter="\t")}
@@ -44,7 +43,6 @@ def inventory() -> dict[str, dict[str, str]]:
 
 def example(name: str) -> list[object]:
     """Translate an inventory example to Python's existing flattened scalar ABI."""
-
     text = inventory()[name]["example"].replace("_f64", "")
     text = re.sub(r"&Saturation \{(.*?)\}", lambda m: re.sub(r"\w+: ", "", m[1]), text)
     replacements = {
@@ -64,8 +62,6 @@ def example(name: str) -> list[object]:
 
 def test_inventory_coverage() -> None:
     """Given each inventory form, when coverage runs, then it exists or has a page reason."""
-
-
     page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
     rows = inventory()
     assert set(FORMS) == set(ht.FUNCTIONS)
@@ -83,7 +79,6 @@ def test_inventory_coverage() -> None:
 @pytest.mark.parametrize("name", ht.FUNCTIONS)
 def test_every_form_example(name: str) -> None:
     """Given each listed example, when its forms run, then plain results are preserved."""
-
     row = FORMS[name]
     if not row[4]:
         return  # Constants and the row-count lookup have no real-input example in the list.
@@ -139,7 +134,6 @@ def test_zero_denominator_and_f32_overflow() -> None:
 
 def test_numpy_is_optional_and_dispatch_is_native() -> None:
     """Given numpy is already imported, when float32 runs, then it selects native f32."""
-
     result = subprocess.run(
         [
             sys.executable,
@@ -162,8 +156,6 @@ def test_numpy_is_optional_and_dispatch_is_native() -> None:
 
 def test_ratio_is_not_preconverted_to_float() -> None:
     """Given a fractional ratio, when called, then the C ratio entry receives exact components."""
-
-
     with patch.object(_numbers, "_native_ratio", wraps=_numbers._native_ratio) as native:
         ht.petukhov_friction_factor(Fraction(200000, 2))
         native.assert_called_once_with("petukhov_friction_factor", [Fraction(100000)])
