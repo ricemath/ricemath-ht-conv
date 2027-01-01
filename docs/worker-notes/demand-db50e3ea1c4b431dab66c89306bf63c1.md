@@ -4,3 +4,5 @@ Keep runtime package tests independent of Python while preserving generator vali
 Run focused tests through mw-test; the full gate is reserved for merge tests.
 
 Review failure confirmed in source: two sverif tests launch Python, unavailable in packaged test PATH. mw-test requires --full here because affected selection sends a Python option to cargo.
+
+Added a regression that runs both retained tests with empty PATH. Implementing package-safe Rust replay and preserving Python validation as a repository gate step.
