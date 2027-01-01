@@ -1,0 +1,1 @@
+- Add exact-parity tests of the wasm package (`wasm/tests/parity.mjs`) and of the ctypes and pyo3 Python layers (`python/tests/test_parity.py`) against the shared Rust corpus: value bits, error kind and detail, and flags, with no tolerance. No library result changed; the absent surfaces are listed in `docs/sverif/parity-wasm-python.md`.

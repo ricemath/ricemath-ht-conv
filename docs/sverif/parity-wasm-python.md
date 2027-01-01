@@ -12,7 +12,7 @@ bit for bit, with no tolerance (`wasm/tests/parity.mjs`, `python/tests/test_pari
   case (mode 2) are excluded because the wasm call takes neither.
 - wasm: the flag of an uncertainty result is compared as near-limit or not; the input name is not
   exported by the module.
-- Python (ctypes layer and pyo3): `zuber_large_plate_constant` is not a function of the package.
+- Python (ctypes layer and pyo3): none for `zuber_large_plate_constant`; both layers offer it and are compared.
 - Python (ctypes layer and pyo3): the `_batch`, `_u` and `_propagate` names are not functions of the
   package. A measured input goes through the plain name and is built by the caller's own measured
   class, so the uncertainty result has no bits that the package alone produces.

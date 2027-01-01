@@ -19,7 +19,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests/sverif/generated/rust_parity.tsv"
 DOC = ROOT / "docs/sverif/parity-wasm-python.md"
 DEFAULT = ROOT / "python/pyo3/target/release/lib_native_pyo3.so"
-CODED = {"", "re", "pr", "ra", "re_c", "viscosity_ratio", "h_over_l", "st_over_sl", "pe", "gz"}
+CODED = {
+    "",
+    "re",
+    "pr",
+    "ra",
+    "re_c",
+    "viscosity_ratio",
+    "h_over_l",
+    "st_over_sl",
+    "pe",
+    "gz",
+}
 KIND = {"invalid": "invalid_input"}  # corpus name -> C kind name
 FIXED = {"heat_flow", "layout", "rows", "assisting"}
 
@@ -28,7 +39,9 @@ def load_pyo3() -> ModuleType | None:
     """Load the built pyo3 module; it is required when RICEMATH_HT_CONV_REQUIRE_PYO3 is set."""
     path = os.environ.get("RICEMATH_HT_CONV_PYO3", str(DEFAULT))
     if not pathlib.Path(path).exists():
-        assert not os.environ.get("RICEMATH_HT_CONV_REQUIRE_PYO3"), "pyo3 module missing"
+        assert not os.environ.get("RICEMATH_HT_CONV_REQUIRE_PYO3"), (
+            "pyo3 module missing"
+        )
         return None
     name = "pyrmathhtconv._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
@@ -55,7 +68,7 @@ if PYO3 is not None:
     LAYERS["pyo3"] = PYO3
 # Corpus names that no Python layer offers as a function (docs/sverif/parity-wasm-python.md).
 EXCLUDED_SUFFIX = ("_batch", "_u", "_propagate")
-EXCLUDED_NAMES = {"zuber_large_plate_constant"}
+EXCLUDED_NAMES: set[str] = set()
 OFFERED = set(ht.FUNCTIONS)
 
 
@@ -74,7 +87,7 @@ def encode(value: float, width: str) -> str:
 def arguments(name: str, text: str) -> list[float]:
     """Convert corpus bits to Python arguments; fixed choices and rows are integers."""
     values = [number(b) for b in text.split(",")] if text else []
-    names = _functions.FUNCTIONS[name]
+    names = _functions.FUNCTIONS.get(name, ())  # the constant has no argument
     return [int(v) if n in FIXED else v for n, v in zip(names, values, strict=True)]
 
 
@@ -89,14 +102,16 @@ def test_each_offered_function_has_rows_and_each_absence_is_listed() -> None:
         if base in OFFERED:
             continue
         assert base in EXCLUDED_NAMES or base.endswith(EXCLUDED_SUFFIX), base
-    for word in ("zuber_large_plate_constant", "_batch", "_u", "_propagate"):
+    for word in ("_batch", "_u", "_propagate"):
         assert word in text, word
 
 
 @pytest.mark.parametrize("layer", sorted(LAYERS))
 @pytest.mark.parametrize("name", sorted(OFFERED))
 @pytest.mark.parametrize("width", ["64", "32"])
-def test_results_equal_rust_bits_errors_and_flags(layer: str, name: str, width: str) -> None:
+def test_results_equal_rust_bits_errors_and_flags(
+    layer: str, name: str, width: str
+) -> None:
     """Given the Rust rows, when a layer runs the same inputs, then bits, error and flag agree."""
     module = LAYERS[layer]
     function = getattr(module, name + ("_f32" if width == "32" else ""))
@@ -104,8 +119,14 @@ def test_results_equal_rust_bits_errors_and_flags(layer: str, name: str, width: 
     for i, (args, value, kind, reason, note) in enumerate(ROWS[f"{name}/{width}"]):
         try:
             estimate = function(*arguments(name, args))
-        except (_errors.HtconvError, getattr(PYO3, 'HtconvError', _errors.HtconvError)) as error:
-            got = (error.kind_name, f"{error.name}: {error.reason}" if error.name else error.reason)
+        except (
+            _errors.HtconvError,
+            getattr(PYO3, "HtconvError", _errors.HtconvError),
+        ) as error:
+            got = (
+                error.kind_name,
+                f"{error.name}: {error.reason}" if error.name else error.reason,
+            )
             if got != (KIND.get(kind, kind), reason):
                 differences.append((i, got, (kind, reason)))
             continue

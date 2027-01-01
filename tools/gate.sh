@@ -609,6 +609,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_ht_conv_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_ht_conv_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-ht-conv-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_ht_conv_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/tests/parity.mjs target/wasm/ricemath_ht_conv_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_ht_conv_wasm.wasm > target/wasm/example.actual
