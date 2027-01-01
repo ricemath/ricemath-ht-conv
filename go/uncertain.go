@@ -183,7 +183,7 @@ func quad(g []float64, cov [][]float64) float64 {
 	for i := range g {
 		for j := range g {
 			if cov[i][j] != 0 && sd[i] > 0 && sd[j] > 0 {
-				ui, uj := (g[i]/m)*sd[i], (g[j]/m)*sd[j]
+				ui, uj := g[i]*sd[i]/m, g[j]*sd[j]/m
 				t += ui * uj * ((cov[i][j] / sd[i]) / sd[j])
 			}
 		}
