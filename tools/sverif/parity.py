@@ -191,13 +191,13 @@ def invalid_cases(
             a = base.copy()
             a[i] = bad
             cases.append(a)
-    for bad in (3e38, 1e300, 1e-30, 1e-300):
-        cases.append(
-            [
-                base[i] if name in ("layout", "heat_flow", "assisting", "rows") else bad
-                for i, name in enumerate(names)
-            ]
-        )
+    cases.extend(
+        [
+            base[i] if name in ("layout", "heat_flow", "assisting", "rows") else bad
+            for i, name in enumerate(names)
+        ]
+        for bad in (3e38, 1e300, 1e-30, 1e-300)
+    )
 
 
 def dispatch(
