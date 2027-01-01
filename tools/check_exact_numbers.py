@@ -46,7 +46,9 @@ def code_and_comments(text: str) -> tuple[str, dict[int, str]]:
         match = TOKEN.match(text, position)
         if match is None:
             break
-        end = block_end(text, match.end()) if match.lastgroup == "block" else match.end()
+        end = (
+            block_end(text, match.end()) if match.lastgroup == "block" else match.end()
+        )
         token = text[position:end]
         if match.lastgroup == "comment":
             comments[line] = token[2:].strip()
@@ -75,8 +77,10 @@ def mark_line(comment: str, active: set[str]) -> tuple[bool, str]:
 
 def decimal_literal(token: str) -> bool:
     """Distinguish decimal float tokens from integers and base-prefixed integers."""
-    return not token.startswith(("0x", "0o", "0b")) and (
-        "." in token or "e" in token.lower() or token.endswith(("f32", "f64"))
+    return (
+        not token.startswith(("0x", "0o", "0b"))
+        and not re.search(r"[iu](?:8|16|32|64|128|size)$", token)
+        and ("." in token or "e" in token.lower() or token.endswith(("f32", "f64")))
     )
 
 
@@ -127,7 +131,9 @@ def check_text(text: str, path: str) -> list[str]:
 def scope_errors(root: Path) -> list[str]:
     """Check every scope entry, failing when an entry does not name a file."""
     errors = []
-    for name in (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines():
+    for name in (
+        (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines()
+    ):
         if not name.strip():
             continue
         path = root / name
@@ -156,7 +162,7 @@ def passing_cases() -> tuple[str, ...]:
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'x'; '\\''; '\\u{30}'; b'0';",
-        'r##"0.1 \"# 0.2"##; br"0.1"; c"0.2";',
+        'r##"0.1 "# 0.2"##; br"0.1"; c"0.2";',
         '"// cited: x"; 0.5',
         "/* #[cfg(test)] */ 0.5",
         '"#[cfg(test)]"; 0.5',
