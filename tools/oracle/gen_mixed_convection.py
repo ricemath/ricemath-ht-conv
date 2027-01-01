@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import pathlib
+import platform
 import struct
 from typing import TYPE_CHECKING
 
@@ -84,7 +85,9 @@ def main() -> None:
         ("mixed_convection_f32.tsv", cast_f32),
     ):
         path = ROOT / "tests" / "data" / name
-        header = f"# generator=gen_mixed_convection.py date={args.date} precision=python-float\n"
+        header = (f"# generator=tools/oracle/gen_mixed_convection.py version=1 "
+                  f"Python={platform.python_version()}; mpmath=unused; numpy=unused; ht=unused; "
+                  f"date={args.date} precision=python-float\n")
         data = mixed_rows(cast)
         path.write_text(header + HEADER + "".join(data), encoding="utf-8")
 

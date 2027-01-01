@@ -42,7 +42,7 @@ def check_header(path: pathlib.Path) -> list[str]:
     """Validate metadata without importing oracle dependencies or running the crate."""
     first = path.read_text(encoding="utf-8").splitlines()[0:1]
     header = first[0] if first else ""
-    generator = re.search(r"(?:generator[:=]\s*)?(?:tools/oracle/)?([a-z_]+\.py)", header)
+    generator = re.search(r"^# (?:generator[:=]\s*)?(?:tools/oracle/)?([a-z_]+\.py)", header)
     required = {
         "generator": generator is not None and (ROOT / "tools/oracle" / generator[1]).is_file(),
         "version": re.search(r"version[= ]+[0-9]", header) is not None,

@@ -75,7 +75,7 @@ def generate(day: str, suffix: str = "") -> None:
             f"{mp.nstr(v, 40)}\t-\t8\t-\t-"
         )
     header = (
-        f"# generator=gen_rectangular_duct.py python={platform.python_version()} "
+        f"# generator=tools/oracle/gen_rectangular_duct.py version=1 python={platform.python_version()} "
         f"mpmath={mp.__version__} numpy={np.__version__} ht={ht.__version__} "
         f"date={day} precision=70 bound=|y-o|<=k*eps*scale\n"
     )

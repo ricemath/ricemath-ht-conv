@@ -98,6 +98,7 @@ pub(crate) fn run3<T: Float>(
 /// Forces the scalar kernel (`true`) or lets the run-time check of the processor choose
 /// (`false`). A test hook; the result bits are the same for both kernels.
 ///
+/// `on` enables the scalar-kernel override when true.
 /// # Usage
 ///
 /// Pass `true` to test the scalar path. Pass `false` to restore processor detection.

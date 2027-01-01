@@ -67,8 +67,8 @@ def write_file(path: pathlib.Path, *, single: bool, date: str) -> int:
     """Write one fixture file and return its number of rows."""
     eps = "2^-23" if single else "2^-52"
     lines = [
-        (f"# generator: tools/oracle/gen_liquid_metal.py {GENERATOR_VERSION}; "
-         f"python {sys.version.split()[0]}; decimal at {PREC} digits; date {date}"),
+        (f"# generator: tools/oracle/gen_liquid_metal.py version {GENERATOR_VERSION}; "
+         f"python {sys.version.split()[0]}; precision={PREC} decimal digits; mpmath=unused; numpy=unused; ht=unused; date {date}"),
         "# file: " + ("f32" if single else "f64") + " values of the three liquid-metal "
         "correlations",
         (f"# bound: |y - o| <= 16 * eps * |o|, eps = {eps}; f32 inputs are rounded to "

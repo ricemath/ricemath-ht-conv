@@ -144,6 +144,8 @@ pub fn rohsenow_heat_flux<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` contains saturation properties as in the forward function; `g` is gravity [m/s²],
+/// `csf` and `n` are dimensionless surface-fluid parameters, and `heat_flux` is [W/m²].
 /// Same arguments as [`rohsenow_heat_flux`], with the heat flux `q` `[W/m²]`, greater than 0,
 /// in place of `delta_t`. Result: `dT = |Tw - Tsat|` `[K]`.
 /// Common mistake: using the same `csf` for a different surface.
@@ -226,6 +228,7 @@ pub fn zuber_large_plate_constant<T: Float>() -> T {
 ///
 /// # Usage
 ///
+/// `fluid` supplies the saturation properties.
 /// Supply the [`Saturation`] properties (only densities, latent heat and surface tension are
 /// used), gravity `g` `[m/s²]` and the `constant`, dimensionless and greater than 0;
 /// [`zuber_large_plate_constant`] gives pi/24 for a large flat plate. Result: heat flux
@@ -346,6 +349,7 @@ fn film_scale<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` supplies liquid properties at film temperature and vapour density at saturation.
 /// Supply the [`Saturation`] properties, gravity `g` `[m/s²]` (use
 /// [`inclined_plate_gravity`] for an inclined plate), `x` `[m]` greater than 0 and
 /// `delta_t = |Tw - Tsat|` `[K]` greater than 0. Result: thickness
@@ -395,6 +399,8 @@ pub fn nusselt_film_thickness<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` supplies liquid properties at film temperature and vapour density at saturation.
+/// `g` is gravity [m/s²], `x` is distance [m] from the plate top, and `delta_t` is [K].
 /// The arguments are those of [`nusselt_film_thickness`]. Result: the local coefficient
 /// `[W/(m² K)]` at `x`. It is infinite at the top (`x = 0`), so `x` must be greater than 0.
 /// Common mistake: using it as the mean value for the plate.
@@ -441,6 +447,7 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` supplies liquid properties at film temperature and vapour density at saturation.
 /// Supply the [`Saturation`] properties, gravity `g` `[m/s²]` (for an inclined plate use
 /// [`inclined_plate_gravity`]), plate length along the film `length` `[m]` and
 /// `delta_t = |Tw - Tsat|` `[K]`, each greater than 0. Result: the mean coefficient
@@ -497,6 +504,7 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 ///
 /// # Usage
 ///
+/// `mean_coefficient` is [W/(m² K)] and `latent_heat` is [J/kg].
 /// Supply the mean coefficient `h` `[W/(m² K)]`, `delta_t` `[K]`, plate length `length` `[m]`
 /// and latent heat `hfg` `[J/kg]`, each greater than 0. Result: the flow `[kg/(s m)]`.
 /// Common mistake: giving the local coefficient instead of the mean.
@@ -541,6 +549,7 @@ pub fn condensate_flow_per_width<T: Float>(
 ///
 /// # Usage
 ///
+/// `liquid_viscosity` is the liquid dynamic viscosity [Pa s] at film temperature.
 /// Supply the flow per metre of width `[kg/(s m)]` and the liquid viscosity `ml` `[Pa s]`,
 /// each greater than 0. Result: the dimensionless Reynolds number. The range flag
 /// `film_reynolds_number` is set above 30, where waves begin and the laminar model is low.

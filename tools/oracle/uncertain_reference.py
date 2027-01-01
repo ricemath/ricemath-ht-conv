@@ -10,6 +10,8 @@ Run: python3 -I tools/oracle/uncertain_reference.py
 import operator
 import sys
 from collections.abc import Callable
+import datetime
+import platform
 from pathlib import Path
 from typing import Any
 
@@ -484,7 +486,13 @@ def main(out: str) -> None:
     """Write the reference table to out."""
     with mpmath.workdps(50):
         rows = _rows()
-    Path(out).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    header = (
+        "# generator: tools/oracle/uncertain_reference.py version 1; "
+        f"Python={platform.python_version()}; mpmath={mpmath.__version__}; "
+        "numpy=unused; ht=unused; precision=50 digits; "
+        f"date={datetime.date.today().isoformat()}\n"
+    )
+    Path(out).write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
 def _rows() -> list[str]:
