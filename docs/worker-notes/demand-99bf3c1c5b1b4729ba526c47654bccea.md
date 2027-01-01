@@ -4,3 +4,4 @@ Repair the affected checks or consumers without changing numerical results or we
 Run focused tests and gate steps; the factory runs the full gate.
 The retained XLL failure matches measured_replay parsing the required generator comment as data; existing fin readers already skip comments. Reproduce with the existing harness before fixing that reader.
 All 23 check_fn_docs tests pass on the current base, including dependency policy and inventory freshness. Building the unchanged Windows harness to reproduce the final retained failure; metadata remains required.
+The no-default-features audit tests (23) and executable guide examples (16) pass. The first local XLL link omitted Rust's current native synchronization library; use the gate's native-static-libs query before running both baseline and repaired harnesses.
