@@ -1,2 +1,3 @@
 - Verify D3 endpoint inventory, function-removal controls and both typed numerical replays with no external tools. Reject a failed live inventory generator or a stale packaged inventory.
 - Regenerate the validation report after the stable unheated-start repair: all four recorded error maxima decrease; fixture values and bounds are unchanged.
+- Group the generated endpoint inventory by function, preserving every requirement while keeping cumulative task additions below the line limit.

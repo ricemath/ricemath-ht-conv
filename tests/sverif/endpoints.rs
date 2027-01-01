@@ -54,9 +54,10 @@ fn requirements() -> String {
                 String::from_utf8_lossy(&output.stderr)
             );
             let inventory = String::from_utf8(output.stdout).unwrap();
-            assert_eq!(
-                inventory, committed,
-                "regenerate the packaged endpoint inventory"
+            assert!(
+                inventory == committed,
+                "regenerate the packaged endpoint inventory; first mismatch: {:?}",
+                inventory.lines().zip(committed.lines()).find(|(live, saved)| live != saved)
             );
             inventory
         }
