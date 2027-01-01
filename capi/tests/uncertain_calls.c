@@ -122,7 +122,7 @@ static void replay(const char *path) {
     char line[1024];
     FILE *f = fopen(path, "r");
     if (!f) { printf("FAIL: cannot open %s\n", path); failed = 1; return; }
-    if (!fgets(line, sizeof line, f)) { failed = 1; (void)fclose(f); return; }
+    if (!fgets(line, sizeof line, f) || !fgets(line, sizeof line, f)) { failed = 1; (void)fclose(f); return; }
     while (fgets(line, sizeof line, f)) {
         char *name = strtok(line, "\t"), *xs = strtok(NULL, "\t");
         const char *vs = strtok(NULL, "\t");

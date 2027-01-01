@@ -511,7 +511,7 @@ fn exact_propagate_fins(name: &str, x: &[f64]) -> (f64, Vec<f64>) {
 fn reference_derivatives_replay() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
-    for line in text.lines().skip(1) {
+    for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         if replayed_elsewhere(c[0]) {
             continue; // replayed by tests/uncertain_part2.rs

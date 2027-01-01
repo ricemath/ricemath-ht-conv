@@ -69,6 +69,81 @@ def return_type(signature: str) -> str:
     return "" if start is None else signature[start:end]
 
 
+def prose(doc: list[str]) -> str:
+    """Return documentation prose, excluding example code."""
+    parts = []
+    fenced = False
+    for line in doc:
+        if line.startswith(("```", "~~~")):
+            fenced = not fenced
+        elif not fenced:
+            parts.append(line)
+    return " ".join(parts)
+
+
+def property_locations(path: pathlib.Path) -> set[str]:
+    """Read explicitly specified fluid-property locations at run time."""
+    for parent in path.parents:
+        if (parent / "spec").is_dir():
+            spec = parent / "spec" / f"{path.stem}.yaml"
+            if not spec.is_file():
+                return set()
+            text = spec.read_text(encoding="utf-8")
+            locations = set(
+                re.findall(
+                    r"properties\s+(?:are\s+)?(?:evaluated\s+|taken\s+)?at\s+"
+                    r"(?:the\s+)?(?:mean\s+)?(film|bulk|wall)\b",
+                    text,
+                    re.IGNORECASE,
+                )
+            )
+            locations.update(
+                re.findall(
+                    r"\b(film|bulk|wall)\s+(?:fluid\s+)?properties\b", text, re.IGNORECASE
+                )
+            )
+            return {location.lower() for location in locations}
+    return set()
+
+
+def parameters(signature: str) -> list[str]:
+    """Read only top-level function parameters, excluding generics and callback types."""
+    declaration = signature.split("{", 1)[0].replace("->", "→")
+    depth = 0
+    start = None
+    parts = []
+    for index, char in enumerate(declaration):
+        if char == "(" and depth == 0:
+            start = index + 1
+        elif start is not None and depth == 1 and char in ",)":
+            parts.append(declaration[start:index].strip())
+            start = index + 1
+            if char == ")":
+                break
+        depth += (char in "<([") - (char in ">)]")
+    return [
+        match[1]
+        for part in parts
+        if (match := re.match(r"(?:mut\s+)?([a-z_]\w*)\s*:(?!:)", part))
+    ]
+
+
+def argument_faults(path: pathlib.Path, signature: str, doc: list[str]) -> list[str]:
+    """Require each named parameter and explicitly specified property location in prose."""
+    text = prose(doc)
+    faults = [
+        f"argument `{parameter}`"
+        for parameter in parameters(signature)
+        if re.search(rf"(?<!\w){parameter}(?!\w)", text) is None
+    ]
+    faults.extend(
+        f"property location `{location}`"
+        for location in property_locations(path)
+        if re.search(rf"\b{location}\b", text, re.IGNORECASE) is None
+    )
+    return faults
+
+
 def check_file(path: pathlib.Path, name: str) -> tuple[int, list[str]]:
     """Return the number of public functions of a file and the faults of their docs."""
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -83,7 +158,12 @@ def check_file(path: pathlib.Path, name: str) -> tuple[int, list[str]]:
         required: list[str] = list(REQUIRED)
         if re.search(r"\bResult\b", return_type(signature)):
             required.append("# Errors")
-        found = headings(doc_block(lines, index))
+        doc = doc_block(lines, index)
+        found = headings(doc)
+        faults.extend(
+            f"{name}:{index + 1}: {match.group(1)}: missing {fault}"
+            for fault in argument_faults(path, signature, doc)
+        )
         missing = [h for h in required if h not in found]
         if missing:
             faults.append(f"{name}:{index + 1}: {match.group(1)}: missing {', '.join(missing)}")

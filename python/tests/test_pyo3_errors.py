@@ -7,6 +7,7 @@ import importlib.machinery
 import importlib.util
 import os
 import pathlib
+import sys
 from types import ModuleType
 
 import pytest
@@ -24,11 +25,14 @@ def load() -> ModuleType:
     """Load the built extension module under its package name."""
     path = os.environ.get("RICEMATH_HT_CONV_PYO3", str(DEFAULT))
     name = "pyrmathhtconv._native_pyo3"
+    if name in sys.modules:
+        return sys.modules[name]
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
     assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
+    sys.modules[name] = module
     return module
 
 

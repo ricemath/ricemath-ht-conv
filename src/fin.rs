@@ -70,8 +70,9 @@ fn efficiency<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error> {
 /// area `[m²]`. For a wide thin plate, P/A=2/thickness. Result: dimensionless
 /// efficiency in (0,1], relative to the lateral area; length 0 gives 1.
 /// Common mistake: including tip area in the adiabatic model.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -84,6 +85,7 @@ fn efficiency<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error> {
 /// use ricemath_ht_conv::fin::straight_fin_efficiency_adiabatic_tip;
 /// let eta = straight_fin_efficiency_adiabatic_tip(1.0_f64).unwrap();
 /// assert!(eta.value > 0.76 && eta.value < 0.77);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -111,8 +113,9 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 /// by their respective film coefficients. For equal coefficients this
 /// is efficiency relative to total fin area. Length 0 gives 1.
 /// Common mistake: using the lateral-area denominator with this model.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -125,6 +128,7 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 /// use ricemath_ht_conv::fin::straight_fin_efficiency_convective_tip;
 /// let eta = straight_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 /// assert!(eta.value > 0.72 && eta.value < 0.74);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -152,8 +156,9 @@ pub fn straight_fin_efficiency_convective_tip<T: Float>(
 /// with L and diameter `[m]`, h `[W/(m² K)]`, and k `[W/(m K)]`. The result is
 /// dimensionless, in (0,1], relative to lateral area. Length 0 gives 1.
 /// Common mistake: using the radius in place of the diameter.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -166,6 +171,7 @@ pub fn straight_fin_efficiency_convective_tip<T: Float>(
 /// use ricemath_ht_conv::fin::pin_fin_efficiency_adiabatic_tip;
 /// let eta = pin_fin_efficiency_adiabatic_tip(1.0_f32).unwrap();
 /// assert!(eta.value > 0.76 && eta.value < 0.77);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -191,8 +197,9 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 /// `[m]`, h and `h_tip` `[W/(m² K)]`, k `[W/(m K)]`. The result includes the
 /// circular tip area and is dimensionless; length 0 gives 1.
 /// Common mistake: treating the convective tip as an insulated tip.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -205,6 +212,7 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 /// use ricemath_ht_conv::fin::pin_fin_efficiency_convective_tip;
 /// let eta = pin_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 /// assert!(eta.value > 0.72 && eta.value < 0.74);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -234,8 +242,9 @@ pub fn pin_fin_efficiency_convective_tip<T: Float>(
 /// This is an approximation to a convective tip with equal film
 /// coefficients, not an exact tip boundary condition.
 /// Common mistake: applying a corrected length to an exact convective model.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -248,6 +257,7 @@ pub fn pin_fin_efficiency_convective_tip<T: Float>(
 /// use ricemath_ht_conv::fin::corrected_fin_length;
 /// let length = corrected_fin_length(0.02_f64, 0.001).unwrap();
 /// assert!((length.value - 0.021).abs() < 1e-15);
+/// println!("{:?}", length);
 /// ```
 ///
 /// # See also
@@ -291,8 +301,9 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 /// and `fin_area` must not exceed it. Result: dimensionless efficiency in
 /// `[0,1]`. All surfaces must have the same film coefficient.
 /// Common mistake: counting base area covered by fin roots as exposed.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -305,6 +316,7 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 /// use ricemath_ht_conv::fin::overall_surface_efficiency;
 /// let eta = overall_surface_efficiency(0.8_f64, 0.75, 1.0).unwrap();
 /// assert!((eta.value - 0.85).abs() < 1e-15);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -362,6 +374,7 @@ pub fn overall_surface_efficiency<T: Float>(
 /// use ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip;
 /// let eta = annular_fin_efficiency_adiabatic_tip(1.0_f64, 2.0).unwrap();
 /// assert!(eta.value > 0.6 && eta.value < 0.8);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -405,6 +418,7 @@ pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
 /// use ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip;
 /// let eta = annular_fin_efficiency_convective_tip(1.0_f64, 2.0, 0.1).unwrap();
 /// assert!(eta.value > 0.5 && eta.value < 0.8);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also

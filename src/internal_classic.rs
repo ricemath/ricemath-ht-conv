@@ -40,8 +40,9 @@ use crate::uncertain::uncertain_smooth;
 /// Use inner diameter for `Nu = h D / k` and `re`, with bulk properties for `re` and `pr`.
 /// Validity: `re >= 1e4`, `0.7 <= pr <= 16700`; extrapolations are flagged.
 /// Supply `viscosity_ratio = mu_bulk / mu_wall`, keeping both viscosities in the same units.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -55,6 +56,7 @@ use crate::uncertain::uncertain_smooth;
 /// let nu = sieder_tate_turbulent_nusselt(1e5_f64, 1.0, 1.0).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -95,8 +97,9 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
 /// `Nu = h D / k` and `re`, and evaluate properties at the mean bulk temperature.
 /// Validity: `re >= 1e4`, `0.7 <= pr <= 160`; extrapolations are flagged.
 /// Do not use the turbulent form for laminar flow; see [`crate::hausen_nusselt`].
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -110,6 +113,7 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
 /// let nu = colburn_nusselt(1e5_f64, 1.0).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -145,8 +149,9 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
 /// Validity: `1e4 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
 /// Supply a Darcy factor, not a Fanning factor; [`crate::petukhov_friction_factor`]
 /// provides it for a smooth tube.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -162,6 +167,7 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
 /// let nu = petukhov_nusselt(1e5_f64, 1.0, fd.value).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -202,8 +208,9 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
 /// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -216,6 +223,7 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 /// let nu = seban_shimazaki_nusselt(1000.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -245,8 +253,9 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
 /// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -259,6 +268,7 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// let nu = skupinski_nusselt(1000.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -288,8 +298,9 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
 /// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -302,6 +313,7 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// let nu = lyon_nusselt(1000.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also

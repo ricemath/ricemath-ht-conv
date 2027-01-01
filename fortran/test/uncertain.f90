@@ -124,6 +124,7 @@ contains
     call check(ios == 0, 'reference file opens')
     if (ios /= 0) return
     read (unit, '(a)') line
+    read (unit, '(a)') line
     rows = 0
     do
       read (unit, '(a)', iostat=ios) line

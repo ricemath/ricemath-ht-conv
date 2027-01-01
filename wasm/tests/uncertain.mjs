@@ -7,7 +7,7 @@ import { load, HtconvError } from '../js/htconv.js';
 const path = process.env.RICEMATH_HT_CONV_WASM ?? 'target/wasm32-unknown-unknown/release/ricemath_ht_conv_wasm.wasm';
 const api = (await load(await readFile(path))).f64;
 const declarations = await readFile(new URL('../js/htconv.d.ts', import.meta.url), 'utf8');
-const reference = (await readFile(new URL('../../tests/data/uncertain_reference.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1);
+const reference = (await readFile(new URL('../../tests/data/uncertain_reference.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(2);
 const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 const choiceValue = { to_fluid: 0, from_fluid: 1, aligned: 0, staggered: 1, opposing: 0, assisting: 1 };
 /** One reference row as { member, args (plain order, choice inserted), reals (indexes of real inputs), value, gradient }. */

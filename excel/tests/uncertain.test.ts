@@ -22,7 +22,7 @@ const lines = (
 )
   .trim()
   .split("\n")
-  .slice(1);
+  .slice(2);
 
 interface Row {
   name: string;

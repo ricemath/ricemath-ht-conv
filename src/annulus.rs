@@ -63,8 +63,9 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 /// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
 /// Validity range: `1e2 <= Ra_c <= 1e7`, else the flag names `"ra"`.
 /// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -82,6 +83,7 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 ///     let ratio = concentric_cylinders_conductivity_ratio(1e5_f64, 0.7, 2.0)?;
 ///     assert!((ratio.value - 3.476).abs() < 1e-3);
 ///     assert!(ratio.in_range());
+///     println!("{:?}", ratio.value);
 ///     Ok(())
 /// }
 /// ```
@@ -134,8 +136,9 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 /// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
 /// Validity range: `1e2 <= Ra_s <= 1e4`, else the flag names `"ra"`.
 /// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -153,6 +156,7 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 ///     let ratio = concentric_spheres_conductivity_ratio(1e5_f64, 0.7, 2.0)?;
 ///     assert!((ratio.value - 3.030).abs() < 1e-3);
 ///     assert!(ratio.in_range());
+///     println!("{:?}", ratio.value);
 ///     Ok(())
 /// }
 /// ```
