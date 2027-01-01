@@ -16,8 +16,11 @@ import operator
 import pathlib
 import re
 import sys
-import types
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/sverif"))
@@ -333,7 +336,9 @@ def inside(branch: Branch, a: list[float], fresh: types.ModuleType, j: int) -> l
     return a
 
 
-def augment(rows: list[list[str]], g: types.ModuleType, fresh: types.ModuleType, retained: dict) -> None:
+def augment(
+    rows: list[list[str]], g: types.ModuleType, fresh: types.ModuleType, retained: dict
+) -> None:
     """Fill missing regimes with unused exact-f32 inputs and 80-digit oracle values."""
     functions = {fn.name: fn for fn in g.FUNCS}
     for branch in inventory():
