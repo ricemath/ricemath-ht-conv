@@ -11,6 +11,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location(
     "parity_generator", ROOT / "tools/sverif/parity.py"
 )
+if spec is None or spec.loader is None:
+    msg = "cannot load repository parity generator"
+    raise ImportError(msg)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
