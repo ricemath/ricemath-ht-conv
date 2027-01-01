@@ -394,7 +394,7 @@ pub(crate) fn std_of_sum<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f
             }
         }
     }
-    if s.is_finite() {
+    if !s.is_nan() {
         return libm::sqrt(s.max(0.0));
     }
     let mut sd = [0.0; N];

@@ -159,12 +159,12 @@ func quad(g []float64, cov [][]float64) float64 {
 	s := 0.0
 	for i := range g {
 		for j := range g {
-			if cov[i][j] != 0 && g[i] != 0 && g[j] != 0 {
+			if cov[i][j] != 0 {
 				s += g[i] * g[j] * cov[i][j]
 			}
 		}
 	}
-	if !math.IsNaN(s) && !math.IsInf(s, 0) {
+	if !math.IsNaN(s) {
 		return math.Sqrt(math.Max(s, 0))
 	}
 	sd := make([]float64, len(g))
