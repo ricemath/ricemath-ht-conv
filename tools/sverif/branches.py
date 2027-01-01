@@ -11,6 +11,8 @@ import pathlib
 import re
 import struct
 import sys
+from types import ModuleType
+from typing import SupportsFloat
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/branches.tsv"
@@ -116,7 +118,7 @@ def continuous_regimes(name: str, text: str) -> list[str]:
         return ["assisting", "opposing"]
     return (
         ["d/l=0", "d/l>0"]
-        if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]
+        if name in ("hausen_nusselt", "vdi_laminar_mean_nusselt_t")
         else ["formula"]
     )
 
@@ -143,7 +145,7 @@ def classify(name: str, v: str, a: list[float]) -> str:
         return v + (":diagonal" if 2 * (diagonal - 1) < a[0] - 1 else ":transverse")
     return (
         v
-        if name in ["dittus_boelter_nusselt", "mixed_convection_nusselt"]
+        if name in ("dittus_boelter_nusselt", "mixed_convection_nusselt")
         else classify_continuous(name, a)
     )
 
@@ -169,7 +171,7 @@ def classify_continuous(name: str, a: list[float]) -> str:
         p = 0.518 * a[0] ** 0.25 * (1 + (0.559 / a[1]) ** 0.6) ** (-5 / 12)
         q = 0.1 * a[0] ** (1 / 3)
         result = "p>=q" if p >= q else "p<q"
-    if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
+    if name in ("hausen_nusselt", "vdi_laminar_mean_nusselt_t"):
         result = "d/l=0" if a[2] == 0 else "d/l>0"
     return result
 
@@ -236,7 +238,7 @@ def inventory() -> str:
     return "\n".join(rows) + "\n"
 
 
-def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
+def generate(fresh: ModuleType, g: ModuleType, rows: list[list[str]]) -> None:
     """Evaluate every matrix reference at 80 digits; f32 is rounded directly once."""
     mp = g.mp
     mp.mp.dps = 80
@@ -287,7 +289,7 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
 
 
 def select_points(
-    fresh: object, candidates: list, keys: set, identity: tuple[str, str, str]
+    fresh: ModuleType, candidates: list, keys: set, identity: tuple[str, str, str]
 ) -> list:
     """Require unused points or prove the entire discrete domain is replayed."""
     name, kind, branch = identity
@@ -313,7 +315,7 @@ def select_points(
     return selected
 
 
-def round_f32(mp: object, value: object, fresh: object) -> float:
+def round_f32(mp: ModuleType, value: SupportsFloat, fresh: ModuleType) -> float:
     """Choose the closest binary32 using exact high precision distances, ties to even."""
     near = fresh.to_f32(float(value))
     bits = struct.unpack("I", struct.pack("f", near))[0]

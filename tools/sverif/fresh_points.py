@@ -20,7 +20,6 @@ from typing import SupportsAbs, TypeAlias
 Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-FIXTURES = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 DATE = "2026-12-26"
 FACTORS = [0.9731, 1.0123, 1.0371, 1.4137, 0.5129]
@@ -138,7 +137,7 @@ def _vdi(_name: str, a: list) -> object:
 def _shah_entry(_name: str, a: list) -> object:
     d = _D
     gz = a[0] * a[1] * a[2]
-    x = _MP.inf if gz == 0 else 1 / gz
+    x = d("inf") if gz == 0 else 1 / gz
     if x <= d("0.005"):
         return d("1.615") * _MP.cbrt(gz) - d("0.7")
     if x < d("0.03"):

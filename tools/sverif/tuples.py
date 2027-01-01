@@ -48,7 +48,7 @@ def data_rows(path: pathlib.Path, arities: dict[str, list[str]]) -> list[tuple]:
     header = lines.pop(0) if lines[0][0] in {"function", "inner_mr"} else []
     result = []
     for cells in lines:
-        name, variant = cells[0], "-"
+        name = cells[0]
         if header and header[0] == "inner_mr":
             for fn, count in [
                 ("annular_fin_efficiency_adiabatic_tip", 2),
