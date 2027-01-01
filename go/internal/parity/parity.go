@@ -127,35 +127,43 @@ func arguments(typ reflect.Type, vals []float64, mode int) ([]reflect.Value, err
 		case a.Kind() == reflect.Struct:
 			pos = structure(a, vals, pos)
 		case a.Kind() == reflect.Slice:
-			if a.Type().Elem().Kind() == reflect.Slice {
-				if mode == 2 {
-					a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
-					for j := range reals {
-						a.Index(j).Set(reflect.MakeSlice(a.Type().Elem(), len(reals), len(reals)))
-					}
+			a = sliceArgument(a, reals, sliceIndex, mode)
+			if a.Type().Elem().Kind() != reflect.Slice {
+				if sliceIndex == 0 {
+					pos += len(reals)
 				}
-				break
+				sliceIndex++
 			}
-			a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
-			for j, v := range reals {
-				if sliceIndex == 1 {
-					v = 0.000001
-					if mode == 1 && j == 0 {
-						v = -1
-					}
-				}
-				a.Index(j).SetFloat(v)
-			}
-			if sliceIndex == 0 {
-				pos += len(reals)
-			}
-			sliceIndex++
 		default:
 			return nil, fmt.Errorf("unsupported argument %v", a.Type())
 		}
 		args[i] = a
 	}
 	return args, nil
+}
+
+func sliceArgument(a reflect.Value, reals []float64, index, mode int) reflect.Value {
+	if a.Type().Elem().Kind() == reflect.Slice {
+		if mode != 2 {
+			return a
+		}
+		a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
+		for j := range reals {
+			a.Index(j).Set(reflect.MakeSlice(a.Type().Elem(), len(reals), len(reals)))
+		}
+		return a
+	}
+	a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
+	for j, v := range reals {
+		if index == 1 {
+			v = 0.000001
+			if mode == 1 && j == 0 {
+				v = -1
+			}
+		}
+		a.Index(j).SetFloat(v)
+	}
+	return a
 }
 
 func structure(a reflect.Value, vals []float64, pos int) int {
