@@ -36,8 +36,8 @@ assert_type(ht.colburn_nusselt_f32(10000, Fraction(7, 10)), ht.Estimate)
 assert_type(ht.colburn_nusselt(Measurement(), 0.7), ht.Estimate | ht.UncertainEstimate)
 assert_type(ht.colburn_nusselt(10000.0, Measurement()), ht.Estimate | ht.UncertainEstimate)
 assert_type(ht.colburn_nusselt_f32(Measurement(), 0.7), ht.Estimate | ht.UncertainEstimate)
-assert_type(ht.tube_bank_row_correction(ht.TubeLayout.ALIGNED, 4), ht.Estimate)
-assert_type(ht.tube_bank_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estimate)
+assert_type(ht.zukauskas_row_correction(ht.TubeLayout.ALIGNED, 4), ht.Estimate)
+assert_type(ht.zukauskas_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estimate)
 """,
         encoding="utf-8",
     )

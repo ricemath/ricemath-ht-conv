@@ -71,7 +71,7 @@ def generate() -> str:
 
 
 def stubs() -> str:
-    """Generate type hints with the unchanged float signatures first."""
+    """Generate numeric overloads before the broader measured-input fallback."""
     root = ROOT / "python/pyrmathhtconv"
     tree = ast.parse((root / "_functions.py").read_text(encoding="utf-8"))
     arguments = ""
@@ -126,14 +126,17 @@ def stubs() -> str:
     }
     for name, params in parameters.items():
         for ending in ("", "_f32"):
-            for real, result in (
-                ("float", "Estimate"),
-                ("_Num", "UncertainEstimate"),
-                ("_Real", "Estimate"),
-            ):
+            has_real = any(p not in same for p in params)
+            signatures = [("_Real", "Estimate")]
+            if has_real:
+                # Structural protocols can describe both numeric and measured objects.
+                # The fallback must include the numeric result where inputs overlap.
+                signatures.append(("_Num", "Estimate | UncertainEstimate"))
+            for real, result in signatures:
                 args = [f"{p}: {same.get(p, real)}" for p in params]
                 line = f"def {name}{ending}({', '.join(args)}) -> {result}: ..."
-                lines.append("@overload")
+                if has_real:
+                    lines.append("@overload")
                 if len(line) <= 100:
                     lines.append(line)
                 else:
