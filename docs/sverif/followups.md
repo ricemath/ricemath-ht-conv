@@ -52,11 +52,18 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   runtime inventory and function-removal check; repository-configured Ruff checks pass.
   The two retained Refurb FURB123 findings are repaired with NumPy scalar extraction;
   `refurb tools/sverif/endpoints.py` reports no findings and Pyright reports zero errors.
-  Regenerating the 5048 cases preserves the table's SHA-256 exactly. In the latest
-  attempt, `mw-test tests/sverif.rs` and `mw-test tests/phase_change_uncertain.rs`
-  cannot execute their Rust tests: the wrapper passes unsupported `--collect-only`
-  to Cargo. Merge validation must rerun the named endpoint tests and retained
-  regressions; this attempt does not claim a Rust test or gate pass.
+  Regenerating the 5048 cases preserves the table's SHA-256 exactly.
+  Package endpoint replay is repaired and checked by
+  `endpoints::endpoint_replay_needs_no_external_tools`: it reruns coverage, every
+  function-removal control, both typed outcome tables and negative inclination with
+  empty PATH, requiring each child to run its named test. Live inventory failures
+  now fail the test; the generated package inventory must equal the live spec inventory.
+  `cargo test --offline --locked -j 2 --test sverif endpoints::` passes all six tests.
+  The retained library and phase-change uncertainty tests also pass. The stale
+  `docs/validation-report.json` is regenerated through `HTCONV_WRITE_REPORT=1`;
+  `cargo test --offline --locked -j 2 --test validation_report` checks the new report.
+  Its only changes are the improved unheated-start error maxima in both types;
+  no fixture or tolerance changed. Full gate execution remains with merge validation.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
   Package execution repaired: the bound guards and row replay now run in native Rust.
   `assertion_audit::reviewed_tests_need_no_external_executable` reruns all six
