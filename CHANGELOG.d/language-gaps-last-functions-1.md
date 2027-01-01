@@ -1,0 +1,1 @@
+- Add the R Zuber scalar constant and XLL Zuber constant and version functions, with replay tests. Record the Excel wasm dispatcher limitation and remove the four resolved language gaps.

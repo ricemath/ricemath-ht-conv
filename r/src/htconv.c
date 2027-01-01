@@ -2048,6 +2048,10 @@ SEXP ricemath_htconv_call(SEXP name, SEXP args, SEXP use_f32) {
     return R_NilValue;
 }
 
+SEXP ricemath_htconv_zuber_large_plate_constant(void) {
+    return Rf_ScalarReal(rm_htconv_zuber_large_plate_constant());
+}
+
 SEXP ricemath_htconv_version(void) {
     const char *text = rm_htconv_version();
     SEXP out = PROTECT(Rf_allocVector(STRSXP, 1));
@@ -2331,6 +2335,7 @@ static const R_CallMethodDef CALL_METHODS[] = {
     {"ricemath_htconv_propagate", (DL_FUNC) &ricemath_htconv_propagate, 6},
     {"ricemath_htconv_has_propagate", (DL_FUNC) &ricemath_htconv_has_propagate, 1},
     {"ricemath_htconv_call", (DL_FUNC) &ricemath_htconv_call, 3},
+    {"ricemath_htconv_zuber_large_plate_constant", (DL_FUNC) &ricemath_htconv_zuber_large_plate_constant, 0},
     {"ricemath_htconv_version", (DL_FUNC) &ricemath_htconv_version, 0},
     {"ricemath_htconv_error_kind", (DL_FUNC) &ricemath_htconv_error_kind, 1},
     {"ricemath_htconv_error_kind_name", (DL_FUNC) &ricemath_htconv_error_kind_name, 1},
