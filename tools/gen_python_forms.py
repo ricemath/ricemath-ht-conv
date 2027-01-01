@@ -70,6 +70,31 @@ def generate() -> str:
     return "\n".join(lines)
 
 
+def declarations(name: str, params: list[str], same: dict[str, str]) -> list[str]:
+    """Return compatible numeric and measured signatures for one entry point."""
+    has_real = any(p not in same for p in params)
+    signatures = [("_Real", "Estimate")]
+    if has_real:
+        # Structural protocols can describe both numeric and measured objects.
+        # The fallback must include the numeric result where inputs overlap.
+        signatures.append(("_Num", "Estimate | UncertainEstimate"))
+    lines = []
+    for real, result in signatures:
+        args = [f"{p}: {same.get(p, real)}" for p in params]
+        line = f"def {name}({', '.join(args)}) -> {result}: ..."
+        if has_real:
+            lines.append("@overload")
+        if len(line) <= 100:
+            lines.append(line)
+        else:
+            lines += [
+                f"def {name}(",
+                *["    " + arg + "," for arg in args],
+                f") -> {result}: ...",
+            ]
+    return lines
+
+
 def stubs() -> str:
     """Generate numeric overloads before the broader measured-input fallback."""
     root = ROOT / "python/pyrmathhtconv"
@@ -126,25 +151,7 @@ def stubs() -> str:
     }
     for name, params in parameters.items():
         for ending in ("", "_f32"):
-            has_real = any(p not in same for p in params)
-            signatures = [("_Real", "Estimate")]
-            if has_real:
-                # Structural protocols can describe both numeric and measured objects.
-                # The fallback must include the numeric result where inputs overlap.
-                signatures.append(("_Num", "Estimate | UncertainEstimate"))
-            for real, result in signatures:
-                args = [f"{p}: {same.get(p, real)}" for p in params]
-                line = f"def {name}{ending}({', '.join(args)}) -> {result}: ..."
-                if has_real:
-                    lines.append("@overload")
-                if len(line) <= 100:
-                    lines.append(line)
-                else:
-                    lines += [
-                        f"def {name}{ending}(",
-                        *["    " + arg + "," for arg in args],
-                        f") -> {result}: ...",
-                    ]
+            lines += declarations(name + ending, params, same)
     for ending in ("", "_f32"):
         lines.append(f"def zuber_large_plate_constant{ending}() -> Estimate: ...")
     return "\n".join(lines) + "\n"

@@ -43,7 +43,7 @@ assert_type(ht.zukauskas_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estima
     )
     stub = Path(__file__).resolve().parents[1] / "pyrmathhtconv/__init__.pyi"
     result = subprocess.run(
-        ["pyright", str(stub), str(sample)],
+        [sys.executable, "-m", "pyright", str(stub), str(sample)],
         capture_output=True,
         text=True,
         check=False,
