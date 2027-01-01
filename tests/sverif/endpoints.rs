@@ -25,18 +25,34 @@ fn table() -> String {
 
 fn requirements() -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let committed =
+        std::fs::read_to_string(root.join("tests/sverif/generated/endpoint_inventory.tsv"))
+            .expect("committed endpoint inventory");
     // With python3 and the tools the spec files are read live. The crates.io package has
     // neither, so it reads the committed copy of the same inventory.
+    if !root.join("tools/sverif/endpoints.py").is_file() {
+        return committed;
+    }
     let live = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/endpoints.py", "--inventory"])
         .current_dir(root)
-        .output()
-        .ok()
-        .filter(|output| output.status.success());
+        .output();
     match live {
-        Some(output) => String::from_utf8(output.stdout).unwrap(),
-        None => std::fs::read_to_string(root.join("tests/sverif/generated/endpoint_inventory.tsv"))
-            .expect("committed endpoint inventory"),
+        Ok(output) => {
+            assert!(
+                output.status.success(),
+                "live endpoint inventory: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let inventory = String::from_utf8(output.stdout).unwrap();
+            assert_eq!(
+                inventory, committed,
+                "regenerate the packaged endpoint inventory"
+            );
+            inventory
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => committed,
+        Err(error) => panic!("live endpoint inventory: {error}"),
     }
 }
 
@@ -95,6 +111,34 @@ fn removed_function_is_named() {
         assert!(
             !lost.is_empty() && lost.iter().all(|s| s.starts_with(name)),
             "{name}: {lost:?}"
+        );
+    }
+}
+
+/// Given no external tools, the package must still check coverage and exact outcomes.
+#[test]
+fn endpoint_replay_needs_no_external_tools() {
+    for test in [
+        "endpoints::spec_endpoint_inventory",
+        "endpoints::removed_function_is_named",
+        "endpoints::exact_endpoint_outcomes",
+        "endpoints::exact_endpoint_outcomes_f32",
+        "endpoints::negative_inclination_is_admissible",
+    ] {
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .env("PATH", "")
+            .args(["--exact", test])
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{test}: {}{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert!(
+            String::from_utf8_lossy(&result.stdout).contains("1 passed;"),
+            "{test}: no test ran"
         );
     }
 }
