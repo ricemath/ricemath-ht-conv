@@ -29,6 +29,13 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   reports zero errors, and `python3 -I tools/sverif/endpoints.py` regenerates all 5048
   cases without changing the table. The five `endpoints::` tests pass, including the
   runtime inventory and function-removal check; repository-configured Ruff checks pass.
+  The two retained Refurb FURB123 findings are repaired with NumPy scalar extraction;
+  `refurb tools/sverif/endpoints.py` reports no findings and Pyright reports zero errors.
+  Regenerating the 5048 cases preserves the table's SHA-256 exactly. In the latest
+  attempt, `mw-test tests/sverif.rs` and `mw-test tests/phase_change_uncertain.rs`
+  cannot execute their Rust tests: the wrapper passes unsupported `--collect-only`
+  to Cargo. Merge validation must rerun the named endpoint tests and retained
+  regressions; this attempt does not claim a Rust test or gate pass.
 - Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
   property targets pass; this is partial evidence. Retain missing numerical thresholds
   and unsupported discontinuities explicitly, including the unquantified plate comparison.
