@@ -5,7 +5,9 @@ import { load, HtconvError } from '../js/htconv.js';
 const path = process.env.RICEMATH_HT_CONV_WASM ?? 'target/wasm32-unknown-unknown/release/ricemath_ht_conv_wasm.wasm';
 const api = await load(await readFile(path));
 const list = (await readFile(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(l => l.split('\t'));
-const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
+const text = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
+// The section `Number types` only: the function sections name every function.
+const page = text.slice(text.indexOf('## Number types'), text.indexOf('## Accuracy'));
 const camel = name => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 const rows = list.filter(r => api.functionNames.includes(r[1]));
 /** The exact ratio of a decimal text such as `1e5` or `0.7`. */
