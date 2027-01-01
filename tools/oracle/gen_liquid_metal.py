@@ -69,7 +69,8 @@ def write_file(path: pathlib.Path, *, single: bool, date: str) -> int:
     lines = [
         (
             f"# generator: tools/oracle/gen_liquid_metal.py version {GENERATOR_VERSION}; "
-            f"python {sys.version.split()[0]}; precision={PREC} decimal digits; mpmath=unused; numpy=unused; ht=unused; date {date}"
+            f"python {sys.version.split()[0]}; precision={PREC} decimal digits; "
+            f"mpmath=unused; numpy=unused; ht=unused; date {date}"
         ),
         "# file: " + ("f32" if single else "f64") + " values of the three liquid-metal "
         "correlations",

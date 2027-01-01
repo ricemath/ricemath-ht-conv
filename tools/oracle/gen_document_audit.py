@@ -38,9 +38,14 @@ def arithmetic(name: str, body: str, doc: str) -> str:
         return "f64 cosine, converted before product in T; matches Precision."
     if "batch_kernel" in name or name == "force_scalar_kernel":
         return "No numerical arithmetic; processor selection only."
+    if "Precision:" not in doc:
+        return "Shared result/type operation; no coefficient-based correlation arithmetic."
     assert "Precision:" in doc, name
     assert ".to_f64()" not in body, name
-    return "Arithmetic and libm dispatch in T; from_f64 converts coefficients before arithmetic. Matches Precision."
+    return (
+        "Arithmetic and libm dispatch in T; from_f64 converts coefficients "
+        "before arithmetic. Matches Precision."
+    )
 
 
 def build() -> str:
@@ -71,7 +76,8 @@ def build() -> str:
         "number is transcribed into this table. Shared type/error examples remain covered",
         "by `tests/doc_examples.rs` and doctests. Provenance gaps remain explicit below.",
         "",
-        "| Function / declaration | Arguments, units, domains, validity and property location (Usage) | Arithmetic compared to Precision | Existing citation/provenance |",
+        "| Function / declaration | Arguments, units, domains, validity and property location "
+        "(Usage) | Arithmetic compared to Precision | Existing citation/provenance |",
         "|---|---|---|---|",
     ]
     for path in sorted((ROOT / "src").rglob("*.rs")):
@@ -96,30 +102,36 @@ def build() -> str:
             )
             source = path.relative_to(ROOT).as_posix()
             rows.append(
-                f"| `{name}` ({source}:{index + 1}) | {cell(usage)} | {arithmetic(name, body, doc)} | {cell(refs)} |"
+                f"| `{name}` ({source}:{index + 1}) | {cell(usage)} | "
+                f"{arithmetic(name, body, doc)} | {cell(refs)} |"
             )
         # Macro expansions are part of the public API even though pub fn $u has no literal name.
         for match in re.finditer(
             r"uncertain_(?:fn|smooth)!\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)", text
         ):
-            for name in (match[1], match[2]):
-                rows.append(
-                    f"| `{name}` | Same units, domain, ranges and property location as `{match[3]}`; measured inputs or values/std_devs/correlation arrays. | Plain nominal value; f64 derivatives and seam checks. | Same provenance as `{match[3]}`; `docs/methods/uncertain.md`. |"
-                )
+            rows.extend(
+                f"| `{name}` | Same units, domain, ranges and property location as `{match[3]}`; "
+                "measured inputs or values/std_devs/correlation arrays. | "
+                "Plain nominal value; f64 derivatives and seam checks. | "
+                f"Same provenance as `{match[3]}`; `docs/methods/uncertain.md`. |"
+                for name in (match[1], match[2])
+            )
     for path in sorted((ROOT / "src/generated").glob("*.rs")):
         text = path.read_text(encoding="utf-8")
         for match in re.finditer(r"^pub fn (\w+)", text, re.MULTILINE):
             name = match[1]
             base = name.removesuffix("_f32").removesuffix("_ratio")
             rows.append(
-                f"| `{name}` | Same units, property locations and ranges as `{base}`; conversions may reject unrepresentable inputs. | Generated conversion wrapper around the f64 plain call; see `tools/gen_number_forms.py`. | Same provenance as `{base}`. |"
+                f"| `{name}` | Same units, property locations and ranges as `{base}`; "
+                "conversions may reject unrepresentable inputs. | "
+                "Generated conversion wrapper; see `tools/gen_number_forms.py`. | "
+                f"Same provenance as `{base}`. |"
             )
     return "\n".join(rows) + "\n"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["--write", "--check"], nargs="?")
     # Flag spelling keeps this generator consistent with other repository generators.
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
