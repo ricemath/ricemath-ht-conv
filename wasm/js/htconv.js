@@ -249,7 +249,11 @@ function makeFunctions(exports, names, single) {
             if (v < int64Min || v > int64Max) throw badCall("a bigint must be in the range of a 64-bit integer", input);
             return v;
         };
-        if (typeof a === "bigint") return [part(a), 1n];
+        // A bare integer must be exact in f64, as in the C `_i64` form; a { num, den } ratio is rounded one time.
+        if (typeof a === "bigint") {
+            if (BigInt(Number(part(a))) !== a) throw badCall("an integer must be exact in f64; use { num, den } to round a ratio one time", input);
+            return [a, 1n];
+        }
         const pair = /** @type {{num?: unknown, den?: unknown} | null} */ (a);
         if (pair === null || typeof pair !== "object") throw badCall("a ratio input must be a bigint or { num, den } with bigint parts", input);
         return [part(pair.num), part(pair.den)];
