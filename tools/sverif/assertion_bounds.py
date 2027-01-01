@@ -146,6 +146,8 @@ def property_inventory():
 
 def property_bound(path, line, body, specs):
     """Compare explicit validation percentages and eps counts without treating a grid as a bound."""
+    if path == "tests/properties.rs" and body.startswith('"'):
+        return propagated_property_bound(body)
     text = (ROOT / path).read_text()
     prefix = "\n".join(text.splitlines()[:line])
     functions = re.findall(r"fn (\w+)", prefix)
@@ -196,6 +198,35 @@ def property_bound(path, line, body, specs):
     if "assert" not in body and ".abs()" not in body and not rhs:
         return "exact/order assertion; no tolerance", None
     return "no threshold in the spec", used
+
+
+def propagated_property_bound(body):
+    """Independent propagation for the randomized laws, in f64 epsilon units.
+
+    Main O mirrors use minimum 16; the phase-change header declares 64.
+    Scaling compares two evaluations (32 or 128), plus two reference operations
+    for the Colburn power law. The inverse cube propagates 64/3 + 64 + four
+    reference roundings, rounded upward to 90. Exact shared expressions need 0.
+    Mean/local and diameter symmetry each need four elementary roundings.
+    """
+    name = re.match(r'"([^"]+)"', body)[1]
+    steps = {
+        "excess temperature": 90,
+        "average": 4,
+        "scale": 34,
+        "enclosure": 32,
+        "plate": 32,
+        "hausen": 0,
+        "symmetry": 4,
+        "ri": 0,
+        "ratio": 0,
+        "cylinders": 32,
+        "spheres": 32,
+        "zuber": 128,
+    }[name]
+    used_steps = float(body.rstrip(", ").rsplit(",", 1)[-1])
+    eps = 2.0**-52
+    return steps * eps / (1 - steps * eps), used_steps * eps / (1 - used_steps * eps)
 
 
 def self_test():
