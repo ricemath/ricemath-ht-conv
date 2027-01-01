@@ -95,8 +95,20 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
     int32_t status = function(a, b, &estimate, NULL);
     return finish(status, &estimate);
 }
+static XLOPER12 *raw0(double (*function)(void)) {
+    output.xltype = xltypeNum; output.val.num = function();
+    return &output;
+}
+static void text(XLOPER12 *value, XCHAR buffer[256], const char *source);
+static XLOPER12 *text0(const char *(*function)(void)) {
+    static _Thread_local XCHAR buffer[256];
+    text(&output, buffer, function());
+    return &output;
+}
 #define DEFINE(name, params, expression) __declspec(dllexport) XLOPER12 *WINAPI xll_##name params; \
     XLOPER12 *WINAPI xll_##name params { return (expression); }
+#define R0(name) DEFINE(name, (void), raw0(rm_htconv_##name))
+#define T0(name) DEFINE(name, (void), text0(rm_htconv_##name))
 #define E1(name) DEFINE(name, (double a), estimateE1(rm_htconv_##name, a))
 #define E2(name) DEFINE(name, (double a, double b), estimateE2(rm_htconv_##name, a, b))
 #define E3(name) DEFINE(name, (double a, double b, double c), estimateE3(rm_htconv_##name, a, b, c))
@@ -113,6 +125,8 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
 #include "udf_list.h"
 #undef UDF
 #undef DEFINE
+#undef R0
+#undef T0
 #undef E1
 #undef E2
 #undef E3
@@ -125,6 +139,8 @@ static XLOPER12 *estimateLR2(EstimateLR2 function, int32_t a, uint32_t b) {
 #undef L5
 #undef L3
 #undef LR2
+#define R0 "Q$"
+#define T0 "Q$"
 #define E1 "QB$"
 #define E2 "QBB$"
 #define E3 "QBBB$"
@@ -153,6 +169,8 @@ static const struct { const char *procedure, *types, *name, *help; } rows[] = {
 };
 #undef UDF
 #undef UDFU
+#undef R0
+#undef T0
 #undef E1
 #undef E2
 #undef E3
