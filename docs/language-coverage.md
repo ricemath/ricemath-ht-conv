@@ -8,8 +8,14 @@ floating-point input limitation. Other functions that are not written yet are in
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | wasm | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | wasm | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
+=======
+| wasm | `*_i64` | A whole number is a `bigint` argument of the `Ratio` form of the same function, so the package has no separate `I64` function. |
+| python | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
+| python | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
+>>>>>>> 6179d5af40858b0f70f2ce2bb880bc446ca89b08
 | go | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | go | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | ada | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |

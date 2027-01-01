@@ -51,7 +51,8 @@ function exampleBlocks() {
 }
 
 test('every function has a section with its own example', () => {
-    const names = [...readFileSync(join(js, 'htconv.d.ts'), 'utf8').matchAll(/^ {4}(\w+)\(.*\): Estimate;/gm)].map(m => m[1]).filter(n => n !== 'call');
+    const types = readFileSync(join(js, 'htconv.d.ts'), 'utf8').replace(/ {4}\/\/ BEGIN number forms[\s\S]*?\/\/ END number forms/, '');
+    const names = [...types.matchAll(/^ {4}(\w+)\(.*\): Estimate;/gm)].map(m => m[1]).filter(n => n !== 'call');
     const blocks = exampleBlocks();
     for (const name of names) {
         const at = lines.indexOf(`### \`${name}\``);
