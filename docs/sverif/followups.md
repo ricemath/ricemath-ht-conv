@@ -95,9 +95,21 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   also consumed by cgo. `shared_rust_bits_and_missing_function` checks its decompressed
   bytes against the shared Rust corpus before running C comparisons. The standalone
   tests keep checking rows when the parent repository is absent.
-  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
-  pyo3, complete gradients and exhaustive reachable-error coverage remain open.
-  The wasm zero-argument-constant exclusion remains; no other finding is changed.
+  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). Complete gradients and
+  exhaustive reachable-error coverage remain open.
+- repaired: wasm, ctypes and pyo3 exact parity with Rust (D5.1-D5.16, plain functions, f64 and
+  f32; wasm uncertainty in f64). Evidence: `node wasm/tests/parity.mjs
+  target/wasm/ricemath_ht_conv_wasm.wasm` (27884 results equal, no tolerance) and `python -m pytest
+  python/tests/test_parity.py` (ctypes and pyo3 layers, including the constant, 291 passed).
+  The native module is required; both native test loaders share one cached module, so
+  parity and exception tests pass together (366 tests). The retained C gate regression
+  passes `mw-test capi/tests/parity.rs --full -p ricemath-ht-conv-capi`: 388 groups,
+  52972 cases and a rejected missing-function mutation. Each package function has
+  rows, or the test fails; absent surfaces, with reasons, are in
+  [parity-wasm-python.md](parity-wasm-python.md), with a generator-checked line for each absent
+  function. Missing constant rows fail both Python inventory controls. Wasm checks encoded
+  warning/error input positions; unencoded derived warning names remain an ABI limitation.
+  The wasm zero-argument-constant exclusion remains.
 - repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
   batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`

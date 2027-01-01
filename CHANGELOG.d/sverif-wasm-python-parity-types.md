@@ -1,0 +1,1 @@
+- Declare the existing Python function inventory in the package type stub so the exact parity tests pass static import checks.
