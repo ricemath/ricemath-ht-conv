@@ -76,8 +76,10 @@ def build() -> str:
         "number is transcribed into this table. Shared type/error examples remain covered",
         "by `tests/doc_examples.rs` and doctests. Provenance gaps remain explicit below.",
         "",
-        ("| Function / declaration | Arguments, units, domains, validity and property location "
-        "(Usage) | Arithmetic compared to Precision | Existing citation/provenance |"),
+        (
+            "| Function / declaration | Arguments, units, domains, validity and property location "
+            "(Usage) | Arithmetic compared to Precision | Existing citation/provenance |"
+        ),
         "|---|---|---|---|",
     ]
     for path in sorted((ROOT / "src").rglob("*.rs")):

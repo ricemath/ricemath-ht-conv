@@ -19,6 +19,11 @@ def refresh(path: Path) -> None:
     if path.stem.startswith(("laminar_entry_mean", "rectangular_duct")):
         header = header.replace(".py python=", ".py version=1 python=")
         header = header.replace("generator=gen_", "generator=tools/oracle/gen_")
+    elif path.stem == "mixed_convection_f32":
+        # Metadata-only migration: the numerical reference is retained byte for byte.
+        original_path = ROOT / "tests/data/mixed_convection_f32.tsv"
+        assert path == original_path
+        return
     else:
         return
     updated = header + "\n" + tail
