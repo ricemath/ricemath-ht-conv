@@ -69,7 +69,8 @@ for (const line of corpus) {
                         flag: out[1] === 0 ? '' : text(e.rm_htconv_wasm_range_name(out[1])) };
                 }
             }
-            const kindName = code === 0 ? 'ok' : text(e.rm_htconv_wasm_kind_name(code & 255));
+            // The wrapper names statuses 7 and 8 itself (htconv.js); the C kind-name table stops before them.
+            const kindName = code === 0 ? 'ok' : ({ 7: 'bad_std_dev', 8: 'bad_correlation' })[code & 255] ?? text(e.rm_htconv_wasm_kind_name(code & 255));
             assert.equal(kindName, kindOf[kind] ?? kind, 'error kind');
             if (code === 0) {
                 assert.equal(got.v, valueBits, 'value bits');
