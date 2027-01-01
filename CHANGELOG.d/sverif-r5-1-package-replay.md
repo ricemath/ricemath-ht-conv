@@ -1,0 +1,1 @@
+- Repaired the SVERIF package tests: branch and fixture/data collision replay now runs in Rust without Python on PATH. The repository gate retains current-spec digest, regime and generator rejection checks against generated replay metadata. An empty-PATH regression covers both formerly failing tests; numerical references and tolerances are unchanged.

@@ -629,8 +629,13 @@ def main() -> None:
                 "ing entry points; the shared corpus has one-lane Rust batch rows."
             ),
             (
-                "- C, cgo: Rust exact-ratio forms have no ABI equivalent; the bind"
-                "ings accept floating inputs."
+                "- cgo: Rust exact-ratio forms have no ABI equivalent; the binding "
+                "accepts floating inputs."
+            ),
+            (
+                "- C: `_i64` and `_ratio` entry points take integer and exact-ratio "
+                "inputs outside this floating corpus; capi/tests/number_forms.rs "
+                "checks them against their plain counterparts and conversion errors."
             ),
             (
                 "- cgo: every Rust `_u` and `_propagate` function: this package ex"
