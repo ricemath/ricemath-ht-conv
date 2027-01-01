@@ -214,9 +214,9 @@ package body Ricemath_Ht_Conv.Uncertain is
                      Ui : constant Real_Type := Sd (Sd'First + I - 1);
                      Uj : constant Real_Type := Sd (Sd'First + J - 1);
                   begin
-                     if Ui /= Zero
-                       and then Uj /= Zero
-                       and then Weight (I, J) /= Zero
+                     if (Ui /= Zero
+                         and then Uj /= Zero
+                         and then Weight (I, J) /= Zero)
                      then
                         Scaled :=
                           Scaled
