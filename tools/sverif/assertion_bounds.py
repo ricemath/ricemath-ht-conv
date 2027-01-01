@@ -97,30 +97,36 @@ def replay_rows(kind):
         yield row, name, variant, args, bound, formula
 
 
+def assertion_end(text: str, start: int) -> int:
+    """Find the closing parenthesis while ignoring parentheses in quoted strings."""
+    depth, quoted, escaped = 1, False, False
+    end = start
+    for end in range(start, len(text)):
+        ch = text[end]
+        if quoted:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                quoted = False
+        elif ch == '"':
+            quoted = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if not depth:
+                break
+    return end
+
+
 def assertions(text):
     """Extract balanced Rust assert macros and close calls, retaining source locations."""
     pattern = r"\b(?:assert(?:_eq|_ne)?!|close)\s*\("
     for match in re.finditer(pattern, text):
         start = match.end()
-        depth, quoted, escaped = 1, False, False
-        end = start
-        for end in range(start, len(text)):
-            ch = text[end]
-            if quoted:
-                if escaped:
-                    escaped = False
-                elif ch == "\\":
-                    escaped = True
-                elif ch == '"':
-                    quoted = False
-            elif ch == '"':
-                quoted = True
-            elif ch == "(":
-                depth += 1
-            elif ch == ")":
-                depth -= 1
-                if not depth:
-                    break
+        end = assertion_end(text, start)
         body = " ".join(text[start:end].split())
         if re.search(r"\d|EPSILON|bound|tolerance|\.abs\(|\brel\b", body):
             yield text.count("\n", 0, match.start()) + 1, body
@@ -144,6 +150,39 @@ def property_inventory():
             yield path, line, body, specs
 
 
+def explicit_property_bound(
+    path: str, body: str, validations: str, function: str
+) -> float | None:
+    """Resolve only the explicit thresholds declared by the matching validation text."""
+    rules = (
+        ("heat_flux_plate.rs", "q / t", "8 eps", 8 * 2.0**-52),
+        ("heat_flux_plate.rs", "co / q", "2.5 percent", 0.025),
+        ("rough_friction.rs", "smooth / petukhov", "5 percent", 0.05),
+        ("rough_friction.rs", "approx.unwrap().value / fd", "3 percent", 0.03),
+        ("shah_entry_mean.rs", "y - exact", "5 percent", 0.05),
+    )
+    for suffix, expression, declaration, bound in rules:
+        if all((path.endswith(suffix), expression in body, declaration in validations)):
+            return bound
+    if all(
+        (
+            path.endswith(
+                ("cylinder_more.rs", "natural_cylinders.rs", "liquid_metal.rs")
+            ),
+            "1e-5" in validations,
+            function
+            in (
+                "rising_reynolds_float_agreement_and_finite_extrapolation",
+                "cylinder_properties_and_precision",
+                "f32_agrees_with_f64",
+            ),
+            ".abs()" in body,
+        )
+    ):
+        return 1e-5
+    return None
+
+
 def property_bound(path, line, body, specs):
     """Compare explicit validation percentages and eps counts without treating a grid as a bound."""
     if path == "tests/properties.rs" and body.startswith('"'):
@@ -155,40 +194,13 @@ def property_bound(path, line, body, specs):
     validations = " ".join(v for _, v in specs)
     rhs = re.search(r"(?:<=|<)\s*([0-9]+(?:\.[0-9]*)?(?:e[+-]?[0-9]+)?)", body)
     used = float(rhs[1]) if rhs else None
-    permitted = None
-    if path.endswith("heat_flux_plate.rs"):
-        if "q / t" in body and "8 eps" in validations:
-            permitted = 8 * 2.0**-52
-        elif "co / q" in body and "2.5 percent" in validations:
-            permitted = 0.025
-    if path.endswith("rough_friction.rs"):
-        if "smooth / petukhov" in body and "5 percent" in validations:
-            permitted = 0.05
-        elif "approx.unwrap().value / fd" in body and "3 percent" in validations:
-            permitted = 0.03
-    if (
-        path.endswith("shah_entry_mean.rs")
-        and "y - exact" in body
-        and "5 percent" in validations
-    ):
-        permitted = 0.05
-    if (
-        path.endswith(("cylinder_more.rs", "natural_cylinders.rs", "liquid_metal.rs"))
-        and "1e-5" in validations
-        and function
-        in (
-            "rising_reynolds_float_agreement_and_finite_extrapolation",
-            "cylinder_properties_and_precision",
-            "f32_agrees_with_f64",
-        )
-        and ".abs()" in body
-    ):
-        permitted = 1e-5
+    permitted = explicit_property_bound(path, body, validations, function)
     if permitted is not None:
-        if used is None:
+        if rhs is None:
             raise ValueError(
                 f"{path}:{line}: explicit bound needs a recognized numeric RHS"
             )
+        used = float(rhs[1])
         rhs_text = body[rhs.end() :]
         if "eps" in rhs_text.lower():
             used *= 2.0 ** (-23 if "f32::EPSILON" in rhs_text else -52)
@@ -209,7 +221,11 @@ def propagated_property_bound(body):
     reference roundings, rounded upward to 90. Exact shared expressions need 0.
     Mean/local and diameter symmetry each need four elementary roundings.
     """
-    name = re.match(r'"([^"]+)"', body)[1]
+    match = re.match(r'"([^"]+)"', body)
+    if match is None:
+        message = "propagated property must start with a quoted name"
+        raise ValueError(message)
+    name = match[1]
     steps = {
         "excess temperature": 90,
         "average": 4,
@@ -238,11 +254,15 @@ def self_test():
     ]
     for path, body, spec in cases:
         permitted, used = property_bound(path, 1, body, [("spec", spec)])
+        assert isinstance(permitted, float)
+        assert used is not None
         assert used <= permitted
         widened = (
             body.replace("0.025", "0.026").replace("8.0", "9.0").replace("0.05", "0.06")
         )
         permitted, used = property_bound(path, 1, widened, [("spec", spec)])
+        assert isinstance(permitted, float)
+        assert used is not None
         assert used > permitted
     for kind, eps in (("f32", 2.0**-23), ("f64", 2.0**-52)):
         row = {"o": "3", "scale": "7", "k": "5", "kind": kind, "id": "negative control"}
