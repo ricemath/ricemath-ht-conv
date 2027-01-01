@@ -1,6 +1,32 @@
 //! Focused Python number-form tests, callable through the project's Rust test runner.
 
 #[test]
+fn generated_type_overloads() -> Result<(), Box<dyn core::error::Error>> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    if !std::path::Path::new(root)
+        .join("python/tests/number_types.py")
+        .exists()
+    {
+        return Ok(()); // The published Rust package omits Python bindings.
+    }
+    let output = std::process::Command::new("pyright")
+        .current_dir(root)
+        .env("PYTHONPATH", format!("{root}/python"))
+        .args([
+            "python/pyrmathhtconv/__init__.pyi",
+            "python/tests/number_types.py",
+        ])
+        .output()?;
+    assert!(
+        output.status.success(),
+        "Generated type hints failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr),
+    );
+    Ok(())
+}
+
+#[test]
 fn python_number_forms() -> Result<(), Box<dyn core::error::Error>> {
     let root = env!("CARGO_MANIFEST_DIR");
     if !std::path::Path::new(root)
