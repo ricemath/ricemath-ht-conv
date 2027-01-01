@@ -1,3 +1,4 @@
 - start: remove .ada_scratch from git; fix ada parens at uncertain.adb:219; check stale doc audit; capi parity; scaled sum fix in fin.rs/tube_bank.rs
 - audit regenerated via gen_document_audit --write (docs/sverif/function-audit.md)
 - 16:52 check_fn_docs OK; ada -gnat2022 -gnatc OK; running lib/plain_api/ada_user_page/parity
+- 16:53 focused tests green: std_of_sum lib, plain_api_unchanged, ada_user_page, capi parity, check_fn_docs, go lint. Stopping.
