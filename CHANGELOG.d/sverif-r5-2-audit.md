@@ -1,0 +1,1 @@
+- Regenerate the function documentation audit after endpoint repairs so the signed inclination domain and source locators match the implementation.

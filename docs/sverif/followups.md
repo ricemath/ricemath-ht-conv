@@ -75,6 +75,11 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `go test -C go -p 2 -tags ricemath_capi -run TestRust -count=1 ./cgo`
   also passes against the refreshed corpus. No tolerance,
   fixture or numerical implementation changed in this refresh.
+  The retained documentation-audit failure is repaired: regenerated
+  `docs/sverif/function-audit.md` with `python3 -I tools/oracle/gen_document_audit.py
+  --write` after the signed-angle domain and source-line changes. Both
+  `document_inventory_and_printed_examples_are_current` and
+  `core_dependencies_follow_owner_policy` in `tests/check_fn_docs.rs` check it.
   Full gate execution remains with merge validation.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
   Package execution repaired: the bound guards and row replay now run in native Rust.
