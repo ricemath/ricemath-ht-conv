@@ -25,7 +25,8 @@ Number: TypeAlias = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
-# Copy of the inventory for a package without python3 or tools/; tests read the spec live when they can.
+# Copy of the inventory for a package without python3 or tools/.
+# Tests read the spec live when they can.
 INVENTORY_OUT = ROOT / "tests/sverif/generated/endpoint_inventory.tsv"
 MAXIMUM = {
     "float32": float.fromhex("0x1.fffffep127"),
