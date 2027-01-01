@@ -5,6 +5,8 @@ from typing import assert_type
 
 import pyrmathhtconv as ht
 
+assert_type(ht.FUNCTIONS, tuple[str, ...])
+
 
 class Measurement:
     """A measured input with the public nominal and standard-deviation attributes."""

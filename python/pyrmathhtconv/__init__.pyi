@@ -15,6 +15,7 @@ from ._uncertain import NearLimitWarning as NearLimitWarning
 from ._uncertain import UncertainEstimate as UncertainEstimate
 
 __version__: str
+FUNCTIONS: tuple[str, ...]
 
 class Measured(Protocol):
     @property

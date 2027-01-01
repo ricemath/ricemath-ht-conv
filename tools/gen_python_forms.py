@@ -137,6 +137,7 @@ def stubs() -> str:
     lines += [
         "",
         "__version__: str",
+        "FUNCTIONS: tuple[str, ...]",
         "",
         "class Measured(Protocol):",
         "    @property",
