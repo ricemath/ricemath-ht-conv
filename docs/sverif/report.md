@@ -1002,7 +1002,23 @@ This continuation checks the two retained review findings against the declared b
   The previously reported null exit status does not recur in either invocation;
   these passes do not establish the cause of that earlier failure.
 
-The prerequisite gate step passes on the restored base version. The complete gate
+The verification evidence was also rerun on the declared base:
+
+- `mw-test tests/sverif.rs tests/check_fn_docs.rs tests/replay_guard.rs
+  tests/sverif_pairs.rs tests/doc_examples.rs --full` exits **0** (30 seconds).
+  The verification target has **47 passed, zero failed, one known ignore**;
+  the pairing target has **three passed, zero failed**. This reruns the F2–F5
+  numerical, precision-documentation, scope and first-error regression evidence.
+- `python3 -I tools/sverif/assertion_bounds.py --check` and `--self-test`
+  both exit **0**: assertion bounds and negative controls pass.
+  `python3 -I tools/sverif/check_replay.py` exits **0**, including tuple
+  exclusions and spec branch/package metadata. `tools/parts.py --check` passes.
+- The explicitly selected ignored Richardson regression still exits **101**
+  with `NoValue`, as reported under F1. Strict pure-Go replay still exits **1**
+  with **18434 exact differences**. Neither reproduction is counted as a passing
+  regression; their failures confirm the open findings.
+
+The prerequisite gate step passes on the unchanged base version. The complete gate
 remains for factory merge validation under the session rule. D7.7 is still pending
 that gate, and no GATE GREEN is claimed. The open F1 findings and evidence limits
 retain grade B; the closed F2–F5 findings retain their stated scope.
