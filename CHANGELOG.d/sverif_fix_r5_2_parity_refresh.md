@@ -1,0 +1,1 @@
+- Regenerate the exact Rust parity corpus and its compressed Go copy after the unheated-start log/expm1 and signed-inclination uncertainty repairs; retain all exact bit, error, flag and missing-function checks.

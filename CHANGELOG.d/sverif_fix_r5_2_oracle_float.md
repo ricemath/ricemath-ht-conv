@@ -1,0 +1,1 @@
+- Fix the endpoint oracle's two scalar type-check errors by converting Catton and Petukhov intermediates with `float` before mpmath evaluation; retain all endpoint values, flags and tolerance bounds.

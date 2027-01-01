@@ -302,6 +302,13 @@ fn bad_input<T: Float>(bad: f64) {
             let mut a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
             a[i] = T::from_f64(bad);
             let got = call::<T>(&p.name, &p.variant, &a).unwrap();
+            if p.name == "inclined_plate_gravity" && i == 1 && bad < 0.0 && bad.is_finite() {
+                let est = got.unwrap();
+                let expected = a[0] * T::from_f64(libm::cos(bad));
+                assert_eq!(est.value.to_f64().to_bits(), expected.to_f64().to_bits());
+                assert_eq!(est.out_of_range, None);
+                continue;
+            }
             assert!(
                 matches!(got, Err(Error::InvalidInput { .. })),
                 "{} arg {i} = {bad}: {got:?}",
@@ -416,7 +423,10 @@ fn step<T: Float>(x: T, up: bool) -> T {
 
 /// D3.1: zero, signed zero, subnormal, `MIN_POSITIVE` and `MAX` in each argument either give an
 /// error or a finite, nonnegative value; a value is never NaN or infinite.
-fn edge_values<T: Float>() {
+fn edge_values<T: Float + uncertain::MeasuredFloat>() {
+    // Preserve the original non-NaN invariant and independently replay exact
+    // errors, flags and numerical outcomes for the complete D3 argument matrix.
+    endpoints::replay::<T>(if T::MANTISSA_DIGITS == 24 { "32" } else { "64" });
     let specials = [
         T::ZERO,
         -T::ZERO,
@@ -451,7 +461,7 @@ fn edge_values<T: Float>() {
 }
 
 #[test]
-fn edge_zero_subnormal_extreme_give_finite_or_error() {
+fn edge_zero_subnormal_extreme_have_exact_outcomes() {
     edge_values::<f64>();
     edge_values::<f32>();
 }
@@ -590,7 +600,7 @@ fn discontinuities<T: Float>() {
         horizontal_plate_upper_hot_nusselt::<T>,
         horizontal_plate_lower_hot_nusselt::<T>,
     ] {
-        assert!(matches!(f(T::ZERO), Err(Error::NoValue { .. }) | Ok(_)));
+        assert!(matches!(f(T::ZERO), Err(Error::NoValue { .. })));
     }
     // D3.5: Gnielinski at Re = 1000 has no value.
     assert!(matches!(
@@ -949,11 +959,9 @@ fn enclosure_annulus<T: Float>() {
             assert!(invalid(f(t(1e3), pr, d)));
         }
         assert!(no_value(f(T::ZERO, pr, t(2.0))));
-        match f(t(1e3), pr, step(T::ONE, true)) {
-            Ok(e) => assert!(e.value.is_finite()),
-            Err(Error::NoValue { .. }) => {}
-            Err(e) => panic!("ratio just above 1: {e:?}"),
-        }
+        let e = f(t(1e3), pr, step(T::ONE, true)).unwrap();
+        assert!(e.value.is_finite() && e.value > T::ZERO);
+        assert_eq!(e.out_of_range, Some("ra"));
     }
 }
 
@@ -2056,6 +2064,9 @@ fn shared_api_both_precisions() {
         assert!(source.contains("#[non_exhaustive]"));
     }
 }
+
+#[path = "sverif/endpoints.rs"]
+mod endpoints;
 
 /// Given every spec branch and type, the matrix must cover and replay every identity.
 #[test]

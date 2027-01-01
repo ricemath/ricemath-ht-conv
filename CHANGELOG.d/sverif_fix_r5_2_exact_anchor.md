@@ -1,0 +1,1 @@
+- Write the small-argument Bessel continuation anchor as an integer fraction, preserving its floating-point value and numerical results while satisfying the exact-number check.

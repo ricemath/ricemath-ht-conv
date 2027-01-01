@@ -275,7 +275,11 @@ pub fn shah_entry_mean_nusselt_t<T: Float>(
     check_input("pr", pr, false)?;
     check_input("d_over_l", d_over_l, true)?;
     let gz = (re * pr) * d_over_l;
-    let x = T::ONE / gz;
+    let x = if gz == T::ZERO {
+        T::from_f64(f64::INFINITY)
+    } else {
+        T::ONE / gz
+    };
     let c = T::from_f64;
     let nu = if x <= c(0.005) {
         c(1.615) * gz.cbrt() - c(0.7)
