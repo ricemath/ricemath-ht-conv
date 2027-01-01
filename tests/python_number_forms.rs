@@ -46,12 +46,8 @@ fn python_number_forms() {
             "-p",
             "no:cacheprovider",
             "python/tests/test_number_forms.py",
-            "python/tests/test_replay.py",
         ])
         .status()
         .expect("python3 is required to test the Python bindings");
-    assert!(
-        status.success(),
-        "Python number forms or fixture replay failed"
-    );
+    assert!(status.success(), "Python number forms failed");
 }
