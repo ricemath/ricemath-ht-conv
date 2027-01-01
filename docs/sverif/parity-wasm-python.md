@@ -10,8 +10,9 @@ bit for bit, with no tolerance (`wasm/tests/parity.mjs`, `python/tests/test_pari
 - wasm: every `_u` function. Measured inputs go through the numbered `_propagate` call only, and
   `_propagate` rows are compared in f64 with no correlation matrix; f32 rows and the bad-correlation
   case (mode 2) are excluded because the wasm call takes neither.
-- wasm: uncertainty flags and bad-standard-deviation input names are decoded from their numbered
-  ABI positions and compared with the full Rust input names.
+- wasm: uncertainty warning kinds and encoded input positions are compared. A derived warning
+  input (such as `pe` for a two-input correlation) has no position in the ABI, so its name cannot
+  be compared. Bad-standard-deviation input names are decoded and compared in full.
 - Python (ctypes layer and pyo3): none for `zuber_large_plate_constant`; both layers offer it and are compared.
 - Python (ctypes layer and pyo3): the `_batch`, `_u` and `_propagate` names are not functions of the
   package. A measured input goes through the plain name and is built by the caller's own measured

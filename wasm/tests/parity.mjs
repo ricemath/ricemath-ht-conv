@@ -62,7 +62,7 @@ for (const line of corpus) {
                 code = e.rm_htconv_wasm_call_u(index);
                 if (code === 0) {
                     const out = new Float64Array(e.memory.buffer, e.rm_htconv_wasm_result_ptr(), e.rm_htconv_wasm_result_len());
-                    got = { v: bits64(out[0]), s: bits64(out[1]), flag: (out[2] & 255) === 1 ? `near_limit:${inputs.get(index)?.[(out[2] >> 8) - 1]}` : '' };
+                    got = { v: bits64(out[0]), s: bits64(out[1]), flag: (out[2] & 255) === 1 ? 'near_limit' : '', input: inputs.get(index)?.[(out[2] >> 8) - 1] };
                 }
             } else {
                 put(e.rm_htconv_wasm_args(list.length), list);
@@ -79,7 +79,8 @@ for (const line of corpus) {
             if (code === 0) {
                 assert.equal(got.v, valueBits, 'value bits');
                 assert.equal(got.s, propagate ? secondBits : '0', 'deviation bits');
-                const expectedFlag = propagate ? note : flagOf(note);
+                const expectedFlag = propagate ? (note.startsWith('near_limit') ? 'near_limit' : '') : flagOf(note);
+                if (propagate && got.input !== undefined) assert.equal(`near_limit:${got.input}`, note, 'warning input');
                 assert.equal(got.flag, expectedFlag, 'flag');
             } else {
                 assert.equal(detail(), reason, 'error detail');

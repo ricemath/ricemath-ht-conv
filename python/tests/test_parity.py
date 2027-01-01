@@ -9,6 +9,7 @@ import importlib.util
 import os
 import pathlib
 import struct
+import sys
 from types import ModuleType
 
 import pytest
@@ -39,11 +40,14 @@ def load_pyo3() -> ModuleType:
     path = os.environ.get("RICEMATH_HT_CONV_PYO3", str(DEFAULT))
     assert pathlib.Path(path).is_file(), "pyo3 module missing; build python/pyo3 first"
     name = "pyrmathhtconv._native_pyo3"
+    if name in sys.modules:
+        return sys.modules[name]
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
     assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
+    sys.modules[name] = module
     return module
 
 
