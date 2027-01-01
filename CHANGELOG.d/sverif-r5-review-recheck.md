@@ -1,0 +1,1 @@
+- Recheck the retained prerequisite failure: all 90 prerequisite tests pass with the workflow file identical to its declared base; retain verification grade B and reserve the full gate for factory validation.
