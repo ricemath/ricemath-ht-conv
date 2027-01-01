@@ -3,3 +3,4 @@ Read the repository plan and verification findings before changing code.
 Reproduce failures with focused tests, preserve exact endpoint assertions, and update evidence.
 The full gate is reserved for merge testing; use focused mw-test commands in this run.
 Read D3 criteria and existing endpoint replay/inventory; mw-test default runner incorrectly passes pytest collection options to cargo. Investigating focused Rust invocation and the obsolete zero-angle warning expectation.
+Focused Rust runs use mw-test --full to bypass Python-only affected selection. Replaced the obsolete angle-zero warning assertion with exact no-warning/value checks and retained warning checks at both true angular limits.
