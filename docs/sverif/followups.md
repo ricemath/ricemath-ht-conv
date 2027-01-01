@@ -17,12 +17,42 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   to every relevant function and type. Existing probes pass, but some assert only
   finite-or-error outcomes rather than the exact required result, flag or O bound.
   Include the admissible negative inclination angle and every uncertainty jump/slope case.
-- Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
-  property targets pass; this is partial evidence. Retain missing numerical thresholds
-  and unsupported discontinuities explicitly, including the unquantified plate comparison.
-- Complete row-specific error-budget reconciliation for D2.22/D7.2. Taking the maximum
-  declared k per function, or retaining an exploratory 64-eps cap, does not establish the
-  permitted bound for every new assertion. Do not widen tolerances to obtain a pass.
+- D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
+  Package execution repaired: the bound guards and row replay now run in native Rust.
+  `assertion_audit::reviewed_tests_need_no_external_executable` reruns all six
+  reported failures with empty PATH; each runs and passes. The unpacked package's
+  focused `tests/sverif.rs` and `tests/properties.rs` tests also pass. Generated
+  validation excerpts preserve the spec text omitted from the archive; originals
+  are compared when present, and the repository auditor rejects stale excerpts.
+  `tools/gate.d/21-sverif-assertion-bounds.sh` runs that auditor and its negative
+  controls during merge validation. No tolerance or data value changed.
+  `mw-test --full tests/sverif.rs tests/properties.rs` passes the assertion inventory,
+  widening negative controls and tighter gamma_n randomized checks. Checker complexity
+  and optional-match access repaired: `ruff check --select C901
+  tools/sverif/assertion_bounds.py` and `pyright tools/sverif/assertion_bounds.py`
+  pass after extracting balanced scanning and explicit threshold resolution. Full Ruff
+  compliance repaired with typed signatures, split assertions and named exception
+  messages: `ruff check --config tools/lint/ruff-baseline.toml tools tests` passes
+  without new exceptions or changes to bounds. The command
+  `python3 -I tools/sverif/assertion_bounds.py` lists assertions, source references,
+  used bounds, typed epsilon and scales. D4.15 remains `no threshold in the spec`.
+  The inventory preserves assertions without numerical thresholds; it does not certify
+  every D4 grid/limit or supply missing independent propagation for those assertions.
+  Remaining implementation: interpret each original test's bound expression against
+  its own row/header and derive input-specific O or independently justified rounding
+  bounds for all D4 identities; the mirror's minimum k is not a uniform error proof.
+- D2.22/D7.2 extension-row replay repaired: the two
+  `bounds::extension_rows_use_their_own_bound_f64`/`_f32` tests use each actual row's
+  k and scale, header-relative bound or absolute bound. No function maximum remains.
+  Every fresh row without its own bound is named in the tool's listing; its tightened
+  conservative probe is explicitly exploratory, not a row-specific certification.
+  Retained data/spec conflict: both `tests/data/mixed_convection*.tsv:227` declare
+  Richardson `(gr=0,re=1)` equal to zero with absolute bound
+  `9.9999999999999998e-13`; the positive-result spec requires `NoValue`.
+  Error/bound is undefined (no numerical result). The ignored F1 probe
+  `bounds::richardson_zero_data_conflicts_with_positive_result_spec` still fails
+  explicitly. Generated data/generator repair is outside this task's file list;
+  no tolerance was widened. Details and the propagation derivation: `bounds.md`.
 - repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
   assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
   made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
