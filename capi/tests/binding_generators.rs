@@ -12,7 +12,7 @@ fn deferred_forms_are_omitted_without_hiding_unknown_types() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 plain = 'int32_t rm_htconv_example(double x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);\n'
 forms = ''.join(
@@ -33,7 +33,7 @@ for path in ['fortran/tools/gen_binding.py', 'tools/matlab/gen_mex.py']:
         else:
             raise AssertionError(f'{path} hid an unsupported type or an orphan form')
 print('deferred forms omitted; unknown types and orphan forms rejected')
-"#,
+",
         ])
         .output()
         .unwrap();
