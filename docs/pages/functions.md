@@ -2063,7 +2063,7 @@ These functions are in the module `phase_change`. They are not re-exported at th
 
 **Uncertain form:** [`rohsenow_heat_flux_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_heat_flux_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`rohsenow_heat_flux_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_heat_flux_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`rohsenow_heat_flux_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_heat_flux_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
 
@@ -2095,7 +2095,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`rohsenow_excess_temperature_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_excess_temperature_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`rohsenow_excess_temperature_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_excess_temperature_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`rohsenow_excess_temperature_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_excess_temperature_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
 
@@ -2156,7 +2156,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`zuber_critical_heat_flux_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.zuber_critical_heat_flux_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`zuber_critical_heat_flux_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.zuber_critical_heat_flux_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`zuber_critical_heat_flux_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.zuber_critical_heat_flux_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
 
@@ -2188,7 +2188,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`inclined_plate_gravity_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.inclined_plate_gravity_u.html) takes measured inputs and returns a value with its standard deviation. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`inclined_plate_gravity_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.inclined_plate_gravity_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`inclined_plate_gravity_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.inclined_plate_gravity_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
 
@@ -2220,7 +2220,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`nusselt_film_thickness_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_thickness_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`nusselt_film_thickness_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_thickness_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`nusselt_film_thickness_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_thickness_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
 
@@ -2252,7 +2252,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`nusselt_film_local_coefficient_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_local_coefficient_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`nusselt_film_local_coefficient_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_local_coefficient_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`nusselt_film_local_coefficient_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_local_coefficient_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
@@ -2284,7 +2284,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`nusselt_film_condensation_plate_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_condensation_plate_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`nusselt_film_condensation_plate_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_condensation_plate_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`nusselt_film_condensation_plate_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_condensation_plate_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
@@ -2316,7 +2316,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`condensate_flow_per_width_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.condensate_flow_per_width_u.html) takes measured inputs and returns a value with its standard deviation. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`condensate_flow_per_width_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.condensate_flow_per_width_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`condensate_flow_per_width_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.condensate_flow_per_width_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells how much liquid runs off one metre of plate width.
 
@@ -2348,7 +2348,7 @@ assert!(value.in_range());
 
 **Uncertain form:** [`film_reynolds_number_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.film_reynolds_number_u.html) takes measured inputs and returns a value with its standard deviation. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
-**Correlated form:** [`film_reynolds_number_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.film_reynolds_number_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. Saturation properties precede scalar arguments, in their declaration order.
+**Correlated form:** [`film_reynolds_number_propagate`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.film_reynolds_number_propagate.html) takes arrays of values and standard deviations plus an optional correlation matrix, and returns the output uncertainty and full gradient. For formulas with saturation properties, those fields precede scalar arguments, in their declaration order.
 
 **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 
