@@ -275,7 +275,7 @@ func one[T Float](est Estimate[T], an Analysis, names []string, x, sd []float64,
 	for k, g := range an.Grads {
 		for i := range g {
 			if (math.IsNaN(g[i]) || math.IsInf(g[i], 0)) && (strict || sd[i] > 0) {
-				return Uncertain[T]{}, &UnavailableError{Reason: "no finite single slope with respect to " + names[i]}
+				return Uncertain[T]{}, &UnavailableError{Reason: "no finite single slope with respect to an input"}
 			}
 		}
 		s := 0.0

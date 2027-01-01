@@ -292,12 +292,10 @@ def scalar_dispatch(
     if r["shape"] == "batch":
         result = (
             f"if a[{len(names)}] == 1.0 {{ let mut out = []; "
-             f"let e = {core}({slices}, &mut out).unwrap_err(); "
-            + (
-                '(0.0, "batch_length".into(), format!("expected={},found={}", '
-                "e.expected, e.found), String::new(), 0.0) "
-            )
-            + f"}} else {{ {result} }}"
+            f"let e = {core}({slices}, &mut out).unwrap_err(); "
+            '(0.0, "batch_length".into(), format!("expected={},found={}", '
+            "e.expected, e.found), String::new(), 0.0) "
+            f"}} else {{ {result} }}"
         )
     rust.append(f'"{name}" => {result},')
     for width, ct in () if r["shape"] == "batch" else ((64, "double"), (32, "float")):
