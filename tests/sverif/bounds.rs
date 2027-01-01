@@ -33,7 +33,7 @@ fn replay<T: Float>() {
                 assert_eq!(row_bound.to_bits(), bound.to_bits(), "{}", f[0]);
             }
         }
-        let y = call::<T>(f[1], f[2], &args).unwrap().unwrap().value.to_f64();
+        let y = call::<T>(f[1], f[2], &args).unwrap().unwrap_or_else(|e| panic!("{} {} inputs={}: {e:?}", f[0], f[1], f[3])).value.to_f64();
         assert!(
             (y - oracle).abs() <= bound,
             "{} {} inputs={} got={y:e} oracle={oracle:e} bound={bound:e} error/bound={:e}",
