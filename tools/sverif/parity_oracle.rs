@@ -1,13 +1,22 @@
 //! Template compiled by parity.py against the Rust core, without the C interface.
 use ricemath_ht_conv::{Error, Estimate, HeatFlow, TubeLayout};
 use ricemath_ht_conv::phase_change::Saturation;
+use ricemath_ht_conv::uncertain::{Measured, Uncertain, UncertainError};
 
-fn scalar<T: Into<f64>>(r: Result<Estimate<T>, Error>) -> (f64, String, String, String) {
+fn scalar<T: Into<f64>>(r: Result<Estimate<T>, Error>) -> (f64, String, String, String, f64) {
     match r {
-        Ok(e) => (e.value.into(), "ok".into(), String::new(), e.out_of_range.unwrap_or("").into()),
-        Err(Error::InvalidInput { name, reason }) => (0.0, "invalid".into(), format!("{name}: {reason}"), String::new()),
-        Err(Error::NoValue { reason }) => (0.0, "no_value".into(), reason.into(), String::new()),
+        Ok(e) => (e.value.into(), "ok".into(), String::new(), e.out_of_range.unwrap_or("").into(), 0.0),
+        Err(Error::InvalidInput { name, reason }) => (0.0, "invalid".into(), format!("{name}: {reason}"), String::new(), 0.0),
+        Err(Error::NoValue { reason }) => (0.0, "no_value".into(), reason.into(), String::new(), 0.0),
         Err(e) => panic!("unexpected core error: {e}"),
+    }
+}
+fn uncertain<T: Into<f64>>(r: Result<Uncertain<T>, UncertainError>) -> (f64, String, String, String, f64) {
+    match r {
+        Ok(u) => (u.value.into(), "ok".into(), String::new(), u.warning.map_or(String::new(), |w| format!("near_limit:{}", w.input)), u.std_dev.into()),
+        Err(UncertainError::Plain(e)) => scalar::<T>(Err(e)),
+        Err(UncertainError::Unavailable(u)) => (0.0, "no_value".into(), u.reason.into(), String::new(), 0.0),
+        Err(e) => panic!("unhandled uncertainty error: {e}"),
     }
 }
 fn main() {
@@ -21,11 +30,12 @@ fn main() {
             let mut valid = 0;
             for cell in cells.clone() {
                 let a: Vec<f64> = cell.split(',').map(|s| f64::from_bits(u64::from_str_radix(s, 16).unwrap())).collect();
-                let (v, kind, detail, flag) = if width == 64 { match name { DISPATCH64 _ => panic!("{name}") } }
+                let (v, kind, detail, flag, sd) = if width == 64 { match name { DISPATCH64 _ => panic!("{name}") } }
                     else { match name { DISPATCH32 _ => panic!("{name}") } };
                 if kind == "ok" { valid += 1; }
                 let bits = if width == 64 { v.to_bits() } else { u64::from((v as f32).to_bits()) };
-                print!("\t{cell}|{bits:x}|{kind}|{detail}|{flag}");
+                let sd_bits = if width == 64 { sd.to_bits() } else { u64::from((sd as f32).to_bits()) };
+                print!("\t{cell}|{bits:x},{sd_bits:x}|{kind}|{detail}|{flag}");
             }
             assert!(valid >= 20, "{name}/{width}: only {valid} valid cases");
             println!();
