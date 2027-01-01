@@ -9,6 +9,8 @@ The matrix stores zero-based indices into fresh_points.tsv or complete_points.ts
 from __future__ import annotations
 
 import hashlib
+import importlib
+import itertools
 import math
 import operator
 import pathlib
@@ -18,7 +20,7 @@ from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/sverif"))
-import tuples
+tuples = importlib.import_module("tuples")
 
 DIRECTORY = ROOT / "tests/sverif/generated"
 MATRIX = DIRECTORY / "branches.tsv"
@@ -67,7 +69,7 @@ class Branch:
 
 
 def metric(key: str, a: list[float]) -> float:
-    """Derived branch coordinates appearing in the specification formulas."""
+    """Compute derived branch coordinates appearing in the specification formulas."""
     if key == "x":
         gz = math.prod(a[:3])
         return 1 / gz if gz else math.inf
@@ -139,9 +141,7 @@ def regimes(module: str, name: str, variant: str, text: str) -> list[Branch]:
         bounds = [float(v) for v in knots[1].split(",")]
         pieces = intervals(bounds[1:], "0")
         # The domain excludes zero. Count each interval's entire integer domain.
-        finite = [
-            tuple(range(int(lo), int(hi))) for lo, hi in zip(bounds, bounds[1:], strict=False)
-        ]
+        finite = [tuple(range(int(lo), int(hi))) for lo, hi in itertools.pairwise(bounds)]
         finite.append(())
     elif name == "tube_bank_max_velocity_ratio" and variant == "staggered":
         assert "2 (S_D - D) < S_T - D" in text
@@ -155,19 +155,28 @@ def regimes(module: str, name: str, variant: str, text: str) -> list[Branch]:
     elif name == "catton_vertical_enclosure_nusselt":
         bound = number(r"1 <= H/L < ([\d.]+)", text)
         pieces = intervals([bound], "2")
-    elif name == "shah_entry_mean_nusselt_t":
-        lo = number(r"x <= ([\d.]+)", text)
-        hi = number(r"< x < ([\d.]+)", text)
-        pieces = [(("x", "<=", lo),), (("x", ">", lo), ("x", "<", hi)), (("x", ">=", hi),)]
-    elif name == "kuehn_goldstein_horizontal_cylinder_nusselt":
-        assert "max(p,q)" in text and "min(p,q)" in text
-        pieces = intervals([1], "p/q", inclusive=True)
+    else:
+        pieces = other_regimes(name, text)
     result = []
     for i, tests in enumerate(pieces):
         label = ";".join(f"{key}{op}{value:g}" for key, op, value in tests) or "single formula"
         admissible = finite[i] if finite else ()
         result.append(Branch(module, name, variant, label, tests, admissible))
     return result
+
+
+def other_regimes(name: str, text: str) -> list[tuple]:
+    """Read the entry-length and symmetric blend conditions."""
+    pieces = [()]
+    if name == "shah_entry_mean_nusselt_t":
+        lo = number(r"x <= ([\d.]+)", text)
+        hi = number(r"< x < ([\d.]+)", text)
+        pieces = [(("x", "<=", lo),), (("x", ">", lo), ("x", "<", hi)), (("x", ">=", hi),)]
+    elif name == "kuehn_goldstein_horizontal_cylinder_nusselt":
+        assert "max(p,q)" in text
+        assert "min(p,q)" in text
+        pieces = intervals([1], "p/q", inclusive=True)
+    return pieces
 
 
 def inventory() -> list[Branch]:
@@ -177,7 +186,8 @@ def inventory() -> list[Branch]:
         text = spec_text(module)
         names = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)
         assert names is not None
-        assert "formula:" in text and "range_note:" in text
+        assert "formula:" in text
+        assert "range_note:" in text
         for name in names[1].split(", "):
             signature = tuples.signatures()[name]
             variants = ["-"]
@@ -290,6 +300,27 @@ def complete_rows(mp: object, formulas: object) -> list[list[str]]:
     return rows
 
 
+def inside(branch: Branch, a: list[float], fresh: object, j: int) -> list[float]:
+    """Place scalar and Graetz coordinates inside a missing spec regime."""
+    # Draw directly inside each missing scalar interval. Other coordinates vary
+    # so fixed/equality boundaries still receive a genuinely new tuple.
+    for key, op, bound in branch.conditions:
+        if key.isdecimal():
+            index = int(key)
+            a[index] = fresh.to_f32(bound * (0.731 if op in {"<", "<="} else 1.371))
+    x_tests = [(op, bound) for key, op, bound in branch.conditions if key == "x"]
+    if x_tests:
+        lower = max((bound for op, bound in x_tests if op in {">", ">="}), default=0)
+        upper = min(
+            (bound for op, bound in x_tests if op in {"<", "<="}), default=max(lower * 4, 1)
+        )
+        x = (lower + upper) / 2
+        a[2] = fresh.to_f32(1 / (x * a[0] * a[1]))
+    if branch.name == "zukauskas_row_correction":
+        a = [float(21 + j)]
+    return a
+
+
 def augment(rows: list[list[str]], g: object, fresh: object, retained: dict) -> None:
     """Fill missing regimes with unused exact-f32 inputs and 80-digit oracle values."""
     functions = {fn.name: fn for fn in g.FUNCS}
@@ -308,22 +339,7 @@ def augment(rows: list[list[str]], g: object, fresh: object, retained: dict) -> 
                     fresh.to_f32(v * fresh.FACTORS[(j + i) % 5])
                     for i, v in enumerate(seeds[j % len(seeds)])
                 ]
-            # Draw directly inside each missing scalar interval. Other coordinates vary
-            # so fixed/equality boundaries still receive a genuinely new tuple.
-            for key, op, bound in branch.conditions:
-                if key.isdecimal():
-                    index = int(key)
-                    a[index] = fresh.to_f32(bound * (0.731 if op in {"<", "<="} else 1.371))
-            x_tests = [(op, bound) for key, op, bound in branch.conditions if key == "x"]
-            if x_tests:
-                lower = max((bound for op, bound in x_tests if op in {">", ">="}), default=0)
-                upper = min(
-                    (bound for op, bound in x_tests if op in {"<", "<="}), default=max(lower * 4, 1)
-                )
-                x = (lower + upper) / 2
-                a[2] = fresh.to_f32(1 / (x * a[0] * a[1]))
-            if branch.name == "zukauskas_row_correction":
-                a = [float(21 + j)]
+            a = inside(branch, a, fresh, j)
             proposal = [branch.name, branch.variant, *map(repr, a), *["-"] * (5 - len(a))]
             if not all(branch.contains(proposal, typ) for typ in ("f64", "f32")):
                 continue
@@ -348,7 +364,8 @@ def augment(rows: list[list[str]], g: object, fresh: object, retained: dict) -> 
             rows.append([*proposal, g.mp.nstr(o, 85), g.mp.nstr(scale, 17), "-"])
             break
         else:
-            raise AssertionError(f"cannot generate {branch}")
+            message = f"cannot generate {branch}"
+            raise AssertionError(message)
 
 
 def check() -> None:

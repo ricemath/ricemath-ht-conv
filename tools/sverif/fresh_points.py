@@ -82,7 +82,7 @@ EXTRA_INPUTS = {
 EXTRA_MIXED = [
     (3.7, 1.3, 3.3), (11.0, 4.1, 3.7), (23.0, 17.0, 4.0), (0.71, 0.13, 3.1), (130.0, 61.0, 3.9),
 ]
-EXTRA_ROWS = [23.0, 29.0, 37.0, 43.0, 53.0]
+EXTRA_ROWS = [31.0, 41.0, 59.0, 67.0, 79.0]
 # fmt: on
 _D: Dyn = None  # mpmath.mpf, set by extra_oracle
 
@@ -676,6 +676,27 @@ def audit_mode() -> bool:
     return False
 
 
+def branch_rows(rows: list[list[str]], g: types.ModuleType, retained: dict) -> tuple:
+    """Separate complete sets, fill all regimes and attach direct f32 references."""
+    mp, formulas = g.mp, g.F
+    branches = importlib.import_module("branches")
+    complete = branches.complete_rows(mp, formulas)
+    # Exhausted finite branches are independently recomputed in the complete-set table.
+    # They are never called fresh and never bypass the guard for fresh rows.
+    finite = [
+        b
+        for b in branches.inventory()
+        if all(branches.exhausted(b, typ, retained) for typ in ("f64", "f32"))
+    ]
+    rows = [r for r in rows if not any(b.contains(r, "f64") for b in finite)]
+    branches.augment(rows, g, sys.modules[__name__], retained)
+    tuple_tools().ensure_fresh(rows, retained)
+    for row in rows + complete:
+        row.append(repr(round_once_f32(mp, mp.mpf(row[7]))))
+    matrix = branches.matrix_text(rows, complete, retained)
+    return rows, complete, matrix
+
+
 def main() -> None:
     """Write the file after all families pass the tuple guard."""
     up = sys.argv[sys.argv.index("--upstream-src") + 1] if "--upstream-src" in sys.argv else None
@@ -717,21 +738,8 @@ def main() -> None:
                 made += 1
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
+    rows, complete, matrix = branch_rows(rows, g, retained)
     branches = importlib.import_module("branches")
-    complete = branches.complete_rows(mp, formulas)
-    # Exhausted finite branches are independently recomputed in the complete-set table.
-    # They are never called fresh and never bypass the guard for fresh rows.
-    finite = [
-        b
-        for b in branches.inventory()
-        if all(branches.exhausted(b, typ, retained) for typ in ("f64", "f32"))
-    ]
-    rows = [r for r in rows if not any(b.contains(r, "f64") for b in finite)]
-    branches.augment(rows, g, sys.modules[__name__], retained)
-    tuple_tools().ensure_fresh(rows, retained)
-    for row in rows + complete:
-        row.append(repr(round_once_f32(mp, mp.mpf(row[7]))))
-    matrix = branches.matrix_text(rows, complete, retained)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (
         f"# generator: tools/sverif/fresh_points.py {DATE} "
