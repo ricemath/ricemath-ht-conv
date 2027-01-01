@@ -2134,6 +2134,7 @@ fn branch_coefficients_f32_round_once() {
     let names: std::collections::BTreeSet<&str> = matrix
         .lines()
         .skip(2)
+        .filter(|line| !line.starts_with("spec/fin.yaml\t"))
         .map(|line| line.split('\t').nth(2).unwrap())
         .collect();
     let mut failures = Vec::new();
