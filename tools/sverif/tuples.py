@@ -190,6 +190,23 @@ def main() -> None:
                         ]
                     )
                 )
+        aliases = []
+        for line in rows:
+            source, name, variant, raw = line.split("\t")
+            values = [float(x) for x in raw.split(",") if x]
+            if "_f32.tsv" in source and values and math.isfinite(values[0]):
+                values[0] = math.nextafter(values[0], math.inf)
+                aliases.append(
+                    "\t".join(
+                        [
+                            source + ":rounded-alias",
+                            name,
+                            variant,
+                            ",".join(repr(x) for x in values),
+                        ]
+                    )
+                )
+        rows.extend(aliases)
         CASES.write_text("source\tfunction\tvariant\tinputs\n" + "\n".join(rows) + "\n")
     for line in CASES.read_text().splitlines()[1:]:
         source, name, variant, raw = line.split("\t")
@@ -204,6 +221,10 @@ def main() -> None:
         if (
             not message.startswith("fresh tuple repeats fixture/data:")
             or name not in message
+            or not any(
+                repr(tuple(rounded(x, kind) for x in args)) in message
+                for kind in ["f64", "f32"]
+            )
         ):
             message = f"collision accepted: {source}: {name} {args}"
             raise AssertionError(message)
