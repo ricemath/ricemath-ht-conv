@@ -16,7 +16,7 @@ const text = (address, at = 0) => {
     const bytes = new Uint8Array(e.memory.buffer, address + at);
     return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
 };
-const corpus = (await readFile(new URL('../../tests/sverif/generated/rust_parity.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1);
+const corpus = (await readFile(process.argv[3] ?? new URL('../../tests/sverif/generated/rust_parity.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1);
 const signatures = await readFile(new URL('../src/lib.rs', import.meta.url), 'utf8');
 const inputs = new Map([...signatures.matchAll(/\((\d+), c"\w+", \w+, \w+, \[([^\]]*)\]\)/g)]
     .map(r => [Number(r[1]), r[2].split(', ').map(a => a.split(':')[0])]));
