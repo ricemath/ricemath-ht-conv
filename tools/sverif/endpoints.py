@@ -770,7 +770,7 @@ def oracle_value(
         return pole_value(g, a[0], cast)
     if name == "catton_vertical_enclosure_nusselt" and 0 < a[0] < float(g.np.finfo(cast).tiny):
         group = cast(cast(a[1]) / (cast(0.2) + cast(a[1]))) * cast(a[0])
-        return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(group.item()), mp.mpf(float(cast(0.29))))
+        return mp.mpf(float(cast(0.18))) * mp.power(mp.mpf(float(group)), mp.mpf(float(cast(0.29))))
     functions = {f.name: f for f in g.FUNCS}
     if name not in functions and any(
         0 < x <= float(g.np.finfo(cast).tiny) or x >= MAXIMUM[cast.__name__] for x in a
@@ -909,7 +909,7 @@ def sanitjai_mirror(np: ModuleType, x: list, cast: type[float]) -> Number:
 def pole_value(g: ModuleType, re: float, cast: type[float]) -> Number:
     """Apply the sign test to the independently rounded logarithmic pole factor."""
     b = cast(cast(0.790) * cast(g.np.log(cast(re)))) - cast(1.64)
-    return 1 / g.mp.mpf(b.item()) ** 2 if b > 0 else g.mp.mpf(0)
+    return 1 / g.mp.mpf(float(b)) ** 2 if b > 0 else g.mp.mpf(0)
 
 
 def shah_value(mp: ModuleType, a: list[float], cast: type[float]) -> Number:
