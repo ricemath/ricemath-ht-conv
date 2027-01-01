@@ -166,6 +166,20 @@ def dispatch(
         scalar_dispatch(r, rust, c, registry, cgo)
     for r in uncertain:
         uncertain_dispatch(r, rows, rust, c, registry)
+    arguments = {r["name"]: r["names"] for r in rows}
+    for r in uncertain:
+        for form in ("u", "propagate"):
+            arguments[r["name"] + "_" + form] = [*r["pre"], *r["reals"], *r["post"]]
+    c = [
+        line.replace(
+            "{ ",
+            '{ arg_names="|'
+            + "|".join(arguments[re.search(r'!strcmp\(name, ?"([^\"]+)"', line)[1]])
+            + '|"; ',
+            1,
+        )
+        for line in c
+    ]
     return rust, c, registry, cgo
 
 
@@ -447,6 +461,15 @@ def main() -> None:
         ]
     )
     (ROOT / "docs/sverif/parity-surfaces.md").write_text("\n".join(absent) + "\n")
+    run(
+        [
+            "gofmt",
+            "-w",
+            "go/parity_registry_test.go",
+            "go/cgo/parity_registry_test.go",
+            "go/cmd/rust-parity/registry.go",
+        ]
+    )
     print(f"Rust corpus: {len(rows)} functions, both widths")
 
 

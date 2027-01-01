@@ -1,8 +1,8 @@
 """Compile the C shared-corpus check and prove that removing a function fails."""
 
-import pathlib
 import asyncio
 import importlib.util
+import pathlib
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
