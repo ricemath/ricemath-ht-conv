@@ -33,6 +33,11 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `TestRustUnavailableDetail` (failing first). F1 numerical/error/flag parity remains
   open for pure Go: the strict `go/cmd/rust-parity` command exits 1; inputs, both
   bit patterns, causes, and remaining coverage limits are in [parity.md](parity.md).
+  Standalone Go corpus access is repaired: `TestRustParityAudit` and
+  `TestRustMissingFunction` use a generator-produced gzip copy inside the module,
+  also consumed by cgo. `shared_rust_bits_and_missing_function` checks its decompressed
+  bytes against the shared Rust corpus before running C comparisons. The standalone
+  tests keep checking rows when the parent repository is absent.
   Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
   pyo3, complete gradients and exhaustive reachable-error coverage remain open.
   The wasm zero-argument-constant exclusion remains; no other finding is changed.

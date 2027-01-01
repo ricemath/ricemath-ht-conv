@@ -1,0 +1,1 @@
+- Repair standalone Go parity tests by generating a deterministic compressed copy of the shared Rust corpus inside the Go module; verify identical decompressed bytes and retain missing-function rejection in both Go consumers.
