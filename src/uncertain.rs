@@ -379,7 +379,13 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
-fn quad<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f64 {
+/// The standard deviation of `sum g[i] g[j] cov[i][j]`. A term with a zero covariance or a
+/// non-finite slope adds nothing. When that sum is not finite (an intermediate product is above
+/// about 1.8e308), it is rescaled: with `sd[i] = sqrt(cov[i][i])` and `m` the largest
+/// `|g[i] sd[i]|`, the result is `m * sqrt(sum (g[i] sd[i] / m) (g[j] sd[j] / m) r[i][j])`, where
+/// `r[i][j] = cov[i][j] / (sd[i] sd[j])`. Returns NaN when that is not possible, so a caller
+/// never reads a NaN as 0.
+pub(crate) fn std_of_sum<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f64 {
     let mut s = 0.0;
     for i in 0..N {
         for j in 0..N {
@@ -388,7 +394,32 @@ fn quad<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f64 {
             }
         }
     }
-    libm::sqrt(s.max(0.0))
+    if !s.is_nan() {
+        return libm::sqrt(s.max(0.0));
+    }
+    let mut sd = [0.0; N];
+    let mut m = 0.0;
+    for i in 0..N {
+        sd[i] = libm::sqrt(cov[i][i]);
+        if !sd[i].is_finite() || !g[i].is_finite() {
+            return f64::NAN;
+        }
+        m = libm::fabs(g[i] * sd[i]).max(m);
+    }
+    if !m.is_finite() {
+        return f64::NAN;
+    }
+    let mut t = 0.0;
+    for i in 0..N {
+        for j in 0..N {
+            if cov[i][j] != 0.0 && sd[i] > 0.0 && sd[j] > 0.0 {
+                let ui = g[i] * sd[i] / m;
+                let uj = g[j] * sd[j] / m;
+                t += ui * uj * ((cov[i][j] / sd[i]) / sd[j]);
+            }
+        }
+    }
+    m * libm::sqrt(t.max(0.0))
 }
 
 /// A reason that names the input.
@@ -455,6 +486,39 @@ fn limit_warning<const N: usize>(
 type AnalyseFn<'a, const N: usize> =
     dyn Fn(&[f64; N], &[[f64; N]; N]) -> Result<Analysis<N>, Error> + 'a;
 
+/// Picks the gradient with the largest standard deviation. Returns its index and the deviation.
+/// A non-finite gradient, or a NaN sum, is an `Unavailable` error.
+fn scan_gradients<const N: usize>(
+    an: &Analysis<N>,
+    names: &[&'static str; N],
+    sd: &[f64; N],
+    cov: &[[f64; N]; N],
+    strict: bool,
+    exact: bool,
+) -> Result<(usize, f64), UncertainError> {
+    let unavailable = |reason| UncertainError::Unavailable(Unavailable { reason });
+    let mut best = 0;
+    let mut u = -1.0;
+    for (k, g) in an.grads.iter().enumerate().take(an.count) {
+        for i in 0..N {
+            if !g[i].is_finite() && (strict || sd[i] > 0.0) {
+                return Err(unavailable(slope_reason(names[i])));
+            }
+        }
+        let s = if exact { 0.0 } else { std_of_sum(g, cov) };
+        if s.is_nan() {
+            return Err(unavailable(
+                "the uncertainty sum is not finite at this input",
+            ));
+        }
+        if s > u {
+            u = s;
+            best = k;
+        }
+    }
+    Ok((best, u))
+}
+
 /// The shared work of every `_u` and `_propagate` function. `strict` is the `_propagate`
 /// rule: every derivative must be finite, also of an exact input.
 pub(crate) fn engine<T: Float, const N: usize>(
@@ -497,20 +561,7 @@ pub(crate) fn engine<T: Float, const N: usize>(
     let an = analyse(&x, &cov)?;
     let exact = sd.iter().all(|s| *s == 0.0);
     let unavailable = |reason| UncertainError::Unavailable(Unavailable { reason });
-    let mut best = 0;
-    let mut u = -1.0;
-    for (k, g) in an.grads.iter().enumerate().take(an.count) {
-        for i in 0..N {
-            if !g[i].is_finite() && (strict || sd[i] > 0.0) {
-                return Err(unavailable(slope_reason(names[i])));
-            }
-        }
-        let s = if exact { 0.0 } else { quad(g, &cov) };
-        if s > u {
-            u = s;
-            best = k;
-        }
-    }
+    let (best, u) = scan_gradients(&an, names, &sd, &cov, strict, exact)?;
     let mut grad = an.grads[best];
     let mut std = u.max(0.0);
     let mut warning = limit_warning(names, &x, &sd, est.out_of_range, plain);
@@ -623,3 +674,33 @@ macro_rules! uncertain_smooth {
 }
 
 pub(crate) use {uncertain_body, uncertain_fn, uncertain_smooth};
+
+#[cfg(test)]
+mod std_of_sum_tests {
+    use super::std_of_sum;
+
+    #[test]
+    fn huge_slope_with_zero_deviation_gives_the_true_value() {
+        // Given slopes [1e200, 1], deviations [0, 1] and no correlation, the std is 1.
+        let g = [1e200, 1.0];
+        let cov = [[0.0, 0.0], [0.0, 1.0]];
+        assert!(libm::fabs(std_of_sum(&g, &cov) - 1.0) < 1e-12);
+    }
+
+    #[test]
+    fn two_huge_slopes_with_negative_correlation_are_not_zero() {
+        // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, the std is 1e200.
+        let g = [1e200, 1e200];
+        let cov = [[1.0, -0.5], [-0.5, 1.0]];
+        let s = std_of_sum(&g, &cov);
+        assert!(libm::fabs(s / 1e200 - 1.0) < 1e-12, "got {s}");
+    }
+
+    #[test]
+    fn ordinary_case_keeps_its_bits() {
+        // An ordinary case: slopes [2, 3], deviations [1, 1], correlation 0.5 gives sqrt(4+9+6).
+        let g = [2.0, 3.0];
+        let cov = [[1.0, 0.5], [0.5, 1.0]];
+        assert_eq!(std_of_sum(&g, &cov).to_bits(), libm::sqrt(19.0).to_bits());
+    }
+}

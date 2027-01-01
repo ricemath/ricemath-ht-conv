@@ -31,7 +31,9 @@
 
 use crate::error::check_input;
 use crate::estimate::Range;
-use crate::uncertain::{Analysis, Dual, gradient_of, near, seed, uncertain_fn, uncertain_smooth};
+use crate::uncertain::{
+    Analysis, Dual, gradient_of, near, seed, std_of_sum, uncertain_fn, uncertain_smooth,
+};
 use crate::{Error, Estimate, Float};
 
 fn tangent<T: Float>(ml: T) -> T {
@@ -625,12 +627,15 @@ fn annular_analysis<const N: usize>(x: &[f64; N], cov: &[[f64; N]; N]) -> Analys
     let first = delta < thr;
     let mut an = Analysis::empty();
     an.push(run(first).g);
-    let var = if xo < 1.0 {
-        0.99 * 0.99 * cov[1][1] + cov[0][0] - 2.0 * 0.99 * cov[0][1]
-    } else {
-        cov[0][0] + cov[1][1] - 2.0 * cov[0][1]
+    let mut g = [0.0; N];
+    g[0] = 1.0;
+    g[1] = if xo < 1.0 { -0.99 } else { -1.0 };
+    // Keep finite sums in their original order; rescale an overflowed sum in the shared helper.
+    let sd = match std_of_sum(&g, cov) {
+        s if s.is_nan() => f64::INFINITY,
+        s => s,
     };
-    if near(delta, thr, libm::sqrt(var.max(0.0))) {
+    if near(delta, thr, sd) {
         an.push(run(!first).g);
         an.step = libm::fabs(run(true).v - run(false).v);
         an.seam = Some("outer_mr");

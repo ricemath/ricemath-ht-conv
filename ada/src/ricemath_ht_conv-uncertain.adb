@@ -130,6 +130,96 @@ package body Ricemath_Ht_Conv.Uncertain is
       return True;
    end Corr_Ok;
 
+   function Combined_Spread
+     (G : Real_Array; Sd : Real_Array; Corr : Correlation) return Result
+   is
+      N        : constant Positive := G'Length;
+      Variance : Real_Type := Zero;
+      Overflow : Boolean := False;
+      Scale    : Real_Type := Zero;
+      Scaled   : Real_Type := Zero;
+
+      function Weight (I, J : Positive) return Real_Type
+      is (if Corr'Length = 0
+          then (if I = J then One else Zero)
+          else Corr (Corr'First + (I - 1) * N + J - 1));
+   begin
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            declare
+               Gi : constant Real_Type := G (G'First + I - 1);
+               Gj : constant Real_Type := G (G'First + J - 1);
+               Ui : constant Real_Type := Sd (Sd'First + I - 1);
+               Uj : constant Real_Type := Sd (Sd'First + J - 1);
+            begin
+               Variance := Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
+               if not Ops.Is_Finite (Variance) then
+                  Overflow := True;
+               end if;
+            end;
+         end loop;
+      end loop;
+      if not Overflow then
+         return
+           (Success,
+            0,
+            0,
+            0,
+            N,
+            Zero,
+            (if Variance > Zero then Ops.Sqrt (Variance) else Zero),
+            G,
+            "");
+      end if;
+      for I in 1 .. N loop
+         declare
+            Magnitude : constant Real_Type :=
+              abs G (G'First + I - 1) * Sd (Sd'First + I - 1);
+         begin
+            if not Ops.Is_Finite (Magnitude) then
+               return
+                 (No_Value,
+                  0,
+                  0,
+                  0,
+                  0,
+                  No_Result ("uncertainty sum is not finite"));
+            end if;
+            if Magnitude > Scale then
+               Scale := Magnitude;
+            end if;
+         end;
+      end loop;
+      if Scale = Zero then
+         return (Success, 0, 0, 0, N, Zero, Zero, G, "");
+      end if;
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            declare
+               Ui : constant Real_Type :=
+                 G (G'First + I - 1) * Sd (Sd'First + I - 1) / Scale;
+               Uj : constant Real_Type :=
+                 G (G'First + J - 1) * Sd (Sd'First + J - 1) / Scale;
+            begin
+               if Sd (Sd'First + I - 1) /= Zero
+                 and then Sd (Sd'First + J - 1) /= Zero
+                 and then Weight (I, J) /= Zero
+               then
+                  Scaled := Scaled + Ui * Uj * Weight (I, J);
+               end if;
+            end;
+         end loop;
+      end loop;
+      if not Ops.Is_Finite (Scaled) then
+         return
+           (No_Value, 0, 0, 0, 0, No_Result ("uncertainty sum is not finite"));
+      elsif Scaled > Zero then
+         return (Success, 0, 0, 0, N, Zero, Scale * Ops.Sqrt (Scaled), G, "");
+      else
+         return (Success, 0, 0, 0, N, Zero, Zero, G, "");
+      end if;
+   end Combined_Spread;
+
    function Combine
      (Value : Real_Type;
       Names : String;
@@ -140,11 +230,11 @@ package body Ricemath_Ht_Conv.Uncertain is
       G     : Real_Array;
       Corr  : Correlation) return Result
    is
-      N        : constant Positive := Input'Length;
-      Variance : Real_Type := Zero;
-      Note     : String (1 .. 512);
-      Used     : Natural := 0;
-      Prefix   : constant String := "near_limit: ";
+      N      : constant Positive := Input'Length;
+      Spread : Real_Type := Zero;
+      Note   : String (1 .. 512);
+      Used   : Natural := 0;
+      Prefix : constant String := "near_limit: ";
 
       procedure Add (Text : String);
       procedure Add (Text : String) is
@@ -152,32 +242,20 @@ package body Ricemath_Ht_Conv.Uncertain is
          Note (Used + 1 .. Used + Text'Length) := Text;
          Used := Used + Text'Length;
       end Add;
-
-      function Weight (I, J : Positive) return Real_Type
-      is (if Corr'Length = 0
-          then (if I = J then One else Zero)
-          else Corr (Corr'First + (I - 1) * N + J - 1));
    begin
       if Has_Std_Dev_Fault (Sd) then
          return Std_Dev_Fault (Sd);
       elsif not Corr_Ok (Corr, N) then
          return Bad_Corr (N);
       end if;
-      for I in 1 .. N loop
-         for J in 1 .. N loop
-            declare
-               Gi : constant Real_Type := G (G'First + I - 1);
-               Gj : constant Real_Type := G (G'First + J - 1);
-               Ui : constant Real_Type := Sd (Sd'First + I - 1);
-               Uj : constant Real_Type := Sd (Sd'First + J - 1);
-            begin
-               if Ui /= Zero and then Uj /= Zero then
-                  Variance :=
-                    Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
-               end if;
-            end;
-         end loop;
-      end loop;
+      declare
+         Combined : constant Result := Combined_Spread (G, Sd, Corr);
+      begin
+         if Combined.Kind /= Success then
+            return Combined;
+         end if;
+         Spread := Combined.Std_Dev;
+      end;
       for I in 1 .. N loop
          declare
             V  : constant Real_Type := Input (Input'First + I - 1);
@@ -195,16 +273,7 @@ package body Ricemath_Ht_Conv.Uncertain is
             end if;
          end;
       end loop;
-      return
-        (Success,
-         0,
-         0,
-         Used,
-         N,
-         Value,
-         (if Variance > Zero then Ops.Sqrt (Variance) else Zero),
-         G,
-         Note (1 .. Used));
+      return (Success, 0, 0, Used, N, Value, Spread, G, Note (1 .. Used));
    end Combine;
 
    --  The larger-Std_Dev result of two forms at a seam.

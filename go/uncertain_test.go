@@ -57,6 +57,22 @@ func TestUncertainCorrelatedAndExact(t *testing.T) {
 	}
 }
 
+// Given overflowing variance terms, when uncertainty is propagated, then a zero deviation contributes nothing and a negative correlation keeps its finite spread.
+func TestUncertainOverflowDoesNotBecomeZero(t *testing.T) {
+	out, err := run(t, []float64{1, 1}, []float64{0, 1}, nil, []Analysis{Single([]float64{1e200, 1})})
+	if err != nil || out[0].StdDev != 1 {
+		t.Fatalf("zero deviation case: %v %v", out, err)
+	}
+	out, err = run(t, []float64{1, 1}, []float64{1, 1}, [][]float64{{1, -0.5}, {-0.5, 1}}, []Analysis{Single([]float64{1e200, 1e200})})
+	if err != nil || math.Abs(out[0].StdDev/1e200-1) > 1e-12 {
+		t.Fatalf("negative correlation case: %v %v", out, err)
+	}
+	out, err = run(t, []float64{1, 1}, []float64{1, 1}, nil, []Analysis{Single([]float64{2, 3})})
+	if err != nil || out[0].StdDev != math.Sqrt(13) {
+		t.Fatalf("ordinary case: %v %v", out, err)
+	}
+}
+
 // Given a bad std_dev, when validation runs, then errors.As finds it and the text names std_dev.
 func TestUncertainInvalidStdDev(t *testing.T) {
 	for _, s := range []float64{-1, math.Inf(1), math.NaN()} {
