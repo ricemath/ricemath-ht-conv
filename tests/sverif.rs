@@ -2068,6 +2068,27 @@ fn shared_api_both_precisions() {
 
 /// Given every spec branch and type, the matrix must cover and replay every identity.
 #[test]
+fn branch_and_tuple_replay_needs_no_external_tools() {
+    for name in [
+        "spec_branch_matrix_replays_both_types",
+        "fresh_tuple_exclusion_regressions",
+    ] {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", name])
+            .env("PATH", "")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{name} requires an external tool: {} {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+/// Given every spec branch and type, the matrix must cover and replay every identity.
+#[test]
 fn spec_branch_matrix_replays_both_types() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = std::process::Command::new("python3")
