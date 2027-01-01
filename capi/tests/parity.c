@@ -52,7 +52,7 @@ static int compare(char *name, int width, char *cell) {
     else { (void)snprintf(detail, sizeof detail, "%s", d.reason); }
     int bad = (code & 255) != kind || d.code != code || strcmp(fields[3], detail) || d.set || d.expected || d.found || d.index || bits64(d.expected_value) || bits64(d.found_value);
     if (!kind) { bad |= value != strtoull(fields[1], NULL, 16) || sd_bits != strtoull(strchr(fields[1], ',')+1, NULL, 16);
-        if (strstr(name,"_u") || strstr(name,"_propagate")) {
+        if ((!strcmp(name+strlen(name)-2,"_u")) || strstr(name,"_propagate")) {
             if (!strncmp(fields[4], "near_limit:", 11)) { bad |= !note; } else { bad |= note != 0 || fields[4][0] != 0; }
         } else { bad |= flag != range_code(fields[4]); } }
     if (bad) { (void)fprintf(stderr, "%s/%d: exact result mismatch (%d, %llx)\n", name, width, code, (unsigned long long)value); }
