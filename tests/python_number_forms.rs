@@ -46,8 +46,9 @@ fn python_number_forms() -> Result<(), Box<dyn core::error::Error>> {
             "-p",
             "no:cacheprovider",
             "python/tests/test_number_forms.py",
+            "python/tests/test_replay.py",
         ])
         .status()?;
-    assert!(status.success(), "Python number forms failed");
+    assert!(status.success(), "Python number forms or fixture replay failed");
     Ok(())
 }
