@@ -9,7 +9,6 @@
 #include "ricemath_ht_conv_uncertain.h"
 #include "ricemath_ht_conv_uncertain_calls.h"
 
-#define PTR(fn, ret, params) { ret (*p) params = fn; (void)p; }
 static void pointers(void) {
 #include "header_ptrs.inc"
 }

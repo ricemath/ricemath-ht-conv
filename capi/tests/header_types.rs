@@ -33,7 +33,7 @@ fn list_check_names_a_removed_function() -> Result<(), String> {
     let mut kept = String::new();
     for l in text
         .lines()
-        .filter(|l| !l.starts_with("PTR(rm_htconv_colburn_nusselt,"))
+        .filter(|l| !l.contains("= rm_htconv_colburn_nusselt;"))
     {
         kept.push_str(l);
         kept.push('\n');
