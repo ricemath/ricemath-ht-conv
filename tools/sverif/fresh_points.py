@@ -15,7 +15,7 @@ import pathlib
 import struct
 import sys
 import types
-from typing import Any, SupportsAbs, TypeAlias
+from typing import SupportsAbs, TypeAlias
 
 Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
@@ -646,7 +646,7 @@ def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list
         variant = row[1]
         point = [float(c) for c in row[2:7] if c != "-"]
 
-        def plain(*a: Dyn, fn: Any = fn, variant: str = variant) -> Dyn:
+        def plain(*a: Dyn, fn: Dyn = fn, variant: str = variant) -> Dyn:
             return fn.o(variant, *a)
 
         made = _unc_row(mp, name, plain, point)

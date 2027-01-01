@@ -1266,9 +1266,7 @@ fn call_u<T: Float + uncertain::MeasuredFloat>(
         "globe_dropkin_horizontal_enclosure_nusselt" => {
             enclosure::globe_dropkin_horizontal_enclosure_nusselt_u(m(0), m(1))
         }
-        "flat_plate_laminar_local_nusselt" => {
-            flat_plate_laminar_local_nusselt_u(m(0), m(1))
-        }
+        "flat_plate_laminar_local_nusselt" => flat_plate_laminar_local_nusselt_u(m(0), m(1)),
         "horizontal_plate_upper_hot_nusselt" => {
             horizontal_plate::horizontal_plate_upper_hot_nusselt_u(m(0))
         }

@@ -70,7 +70,7 @@ fn matrix_cases<const N: usize>(
     u: impl Fn(&[Measured<f64>; N]) -> U<f64>,
     p: impl Fn(&[f64; N], &[f64; N], Option<&[[f64; N]; N]>) -> P<f64, N>,
 ) {
-    let m: [Measured<f64>; N] = std::array::from_fn(|i| Measured::new(x[i], sd[i]).unwrap());
+    let m: [Measured<f64>; N] = core::array::from_fn(|i| Measured::new(x[i], sd[i]).unwrap());
     let a = u(&m).unwrap();
     let b = p(&x, &sd, None).unwrap();
     assert_eq!(a.value.to_bits(), b.output.value.to_bits(), "{name}");
@@ -195,10 +195,14 @@ fn matrix_cases_each_module() {
 fn lanes<T: Float>(len: usize, rev: bool) -> (Vec<T>, Vec<T>, Vec<T>) {
     let c = T::from_f64;
     let mut re: Vec<T> = (0..len)
-        .map(|i| c(1.0e3 * (1.0 + 3.0 * i as f64)))
+        .map(|i| c(1.0e3 * (1.0 + 3.0 * f64::from(u32::try_from(i).unwrap()))))
         .collect();
-    let mut pr: Vec<T> = (0..len).map(|i| c(0.5 + 0.25 * i as f64)).collect();
-    let mut fd: Vec<T> = (0..len).map(|i| c(0.01 + 0.0025 * i as f64)).collect();
+    let mut pr: Vec<T> = (0..len)
+        .map(|i| c(0.5 + 0.25 * f64::from(u32::try_from(i).unwrap())))
+        .collect();
+    let mut fd: Vec<T> = (0..len)
+        .map(|i| c(0.01 + 0.0025 * f64::from(u32::try_from(i).unwrap())))
+        .collect();
     if rev {
         re.reverse();
         pr.reverse();
