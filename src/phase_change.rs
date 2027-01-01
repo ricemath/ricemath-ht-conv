@@ -1510,9 +1510,34 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
     correlation: Option<&[[T; 11]; 11]>,
 ) -> Result<crate::uncertain::Propagated<T, 11>, UncertainError> {
     phase_propagate_body!(
-        rohsenow_heat_flux, 11, values, std_devs, correlation,
-        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, csf, n, delta_t],
-        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, csf, n, delta_t]
+        rohsenow_heat_flux,
+        11,
+        values,
+        std_devs,
+        correlation,
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            csf,
+            n,
+            delta_t
+        ],
+        saturation_from([
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension
+        ]),
+        [g, csf, n, delta_t]
     )
 }
 
@@ -1534,9 +1559,34 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
     correlation: Option<&[[T; 11]; 11]>,
 ) -> Result<crate::uncertain::Propagated<T, 11>, UncertainError> {
     phase_propagate_body!(
-        rohsenow_excess_temperature, 11, values, std_devs, correlation,
-        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, csf, n, heat_flux],
-        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, csf, n, heat_flux]
+        rohsenow_excess_temperature,
+        11,
+        values,
+        std_devs,
+        correlation,
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            csf,
+            n,
+            heat_flux
+        ],
+        saturation_from([
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension
+        ]),
+        [g, csf, n, heat_flux]
     )
 }
 
@@ -1558,9 +1608,32 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
     correlation: Option<&[[T; 9]; 9]>,
 ) -> Result<crate::uncertain::Propagated<T, 9>, UncertainError> {
     phase_propagate_body!(
-        zuber_critical_heat_flux, 9, values, std_devs, correlation,
-        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, constant],
-        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, constant]
+        zuber_critical_heat_flux,
+        9,
+        values,
+        std_devs,
+        correlation,
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            constant
+        ],
+        saturation_from([
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension
+        ]),
+        [g, constant]
     )
 }
 
@@ -1582,9 +1655,33 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
     correlation: Option<&[[T; 10]; 10]>,
 ) -> Result<crate::uncertain::Propagated<T, 10>, UncertainError> {
     phase_propagate_body!(
-        nusselt_film_thickness, 10, values, std_devs, correlation,
-        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, x, delta_t],
-        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, x, delta_t]
+        nusselt_film_thickness,
+        10,
+        values,
+        std_devs,
+        correlation,
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            x,
+            delta_t
+        ],
+        saturation_from([
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension
+        ]),
+        [g, x, delta_t]
     )
 }
 
@@ -1606,9 +1703,33 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
     correlation: Option<&[[T; 10]; 10]>,
 ) -> Result<crate::uncertain::Propagated<T, 10>, UncertainError> {
     phase_propagate_body!(
-        nusselt_film_local_coefficient, 10, values, std_devs, correlation,
-        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, x, delta_t],
-        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, x, delta_t]
+        nusselt_film_local_coefficient,
+        10,
+        values,
+        std_devs,
+        correlation,
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            x,
+            delta_t
+        ],
+        saturation_from([
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension
+        ]),
+        [g, x, delta_t]
     )
 }
 
@@ -1630,9 +1751,33 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
     correlation: Option<&[[T; 10]; 10]>,
 ) -> Result<crate::uncertain::Propagated<T, 10>, UncertainError> {
     phase_propagate_body!(
-        nusselt_film_condensation_plate, 10, values, std_devs, correlation,
-        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, length, delta_t],
-        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, length, delta_t]
+        nusselt_film_condensation_plate,
+        10,
+        values,
+        std_devs,
+        correlation,
+        [
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension,
+            g,
+            length,
+            delta_t
+        ],
+        saturation_from([
+            liquid_density,
+            vapour_density,
+            liquid_viscosity,
+            liquid_conductivity,
+            liquid_heat_capacity,
+            latent_heat,
+            surface_tension
+        ]),
+        [g, length, delta_t]
     )
 }
 
@@ -1652,9 +1797,14 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<crate::uncertain::Propagated<T, 2>, UncertainError> {
     crate::uncertain::uncertain_body!(
-        inclined_plate_gravity, 2, [g, angle],
+        inclined_plate_gravity,
+        2,
+        [g, angle],
         |&[g, angle], _| Ok(Analysis::single([libm::cos(angle), -g * libm::sin(angle)])),
-        values, std_devs, correlation, true
+        values,
+        std_devs,
+        correlation,
+        true
     )
 }
 
@@ -1674,9 +1824,19 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<crate::uncertain::Propagated<T, 4>, UncertainError> {
     crate::uncertain::uncertain_body!(
-        condensate_flow_per_width, 4, [mean_coefficient, delta_t, length, latent_heat],
-        |&[mean_coefficient, delta_t, length, latent_heat], _| Ok(Analysis::single([delta_t * length / latent_heat, mean_coefficient * length / latent_heat, mean_coefficient * delta_t / latent_heat, -mean_coefficient * delta_t * length / (latent_heat * latent_heat)])),
-        values, std_devs, correlation, true
+        condensate_flow_per_width,
+        4,
+        [mean_coefficient, delta_t, length, latent_heat],
+        |&[mean_coefficient, delta_t, length, latent_heat], _| Ok(Analysis::single([
+            delta_t * length / latent_heat,
+            mean_coefficient * length / latent_heat,
+            mean_coefficient * delta_t / latent_heat,
+            -mean_coefficient * delta_t * length / (latent_heat * latent_heat)
+        ])),
+        values,
+        std_devs,
+        correlation,
+        true
     )
 }
 
@@ -1696,8 +1856,16 @@ pub fn film_reynolds_number_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<crate::uncertain::Propagated<T, 2>, UncertainError> {
     crate::uncertain::uncertain_body!(
-        film_reynolds_number, 2, [flow, liquid_viscosity],
-        |&[flow, liquid_viscosity], _| Ok(Analysis::single([4.0 / liquid_viscosity, -4.0 * flow / (liquid_viscosity * liquid_viscosity)])),
-        values, std_devs, correlation, true
+        film_reynolds_number,
+        2,
+        [flow, liquid_viscosity],
+        |&[flow, liquid_viscosity], _| Ok(Analysis::single([
+            4.0 / liquid_viscosity,
+            -4.0 * flow / (liquid_viscosity * liquid_viscosity)
+        ])),
+        values,
+        std_devs,
+        correlation,
+        true
     )
 }

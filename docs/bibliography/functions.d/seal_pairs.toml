@@ -1,10 +1,10 @@
 ["rohsenow_heat_flux_propagate"]
 kind = "same-as"
-of = "rohsenow_heat_flux"
+of = "rohsenow_heat_flux_u"
 
 ["rohsenow_excess_temperature_propagate"]
 kind = "same-as"
-of = "rohsenow_excess_temperature"
+of = "rohsenow_excess_temperature_u"
 
 ["zuber_critical_heat_flux_propagate"]
 kind = "same-as"

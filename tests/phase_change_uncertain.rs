@@ -363,3 +363,146 @@ fn an_unrepresentable_f32_standard_deviation_is_unavailable() {
         Err(UncertainError::Unavailable(_))
     ));
 }
+
+/// Exercises the public arrays, including exact-input gradients and invalid matrices.
+fn check_propagation<T: ricemath_ht_conv::Float, const N: usize>(
+    x: [f64; N],
+    measured: impl Fn([Measured<T>; N]) -> Uncertain<T>,
+    propagate: impl Fn(
+        &[T; N],
+        &[T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<ricemath_ht_conv::uncertain::Propagated<T, N>, UncertainError>,
+) {
+    let values = x.map(T::from_f64);
+    let sd = x.map(|v| T::from_f64(v.abs() * 1e-3));
+    let inputs = core::array::from_fn(|i| Measured::new(values[i], sd[i]).unwrap());
+    let u = measured(inputs);
+    let p = propagate(&values, &sd, None).unwrap();
+    assert_eq!(
+        p.output.value.to_f64().to_bits(),
+        u.value.to_f64().to_bits()
+    );
+    assert!((p.output.std_dev.to_f64() / u.std_dev.to_f64() - 1.0).abs() < 2e-6);
+    let id: [[T; N]; N] =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { T::ONE } else { T::ZERO }));
+    let identity = propagate(&values, &sd, Some(&id)).unwrap();
+    assert_eq!(identity.output, p.output);
+    let exact = propagate(&values, &[T::ZERO; N], None).unwrap();
+    assert_eq!(exact.output.std_dev, T::ZERO);
+    assert_eq!(exact.gradient, p.gradient);
+    assert!(exact.gradient.iter().any(|g| *g != T::ZERO));
+    for spread in [-1.0, f64::NAN, f64::INFINITY] {
+        let mut bad = sd;
+        bad[0] = T::from_f64(spread);
+        assert!(matches!(
+            propagate(&values, &bad, None),
+            Err(UncertainError::BadStdDev { .. })
+        ));
+    }
+    let mut diag = id;
+    diag[0][0] = T::TWO;
+    let mut asym = id;
+    asym[0][1] = T::HALF;
+    let mut non_psd = id;
+    non_psd[0][1] = T::TWO;
+    non_psd[1][0] = T::TWO;
+    for bad in [diag, asym, non_psd] {
+        assert!(matches!(
+            propagate(&values, &sd, Some(&bad)),
+            Err(UncertainError::BadCorrelation { .. })
+        ));
+    }
+    // A nonzero correlation must use signed cross terms in the covariance sum.
+    let mut corr = id;
+    corr[0][1] = T::HALF;
+    corr[1][0] = T::HALF;
+    let correlated = propagate(&values, &sd, Some(&corr)).unwrap();
+    let base = p.output.std_dev.to_f64().powi(2);
+    let cross = p.gradient[0].to_f64() * sd[0].to_f64() * p.gradient[1].to_f64() * sd[1].to_f64();
+    let expected = (base + cross).sqrt();
+    assert!((correlated.output.std_dev.to_f64() / expected - 1.0).abs() < 2e-6);
+}
+
+fn phase_propagation_cases<T: ricemath_ht_conv::Float>() {
+    macro_rules! fluid_case {
+        ($u:ident, $p:ident, [$($arg:ident = $value:expr),+]) => {
+            check_propagation::<T, _>(
+                [958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, $($value),+],
+                |[rl, rv, mu, k, cp, h, st, $($arg),+]| {
+                    $u(&water(&[rl, rv, mu, k, cp, h, st]), $($arg),+).unwrap()
+                },
+                $p,
+            );
+        };
+    }
+    fluid_case!(
+        rohsenow_heat_flux_u,
+        rohsenow_heat_flux_propagate,
+        [g = 9.81, csf = 0.013, n = 1.3, dt = 10.0]
+    );
+    fluid_case!(
+        rohsenow_excess_temperature_u,
+        rohsenow_excess_temperature_propagate,
+        [g = 9.81, csf = 0.013, n = 1.3, q = 5e5]
+    );
+    fluid_case!(
+        zuber_critical_heat_flux_u,
+        zuber_critical_heat_flux_propagate,
+        [g = 9.81, c = 0.1309]
+    );
+    fluid_case!(
+        nusselt_film_thickness_u,
+        nusselt_film_thickness_propagate,
+        [g = 9.81, x = 0.2, dt = 5.0]
+    );
+    fluid_case!(
+        nusselt_film_local_coefficient_u,
+        nusselt_film_local_coefficient_propagate,
+        [g = 9.81, x = 0.2, dt = 5.0]
+    );
+    fluid_case!(
+        nusselt_film_condensation_plate_u,
+        nusselt_film_condensation_plate_propagate,
+        [g = 9.81, length = 0.2, dt = 5.0]
+    );
+    check_propagation::<T, 2>(
+        [9.81, 0.4],
+        |[g, angle]| inclined_plate_gravity_u(g, angle).unwrap(),
+        inclined_plate_gravity_propagate,
+    );
+    check_propagation::<T, 4>(
+        [6000.0, 5.0, 0.2, 2.257e6],
+        |[h, dt, l, latent]| condensate_flow_per_width_u(h, dt, l, latent).unwrap(),
+        condensate_flow_per_width_propagate,
+    );
+    check_propagation::<T, 2>(
+        [0.001, 2.8e-4],
+        |[flow, mu]| film_reynolds_number_u(flow, mu).unwrap(),
+        film_reynolds_number_propagate,
+    );
+}
+
+#[test]
+fn all_phase_change_propagation_pairs_f64() {
+    phase_propagation_cases::<f64>();
+}
+
+#[test]
+fn all_phase_change_propagation_pairs_f32() {
+    phase_propagation_cases::<f32>();
+}
+
+#[test]
+fn phase_change_propagation_preserves_signed_gradients_and_plain_errors() {
+    let p = film_reynolds_number_propagate(&[0.001, 2.8e-4], &[0.0; 2], None).unwrap();
+    assert_eq!(p.gradient, [4.0 / 2.8e-4, -4.0 * 0.001 / (2.8e-4 * 2.8e-4)]);
+    assert!(matches!(
+        film_reynolds_number_propagate(&[-1.0, 0.0], &[-1.0; 2], None),
+        Err(UncertainError::Plain(
+            ricemath_ht_conv::Error::InvalidInput { name: "flow", .. }
+        ))
+    ));
+    let p = film_reynolds_number_propagate(&[0.005, 2.8e-4], &[0.0; 2], None).unwrap();
+    assert_eq!(p.output.warning.unwrap().input, "film_reynolds_number");
+}

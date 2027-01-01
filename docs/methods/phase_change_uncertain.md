@@ -32,3 +32,17 @@ retain their plain units; the final input is heat flux in W/m². Thus
 `std_dev = sqrt(sum_i (df/dx_i s_i)²)` has units K. The nominal inverse is computed unchanged,
 including its documented exponent difference from the published correlation. Slopes, exact
 inputs, domain checks, errors and warnings follow the preceding procedure.
+
+
+## Correlated propagation forms
+
+Each of the nine measured phase-change forms also has a `_propagate` form. Its value and
+standard-deviation arrays follow the plain argument order. For a saturation argument,
+the seven fields are flattened in declaration order before the scalar arguments.
+The optional correlation matrix R gives covariance C_ij = s_i s_j R_ij, so the first-order
+Taylor expansion gives variance g C g^T. The returned gradient g includes exact inputs.
+Saturation formulas use forward differentiation of the implemented generic formula in f64;
+the three scalar helpers use the same analytic derivatives as their measured forms.
+The nominal output is evaluated in the caller's type. Invalid spreads, invalid correlation
+matrices, plain domain errors and nonfinite gradients produce errors through the shared engine.
+The existing measured saturation forms retain their checked finite-difference method.
