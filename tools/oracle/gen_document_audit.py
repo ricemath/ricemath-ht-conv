@@ -93,6 +93,9 @@ def build() -> str:
                 continue
             name = match[1]
             doc = "\n".join(DOCS["doc_block"](lines, index))
+            assert "println!" in doc.split("# Examples", 1)[1].split("# See also", 1)[0], (
+                f"{path.relative_to(ROOT)}: {name}: example must print its computed result"
+            )
             usage = doc.split("# Usage", 1)[1].split("# Errors", 1)[0].split("# Examples", 1)[0]
             body = "\n".join(lines[index:]).split("\n}", 1)[0]
             # Precision is separately compared; do not bury it in units/ranges.

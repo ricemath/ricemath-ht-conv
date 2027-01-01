@@ -88,25 +88,48 @@ def property_locations(path: pathlib.Path) -> set[str]:
             spec = parent / "spec" / f"{path.stem}.yaml"
             if not spec.is_file():
                 return set()
-            return set(
+            text = spec.read_text(encoding="utf-8")
+            locations = set(
                 re.findall(
                     r"properties\s+(?:are\s+)?(?:evaluated\s+|taken\s+)?at\s+"
                     r"(?:the\s+)?(?:mean\s+)?(film|bulk|wall)\b",
-                    spec.read_text(encoding="utf-8"),
+                    text,
                     re.IGNORECASE,
                 )
             )
+            locations.update(re.findall(r"\b(film|bulk|wall)\s+(?:fluid\s+)?properties\b", text, re.IGNORECASE))
+            return {location.lower() for location in locations}
     return set()
+
+
+def parameters(signature: str) -> list[str]:
+    """Read only top-level function parameters, excluding generics and callback types."""
+    declaration = signature.split("{", 1)[0].replace("->", "→")
+    depth = 0
+    start = None
+    parts = []
+    for index, char in enumerate(declaration):
+        if char == "(" and depth == 0:
+            start = index + 1
+        elif start is not None and depth == 1 and char in ",)":
+            parts.append(declaration[start:index].strip())
+            start = index + 1
+            if char == ")":
+                break
+        depth += (char in "<([") - (char in ">)]")
+    return [
+        match[1]
+        for part in parts
+        if (match := re.match(r"(?:mut\s+)?([a-z_]\w*)\s*:(?!:)", part))
+    ]
 
 
 def argument_faults(path: pathlib.Path, signature: str, doc: list[str]) -> list[str]:
     """Require each named parameter and explicitly specified property location in prose."""
     text = prose(doc)
-    declaration = signature.split("{", 1)[0]
-    parameters = re.findall(r"(?:[(,]\s*)([a-z_]\w*)\s*:(?!:)", declaration)
     faults = [
         f"argument `{parameter}`"
-        for parameter in parameters
+        for parameter in parameters(signature)
         if re.search(rf"(?<!\w){parameter}(?!\w)", text) is None
     ]
     faults.extend(

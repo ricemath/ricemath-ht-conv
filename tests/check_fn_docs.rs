@@ -494,3 +494,15 @@ fn every_new_family_rejects_a_removed_generator_line() {
         assert!(error.contains("header missing generator"), "{error}");
     }
 }
+
+#[test]
+fn document_inventory_and_printed_examples_are_current() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/oracle/gen_document_audit.py"))
+        .arg("--check")
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+}

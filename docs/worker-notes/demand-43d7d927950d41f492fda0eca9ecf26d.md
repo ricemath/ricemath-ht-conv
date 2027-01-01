@@ -4,3 +4,4 @@ Add failing focused regression tests, repair the checks and documentation, and v
 The whole gate is reserved for merge tests by the run instructions.
 The assigned base already has document/header audits; checking their edge cases rather than repeating the completed repair. Property-location matching and per-file metadata rejection need broader regression coverage.
 mw-test fails before collection because it passes pytest's --collect-only to cargo. Running the named Rust integration target directly, offline, nice -n 10 and -j 2. Added regression cases for nested signature syntax, property phrasing and new-family/main-fixture header removal.
+Focused regressions first failed for callback parameter parsing and legacy main-fixture metadata, then all 18 focused checks passed after repairs. The example inventory found 23 public-function examples still missing computed output despite the audit's claim; repair those documentation blocks next.
