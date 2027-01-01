@@ -1,17 +1,24 @@
 """Compile the C shared-corpus check and prove that removing a function fails."""
 
 import pathlib
-import subprocess
+import asyncio
+import importlib.util
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
+spec = importlib.util.spec_from_file_location(
+    "parity_generator", ROOT / "tools/sverif/parity.py"
+)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
 
-def main():
+
+def main() -> None:
     """Run the exact C comparison and its missing-function mutation."""
     build = ROOT / "target/sverif-parity"
     build.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    runner.run(
         [
             "nice",
             "-n",
@@ -26,11 +33,9 @@ def main():
             "-p",
             "ricemath-ht-conv-capi",
         ],
-        cwd=ROOT,
-        check=True,
     )
     exe = build / "c-parity"
-    subprocess.run(
+    runner.run(
         [
             "cc",
             "-std=c11",
@@ -46,11 +51,9 @@ def main():
             "-o",
             str(exe),
         ],
-        cwd=ROOT,
-        check=True,
     )
     corpus = ROOT / "tests/sverif/generated/rust_parity.tsv"
-    subprocess.run([str(exe), str(corpus)], check=True)
+    print(runner.run([str(exe), str(corpus)]), end="")
     missing = "dittus_boelter_nusselt"
     with tempfile.TemporaryDirectory(dir=build) as temp:
         path = pathlib.Path(temp) / "removed.tsv"
@@ -61,13 +64,9 @@ def main():
                 if not line.startswith(missing + "/")
             )
         )
-        result = subprocess.run(
-            [str(exe), str(path)], capture_output=True, text=True, check=False
-        )
-        assert (
-            result.returncode != 0
-            and "missing or duplicate function " + missing in result.stderr
-        )
+        code, _, err = asyncio.run(runner.process([str(exe), str(path)]))
+        assert code != 0
+        assert "missing or duplicate function " + missing in err
     print("C missing-function mutation: rejected dittus_boelter_nusselt")
 
 
