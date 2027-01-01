@@ -726,6 +726,10 @@ fn analytic_uncertain<T: Float, const N: usize>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `csf` and `n` are dimensionless, and `delta_t` is the positive excess temperature (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -748,6 +752,7 @@ fn analytic_uncertain<T: Float, const N: usize>(
 ///     surface_tension: m(0.059) };
 /// let result = rohsenow_heat_flux_u(&fluid, m(9.81), m(0.013), m(1.0), m(10.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -838,6 +843,10 @@ pub fn rohsenow_heat_flux_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `csf` and `n` are dimensionless, and `heat_flux` is positive heat flux (W/m²).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -860,6 +869,7 @@ pub fn rohsenow_heat_flux_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = rohsenow_excess_temperature_u(&fluid, m(9.81), m(0.013), m(1.0), m(5e5)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -956,6 +966,10 @@ pub fn rohsenow_excess_temperature_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²)
+/// and `constant` is the positive dimensionless Zuber coefficient.
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -978,6 +992,7 @@ pub fn rohsenow_excess_temperature_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = zuber_critical_heat_flux_u(&fluid, m(9.81), m(0.1309)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1055,6 +1070,10 @@ pub fn zuber_critical_heat_flux_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `x` is distance down the plate (m), and `delta_t` is the positive temperature difference (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1077,6 +1096,7 @@ pub fn zuber_critical_heat_flux_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = nusselt_film_thickness_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1158,6 +1178,10 @@ pub fn nusselt_film_thickness_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `x` is distance down the plate (m), and `delta_t` is the positive temperature difference (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1180,6 +1204,7 @@ pub fn nusselt_film_thickness_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = nusselt_film_local_coefficient_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1261,6 +1286,10 @@ pub fn nusselt_film_local_coefficient_u<T: Float>(
 ///
 /// # Usage
 ///
+/// `fluid` holds measured saturation properties; `g` is acceleration (m/s²),
+/// `length` is plate length (m), and `delta_t` is the positive temperature difference (K).
+/// Nominal domains and validity flags are inherited from the linked plain function.
+///
 /// Pass measured saturation fields and measured scalar arguments in the plain order.
 /// Slopes use checked central differences; exact inputs are not varied.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1283,6 +1312,7 @@ pub fn nusselt_film_local_coefficient_u<T: Float>(
 ///     surface_tension: m(0.059) };
 /// let result = nusselt_film_condensation_plate_u(&fluid, m(9.81), m(0.2), m(5.0)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1361,9 +1391,13 @@ pub fn nusselt_film_condensation_plate_u<T: Float>(
 
 /// Independent first-order uncertainty of [`inclined_plate_gravity`].
 ///
-/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with analytic slopes.
 ///
 /// # Usage
+///
+/// `g` is positive gravitational acceleration (m/s²); `angle` is inclination
+/// from vertical in radians, with the plain function’s domain and validity range.
+/// Nominal domains and validity flags are inherited from the linked plain function.
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1382,6 +1416,7 @@ pub fn nusselt_film_condensation_plate_u<T: Float>(
 /// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
 /// let result = inclined_plate_gravity_u(m(9.81), m(0.4)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1403,9 +1438,14 @@ pub fn inclined_plate_gravity_u<T: Float>(
 
 /// Independent first-order uncertainty of [`condensate_flow_per_width`].
 ///
-/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with analytic slopes.
 ///
 /// # Usage
+///
+/// `mean_coefficient` is positive heat-transfer coefficient (W/(m² K)),
+/// `delta_t` is temperature difference (K), `length` is plate length (m),
+/// and `latent_heat` is specific latent heat (J/kg); all nominal inputs are positive.
+/// Nominal domains and validity flags are inherited from the linked plain function.
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1424,6 +1464,7 @@ pub fn inclined_plate_gravity_u<T: Float>(
 /// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
 /// let result = condensate_flow_per_width_u(m(6000.0), m(5.0), m(0.2), m(2.257e6)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1461,9 +1502,13 @@ pub fn condensate_flow_per_width_u<T: Float>(
 
 /// Independent first-order uncertainty of [`film_reynolds_number`].
 ///
-/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with central-difference slopes.
+/// Precision: the value is the plain function's result bit for bit; the standard deviation uses the first-order rule in `f64` with analytic slopes.
 ///
 /// # Usage
+///
+/// `flow` is positive condensate mass flow per width (kg/(m s));
+/// `liquid_viscosity` is positive dynamic viscosity (Pa s).
+/// Nominal domains and validity flags are inherited from the linked plain function.
 ///
 /// Pass measured inputs in the plain order. Slopes are analytic.
 /// The nominal value has exactly the bits of the plain call for the caller type.
@@ -1482,6 +1527,7 @@ pub fn condensate_flow_per_width_u<T: Float>(
 /// let m = |v: f64| Measured::new(v, v.abs() * 0.001).unwrap();
 /// let result = film_reynolds_number_u(m(0.001), m(2.8e-4)).unwrap();
 /// assert!(result.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
