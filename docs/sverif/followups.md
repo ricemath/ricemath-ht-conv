@@ -80,6 +80,11 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   --write` after the signed-angle domain and source-line changes. Both
   `document_inventory_and_printed_examples_are_current` and
   `core_dependencies_follow_owner_policy` in `tests/check_fn_docs.rs` check it.
+  The retained exact-number failure is repaired: the Bessel continuation anchor uses
+  an integer fraction with identical f64 bits. `python3 -I tools/check_exact_numbers.py
+  --self-test` and `python3 -I tools/check_exact_numbers.py` pass. Focused `mw-test
+  --full` runs pass the endpoint table/inventory, function-removal controls,
+  documentation audit, phase-change uncertainty, API pins, fins and validation report.
   Full gate execution remains with merge validation.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
   Package execution repaired: the bound guards and row replay now run in native Rust.
