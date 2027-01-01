@@ -251,13 +251,32 @@ def self_test():
         row["k"] = "6"
         wider, _ = row_bound(row)
         assert wider > bound
+    check_replay_comparison("assert!((y - oracle).abs() <= bound);")
+    try:
+        check_replay_comparison("assert!((y - oracle).abs() <= bound * 2.0);")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("widened row comparison was accepted")
+    permitted, used = propagated_property_bound('"scale", got, want, 35')
+    assert used > permitted
     print("assertion bounds negative controls: PASS")
+
+
+def check_replay_comparison(rust):
+    """Check the complete comparison, so an appended multiplier cannot pass."""
+    comparisons = [
+        body.split(",", 1)[0]
+        for _, body in assertions(rust)
+        if body.startswith("(y - oracle).abs()")
+    ]
+    assert comparisons == ["(y - oracle).abs() <= bound"], comparisons
 
 
 def check():
     """Reject widening of the row replay, missing rows and known explicit P bounds."""
     rust = (ROOT / "tests/sverif/bounds.rs").read_text()
-    assert "(y - oracle).abs() <= bound" in rust, "row bound comparison changed"
+    check_replay_comparison(rust)
     assert "T::EPSILON.to_f64()" in rust, "wrong epsilon"
     source = (ROOT / "tests/sverif.rs").read_text()
     assert "budget.max(k)" not in source, "function-wide maximum still used"
@@ -348,9 +367,10 @@ def main():
     fresh_inventory()
     for kind in ("f64", "f32"):
         for row, name, _variant, _args, bound, formula in replay_rows(kind):
-            print(
-                f"{row['id']} {kind} {name}\t{formula} = {bound:.17g}\t{formula} = {bound:.17g}"
-            )
+            used = f"{formula} = {bound:.17g}"
+            if name == "richardson_number" and float(row["o"]) == 0:
+                used = "NoValue per positive-result spec; data comparison retained in ignored F1 probe"
+            print(f"{row['id']} {kind} {name}\t{formula} = {bound:.17g}\t{used}")
 
 
 if __name__ == "__main__":
