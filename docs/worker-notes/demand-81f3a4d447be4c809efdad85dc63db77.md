@@ -3,3 +3,5 @@ Inspect repository instructions and the reported Python typing and package-test 
 Fix the scoped implementation or tests, preserving dispatch behavior and package isolation.
 Run focused language, packaging, and lint checks; leave the full gate to the factory as instructed.
 Reproduced the uncertainty-test typing errors; Cargo.toml matches the declared base and the package bridge already tests absent Python bindings. Added runtime narrowing and corrected reference-row annotations without changing library behavior.
+Pyright, Ruff and Refurb pass for the edited uncertainty tests. Focused Python replay and dispatch tests are running. The first mw-test attempt injected a pytest-only Cargo argument; retrying explicit test selection with --full.
+Focused Python tests passed: 135 cases across uncertainty, number forms, fixture replay and internal-flow bits. mw-test --full tests/python_number_forms.rs passed all three Rust bridge tests, including tool-free package behavior. Workspace clippy with warnings denied, cargo fmt, generated Python freshness and Python Ruff checks passed.
