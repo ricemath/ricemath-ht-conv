@@ -59,7 +59,9 @@ try {
     // This stream contains the original 31 functions; Excel replay covers appended bindings.
     for (const name of m.functionNames.slice(0, 31)) assert.ok(seen.has(name), `no rows for ${name}`);
     for (const type of ["f64", "f32"]) {
-        const members = Object.keys(m[type]).filter(member => member !== "call");
+        // The forms `NameF32` and `NameRatio` of the f64 object are checked by number_forms.mjs.
+        const all = Object.keys(m[type]).filter(member => member !== "call");
+        const members = all.filter(member => !(/(F32|Ratio)$/.test(member) && all.includes(member.replace(/(F32|Ratio)$/, ""))));
         assert.equal(members.length, m.functionNames.length);
         for (const member of members) assert.ok(m.functionNames.includes(member.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`)), `missing export ${member}`);
     }

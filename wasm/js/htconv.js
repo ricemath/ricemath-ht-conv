@@ -335,7 +335,7 @@ function makeFunctions(exports, names, single) {
             }
             return call(name, args);
         };
-        if (f32Forms.includes(member)) {
+        if (!single && f32Forms.includes(member)) {
             named[`${member}F32`] = (...args) => {
                 if (args.length !== count) throw badCall("wrong argument count");
                 const rounded = args.map((a, i) => {
@@ -345,7 +345,7 @@ function makeFunctions(exports, names, single) {
                 return callWith(true, name, rounded);
             };
         }
-        if (ratioForms.includes(member)) {
+        if (!single && ratioForms.includes(member)) {
             named[`${member}Ratio`] = (...args) => {
                 if (args.length !== count) throw badCall("wrong argument count");
                 return ratioCall(name, args);
