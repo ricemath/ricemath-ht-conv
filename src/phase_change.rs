@@ -1500,7 +1500,8 @@ macro_rules! phase_propagate_body {
 /// order, followed by `g, csf, n, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1565,7 +1566,8 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 /// order, followed by `g, csf, n, heat_flux`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1630,7 +1632,8 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 /// order, followed by `g, constant`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1693,7 +1696,8 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 /// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1757,7 +1761,8 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 /// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1821,7 +1826,8 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 /// order, followed by `g, length, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1883,7 +1889,8 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 ///
 /// Values and standard deviations follow the plain argument order: `g, angle`.
 /// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1926,7 +1933,8 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 ///
 /// Values and standard deviations follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
 /// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///
@@ -1974,7 +1982,8 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 ///
 /// Values and standard deviations follow the plain argument order: `flow, liquid_viscosity`.
 /// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
-/// The nominal value retains the bits of the plain call in the caller's type.
+/// Precision: the nominal value retains the plain call's bits in the caller's type.
+/// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
 /// # Errors
 ///

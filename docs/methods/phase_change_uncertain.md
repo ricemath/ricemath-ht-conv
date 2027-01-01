@@ -33,7 +33,6 @@ retain their plain units; the final input is heat flux in W/m². Thus
 including its documented exponent difference from the published correlation. Slopes, exact
 inputs, domain checks, errors and warnings follow the preceding procedure.
 
-
 ## Correlated propagation forms
 
 Each of the nine measured phase-change forms also has a `_propagate` form. Its value and
