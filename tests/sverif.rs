@@ -5,6 +5,10 @@
 
 #[path = "sverif/bounds.rs"]
 mod bounds;
+#[path = "sverif/rows.rs"]
+mod rows;
+#[path = "sverif/assertion_audit.rs"]
+mod assertion_audit;
 
 mod common;
 
@@ -2027,31 +2031,11 @@ fn shared_api_both_precisions() {
 /// Given each assertion and data row, its used bound must fit its own source.
 #[test]
 fn assertion_bounds_do_not_exceed_their_sources() {
-    let result = std::process::Command::new("python3")
-        .args(["-I", "tools/sverif/assertion_bounds.py", "--check"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .unwrap();
-    assert!(
-        result.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&result.stdout),
-        String::from_utf8_lossy(&result.stderr)
-    );
+    assertion_audit::check();
 }
 
 /// Given deliberate widened tolerances, the independent bound comparison rejects them.
 #[test]
 fn assertion_bound_negative_controls() {
-    let result = std::process::Command::new("python3")
-        .args(["-I", "tools/sverif/assertion_bounds.py", "--self-test"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .unwrap();
-    assert!(
-        result.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&result.stdout),
-        String::from_utf8_lossy(&result.stderr)
-    );
+    assertion_audit::negative_controls();
 }
