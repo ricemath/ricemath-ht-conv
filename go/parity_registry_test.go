@@ -74,6 +74,7 @@ func parityFunctions() map[string][2]any {
 		"condensate_flow_per_width":                              {CondensateFlowPerWidth[float64], CondensateFlowPerWidth[float32]},
 		"film_reynolds_number":                                   {FilmReynoldsNumber[float64], FilmReynoldsNumber[float32]},
 		"inclined_plate_gravity":                                 {InclinedPlateGravity[float64], InclinedPlateGravity[float32]},
+		"zuber_large_plate_constant":                             {ZuberLargePlateConstant[float64], ZuberLargePlateConstant[float32]},
 		"dittus_boelter_nusselt_u":                               {DittusBoelterNusseltU[float64], DittusBoelterNusseltU[float32]},
 		"dittus_boelter_nusselt_propagate":                       {DittusBoelterNusseltPropagate[float64], DittusBoelterNusseltPropagate[float32]},
 		"gnielinski_nusselt_u":                                   {GnielinskiNusseltU[float64], GnielinskiNusseltU[float32]},

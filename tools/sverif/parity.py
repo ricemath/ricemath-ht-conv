@@ -67,6 +67,28 @@ def exports() -> tuple[list[dict], list[dict]]:
                 module = "phase_change" if shape == "sat" else gen.MODULES[name]
                 core = f"ricemath_ht_conv::{module}::{name}"
             rows.append({"name": name, "shape": shape, "core": core, "names": names})
+    rows.append(
+        {
+            "name": "zuber_large_plate_constant",
+            "shape": "constant",
+            "core": "ricemath_ht_conv::phase_change::zuber_large_plate_constant",
+            "names": [],
+        }
+    )
+    for name in (
+        "flat_plate_laminar_local_nusselt",
+        "petukhov_nusselt",
+        "richardson_number",
+    ):
+        scalar = next(row for row in rows if row["name"] == name)
+        rows.append(
+            {
+                "name": name + "_batch",
+                "shape": "batch",
+                "core": "ricemath_ht_conv::batch::" + name + "_batch",
+                "names": scalar["names"],
+            }
+        )
     return rows, gen.parse()
 
 
@@ -113,7 +135,7 @@ def inputs(rows: list[dict]) -> str:
     text = []
     for r in rows:
         name, names = r["name"], r["names"]
-        base = None if r["shape"] == "sat" else seeds.get(name)
+        base = None if r["shape"] == "sat" else seeds.get(name.removesuffix("_batch"))
         if not base:
             base = [("-", [defaults.get(n, 1.3) for n in names])]
         cases = []
@@ -191,6 +213,9 @@ def c_functions(c: list[str], arguments: dict) -> list[str]:
             r"\1 x[\2] = \3; \1 sd",
             body,
         )
+        body = re.sub(r"(?<!const )(double|float) (x|sd)\[", r"const \1 \2[", body)
+        if not arguments[name]:
+            body = "(void)a; " + body
         functions.append(
             f"static parity_result call_{i}(const double *a) {{ "
             f"parity_result o = {{0}}; {body} return o; }}"
@@ -243,9 +268,22 @@ def scalar_dispatch(
         "rectangular_hydraulic_diameter",
     ):
         expr += ".map(|value| Estimate { value, out_of_range:None })"
+    if r["shape"] == "constant":
+        expr = f"Ok(Estimate {{ value:{core}::<T>(), out_of_range:None }})"
+    if r["shape"] == "batch":
+        slices = ",".join(f"&[{arg}]" for arg in args)
+        expr = (
+            '{ let mut out = [Err(Error::NoValue { reason: "unwritten" })]; '
+             f"{core}({slices}, &mut out).unwrap(); out[0] }}"
+        )
     rust.append(f'"{name}" => scalar({expr}),')
-    for width, ct in ((64, "double"), (32, "float")):
+    for width, ct in () if r["shape"] == "batch" else ((64, "double"), (32, "float")):
         suffix = "" if width == 64 else "_f32"
+        if r["shape"] == "constant":
+            c.append(
+                f'if (!strcmp(name,"{name}") && width=={width}) {{ code=0; value=bits{width}(rm_htconv_{name}{suffix}()); }}'
+            )
+            continue
         ca = [f"({c_type(n, ct)})a[{i}]" for i, n in enumerate(names)]
         c.append(
             f'if (!strcmp(name, "{name}") && width == {width}) {{ '
@@ -370,6 +408,7 @@ def exclude_fixtures(text: str, rows: list[dict]) -> str:
             values = [
                 struct.unpack("d", struct.pack("Q", int(s, 16)))[0]
                 for s in fields[0].split(",")
+                if s
             ]
             args = [values[i] for i in real]
             if width == "32":
@@ -504,7 +543,7 @@ def main() -> None:
             "",
             (
                 "- C, pure Go, cgo: the three Rust `_batch` functions have no bind"
-                "ing entry points; Rust batch rows remain required follow-up."
+                "ing entry points; the shared corpus has one-lane Rust batch rows."
             ),
             (
                 "- C, cgo: Rust exact-ratio forms have no ABI equivalent; the bind"
@@ -515,8 +554,8 @@ def main() -> None:
                 "poses scalar calls only."
             ),
             (
-                "- C: `zuber_large_plate_constant` is offered but not in this corp"
-                "us yet; this is an open coverage gap, not an exclusion."
+                "- C: the zero-argument constant has one possible input tuple; "
+                "repeated calls verify its value in both widths."
             ),
             (
                 "- pure Go: exact-ratio number forms are absent; its generic funct"

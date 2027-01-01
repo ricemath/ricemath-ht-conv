@@ -76,6 +76,7 @@ func functions() map[string][2]any {
 		"condensate_flow_per_width":                              {htconv.CondensateFlowPerWidth[float64], htconv.CondensateFlowPerWidth[float32]},
 		"film_reynolds_number":                                   {htconv.FilmReynoldsNumber[float64], htconv.FilmReynoldsNumber[float32]},
 		"inclined_plate_gravity":                                 {htconv.InclinedPlateGravity[float64], htconv.InclinedPlateGravity[float32]},
+		"zuber_large_plate_constant":                             {htconv.ZuberLargePlateConstant[float64], htconv.ZuberLargePlateConstant[float32]},
 		"dittus_boelter_nusselt_u":                               {htconv.DittusBoelterNusseltU[float64], htconv.DittusBoelterNusseltU[float32]},
 		"dittus_boelter_nusselt_propagate":                       {htconv.DittusBoelterNusseltPropagate[float64], htconv.DittusBoelterNusseltPropagate[float32]},
 		"gnielinski_nusselt_u":                                   {htconv.GnielinskiNusseltU[float64], htconv.GnielinskiNusseltU[float32]},

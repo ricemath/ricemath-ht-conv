@@ -69,7 +69,7 @@ func compare(name, cell string, f any, index int) (string, error) {
 	if len(fields) != 5 {
 		return "", fmt.Errorf("bad case %s", name)
 	}
-	raw := strings.Split(fields[0], ",")
+	raw := strings.FieldsFunc(fields[0], func(r rune) bool { return r == ',' })
 	vals := make([]float64, len(raw))
 	for i, s := range raw {
 		u, err := strconv.ParseUint(s, 16, 64)
@@ -94,6 +94,9 @@ func compare(name, cell string, f any, index int) (string, error) {
 
 func arguments(typ reflect.Type, vals []float64) ([]reflect.Value, error) {
 	args := make([]reflect.Value, typ.NumIn())
+	if len(args) == 0 {
+		return args, nil
+	}
 	reals := vals
 	if typ.In(0).Kind() == reflect.Int {
 		reals = vals[1:]
@@ -156,7 +159,7 @@ func structure(a reflect.Value, vals []float64, pos int) int {
 
 func output(out []reflect.Value, index int) (kind, detail, flag string, bits, sdBits uint64) {
 	kind = "ok"
-	if !out[1].IsNil() {
+	if len(out) > 1 && !out[1].IsNil() {
 		e, ok := out[1].Interface().(error)
 		if !ok {
 			return "bad_error", "binding returned a non-error", "", 0, 0

@@ -29,7 +29,7 @@ fn main() {
             print!("{name}/{width}");
             let mut valid = 0;
             for cell in cells.clone() {
-                let a: Vec<f64> = cell.split(',').map(|s| f64::from_bits(u64::from_str_radix(s, 16).unwrap())).collect();
+                let a: Vec<f64> = cell.split(',').filter(|s| !s.is_empty()).map(|s| f64::from_bits(u64::from_str_radix(s, 16).unwrap())).collect();
                 let (v, kind, detail, flag, sd) = if width == 64 { match name { DISPATCH64 _ => panic!("{name}") } }
                     else { match name { DISPATCH32 _ => panic!("{name}") } };
                 if kind == "ok" { valid += 1; }
