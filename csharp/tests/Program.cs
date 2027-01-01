@@ -97,6 +97,13 @@ internal static class Program
         foreach (Match m in Regex.Matches(header, @"^(?:int32_t|const char \*) (rm_htconv_\w+)\(", RegexOptions.Multiline))
         {
             string name = m.Groups[1].Value;
+            // The ratio and i64 forms of this language come with its own task.
+            string plain = Regex.Replace(name, "_(ratio|i64)$", string.Empty);
+            if (plain != name && Regex.IsMatch(header, @"^(?:int32_t|const char \*) " + plain + @"\(", RegexOptions.Multiline))
+            {
+                continue;
+            }
+
             string baseName = Regex.Replace(name["rm_htconv_".Length..], "_f32$", string.Empty);
             bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
             string method = Pascal(baseName);

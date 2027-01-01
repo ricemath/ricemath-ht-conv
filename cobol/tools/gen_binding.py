@@ -15,7 +15,12 @@ def parse(text: str) -> tuple[list[tuple[str, str]], list[tuple[str, list[tuple[
     """Read the constants and the estimate functions of the header."""
     consts = re.findall(r"#define RM_HTCONV_(\w+) (\d+)", text)
     funcs = []
-    for name, params in re.findall(r"int32_t rm_htconv_(\w+)\(([^)]*)\);", text):
+    declarations = re.findall(r"int32_t rm_htconv_(\w+)\(([^)]*)\);", text)
+    names = {name for name, _ in declarations}
+    for name, params in declarations:
+        # The forms of this language come with its own task.
+        if any(name.endswith(s) and name.removesuffix(s) in names for s in ("_ratio", "_i64")):
+            continue
         if name in HAND:
             continue
         args = []
@@ -23,6 +28,8 @@ def parse(text: str) -> tuple[list[tuple[str, str]], list[tuple[str, list[tuple[
             kind, var = item.strip().rsplit(" ", 1)
             if var.lstrip("*") in ("out", "detail"):
                 continue
+            if kind not in ("double", "float", "int32_t", "uint32_t"):
+                raise KeyError(kind)
             args.append((kind, var))
         funcs.append((name, args))
     return consts, funcs

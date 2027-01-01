@@ -17,6 +17,13 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// ```compile_fail
+/// use ricemath_ht_conv::Float;
+/// #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+/// struct Outside(f64);
+/// impl Float for Outside {}
+/// ```
 pub trait Float:
     Copy
     + Debug
