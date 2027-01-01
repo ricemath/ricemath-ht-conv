@@ -171,9 +171,13 @@ def test_ratio_is_not_preconverted_to_float() -> None:
 def test_pyo3_dispatch_when_extension_is_built(tmp_path: Path) -> None:
     """Given the built extension, when it is selected, then all number forms still work."""
     root = Path(__file__).resolve().parents[2]
-    extension = root / "python/pyo3/target/release/lib_native_pyo3.so"
-    if not extension.exists():
-        pytest.skip("the optional extension has not been built")
+    extension = Path(
+        os.environ.get(
+            "RICEMATH_HT_CONV_PYO3",
+            str(root / "python/pyo3/target/release/lib_native_pyo3.so"),
+        )
+    )
+    assert extension.is_file(), "pyo3 module missing; build python/pyo3 first"
     package = tmp_path / "pyrmathhtconv"
     shutil.copytree(
         root / "python/pyrmathhtconv", package, ignore=shutil.ignore_patterns("__pycache__")
