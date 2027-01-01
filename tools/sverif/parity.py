@@ -398,7 +398,7 @@ def uncertain_dispatch(
                 + "};"
             )
             if form == "propagate":
-                    setup = setup.replace(
+                setup = setup.replace(
                     f"({ct})0.000001", f"({ct})(a[{mode}]==1.0 ? -1.0 : 0.000001)", 1
                 )
                 setup += f" const {ct} corr[{n * n}] = {{0}};"
@@ -517,8 +517,8 @@ def main() -> None:
             input_text += r["name"] + "_" + form + "\t" + cases + "\n"
     (build / "inputs.tsv").write_text(input_text)
     rust, c, registry, cgo = dispatch(rows, uncertain)
-    template = (ROOT / "tools/sverif/parity_oracle.rs").read_text()
-    source = template = template.replace(
+    source = (ROOT / "tools/sverif/parity_oracle.rs").read_text()
+    source = source.replace(
         "DISPATCH64",
         "\n".join(rust).replace(" as T", " as f64").replace("::<T>", "::<f64>"),
     ).replace(
