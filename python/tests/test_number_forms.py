@@ -18,6 +18,40 @@ from pyrmathhtconv._native import PROTOTYPES
 from pyrmathhtconv._number_forms import FORMS
 
 
+def test_generated_type_overloads(tmp_path: Path) -> None:
+    """Given generated hints, when checked, then numeric and measured calls have sound types."""
+    sample = tmp_path / "number_types.py"
+    sample.write_text(
+        """from fractions import Fraction
+from typing import assert_type
+import pyrmathhtconv as ht
+
+class Measurement:
+    nominal: float = 10000.0
+    std_dev: float = 1.0
+
+assert_type(ht.colburn_nusselt(10000.0, 0.7), ht.Estimate)
+assert_type(ht.colburn_nusselt(10000, Fraction(7, 10)), ht.Estimate)
+assert_type(ht.colburn_nusselt_f32(10000, Fraction(7, 10)), ht.Estimate)
+assert_type(ht.colburn_nusselt(Measurement(), 0.7), ht.Estimate | ht.UncertainEstimate)
+assert_type(ht.colburn_nusselt(10000.0, Measurement()), ht.Estimate | ht.UncertainEstimate)
+assert_type(ht.colburn_nusselt_f32(Measurement(), 0.7), ht.Estimate | ht.UncertainEstimate)
+assert_type(ht.tube_bank_row_correction(ht.TubeLayout.ALIGNED, 4), ht.Estimate)
+assert_type(ht.tube_bank_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estimate)
+""",
+        encoding="utf-8",
+    )
+    stub = Path(__file__).resolve().parents[1] / "pyrmathhtconv/__init__.pyi"
+    result = subprocess.run(
+        ["pyright", str(stub), str(sample)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_integer_not_representable_is_refused() -> None:
     """Given 2^53+1, when a rounded function runs, then it refuses loss of the integer."""
     with pytest.raises(ValueError, match="exact"):
