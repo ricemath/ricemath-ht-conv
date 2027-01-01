@@ -221,26 +221,53 @@ fn new_family_method_links_resolve() {
 
 #[test]
 fn rejects_undocumented_signature_argument() {
-    let source = FULL.replace("/// Doc: `a`.", "/// Doc: `a`.").replace("/// # Usage\n/// # Examples", "/// `f`.\n/// # Usage\n/// # Examples");
-    let Some((ok, out)) = check(&scratch("arguments-ok", &source)) else { return; };
+    let source = FULL.replace("/// Doc: `a`.", "/// Doc: `a`.").replace(
+        "/// # Usage\n/// # Examples",
+        "/// `f`.\n/// # Usage\n/// # Examples",
+    );
+    let Some((ok, out)) = check(&scratch("arguments-ok", &source)) else {
+        return;
+    };
     assert!(ok, "{out}");
     let source = source.replace("/// Doc: `a`.", "/// Doc.");
-    let Some((ok, out)) = check(&scratch("arguments-missing", &source)) else { return; };
+    let Some((ok, out)) = check(&scratch("arguments-missing", &source)) else {
+        return;
+    };
     assert!(!ok, "{out}");
     assert!(out.contains("argument `a`"), "{out}");
 }
 
 #[test]
 fn rejects_missing_spec_property_location() {
-    let source = FULL.replace("/// Doc: `a`.", "/// `a`, properties at film temperature.").replace("/// # Usage\n/// # Examples", "/// `f`.\n/// # Usage\n/// # Examples");
+    let source = FULL
+        .replace("/// Doc: `a`.", "/// `a`, properties at film temperature.")
+        .replace(
+            "/// # Usage\n/// # Examples",
+            "/// `f`.\n/// # Usage\n/// # Examples",
+        );
     let source = source.replace("/// `f`.", "/// `f`, properties at film temperature.");
     let root = scratch("property", &source);
     std::fs::create_dir_all(root.join("spec")).unwrap();
-    std::fs::write(root.join("spec/lib.yaml"), "module: lib\nrange_note: \"properties at film temperature\"\n").unwrap();
-    let Some((ok, out)) = check(&root) else { return; };
+    std::fs::write(
+        root.join("spec/lib.yaml"),
+        "module: lib\nrange_note: \"properties at film temperature\"\n",
+    )
+    .unwrap();
+    let Some((ok, out)) = check(&root) else {
+        return;
+    };
     assert!(ok, "{out}");
-    std::fs::write(root.join("src/nested/lib.rs"), source.replace("properties at film temperature", "properties at bulk temperature")).unwrap();
-    let Some((ok, out)) = check(&root) else { return; };
+    std::fs::write(
+        root.join("src/nested/lib.rs"),
+        source.replace(
+            "properties at film temperature",
+            "properties at bulk temperature",
+        ),
+    )
+    .unwrap();
+    let Some((ok, out)) = check(&root) else {
+        return;
+    };
     assert!(!ok, "{out}");
     assert!(out.contains("property location `film`"), "{out}");
 }
@@ -250,14 +277,25 @@ fn spec_validation_routes_name_existing_tests() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for entry in std::fs::read_dir(root.join("spec")).unwrap() {
         let path = entry.unwrap().path();
-        if path.extension().is_none_or(|e| e != "yaml") { continue; }
+        if path.extension().is_none_or(|e| e != "yaml") {
+            continue;
+        }
         let text = std::fs::read_to_string(&path).unwrap();
         let (_, routes) = text.split_once("\nvalidation:\n").unwrap();
         for route in routes.split("  - route: ").skip(1) {
             let name = route.lines().next().unwrap();
-            if !["O", "X", "P"].contains(&name) { continue; }
-            let test = route.lines().find_map(|l| l.trim().strip_prefix("test: ")).unwrap_or_else(|| panic!("{}: route {name} has no test", path.display()));
-            assert!(root.join(test).is_file(), "{}: route {name}: missing {test}", path.display());
+            if !["O", "X", "P"].contains(&name) {
+                continue;
+            }
+            let test = route
+                .lines()
+                .find_map(|l| l.trim().strip_prefix("test: "))
+                .unwrap_or_else(|| panic!("{}: route {name} has no test", path.display()));
+            assert!(
+                root.join(test).is_file(),
+                "{}: route {name}: missing {test}",
+                path.display()
+            );
         }
     }
 }
@@ -268,29 +306,71 @@ fn rejects_removed_generator_and_each_metadata_field() {
     let original = std::fs::read_to_string(root.join("tests/data/fin/fin.tsv")).unwrap();
     let scratch = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("data-header-{}.tsv", std::process::id()));
-    for field in ["generator:", "version", "Python=", "mpmath=", "numpy=", "ht=", "date=", "precision="] {
+    for field in [
+        "generator:",
+        "version",
+        "Python=",
+        "mpmath=",
+        "numpy=",
+        "ht=",
+        "date=",
+        "precision=",
+    ] {
         let broken = original.replacen(field, "removed", 1);
         std::fs::write(&scratch, broken).unwrap();
-        let out = Command::new("python3").arg("-I").arg(root.join("tools/check_fixtures.py")).arg(&scratch).output().unwrap();
+        let out = Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/check_fixtures.py"))
+            .arg(&scratch)
+            .output()
+            .unwrap();
         assert!(!out.status.success(), "accepted missing {field}");
         let error = String::from_utf8_lossy(&out.stderr);
-        assert!(error.contains(scratch.file_name().unwrap().to_str().unwrap()), "{error}");
+        assert!(
+            error.contains(scratch.file_name().unwrap().to_str().unwrap()),
+            "{error}"
+        );
         assert!(error.contains("header"), "{error}");
     }
     std::fs::write(&scratch, &original).unwrap();
-    let out = Command::new("python3").arg("-I").arg(root.join("tools/check_fixtures.py")).arg(&scratch).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/check_fixtures.py"))
+        .arg(&scratch)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
 fn repository_data_headers_are_complete() {
-    let out = Command::new("python3").arg("-I").arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_fixtures.py")).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_fixtures.py"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
 fn core_dependencies_follow_owner_policy() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let out = Command::new("bash").arg(root.join("tools/gate.d/45-document-audit.sh")).current_dir(root).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let out = Command::new("bash")
+        .arg(root.join("tools/gate.d/45-document-audit.sh"))
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }

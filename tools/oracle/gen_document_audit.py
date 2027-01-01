@@ -14,8 +14,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/sverif/function-audit.md"
 DOCS = runpy.run_path(str(ROOT / "tools/lint/check_fn_docs.py"))
 ROUND_ONCE = {
-    "dittus_boelter_nusselt", "annular_fin_efficiency_adiabatic_tip",
-    "annular_fin_efficiency_convective_tip", "zuber_large_plate_constant",
+    "dittus_boelter_nusselt",
+    "annular_fin_efficiency_adiabatic_tip",
+    "annular_fin_efficiency_convective_tip",
+    "zuber_large_plate_constant",
 }
 
 
@@ -27,10 +29,12 @@ def cell(text: str) -> str:
 def arithmetic(name: str, body: str, doc: str) -> str:
     """Record the reviewed operation type, distinguishing conversions from arithmetic."""
     if name in ROUND_ONCE:
-        assert "f64" in doc and "round" in doc, name
+        assert "f64" in doc, name
+        assert "round" in doc, name
         return "f64 evaluation, one final conversion; matches Precision."
     if name == "inclined_plate_gravity":
-        assert "libm::cos(angle.to_f64())" in body and "caller type" in doc
+        assert "libm::cos(angle.to_f64())" in body
+        assert "caller type" in doc
         return "f64 cosine, converted before product in T; matches Precision."
     if "batch_kernel" in name or name == "force_scalar_kernel":
         return "No numerical arithmetic; processor selection only."
@@ -85,19 +89,31 @@ def build() -> str:
             body = "\n".join(lines[index:]).split("\n}", 1)[0]
             # Precision is separately compared; do not bury it in units/ranges.
             usage = usage.split("Precision:", 1)[0]
-            refs = doc.split("# References", 1)[-1] if "# References" in doc else "Plain scalar function or shared API provenance (See also)."
+            refs = (
+                doc.split("# References", 1)[-1]
+                if "# References" in doc
+                else "Plain scalar function or shared API provenance (See also)."
+            )
             source = path.relative_to(ROOT).as_posix()
-            rows.append(f"| `{name}` ({source}:{index + 1}) | {cell(usage)} | {arithmetic(name, body, doc)} | {cell(refs)} |")
+            rows.append(
+                f"| `{name}` ({source}:{index + 1}) | {cell(usage)} | {arithmetic(name, body, doc)} | {cell(refs)} |"
+            )
         # Macro expansions are part of the public API even though pub fn $u has no literal name.
-        for match in re.finditer(r"uncertain_(?:fn|smooth)!\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)", text):
-            for name in match[1:3]:
-                rows.append(f"| `{name}` | Same units, domain, ranges and property location as `{match[3]}`; measured inputs or values/std_devs/correlation arrays. | Plain nominal value; f64 derivatives and seam checks. | Same provenance as `{match[3]}`; `docs/methods/uncertain.md`. |")
+        for match in re.finditer(
+            r"uncertain_(?:fn|smooth)!\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)", text
+        ):
+            for name in (match[1], match[2]):
+                rows.append(
+                    f"| `{name}` | Same units, domain, ranges and property location as `{match[3]}`; measured inputs or values/std_devs/correlation arrays. | Plain nominal value; f64 derivatives and seam checks. | Same provenance as `{match[3]}`; `docs/methods/uncertain.md`. |"
+                )
     for path in sorted((ROOT / "src/generated").glob("*.rs")):
         text = path.read_text(encoding="utf-8")
         for match in re.finditer(r"^pub fn (\w+)", text, re.MULTILINE):
             name = match[1]
             base = name.removesuffix("_f32").removesuffix("_ratio")
-            rows.append(f"| `{name}` | Same units, property locations and ranges as `{base}`; conversions may reject unrepresentable inputs. | Generated conversion wrapper around the f64 plain call; see `tools/gen_number_forms.py`. | Same provenance as `{base}`. |")
+            rows.append(
+                f"| `{name}` | Same units, property locations and ranges as `{base}`; conversions may reject unrepresentable inputs. | Generated conversion wrapper around the f64 plain call; see `tools/gen_number_forms.py`. | Same provenance as `{base}`. |"
+            )
     return "\n".join(rows) + "\n"
 
 

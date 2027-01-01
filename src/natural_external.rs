@@ -611,7 +611,7 @@ macro_rules! mixed_forms {
         /// let nu = mixed_convection_nusselt_u(nf, nn, ex, true).unwrap();
         /// assert!(nu.std_dev > 0.0);
         /// println!("{:?}", nu);
-/// ```
+        /// ```
         ///
         /// # See also
         ///
@@ -653,7 +653,7 @@ macro_rules! mixed_forms {
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] > 0.0);
         /// println!("{:?}", p);
-/// ```
+        /// ```
         ///
         /// # See also
         ///

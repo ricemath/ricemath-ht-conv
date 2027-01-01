@@ -22,10 +22,15 @@ def refresh(path: Path) -> None:
     else:
         return
     updated = header + "\n" + tail
-    body = lambda text: "\n".join(line for line in text.splitlines() if not line.startswith("#"))
+
+    def body(text: str) -> str:
+        """Return the original column header and value lines."""
+        return "\n".join(line for line in text.splitlines() if not line.startswith("#"))
+
     assert body(original) == body(updated)
     path.write_text(updated, encoding="utf-8")
-    print(f"{path.relative_to(ROOT)}: value lines unchanged; sha256={hashlib.sha256(body(updated).encode()).hexdigest()}")
+    digest = hashlib.sha256(body(updated).encode()).hexdigest()
+    print(f"{path.relative_to(ROOT)}: value lines unchanged; sha256={digest}")
 
 
 if __name__ == "__main__":

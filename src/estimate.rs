@@ -76,7 +76,7 @@ impl<T: Float> Estimate<T> {
     ///     dittus_boelter_nusselt(2000.0, 3.0, HeatFlow::ToFluid).unwrap();
     /// assert_eq!(outside.checked(), Err(Error::OutOfRange { name: "re" }));
     /// println!("{:?}", outside);
-/// ```
+    /// ```
     ///
     /// # See also
     ///

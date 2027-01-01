@@ -652,7 +652,7 @@ macro_rules! velocity_forms {
         /// let r = tube_bank_max_velocity_ratio_u(TubeLayout::Aligned, st, sl).unwrap();
         /// assert!(r.std_dev > 0.0);
         /// println!("{:?}", r);
-/// ```
+        /// ```
         ///
         /// # See also
         ///
@@ -690,7 +690,7 @@ macro_rules! velocity_forms {
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] < 0.0);
         /// println!("{:?}", p);
-/// ```
+        /// ```
         ///
         /// # See also
         ///

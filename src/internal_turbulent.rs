@@ -453,7 +453,7 @@ macro_rules! dittus_boelter_forms {
         /// let nu = dittus_boelter_nusselt_u(re, pr, HeatFlow::ToFluid).unwrap();
         /// assert!(nu.std_dev > 0.0);
         /// println!("{:?}", nu);
-/// ```
+        /// ```
         ///
         /// # See also
         ///
@@ -491,7 +491,7 @@ macro_rules! dittus_boelter_forms {
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] > 0.0);
         /// println!("{:?}", p);
-/// ```
+        /// ```
         ///
         /// # See also
         ///

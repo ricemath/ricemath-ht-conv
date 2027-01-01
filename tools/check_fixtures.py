@@ -51,7 +51,9 @@ def check_header(path: pathlib.Path) -> list[str]:
         "precision": re.search(r"precision[= ]+\S+", header) is not None,
     }
     for dependency in ("mpmath", "numpy", "ht"):
-        required[dependency] = re.search(rf"\b{dependency}[= ]+(?:[0-9][^ ;,]*|unused)\b", header) is not None
+        required[dependency] = (
+            re.search(rf"\b{dependency}[= ]+(?:[0-9][^ ;,]*|unused)\b", header) is not None
+        )
     return [f"{path}: header missing {key}" for key, present in required.items() if not present]
 
 
