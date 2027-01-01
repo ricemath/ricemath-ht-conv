@@ -278,14 +278,21 @@ def extra_rows(mp: types.ModuleType) -> list[list[str]]:
 _FIN_ML = [0.0173, 0.93, 7.3, 211.0, 3.7e3]
 _FIN_B = [0.0, 0.0047, 0.19, 1.3, 11.0]
 _ANN = [
-    (0.0731, 0.0732), (0.37, 0.3711), (0.53, 1.9), (1.3, 3.7), (0.047, 5.3),
-    (23.0, 61.0), (730.0, 1100.0),
+    (0.0731, 0.0732),
+    (0.37, 0.3711),
+    (0.53, 1.9),
+    (1.3, 3.7),
+    (0.047, 5.3),
+    (23.0, 61.0),
+    (730.0, 1100.0),
 ]
 _ANN_B = [0.0, 0.037, 0.43, 3.1]
 _FLUID = (958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059)
-_FLUID_F = [(0.9731, 1.0371, 1.0123, 0.9731, 1.0371, 1.0123, 0.9731),
-            (1.0371, 0.5129, 1.4137, 1.0123, 0.9731, 1.0371, 1.4137),
-            (0.8137, 3.1, 0.7129, 1.2137, 1.0123, 0.9371, 0.5129)]
+_FLUID_F = [
+    (0.9731, 1.0371, 1.0123, 0.9731, 1.0371, 1.0123, 0.9731),
+    (1.0371, 0.5129, 1.4137, 1.0123, 0.9731, 1.0371, 1.4137),
+    (0.8137, 3.1, 0.7129, 1.2137, 1.0123, 0.9371, 0.5129),
+]
 _PH_G = [9.81, 3.71, 1.62]
 _PH_DT = [0.0173, 0.41, 3.7, 11.0, 37.0, 173.0]
 _PH_X = [0.0071, 0.093, 0.41, 1.3, 7.7]
@@ -339,9 +346,9 @@ def _annular_o(mp: Dyn, xi: Dyn, xo: Dyn, b: Dyn, *, check: bool = True) -> Dyn:
                 return a_coef * mp.besseli(0, x) + b_coef * mp.besselk(0, x)
 
             # Integral of x theta over the side: int x I0 = x I1 and int x K0 = -x K1.
-            side = a_coef * (xo * mp.besseli(1, xo) - xi * mp.besseli(1, xi)) + b_coef * (
-                xi * mp.besselk(1, xi) - xo * mp.besselk(1, xo)
-            )
+            side = a_coef * (
+                xo * mp.besseli(1, xo) - xi * mp.besseli(1, xi)
+            ) + b_coef * (xi * mp.besselk(1, xi) - xo * mp.besselk(1, xo))
             o2 = (side + b * xo * theta(xo)) / ideal
             if abs(o - o2) > mp.mpf(10) ** -25 * abs(o):
                 raise FormsDifferError(ANNULAR)
@@ -354,7 +361,12 @@ def _phase_o(mp: Dyn, name: str, f: list, a: list) -> Dyn:
     pr = cp * ml / kl
     if name == "rohsenow_heat_flux":
         g, csf, n, dt = a
-        return ml * hfg * mp.sqrt(g * (rl - rv) / st) * (cp * dt / (csf * hfg * pr**n)) ** 3
+        return (
+            ml
+            * hfg
+            * mp.sqrt(g * (rl - rv) / st)
+            * (cp * dt / (csf * hfg * pr**n)) ** 3
+        )
     if name == "rohsenow_excess_temperature":
         g, csf, n, q = a
         base = ml * hfg * mp.sqrt(g * (rl - rv) / st)
@@ -362,8 +374,11 @@ def _phase_o(mp: Dyn, name: str, f: list, a: list) -> Dyn:
     if name == "zuber_critical_heat_flux":
         g, const = a
         return const * hfg * mp.sqrt(rv) * (st * g * (rl - rv)) ** (mp.mpf(1) / 4)
-    if name in {"nusselt_film_thickness", "nusselt_film_local_coefficient",
-                "nusselt_film_condensation_plate"}:
+    if name in {
+        "nusselt_film_thickness",
+        "nusselt_film_local_coefficient",
+        "nusselt_film_condensation_plate",
+    }:
         g, x, dt = a
         d = (4 * ml * kl * dt * x / (g * rl * (rl - rv) * hfg)) ** (mp.mpf(1) / 4)
         if name == "nusselt_film_thickness":
@@ -413,16 +428,34 @@ def _straight_pin_rows(mp: Dyn, add: Dyn) -> None:
     d = mp.mpf
     for k, ml in enumerate([0.0, *_FIN_ML]):
         ml32 = to_f32(ml)
-        add("straight_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
+        add(
+            "straight_fin_efficiency_adiabatic_tip",
+            "-",
+            [ml32],
+            _fin_o(mp, d(ml32), d(0)),
+        )
         if k % 2 == 0:
-            add("pin_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
+            add(
+                "pin_fin_efficiency_adiabatic_tip",
+                "-",
+                [ml32],
+                _fin_o(mp, d(ml32), d(0)),
+            )
         for b in (_FIN_B[1 + k % 4],):
             b32 = to_f32(b)
-            add("straight_fin_efficiency_convective_tip", "-", [ml32, b32],
-                _fin_o(mp, d(ml32), d(b32)))
+            add(
+                "straight_fin_efficiency_convective_tip",
+                "-",
+                [ml32, b32],
+                _fin_o(mp, d(ml32), d(b32)),
+            )
             if k % 2 == 1:
-                add("pin_fin_efficiency_convective_tip", "-", [ml32, b32],
-                    _fin_o(mp, d(ml32), d(b32)))
+                add(
+                    "pin_fin_efficiency_convective_tip",
+                    "-",
+                    [ml32, b32],
+                    _fin_o(mp, d(ml32), d(b32)),
+                )
 
 
 def _annular_rows(mp: Dyn, add: Dyn) -> None:
@@ -430,12 +463,20 @@ def _annular_rows(mp: Dyn, add: Dyn) -> None:
     d = mp.mpf
     for xi, xo in _ANN:
         xi32, xo32 = to_f32(xi), to_f32(xo)
-        add("annular_fin_efficiency_adiabatic_tip", "-", [xi32, xo32],
-            _annular_o(mp, d(xi32), d(xo32), d(0)))
+        add(
+            "annular_fin_efficiency_adiabatic_tip",
+            "-",
+            [xi32, xo32],
+            _annular_o(mp, d(xi32), d(xo32), d(0)),
+        )
         for b in (_ANN_B[1 + _ANN.index((xi, xo)) % 3],):
             b32 = to_f32(b)
-            add("annular_fin_efficiency_convective_tip", "-", [xi32, xo32, b32],
-                _annular_o(mp, d(xi32), d(xo32), d(b32)))
+            add(
+                "annular_fin_efficiency_convective_tip",
+                "-",
+                [xi32, xo32, b32],
+                _annular_o(mp, d(xi32), d(xo32), d(b32)),
+            )
 
 
 def _surface_rows(mp: Dyn, add: Dyn) -> None:
@@ -444,17 +485,29 @@ def _surface_rows(mp: Dyn, add: Dyn) -> None:
     for ln, ap in ((0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)):
         ln32, ap32 = to_f32(ln), to_f32(ap)
         add("corrected_fin_length", "-", [ln32, ap32], d(ln32) + d(ap32))
-    for eta, af, at in ((0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
-                        (1.0, 0.41, 0.77), (0.0, 0.53, 0.93), (0.83, 0.77, 0.77)):
+    for eta, af, at in (
+        (0.9731, 0.37, 1.3),
+        (0.31, 0.93, 1.0),
+        (0.0173, 0.0071, 0.5),
+        (1.0, 0.41, 0.77),
+        (0.0, 0.53, 0.93),
+        (0.83, 0.77, 0.77),
+    ):
         e32, f32_, t32 = to_f32(eta), to_f32(af), to_f32(at)
-        add("overall_surface_efficiency", "-", [e32, f32_, t32],
-            1 - d(f32_) / d(t32) * (1 - d(e32)))
+        add(
+            "overall_surface_efficiency",
+            "-",
+            [e32, f32_, t32],
+            1 - d(f32_) / d(t32) * (1 - d(e32)),
+        )
 
 
 def _phase_rows(mp: Dyn, add: Dyn) -> None:
     """Phase-change rows: the variant is the seven fluid properties, rounded to f32."""
     d = mp.mpf
-    fluids = [[to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F]
+    fluids = [
+        [to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F
+    ]
     for fi, fl in enumerate(fluids[:2]):
         variant = ";".join(repr(v) for v in fl)
         fm = [d(v) for v in fl]
@@ -466,16 +519,31 @@ def _phase_rows(mp: Dyn, add: Dyn) -> None:
             q = to_f32(_PH_Q[(j + fi) % 5])
             x = to_f32(_PH_X[(j + 2 * fi) % 5])
             args = [d(g), d(csf), d(n), d(dt)]
-            add("rohsenow_heat_flux", variant, [g, csf, n, dt],
-                _phase_o(mp, "rohsenow_heat_flux", fm, args))
+            add(
+                "rohsenow_heat_flux",
+                variant,
+                [g, csf, n, dt],
+                _phase_o(mp, "rohsenow_heat_flux", fm, args),
+            )
             args = [d(g), d(csf), d(n), d(q)]
-            add("rohsenow_excess_temperature", variant, [g, csf, n, q],
-                _phase_o(mp, "rohsenow_excess_temperature", fm, args))
+            add(
+                "rohsenow_excess_temperature",
+                variant,
+                [g, csf, n, q],
+                _phase_o(mp, "rohsenow_excess_temperature", fm, args),
+            )
             c = to_f32((0.131, 0.149, 0.09)[j % 3])
-            add("zuber_critical_heat_flux", variant, [g, c],
-                _phase_o(mp, "zuber_critical_heat_flux", fm, [d(g), d(c)]))
-            for nm in ("nusselt_film_thickness", "nusselt_film_local_coefficient",
-                       "nusselt_film_condensation_plate"):
+            add(
+                "zuber_critical_heat_flux",
+                variant,
+                [g, c],
+                _phase_o(mp, "zuber_critical_heat_flux", fm, [d(g), d(c)]),
+            )
+            for nm in (
+                "nusselt_film_thickness",
+                "nusselt_film_local_coefficient",
+                "nusselt_film_condensation_plate",
+            ):
                 add(nm, variant, [g, x, dt], _phase_o(mp, nm, fm, [d(g), d(x), d(dt)]))
             flow = to_f32(_PH_FLOW[(j + fi) % 5])
             add("film_reynolds_number", variant, [flow, fl[2]], 4 * d(flow) / d(fl[2]))
@@ -489,8 +557,11 @@ def _film_rows(mp: Dyn, add: Dyn) -> None:
         g32, a32 = to_f32(gv), to_f32(ang)
         add("inclined_plate_gravity", "-", [g32, a32], d(g32) * mp.cos(d(a32)))
     # Condensate flow: coefficient, delta T, length, latent heat.
-    for h, dt, ln, hfg in ((1.3e3, 3.7, 0.41, 2.257e6), (4.1e3, 11.0, 1.3, 2.4e6),
-                           (7.7e2, 0.41, 0.093, 1.9e6)):
+    for h, dt, ln, hfg in (
+        (1.3e3, 3.7, 0.41, 2.257e6),
+        (4.1e3, 11.0, 1.3, 2.4e6),
+        (7.7e2, 0.41, 0.093, 1.9e6),
+    ):
         p = [to_f32(v) for v in (h, dt, ln, hfg)]
         add("condensate_flow_per_width", "-", p, d(p[0]) * d(p[1]) * d(p[2]) / d(p[3]))
     # Film Reynolds number on both sides of 30 (flow = 30 ml/4 = 7.5 ml, ml = 2.8e-4).
@@ -509,14 +580,27 @@ def _unc_rows(mp: Dyn) -> list[list[str]]:
             lambda m: _fin_o(mp, m, d(0)),
             [[0.31], [2.7], [7.3]],
         ),
-        ("pin_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.93], [3.7]]),
-        ("straight_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
-         [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]]),
-        ("pin_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
-         [[0.93, 0.43], [3.7, 0.19]]),
+        (
+            "pin_fin_efficiency_adiabatic_tip",
+            lambda m: _fin_o(mp, m, d(0)),
+            [[0.93], [3.7]],
+        ),
+        (
+            "straight_fin_efficiency_convective_tip",
+            lambda m, b: _fin_o(mp, m, b),
+            [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]],
+        ),
+        (
+            "pin_fin_efficiency_convective_tip",
+            lambda m, b: _fin_o(mp, m, b),
+            [[0.93, 0.43], [3.7, 0.19]],
+        ),
         ("corrected_fin_length", operator.add, [[0.37, 0.011], [1.3, 0.031]]),
-        ("overall_surface_efficiency", lambda e, af, at: 1 - af / at * (1 - e),
-         [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]]),
+        (
+            "overall_surface_efficiency",
+            lambda e, af, at: 1 - af / at * (1 - e),
+            [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]],
+        ),
         (
             "annular_fin_efficiency_adiabatic_tip",
             lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
@@ -528,7 +612,9 @@ def _unc_rows(mp: Dyn) -> list[list[str]]:
             [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]],
         ),
     ]
-    return [_unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc]
+    return [
+        _unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc
+    ]
 
 
 def to_f32(v: float) -> float:
@@ -562,8 +648,10 @@ def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
 
 # Local helpers are also usable with the standard-library interpreter during Rust tests.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import branches
-from tuples import fixture_keys, require_unused
+tuples = importlib.import_module("tuples")
+branches = importlib.import_module("branches")
+fixture_keys = tuples.fixture_keys
+require_unused = tuples.require_unused
 
 
 def point_scale(
@@ -613,6 +701,23 @@ def draw_point(g: types.ModuleType, grid: list, j: int) -> list[float]:
     ]
 
 
+def check_rows(rows: list, seen: set) -> None:
+    """Check appended candidates against all numerical data, labelling finite exceptions."""
+    # Appended rows take the same exhaustive comparison route as the original grid.
+    # Discrete saturated branches are independently replayed and explicitly labelled.
+    for row in rows:
+        name, variant = row[:2]
+        point = [float(v) for v in row[2:7] if v != "-"]
+        complete = name in {"zukauskas_row_correction", "zuber_large_plate_constant"}
+        complete |= name in {
+            "straight_fin_efficiency_adiabatic_tip",
+            "pin_fin_efficiency_adiabatic_tip",
+        } and point == [0.0]
+        if not complete:
+            require_unused(name, variant, point, seen)
+        row.append("complete set" if complete else "fresh")
+
+
 def main() -> None:
     """Write the file."""
     up = (
@@ -660,17 +765,7 @@ def main() -> None:
                 made += 1
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
-    # Appended rows take the same exhaustive comparison route as the original grid.
-    # Discrete saturated branches are independently replayed and explicitly labelled.
-    for row in rows:
-        name, variant = row[:2]
-        point = [float(v) for v in row[2:7] if v != "-"]
-        complete = name == "zukauskas_row_correction" or name == "zuber_large_plate_constant"
-        complete |= name in {"straight_fin_efficiency_adiabatic_tip",
-                            "pin_fin_efficiency_adiabatic_tip"} and point == [0.0]
-        if not complete:
-            require_unused(name, variant, point, seen)
-        row.append("complete set" if complete else "fresh")
+    check_rows(rows, seen)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     branches.generate(sys.modules[__name__], g, rows)
     head = (

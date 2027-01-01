@@ -9,15 +9,32 @@ import hashlib
 import json
 import pathlib
 import re
+import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/branches.tsv"
-MODULES = ("annulus", "cylinder_more", "cylinder_sphere", "enclosure", "flat_plate",
-           "heat_flux_plate", "horizontal_plate", "internal_classic", "internal_laminar",
-           "internal_turbulent", "laminar_entry_mean", "liquid_metal", "mixed_convection",
-           "natural_cylinders", "natural_external", "rectangular_duct", "rough_friction",
-           "shah_entry_mean", "tube_bank")
+MODULES = (
+    "annulus",
+    "cylinder_more",
+    "cylinder_sphere",
+    "enclosure",
+    "flat_plate",
+    "heat_flux_plate",
+    "horizontal_plate",
+    "internal_classic",
+    "internal_laminar",
+    "internal_turbulent",
+    "laminar_entry_mean",
+    "liquid_metal",
+    "mixed_convection",
+    "natural_cylinders",
+    "natural_external",
+    "rectangular_duct",
+    "rough_friction",
+    "shah_entry_mean",
+    "tube_bank",
+)
 
 
 def specs() -> dict[str, tuple[str, str]]:
@@ -36,38 +53,55 @@ def specs() -> dict[str, tuple[str, str]]:
 def regimes(name: str, text: str) -> list[str]:
     """Expand each piecewise formula; assertions fail closed when spec conditions change."""
     if name == "dittus_boelter_nusselt":
-        assert "heating" in text and "cooling" in text
+        assert "heating" in text
+        assert "cooling" in text
         return ["to_fluid", "from_fluid"]
     if name == "zukauskas_cylinder_nusselt":
         assert "table of PLAN.md" in text
         return [f"oracle-table:re{i}:pr{j}" for i in range(4) for j in range(2)]
     if name == "zukauskas_tube_bank_nusselt":
         assert "table of the stub doc" in text
-        return [f"oracle-table:{v}:re{i}" + (f":pitch{p}" if v == "staggered" and i == 2 else "")
-                for v in ["aligned", "staggered"] for i in range(4)
-                for p in (range(2) if v == "staggered" and i == 2 else range(1))]
+        return [
+            f"oracle-table:{v}:re{i}"
+            + (f":pitch{p}" if v == "staggered" and i == 2 else "")
+            for v in ["aligned", "staggered"]
+            for i in range(4)
+            for p in (range(2) if v == "staggered" and i == 2 else range(1))
+        ]
     if name == "zukauskas_row_correction":
         assert "fewer than 20 rows" in text
-        return [f"{v}:{part}" for v in ["aligned", "staggered"]
-                for part in ["complete set 1..19", "rows>=20"]]
+        return [
+            f"{v}:{part}"
+            for v in ["aligned", "staggered"]
+            for part in ["complete set 1..19", "rows>=20"]
+        ]
     if name == "tube_bank_max_velocity_ratio":
         assert "2 (S_D - D) < S_T - D" in text
         return ["aligned", "staggered:diagonal", "staggered:transverse"]
+    return continuous_regimes(name, text)
+
+
+def continuous_regimes(name: str, text: str) -> list[str]:
+    """Expand the non-table piecewise formula conditions."""
     if name == "hollands_horizontal_enclosure_nusselt":
         limits = re.findall(r"1708|5830", text.split("range_note:", maxsplit=1)[0])
         assert limits == ["1708", "5830"]
         return ["ra<=1708", "1708<ra<=5830", "ra>5830"]
     if name == "catton_vertical_enclosure_nusselt":
-        assert "1 <= H/L < 2" in text and "2 <= H/L <= 10" in text
+        assert "1 <= H/L < 2" in text
+        assert "2 <= H/L <= 10" in text
         return ["h/l<2", "h/l>=2"]
     if name == "horizontal_plate_upper_hot_nusselt":
-        assert "Ra <= 1e7" in text and "Ra > 1e7" in text
+        assert "Ra <= 1e7" in text
+        assert "Ra > 1e7" in text
         return ["ra<=1e7", "ra>1e7"]
     if name == "shah_entry_mean_nusselt_t":
-        assert "x <= 0.005" in text and "0.005 < x < 0.03" in text
+        assert "x <= 0.005" in text
+        assert "0.005 < x < 0.03" in text
         return ["gz=0", "x<=0.005", "0.005<x<0.03", "x>=0.03"]
     if name == "mixed_convection_nusselt":
-        assert "assisting" in text and "opposing" in text
+        assert "assisting" in text
+        assert "opposing" in text
         return ["assisting", "opposing"]
     if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
         assert "d_over_l" in text
@@ -93,8 +127,15 @@ def classify(name: str, v: str, a: list[float]) -> str:
             return v
         diagonal = (a[1] ** 2 + (a[0] / 2) ** 2) ** 0.5
         return v + (":diagonal" if 2 * (diagonal - 1) < a[0] - 1 else ":transverse")
+    return classify_continuous(name, a)
+
+
+def classify_continuous(name: str, a: list[float]) -> str:
+    """Classify continuous piecewise formulas from their exact input conditions."""
     if name == "hollands_horizontal_enclosure_nusselt":
-        return ["ra<=1708", "1708<ra<=5830", "ra>5830"][sum(a[0] > x for x in [1708, 5830])]
+        return ["ra<=1708", "1708<ra<=5830", "ra>5830"][
+            sum(a[0] > x for x in [1708, 5830])
+        ]
     if name == "catton_vertical_enclosure_nusselt":
         return "h/l<2" if a[2] < 2 else "h/l>=2"
     if name == "horizontal_plate_upper_hot_nusselt":
@@ -118,7 +159,16 @@ def seeds() -> list[tuple]:
             result.append(("zukauskas_cylinder_nusselt", "-", [re_, pr, 1.731]))
         for v in ["aligned", "staggered"]:
             for pitch in [1.371, 2.371]:
-                result.append(("zukauskas_tube_bank_nusselt", v, [re_, 3.13, 1.731, pitch]))
+                result.append(
+                    ("zukauskas_tube_bank_nusselt", v, [re_, 3.13, 1.731, pitch])
+                )
+    result.extend(continuous_seeds())
+    return result
+
+
+def continuous_seeds() -> list[tuple]:
+    """Generate geometry, enclosure and entry-length inputs off the existing grids."""
+    result = []
     for v in ["aligned", "staggered"]:
         result.append(("zukauskas_row_correction", v, [23.0]))
         for n in range(1, 20):
@@ -131,8 +181,12 @@ def seeds() -> list[tuple]:
         result.append(("catton_vertical_enclosure_nusselt", "-", [73131.0, 3.13, h]))
     for ra in [731313.0, 73131313.0]:
         result.append(("horizontal_plate_upper_hot_nusselt", "-", [ra]))
-    for dl in [0.0, 0.000731, 0.00731, 0.0731]:
-        for name in ["shah_entry_mean_nusselt_t", "hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
+    for dl in [0.0, 0.000731, 0.00731, 0.0731, 0.1371]:
+        for name in [
+            "shah_entry_mean_nusselt_t",
+            "hausen_nusselt",
+            "vdi_laminar_mean_nusselt_t",
+        ]:
             result.append((name, "-", [731.3, 3.13, dl]))
     return result
 
@@ -142,8 +196,11 @@ def inventory() -> str:
     rows = []
     for name, (module, text) in specs().items():
         digest = hashlib.sha256(text.encode()).hexdigest()
-        rows.extend("\t".join([module, name, kind, branch, digest])
-                    for kind in ["f64", "f32"] for branch in regimes(name, text))
+        rows.extend(
+            f"{module}\t{name}\t{kind}\t{branch}\t{digest}"
+            for kind in ["f64", "f32"]
+            for branch in regimes(name, text)
+        )
     return "\n".join(rows) + "\n"
 
 
@@ -151,7 +208,6 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
     """Evaluate every matrix reference at 80 digits; f32 is rounded directly once."""
     mp = g.mp
     mp.mp.dps = 80
-    inv = specs()
     funcs = {f.name: f for f in g.FUNCS}
     candidates = [(r[0], r[1], [float(x) for x in r[2:7] if x != "-"]) for r in rows]
     candidates.extend(seeds())
@@ -160,24 +216,7 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
     for identity in inventory().splitlines():
         module, name, kind, branch, digest = identity.split("\t")
         complete = branch.endswith("complete set 1..19")
-        selected = []
-        for n, v, a in candidates:
-            if n != name or classify(n, v, a) != branch:
-                continue
-            point = [fresh.to_f32(x) if kind == "f32" else x for x in a]
-            if not complete:
-                try:
-                    fresh.require_unused(n, v, point, keys)
-                except ValueError:
-                    continue
-            if point not in [p for _, p in selected]:
-                selected.append((v, point))
-            if not complete:
-                break
-        assert selected, (name, kind, branch, "no unused input")
-        if complete:
-            assert sorted(p[0] for _, p in selected) == list(range(1, 20))
-            assert all((name, kind, v, tuple(p)) in keys for v, p in selected)
+        selected = select_points(fresh, candidates, keys, name, kind, branch)
         for v, point in selected:
             args = [mp.mpf(x) for x in point]
             if name == "zukauskas_row_correction":
@@ -193,21 +232,62 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
             ref = float(oracle) if kind == "f64" else round_f32(mp, oracle, fresh)
             status = "complete set" if complete else "fresh"
             count = "19" if complete else "0"
-            output.append("\t".join([module, name, kind, branch, digest, status, count, v,
-                                      ",".join(repr(x) for x in point), repr(ref),
-                                      mp.nstr(scale, 25)]))
+            output.append(
+                "\t".join(
+                    [
+                        module,
+                        name,
+                        kind,
+                        branch,
+                        digest,
+                        status,
+                        count,
+                        v,
+                        ",".join(repr(x) for x in point),
+                        repr(ref),
+                        mp.nstr(scale, 25),
+                    ]
+                )
+            )
     header = "module\tfunction\ttype\tbranch\tspec_sha256\tstatus\tcount\tvariant\tinputs\to\tscale"
     OUT.write_text(header + "\n" + "\n".join(output) + "\n")
     print(f"{len(output)} branch replay rows")
 
 
+def select_points(
+    fresh: object, candidates: list, keys: set, name: str, kind: str, branch: str
+) -> list:
+    """Require unused points or prove the entire discrete domain is replayed."""
+    complete = branch.endswith("complete set 1..19")
+    selected = []
+    for n, v, a in candidates:
+        if n != name or classify(n, v, a) != branch:
+            continue
+        point = [fresh.to_f32(x) if kind == "f32" else x for x in a]
+        if not complete:
+            try:
+                fresh.require_unused(n, v, point, keys)
+            except ValueError:
+                continue
+        if point not in [p for _, p in selected]:
+            selected.append((v, point))
+        if not complete:
+            break
+    assert selected, (name, kind, branch, "no unused input")
+    if complete:
+        assert sorted(p[0] for _, p in selected) == list(range(1, 20))
+        assert all((name, kind, v, tuple(p)) in keys for v, p in selected)
+    return selected
+
+
 def round_f32(mp: object, value: object, fresh: object) -> float:
     """Choose the closest binary32 using exact high precision distances, ties to even."""
-    import struct
-
     near = fresh.to_f32(float(value))
     bits = struct.unpack("I", struct.pack("f", near))[0]
-    choices = [(struct.unpack("f", struct.pack("I", b))[0], b) for b in [bits - 1, bits, bits + 1]]
+    choices = [
+        (struct.unpack("f", struct.pack("I", b))[0], b)
+        for b in [bits - 1, bits, bits + 1]
+    ]
     return min(choices, key=lambda pair: (abs(mp.mpf(pair[0]) - value), pair[1] % 2))[0]
 
 

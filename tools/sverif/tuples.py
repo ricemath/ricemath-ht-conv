@@ -24,17 +24,24 @@ def signatures() -> dict[str, list[str]]:
     """Read argument names from specs; no library implementation is inspected."""
     result = {}
     for path in sorted((ROOT / "spec").glob("*.yaml")):
-        for name, args in re.findall(r"pub fn (\w+)(?:<[^\n(]*>)?\((.*?)\)\s*->",
-                                     path.read_text(), re.DOTALL):
-            result[name] = [s.strip().split(":")[0] for s in args.split(",")
-                            if s.strip() and re.search(r":\s*T\s*$", s)]
+        for name, args in re.findall(
+            r"pub fn (\w+)(?:<[^\n(]*>)?\((.*?)\)\s*->", path.read_text(), re.DOTALL
+        ):
+            result[name] = [
+                s.strip().split(":")[0]
+                for s in args.split(",")
+                if s.strip() and re.search(r":\s*T\s*$", s)
+            ]
     return result
 
 
 def data_rows(path: pathlib.Path, arities: dict[str, list[str]]) -> list[tuple]:
     """Decode headered, headerless, aggregate-fluid and reference-gradient layouts."""
-    lines = [line.split("\t") for line in path.read_text().splitlines()
-             if line and not line.startswith("#")]
+    lines = [
+        line.split("\t")
+        for line in path.read_text().splitlines()
+        if line and not line.startswith("#")
+    ]
     if not lines or path.name in {"MANIFEST", "plain_api.txt"}:
         # The ABI inventory has declarations and output bits, but no input tuples.
         return []
@@ -43,38 +50,51 @@ def data_rows(path: pathlib.Path, arities: dict[str, list[str]]) -> list[tuple]:
     for cells in lines:
         name, variant = cells[0], "-"
         if header and header[0] == "inner_mr":
-            for fn, count in [("annular_fin_efficiency_adiabatic_tip", 2),
-                              ("annular_fin_efficiency_convective_tip", 3)]:
+            for fn, count in [
+                ("annular_fin_efficiency_adiabatic_tip", 2),
+                ("annular_fin_efficiency_convective_tip", 3),
+            ]:
                 result.append((fn, "-", tuple(float(v) for v in cells[:count])))
             continue
         if name not in arities:
             continue
-        count = len(arities[name])
-        if header:
-            row = dict(zip(header, cells, strict=True))
-            variant = row.get("variant", "-")
-            if "inputs" in row:
-                raw = row["inputs"].split(",")
-            elif "rl" in row:
-                raw = phase_inputs(name, row)
-                if name.startswith(("rohsenow_", "zuber_critical", "nusselt_film_")):
-                    variant = ";".join(row[k] for k in ["rl", "rv", "ml", "kl", "cpl", "hfg", "st"])
-            elif "a1" in row:
-                raw = [row[f"a{i + 1}"] for i in range(count)]
-            else:
-                raw = [row[k] for k in arities[name]]
-        elif path.stem.startswith("cylinder_more"):
-            raw = cells[1:1 + count]
-        elif path.stem.startswith("liquid_metal"):
-            variant, raw = cells[1], cells[2:3]
-        else:
-            message = f"unknown data layout: {path.relative_to(ROOT)}"
-            raise ValueError(message)
+        variant, raw = decode_row(name, cells, header, arities, path)
         if name == "zukauskas_row_correction" and "/" in variant:
             variant, n = variant.split("/")
             raw = [n]
         result.append((name, variant, tuple(float(v) for v in raw if v != "-")))
     return result
+
+
+def decode_row(
+    name: str, cells: list[str], header: list[str], arities: dict, path: pathlib.Path
+) -> tuple[str, list[str]]:
+    """Decode one known file schema and reject unknown schemas."""
+    count = len(arities[name])
+    variant = "-"
+    if header:
+        row = dict(zip(header, cells, strict=True))
+        variant = row.get("variant", "-")
+        if "inputs" in row:
+            raw = row["inputs"].split(",")
+        elif "rl" in row:
+            raw = phase_inputs(name, row)
+            if name.startswith(("rohsenow_", "zuber_critical", "nusselt_film_")):
+                variant = ";".join(
+                    row[k] for k in ["rl", "rv", "ml", "kl", "cpl", "hfg", "st"]
+                )
+        elif "a1" in row:
+            raw = [row[f"a{i + 1}"] for i in range(count)]
+        else:
+            raw = [row[k] for k in arities[name]]
+    elif path.stem.startswith("cylinder_more"):
+        raw = cells[1 : 1 + count]
+    elif path.stem.startswith("liquid_metal"):
+        variant, raw = cells[1], cells[2:3]
+    else:
+        message = f"unknown data layout: {path.relative_to(ROOT)}"
+        raise ValueError(message)
+    return variant, raw
 
 
 def phase_inputs(name: str, row: dict[str, str]) -> list[str]:
@@ -109,12 +129,16 @@ def fixture_keys() -> set[tuple]:
                 for kind in kinds:
                     v = variant
                     if ";" in v and "=" not in v:
-                        v = ";".join(repr(rounded(float(x), kind)) for x in v.split(";"))
+                        v = ";".join(
+                            repr(rounded(float(x), kind)) for x in v.split(";")
+                        )
                     keys.add((name, kind, v, tuple(rounded(x, kind) for x in args)))
     return keys
 
 
-def require_unused(name: str, variant: str, args: list[float], keys: set[tuple]) -> None:
+def require_unused(
+    name: str, variant: str, args: list[float], keys: set[tuple]
+) -> None:
     """Reject collisions for either type, naming the complete rounded tuple."""
     for kind in ["f64", "f32"]:
         v = variant
@@ -136,8 +160,16 @@ def main() -> None:
             decoded = data_rows(path, arities)
             if decoded:
                 name, variant, args = decoded[0]
-                rows.append("\t".join([str(path.relative_to(ROOT)), name, variant,
-                                        ",".join(repr(x) for x in args)]))
+                rows.append(
+                    "\t".join(
+                        [
+                            str(path.relative_to(ROOT)),
+                            name,
+                            variant,
+                            ",".join(repr(x) for x in args),
+                        ]
+                    )
+                )
         CASES.write_text("source\tfunction\tvariant\tinputs\n" + "\n".join(rows) + "\n")
     for line in CASES.read_text().splitlines()[1:]:
         source, name, variant, raw = line.split("\t")
@@ -145,9 +177,13 @@ def main() -> None:
         try:
             require_unused(name, variant, args, keys)
         except ValueError as error:
-            assert "fresh tuple repeats fixture/data:" in str(error), source
-            assert name in str(error), source
+            message = str(error)
         else:
+            message = ""
+        if (
+            not message.startswith("fresh tuple repeats fixture/data:")
+            or name not in message
+        ):
             message = f"collision accepted: {source}: {name} {args}"
             raise AssertionError(message)
     print("tuple exclusion cases passed")
