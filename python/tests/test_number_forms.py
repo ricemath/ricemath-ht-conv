@@ -1,7 +1,9 @@
 """Copyright (c) 2026 Kevin J. Rice. Number dispatch and generated coverage."""
 
 import csv
+import os
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -164,3 +166,45 @@ def test_ratio_is_not_preconverted_to_float() -> None:
     with patch.object(_numbers, "ratio_call", wraps=_numbers.ratio_call) as native:
         ht.petukhov_friction_factor(Fraction(200000, 2))
         native.assert_called_once_with("petukhov_friction_factor", [Fraction(100000)])
+
+
+def test_pyo3_dispatch_when_extension_is_built(tmp_path: Path) -> None:
+    """Given the built extension, when it is selected, then all number forms still work."""
+    root = Path(__file__).resolve().parents[2]
+    extension = root / "python/pyo3/target/release/lib_native_pyo3.so"
+    if not extension.exists():
+        pytest.skip("the optional extension has not been built")
+    package = tmp_path / "pyrmathhtconv"
+    shutil.copytree(
+        root / "python/pyrmathhtconv", package, ignore=shutil.ignore_patterns("__pycache__")
+    )
+    shutil.copyfile(extension, package / "_native_pyo3.abi3.so")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+from fractions import Fraction
+import numpy as np
+import pyrmathhtconv as ht
+assert ht._impl.__name__ == 'pyrmathhtconv._native_pyo3'
+plain = ht._impl.petukhov_friction_factor(100000.0).value
+for value in (100000, Fraction(100000), 100000.0):
+    assert ht.petukhov_friction_factor(value).value == plain
+single = ht._impl.petukhov_friction_factor_f32(100000.0).value
+assert ht.petukhov_friction_factor(np.float32(100000)).value == single
+try:
+    ht.petukhov_friction_factor(Fraction(-1))
+except ht.InvalidInputError:
+    pass
+else:
+    raise AssertionError('missing native ratio error')
+""",
+        ],
+        env=os.environ | {"PYTHONPATH": str(tmp_path)},
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
