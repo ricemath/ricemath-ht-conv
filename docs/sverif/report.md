@@ -765,3 +765,214 @@ only the stated inventory; neither finite replay nor regeneration proves every f
 ### Reproduced commands and results
 
 Evidence is recorded below as each focused command completes.
+
+The focused runner supplies offline/locked Cargo options and the two-job CPU limit.
+`--full` keeps the named targets; none of the commands below is the whole gate.
+All successful commands exit 0 unless a deliberate failure is explicitly stated.
+
+- **S/D/Q:** `mw-test tests/sverif.rs tests/check_fn_docs.rs tests/replay_guard.rs
+  tests/sverif_pairs.rs tests/properties.rs tests/doc_examples.rs
+  tests/phase_change_uncertain.rs tests/validation_report.rs --full` passes.
+  S has 47 passed and one ignored; Q has three passed, and validation_report has two.
+  The S run takes 20.72 seconds, including its child-process rejection controls.
+  Endpoint and bound package checks execute their named children with empty PATH;
+  no absent external executable silently turns a child into a pass.
+- **E:** the same S invocation passes `endpoints::spec_endpoint_inventory`,
+  `removed_function_is_named`, `exact_endpoint_outcomes`, `exact_endpoint_outcomes_f32`,
+  `negative_inclination_is_admissible` and `endpoint_replay_needs_no_external_tools`.
+  Live spec metadata equals the packaged inventory. Every removed function is named.
+  These replace the earlier report's missing endpoint/first-error/field matrix evidence.
+- **P:** `mw-test tests/internal_turbulent.rs tests/internal_classic.rs
+  tests/internal_laminar.rs tests/laminar_entry_mean.rs tests/shah_entry_mean.rs
+  tests/flat_plate.rs tests/heat_flux_plate.rs tests/cylinder_sphere.rs
+  tests/cylinder_more.rs tests/tube_bank.rs tests/natural_external.rs
+  tests/horizontal_plate.rs tests/enclosure.rs tests/annulus.rs tests/liquid_metal.rs
+  tests/rectangular_duct.rs tests/rough_friction.rs tests/mixed_convection.rs
+  tests/natural_cylinders.rs tests/fin.rs tests/phase_change.rs tests/batch.rs
+  tests/uncertain_part2.rs tests/uncertain_part3.rs tests/uncertain_part4.rs
+  tests/uncertain_u.rs tests/number_forms.rs --full` passes all 27 named targets
+  (28 seconds including runner/build overhead). Passing the existing properties does
+  not supply the missing independent bound derivations described under F1.
+- **N:** `mw-test tests/check_fn_docs.rs tests/sverif.rs tests/fin.rs
+  tests/phase_change.rs tests/batch.rs tests/uncertain_part2.rs tests/uncertain_part3.rs
+  tests/uncertain_part4.rs tests/uncertain_u.rs tests/number_forms.rs
+  tests/sverif_pairs.rs --full --no-default-features` passes (45 seconds including
+  runner/build overhead). The one known Richardson ignore is retained.
+- **F:** `nice -n 10 cargo test --offline --locked -j 2 --doc float
+  -p ricemath-ht-conv` passes the external Float implementation compile-fail example
+  at `src/float.rs:21`; one compile-fail test actually runs. This proves refusal;
+  the private Sealed supertrait explains the restriction.
+- **C:** `mw-test capi/tests/header_types.rs capi/tests/parity.rs capi/tests/replay.rs
+  capi/tests/fin.rs capi/tests/phase_change.rs capi/tests/number_forms.rs --full
+  -p ricemath-ht-conv-capi` passes. Exact parity covers 388 function/type groups and
+  52972 cases; removing Dittus-Boelter is rejected by name. Typed-header source,
+  current pointer inventory, missing-function control and C99/static checks pass.
+- **H:** the isolated `tools/gate.d/50-capi-header-types.sh` fragment is run with a
+  printing `step` helper and `set -eu`. The first run cannot create its executable
+  because its build-output directory is absent. After `mkdir -p target/capi`, the
+  unchanged fragment is rerun. This prerequisite failure is not counted as a pass.
+  `bash tools/gate.d/45-document-audit.sh` passes: only libm and approved num_core,
+  no dev/build dependencies, and a current generated document inventory.
+- **W:** `nice -n 10 cargo build --offline --locked -j 2 --release
+  --target wasm32-unknown-unknown -p ricemath-ht-conv-wasm` passes.
+  `node wasm/tests/parity.mjs
+  target/wasm32-unknown-unknown/release/ricemath_ht_conv_wasm.wasm` passes:
+  27884 results equal Rust, 25908 rows excluded by documented API surface.
+  `mw-test wasm/tests/fin.mjs wasm/tests/phase_change.mjs wasm/tests/uncertain.mjs
+  --full` passes 15 tests, zero skipped. The constant, absent batch/measured calls,
+  f32 propagation, and correlation/derived-warning-name restrictions stay explicit
+  in the generator-checked `parity-wasm-python.md`; absence is not a failed function.
+- **Y:** `nice -n 10 cargo build --offline --locked -j 2 --release
+  --manifest-path python/pyo3/Cargo.toml` passes. With `PYTHONPATH=python`,
+  `PYTHONDONTWRITEBYTECODE=1`, `RICEMATH_HT_CONV_LIB` set to the release C shared
+  library and `RICEMATH_HT_CONV_PYO3` to the release native module, run
+  `nice -n 10 python3 -m pytest -q -p no:cacheprovider python/tests/test_parity.py
+  python/tests/test_pyo3_errors.py python/tests/test_phase_change.py
+  python/tests/test_package.py`: **372 passed in 2.67 seconds**. Both layers are
+  required; the constant and missing-function mutations are included. This is the
+  existing Python binding suite, not a newly introduced project test framework.
+- **G:** `nice -n 10 go test -C go -p 2 -run 'Test(Rust|PhaseChange|Film)'
+  -count=1 .` passes (3.526 seconds). These audit/missing-function/detail tests do
+  not claim strict pure-Go parity. `nice -n 10 go test -C go -p 2
+  -tags ricemath_capi -run
+  'Test(Rust|FixtureAgreement|StatusErrors|InvalidEnums|CgoErrorSentinels)'
+  -count=1 ./cgo` passes (0.443 seconds) against the refreshed shared corpus.
+- **B:** `python3 -I tools/sverif/assertion_bounds.py --check` prints
+  `assertion bounds: PASS`; `--self-test` prints
+  `assertion bounds negative controls: PASS`. S passes actual extension-row replay
+  in both types and `rows::row_bounds_preserve_k_scale_and_typed_epsilon`.
+  No bound is widened and no row's k/scale is replaced by a function maximum.
+- **M:** `python3 -I tools/check_fixtures.py`: five manifest files match;
+  `python3 -I tools/check_specs.py`: 22 specs, 73 listed functions, 91 implemented,
+  all consistent; `python3 -I tools/gen_number_forms.py --check --complete`:
+  14 modules, none missing; `python3 -I tools/lint/check_lints.py`:
+  lint standard v1 passes with eight existing exceptions. Both
+  `python3 -I tools/check_exact_numbers.py --self-test` and its ordinary invocation
+  pass. No exception, tolerance, fixture or production code changes here.
+- **T/D:** `python3 -I tools/sverif/check_replay.py` passes tuple rejection and
+  spec branch/package metadata checks; `python3 -I tools/oracle/gen_document_audit.py
+  --check`, `python3 -I tools/sverif/header_ptrs.py --check` and
+  `python3 -I tools/sverif/wasm_python_surfaces.py --check` all pass.
+
+### Independent regeneration and evidence limits
+
+`python3 -I -c 'import mpmath'` succeeds (1.3.0); the fallback interpreter is not
+needed. The ht module lookup returns None. The following temporary-output replay
+ran with `python3 -I`; it reads only repository oracle/spec/data sources and makes
+no call to the library under test:
+
+```python
+import importlib.util
+import pathlib
+import sys
+import tempfile
+
+root = pathlib.Path.cwd()
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, root / path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+fresh = load("recheck_fresh", "tools/sverif/fresh_points.py")
+with tempfile.TemporaryDirectory(prefix="sverif-recheck-") as temporary:
+    output = pathlib.Path(temporary)
+    fresh.OUT = output / "fresh.tsv"
+    fresh.branches.OUT = output / "branches.tsv"
+    fresh.main()
+    retained = root / "tests/sverif/generated"
+    for made, name, skip in [
+        (fresh.OUT, "fresh_points.tsv", 1),
+        (fresh.branches.OUT, "branches.tsv", 0),
+    ]:
+        assert made.read_text().splitlines()[skip:] == (
+            retained / name
+        ).read_text().splitlines()[skip:]
+    rows = fresh.OUT.read_text().splitlines()[2:]
+    assert len(rows) == 408
+    assert all(row.split("\t")[9] == "-" for row in rows)
+    endpoints = load("recheck_endpoints", "tools/sverif/endpoints.py")
+    endpoints.OUT = output / "endpoints.tsv"
+    endpoints.main()
+    assert endpoints.OUT.read_text().splitlines()[1:] == (
+        retained / "endpoints.tsv"
+    ).read_text().splitlines()[1:]
+```
+
+Result: **408 fresh rows, 244 branch replay rows, 5048 endpoint cases**.
+Every compared data line matches. The fresh/endpoint dependency-version header is
+excluded from equality; the branch table is byte-for-byte text equal. Fresh and
+branch O use 80 digits; endpoints use 70. Regeneration is reproducibility of the
+independent local oracle, not proof of external empirical coefficients or ranges.
+The branch metadata distinguishes spec regimes from `oracle-table` detail omitted
+from Zukauskas specs. Finite complete sets and constants are explicitly counted.
+No unavailable X cell is counted as upstream agreement.
+
+### Current findings and grade
+
+- **F1 — grade B, open: incomplete verification and reproduced discrepancies.**
+  Branch membership, tuple exclusion, the declared endpoint/first-error/field matrix,
+  typed C ABI, local documentation/header/route inventory, Float refusal, paired
+  names, matrix cases and batch reversal now have executed evidence above. These
+  repository-local gaps are closed to the scope stated in the table. The remaining
+  portions are not excused by missing external sources:
+  - **Tolerance reconciliation remains open (D2.1–D2.19, D4, D7.2).** The assertion
+    auditor preserves actual expressions and rejects widening; actual extension rows
+    use their own bounds. A fresh point's borrowed/intersected k and an unexplained
+    operation-count budget still do not prove its own forward error. Each original
+    identity needs its own independently justified propagation over the stated grid.
+    D4.15 has no numerical acceptance threshold in the spec. See `bounds.md`.
+  - **Generated Richardson data/spec conflict remains open (D2.22/D7.2).**
+    `mw-test tests/sverif.rs --full
+    bounds::richardson_zero_data_conflicts_with_positive_result_spec --
+    --ignored --exact` exits **101**: the one selected test fails with `NoValue`.
+    Both mixed-convection data files declare `(gr=0,re=1)` equal to zero, while the
+    positive-result spec requires NoValue. No numerical error/bound ratio exists.
+    The ignore names F1 and is not counted as a pass; no data is hand-edited here.
+  - **Pure-Go exact parity remains open (D5.3/D5.9/D5.12/D5.14/D5.16).**
+    `nice -n 10 go run -C go ./cmd/rust-parity
+    ../tests/sverif/generated/rust_parity.tsv` exits **1**:
+    **18434 exact differences, including 1794 error/flag differences**.
+    This supersedes the earlier generated 18252/1788 counts after R5 endpoint fixes.
+    `python3 -I tools/sverif/go_report.py` reproduces the failure and refreshes
+    `parity.md`; its exit 0 means the failure report was generated, not parity passed.
+    For example, negative inclined gravity is valid in Rust but rejected in Go.
+    Go audit tests passing cannot close this strict comparison.
+  - **Remaining semantic/coverage audit stays open.** D2.23's universal arithmetic
+    requirement is not proved by three regressions or a reference rounding policy.
+    D2.34 needs independent derivatives beyond the mapped rows. C panic/unknown
+    injection, complete gradients/covariance-error coverage and binding folders beyond
+    the audited corpus remain unproved. Exact equality on supplied inputs is not an
+    exhaustive reachable-error proof. API absences are exclusions, not defects.
+- **F1 evidence limits — grade B, open.** D1.24 lacks a supplied upstream function
+  list; D2.21 lacks ht and fresh route X values. The external-origin, coefficient-table,
+  range and locator portions of D2.22/D6.4/D6.6 lack permitted source evidence.
+  No local replay can close them. Only a permitted public academic paper, government
+  publication or licence-compatible work, entered under the provenance rules, can
+  supply that evidence. Paid standards and incompatible-licence code cannot be used.
+  No source, number or locator is invented and no external input request is needed
+  to record these explicitly assigned limits.
+- **F2 — closed for the reported Dittus-Boelter precision defect.**
+  S `dittus_boelter_f32_rounds_once` passes with zero ignore; annular-fin and Zuber
+  round-once probes also pass. Universal D2.23 compliance remains separate under F1.
+- **F3 — closed for missing precision paragraphs.**
+  S `every_public_function_has_a_precision_paragraph` and D documentation/negative
+  controls pass. The generated arithmetic inventory is current; semantic scope is
+  bounded above and unread source accuracy is not certified.
+- **F4 — closed for stale present-scope wording.** PLAN.md:62–76 names fin,
+  phase-change, ducts, rough tubes, liquid metals, mixed convection, batch,
+  uncertainty and bindings as present; it names the remaining exclusions separately.
+  D1.25/D1.32 consumers and D local inventory pass. External upstream differences
+  remain a limit, rather than a reason to reopen this wording defect.
+- **F5 — closed for film first-error order.** S
+  `film_functions_name_x_before_delta_t`, `first_invalid_argument_is_reported_first`
+  and `film_valid_results_keep_their_bits` pass in both types; E's field/order matrix
+  and G's `TestFilmArgumentOrder` pass. No validation-order code is changed here.
+
+The lowest grade of open findings is **B** (F1, including its evidence limits).
+D7.7 and acceptance criterion 3 require the factory merge gate. The worker rule
+prohibits that command here; neither a gate pass nor GATE GREEN is claimed.
+
+SVERIF: B 2027-01-01 de30ba3ae459a6bbc96c23d639e1d5d309b5117c
