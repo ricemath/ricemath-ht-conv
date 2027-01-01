@@ -516,6 +516,39 @@ fn limit_warning<const N: usize>(
 type AnalyseFn<'a, const N: usize> =
     dyn Fn(&[f64; N], &[[f64; N]; N]) -> Result<Analysis<N>, Error> + 'a;
 
+/// Picks the gradient with the largest standard deviation. Returns its index and the deviation.
+/// A non-finite gradient, or a NaN sum, is an `Unavailable` error.
+fn scan_gradients<const N: usize>(
+    an: &Analysis<N>,
+    names: &[&'static str; N],
+    sd: &[f64; N],
+    cov: &[[f64; N]; N],
+    strict: bool,
+    exact: bool,
+) -> Result<(usize, f64), UncertainError> {
+    let unavailable = |reason| UncertainError::Unavailable(Unavailable { reason });
+    let mut best = 0;
+    let mut u = -1.0;
+    for (k, g) in an.grads.iter().enumerate().take(an.count) {
+        for i in 0..N {
+            if !g[i].is_finite() && (strict || sd[i] > 0.0) {
+                return Err(unavailable(slope_reason(names[i])));
+            }
+        }
+        let s = if exact { 0.0 } else { std_of_sum(g, cov) };
+        if s.is_nan() {
+            return Err(unavailable(
+                "the uncertainty sum is not finite at this input",
+            ));
+        }
+        if s > u {
+            u = s;
+            best = k;
+        }
+    }
+    Ok((best, u))
+}
+
 /// The shared work of every `_u` and `_propagate` function. `strict` is the `_propagate`
 /// rule: every derivative must be finite, also of an exact input.
 pub(crate) fn engine<T: Float, const N: usize>(
