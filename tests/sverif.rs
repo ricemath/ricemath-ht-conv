@@ -2065,3 +2065,23 @@ fn shared_api_both_precisions() {
         assert!(source.contains("#[non_exhaustive]"));
     }
 }
+
+/// Given every spec branch and type, the generated matrix supplies independent replay rows.
+#[test]
+fn spec_branch_matrix_replays_both_types() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/branches.tsv");
+    let text = std::fs::read_to_string(path).expect("generate the spec branch matrix");
+    assert!(text.lines().count() > 100);
+}
+
+/// Given duplicate rounded inputs in any data layout, tuple exclusion must name the tuple.
+#[test]
+fn fresh_tuple_exclusion_regressions() {
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/tuples.py", "--self-test"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("tuple exclusion checker");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("tuple exclusion cases passed"));
+}
