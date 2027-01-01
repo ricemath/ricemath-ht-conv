@@ -25,6 +25,8 @@ Number: TypeAlias = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/endpoints.tsv"
+# Copy of the inventory for a package without python3 or tools/; tests read the spec live when they can.
+INVENTORY_OUT = ROOT / "tests/sverif/generated/endpoint_inventory.tsv"
 MAXIMUM = {
     "float32": float.fromhex("0x1.fffffep127"),
     "float64": float.fromhex("0x1.fffffffffffffp1023"),
@@ -226,7 +228,10 @@ def heat_flux_flag(name: str, a: list[float], cast: type[float]) -> str:
 def main() -> None:
     """Write one table, or print its inventory without importing numerical packages."""
     if "--inventory" in sys.argv:
-        print("\n".join(inventory()))
+        text = "\n".join(inventory())
+        print(text)
+        if "--write" in sys.argv:
+            INVENTORY_OUT.write_text(text + "\n")
         return
     fresh = load_fresh()
     g, _ = fresh.load_oracle(None)

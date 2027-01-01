@@ -25,17 +25,19 @@ fn table() -> String {
 
 fn requirements() -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let output = std::process::Command::new("python3")
+    // With python3 and the tools the spec files are read live. The crates.io package has
+    // neither, so it reads the committed copy of the same inventory.
+    let live = std::process::Command::new("python3")
         .args(["-I", "tools/sverif/endpoints.py", "--inventory"])
         .current_dir(root)
         .output()
-        .expect("endpoint inventory");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    String::from_utf8(output.stdout).unwrap()
+        .ok()
+        .filter(|output| output.status.success());
+    match live {
+        Some(output) => String::from_utf8(output.stdout).unwrap(),
+        None => std::fs::read_to_string(root.join("tests/sverif/generated/endpoint_inventory.tsv"))
+            .expect("committed endpoint inventory"),
+    }
 }
 
 fn missing(text: &str, inventory: &str) -> Vec<String> {
