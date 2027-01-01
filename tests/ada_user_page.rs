@@ -175,6 +175,49 @@ fn generated_pages_are_current() {
     assert!(Path::new(&format!("{ROOT}/docs/pages")).is_dir());
 }
 
+/// Given explicit uncertainty forms, when pages are checked, then both suffixes need
+/// links beside the plain function, while orphan forms remain standalone functions.
+#[cfg(unix)]
+#[test]
+fn explicit_uncertainty_forms_need_links_beside_the_plain_function() {
+    let script = r#"
+import pathlib, runpy
+checker = runpy.run_path('tools/check_pages.py')
+check = checker['check_measured_forms']
+public = {'extra', 'extra_u', 'extra_propagate', 'orphan_u', 'orphan_propagate'}
+forms = {'extra_u', 'extra_propagate'}
+linked = '### extra\n`extra_u` and `extra_propagate`\n'
+assert check(linked, public) == (forms, [])
+for form in sorted(forms):
+    missing = linked.replace(f'`{form}`', '')
+    found, faults = check(missing, public)
+    assert found == forms, found
+    assert len(faults) == 1 and form in faults[0], faults
+    misplaced = missing + f'### other\n`{form}`\n'
+    assert check(misplaced, public) == (forms, faults)
+remaining = sorted(public - forms)
+faults = checker['check_coverage']('Not in this language: extra.', 'l.md', remaining, {})
+assert len(faults) == 2 and all('orphan_' in fault for fault in faults), faults
+root = pathlib.Path.cwd()
+source = (root / 'src/phase_change.rs').read_text()
+names = set(checker['re'].findall(r'(?m)^pub fn (\w+)', source))
+found, faults = check((root / 'docs/pages/functions.md').read_text(), names)
+assert len([name for name in found if name.endswith('_propagate')]) == 9, found
+assert not faults, faults
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(ROOT)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 /// Given docs/uncertainty-scope.md and the coverage check, when compared, then the page lists
 /// the same count as the check and CHANGELOG.md has an Ada entry for it.
 #[cfg(unix)]
