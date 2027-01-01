@@ -303,7 +303,7 @@ internal static class Program
     private static void UncertainReplay()
     {
         int rows = 0;
-        foreach (string line in File.ReadLines(Path.Combine(Root, "tests", "data", "uncertain_reference.tsv")).Skip(1))
+        foreach (string line in File.ReadLines(Path.Combine(Root, "tests", "data", "uncertain_reference.tsv")).Skip(2))
         {
             string[] c = line.Split('\t');
             string[] parts = c[0].Split(':');

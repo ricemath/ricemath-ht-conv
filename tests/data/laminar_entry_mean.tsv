@@ -1,4 +1,4 @@
-# generator=gen_laminar_entry_mean.py python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=60 bound=|y-o|<=k*eps*scale
+# generator=tools/oracle/gen_laminar_entry_mean.py version=1 python=3.14.4 mpmath=1.4.1 numpy=2.5.5 ht=1.2.0 date=2026-12-01 precision=60 bound=|y-o|<=k*eps*scale
 function	re	pr	d_over_l	o	o_dec	x	plaus	k	error	range
 vdi_laminar_mean_nusselt_t	1	0.7	0.0001	3.6622091755645325	3.66220917556453244612956747982200920582	3.6622091755645325	3.6570034941461049	64	-	-
 vdi_laminar_mean_nusselt_t	1	0.7	0.001	3.664239430172497	3.664239430172496840961905367191996866547	3.6642394301724965	3.6570364580495207	64	-	-

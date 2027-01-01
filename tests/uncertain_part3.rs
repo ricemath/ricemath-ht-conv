@@ -85,7 +85,7 @@ table! {
 fn reference_replay_bits_and_exact() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
-    for line in text.lines().skip(1) {
+    for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         if !NAMES.contains(&c[0]) {
             continue;

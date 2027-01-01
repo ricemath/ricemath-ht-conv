@@ -114,8 +114,9 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// Validity: `10 <= re <= 2e6`, `0.7 <= pr <= 500`, and aligned `st_over_sl >= 0.7`;
 /// extrapolations are flagged. Do not use approach velocity to form `re`; get its multiplier
 /// from [`tube_bank_max_velocity_ratio`].
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -129,6 +130,7 @@ const STAGGERED_ROWS: [(u32, f64); 10] = [
 /// let nu = zukauskas_tube_bank_nusselt(TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -204,8 +206,9 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
 /// Choose aligned or staggered `layout`; `rows` is an integer count of at least 1.
 /// Intermediate counts use linear interpolation in the module's row table.
 /// The factor is 1 for `rows >= 20`; there is no validity-range flag or characteristic length.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -219,6 +222,7 @@ fn staggered_mid_c<T: Float>(st_over_sl: T) -> T {
 /// let correction = zukauskas_row_correction::<f64>(TubeLayout::Aligned, 1).unwrap();
 /// assert_eq!(correction.value, 0.70);
 /// assert!(nu.value * correction.value < nu.value);
+/// println!("{:?}", correction);
 /// ```
 ///
 /// # See also
@@ -280,8 +284,9 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 /// For staggered tubes, `S_D/D = sqrt((S_L/D)^2 + (S_T/(2D))^2) > 1` is also required;
 /// touching or overlapping diagonal tubes are rejected. Keep pitch and diameter units consistent.
 /// The output is `V_max/V`; there is no validity range.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -297,6 +302,7 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
 /// let ratio = tube_bank_max_velocity_ratio(TubeLayout::Aligned, 2.0_f64, 2.0).unwrap();
 /// assert_eq!(ratio.value, 2.0);
 /// assert!(ratio.in_range());
+/// println!("{:?}", ratio);
 /// ```
 ///
 /// # See also
@@ -491,7 +497,8 @@ macro_rules! bank_forms {
     /// let st = Measured::exact(1.5_f64);
     /// let nu = zukauskas_tube_bank_nusselt_u(TubeLayout::Aligned, re, pr, pw, st).unwrap();
     /// assert!(nu.std_dev > 0.0);
-    /// ```
+    /// println!("{:?}", nu);
+/// ```
     ///
     /// # See also
     ///
@@ -540,7 +547,8 @@ macro_rules! bank_forms {
     /// .unwrap();
     /// assert_eq!(p.output.std_dev, 0.0);
     /// assert!(p.gradient[0] > 0.0);
-    /// ```
+    /// println!("{:?}", p);
+/// ```
     ///
     /// # See also
     ///
@@ -646,6 +654,7 @@ macro_rules! velocity_forms {
         /// let sl = Measured::new(2.0_f64, 0.01).unwrap();
         /// let r = tube_bank_max_velocity_ratio_u(TubeLayout::Aligned, st, sl).unwrap();
         /// assert!(r.std_dev > 0.0);
+        /// println!("{:?}", r);
         /// ```
         ///
         /// # See also
@@ -683,6 +692,7 @@ macro_rules! velocity_forms {
         ///     .unwrap();
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] < 0.0);
+        /// println!("{:?}", p);
         /// ```
         ///
         /// # See also

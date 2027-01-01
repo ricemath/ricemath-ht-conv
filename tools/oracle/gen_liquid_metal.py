@@ -67,12 +67,17 @@ def write_file(path: pathlib.Path, *, single: bool, date: str) -> int:
     """Write one fixture file and return its number of rows."""
     eps = "2^-23" if single else "2^-52"
     lines = [
-        (f"# generator: tools/oracle/gen_liquid_metal.py {GENERATOR_VERSION}; "
-         f"python {sys.version.split()[0]}; decimal at {PREC} digits; date {date}"),
+        (
+            f"# generator: tools/oracle/gen_liquid_metal.py version {GENERATOR_VERSION}; "
+            f"python {sys.version.split()[0]}; precision={PREC} decimal digits; "
+            f"mpmath=unused; numpy=unused; ht=unused; date {date}"
+        ),
         "# file: " + ("f32" if single else "f64") + " values of the three liquid-metal "
         "correlations",
-        (f"# bound: |y - o| <= 16 * eps * |o|, eps = {eps}; f32 inputs are rounded to "
-         "binary32 and the oracle is computed at the rounded input"),
+        (
+            f"# bound: |y - o| <= 16 * eps * |o|, eps = {eps}; f32 inputs are rounded to "
+            "binary32 and the oracle is computed at the rounded input"
+        ),
         "# range: in (inside 100 <= pe <= 1e4) or pe (the first input outside the range)",
         "# columns: function variant a1 o range error",
         "# error: '-' (a value) or InvalidInput:pe",
@@ -83,9 +88,7 @@ def write_file(path: pathlib.Path, *, single: bool, date: str) -> int:
         for pe in pes:
             o = oracle(c0, c1, n, pe)
             inside = LO <= pe <= HI
-            lines.append(
-                f"{name}\t-\t{pe!r}\t{o:.30E}\t{'in' if inside else 'pe'}\t-"
-            )
+            lines.append(f"{name}\t-\t{pe!r}\t{o:.30E}\t{'in' if inside else 'pe'}\t-")
             rows += 1
         for bad in (-1.0, math.nan, math.inf):
             lines.append(f"{name}\t-\t{bad!r}\t-\t-\tInvalidInput:pe")

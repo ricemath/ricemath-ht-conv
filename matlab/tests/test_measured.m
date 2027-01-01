@@ -41,7 +41,7 @@ end
 %!  file = fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
 %!  lines = strsplit(fileread(file), "\n");
 %!  rows = {};
-%!  for k = 2:numel(lines)
+%!  for k = 3:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
 %!    if numel(f) == 4
 %!      rows(end + 1, :) = {f{1}, str2double(strsplit(f{2}, ',')), str2double(strsplit(f{4}, ','))};
