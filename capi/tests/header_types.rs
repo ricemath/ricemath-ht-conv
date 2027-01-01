@@ -81,6 +81,33 @@ fn c_test_compiles_with_the_headers() -> Result<(), String> {
     }
 }
 
+/// The generated pointer checks must stay within the gate's function size limits.
+#[test]
+fn c_test_passes_clang_tidy() -> Result<(), String> {
+    let out = Command::new("clang-tidy")
+        .current_dir(root())
+        .args([
+            "--config-file=tools/lint/clang-tidy.yaml",
+            "--quiet",
+            "capi/tests/header_types.c",
+            "--",
+            "-std=c99",
+            "-I",
+            "capi/include",
+        ])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ))
+    }
+}
+
 /// The gate lints every C source as C99 without test-specific preprocessor definitions.
 #[test]
 fn c_test_passes_c99_lint_without_defines() -> Result<(), String> {
