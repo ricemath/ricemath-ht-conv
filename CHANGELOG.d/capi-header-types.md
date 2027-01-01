@@ -1,0 +1,1 @@
+- The C library has a typed header test: each function of the three headers is assigned to a pointer of its exact type, each struct is checked for size, alignment and field offsets, each constant and the version are compared, and a tool makes the pointer lines and a test fails when a function has none.

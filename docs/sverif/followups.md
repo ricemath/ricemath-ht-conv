@@ -53,8 +53,14 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `bounds::richardson_zero_data_conflicts_with_positive_result_spec` still fails
   explicitly. Generated data/generator repair is outside this task's file list;
   no tolerance was widened. Details and the propagation derivation: `bounds.md`.
-- Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
-  names, counts, version and kind constants; it does not compile every header signature.
+- repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
+  assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
+  made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
+  struct, each `RM_HTCONV_` constant and the version; shown by
+  `cargo test -p ricemath-ht-conv-capi --test header_types` and the gate step
+  `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
+  `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
+  and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
 - D5.1-D5.16 C/Go/cgo parity infrastructure repaired in part: the shared direct-Rust
   corpus and C consumer pass `mw-test capi/tests/parity.rs --full -p
   ricemath-ht-conv-capi`; offered cgo functions pass `go test -C go -p 2 -tags
