@@ -2,3 +2,4 @@ Continue the existing endpoint verification implementation and resolve retained 
 Read the repository plan and verification findings before changing code.
 Reproduce failures with focused tests, preserve exact endpoint assertions, and update evidence.
 The full gate is reserved for merge testing; use focused mw-test commands in this run.
+Read D3 criteria and existing endpoint replay/inventory; mw-test default runner incorrectly passes pytest collection options to cargo. Investigating focused Rust invocation and the obsolete zero-angle warning expectation.
