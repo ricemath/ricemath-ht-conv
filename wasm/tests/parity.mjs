@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { load } from '../js/htconv.js';
 
+const exclusionDoc = await readFile(new URL('../../docs/sverif/parity-wasm-python.md', import.meta.url), 'utf8');
 const module = await WebAssembly.compile(await readFile(process.argv[2]));
 const m = await load(module), e = m.exports;
 const view = new DataView(new ArrayBuffer(8));
@@ -16,6 +17,9 @@ const text = (address, at = 0) => {
     return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
 };
 const corpus = (await readFile(new URL('../../tests/sverif/generated/rust_parity.tsv', import.meta.url), 'utf8')).trim().split('\n').slice(1);
+const signatures = await readFile(new URL('../src/lib.rs', import.meta.url), 'utf8');
+const inputs = new Map([...signatures.matchAll(/\((\d+), c"\w+", \w+, \w+, \[([^\]]*)\]\)/g)]
+    .map(r => [Number(r[1]), r[2].split(', ').filter(a => a.endsWith(': float')).map(a => a.split(':')[0])]));
 const table = await readFile(new URL('../src/uncertain_table.inc', import.meta.url), 'utf8');
 /** function number -> count of real inputs, from the generated numbered table of the uncertain calls. */
 const reals = new Map([...table.matchAll(/\((\d+), \w+, (\d+), \d+, \d+\)/g)].map(r => [Number(r[1]), Number(r[2])]));
@@ -32,10 +36,10 @@ const detail = () => { const d = e.rm_htconv_wasm_detail_ptr(); const field = te
 for (const line of corpus) {
     const [key, ...cases] = line.split('\t');
     const [name, width] = key.split('/');
-    // Excluded surfaces (docs/sverif/parity-surfaces.md): no wasm entry for the constant, the batch
+    // Excluded surfaces (docs/sverif/parity-wasm-python.md): no wasm entry for the constant, the batch
     // calls and the measured `_u` form; the wasm uncertainty call is f64 only and takes no correlation.
     if (name === 'zuber_large_plate_constant' || name.endsWith('_batch') || name.endsWith('_u') ||
-        (name.endsWith('_propagate') && width === '32')) { excluded += cases.length; continue; }
+        (name.endsWith('_propagate') && width === '32')) { assert.ok(exclusionDoc.includes(`\`${name}\``), `undocumented exclusion: ${name}`); excluded += cases.length; continue; }
     const propagate = name.endsWith('_propagate');
     const plain = propagate ? name.slice(0, -'_propagate'.length) : name;
     const index = m.functionNames.indexOf(plain);
@@ -58,7 +62,7 @@ for (const line of corpus) {
                 code = e.rm_htconv_wasm_call_u(index);
                 if (code === 0) {
                     const out = new Float64Array(e.memory.buffer, e.rm_htconv_wasm_result_ptr(), e.rm_htconv_wasm_result_len());
-                    got = { v: bits64(out[0]), s: bits64(out[1]), flag: (out[2] & 255) === 1 ? 'near_limit' : '' };
+                    got = { v: bits64(out[0]), s: bits64(out[1]), flag: (out[2] & 255) === 1 ? `near_limit:${inputs.get(index)?.[(out[2] >> 8) - 1]}` : '' };
                 }
             } else {
                 put(e.rm_htconv_wasm_args(list.length), list);
@@ -75,10 +79,11 @@ for (const line of corpus) {
             if (code === 0) {
                 assert.equal(got.v, valueBits, 'value bits');
                 assert.equal(got.s, propagate ? secondBits : '0', 'deviation bits');
-                const expectedFlag = propagate ? (note.startsWith('near_limit') ? 'near_limit' : '') : flagOf(note);
+                const expectedFlag = propagate ? note : flagOf(note);
                 assert.equal(got.flag, expectedFlag, 'flag');
             } else {
                 assert.equal(detail(), reason, 'error detail');
+                if (propagate && note.startsWith('arg:')) assert.equal(`arg:${inputs.get(index)?.[(code >> 8) - 1]}`, note, 'error input');
             }
             compared++;
         } catch (error) { differences.push(`${key} case ${row}: ${error.message}`); }
