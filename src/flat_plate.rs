@@ -88,6 +88,7 @@ use crate::uncertain::uncertain_smooth;
 ///     let nu = flat_plate_laminar_local_nusselt(1e5_f64, 0.7)?;
 ///     assert!((nu.value - 93.22).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -142,6 +143,7 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
 ///     let nu = flat_plate_laminar_average_nusselt(1e5_f64, 0.7)?;
 ///     assert!((nu.value - 186.44).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -195,6 +197,7 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 ///     let nu = flat_plate_turbulent_local_nusselt(1e6_f64, 0.7)?;
 ///     assert!((nu.value - 1658.28).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -253,6 +256,7 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 ///     let nu = flat_plate_mixed_average_nusselt(1e6_f64, 0.7, 5e5)?;
 ///     assert!((nu.value - 1299.20).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -316,6 +320,7 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(
 ///     let nu = churchill_ozoe_flat_plate_local_nusselt(1e5_f64, 0.7)?;
 ///     assert!((nu.value - 91.54).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -531,7 +536,9 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
 /// ```
 /// use ricemath_ht_conv::flat_plate::unheated_start_laminar_factor;
 ///
-/// assert_eq!(unheated_start_laminar_factor(0.0_f64), Ok(1.0));
+/// let factor = unheated_start_laminar_factor(0.0_f64);
+/// println!("{factor:?}");
+/// assert_eq!(factor, Ok(1.0));
 /// ```
 ///
 /// # See also
@@ -570,7 +577,9 @@ pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error>
 /// ```
 /// use ricemath_ht_conv::flat_plate::unheated_start_turbulent_factor;
 ///
-/// assert_eq!(unheated_start_turbulent_factor(0.0_f64), Ok(1.0));
+/// let factor = unheated_start_turbulent_factor(0.0_f64);
+/// println!("{factor:?}");
+/// assert_eq!(factor, Ok(1.0));
 /// ```
 ///
 /// # See also

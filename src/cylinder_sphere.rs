@@ -85,6 +85,7 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 ///     let nu = churchill_bernstein_cylinder_nusselt(1e4_f64, 0.7)?;
 ///     assert!((nu.value - 53.33).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -147,6 +148,7 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
 ///     let nu = zukauskas_cylinder_nusselt(1e4_f64, 0.7, 0.7)?;
 ///     assert!((nu.value - 57.23).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -219,6 +221,7 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
 ///     let nu = whitaker_sphere_nusselt(1e4_f64, 0.71, 1.0)?;
 ///     assert!((nu.value - 61.16).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -269,7 +272,9 @@ pub fn whitaker_sphere_nusselt<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_ht_conv::cylinder_sphere::fand_cylinder_nusselt;
-/// assert!(fand_cylinder_nusselt(1e4_f64, 7.0).unwrap().in_range());
+/// let nu = fand_cylinder_nusselt(1e4_f64, 7.0).unwrap();
+/// println!("{:?}", nu.value);
+/// assert!(nu.in_range());
 /// ```
 /// # See also
 /// [`perkins_leppert_cylinder_nusselt`] for a viscosity correction.
@@ -306,7 +311,9 @@ pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Erro
 /// # Examples
 /// ```
 /// use ricemath_ht_conv::cylinder_sphere::perkins_leppert_cylinder_nusselt;
-/// assert!(perkins_leppert_cylinder_nusselt(1e4_f32, 7.0, 1.5).unwrap().in_range());
+/// let nu = perkins_leppert_cylinder_nusselt(1e4_f32, 7.0, 1.5).unwrap();
+/// println!("{:?}", nu.value);
+/// assert!(nu.in_range());
 /// ```
 /// # See also
 /// [`whitaker_sphere_nusselt`] uses the same viscosity ratio for a sphere.

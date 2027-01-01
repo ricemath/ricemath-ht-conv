@@ -85,6 +85,7 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 ///     let nu = hollands_horizontal_enclosure_nusselt(1e4_f64)?;
 ///     assert!((nu.value - 2.391).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -141,6 +142,7 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 ///     let nu = globe_dropkin_horizontal_enclosure_nusselt(1e6_f64, 7.0)?;
 ///     assert!((nu.value - 7.969).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -197,6 +199,7 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 ///     let nu = catton_vertical_enclosure_nusselt(1e6_f64, 0.7, 5.0)?;
 ///     assert!((nu.value - 6.563).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -264,6 +267,7 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 ///     let nu = macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 7.0, 20.0)?;
 ///     assert!((nu.value - 5.535).abs() < 1e-3);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```

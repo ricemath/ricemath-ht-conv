@@ -72,6 +72,7 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 ///     let nu = horizontal_plate_upper_hot_nusselt(1e8_f64)?;
 ///     assert!((nu.value - 69.62).abs() < 0.01);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
@@ -128,6 +129,7 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 ///     let nu = horizontal_plate_lower_hot_nusselt(1e8_f64)?;
 ///     assert!((nu.value - 27.0).abs() < 1e-12);
 ///     assert!(nu.in_range());
+///     println!("{:?}", nu.value);
 ///     Ok(())
 /// }
 /// ```
