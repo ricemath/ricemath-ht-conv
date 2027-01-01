@@ -60,6 +60,7 @@ use crate::uncertain::{
 /// let nu = dittus_boelter_nusselt(1e5_f64, 1.0, HeatFlow::ToFluid).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -125,6 +126,7 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// let nu = gnielinski_nusselt(9000.0_f64, 1.0, 0.04).unwrap();
 /// assert_eq!(nu.value, 40.0);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -187,6 +189,7 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 /// assert!(fd.in_range());
 /// let nu = gnielinski_nusselt(1e5_f64, 1.0, fd.value).unwrap();
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -235,6 +238,7 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// let fd = haaland_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// println!("{:?}", fd);
 /// ```
 ///
 /// # See also
@@ -284,6 +288,7 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 /// let fd = swamee_jain_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// println!("{:?}", fd);
 /// ```
 ///
 /// # See also
@@ -336,6 +341,7 @@ pub fn swamee_jain_friction_factor<T: Float>(
 /// let fd = colebrook_friction_factor(1e5_f64, 0.001).unwrap();
 /// assert!(fd.in_range());
 /// assert!(fd.value > 0.0 && fd.value < 0.1);
+/// println!("{:?}", fd);
 /// ```
 ///
 /// # See also
@@ -446,7 +452,8 @@ macro_rules! dittus_boelter_forms {
         /// let pr = Measured::new(4.0_f64, 0.1).unwrap();
         /// let nu = dittus_boelter_nusselt_u(re, pr, HeatFlow::ToFluid).unwrap();
         /// assert!(nu.std_dev > 0.0);
-        /// ```
+        /// println!("{:?}", nu);
+/// ```
         ///
         /// # See also
         ///
@@ -483,7 +490,8 @@ macro_rules! dittus_boelter_forms {
         ///     .unwrap();
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] > 0.0);
-        /// ```
+        /// println!("{:?}", p);
+/// ```
         ///
         /// # See also
         ///

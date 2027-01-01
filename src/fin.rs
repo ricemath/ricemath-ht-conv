@@ -82,6 +82,7 @@ fn efficiency<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error> {
 /// use ricemath_ht_conv::fin::straight_fin_efficiency_adiabatic_tip;
 /// let eta = straight_fin_efficiency_adiabatic_tip(1.0_f64).unwrap();
 /// assert!(eta.value > 0.76 && eta.value < 0.77);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -123,6 +124,7 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 /// use ricemath_ht_conv::fin::straight_fin_efficiency_convective_tip;
 /// let eta = straight_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 /// assert!(eta.value > 0.72 && eta.value < 0.74);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -164,6 +166,7 @@ pub fn straight_fin_efficiency_convective_tip<T: Float>(
 /// use ricemath_ht_conv::fin::pin_fin_efficiency_adiabatic_tip;
 /// let eta = pin_fin_efficiency_adiabatic_tip(1.0_f32).unwrap();
 /// assert!(eta.value > 0.76 && eta.value < 0.77);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -203,6 +206,7 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 /// use ricemath_ht_conv::fin::pin_fin_efficiency_convective_tip;
 /// let eta = pin_fin_efficiency_convective_tip(1.0_f64, 0.1).unwrap();
 /// assert!(eta.value > 0.72 && eta.value < 0.74);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -246,6 +250,7 @@ pub fn pin_fin_efficiency_convective_tip<T: Float>(
 /// use ricemath_ht_conv::fin::corrected_fin_length;
 /// let length = corrected_fin_length(0.02_f64, 0.001).unwrap();
 /// assert!((length.value - 0.021).abs() < 1e-15);
+/// println!("{:?}", length);
 /// ```
 ///
 /// # See also
@@ -303,6 +308,7 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 /// use ricemath_ht_conv::fin::overall_surface_efficiency;
 /// let eta = overall_surface_efficiency(0.8_f64, 0.75, 1.0).unwrap();
 /// assert!((eta.value - 0.85).abs() < 1e-15);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -360,6 +366,7 @@ pub fn overall_surface_efficiency<T: Float>(
 /// use ricemath_ht_conv::fin::annular_fin_efficiency_adiabatic_tip;
 /// let eta = annular_fin_efficiency_adiabatic_tip(1.0_f64, 2.0).unwrap();
 /// assert!(eta.value > 0.6 && eta.value < 0.8);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also
@@ -403,6 +410,7 @@ pub fn annular_fin_efficiency_adiabatic_tip<T: Float>(
 /// use ricemath_ht_conv::fin::annular_fin_efficiency_convective_tip;
 /// let eta = annular_fin_efficiency_convective_tip(1.0_f64, 2.0, 0.1).unwrap();
 /// assert!(eta.value > 0.5 && eta.value < 0.8);
+/// println!("{:?}", eta);
 /// ```
 ///
 /// # See also

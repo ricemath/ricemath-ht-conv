@@ -345,6 +345,7 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(
 /// use ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt;
 /// let nu = sanitjai_goldstein_cylinder_nusselt(1e5_f64, 0.7).unwrap();
 /// assert_eq!(nu.out_of_range, Some("re"));
+/// println!("{:?}", nu);
 /// ```
 /// # See also
 /// [`fand_cylinder_nusselt`] for another cylinder cross-flow form.

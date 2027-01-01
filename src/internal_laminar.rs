@@ -78,6 +78,7 @@ use crate::uncertain::{Analysis, near, seed, uncertain_fn, uncertain_smooth};
 /// let nu = hausen_nusselt(1000.0_f64, 1.0, 0.0).unwrap();
 /// assert_eq!(nu.value, 3.66);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -130,6 +131,7 @@ pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>
 /// let nu = sieder_tate_laminar_nusselt(1000.0_f64, 1.0, 0.008, 1.0).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -190,6 +192,7 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
 /// let nu = vdi_laminar_mean_nusselt_t(1000.0_f64, 7.0, 1.0 / 14.0).unwrap();
 /// assert!((nu.value - 14.579).abs() < 1e-3);
 /// assert!(nu.in_range());
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -246,6 +249,7 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 /// use ricemath_ht_conv::internal_laminar::shah_entry_mean_nusselt_t;
 /// let nu = shah_entry_mean_nusselt_t(1000.0_f64, 7.0, 0.0).unwrap();
 /// assert_eq!(nu.value, 3.657);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -300,6 +304,7 @@ pub fn shah_entry_mean_nusselt_t<T: Float>(
 /// let nu = shah_london_rectangular_nusselt_t(1.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -352,6 +357,7 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
 /// let nu = shah_london_rectangular_nusselt_h1(1.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -405,6 +411,7 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
 /// // A square duct has a hydraulic diameter equal to its side.
 /// let d = rectangular_hydraulic_diameter(2.0_f64, 2.0).unwrap();
 /// assert!((d - 2.0).abs() < 1e-12);
+/// println!("{:?}", d);
 /// ```
 ///
 /// # See also

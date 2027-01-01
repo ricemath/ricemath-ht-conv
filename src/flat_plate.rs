@@ -366,6 +366,7 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
 /// assert!((nu.value - 127.2).abs() < 0.1);
 /// assert!(nu.in_range());
 /// # Ok::<(), ricemath_ht_conv::Error>(())
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -419,6 +420,7 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
 /// assert!((nu.value - 1725.4).abs() < 0.5);
 /// assert!(nu.in_range());
 /// # Ok::<(), ricemath_ht_conv::Error>(())
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -471,6 +473,7 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
 /// assert!(nu.value > 100.0 && nu.value < 140.0);
 /// assert!(nu.in_range());
 /// # Ok::<(), ricemath_ht_conv::Error>(())
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also

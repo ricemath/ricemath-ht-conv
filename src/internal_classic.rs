@@ -55,6 +55,7 @@ use crate::uncertain::uncertain_smooth;
 /// let nu = sieder_tate_turbulent_nusselt(1e5_f64, 1.0, 1.0).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -110,6 +111,7 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
 /// let nu = colburn_nusselt(1e5_f64, 1.0).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -162,6 +164,7 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
 /// let nu = petukhov_nusselt(1e5_f64, 1.0, fd.value).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -216,6 +219,7 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 /// let nu = seban_shimazaki_nusselt(1000.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -259,6 +263,7 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// let nu = skupinski_nusselt(1000.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -302,6 +307,7 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// let nu = lyon_nusselt(1000.0_f64).unwrap();
 /// assert!(nu.in_range());
 /// assert!(nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also

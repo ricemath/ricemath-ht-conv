@@ -115,6 +115,7 @@ fn rohsenow_factor<T: Float>(f: &Saturation<T>, g: T, csf: T, n: T) -> Result<(T
 /// };
 /// let q = rohsenow_heat_flux(&water, 9.81, 0.013, 1.0, 10.0).unwrap();
 /// assert!(q.value > 1.0e5 && q.value < 1.0e7);
+/// println!("{:?}", q);
 /// ```
 ///
 /// # See also
@@ -168,6 +169,7 @@ pub fn rohsenow_heat_flux<T: Float>(
 /// };
 /// let dt = rohsenow_excess_temperature(&water, 9.81, 0.013, 1.0, 5.0e5).unwrap();
 /// assert!(dt.value > 1.0 && dt.value < 50.0);
+/// println!("{:?}", dt);
 /// ```
 ///
 /// # See also
@@ -208,6 +210,7 @@ pub fn rohsenow_excess_temperature<T: Float>(
 /// ```
 /// let c = ricemath_ht_conv::phase_change::zuber_large_plate_constant::<f64>();
 /// assert!((c - 0.1309).abs() < 1.0e-4);
+/// println!("{:?}", c);
 /// ```
 ///
 /// # See also
@@ -252,6 +255,7 @@ pub fn zuber_large_plate_constant<T: Float>() -> T {
 /// };
 /// let q = zuber_critical_heat_flux(&water, 9.81, zuber_large_plate_constant()).unwrap();
 /// assert!(q.value > 5.0e5 && q.value < 5.0e6);
+/// println!("{:?}", q);
 /// ```
 ///
 /// # See also
@@ -300,6 +304,7 @@ pub fn zuber_critical_heat_flux<T: Float>(
 /// use ricemath_ht_conv::phase_change::inclined_plate_gravity;
 /// let g = inclined_plate_gravity(9.81_f64, 0.0).unwrap();
 /// assert_eq!(g.value, 9.81);
+/// println!("{:?}", g);
 /// ```
 ///
 /// # See also
@@ -374,6 +379,7 @@ fn film_scale<T: Float>(
 /// };
 /// let d = nusselt_film_thickness(&water, 9.81, 0.5, 10.0).unwrap();
 /// assert!(d.value > 1.0e-5 && d.value < 1.0e-3);
+/// println!("{:?}", d);
 /// ```
 ///
 /// # See also
@@ -422,6 +428,7 @@ pub fn nusselt_film_thickness<T: Float>(
 /// };
 /// let h = nusselt_film_local_coefficient(&water, 9.81, 0.5, 10.0).unwrap();
 /// assert!(h.value > 1.0e3 && h.value < 1.0e5);
+/// println!("{:?}", h);
 /// ```
 ///
 /// # See also
@@ -473,6 +480,7 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 /// };
 /// let h = nusselt_film_condensation_plate(&water, 9.81, 0.2, 5.0).unwrap();
 /// assert!(h.value > 3.0e3 && h.value < 2.0e4);
+/// println!("{:?}", h);
 /// ```
 ///
 /// # See also
@@ -522,6 +530,7 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 /// use ricemath_ht_conv::phase_change::condensate_flow_per_width;
 /// let f = condensate_flow_per_width(6000.0_f64, 5.0, 0.2, 2.257e6).unwrap();
 /// assert!(f.value > 1.0e-3 && f.value < 1.0e-2);
+/// println!("{:?}", f);
 /// ```
 ///
 /// # See also
@@ -568,6 +577,7 @@ pub fn condensate_flow_per_width<T: Float>(
 /// use ricemath_ht_conv::phase_change::film_reynolds_number;
 /// let re = film_reynolds_number(0.005_f64, 2.8e-4).unwrap();
 /// assert!(re.value > 70.0 && !re.in_range());
+/// println!("{:?}", re);
 /// ```
 ///
 /// # See also

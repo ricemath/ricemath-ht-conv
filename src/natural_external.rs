@@ -62,6 +62,7 @@ fn psi<T: Float>(pr: T, a: f64, exponent: f64) -> T {
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 0.825 * 0.825);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -112,6 +113,7 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 0.68);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -164,6 +166,7 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 0.60 * 0.60);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -217,6 +220,7 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
 /// assert!(nu.in_range());
 /// // Positive buoyancy raises Nu above the zero-Rayleigh limit.
 /// assert!(nu.value > 2.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -267,6 +271,7 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 /// assert!(nu.in_range());
 /// // Assisting buoyancy raises Nu above the forced value.
 /// assert!(nu.value > 10.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -334,6 +339,7 @@ pub fn mixed_convection_nusselt<T: Float>(
 /// let ri = richardson_number(1.0e6_f64, 1.0e3).unwrap();
 /// assert!(ri.in_range());
 /// assert!((ri.value - 1.0).abs() < 1e-12);
+/// println!("{:?}", ri);
 /// ```
 ///
 /// # See also
@@ -382,6 +388,7 @@ pub(crate) fn richardson_lane<T: Float>(gr: T, re: T, ri: T) -> Result<Estimate<
 /// use ricemath_ht_conv::natural_external::popiel_churchill_vertical_cylinder_nusselt;
 /// let nu = popiel_churchill_vertical_cylinder_nusselt(1e6_f64, 0.7, 10.0).unwrap();
 /// assert!(nu.in_range() && nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -441,6 +448,7 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
 /// use ricemath_ht_conv::natural_external::kuehn_goldstein_horizontal_cylinder_nusselt;
 /// let nu = kuehn_goldstein_horizontal_cylinder_nusselt(1e12_f32, 0.7).unwrap();
 /// assert!(nu.in_range() && nu.value.is_finite() && nu.value > 0.0);
+/// println!("{:?}", nu);
 /// ```
 ///
 /// # See also
@@ -602,7 +610,8 @@ macro_rules! mixed_forms {
         /// let ex = Measured::exact(3.0_f64);
         /// let nu = mixed_convection_nusselt_u(nf, nn, ex, true).unwrap();
         /// assert!(nu.std_dev > 0.0);
-        /// ```
+        /// println!("{:?}", nu);
+/// ```
         ///
         /// # See also
         ///
@@ -643,7 +652,8 @@ macro_rules! mixed_forms {
         ///     .unwrap();
         /// assert_eq!(p.output.std_dev, 0.0);
         /// assert!(p.gradient[0] > 0.0);
-        /// ```
+        /// println!("{:?}", p);
+/// ```
         ///
         /// # See also
         ///
