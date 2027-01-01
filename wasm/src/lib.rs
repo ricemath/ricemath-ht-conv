@@ -4,6 +4,7 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_ht_conv_capi::{self as capi, RmHtconvErrorDetail};
 
+mod ratio;
 mod uncertain;
 
 /// A malformed dispatch request; no C function was called.
@@ -145,11 +146,12 @@ table! {
 struct State {
     args: Vec<f64>,
     sds: Vec<f64>,
+    ratios: Vec<i64>,
     results: Vec<f64>,
     detail: RmHtconvErrorDetail,
 }
 std::thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), sds: Vec::new(), results: Vec::new(), detail: zero_detail() }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), sds: Vec::new(), ratios: Vec::new(), results: Vec::new(), detail: zero_detail() }) };
 }
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with_borrow_mut(|s| {
@@ -163,6 +165,26 @@ fn sds_ptr(count: u32) -> *mut f64 {
         s.sds.clear();
         s.sds.resize(usize::try_from(count).unwrap_or(0), 0.0);
         s.sds.as_mut_ptr()
+    })
+}
+fn ratios_ptr(count: u32) -> *mut i64 {
+    STATE.with_borrow_mut(|s| {
+        s.ratios.clear();
+        s.ratios.resize(usize::try_from(count).unwrap_or(0), 0);
+        s.ratios.as_mut_ptr()
+    })
+}
+fn run_ratio(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.results.clear();
+        match ratio::call_ratio(function, &s.ratios, &mut s.detail) {
+            Ok(result) => {
+                s.results.extend(result);
+                s.detail = zero_detail();
+                0
+            }
+            Err(code) => code,
+        }
     })
 }
 fn run_u(function: u32) -> i32 {
@@ -223,6 +245,8 @@ exports! {
     "Runs an f64 call over the argument list.", rm_htconv_wasm_call(function: u32) -> i32, run(function, false);
     "Resizes and zeros the standard deviation list; returns its byte address.", rm_htconv_wasm_sds(count: u32) -> u32, address(sds_ptr(count));
     "Runs an f64 call with one deviation per real input; the result list is value, deviation, note, gradient.", rm_htconv_wasm_call_u(function: u32) -> i32, run_u(function);
+    "Resizes and zeros the ratio list (a numerator and a denominator for each real input); returns its byte address.", rm_htconv_wasm_ratio_args(count: u32) -> u32, address(ratios_ptr(count));
+    "Runs a `_ratio` call over the ratio list; the result list is value and range code.", rm_htconv_wasm_call_ratio(function: u32) -> i32, run_ratio(function);
     "Runs an f32 call over the f64 argument list.", rm_htconv_wasm_call_f32(function: u32) -> i32, run(function, true);
     "Returns the result list byte address.", rm_htconv_wasm_result_ptr() -> u32, STATE.with_borrow(|s| address(s.results.as_ptr()));
     "Returns the result count (two on success, zero on error).", rm_htconv_wasm_result_len() -> u32, STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0));
