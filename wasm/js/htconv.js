@@ -4,6 +4,8 @@
  * rm_htconv_wasm_args: (count: number) => number,
  * rm_htconv_wasm_call: (number: number) => number,
  * rm_htconv_wasm_call_f32: (number: number) => number,
+ * rm_htconv_wasm_ratio_args: (count: number) => number,
+ * rm_htconv_wasm_call_ratio: (number: number) => number,
  * rm_htconv_wasm_sds: (count: number) => number,
  * rm_htconv_wasm_call_u: (number: number) => number,
  * rm_htconv_wasm_result_len: () => number,
@@ -210,24 +212,57 @@ function text(memory, address, length = memory.buffer.byteLength - address) {
 
 /** @param {ModuleExports} exports @param {readonly string[]} names @param {boolean} single */
 function makeFunctions(exports, names, single) {
-    /** @type {Call} */
-    const call = (name, args) => {
-        const number = names.indexOf(name);
-        if (number < 0) {
-            throw new HtconvError(KIND.BAD_CALL, text(exports.memory, exports.rm_htconv_wasm_kind_name(KIND.BAD_CALL)), "", "unknown function name");
-        }
-        const address = exports.rm_htconv_wasm_args(args.length);
-        new Float64Array(exports.memory.buffer, address, args.length).set(args);
-        const status = single ? exports.rm_htconv_wasm_call_f32(number) : exports.rm_htconv_wasm_call(number);
-        if (status !== KIND.OK) {
-            const detail = exports.rm_htconv_wasm_detail_ptr();
-            const input = text(exports.memory, detail + 48, 32);
-            const reason = text(exports.memory, detail + 80, 128);
-            throw new HtconvError(status, text(exports.memory, exports.rm_htconv_wasm_kind_name(status)), input, reason);
-        }
+    /** @param {number} status */
+    const fail = (status) => {
+        const detail = exports.rm_htconv_wasm_detail_ptr();
+        const input = text(exports.memory, detail + 48, 32);
+        const reason = text(exports.memory, detail + 80, 128);
+        return new HtconvError(status, text(exports.memory, exports.rm_htconv_wasm_kind_name(status)), input, reason);
+    };
+    /** @param {string} reason @param {string} [input] */
+    const badCall = (reason, input = "") =>
+        new HtconvError(KIND.BAD_CALL, text(exports.memory, exports.rm_htconv_wasm_kind_name(KIND.BAD_CALL)), input, reason);
+    /** @returns {Estimate} */
+    const estimate = () => {
         const result = exports.rm_htconv_wasm_result_ptr();
         const [value, range] = new Float64Array(exports.memory.buffer, result, 2);
         return { value, outOfRange: range === 0 ? null : text(exports.memory, exports.rm_htconv_wasm_range_name(range)) };
+    };
+    /** @param {boolean} wide @param {string} name @param {number[]} args @returns {Estimate} */
+    const callWith = (wide, name, args) => {
+        const number = names.indexOf(name);
+        if (number < 0) throw badCall("unknown function name");
+        const address = exports.rm_htconv_wasm_args(args.length);
+        new Float64Array(exports.memory.buffer, address, args.length).set(args);
+        const status = wide ? exports.rm_htconv_wasm_call_f32(number) : exports.rm_htconv_wasm_call(number);
+        if (status !== KIND.OK) throw fail(status);
+        return estimate();
+    };
+    /** @type {Call} */
+    const call = (name, args) => callWith(single, name, args);
+    const int64Min = -(2n ** 63n), int64Max = 2n ** 63n - 1n;
+    /** Read a `bigint` or `{ num, den }` into two 64-bit parts.
+     * @param {unknown} a @param {string} input @returns {[bigint, bigint]} */
+    const ratioParts = (a, input) => {
+        const part = (/** @type {unknown} */ v) => {
+            if (typeof v !== "bigint") throw badCall("a ratio input must be a bigint or { num, den } with bigint parts", input);
+            if (v < int64Min || v > int64Max) throw badCall("a bigint must be in the range of a 64-bit integer", input);
+            return v;
+        };
+        if (typeof a === "bigint") return [part(a), 1n];
+        const pair = /** @type {{num?: unknown, den?: unknown} | null} */ (a);
+        if (pair === null || typeof pair !== "object") throw badCall("a ratio input must be a bigint or { num, den } with bigint parts", input);
+        return [part(pair.num), part(pair.den)];
+    };
+    /** @param {string} name @param {unknown[]} args @returns {Estimate} */
+    const ratioCall = (name, args) => {
+        const number = names.indexOf(name);
+        const parts = args.flatMap((a, i) => ratioParts(a, `argument ${i + 1}`));
+        const address = exports.rm_htconv_wasm_ratio_args(parts.length);
+        new BigInt64Array(exports.memory.buffer, address, parts.length).set(parts);
+        const status = exports.rm_htconv_wasm_call_ratio(number);
+        if (status !== KIND.OK) throw fail(status);
+        return estimate();
     };
     /** Run a call whose arguments include measured records. The nominal values go through the plain
      * call first, so a bad nominal value fails exactly as in a plain call.
@@ -296,6 +331,22 @@ function makeFunctions(exports, names, single) {
             }
             return call(name, args);
         };
+        if (f32Forms.includes(member)) {
+            named[`${member}F32`] = (...args) => {
+                if (args.length !== count) throw badCall("wrong argument count");
+                const rounded = args.map((a, i) => {
+                    if (typeof a !== "number") throw badCall("an F32 argument must be a number", `argument ${i + 1}`);
+                    return Math.fround(a);
+                });
+                return callWith(true, name, rounded);
+            };
+        }
+        if (ratioForms.includes(member)) {
+            named[`${member}Ratio`] = (...args) => {
+                if (args.length !== count) throw badCall("wrong argument count");
+                return ratioCall(name, args);
+            };
+        }
     }
     return Object.assign({ call }, named);
 }
