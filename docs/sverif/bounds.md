@@ -37,9 +37,11 @@ recomputes the permitted count rather than accepting the count at the call site:
 | Hydraulic symmetry | 4 | two elementary evaluations with exchanged inputs |
 | Hausen zero length, Richardson identity, aligned-bank ratio | 0 | the reference and implementation use identical expressions at these inputs |
 
-These are independent rounding-propagation budgets for the stated randomized
+These are tightened rounding-propagation controls for the stated randomized
 grids, not additional constants in the specs. Their decimal predecessors were
-all wider. `assertion_bound_negative_controls` rejects increases in the counts,
+all wider. The 16-epsilon mirror floor is not a uniform forward-error theorem
+over those grids: the remaining audit must derive input-specific O bounds or
+justify the operation bounds independently before certifying every identity. `assertion_bound_negative_controls` rejects increases in the counts,
 changes to explicit percentage limits, and appended row-bound multipliers.
 
 ## Retained conflict
@@ -53,3 +55,12 @@ probe `bounds::richardson_zero_data_conflicts_with_positive_result_spec`
 retains the incompatible data expectation and fails when explicitly run.
 The generated files and their generator are outside this repair's allowed
 file list; no value or tolerance was edited to conceal the conflict.
+
+## Remaining reconciliation
+
+The listing and explicit-limit checks do not yet interpret every original Rust
+bound expression against its row/header, or establish an independent forward
+bound for every D4 identity over its full grid. In particular, intersecting
+budgets from other inputs tightens a probe but cannot certify fresh inputs.
+These remain open in the follow-ups; the passing new replay certifies the
+actual supplied extension rows, subject to the explicit Richardson conflict.

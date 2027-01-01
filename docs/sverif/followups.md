@@ -24,6 +24,9 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   used bounds, typed epsilon and scales. D4.15 remains `no threshold in the spec`.
   The inventory preserves assertions without numerical thresholds; it does not certify
   every D4 grid/limit or supply missing independent propagation for those assertions.
+  Remaining implementation: interpret each original test's bound expression against
+  its own row/header and derive input-specific O or independently justified rounding
+  bounds for all D4 identities; the mirror's minimum k is not a uniform error proof.
 - D2.22/D7.2 extension-row replay repaired: the two
   `bounds::extension_rows_use_their_own_bound_f64`/`_f32` tests use each actual row's
   k and scale, header-relative bound or absolute bound. No function maximum remains.
