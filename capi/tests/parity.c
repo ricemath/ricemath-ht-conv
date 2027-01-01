@@ -60,20 +60,23 @@ static int note_code(const char *name, const char *args) {
     }
     return expected;
 }
-static int status_code(parity_result o, int kind) {
+static int status_code(parity_result o, int kind, const char *flag) {
     if (!o.d.field[0]) { return kind; }
     char note[64];
-    (void)snprintf(note, sizeof note, "near_limit:%s", o.d.field);
+    const char *field = kind == 7 ? flag + 4 : o.d.field;
+    (void)snprintf(note, sizeof note, "near_limit:%s", field);
     return kind + note_code(note, o.arg_names) - 1;
 }
 static int output_diff(parity_result o, char **fields, const char *name) {
     int kind = 2;
     if (!strcmp(fields[2], "ok")) { kind = 0; }
     if (!strcmp(fields[2], "invalid")) { kind = 1; }
+    if (!strcmp(fields[2], "bad_std_dev")) { kind = 7; }
+    if (!strcmp(fields[2], "bad_correlation")) { kind = 8; }
     char detail[200];
     if (o.d.field[0]) { (void)snprintf(detail, sizeof detail, "%s: %s", o.d.field, o.d.reason); }
     else { (void)snprintf(detail, sizeof detail, "%s", o.d.reason); }
-    if (o.code != status_code(o, kind) || o.d.code != o.code || strcmp(fields[3], detail) != 0) { return 1; }
+    if (o.code != status_code(o, kind, fields[4]) || o.d.code != o.code || strcmp(fields[3], detail) != 0) { return 1; }
     if (o.d.set || o.d.expected || o.d.found || o.d.index || bits64(o.d.expected_value) || bits64(o.d.found_value)) { return 1; }
     if (kind) { return 0; }
     const char *comma = strchr(fields[1], ',');

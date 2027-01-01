@@ -351,7 +351,15 @@ def uncertain_dispatch(
                 f"Measured::new(a[{i}] as T, 0.000001 as T).unwrap()" for i in indices
             ]
         else:
-            realargs = [f"&[{vals}]", f"&[{sds}]", "None"]
+            mode = len(row["names"])
+            sds = ",".join(
+                f"(if a[{mode}] == 1.0 {{ -1.0 }} else {{ 0.000001 }}) as T"
+                if i == 0
+                else "0.000001 as T"
+                for i in range(n)
+            )
+            corr = f"if a[{mode}] == 2.0 {{ Some(&[[0.0 as T; {n}]; {n}]) }} else {{ None }}"
+            realargs = [f"&[{vals}]", f"&[{sds}]", corr]
         args = (
             [choice(arg) for arg in r["pre"]]
             + realargs
@@ -373,6 +381,12 @@ def uncertain_dispatch(
                 + ",".join(f"({ct})0.000001" for i in indices)
                 + "};"
             )
+            if form == "propagate":
+                mode = len(row["names"])
+                setup = setup.replace(
+                    f"({ct})0.000001", f"({ct})(a[{mode}]==1.0 ? -1.0 : 0.000001)", 1
+                )
+                setup += f" const {ct} corr[{n * n}] = {{0}};"
             if form == "u":
                 setup += (
                     f" rm_measured{tag} m[{n}]; for (int j=0;j<{n};++j) {{ "
@@ -382,7 +396,18 @@ def uncertain_dispatch(
                 tail = f"value=bits{width}(e.value); sd_bits=bits{width}(e.std_dev); note=e.note;"
             else:
                 setup += f" {ct} v=0, u=0; int32_t z=0;"
-                ca = [*pre, "x", "sd", "NULL", "&v", "&u", "&z", "NULL", *post, "&d"]
+                ca = [
+                    *pre,
+                    "x",
+                    "sd",
+                    f"a[{mode}]==2.0 ? corr : NULL",
+                    "&v",
+                    "&u",
+                    "&z",
+                    "NULL",
+                    *post,
+                    "&d",
+                ]
                 tail = f"value=bits{width}(v); sd_bits=bits{width}(u); note=z;"
             c.append(
                 f'if (!strcmp(name,"{full}") && width=={width}) {{ {setup} '
@@ -461,7 +486,14 @@ def main() -> None:
     }
     for r in uncertain:
         for form in ("u", "propagate"):
-            input_text += r["name"] + "_" + form + "\t" + groups[r["name"]] + "\n"
+            cases = groups[r["name"]]
+            if form == "propagate":
+                base = cases.split("\t")[0]
+                cases = "\t".join(cell + ",0" for cell in cases.split("\t"))
+                cases += (
+                    "\t" + base + ",3ff0000000000000\t" + base + ",4000000000000000"
+                )
+            input_text += r["name"] + "_" + form + "\t" + cases + "\n"
     (build / "inputs.tsv").write_text(input_text)
     rust, c, registry, cgo = dispatch(rows, uncertain)
     template = (ROOT / "tools/sverif/parity_oracle.rs").read_text()

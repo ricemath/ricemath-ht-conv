@@ -16,6 +16,8 @@ fn uncertain<T: Into<f64>>(r: Result<Uncertain<T>, UncertainError>) -> (f64, Str
         Ok(u) => (u.value.into(), "ok".into(), String::new(), u.warning.map_or(String::new(), |w| format!("near_limit:{}", w.input)), u.std_dev.into()),
         Err(UncertainError::Plain(e)) => scalar::<T>(Err(e)),
         Err(UncertainError::Unavailable(u)) => (0.0, "no_value".into(), u.reason.into(), String::new(), 0.0),
+        Err(UncertainError::BadStdDev {input}) => (0.0, "bad_std_dev".into(), "std_dev: std_dev must be finite and not negative".into(), format!("arg:{input}"), 0.0),
+        Err(UncertainError::BadCorrelation {reason}) => (0.0, "bad_correlation".into(), format!("corr: {reason}"), String::new(), 0.0),
         Err(e) => panic!("unhandled uncertainty error: {e}"),
     }
 }
