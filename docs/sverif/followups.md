@@ -19,7 +19,10 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   Include the admissible negative inclination angle and every uncertainty jump/slope case.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
   `mw-test --full tests/sverif.rs tests/properties.rs` passes the assertion inventory,
-  widening negative controls and tighter gamma_n randomized checks. The command
+  widening negative controls and tighter gamma_n randomized checks. Checker complexity
+  and optional-match access repaired: `ruff check --select C901
+  tools/sverif/assertion_bounds.py` and `pyright tools/sverif/assertion_bounds.py`
+  pass after extracting balanced scanning and explicit threshold resolution. The command
   `python3 -I tools/sverif/assertion_bounds.py` lists assertions, source references,
   used bounds, typed epsilon and scales. D4.15 remains `no threshold in the spec`.
   The inventory preserves assertions without numerical thresholds; it does not certify
