@@ -4,7 +4,7 @@
 fn generated_type_overloads() {
     let root = env!("CARGO_MANIFEST_DIR");
     if !std::path::Path::new(root)
-        .join("python/tests/number_types.py")
+        .join("python/pyrmathhtconv/__init__.pyi")
         .exists()
     {
         return; // The published Rust package omits Python bindings.
@@ -16,10 +16,8 @@ fn generated_type_overloads() {
             "python/pyrmathhtconv/__init__.pyi",
             "python/tests/number_types.py",
         ])
-        .output();
-    let Ok(output) = output else {
-        return; // No pyright on PATH: the package check cannot run here.
-    };
+        .output()
+        .expect("pyright is required to check the Python binding type hints");
     assert!(
         output.status.success(),
         "Generated type hints failed: {}{}",
@@ -32,7 +30,7 @@ fn generated_type_overloads() {
 fn python_number_forms() {
     let root = env!("CARGO_MANIFEST_DIR");
     if !std::path::Path::new(root)
-        .join("python/tests/test_number_forms.py")
+        .join("python/pyrmathhtconv/_numbers.py")
         .exists()
     {
         return; // The published Rust package omits Python bindings.
@@ -50,10 +48,8 @@ fn python_number_forms() {
             "python/tests/test_number_forms.py",
             "python/tests/test_replay.py",
         ])
-        .status();
-    let Ok(status) = status else {
-        return; // No python3 on PATH: the package check cannot run here.
-    };
+        .status()
+        .expect("python3 is required to test the Python bindings");
     assert!(
         status.success(),
         "Python number forms or fixture replay failed"
