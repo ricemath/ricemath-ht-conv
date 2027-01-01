@@ -128,8 +128,8 @@ def stubs() -> str:
         for ending in ("", "_f32"):
             for real, result in (
                 ("float", "Estimate"),
-                ("_Real", "Estimate"),
                 ("_Num", "UncertainEstimate"),
+                ("_Real", "Estimate"),
             ):
                 args = [f"{p}: {same.get(p, real)}" for p in params]
                 line = f"def {name}{ending}({', '.join(args)}) -> {result}: ..."
