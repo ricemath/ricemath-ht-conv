@@ -1494,6 +1494,8 @@ macro_rules! phase_propagate_body {
 
 /// Correlated first-order uncertainty of [`rohsenow_heat_flux`], with its full gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations contain the seven [`Saturation`] fields in declaration
 /// order, followed by `g, csf, n, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
@@ -1504,6 +1506,20 @@ macro_rules! phase_propagate_body {
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::rohsenow_heat_flux_propagate;
+/// let values = [958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.013, 1.3, 10.0];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = rohsenow_heat_flux_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rohsenow_heat_flux_u`], [`rohsenow_heat_flux`].
 pub fn rohsenow_heat_flux_propagate<T: Float>(
     values: &[T; 11],
     std_devs: &[T; 11],
@@ -1543,6 +1559,8 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`rohsenow_excess_temperature`], with its full gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations contain the seven [`Saturation`] fields in declaration
 /// order, followed by `g, csf, n, heat_flux`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
@@ -1553,6 +1571,20 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::rohsenow_excess_temperature_propagate;
+/// let values = [958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.013, 1.3, 5e5];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = rohsenow_excess_temperature_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rohsenow_excess_temperature_u`], [`rohsenow_excess_temperature`].
 pub fn rohsenow_excess_temperature_propagate<T: Float>(
     values: &[T; 11],
     std_devs: &[T; 11],
@@ -1592,6 +1624,8 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`zuber_critical_heat_flux`], with its full gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations contain the seven [`Saturation`] fields in declaration
 /// order, followed by `g, constant`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
@@ -1602,6 +1636,20 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::zuber_critical_heat_flux_propagate;
+/// let values = [958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.1309];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = zuber_critical_heat_flux_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`zuber_critical_heat_flux_u`], [`zuber_critical_heat_flux`].
 pub fn zuber_critical_heat_flux_propagate<T: Float>(
     values: &[T; 9],
     std_devs: &[T; 9],
@@ -1639,6 +1687,8 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`nusselt_film_thickness`], with its full gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations contain the seven [`Saturation`] fields in declaration
 /// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
@@ -1649,6 +1699,20 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::nusselt_film_thickness_propagate;
+/// let values = [958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.2, 5.0];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = nusselt_film_thickness_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nusselt_film_thickness_u`], [`nusselt_film_thickness`].
 pub fn nusselt_film_thickness_propagate<T: Float>(
     values: &[T; 10],
     std_devs: &[T; 10],
@@ -1687,6 +1751,8 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`nusselt_film_local_coefficient`], with its full gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations contain the seven [`Saturation`] fields in declaration
 /// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
@@ -1697,6 +1763,20 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::nusselt_film_local_coefficient_propagate;
+/// let values = [958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.2, 5.0];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = nusselt_film_local_coefficient_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nusselt_film_local_coefficient_u`], [`nusselt_film_local_coefficient`].
 pub fn nusselt_film_local_coefficient_propagate<T: Float>(
     values: &[T; 10],
     std_devs: &[T; 10],
@@ -1735,6 +1815,8 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`nusselt_film_condensation_plate`], with its full gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations contain the seven [`Saturation`] fields in declaration
 /// order, followed by `g, length, delta_t`. The optional correlation matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
@@ -1745,6 +1827,20 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::nusselt_film_condensation_plate_propagate;
+/// let values = [958.0_f64, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059, 9.81, 0.2, 5.0];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = nusselt_film_condensation_plate_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`nusselt_film_condensation_plate_u`], [`nusselt_film_condensation_plate`].
 pub fn nusselt_film_condensation_plate_propagate<T: Float>(
     values: &[T; 10],
     std_devs: &[T; 10],
@@ -1783,6 +1879,8 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`inclined_plate_gravity`], with its full analytic gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations follow the plain argument order: `g, angle`.
 /// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
 /// The nominal value retains the bits of the plain call in the caller's type.
@@ -1791,6 +1889,20 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::inclined_plate_gravity_propagate;
+/// let values = [9.81_f64, 0.4];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = inclined_plate_gravity_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`inclined_plate_gravity_u`], [`inclined_plate_gravity`].
 pub fn inclined_plate_gravity_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -1810,6 +1922,8 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`condensate_flow_per_width`], with its full analytic gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
 /// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
 /// The nominal value retains the bits of the plain call in the caller's type.
@@ -1818,6 +1932,20 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::condensate_flow_per_width_propagate;
+/// let values = [6000.0_f64, 5.0, 0.2, 2.257e6];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = condensate_flow_per_width_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`condensate_flow_per_width_u`], [`condensate_flow_per_width`].
 pub fn condensate_flow_per_width_propagate<T: Float>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -1842,6 +1970,8 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 
 /// Correlated first-order uncertainty of [`film_reynolds_number`], with its full analytic gradient.
 ///
+/// # Usage
+///
 /// Values and standard deviations follow the plain argument order: `flow, liquid_viscosity`.
 /// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
 /// The nominal value retains the bits of the plain call in the caller's type.
@@ -1850,6 +1980,20 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 ///
 /// Returns the plain function's error, `BadStdDev` for an invalid spread,
 /// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::phase_change::film_reynolds_number_propagate;
+/// let values = [0.001_f64, 2.8e-4];
+/// let sd = values.map(|x| x.abs() * 0.001);
+/// let result = film_reynolds_number_propagate(&values, &sd, None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`film_reynolds_number_u`], [`film_reynolds_number`].
 pub fn film_reynolds_number_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],

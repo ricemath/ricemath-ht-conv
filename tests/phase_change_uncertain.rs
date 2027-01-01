@@ -365,7 +365,10 @@ fn an_unrepresentable_f32_standard_deviation_is_unavailable() {
 }
 
 /// Exercises the public arrays, including exact-input gradients and invalid matrices.
-fn check_propagation<T: ricemath_ht_conv::Float, const N: usize>(
+fn check_propagation<
+    T: ricemath_ht_conv::Float + ricemath_ht_conv::uncertain::MeasuredFloat,
+    const N: usize,
+>(
     x: [f64; N],
     measured: impl Fn([Measured<T>; N]) -> Uncertain<T>,
     propagate: impl Fn(
@@ -424,7 +427,9 @@ fn check_propagation<T: ricemath_ht_conv::Float, const N: usize>(
     assert!((correlated.output.std_dev.to_f64() / expected - 1.0).abs() < 2e-6);
 }
 
-fn phase_propagation_cases<T: ricemath_ht_conv::Float>() {
+fn phase_propagation_cases<
+    T: ricemath_ht_conv::Float + ricemath_ht_conv::uncertain::MeasuredFloat,
+>() {
     macro_rules! fluid_case {
         ($u:ident, $p:ident, [$($arg:ident = $value:expr),+]) => {
             check_propagation::<T, _>(
