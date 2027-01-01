@@ -746,10 +746,10 @@ tarfile.open = lambda *args, **kwargs: Archive()
 assert 'JAVA_HOME=' in pathlib.Path(os.environ['GITHUB_ENV']).read_text()
 assert pathlib.Path(os.environ['GITHUB_PATH']).read_text().strip().endswith('/bin')
 `;
-    const result = spawnSync("python3", ["-c", stub + "\n" + source + check], { cwd: repo, encoding: "utf8", timeout: 30000 });
+    const result = spawnSync("python3", ["-c", stub + "\n" + source + check], { cwd: repo, encoding: "utf8", timeout: 2000 });
     assert.equal(result.status, 0, result.stderr);
     const broken = stub.replace("hashlib.sha256(b'archive').hexdigest()", "'0' * 64");
-    const mismatch = spawnSync("python3", ["-c", broken + "\n" + source], { cwd: repo, encoding: "utf8", timeout: 30000 });
+    const mismatch = spawnSync("python3", ["-c", broken + "\n" + source], { cwd: repo, encoding: "utf8", timeout: 2000 });
     assert.notEqual(mismatch.status, 0);
     assert.match(mismatch.stderr, /JDK archive checksum mismatch/);
   }
