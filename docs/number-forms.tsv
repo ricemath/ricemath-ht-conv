@@ -63,16 +63,16 @@ natural_external	mixed_convection_nusselt	yes	native	yes	rounded	yes		10.0_f64, 
 natural_external	richardson_number	yes	native	yes	rounded	yes		1.0e6_f64, 1.0e3	
 natural_external	popiel_churchill_vertical_cylinder_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7, 10.0	
 natural_external	kuehn_goldstein_horizontal_cylinder_nusselt	yes	native	yes	rounded	yes		1e9_f64, 0.7	
-phase_change	rohsenow_heat_flux	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 10.0	uncertain: to do
-phase_change	rohsenow_excess_temperature	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 5.0e5	uncertain: to do
+phase_change	rohsenow_heat_flux	yes	native	yes	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 10.0	
+phase_change	rohsenow_excess_temperature	yes	native	yes	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.013, 1.0, 5.0e5	
 phase_change	zuber_large_plate_constant	yes	native	-	-	-			no real parameter
-phase_change	zuber_critical_heat_flux	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.1309	uncertain: to do
-phase_change	inclined_plate_gravity	yes	native	-	rounded	yes		9.81_f64, 0.0	uncertain: to do
-phase_change	nusselt_film_thickness	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	uncertain: to do
-phase_change	nusselt_film_local_coefficient	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	uncertain: to do
-phase_change	nusselt_film_condensation_plate	yes	native	-	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.2, 5.0	uncertain: to do
-phase_change	condensate_flow_per_width	yes	native	-	rounded	yes		6000.0_f64, 5.0, 0.2, 2.257e6	uncertain: to do
-phase_change	film_reynolds_number	yes	native	-	rounded	yes		0.005_f64, 2.8e-4	uncertain: to do
+phase_change	zuber_critical_heat_flux	yes	native	yes	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.1309	
+phase_change	inclined_plate_gravity	yes	native	yes	rounded	yes		9.81_f64, 0.0	
+phase_change	nusselt_film_thickness	yes	native	yes	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	
+phase_change	nusselt_film_local_coefficient	yes	native	yes	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.5, 10.0	
+phase_change	nusselt_film_condensation_plate	yes	native	yes	rounded	yes		&Saturation { liquid_density: 958.0, vapour_density: 0.6, liquid_viscosity: 2.8e-4, liquid_conductivity: 0.68, liquid_heat_capacity: 4216.0, latent_heat: 2.257e6, surface_tension: 0.059 }, 9.81, 0.2, 5.0	
+phase_change	condensate_flow_per_width	yes	native	yes	rounded	yes		6000.0_f64, 5.0, 0.2, 2.257e6	
+phase_change	film_reynolds_number	yes	native	yes	rounded	yes		0.005_f64, 2.8e-4	
 tube_bank	zukauskas_tube_bank_nusselt	yes	native	yes	rounded	yes		TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0	
 tube_bank	zukauskas_row_correction	yes	native	-	-	-			no real parameter
 tube_bank	tube_bank_max_velocity_ratio	yes	native	yes	rounded	yes		TubeLayout::Aligned, 2.0_f64, 2.0	

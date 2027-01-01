@@ -1127,7 +1127,7 @@ The flag names are `re`, `pr`, `ra`, `re_c`, `viscosity_ratio`, `h_over_l`, `st_
 **Result:** Reynolds number, dimensionless, with a range flag above 30.  
 **It fails when:** An argument is not finite and above 0.
 
-Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, new, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, std_dev, to_f64, value, zuber_large_plate_constant
+Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat_plate_laminar_local_nusselt_batch, from_f64, in_range, is_finite, is_nan, ln, ln_1p, new, petukhov_nusselt_batch, powf, richardson_number_batch, sqrt, std_dev, to_f64, value
 
 ### rohsenow_heat_flux
 
@@ -1216,7 +1216,7 @@ Not in this language: abs, batch_kernel, cbrt, checked, exact, exp, exp_m1, flat
 
 **Inputs:** None.  
 **Result:** The constant, dimensionless. It cannot fail.  
-**Example:** `zuber_large_plate_constant()` with `` gives about 0.1309.
+**Call:** `zuber_large_plate_constant()` takes no arguments and returns one double-precision number from the C library. Give it to `zuber_critical_heat_flux` as its constant.
 
 ## Measured inputs
 
