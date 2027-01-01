@@ -77,6 +77,8 @@ is
    --  not finite (Has_Std_Dev_Fault).
    function Bad_Corr (N : Natural) return Result;
    function Corr_Ok (C : Correlation; N : Positive) return Boolean;
+   function Combined_Spread
+     (G : Real_Array; Sd : Real_Array; Corr : Correlation) return Result;
    function Name_At (Names : String; K : Positive) return String;
    function Std_Dev_Fault (Sd : Real_Array) return Result;
    function Has_Std_Dev_Fault (Sd : Real_Array) return Boolean;

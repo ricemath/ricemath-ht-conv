@@ -242,11 +242,6 @@ package body Ricemath_Ht_Conv.Uncertain is
          Note (Used + 1 .. Used + Text'Length) := Text;
          Used := Used + Text'Length;
       end Add;
-
-      function Weight (I, J : Positive) return Real_Type
-      is (if Corr'Length = 0
-          then (if I = J then One else Zero)
-          else Corr (Corr'First + (I - 1) * N + J - 1));
    begin
       if Has_Std_Dev_Fault (Sd) then
          return Std_Dev_Fault (Sd);
