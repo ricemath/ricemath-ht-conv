@@ -1235,6 +1235,7 @@ fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
 /// The `_u` form of a fin function at values `a` with standard deviations `s`.
 fn call_u<T: Float + uncertain::MeasuredFloat>(
     name: &str,
+    layout_name: &str,
     a: &[T],
     s: &[T],
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1256,7 +1257,29 @@ fn call_u<T: Float + uncertain::MeasuredFloat>(
         "annular_fin_efficiency_convective_tip" => {
             fin::annular_fin_efficiency_convective_tip_u(m(0), m(1), m(2))
         }
-        other => panic!("not a fin function: {other}"),
+        "concentric_cylinders_conductivity_ratio" => {
+            annulus::concentric_cylinders_conductivity_ratio_u(m(0), m(1), m(2))
+        }
+        "churchill_bernstein_cylinder_nusselt" => {
+            churchill_bernstein_cylinder_nusselt_u(m(0), m(1))
+        }
+        "globe_dropkin_horizontal_enclosure_nusselt" => {
+            enclosure::globe_dropkin_horizontal_enclosure_nusselt_u(m(0), m(1))
+        }
+        "flat_plate_laminar_local_nusselt" => flat_plate_laminar_local_nusselt_u(m(0), m(1)),
+        "horizontal_plate_upper_hot_nusselt" => {
+            horizontal_plate::horizontal_plate_upper_hot_nusselt_u(m(0))
+        }
+        "colburn_nusselt" => colburn_nusselt_u(m(0), m(1)),
+        "hausen_nusselt" => hausen_nusselt_u(m(0), m(1), m(2)),
+        "gnielinski_nusselt" => gnielinski_nusselt_u(m(0), m(1), m(2)),
+        "churchill_chu_vertical_plate_nusselt" => {
+            churchill_chu_vertical_plate_nusselt_u(m(0), m(1))
+        }
+        "zukauskas_tube_bank_nusselt" => {
+            tube_bank::zukauskas_tube_bank_nusselt_u(layout(layout_name), m(0), m(1), m(2), m(3))
+        }
+        other => panic!("not a function with a _u form here: {other}"),
     }
 }
 
@@ -1268,14 +1291,18 @@ fn fresh_uncertainty<T: Float + uncertain::MeasuredFloat>() {
     for p in all_points().into_iter().filter(|p| p.name.ends_with("_u")) {
         let base = p.name.trim_end_matches("_u");
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
-        let s: Vec<T> = p
-            .variant
+        let (layout_name, sd_text) = p.variant.split_once('|').unwrap_or(("-", &p.variant));
+        let s: Vec<T> = sd_text
             .trim_start_matches("sd=")
             .split(';')
             .map(|x| T::from_f64(x.parse::<f64>().unwrap()))
             .collect();
-        let got = call_u(base, &a, &s).unwrap();
-        let want = call_new::<T>(base, "-", &a).unwrap().unwrap().value;
+        let got = call_u(base, layout_name, &a, &s).unwrap();
+        let want = call_new::<T>(base, "-", &a)
+            .or_else(|| call::<T>(base, layout_name, &a))
+            .unwrap()
+            .unwrap()
+            .value;
         assert_eq!(
             got.value.to_f64().to_bits(),
             want.to_f64().to_bits(),
