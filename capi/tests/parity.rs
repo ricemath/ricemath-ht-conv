@@ -24,7 +24,7 @@ fn floating_inventory_requires_plain_counterparts() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 check = runpy.run_path('tools/sverif/check_parity.py')['check_declarations']
 plain = 'rm_htconv_concentric_cylinders_conductivity_ratio'
@@ -44,7 +44,7 @@ for declarations, dispatch in (
         pass
     else:
         raise AssertionError('incomplete inventory passed')
-"#,
+",
         ])
         .current_dir(root)
         .output()
