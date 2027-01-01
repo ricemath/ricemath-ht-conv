@@ -22,7 +22,10 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   widening negative controls and tighter gamma_n randomized checks. Checker complexity
   and optional-match access repaired: `ruff check --select C901
   tools/sverif/assertion_bounds.py` and `pyright tools/sverif/assertion_bounds.py`
-  pass after extracting balanced scanning and explicit threshold resolution. The command
+  pass after extracting balanced scanning and explicit threshold resolution. Full Ruff
+  compliance repaired with typed signatures, split assertions and named exception
+  messages: `ruff check --config tools/lint/ruff-baseline.toml tools tests` passes
+  without new exceptions or changes to bounds. The command
   `python3 -I tools/sverif/assertion_bounds.py` lists assertions, source references,
   used bounds, typed epsilon and scales. D4.15 remains `no threshold in the spec`.
   The inventory preserves assertions without numerical thresholds; it does not certify
