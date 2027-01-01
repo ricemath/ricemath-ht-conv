@@ -19,8 +19,12 @@ KINDS = {"double": "d", "float": "d", "int32_t": "i", "uint32_t": "u"}
 def parse(text: str) -> list[tuple[str, str, str, list[tuple[str, str]]]]:
     """Return (name, doc, [(arg, kind)]) for every f64 function that fills an estimate."""
     found = []
+    names = {match[1] for match in SIG.findall(text)}
     for match in SIG.finditer(text):
         full, name, args = match.groups()
+        # The forms of this language come with its own task.
+        if any(name.endswith(s) and name.removesuffix(s) in names for s in ("_ratio", "_i64")):
+            continue
         if name.endswith("_f32") or "rm_htconv_estimate *out" not in args:
             continue
         before = text[: match.start()].rstrip().rsplit("\n", 1)[-1]

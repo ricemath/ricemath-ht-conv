@@ -1,0 +1,1 @@
+- Split assertion scanning and explicit threshold resolution to meet the complexity limit; guard missing regex matches and require numeric negative-control bounds. Thresholds and row comparisons are unchanged; focused bound tests and type checks pass.

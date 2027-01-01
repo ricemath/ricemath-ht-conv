@@ -1,0 +1,1 @@
+- Add a source-bound assertion inventory, typed per-row extension replays and widening negative controls. Replace function-maximum fresh budgets with conservative intersections and tighten randomized laws to explicit rounding propagation. Record the zero-Richardson generated-data/spec conflict without changing its bound or the independent report.

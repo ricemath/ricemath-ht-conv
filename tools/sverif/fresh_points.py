@@ -735,6 +735,42 @@ def check_rows(rows: list, seen: set) -> None:
         row.extend(["complete set" if complete else "fresh", str(complete)])
 
 
+# One function of each module with uncertain functions (D2.34): the `_u` standard deviation is
+# compared with the first-order value from mp.diff of the route O formula at a fresh point.
+MODULE_UNC = [
+    "concentric_cylinders_conductivity_ratio",
+    "churchill_bernstein_cylinder_nusselt",
+    "globe_dropkin_horizontal_enclosure_nusselt",
+    "flat_plate_laminar_local_nusselt",
+    "horizontal_plate_upper_hot_nusselt",
+    "colburn_nusselt",
+    "hausen_nusselt",
+    "gnielinski_nusselt",
+    "churchill_chu_vertical_plate_nusselt",
+    "zukauskas_tube_bank_nusselt",
+]
+
+
+def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list[list[str]]:
+    """`_u` rows for MODULE_UNC, at the third fresh point of each function (off range ends)."""
+    out = []
+    for name in MODULE_UNC:
+        fn = next(f for f in g.FUNCS if f.name == name)
+        mine = [r for r in rows if r[0] == name]
+        row = mine[min(2, len(mine) - 1)]
+        variant = row[1]
+        point = [float(c) for c in row[2:7] if c != "-"]
+
+        def plain(*a: Dyn, fn: Dyn = fn, variant: str = variant) -> Dyn:
+            return fn.o(variant, *a)
+
+        made = _unc_row(mp, name, plain, point)
+        if variant != "-":
+            made[1] = variant + "|" + made[1]
+        out.append(made)
+    return out
+
+
 def main() -> None:
     """Write the file."""
     up = (
@@ -783,6 +819,9 @@ def main() -> None:
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
     check_rows(rows, seen)
+    for made in module_unc_rows(g, mp, rows):
+        made.extend(["fresh", "0"])
+        rows.append(made)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     branches.generate(sys.modules[__name__], g, rows)
     head = (

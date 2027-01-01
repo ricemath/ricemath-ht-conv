@@ -8,7 +8,15 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_htconv_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_ratio",
+    "_i64",
+];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -17,6 +25,29 @@ fn read(name: &str) -> String {
 
 fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric() && c != '_')
+}
+
+/// Names declared in generated Rust files, including their C integer aliases.
+fn generated_forms() -> BTreeSet<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    fs::read_dir(root.join("src/generated"))
+        .into_iter()
+        .flatten()
+        .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| line.strip_prefix("pub fn "))
+                .filter_map(|rest| rest.split(['(', '<']).next())
+                .flat_map(|name| {
+                    let mut names = vec![name.to_owned()];
+                    if let Some(base) = name.strip_suffix("_ratio") {
+                        names.push(format!("{base}_i64"));
+                    }
+                    names
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
@@ -32,6 +63,15 @@ fn plain_functions() -> BTreeSet<String> {
         .flatten()
         .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
         .collect();
+    plain_functions_from(&header, &register, &generated_forms())
+}
+
+/// Filter supplied declarations without requiring repository-only files.
+fn plain_functions_from(
+    header: &str,
+    register: &str,
+    generated: &BTreeSet<String>,
+) -> BTreeSet<String> {
     let exports = header
         .split(PREFIX)
         .skip(1)
@@ -51,7 +91,7 @@ fn plain_functions() -> BTreeSet<String> {
         })
     };
     all.iter()
-        .filter(|name| !second(name))
+        .filter(|name| !second(name) && !generated.contains(**name))
         .map(ToString::to_string)
         .collect()
 }
@@ -88,4 +128,42 @@ fn a_function_that_is_absent_is_named() {
     };
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
     assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first));
+}
+
+#[test]
+fn generated_number_forms_have_their_own_tests() {
+    let generated = generated_forms();
+    let header = "int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip(double);
+        int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_f32(float);
+        int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_ratio(rm_ratio);
+        int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_i64(int64_t);";
+    let register = "[\"fin::annular_fin_efficiency_adiabatic_tip\"]";
+    let all = plain_functions_from(header, register, &generated);
+    assert_eq!(
+        all,
+        BTreeSet::from(["annular_fin_efficiency_adiabatic_tip".to_owned()])
+    );
+    for form in [
+        "annular_fin_efficiency_adiabatic_tip_ratio",
+        "annular_fin_efficiency_adiabatic_tip_i64",
+    ] {
+        assert!(generated.contains(form), "{form} has generated tests");
+    }
+}
+
+#[test]
+fn ratio_and_integer_forms_need_a_plain_function() {
+    let header = "int32_t rm_htconv_example(double);
+        int32_t rm_htconv_example_ratio(rm_ratio);
+        int32_t rm_htconv_example_i64(int64_t);
+        int32_t rm_htconv_standalone_ratio(rm_ratio);
+        int32_t rm_htconv_standalone_i64(int64_t);";
+    assert_eq!(
+        plain_functions_from(header, "", &BTreeSet::new()),
+        BTreeSet::from([
+            "example".to_owned(),
+            "standalone_ratio".to_owned(),
+            "standalone_i64".to_owned(),
+        ])
+    );
 }

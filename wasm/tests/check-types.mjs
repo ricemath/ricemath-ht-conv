@@ -14,12 +14,13 @@ try {
     assert.deepEqual(sorted(values), sorted(exports), 'declaration value exports');
     const m = await api.load(await readFile(process.argv[2]));
     const members = name => {
-        const body = declarations.match(new RegExp(`^export interface ${name} \\{([\\s\\S]*?)^\\}`, 'm'));
+        const body = declarations.match(new RegExp(`^export interface ${name}(?: extends \\w+)? \\{([\\s\\S]*?)^\\}`, 'm'));
         assert.ok(body, `missing interface ${name}`);
         return [...new Set([...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]))];
     };
     for (const type of ['f64', 'f32']) {
-        assert.deepEqual(sorted(members('Functions')), sorted(Object.keys(m[type])), `Functions ${type} members`);
+        const wanted = type === 'f64' ? [...members('Functions'), ...members('WideFunctions')] : members('Functions');
+        assert.deepEqual(sorted(wanted), sorted(Object.keys(m[type])), `Functions ${type} members`);
     }
     assert.deepEqual(sorted(members('Htconv')), sorted(Object.keys(m)), 'Htconv members');
     const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
