@@ -10,3 +10,5 @@ Added a regression that runs both retained tests with empty PATH. Implementing p
 The empty-PATH regression failed on the original Python subprocess, as expected. Added Rust tuple decoding and generated spec metadata; retained Python checks now have their own gate part.
 
 Generated 172 branch identities and 72 function argument schemas from specs. Fixed a strict Rust qualification lint; focused replay and clippy are running.
+
+Focused suite found the positive-control input overflowed to an existing f32 infinity fixture; replace that control with a finite off-grid tuple. Clippy also requires core::iter.

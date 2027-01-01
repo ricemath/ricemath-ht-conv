@@ -2198,11 +2198,12 @@ fn fresh_tuple_exclusion_regressions() {
         assert!(message.starts_with("fresh tuple repeats fixture/data:"));
         assert!(message.contains(fields[1]) && message.contains(&format!("{args:?}")));
         let mut unused = args;
-        unused[0] = f64::MAX;
+        unused[0] = 1.234_567_890_123_456_7;
         assert!(
             fixtures
                 .require_unused(fields[1], fields[2], &unused)
-                .is_ok()
+                .is_ok(),
+            "unused control tuple rejected: {line}"
         );
         count += 1;
     }

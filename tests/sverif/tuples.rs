@@ -126,7 +126,7 @@ fn read_file(path: &Path, schema: &BTreeMap<&str, Vec<&str>>, keys: &mut BTreeSe
         }
     };
     let rows: Vec<_> = if header.is_empty() {
-        std::iter::once(first).chain(lines).collect()
+        core::iter::once(first).chain(lines).collect()
     } else {
         lines.collect()
     };
