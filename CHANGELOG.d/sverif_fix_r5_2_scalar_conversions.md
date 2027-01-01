@@ -1,0 +1,1 @@
+- Convert endpoint-oracle scalars with `float` before mpmath evaluation, accepting both Python and NumPy scalars without changing generated outcomes or tolerance bounds.
