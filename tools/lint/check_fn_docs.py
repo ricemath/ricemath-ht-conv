@@ -97,7 +97,11 @@ def property_locations(path: pathlib.Path) -> set[str]:
                     re.IGNORECASE,
                 )
             )
-            locations.update(re.findall(r"\b(film|bulk|wall)\s+(?:fluid\s+)?properties\b", text, re.IGNORECASE))
+            locations.update(
+                re.findall(
+                    r"\b(film|bulk|wall)\s+(?:fluid\s+)?properties\b", text, re.IGNORECASE
+                )
+            )
             return {location.lower() for location in locations}
     return set()
 

@@ -83,6 +83,7 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 ///     let ratio = concentric_cylinders_conductivity_ratio(1e5_f64, 0.7, 2.0)?;
 ///     assert!((ratio.value - 3.476).abs() < 1e-3);
 ///     assert!(ratio.in_range());
+///     println!("{:?}", ratio.value);
 ///     Ok(())
 /// }
 /// ```
@@ -155,6 +156,7 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 ///     let ratio = concentric_spheres_conductivity_ratio(1e5_f64, 0.7, 2.0)?;
 ///     assert!((ratio.value - 3.030).abs() < 1e-3);
 ///     assert!(ratio.in_range());
+///     println!("{:?}", ratio.value);
 ///     Ok(())
 /// }
 /// ```

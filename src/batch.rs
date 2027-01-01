@@ -29,7 +29,7 @@ use crate::{Error, Estimate, Float};
 /// # Examples
 ///
 /// ```
-/// println!("{{}}", ricemath_ht_conv::batch_kernel());
+/// println!("{}", ricemath_ht_conv::batch_kernel());
 /// assert!(matches!(ricemath_ht_conv::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 ///
