@@ -1,0 +1,6 @@
+- Generate Python number-type dispatch and hints from the number-form inventory: checked integers and Fraction inputs, automatic native binary32 for numpy.float32 inputs without importing numpy, and coverage of every scalar example.
+- Correct generated Python numeric and measured overloads, with static return-type regression checks.
+- Keep Python bridge checks compatible with the Rust-only package, and run native fixture replay after the gate creates its results.
+- Test the Rust-only package bridge with no Python tools on PATH, while keeping the package manifest unchanged.
+- Run the PyO3 number dispatch regression with the extension tests after the native module is built, keeping early Rust bridge tests independent of that build.
+- Check number-form wrappers through the complete wrapper chain, verify installed-wheel backend paths and result bits, and run Python overload checks in the Python gate stage.

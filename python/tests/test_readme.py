@@ -105,7 +105,8 @@ def test_signatures_and_input_tables_match_stubs() -> None:
         part = text.split(f"\n### `{node.name}`\n", 1)[1].split("\n### ", 1)[0]
         arguments = []
         for arg in node.args.args:
-            annotation = ast.unparse(arg.annotation).replace("_f", "float")
+            # Call sections show float inputs; Number types describes the _Real dispatch.
+            annotation = ast.unparse(arg.annotation).replace("_Real", "float")
             arguments.append(f"{arg.arg}: {annotation}")
             assert f"| `{arg.arg}` |" in part
         signature = f"{node.name}({', '.join(arguments)}) -> Estimate"
