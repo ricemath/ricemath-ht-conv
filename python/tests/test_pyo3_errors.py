@@ -1,6 +1,7 @@
 """Copyright (c) 2026 Kevin J. Rice. The pyo3 exception classes equal those of the ctypes layer.
 
 RICEMATH_HT_CONV_PYO3 names the built module; the default is the release build of python/pyo3.
+The gate runs these extension checks after building PyO3; early number-form checks need only C.
 """
 
 import importlib.machinery
