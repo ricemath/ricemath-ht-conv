@@ -120,7 +120,7 @@ fn call_more<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
             kuehn_goldstein_horizontal_cylinder_nusselt(a[0], a[1])
         }
         "zukauskas_row_correction" => {
-            let rows = (0..=20_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
+            let rows = (0..=1000_u32).find(|r| f64::from(*r).to_bits() == a[0].to_f64().to_bits());
             zukauskas_row_correction(layout(v), rows.unwrap_or(0))
         }
         _ => return None,
@@ -2066,12 +2066,65 @@ fn shared_api_both_precisions() {
     }
 }
 
-/// Given every spec branch and type, the generated matrix supplies independent replay rows.
+/// Given every spec branch and type, the matrix must cover and replay every identity.
 #[test]
 fn spec_branch_matrix_replays_both_types() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/branches.tsv");
-    let text = std::fs::read_to_string(path).expect("generate the spec branch matrix");
-    assert!(text.lines().count() > 100);
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/sverif/branches.py", "--inventory"])
+        .current_dir(root)
+        .output()
+        .expect("spec inventory");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let inventory = String::from_utf8(output.stdout).unwrap();
+    let expected: std::collections::BTreeSet<_> = inventory.lines().collect();
+    let text = std::fs::read_to_string(root.join("tests/sverif/generated/branches.tsv"))
+        .expect("generate the spec branch matrix");
+    let mut found = std::collections::BTreeMap::<String, Vec<Vec<&str>>>::new();
+    for line in text.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 11, "{line}");
+        found.entry(fields[..5].join("\t")).or_default().push(fields);
+    }
+    let actual: std::collections::BTreeSet<_> = found.keys().map(String::as_str).collect();
+    assert_eq!(actual, expected, "missing or stale spec branch/type");
+    for rows in found.values() {
+        if rows[0][5] == "complete set" {
+            assert_eq!(rows[0][1], "zukauskas_row_correction");
+            assert_eq!(rows[0][6], "19");
+            let inputs: std::collections::BTreeSet<_> = rows.iter().map(|r| r[8]).collect();
+            let complete: std::collections::BTreeSet<_> =
+                (1..20).map(|n| format!("{n}.0")).collect();
+            assert_eq!(inputs, complete.iter().map(String::as_str).collect());
+        } else {
+            assert!(rows.iter().all(|r| r[5] == "fresh" && r[6] == "0"));
+        }
+        for row in rows {
+            match row[2] {
+                "f64" => replay_branch::<f64>(row),
+                "f32" => replay_branch::<f32>(row),
+                other => panic!("unexpected number type {other}"),
+            }
+        }
+    }
+}
+
+/// Compare with the independently generated reference and the existing route budget.
+fn replay_branch<T: Float>(row: &[&str]) {
+    let name = row[1];
+    let args: Vec<T> = row[8].split(',').filter(|s| !s.is_empty())
+        .map(|s| T::from_f64(common::num(s))).collect();
+    let oracle = common::num(row[9]);
+    let scale = common::num(row[10]);
+    let got = call::<T>(name, row[7], &args).unwrap().unwrap();
+    let table = common::Table::read::<T>();
+    let main_k = max_k(&table, name);
+    let budgets = extension_budgets::<T>();
+    let k = if main_k > 0.0 { main_k } else {
+        budgets.get(name).copied().unwrap_or(16.0).min(64.0)
+    };
+    assert!((got.value.to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
+        "{} {} {}: actual {:?}, oracle {oracle}, k {k}", row[1], row[2], row[3], got.value);
 }
 
 /// Given duplicate rounded inputs in any data layout, tuple exclusion must name the tuple.

@@ -562,8 +562,8 @@ def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
 
 # Local helpers are also usable with the standard-library interpreter during Rust tests.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from tuples import fixture_keys, require_unused
 import branches
+from tuples import fixture_keys, require_unused
 
 
 def point_scale(
@@ -651,7 +651,7 @@ def main() -> None:
                 if not 1e-30 < o < 1e30:
                     continue
                 sc = point_scale(fn, variant, am, o, mp)
-                
+
                 x = upstream_value(formulas, ht_version, fn.name, variant, point)
                 cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
                 rows.append(

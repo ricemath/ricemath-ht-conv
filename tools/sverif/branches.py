@@ -12,102 +12,102 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / 'tests/sverif/generated/branches.tsv'
-MODULES = ('annulus', 'cylinder_more', 'cylinder_sphere', 'enclosure', 'flat_plate',
-           'heat_flux_plate', 'horizontal_plate', 'internal_classic', 'internal_laminar',
-           'internal_turbulent', 'laminar_entry_mean', 'liquid_metal', 'mixed_convection',
-           'natural_cylinders', 'natural_external', 'rectangular_duct', 'rough_friction',
-           'shah_entry_mean', 'tube_bank')
+OUT = ROOT / "tests/sverif/generated/branches.tsv"
+MODULES = ("annulus", "cylinder_more", "cylinder_sphere", "enclosure", "flat_plate",
+           "heat_flux_plate", "horizontal_plate", "internal_classic", "internal_laminar",
+           "internal_turbulent", "laminar_entry_mean", "liquid_metal", "mixed_convection",
+           "natural_cylinders", "natural_external", "rectangular_duct", "rough_friction",
+           "shah_entry_mean", "tube_bank")
 
 
 def specs() -> dict[str, tuple[str, str]]:
     """Read the function inventory, formulas and conditions directly from each spec."""
     result = {}
     for module in MODULES:
-        text = (ROOT / 'spec' / (module + '.yaml')).read_text()
-        assert 'formula:' in text and 'range_note:' in text, module
-        names = re.search(r'^functions: \[(.*)\]$', text, re.MULTILINE)
+        text = (ROOT / "spec" / (module + ".yaml")).read_text()
+        assert "formula:" in text and "range_note:" in text, module
+        names = re.search(r"^functions: \[(.*)\]$", text, re.MULTILINE)
         assert names is not None, module
-        for name in names[1].split(','):
+        for name in names[1].split(","):
             result[name.strip()] = (module, text)
     return result
 
 
 def regimes(name: str, text: str) -> list[str]:
     """Expand each piecewise formula; assertions fail closed when spec conditions change."""
-    if name == 'dittus_boelter_nusselt':
-        assert 'heating' in text and 'cooling' in text
-        return ['to_fluid', 'from_fluid']
-    if name == 'zukauskas_cylinder_nusselt':
-        assert 'table of PLAN.md' in text
-        return [f'oracle-table:re{i}:pr{j}' for i in range(4) for j in range(2)]
-    if name == 'zukauskas_tube_bank_nusselt':
-        assert 'table of the stub doc' in text
-        return [f'oracle-table:{v}:re{i}' + (f':pitch{p}' if v == 'staggered' and i == 2 else '')
-                for v in ['aligned', 'staggered'] for i in range(4)
-                for p in (range(2) if v == 'staggered' and i == 2 else range(1))]
-    if name == 'zukauskas_row_correction':
-        assert 'fewer than 20 rows' in text
-        return [f'{v}:{part}' for v in ['aligned', 'staggered']
-                for part in ['complete set 1..19', 'rows>=20']]
-    if name == 'tube_bank_max_velocity_ratio':
-        assert '2 (S_D - D) < S_T - D' in text
-        return ['aligned', 'staggered:diagonal', 'staggered:transverse']
-    if name == 'hollands_horizontal_enclosure_nusselt':
-        limits = re.findall(r'1708|5830', text.split('range_note:')[0])
-        assert limits == ['1708', '5830']
-        return ['ra<=1708', '1708<ra<=5830', 'ra>5830']
-    if name == 'catton_vertical_enclosure_nusselt':
-        assert '1 <= H/L < 2' in text and '2 <= H/L <= 10' in text
-        return ['h/l<2', 'h/l>=2']
-    if name == 'horizontal_plate_upper_hot_nusselt':
-        assert 'Ra <= 1e7' in text and 'Ra > 1e7' in text
-        return ['ra<=1e7', 'ra>1e7']
-    if name == 'shah_entry_mean_nusselt_t':
-        assert 'x <= 0.005' in text and '0.005 < x < 0.03' in text
-        return ['gz=0', 'x<=0.005', '0.005<x<0.03', 'x>=0.03']
-    if name == 'mixed_convection_nusselt':
-        assert 'assisting' in text and 'opposing' in text
-        return ['assisting', 'opposing']
-    if name in ['hausen_nusselt', 'vdi_laminar_mean_nusselt_t']:
-        assert 'd_over_l' in text
-        return ['d/l=0', 'd/l>0']
-    return ['formula']
+    if name == "dittus_boelter_nusselt":
+        assert "heating" in text and "cooling" in text
+        return ["to_fluid", "from_fluid"]
+    if name == "zukauskas_cylinder_nusselt":
+        assert "table of PLAN.md" in text
+        return [f"oracle-table:re{i}:pr{j}" for i in range(4) for j in range(2)]
+    if name == "zukauskas_tube_bank_nusselt":
+        assert "table of the stub doc" in text
+        return [f"oracle-table:{v}:re{i}" + (f":pitch{p}" if v == "staggered" and i == 2 else "")
+                for v in ["aligned", "staggered"] for i in range(4)
+                for p in (range(2) if v == "staggered" and i == 2 else range(1))]
+    if name == "zukauskas_row_correction":
+        assert "fewer than 20 rows" in text
+        return [f"{v}:{part}" for v in ["aligned", "staggered"]
+                for part in ["complete set 1..19", "rows>=20"]]
+    if name == "tube_bank_max_velocity_ratio":
+        assert "2 (S_D - D) < S_T - D" in text
+        return ["aligned", "staggered:diagonal", "staggered:transverse"]
+    if name == "hollands_horizontal_enclosure_nusselt":
+        limits = re.findall(r"1708|5830", text.split("range_note:", maxsplit=1)[0])
+        assert limits == ["1708", "5830"]
+        return ["ra<=1708", "1708<ra<=5830", "ra>5830"]
+    if name == "catton_vertical_enclosure_nusselt":
+        assert "1 <= H/L < 2" in text and "2 <= H/L <= 10" in text
+        return ["h/l<2", "h/l>=2"]
+    if name == "horizontal_plate_upper_hot_nusselt":
+        assert "Ra <= 1e7" in text and "Ra > 1e7" in text
+        return ["ra<=1e7", "ra>1e7"]
+    if name == "shah_entry_mean_nusselt_t":
+        assert "x <= 0.005" in text and "0.005 < x < 0.03" in text
+        return ["gz=0", "x<=0.005", "0.005<x<0.03", "x>=0.03"]
+    if name == "mixed_convection_nusselt":
+        assert "assisting" in text and "opposing" in text
+        return ["assisting", "opposing"]
+    if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
+        assert "d_over_l" in text
+        return ["d/l=0", "d/l>0"]
+    return ["formula"]
 
 
 def classify(name: str, v: str, a: list[float]) -> str:
     """Classify exact caller inputs by the spec formula conditions, independently of Rust."""
-    if name in ['dittus_boelter_nusselt', 'mixed_convection_nusselt']:
+    if name in ["dittus_boelter_nusselt", "mixed_convection_nusselt"]:
         return v
-    if name == 'zukauskas_cylinder_nusselt':
+    if name == "zukauskas_cylinder_nusselt":
         i = sum(a[0] >= x for x in [40, 1000, 200000])
-        return f'oracle-table:re{i}:pr{int(a[1] > 10)}'
-    if name == 'zukauskas_tube_bank_nusselt':
+        return f"oracle-table:re{i}:pr{int(a[1] > 10)}"
+    if name == "zukauskas_tube_bank_nusselt":
         i = sum(a[0] >= x for x in [100, 1000, 200000])
-        suffix = f':pitch{int(a[3] >= 2)}' if v == 'staggered' and i == 2 else ''
-        return f'oracle-table:{v}:re{i}{suffix}'
-    if name == 'zukauskas_row_correction':
-        return v + (':complete set 1..19' if a[0] < 20 else ':rows>=20')
-    if name == 'tube_bank_max_velocity_ratio':
-        if v == 'aligned':
+        suffix = f":pitch{int(a[3] >= 2)}" if v == "staggered" and i == 2 else ""
+        return f"oracle-table:{v}:re{i}{suffix}"
+    if name == "zukauskas_row_correction":
+        return v + (":complete set 1..19" if a[0] < 20 else ":rows>=20")
+    if name == "tube_bank_max_velocity_ratio":
+        if v == "aligned":
             return v
         diagonal = (a[1] ** 2 + (a[0] / 2) ** 2) ** 0.5
-        return v + (':diagonal' if 2 * (diagonal - 1) < a[0] - 1 else ':transverse')
-    if name == 'hollands_horizontal_enclosure_nusselt':
-        return ['ra<=1708', '1708<ra<=5830', 'ra>5830'][sum(a[0] > x for x in [1708, 5830])]
-    if name == 'catton_vertical_enclosure_nusselt':
-        return 'h/l<2' if a[2] < 2 else 'h/l>=2'
-    if name == 'horizontal_plate_upper_hot_nusselt':
-        return 'ra<=1e7' if a[0] <= 1e7 else 'ra>1e7'
-    if name == 'shah_entry_mean_nusselt_t':
+        return v + (":diagonal" if 2 * (diagonal - 1) < a[0] - 1 else ":transverse")
+    if name == "hollands_horizontal_enclosure_nusselt":
+        return ["ra<=1708", "1708<ra<=5830", "ra>5830"][sum(a[0] > x for x in [1708, 5830])]
+    if name == "catton_vertical_enclosure_nusselt":
+        return "h/l<2" if a[2] < 2 else "h/l>=2"
+    if name == "horizontal_plate_upper_hot_nusselt":
+        return "ra<=1e7" if a[0] <= 1e7 else "ra>1e7"
+    if name == "shah_entry_mean_nusselt_t":
         gz = a[0] * a[1] * a[2]
         if gz == 0:
-            return 'gz=0'
+            return "gz=0"
         x = 1 / gz
-        return 'x<=0.005' if x <= 0.005 else '0.005<x<0.03' if x < 0.03 else 'x>=0.03'
-    if name in ['hausen_nusselt', 'vdi_laminar_mean_nusselt_t']:
-        return 'd/l=0' if a[2] == 0 else 'd/l>0'
-    return 'formula'
+        return "x<=0.005" if x <= 0.005 else "0.005<x<0.03" if x < 0.03 else "x>=0.03"
+    if name in ["hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
+        return "d/l=0" if a[2] == 0 else "d/l>0"
+    return "formula"
 
 
 def seeds() -> list[tuple]:
@@ -115,25 +115,25 @@ def seeds() -> list[tuple]:
     result = []
     for re_ in [13.7, 173.1, 1731.0, 317311.0]:
         for pr in [3.13, 23.17]:
-            result.append(('zukauskas_cylinder_nusselt', '-', [re_, pr, 1.731]))
-        for v in ['aligned', 'staggered']:
+            result.append(("zukauskas_cylinder_nusselt", "-", [re_, pr, 1.731]))
+        for v in ["aligned", "staggered"]:
             for pitch in [1.371, 2.371]:
-                result.append(('zukauskas_tube_bank_nusselt', v, [re_, 3.13, 1.731, pitch]))
-    for v in ['aligned', 'staggered']:
-        result.append(('zukauskas_row_correction', v, [23.0]))
+                result.append(("zukauskas_tube_bank_nusselt", v, [re_, 3.13, 1.731, pitch]))
+    for v in ["aligned", "staggered"]:
+        result.append(("zukauskas_row_correction", v, [23.0]))
         for n in range(1, 20):
-            result.append(('zukauskas_row_correction', v, [float(n)]))
-    for v, sl in [('aligned', 1.371), ('staggered', 0.731), ('staggered', 2.371)]:
-        result.append(('tube_bank_max_velocity_ratio', v, [2.731, sl]))
+            result.append(("zukauskas_row_correction", v, [float(n)]))
+    for v, sl in [("aligned", 1.371), ("staggered", 0.731), ("staggered", 2.371)]:
+        result.append(("tube_bank_max_velocity_ratio", v, [2.731, sl]))
     for ra in [731.3, 3173.1, 17313.0]:
-        result.append(('hollands_horizontal_enclosure_nusselt', '-', [ra]))
+        result.append(("hollands_horizontal_enclosure_nusselt", "-", [ra]))
     for h in [1.371, 3.731]:
-        result.append(('catton_vertical_enclosure_nusselt', '-', [73131.0, 3.13, h]))
+        result.append(("catton_vertical_enclosure_nusselt", "-", [73131.0, 3.13, h]))
     for ra in [731313.0, 73131313.0]:
-        result.append(('horizontal_plate_upper_hot_nusselt', '-', [ra]))
+        result.append(("horizontal_plate_upper_hot_nusselt", "-", [ra]))
     for dl in [0.0, 0.000731, 0.00731, 0.0731]:
-        for name in ['shah_entry_mean_nusselt_t', 'hausen_nusselt', 'vdi_laminar_mean_nusselt_t']:
-            result.append((name, '-', [731.3, 3.13, dl]))
+        for name in ["shah_entry_mean_nusselt_t", "hausen_nusselt", "vdi_laminar_mean_nusselt_t"]:
+            result.append((name, "-", [731.3, 3.13, dl]))
     return result
 
 
@@ -142,9 +142,9 @@ def inventory() -> str:
     rows = []
     for name, (module, text) in specs().items():
         digest = hashlib.sha256(text.encode()).hexdigest()
-        rows.extend('\t'.join([module, name, kind, branch, digest])
-                    for kind in ['f64', 'f32'] for branch in regimes(name, text))
-    return '\n'.join(rows) + '\n'
+        rows.extend("\t".join([module, name, kind, branch, digest])
+                    for kind in ["f64", "f32"] for branch in regimes(name, text))
+    return "\n".join(rows) + "\n"
 
 
 def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
@@ -153,18 +153,18 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
     mp.mp.dps = 80
     inv = specs()
     funcs = {f.name: f for f in g.FUNCS}
-    candidates = [(r[0], r[1], [float(x) for x in r[2:7] if x != '-']) for r in rows]
+    candidates = [(r[0], r[1], [float(x) for x in r[2:7] if x != "-"]) for r in rows]
     candidates.extend(seeds())
     keys = fresh.fixture_keys()
     output = []
     for identity in inventory().splitlines():
-        module, name, kind, branch, digest = identity.split('\t')
-        complete = branch.endswith('complete set 1..19')
+        module, name, kind, branch, digest = identity.split("\t")
+        complete = branch.endswith("complete set 1..19")
         selected = []
         for n, v, a in candidates:
             if n != name or classify(n, v, a) != branch:
                 continue
-            point = [fresh.to_f32(x) if kind == 'f32' else x for x in a]
+            point = [fresh.to_f32(x) if kind == "f32" else x for x in a]
             if not complete:
                 try:
                     fresh.require_unused(n, v, point, keys)
@@ -174,14 +174,14 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
                 selected.append((v, point))
             if not complete:
                 break
-        assert selected, (name, kind, branch, 'no unused input')
+        assert selected, (name, kind, branch, "no unused input")
         if complete:
             assert sorted(p[0] for _, p in selected) == list(range(1, 20))
             assert all((name, kind, v, tuple(p)) in keys for v, p in selected)
         for v, point in selected:
             args = [mp.mpf(x) for x in point]
-            if name == 'zukauskas_row_correction':
-                oracle = g.F.row_correction(f'{v}/{int(point[0])}')
+            if name == "zukauskas_row_correction":
+                oracle = g.F.row_correction(f"{v}/{int(point[0])}")
                 scale = oracle
             elif name in funcs:
                 fn = funcs[name]
@@ -190,15 +190,15 @@ def generate(fresh: object, g: object, rows: list[list[str]]) -> None:
             else:
                 oracle = fresh.extra_oracle(mp, name, v, args)
                 scale = abs(oracle)
-            ref = float(oracle) if kind == 'f64' else round_f32(mp, oracle, fresh)
-            status = 'complete set' if complete else 'fresh'
-            count = '19' if complete else '0'
-            output.append('\t'.join([module, name, kind, branch, digest, status, count, v,
-                                      ','.join(repr(x) for x in point), repr(ref),
+            ref = float(oracle) if kind == "f64" else round_f32(mp, oracle, fresh)
+            status = "complete set" if complete else "fresh"
+            count = "19" if complete else "0"
+            output.append("\t".join([module, name, kind, branch, digest, status, count, v,
+                                      ",".join(repr(x) for x in point), repr(ref),
                                       mp.nstr(scale, 25)]))
-    header = 'module\tfunction\ttype\tbranch\tspec_sha256\tstatus\tcount\tvariant\tinputs\to\tscale'
-    OUT.write_text(header + '\n' + '\n'.join(output) + '\n')
-    print(f'{len(output)} branch replay rows')
+    header = "module\tfunction\ttype\tbranch\tspec_sha256\tstatus\tcount\tvariant\tinputs\to\tscale"
+    OUT.write_text(header + "\n" + "\n".join(output) + "\n")
+    print(f"{len(output)} branch replay rows")
 
 
 def round_f32(mp: object, value: object, fresh: object) -> float:
@@ -206,14 +206,14 @@ def round_f32(mp: object, value: object, fresh: object) -> float:
     import struct
 
     near = fresh.to_f32(float(value))
-    bits = struct.unpack('I', struct.pack('f', near))[0]
-    choices = [(struct.unpack('f', struct.pack('I', b))[0], b) for b in [bits - 1, bits, bits + 1]]
+    bits = struct.unpack("I", struct.pack("f", near))[0]
+    choices = [(struct.unpack("f", struct.pack("I", b))[0], b) for b in [bits - 1, bits, bits + 1]]
     return min(choices, key=lambda pair: (abs(mp.mpf(pair[0]) - value), pair[1] % 2))[0]
 
 
-if __name__ == '__main__':
-    if '--inventory' in sys.argv:
-        print(inventory(), end='')
+if __name__ == "__main__":
+    if "--inventory" in sys.argv:
+        print(inventory(), end="")
     else:
-        print(json.dumps({'error': 'run fresh_points.py to generate references'}))
+        print(json.dumps({"error": "run fresh_points.py to generate references"}))
         sys.exit(1)

@@ -7,15 +7,15 @@ import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CASES = ROOT / 'tests/sverif/generated/tuple_cases.tsv'
+CASES = ROOT / "tests/sverif/generated/tuple_cases.tsv"
 
 
 def rounded(value: float, kind: str) -> float:
     """Round a stored input to the requested caller type."""
-    if kind == 'f64':
+    if kind == "f64":
         return value
     try:
-        return struct.unpack('f', struct.pack('f', value))[0]
+        return struct.unpack("f", struct.pack("f", value))[0]
     except OverflowError:
         return math.copysign(math.inf, value)
 
@@ -23,73 +23,73 @@ def rounded(value: float, kind: str) -> float:
 def signatures() -> dict[str, list[str]]:
     """Read argument names from specs; no library implementation is inspected."""
     result = {}
-    for path in sorted((ROOT / 'spec').glob('*.yaml')):
-        for name, args in re.findall(r'pub fn (\w+)(?:<[^\n(]*>)?\((.*?)\)\s*->',
+    for path in sorted((ROOT / "spec").glob("*.yaml")):
+        for name, args in re.findall(r"pub fn (\w+)(?:<[^\n(]*>)?\((.*?)\)\s*->",
                                      path.read_text(), re.DOTALL):
-            result[name] = [s.strip().split(':')[0] for s in args.split(',')
-                            if s.strip() and re.search(r':\s*T\s*$', s)]
+            result[name] = [s.strip().split(":")[0] for s in args.split(",")
+                            if s.strip() and re.search(r":\s*T\s*$", s)]
     return result
 
 
 def data_rows(path: pathlib.Path, arities: dict[str, list[str]]) -> list[tuple]:
     """Decode headered, headerless, aggregate-fluid and reference-gradient layouts."""
-    lines = [line.split('\t') for line in path.read_text().splitlines()
-             if line and not line.startswith('#')]
-    if not lines or path.name in {'MANIFEST', 'plain_api.txt'}:
+    lines = [line.split("\t") for line in path.read_text().splitlines()
+             if line and not line.startswith("#")]
+    if not lines or path.name in {"MANIFEST", "plain_api.txt"}:
         # The ABI inventory has declarations and output bits, but no input tuples.
         return []
-    header = lines.pop(0) if lines[0][0] in {'function', 'inner_mr'} else []
+    header = lines.pop(0) if lines[0][0] in {"function", "inner_mr"} else []
     result = []
     for cells in lines:
-        name, variant = cells[0], '-'
-        if header and header[0] == 'inner_mr':
-            for fn, count in [('annular_fin_efficiency_adiabatic_tip', 2),
-                              ('annular_fin_efficiency_convective_tip', 3)]:
-                result.append((fn, '-', tuple(float(v) for v in cells[:count])))
+        name, variant = cells[0], "-"
+        if header and header[0] == "inner_mr":
+            for fn, count in [("annular_fin_efficiency_adiabatic_tip", 2),
+                              ("annular_fin_efficiency_convective_tip", 3)]:
+                result.append((fn, "-", tuple(float(v) for v in cells[:count])))
             continue
         if name not in arities:
             continue
         count = len(arities[name])
         if header:
             row = dict(zip(header, cells, strict=True))
-            variant = row.get('variant', '-')
-            if 'inputs' in row:
-                raw = row['inputs'].split(',')
-            elif 'rl' in row:
+            variant = row.get("variant", "-")
+            if "inputs" in row:
+                raw = row["inputs"].split(",")
+            elif "rl" in row:
                 raw = phase_inputs(name, row)
-                if name.startswith(('rohsenow_', 'zuber_critical', 'nusselt_film_')):
-                    variant = ';'.join(row[k] for k in ['rl', 'rv', 'ml', 'kl', 'cpl', 'hfg', 'st'])
-            elif 'a1' in row:
-                raw = [row[f'a{i + 1}'] for i in range(count)]
+                if name.startswith(("rohsenow_", "zuber_critical", "nusselt_film_")):
+                    variant = ";".join(row[k] for k in ["rl", "rv", "ml", "kl", "cpl", "hfg", "st"])
+            elif "a1" in row:
+                raw = [row[f"a{i + 1}"] for i in range(count)]
             else:
                 raw = [row[k] for k in arities[name]]
-        elif path.stem.startswith('cylinder_more'):
+        elif path.stem.startswith("cylinder_more"):
             raw = cells[1:1 + count]
-        elif path.stem.startswith('liquid_metal'):
+        elif path.stem.startswith("liquid_metal"):
             variant, raw = cells[1], cells[2:3]
         else:
-            message = f'unknown data layout: {path.relative_to(ROOT)}'
+            message = f"unknown data layout: {path.relative_to(ROOT)}"
             raise ValueError(message)
-        if name == 'zukauskas_row_correction' and '/' in variant:
-            variant, n = variant.split('/')
+        if name == "zukauskas_row_correction" and "/" in variant:
+            variant, n = variant.split("/")
             raw = [n]
-        result.append((name, variant, tuple(float(v) for v in raw if v != '-')))
+        result.append((name, variant, tuple(float(v) for v in raw if v != "-")))
     return result
 
 
 def phase_inputs(name: str, row: dict[str, str]) -> list[str]:
     """Decode the documented shared saturation/parameter columns."""
     fields = {
-        'rohsenow_heat_flux': ['g', 'p1', 'p2', 'p3'],
-        'rohsenow_excess_temperature': ['g', 'p1', 'p2', 'p3'],
-        'zuber_critical_heat_flux': ['g', 'p1'],
-        'zuber_large_plate_constant': [],
-        'inclined_plate_gravity': ['g', 'p1'],
-        'nusselt_film_thickness': ['g', 'p2', 'p1'],
-        'nusselt_film_local_coefficient': ['g', 'p2', 'p1'],
-        'nusselt_film_condensation_plate': ['g', 'p2', 'p1'],
-        'condensate_flow_per_width': ['p1', 'p2', 'p3', 'g'],
-        'film_reynolds_number': ['p1', 'ml'],
+        "rohsenow_heat_flux": ["g", "p1", "p2", "p3"],
+        "rohsenow_excess_temperature": ["g", "p1", "p2", "p3"],
+        "zuber_critical_heat_flux": ["g", "p1"],
+        "zuber_large_plate_constant": [],
+        "inclined_plate_gravity": ["g", "p1"],
+        "nusselt_film_thickness": ["g", "p2", "p1"],
+        "nusselt_film_local_coefficient": ["g", "p2", "p1"],
+        "nusselt_film_condensation_plate": ["g", "p2", "p1"],
+        "condensate_flow_per_width": ["p1", "p2", "p3", "g"],
+        "film_reynolds_number": ["p1", "ml"],
     }
     return [row[k] for k in fields[name]]
 
@@ -98,60 +98,60 @@ def fixture_keys() -> set[tuple]:
     """Read all data files; key by function, type, variant and rounded argument tuple."""
     keys = set()
     arities = signatures()
-    for folder in ['tests/fixtures', 'tests/data']:
-        for path in sorted((ROOT / folder).rglob('*')):
+    for folder in ["tests/fixtures", "tests/data"]:
+        for path in sorted((ROOT / folder).rglob("*")):
             if not path.is_file():
                 continue
-            kinds = ['f32'] if path.stem.endswith('_f32') else ['f64']
-            if kinds == ['f64'] and not path.with_name(path.stem + '_f32.tsv').exists():
-                kinds.append('f32')
+            kinds = ["f32"] if path.stem.endswith("_f32") else ["f64"]
+            if kinds == ["f64"] and not path.with_name(path.stem + "_f32.tsv").exists():
+                kinds.append("f32")
             for name, variant, args in data_rows(path, arities):
                 for kind in kinds:
                     v = variant
-                    if ';' in v:
-                        v = ';'.join(repr(rounded(float(x), kind)) for x in v.split(';'))
+                    if ";" in v and "=" not in v:
+                        v = ";".join(repr(rounded(float(x), kind)) for x in v.split(";"))
                     keys.add((name, kind, v, tuple(rounded(x, kind) for x in args)))
     return keys
 
 
 def require_unused(name: str, variant: str, args: list[float], keys: set[tuple]) -> None:
     """Reject collisions for either type, naming the complete rounded tuple."""
-    for kind in ['f64', 'f32']:
+    for kind in ["f64", "f32"]:
         v = variant
-        if ';' in v:
-            v = ';'.join(repr(rounded(float(x), kind)) for x in v.split(';'))
+        if ";" in v and "=" not in v:
+            v = ";".join(repr(rounded(float(x), kind)) for x in v.split(";"))
         key = (name, kind, v, tuple(rounded(x, kind) for x in args))
         if key in keys:
-            message = f'fresh tuple repeats fixture/data: {key!r}'
+            message = f"fresh tuple repeats fixture/data: {key!r}"
             raise ValueError(message)
 
 
 def main() -> None:
     """Make and replay the table of collision regressions from actual data inputs."""
     keys = fixture_keys()
-    if '--write' in sys.argv:
+    if "--write" in sys.argv:
         rows = []
         arities = signatures()
-        for path in sorted((ROOT / 'tests/data').rglob('*.tsv')):
+        for path in sorted((ROOT / "tests/data").rglob("*.tsv")):
             decoded = data_rows(path, arities)
             if decoded:
                 name, variant, args = decoded[0]
-                rows.append('\t'.join([str(path.relative_to(ROOT)), name, variant,
-                                        ','.join(repr(x) for x in args)]))
-        CASES.write_text('source\tfunction\tvariant\tinputs\n' + '\n'.join(rows) + '\n')
+                rows.append("\t".join([str(path.relative_to(ROOT)), name, variant,
+                                        ",".join(repr(x) for x in args)]))
+        CASES.write_text("source\tfunction\tvariant\tinputs\n" + "\n".join(rows) + "\n")
     for line in CASES.read_text().splitlines()[1:]:
-        source, name, variant, raw = line.split('\t')
-        args = [float(v) for v in raw.split(',') if v]
+        source, name, variant, raw = line.split("\t")
+        args = [float(v) for v in raw.split(",") if v]
         try:
             require_unused(name, variant, args, keys)
         except ValueError as error:
-            assert 'fresh tuple repeats fixture/data:' in str(error), source
+            assert "fresh tuple repeats fixture/data:" in str(error), source
             assert name in str(error), source
         else:
-            message = f'collision accepted: {source}: {name} {args}'
+            message = f"collision accepted: {source}: {name} {args}"
             raise AssertionError(message)
-    print('tuple exclusion cases passed')
+    print("tuple exclusion cases passed")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
