@@ -156,12 +156,7 @@ def inputs(rows: list[dict]) -> str:
         base = cases[0]
         assert len(base) == len(names), (name, names, base)
         invalid_cases(names, base, cases)
-        if r["shape"] == "batch":
-            for case in cases:
-                case.append(0.0)
-            mismatch = cases[0].copy()
-            mismatch[-1] = 1.0
-            cases.append(mismatch)
+        special_cases(r["shape"], cases)
         text.append(
             name
             + "\t"
@@ -171,6 +166,17 @@ def inputs(rows: list[dict]) -> str:
             )
         )
     return "\n".join(text) + "\n"
+
+
+def special_cases(shape: str, cases: list[list[float]]) -> None:
+    """Add a length-mismatch batch while preserving the scalar input probes."""
+    if shape != "batch":
+        return
+    for case in cases:
+        case.append(0.0)
+    mismatch = cases[0].copy()
+    mismatch[-1] = 1.0
+    cases.append(mismatch)
 
 
 def invalid_cases(
@@ -286,8 +292,11 @@ def scalar_dispatch(
     if r["shape"] == "batch":
         result = (
             f"if a[{len(names)}] == 1.0 {{ let mut out = []; "
-            + f"let e = {core}({slices}, &mut out).unwrap_err(); "
-            + '(0.0, "batch_length".into(), format!("expected={},found={}", e.expected, e.found), String::new(), 0.0) '
+             f"let e = {core}({slices}, &mut out).unwrap_err(); "
+            + (
+                '(0.0, "batch_length".into(), format!("expected={},found={}", '
+                "e.expected, e.found), String::new(), 0.0) "
+            )
             + f"}} else {{ {result} }}"
         )
     rust.append(f'"{name}" => {result},')
