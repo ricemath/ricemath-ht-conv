@@ -221,7 +221,7 @@ fn new_family_method_links_resolve() {
 
 #[test]
 fn rejects_undocumented_signature_argument() {
-    let source = FULL.replace("/// Doc: `a`.", "/// Doc: `a`.").replace(
+    let source = FULL.replace(
         "/// # Usage\n/// # Examples",
         "/// `f`.\n/// # Usage\n/// # Examples",
     );
@@ -287,13 +287,13 @@ fn spec_validation_routes_name_existing_tests() {
             if !["O", "X", "P"].contains(&name) {
                 continue;
             }
-            let test = route
+            let target = route
                 .lines()
                 .find_map(|l| l.trim().strip_prefix("test: "))
                 .unwrap_or_else(|| panic!("{}: route {name} has no test", path.display()));
             assert!(
-                root.join(test).is_file(),
-                "{}: route {name}: missing {test}",
+                root.join(target).is_file(),
+                "{}: route {name}: missing {target}",
                 path.display()
             );
         }
@@ -371,6 +371,22 @@ fn core_dependencies_follow_owner_policy() {
     assert!(
         out.status.success(),
         "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn documented_examples_compile_and_run() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let out = Command::new("cargo")
+        .args(["test", "--offline", "--locked", "-j", "2", "--doc", "--lib"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
 }
