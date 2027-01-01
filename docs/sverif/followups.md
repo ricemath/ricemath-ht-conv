@@ -23,8 +23,12 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 - Complete row-specific error-budget reconciliation for D2.22/D7.2. Taking the maximum
   declared k per function, or retaining an exploratory 64-eps cap, does not establish the
   permitted bound for every new assertion. Do not widen tolerances to obtain a pass.
-- Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
-  names, counts, version and kind constants; it does not compile every header signature.
+- repaired: typed C prototype/ABI verification for D5.1/D5.6. `capi/tests/header_types.c`
+  assigns each header function to a pointer of its exact type (`capi/tests/header_ptrs.inc`,
+  made by `tools/sverif/header_ptrs.py`), checks size, alignment and field offsets of each
+  struct, each `RM_HTCONV_` constant and the version; shown by
+  `cargo test -p ricemath-ht-conv-capi --test header_types` and the gate step
+  `tools/gate.d/50-capi-header-types.sh`.
 - Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
   cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
   Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
