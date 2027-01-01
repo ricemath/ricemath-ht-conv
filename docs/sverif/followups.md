@@ -21,6 +21,10 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   The retained zero-underflow regression uses actual underflow inputs in both types;
   `flat_plate::mutation_tests::unheated_factor_preserves_subnormal` checks the exact
   positive subnormal that log/expm1 preserves. The focused library and endpoint tests pass.
+  The retained `phase_change_uncertain::domain_errors_edges_and_range_warnings` regression
+  now checks no warning and zero slope at angle zero, and `NearLimit` at either signed
+  angular limit. Both typed endpoint replays cover these three uncertainty cases from
+  the generated table; zero remains an interior point of the permitted angle domain.
 - Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
   property targets pass; this is partial evidence. Retain missing numerical thresholds
   and unsupported discontinuities explicitly, including the unquantified plate comparison.
