@@ -65,6 +65,7 @@ pub mod internal_classic;
 pub mod internal_laminar;
 pub mod internal_turbulent;
 pub mod natural_external;
+mod numeric_slope;
 pub mod phase_change;
 pub mod tube_bank;
 
