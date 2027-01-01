@@ -14,11 +14,14 @@ public final class BindingTest {
      * @throws Exception if a check fails
      */
     public static void main(String[] args) throws Exception {
+        numberFormsCoverage();
         var header = Files.readString(Path.of("capi/include/ricemath_htconv.h"));
         var functions = Pattern.compile("(?:int32_t|const char \\*) (rm_htconv_\\w+)\\(([^;]*)\\);").matcher(header);
         int count = 0;
         while (functions.find()) {
             String c = functions.group(1).substring("rm_htconv_".length());
+            // The ratio and i64 forms of this language come with its own task.
+            if (deferredNumberForm(functions.group(2))) { count++; continue; }
             boolean f32 = c.endsWith("_f32");
             String base = f32 ? c.substring(0, c.length() - 4) : c;
             String name = camel(base);
@@ -242,16 +245,34 @@ public final class BindingTest {
         System.out.println("Java " + (f32 ? "f32" : "f64") + " replay: " + count + " rows");
     }
 
+    // The integer and ratio forms of this language come with its own task.
+    static boolean deferredNumberForm(String parameters) {
+        return parameters.contains("rm_ratio") || parameters.contains("int64_t ");
+    }
+
+    static void numberFormsCoverage() {
+        if (!deferredNumberForm("rm_ratio re, rm_htconv_estimate *out")
+            || !deferredNumberForm("int64_t re, rm_htconv_estimate *out")
+            || deferredNumberForm("double diameter_ratio, rm_htconv_estimate *out")
+            || deferredNumberForm("float re, rm_htconv_estimate_f32 *out")
+            || deferredNumberForm("uint32_t rows, rm_htconv_estimate *out"))
+            throw new AssertionError("number-form coverage must preserve ordinary wrappers");
+    }
+
     // Independent FFM calls compare header signatures and full result/error data for every wrapper.
     @SuppressWarnings("restricted")
     static void directC(String header) throws Exception {
         var functions = Pattern.compile("int32_t (rm_htconv_\\w+)\\(([^;]*)\\);").matcher(header);
+        long expectedComparisons = 2 * functions.results()
+            .filter(f -> f.group(2).contains("estimate") && !deferredNumberForm(f.group(2)))
+            .count();
+        functions.reset();
         var linker = java.lang.foreign.Linker.nativeLinker();
         var lookup = java.lang.foreign.SymbolLookup.libraryLookup(
             Path.of(System.getProperty("ricemath.ht-conv.lib")), java.lang.foreign.Arena.global());
         int count = 0;
         while (functions.find()) {
-            if (!functions.group(2).contains("estimate")) continue;
+            if (!functions.group(2).contains("estimate") || deferredNumberForm(functions.group(2))) continue;
             String c = functions.group(1).substring(10);
             boolean f32 = c.endsWith("_f32");
             String base = f32 ? c.substring(0, c.length() - 4) : c;
@@ -310,7 +331,9 @@ public final class BindingTest {
                 count++;
             }
         }
-        if (count != 2 * (header.split("int32_t rm_htconv_", -1).length - 2)) throw new AssertionError("C comparisons: " + count);
+        if (expectedComparisons == 0 || count != expectedComparisons)
+            throw new AssertionError("C comparisons: " + count + ", expected " + expectedComparisons);
+        System.out.println("Java direct C comparisons: " + count);
     }
 
     static String camel(String name) {

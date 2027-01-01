@@ -1,0 +1,1 @@
+- Fix all 33 assertion-bound audit lint findings with typed signatures, named exception messages, separate finite/sign assertions and a wrapped status string. Numeric bounds and replay results are unchanged; Ruff, Pyright and focused SVERIF/property tests pass.

@@ -30,6 +30,7 @@ extern "C" {
 #define RM_HTCONV_RANGE_OTHER 255 /* Range code: a name that this table does not know. */
 typedef struct rm_htconv_estimate { double value; int32_t out_of_range; } rm_htconv_estimate;
 typedef struct rm_htconv_estimate_f32 { float value; int32_t out_of_range; } rm_htconv_estimate_f32;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 #define RM_HTCONV_DETAIL_EXPECTED 1 /* The `expected` member is valid. */
 #define RM_HTCONV_DETAIL_FOUND 2 /* The `found` member is valid. */
 #define RM_HTCONV_DETAIL_INDEX 4 /* The `index` member is valid. */
@@ -330,6 +331,234 @@ int32_t rm_htconv_film_reynolds_number_f32(float flow, float liquid_viscosity, r
 int32_t rm_htconv_inclined_plate_gravity(double g, double angle, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 /* Gravity component along an inclined plate; `angle` in radian from the vertical. */
 int32_t rm_htconv_inclined_plate_gravity_f32(float g, float angle, rm_htconv_estimate_f32 *out, rm_htconv_error_detail *detail);
+/* Gnielinski Nusselt number for a Darcy friction factor `fd`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_gnielinski_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Gnielinski Nusselt number for a Darcy friction factor `fd`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_gnielinski_nusselt_i64(int64_t re, int64_t pr, int64_t fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Petukhov friction factor of smooth tubes. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_petukhov_friction_factor_ratio(rm_ratio re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Petukhov friction factor of smooth tubes. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_petukhov_friction_factor_i64(int64_t re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for turbulent flow. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_sieder_tate_turbulent_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for turbulent flow. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_sieder_tate_turbulent_nusselt_i64(int64_t re, int64_t pr, int64_t viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Colburn Nusselt number. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_colburn_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Colburn Nusselt number. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_colburn_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Petukhov Nusselt number for a Darcy friction factor `fd`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_petukhov_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Petukhov Nusselt number for a Darcy friction factor `fd`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_petukhov_nusselt_i64(int64_t re, int64_t pr, int64_t fd, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hausen Nusselt number for laminar thermal entry flow. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_hausen_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hausen Nusselt number for laminar thermal entry flow. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_hausen_nusselt_i64(int64_t re, int64_t pr, int64_t d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for laminar thermal entry flow. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_sieder_tate_laminar_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio d_over_l, rm_ratio viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Sieder-Tate Nusselt number for laminar thermal entry flow. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_sieder_tate_laminar_nusselt_i64(int64_t re, int64_t pr, int64_t d_over_l, int64_t viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_flat_plate_laminar_local_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The laminar local Nusselt number, `Nu_x = 0.332 Re_x^(1/2) Pr^(1/3)`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_flat_plate_laminar_local_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_flat_plate_laminar_average_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_flat_plate_laminar_average_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_flat_plate_turbulent_local_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_flat_plate_turbulent_local_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)` Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_flat_plate_mixed_average_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio re_c, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)` Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_flat_plate_mixed_average_nusselt_i64(int64_t re, int64_t pr, int64_t re_c, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The Churchill-Ozoe laminar local Nusselt number Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The Churchill-Ozoe laminar local Nusselt number Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_ozoe_flat_plate_local_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Churchill-Bernstein cylinder Nusselt number Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_bernstein_cylinder_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Churchill-Bernstein cylinder Nusselt number Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_bernstein_cylinder_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_zukauskas_cylinder_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio pr_wall, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_zukauskas_cylinder_nusselt_i64(int64_t re, int64_t pr, int64_t pr_wall, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Whitaker sphere Nusselt number Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_whitaker_sphere_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Whitaker sphere Nusselt number Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_whitaker_sphere_nusselt_i64(int64_t re, int64_t pr, int64_t viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal vertical plate Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_chu_vertical_plate_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal vertical plate Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_chu_vertical_plate_nusselt_i64(int64_t ra, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of laminar natural convection on an isothermal vertical plate Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of laminar natural convection on an isothermal vertical plate Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_chu_vertical_plate_laminar_nusselt_i64(int64_t ra, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal horizontal cylinder Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal horizontal cylinder Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_chu_horizontal_cylinder_nusselt_i64(int64_t ra, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal sphere Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_sphere_natural_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number of natural convection on an isothermal sphere Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_sphere_natural_nusselt_i64(int64_t ra, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down). Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_horizontal_plate_upper_hot_nusselt_ratio(rm_ratio ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing up (or a cold surface down). Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_horizontal_plate_upper_hot_nusselt_i64(int64_t ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up). Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_horizontal_plate_lower_hot_nusselt_ratio(rm_ratio ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up). Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_horizontal_plate_lower_hot_nusselt_i64(int64_t ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hollands' horizontal air-layer Nusselt number Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_hollands_horizontal_enclosure_nusselt_ratio(rm_ratio ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Hollands' horizontal air-layer Nusselt number Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_hollands_horizontal_enclosure_nusselt_i64(int64_t ra, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_globe_dropkin_horizontal_enclosure_nusselt_i64(int64_t ra, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`: Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_catton_vertical_enclosure_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_ratio h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`: Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_catton_vertical_enclosure_nusselt_i64(int64_t ra, int64_t pr, int64_t h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_ratio h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_macgregor_emery_vertical_enclosure_nusselt_i64(int64_t ra, int64_t pr, int64_t h_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric cylinders Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_concentric_cylinders_conductivity_ratio_ratio(rm_ratio ra, rm_ratio pr, rm_ratio diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric cylinders Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_concentric_cylinders_conductivity_ratio_i64(int64_t ra, int64_t pr, int64_t diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric spheres Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_concentric_spheres_conductivity_ratio_ratio(rm_ratio ra, rm_ratio pr, rm_ratio diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* The effective conductivity ratio `k_eff / k` between concentric spheres Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_concentric_spheres_conductivity_ratio_i64(int64_t ra, int64_t pr, int64_t diameter_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* fand cylinder nusselt; Re from 0.1 to 1e5. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_fand_cylinder_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* fand cylinder nusselt; Re from 0.1 to 1e5. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_fand_cylinder_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* perkins leppert cylinder nusselt; Re from 2e3 to 1.2e5; Pr from 1 to 7. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_perkins_leppert_cylinder_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_ratio viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* perkins leppert cylinder nusselt; Re from 2e3 to 1.2e5; Pr from 1 to 7. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_perkins_leppert_cylinder_nusselt_i64(int64_t re, int64_t pr, int64_t viscosity_ratio, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* sanitjai goldstein cylinder nusselt; Re from 2e3 to 9e4; Pr from 0.7 to 176. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* sanitjai goldstein cylinder nusselt; Re from 2e3 to 9e4; Pr from 0.7 to 176. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_sanitjai_goldstein_cylinder_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* flat plate laminar heat flux local nusselt; Re below 5e5; Pr at least 0.6. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* flat plate laminar heat flux local nusselt; Re below 5e5; Pr at least 0.6. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_flat_plate_laminar_heat_flux_local_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* flat plate turbulent heat flux local nusselt; Re from 5e5 to 1e8; Pr from 0.6 to 60. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* flat plate turbulent heat flux local nusselt; Re from 5e5 to 1e8; Pr from 0.6 to 60. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_flat_plate_turbulent_heat_flux_local_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* churchill ozoe heat flux local nusselt; Re below 5e5. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt_ratio(rm_ratio re, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* churchill ozoe heat flux local nusselt; Re below 5e5. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_churchill_ozoe_heat_flux_local_nusselt_i64(int64_t re, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* seban shimazaki nusselt; Pe from 100 to 1e4. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_seban_shimazaki_nusselt_ratio(rm_ratio pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* seban shimazaki nusselt; Pe from 100 to 1e4. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_seban_shimazaki_nusselt_i64(int64_t pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* skupinski nusselt; Pe from 100 to 1e4. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_skupinski_nusselt_ratio(rm_ratio pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* skupinski nusselt; Pe from 100 to 1e4. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_skupinski_nusselt_i64(int64_t pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* lyon nusselt; Pe from 100 to 1e4. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_lyon_nusselt_ratio(rm_ratio pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* lyon nusselt; Pe from 100 to 1e4. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_lyon_nusselt_i64(int64_t pe, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* VDI laminar mean Nusselt number at constant wall temperature. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_vdi_laminar_mean_nusselt_t_ratio(rm_ratio re, rm_ratio pr, rm_ratio d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* VDI laminar mean Nusselt number at constant wall temperature. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_vdi_laminar_mean_nusselt_t_i64(int64_t re, int64_t pr, int64_t d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah entry-length mean Nusselt number at constant wall temperature. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_shah_entry_mean_nusselt_t_ratio(rm_ratio re, rm_ratio pr, rm_ratio d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah entry-length mean Nusselt number at constant wall temperature. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_shah_entry_mean_nusselt_t_i64(int64_t re, int64_t pr, int64_t d_over_l, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant wall temperature. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_t_ratio(rm_ratio aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant wall temperature. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_t_i64(int64_t aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant heat flux. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_h1_ratio(rm_ratio aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Shah-London rectangular duct Nusselt number at constant heat flux. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_shah_london_rectangular_nusselt_h1_i64(int64_t aspect, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Haaland friction factor for a rough tube. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_haaland_friction_factor_ratio(rm_ratio re, rm_ratio rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Haaland friction factor for a rough tube. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_haaland_friction_factor_i64(int64_t re, int64_t rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Swamee-Jain friction factor for a rough tube. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_swamee_jain_friction_factor_ratio(rm_ratio re, rm_ratio rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Swamee-Jain friction factor for a rough tube. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_swamee_jain_friction_factor_i64(int64_t re, int64_t rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Colebrook friction factor for a rough tube. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_colebrook_friction_factor_ratio(rm_ratio re, rm_ratio rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Colebrook friction factor for a rough tube. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_colebrook_friction_factor_i64(int64_t re, int64_t rel_roughness, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Richardson number `Gr / Re^2`. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_richardson_number_ratio(rm_ratio gr, rm_ratio re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Richardson number `Gr / Re^2`. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_richardson_number_i64(int64_t gr, int64_t re, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Popiel-Churchill vertical cylinder natural convection Nusselt number. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_ratio l_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Popiel-Churchill vertical cylinder natural convection Nusselt number. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_popiel_churchill_vertical_cylinder_nusselt_i64(int64_t ra, int64_t pr, int64_t l_over_d, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Kuehn-Goldstein horizontal cylinder natural convection Nusselt number. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_ratio(rm_ratio ra, rm_ratio pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Kuehn-Goldstein horizontal cylinder natural convection Nusselt number. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_kuehn_goldstein_horizontal_cylinder_nusselt_i64(int64_t ra, int64_t pr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency adiabatic tip; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_straight_fin_efficiency_adiabatic_tip_ratio(rm_ratio ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency adiabatic tip; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_straight_fin_efficiency_adiabatic_tip_i64(int64_t ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency convective tip; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_straight_fin_efficiency_convective_tip_ratio(rm_ratio ml, rm_ratio tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Straight fin efficiency convective tip; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_straight_fin_efficiency_convective_tip_i64(int64_t ml, int64_t tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency adiabatic tip; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_pin_fin_efficiency_adiabatic_tip_ratio(rm_ratio ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency adiabatic tip; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_pin_fin_efficiency_adiabatic_tip_i64(int64_t ml, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency convective tip; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_pin_fin_efficiency_convective_tip_ratio(rm_ratio ml, rm_ratio tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Pin fin efficiency convective tip; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_pin_fin_efficiency_convective_tip_i64(int64_t ml, int64_t tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Corrected fin length; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_corrected_fin_length_ratio(rm_ratio length, rm_ratio area_over_perimeter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Corrected fin length; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_corrected_fin_length_i64(int64_t length, int64_t area_over_perimeter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Overall surface efficiency; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_overall_surface_efficiency_ratio(rm_ratio fin_efficiency, rm_ratio fin_area, rm_ratio total_area, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Overall surface efficiency; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_overall_surface_efficiency_i64(int64_t fin_efficiency, int64_t fin_area, int64_t total_area, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency adiabatic tip; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_ratio(rm_ratio inner_mr, rm_ratio outer_mr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency adiabatic tip; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_annular_fin_efficiency_adiabatic_tip_i64(int64_t inner_mr, int64_t outer_mr, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency convective tip; see fin input units and limits. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_annular_fin_efficiency_convective_tip_ratio(rm_ratio inner_mr, rm_ratio outer_mr, rm_ratio tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Annular fin efficiency convective tip; see fin input units and limits. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_annular_fin_efficiency_convective_tip_i64(int64_t inner_mr, int64_t outer_mr, int64_t tip_parameter, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Condensate mass flow per unit width of a plate. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_condensate_flow_per_width_ratio(rm_ratio mean_coefficient, rm_ratio delta_t, rm_ratio length, rm_ratio latent_heat, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Condensate mass flow per unit width of a plate. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_condensate_flow_per_width_i64(int64_t mean_coefficient, int64_t delta_t, int64_t length, int64_t latent_heat, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Film Reynolds number of a condensate flow per unit width. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_film_reynolds_number_ratio(rm_ratio flow, rm_ratio liquid_viscosity, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Film Reynolds number of a condensate flow per unit width. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_film_reynolds_number_i64(int64_t flow, int64_t liquid_viscosity, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Gravity component along an inclined plate; `angle` in radian from the vertical. Form `ratio`: each real argument is `rm_ratio`. */
+int32_t rm_htconv_inclined_plate_gravity_ratio(rm_ratio g, rm_ratio angle, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
+/* Gravity component along an inclined plate; `angle` in radian from the vertical. Form `i64`: each real argument is `int64_t`. */
+int32_t rm_htconv_inclined_plate_gravity_i64(int64_t g, int64_t angle, rm_htconv_estimate *out, rm_htconv_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
