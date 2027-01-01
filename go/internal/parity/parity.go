@@ -2,116 +2,192 @@
 package parity
 
 import (
- "bufio"
- "fmt"
- "math"
- "os"
- "path/filepath"
- "reflect"
- "strconv"
- "strings"
+	"bufio"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strconv"
+	"strings"
 )
 
 // Check returns every exact difference and rejects missing or duplicate functions.
 func Check(path string, functions map[string][2]any) ([]string, error) {
- data, err := os.ReadFile(filepath.Clean(path))
- if err != nil { return nil, err }
- seen := make(map[string]int)
- var differences []string
- scanner := bufio.NewScanner(strings.NewReader(string(data)))
- scanner.Buffer(make([]byte,4096),4*1024*1024)
- for scanner.Scan() {
-  line:=scanner.Text()
-  if strings.HasPrefix(line,"#") {continue}
-  cells:=strings.Split(line,"\t")
-  pair:=strings.Split(cells[0],"/")
-  if len(pair)!=2 {return nil,fmt.Errorf("bad group %s",cells[0])}
-  funcs,ok:=functions[pair[0]];if !ok {continue}
-  index:=0;if pair[1]=="32" {index=1}
-  seen[cells[0]]++
-  for _,cell:=range cells[1:] {
-   difference,err:=compare(cells[0],cell,funcs[index],index)
-   if err!=nil{return nil,err}
-   if difference!="" {differences=append(differences,difference)}
-  }
- }
- if err:=scanner.Err();err!=nil{return nil,err}
- for name:=range functions {for _,width:=range []string{"64","32"} {if seen[name+"/"+width]!=1{return nil,fmt.Errorf("missing or duplicate function %s/%s",name,width)}}}
- return differences,nil
+	data, err := os.ReadFile(filepath.Clean(path))
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[string]int)
+	var differences []string
+	scanner := bufio.NewScanner(strings.NewReader(string(data)))
+	scanner.Buffer(make([]byte, 4096), 4*1024*1024)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		cells := strings.Split(line, "\t")
+		pair := strings.Split(cells[0], "/")
+		if len(pair) != 2 {
+			return nil, fmt.Errorf("bad group %s", cells[0])
+		}
+		funcs, ok := functions[pair[0]]
+		if !ok {
+			continue
+		}
+		index := 0
+		if pair[1] == "32" {
+			index = 1
+		}
+		seen[cells[0]]++
+		for _, cell := range cells[1:] {
+			difference, err := compare(cells[0], cell, funcs[index], index)
+			if err != nil {
+				return nil, err
+			}
+			if difference != "" {
+				differences = append(differences, difference)
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	for name := range functions {
+		for _, width := range []string{"64", "32"} {
+			if seen[name+"/"+width] != 1 {
+				return nil, fmt.Errorf("missing or duplicate function %s/%s", name, width)
+			}
+		}
+	}
+	return differences, nil
 }
 
-func compare(name,cell string,f any,index int)(string,error) {
- fields:=strings.Split(cell,"|")
- if len(fields)!=5{return "",fmt.Errorf("bad case %s",name)}
- raw:=strings.Split(fields[0],",")
- vals:=make([]float64,len(raw))
- for i,s:=range raw {u,err:=strconv.ParseUint(s,16,64);if err!=nil{return "",err};vals[i]=math.Float64frombits(u)}
- fn:=reflect.ValueOf(f)
- args,err:=arguments(fn.Type(),vals);if err!=nil{return "",err}
- out:=fn.Call(args)
- kind,detail,flag,bits,sdBits:=output(out,index)
- want:=fmt.Sprintf("%x,%x",bits,sdBits)
- if kind!=fields[2]||detail!=fields[3]||flag!=fields[4]||(kind=="ok"&&want!=fields[1]) {
-  return fmt.Sprintf("%s input=%s Rust=%s/%s/%s/%s Go=%s/%s/%s/%s",name,fields[0],fields[1],fields[2],fields[3],fields[4],want,kind,detail,flag),nil
- }
- return "",nil
+func compare(name, cell string, f any, index int) (string, error) {
+	fields := strings.Split(cell, "|")
+	if len(fields) != 5 {
+		return "", fmt.Errorf("bad case %s", name)
+	}
+	raw := strings.Split(fields[0], ",")
+	vals := make([]float64, len(raw))
+	for i, s := range raw {
+		u, err := strconv.ParseUint(s, 16, 64)
+		if err != nil {
+			return "", err
+		}
+		vals[i] = math.Float64frombits(u)
+	}
+	fn := reflect.ValueOf(f)
+	args, err := arguments(fn.Type(), vals)
+	if err != nil {
+		return "", err
+	}
+	out := fn.Call(args)
+	kind, detail, flag, bits, sdBits := output(out, index)
+	want := fmt.Sprintf("%x,%x", bits, sdBits)
+	if kind != fields[2] || detail != fields[3] || flag != fields[4] || (kind == "ok" && want != fields[1]) {
+		return fmt.Sprintf("%s input=%s Rust=%s/%s/%s/%s Go=%s/%s/%s/%s", name, fields[0], fields[1], fields[2], fields[3], fields[4], want, kind, detail, flag), nil
+	}
+	return "", nil
 }
 
-func arguments(typ reflect.Type,vals []float64)([]reflect.Value,error) {
- args:=make([]reflect.Value,typ.NumIn())
- reals:=vals
- if typ.In(0).Kind()==reflect.Int {reals=vals[1:]} else if typ.In(typ.NumIn()-1).Kind()==reflect.Int||typ.In(typ.NumIn()-1).Kind()==reflect.Bool {reals=vals[:len(vals)-1]}
- pos,sliceIndex:=0,0
- for i:=range args {
-  a:=reflect.New(typ.In(i)).Elem()
-  switch {
-  case a.Kind()==reflect.Float32||a.Kind()==reflect.Float64:a.SetFloat(vals[pos]);pos++
-  case a.Kind()==reflect.Int:a.SetInt(int64(vals[pos]));pos++
-  case a.Kind()==reflect.Uint32:a.SetUint(uint64(vals[pos]));pos++
-  case a.Kind()==reflect.Bool:a.SetBool(vals[pos]!=0);pos++
-  case a.Kind()==reflect.Struct:
-   pos=structure(a,vals,pos)
-  case a.Kind()==reflect.Slice:
-   if a.Type().Elem().Kind()==reflect.Slice {break}
-   a=reflect.MakeSlice(a.Type(),len(reals),len(reals))
-   for j,v:=range reals {if sliceIndex==1{v=0.000001};a.Index(j).SetFloat(v)}
-   if sliceIndex==0{pos+=len(reals)}
-   sliceIndex++
-  default:return nil,fmt.Errorf("unsupported argument %v",a.Type())
-  }
-  args[i]=a
- }
- return args,nil
+func arguments(typ reflect.Type, vals []float64) ([]reflect.Value, error) {
+	args := make([]reflect.Value, typ.NumIn())
+	reals := vals
+	if typ.In(0).Kind() == reflect.Int {
+		reals = vals[1:]
+	} else if typ.In(typ.NumIn()-1).Kind() == reflect.Int || typ.In(typ.NumIn()-1).Kind() == reflect.Bool {
+		reals = vals[:len(vals)-1]
+	}
+	pos, sliceIndex := 0, 0
+	for i := range args {
+		a := reflect.New(typ.In(i)).Elem()
+		switch {
+		case a.Kind() == reflect.Float32 || a.Kind() == reflect.Float64:
+			a.SetFloat(vals[pos])
+			pos++
+		case a.Kind() == reflect.Int:
+			a.SetInt(int64(vals[pos]))
+			pos++
+		case a.Kind() == reflect.Uint32:
+			a.SetUint(uint64(vals[pos]))
+			pos++
+		case a.Kind() == reflect.Bool:
+			a.SetBool(vals[pos] != 0)
+			pos++
+		case a.Kind() == reflect.Struct:
+			pos = structure(a, vals, pos)
+		case a.Kind() == reflect.Slice:
+			if a.Type().Elem().Kind() == reflect.Slice {
+				break
+			}
+			a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
+			for j, v := range reals {
+				if sliceIndex == 1 {
+					v = 0.000001
+				}
+				a.Index(j).SetFloat(v)
+			}
+			if sliceIndex == 0 {
+				pos += len(reals)
+			}
+			sliceIndex++
+		default:
+			return nil, fmt.Errorf("unsupported argument %v", a.Type())
+		}
+		args[i] = a
+	}
+	return args, nil
 }
 
-func structure(a reflect.Value,vals []float64,pos int)int {
- if a.NumField()==2&&a.Type().Field(1).Name=="StdDev" {a.Field(0).SetFloat(vals[pos]);a.Field(1).SetFloat(0.000001);return pos+1}
- for j:=0;j<a.NumField();j++ {a.Field(j).SetFloat(vals[pos]);pos++}
- return pos
+func structure(a reflect.Value, vals []float64, pos int) int {
+	if a.NumField() == 2 && a.Type().Field(1).Name == "StdDev" {
+		a.Field(0).SetFloat(vals[pos])
+		a.Field(1).SetFloat(0.000001)
+		return pos + 1
+	}
+	for j := 0; j < a.NumField(); j++ {
+		a.Field(j).SetFloat(vals[pos])
+		pos++
+	}
+	return pos
 }
 
-func output(out []reflect.Value,index int)(kind,detail,flag string,bits,sdBits uint64) {
- kind="ok"
- if !out[1].IsNil() {
-  e,ok:=out[1].Interface().(error)
-  if !ok {return "bad_error","binding returned a non-error","",0,0}
-  detail=e.Error()
-  if strings.HasPrefix(detail,"invalid input "){return "invalid",strings.TrimPrefix(detail,"invalid input "),"",0,0}
-  detail=strings.TrimPrefix(detail,"no value: ")
-  detail=strings.TrimPrefix(detail,"unavailable: ")
-  return "no_value",detail,"",0,0
- }
- value:=out[0]
- if value.Kind()==reflect.Struct {
-  if v:=value.FieldByName("OutOfRange");v.IsValid(){flag=v.String()}
-  if v:=value.FieldByName("StdDev");v.IsValid(){sdBits=floatBits(v.Float(),index)}
-  if v:=value.FieldByName("Warning");v.IsValid()&&!v.IsNil(){flag="near_limit:"+v.Elem().FieldByName("Input").String()}
-  value=value.FieldByName("Value")
- }
- return kind,detail,flag,floatBits(value.Float(),index),sdBits
+func output(out []reflect.Value, index int) (kind, detail, flag string, bits, sdBits uint64) {
+	kind = "ok"
+	if !out[1].IsNil() {
+		e, ok := out[1].Interface().(error)
+		if !ok {
+			return "bad_error", "binding returned a non-error", "", 0, 0
+		}
+		detail = e.Error()
+		if strings.HasPrefix(detail, "invalid input ") {
+			return "invalid", strings.TrimPrefix(detail, "invalid input "), "", 0, 0
+		}
+		detail = strings.TrimPrefix(detail, "no value: ")
+		detail = strings.TrimPrefix(detail, "unavailable: ")
+		return "no_value", detail, "", 0, 0
+	}
+	value := out[0]
+	if value.Kind() == reflect.Struct {
+		if v := value.FieldByName("OutOfRange"); v.IsValid() {
+			flag = v.String()
+		}
+		if v := value.FieldByName("StdDev"); v.IsValid() {
+			sdBits = floatBits(v.Float(), index)
+		}
+		if v := value.FieldByName("Warning"); v.IsValid() && !v.IsNil() {
+			flag = "near_limit:" + v.Elem().FieldByName("Input").String()
+		}
+		value = value.FieldByName("Value")
+	}
+	return kind, detail, flag, floatBits(value.Float(), index), sdBits
 }
 
-func floatBits(value float64,index int)uint64 {
- if index==1{return uint64(math.Float32bits(float32(value)))}
- return math.Float64bits(value)
+func floatBits(value float64, index int) uint64 {
+	if index == 1 {
+		return uint64(math.Float32bits(float32(value)))
+	}
+	return math.Float64bits(value)
 }

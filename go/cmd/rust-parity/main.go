@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"os"
+
 	"ricemath.com/ht-conv/internal/parity"
 )
 

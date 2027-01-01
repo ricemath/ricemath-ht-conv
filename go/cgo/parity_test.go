@@ -5,9 +5,10 @@ package htconvcgo
 import (
 	"os"
 	"path/filepath"
-	"ricemath.com/ht-conv/internal/parity"
 	"strings"
 	"testing"
+
+	"ricemath.com/ht-conv/internal/parity"
 )
 
 func TestRustExactParity(t *testing.T) {
@@ -32,7 +33,7 @@ func TestRustMissingFunction(t *testing.T) {
 		}
 	}
 	path := filepath.Join(t.TempDir(), "removed.tsv")
-	if err := os.WriteFile(path, []byte(strings.Join(kept, "\n")), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(strings.Join(kept, "\n")), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	_, err = parity.Check(path, parityFunctions())
