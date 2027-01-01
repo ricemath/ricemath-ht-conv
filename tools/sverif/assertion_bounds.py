@@ -9,11 +9,12 @@ import math
 import pathlib
 import re
 import sys
+from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def tables(kind):
+def tables(kind: str) -> Iterator[dict[str, str]]:
     """Read generated layouts, including the two commented column headers."""
     for path in sorted((ROOT / "tests/data").rglob("*.tsv")):
         if path.stem.endswith("_f32") != (kind == "f32"):
@@ -46,14 +47,15 @@ def tables(kind):
             yield row
 
 
-def row_bound(row):
+def row_bound(row: dict[str, str]) -> tuple[float, str]:
     """Return absolute bound with the data file's scale and the target epsilon."""
     eps = 2.0 ** (-23 if row["kind"] == "f32" else -52)
     o = float(row["o"])
     scale = float(row.get("scale", abs(o)))
     if "k" in row:
         k = float(row["k"])
-        assert math.isfinite(k) and k > 0, row["id"]
+        assert math.isfinite(k), row["id"]
+        assert k > 0, row["id"]
         return k * eps * scale, f"{k:g} * {eps.hex()} * {scale:.17g}"
     if "bound" in row:
         bound = float(row["bound"])
@@ -63,10 +65,13 @@ def row_bound(row):
     if "annular_fin" in row["id"]:
         rel = 4e-6 if row["kind"] == "f32" else 2e-11
         return rel * abs(o), f"{rel:g} * abs(o)"
-    raise ValueError(f"unrecognized bound: {row['id']}")
+    message = f"unrecognized bound: {row['id']}"
+    raise ValueError(message)
 
 
-def replay_rows(kind):
+def replay_rows(
+    kind: str,
+) -> Iterator[tuple[dict[str, str], str, str, list[str], float, str]]:
     """Normalize public scalar rows; internal Bessel/gradient tables are listed separately."""
     for row in tables(kind):
         if "o" not in row or row["o"] == "-":
@@ -93,7 +98,8 @@ def replay_rows(kind):
                 row[c] for c in ("re", "pr", "d_over_l", "viscosity_ratio") if c in row
             ]
         bound, formula = row_bound(row)
-        assert math.isfinite(bound) and bound >= 0, row["id"]
+        assert math.isfinite(bound), row["id"]
+        assert bound >= 0, row["id"]
         yield row, name, variant, args, bound, formula
 
 
@@ -121,7 +127,7 @@ def assertion_end(text: str, start: int) -> int:
     return end
 
 
-def assertions(text):
+def assertions(text: str) -> Iterator[tuple[int, str]]:
     """Extract balanced Rust assert macros and close calls, retaining source locations."""
     pattern = r"\b(?:assert(?:_eq|_ne)?!|close)\s*\("
     for match in re.finditer(pattern, text):
@@ -132,7 +138,7 @@ def assertions(text):
             yield text.count("\n", 0, match.start()) + 1, body
 
 
-def property_inventory():
+def property_inventory() -> Iterator[tuple[str, int, str, list[tuple[str, str]]]]:
     """Attach validation text to every numerical assertion in each specified test."""
     sources = {}
     for path in sorted((ROOT / "spec").glob("*.yaml")):
@@ -183,7 +189,9 @@ def explicit_property_bound(
     return None
 
 
-def property_bound(path, line, body, specs):
+def property_bound(
+    path: str, line: int, body: str, specs: list[tuple[str, str]]
+) -> tuple[float | str, float | None]:
     """Compare explicit validation percentages and eps counts without treating a grid as a bound."""
     if path == "tests/properties.rs" and body.startswith('"'):
         return propagated_property_bound(body)
@@ -197,22 +205,22 @@ def property_bound(path, line, body, specs):
     permitted = explicit_property_bound(path, body, validations, function)
     if permitted is not None:
         if rhs is None:
-            raise ValueError(
-                f"{path}:{line}: explicit bound needs a recognized numeric RHS"
-            )
+            message = f"{path}:{line}: explicit bound needs a recognized numeric RHS"
+            raise ValueError(message)
         used = float(rhs[1])
         rhs_text = body[rhs.end() :]
         if "eps" in rhs_text.lower():
             used *= 2.0 ** (-23 if "f32::EPSILON" in rhs_text else -52)
         if re.match(r"\s*\*\s*[2-9]", rhs_text) and "eps" not in rhs_text.lower():
-            raise ValueError(f"{path}:{line}: unexplained widening multiplier")
+            message = f"{path}:{line}: unexplained widening multiplier"
+            raise ValueError(message)
         return permitted, used
     if "assert" not in body and ".abs()" not in body and not rhs:
         return "exact/order assertion; no tolerance", None
     return "no threshold in the spec", used
 
 
-def propagated_property_bound(body):
+def propagated_property_bound(body: str) -> tuple[float, float]:
     """Independent propagation for the randomized laws, in f64 epsilon units.
 
     Main O mirrors use minimum 16; the phase-change header declares 64.
@@ -245,7 +253,7 @@ def propagated_property_bound(body):
     return steps * eps / (1 - steps * eps), used_steps * eps / (1 - used_steps * eps)
 
 
-def self_test():
+def self_test() -> None:
     """Negative controls: widening a recognized property must fail reconciliation."""
     cases = [
         ("tests/heat_flux_plate.rs", "(co / q - 1.0).abs() < 0.025", "2.5 percent"),
@@ -277,13 +285,14 @@ def self_test():
     except AssertionError:
         pass
     else:
-        raise AssertionError("widened row comparison was accepted")
+        message = "widened row comparison was accepted"
+        raise AssertionError(message)
     permitted, used = propagated_property_bound('"scale", got, want, 35')
     assert used > permitted
     print("assertion bounds negative controls: PASS")
 
 
-def check_replay_comparison(rust):
+def check_replay_comparison(rust: str) -> None:
     """Check the complete comparison, so an appended multiplier cannot pass."""
     comparisons = [
         body.split(",", 1)[0]
@@ -293,7 +302,7 @@ def check_replay_comparison(rust):
     assert comparisons == ["(y - oracle).abs() <= bound"], comparisons
 
 
-def check():
+def check() -> None:
     """Reject widening of the row replay, missing rows and known explicit P bounds."""
     rust = (ROOT / "tests/sverif/bounds.rs").read_text()
     check_replay_comparison(rust)
@@ -314,7 +323,7 @@ def check():
     assert "no threshold in the spec" in (ROOT / "docs/sverif/bounds.md").read_text()
 
 
-def fresh_inventory():
+def fresh_inventory() -> None:
     """Name every fresh row without its own bound; no borrowed k is a certificate."""
     path = ROOT / "tests/sverif/generated/fresh_points.tsv"
     for kind in ("f64", "f32"):
@@ -352,7 +361,7 @@ def fresh_inventory():
             )
 
 
-def main():
+def main() -> None:
     """Emit an audit listing or the machine-readable replay stream."""
     if "--rows" in sys.argv:
         kind = sys.argv[sys.argv.index("--rows") + 1]
@@ -389,7 +398,10 @@ def main():
         for row, name, _variant, _args, bound, formula in replay_rows(kind):
             used = f"{formula} = {bound:.17g}"
             if name == "richardson_number" and float(row["o"]) == 0:
-                used = "NoValue per positive-result spec; data comparison retained in ignored F1 probe"
+                used = (
+                    "NoValue per positive-result spec; "
+                    "data comparison retained in ignored F1 probe"
+                )
             print(f"{row['id']} {kind} {name}\t{formula} = {bound:.17g}\t{used}")
 
 
