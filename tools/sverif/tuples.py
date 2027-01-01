@@ -80,14 +80,14 @@ def data_rows(path: pathlib.Path, arities: dict[str, list[str]]) -> list[tuple]:
 def phase_inputs(name: str, row: dict[str, str]) -> list[str]:
     """Decode the documented shared saturation/parameter columns."""
     fields = {
-        'rohsenow_heat_flux': ['g', 'p3', 'p1', 'p2'],
-        'rohsenow_excess_temperature': ['g', 'p3', 'p1', 'p2'],
+        'rohsenow_heat_flux': ['g', 'p1', 'p2', 'p3'],
+        'rohsenow_excess_temperature': ['g', 'p1', 'p2', 'p3'],
         'zuber_critical_heat_flux': ['g', 'p1'],
         'zuber_large_plate_constant': [],
         'inclined_plate_gravity': ['g', 'p1'],
-        'nusselt_film_thickness': ['g', 'p1', 'p2'],
-        'nusselt_film_local_coefficient': ['g', 'p1', 'p2'],
-        'nusselt_film_condensation_plate': ['g', 'p1', 'p2'],
+        'nusselt_film_thickness': ['g', 'p2', 'p1'],
+        'nusselt_film_local_coefficient': ['g', 'p2', 'p1'],
+        'nusselt_film_condensation_plate': ['g', 'p2', 'p1'],
         'condensate_flow_per_width': ['p1', 'p2', 'p3', 'g'],
         'film_reynolds_number': ['p1', 'ml'],
     }
