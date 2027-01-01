@@ -32,7 +32,7 @@ fn scratch(case: &str, source: &str) -> PathBuf {
 }
 
 const FULL: &str = "\
-/// Doc.
+/// Doc: `a`.
 ///
 /// # Usage
 /// # Errors
@@ -44,6 +44,7 @@ const FULL: &str = "\
 ))]
 pub fn full(a: [u8; 2]) -> Result<u8, ()> {}
 
+/// `f`.
 /// # Usage
 /// # Examples
 /// # See also
@@ -220,7 +221,7 @@ fn new_family_method_links_resolve() {
 
 #[test]
 fn rejects_undocumented_signature_argument() {
-    let source = FULL.replace("/// Doc.", "/// Doc: `a`.").replace("/// # Usage\n/// # Examples", "/// `f`.\n/// # Usage\n/// # Examples");
+    let source = FULL.replace("/// Doc: `a`.", "/// Doc: `a`.").replace("/// # Usage\n/// # Examples", "/// `f`.\n/// # Usage\n/// # Examples");
     let Some((ok, out)) = check(&scratch("arguments-ok", &source)) else { return; };
     assert!(ok, "{out}");
     let source = source.replace("/// Doc: `a`.", "/// Doc.");
@@ -231,7 +232,7 @@ fn rejects_undocumented_signature_argument() {
 
 #[test]
 fn rejects_missing_spec_property_location() {
-    let source = FULL.replace("/// Doc.", "/// `a`, properties at film temperature.").replace("/// # Usage\n/// # Examples", "/// `f`.\n/// # Usage\n/// # Examples");
+    let source = FULL.replace("/// Doc: `a`.", "/// `a`, properties at film temperature.").replace("/// # Usage\n/// # Examples", "/// `f`.\n/// # Usage\n/// # Examples");
     let root = scratch("property", &source);
     std::fs::create_dir_all(root.join("spec")).unwrap();
     std::fs::write(root.join("spec/lib.yaml"), "module: lib\nrange_note: \"properties at film temperature\"\n").unwrap();

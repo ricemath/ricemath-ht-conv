@@ -83,7 +83,36 @@ def check_file(path: pathlib.Path, name: str) -> tuple[int, list[str]]:
         required: list[str] = list(REQUIRED)
         if re.search(r"\bResult\b", return_type(signature)):
             required.append("# Errors")
-        found = headings(doc_block(lines, index))
+        doc = doc_block(lines, index)
+        found = headings(doc)
+        prose = []
+        fenced = False
+        for part in doc:
+            if part.startswith(("```", "~~~")):
+                fenced = not fenced
+            elif not fenced:
+                prose.append(part)
+        prose_text = " ".join(prose)
+        # Named Rust parameters always have a colon; lifetimes and paths do not.
+        declaration = signature.split("{", 1)[0]
+        parameters = re.findall(r"(?:[(,]\s*)([a-z_]\w*)\s*:(?!:)", declaration)
+        for parameter in parameters:
+            if re.search(rf"(?<!\w){parameter}(?!\w)", prose_text) is None:
+                faults.append(f"{name}:{index + 1}: {match.group(1)}: missing argument `{parameter}`")
+        spec = path.parents[0] / "unused"
+        for parent in path.parents:
+            if (parent / "spec").is_dir():
+                spec = parent / "spec" / f"{path.stem}.yaml"
+                break
+        if spec.is_file():
+            spec_text = spec.read_text(encoding="utf-8")
+            locations = re.findall(
+                r"properties\s+(?:are\s+)?(?:evaluated\s+|taken\s+)?at\s+(?:the\s+)?(?:mean\s+)?(film|bulk|wall)\b",
+                spec_text, re.IGNORECASE,
+            )
+            for location in set(locations):
+                if not re.search(rf"\b{location}\b", prose_text, re.IGNORECASE):
+                    faults.append(f"{name}:{index + 1}: {match.group(1)}: missing property location `{location}`")
         missing = [h for h in required if h not in found]
         if missing:
             faults.append(f"{name}:{index + 1}: {match.group(1)}: missing {', '.join(missing)}")

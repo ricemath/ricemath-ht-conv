@@ -10,6 +10,7 @@ generator header line.
 
 import hashlib
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -37,9 +38,33 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
     return errors
 
 
+def check_header(path: pathlib.Path) -> list[str]:
+    """Validate metadata without importing oracle dependencies or running the crate."""
+    first = path.read_text(encoding="utf-8").splitlines()[0:1]
+    header = first[0] if first else ""
+    generator = re.search(r"(?:generator[:=]\s*)?(?:tools/oracle/)?([a-z_]+\.py)", header)
+    required = {
+        "generator": generator is not None and (ROOT / "tools/oracle" / generator[1]).is_file(),
+        "version": re.search(r"version[= ]+[0-9]", header) is not None,
+        "Python": re.search(r"python[= ]+[0-9]", header, re.IGNORECASE) is not None,
+        "date": re.search(r"date[= ]+\d{4}-\d{2}-\d{2}", header) is not None,
+        "precision": re.search(r"precision[= ]+\S+", header) is not None,
+    }
+    for dependency in ("mpmath", "numpy", "ht"):
+        required[dependency] = re.search(rf"\b{dependency}[= ]+(?:[0-9][^ ;,]*|unused)\b", header) is not None
+    return [f"{path}: header missing {key}" for key, present in required.items() if not present]
+
+
 def main() -> None:
     """Check every file of tests/fixtures/MANIFEST; exit 1 on a fault."""
+    if len(sys.argv) > 1:
+        errors = [fault for arg in sys.argv[1:] for fault in check_header(pathlib.Path(arg))]
+        for fault in errors:
+            print(f"check_fixtures: {fault}", file=sys.stderr)
+        sys.exit(bool(errors))
     errors: list[str] = []
+    for path in sorted((ROOT / "tests/data").rglob("*.tsv")):
+        errors += check_header(path)
     listed: set[pathlib.Path] = set()
     lines = (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines()
     for line in lines:
