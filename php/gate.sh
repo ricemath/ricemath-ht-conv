@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated files, build of the C library, tests and the example.
 set -euo pipefail
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
+
 cd "$(dirname "$0")/.."
 
-command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || {
   echo "PHP is older than 8.2: $(php -r 'echo PHP_VERSION;')" >&2
