@@ -15,7 +15,7 @@ TOKEN = re.compile(
     r"|(?P<number>0[xob][0-9a-fA-F_]+(?:[iu](?:8|16|32|64|128|size))?"
     r"|[0-9][0-9_]*(?:\.(?![.a-df-zA-DF-Z_])[0-9_]*)?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size)))?)"
-    r"|(?P<identifier>[^\W\d]\w*)|(?P<other>.)",
+    r"|(?P<identifier>[^\W\d]\w*)|(?P<range>\.\.=?)|(?P<other>.)",
     re.DOTALL,
 )
 MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?:(.*)$")
@@ -46,9 +46,7 @@ def code_and_comments(text: str) -> tuple[str, dict[int, str]]:
         match = TOKEN.match(text, position)
         if match is None:
             break
-        end = (
-            block_end(text, match.end()) if match.lastgroup == "block" else match.end()
-        )
+        end = block_end(text, match.end()) if match.lastgroup == "block" else match.end()
         token = text[position:end]
         if match.lastgroup == "comment":
             comments[line] = token[2:].strip()
@@ -131,9 +129,7 @@ def check_text(text: str, path: str) -> list[str]:
 def scope_errors(root: Path) -> list[str]:
     """Check every scope entry, failing when an entry does not name a file."""
     errors = []
-    for name in (
-        (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines()
-    ):
+    for name in (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines():
         if not name.strip():
             continue
         path = root / name
@@ -193,6 +189,9 @@ def failing_cases() -> tuple[str, ...]:
         'r#"#[cfg(test)]"#;\n0.1',
         "/* #[cfg(test)] */\n0.1",
         "0.1; /* // cited: x */",
+        "1..0.1",
+        "1..=0.1",
+        "0.1..2.0",
     )
 
 

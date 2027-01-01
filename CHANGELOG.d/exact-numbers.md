@@ -1,0 +1,2 @@
+- Add an exact-number gate check with Rust lexical self-tests and an initial scope of 12 passing handwritten Rust files, without changing existing arithmetic.
+- Document exact-number forms, citation and algorithm marks, and deferred files with refused-literal counts.
