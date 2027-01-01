@@ -853,6 +853,16 @@ All successful commands exit 0 unless a deliberate failure is explicitly stated.
   --check`, `python3 -I tools/sverif/header_ptrs.py --check` and
   `python3 -I tools/sverif/wasm_python_surfaces.py --check` all pass.
 
+Additional focused checks pass after the documentation update:
+`mw-test tests/check_fn_docs.rs tests/doc_examples.rs tests/replay_guard.rs
+ tests/properties.rs tests/phase_change_uncertain.rs --full` exits 0;
+`nice -n 10 cargo test --offline --locked -j 2 -p ricemath-ht-conv --lib`
+passes 95 tests, including the exact positive-subnormal unheated-factor regression;
+the corresponding `--doc` command passes 106 ordinary doctests and one compile-fail
+doctest. `python3 -I tools/check_basics.py --self-test`, its ordinary invocation,
+and `python3 -I tools/check_pages.py` all exit 0. No new test or lint exception
+is introduced by this documentation recheck.
+
 ### Independent regeneration and evidence limits
 
 `python3 -I -c 'import mpmath'` succeeds (1.3.0); the fallback interpreter is not
