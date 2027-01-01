@@ -26,20 +26,25 @@ def cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "&#124;")
 
 
-def arithmetic(name: str, body: str, doc: str) -> str:
-    """Record the reviewed operation type, distinguishing conversions from arithmetic."""
+def measured_arithmetic(name: str, body: str, doc: str) -> str:
+    """Compare independent and correlated uncertainty arithmetic with their documentation."""
     if name.endswith("_propagate"):
         method = "forward differentiation" if "phase_propagate_body!(" in body else "analytic"
         assert "phase_propagate_body!(" in body or "uncertain_body!(" in body, name
         assert "nominal value retains the plain call's bits" in doc, name
         assert "gradient and covariance calculation use `f64`" in doc, name
         return f"Plain nominal value; f64 {method} full gradient and covariance; matches Precision."
-    if name.endswith("_u"):
-        method = "central-difference" if "numeric_uncertain(" in body else "analytic"
-        assert "numeric_uncertain(" in body or "analytic_uncertain(" in body, name
-        assert "plain function's result bit for bit" in doc, name
-        assert f"in `f64` with {method} slopes" in doc, name
-        return f"Plain nominal value; f64 {method} slopes; matches Precision."
+    method = "central-difference" if "numeric_uncertain(" in body else "analytic"
+    assert "numeric_uncertain(" in body or "analytic_uncertain(" in body, name
+    assert "plain function's result bit for bit" in doc, name
+    assert f"in `f64` with {method} slopes" in doc, name
+    return f"Plain nominal value; f64 {method} slopes; matches Precision."
+
+
+def arithmetic(name: str, body: str, doc: str) -> str:
+    """Record the reviewed operation type, distinguishing conversions from arithmetic."""
+    if name.endswith(("_u", "_propagate")):
+        return measured_arithmetic(name, body, doc)
     if name in ROUND_ONCE:
         assert "f64" in doc, name
         assert "round" in doc, name

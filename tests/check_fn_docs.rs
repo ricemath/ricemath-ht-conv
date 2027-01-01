@@ -579,11 +579,43 @@ fn phase_change_propagation_audit_records_full_gradient_arithmetic() {
         ("condensate_flow_per_width", "analytic"),
         ("film_reynolds_number", "analytic"),
     ] {
-        let row = table.lines()
+        let row = table
+            .lines()
             .find(|line| line.starts_with(&format!("| `{base}_propagate` (")))
             .unwrap_or_else(|| panic!("missing propagation audit for {base}"));
-        assert!(row.contains(&format!("f64 {method} full gradient")), "{row}");
-        assert!(row.contains("`values`") && row.contains("`std_devs`")
-            && row.contains("`correlation`"), "{row}");
+        assert!(
+            row.contains(&format!("f64 {method} full gradient")),
+            "{row}"
+        );
+        assert!(
+            row.contains("`values`") && row.contains("`std_devs`") && row.contains("`correlation`"),
+            "{row}"
+        );
     }
+}
+
+#[test]
+fn core_dependency_policy_failure_cannot_be_hidden_by_inventory_success() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let scratch = scratch("dependency-policy", "");
+    let manifest = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    std::fs::write(
+        scratch.join("Cargo.toml"),
+        manifest.replace("[dependencies]", "[dependencies]\nunapproved = \"1.0\""),
+    )
+    .unwrap();
+    std::fs::create_dir_all(scratch.join("tools/oracle")).unwrap();
+    std::fs::write(
+        scratch.join("tools/oracle/gen_document_audit.py"),
+        "print('inventory sentinel')\n",
+    )
+    .unwrap();
+    let out = Command::new("bash")
+        .arg(root.join("tools/gate.d/45-document-audit.sh"))
+        .current_dir(&scratch)
+        .output()
+        .unwrap();
+    assert!(!out.status.success(), "accepted an unapproved dependency");
+    assert!(String::from_utf8_lossy(&out.stderr).contains("unapproved core dependency"));
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("inventory sentinel"));
 }

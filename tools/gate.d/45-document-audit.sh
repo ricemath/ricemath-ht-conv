@@ -1,3 +1,5 @@
+set -eu
+
 # Builds in both modes and new-family tests already run in tools/gate.sh:
 # "cargo test", "cargo test --no-default-features (no_std mode on the host)",
 # and "cargo check --no-default-features for an embedded no_std target".
