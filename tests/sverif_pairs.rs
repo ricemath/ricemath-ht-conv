@@ -8,7 +8,9 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     for e in rd.flatten() {
         let p = e.path();
         if p.is_dir() {
@@ -185,18 +187,16 @@ fn matrix_cases_each_module() {
         "tube_bank",
         [1e4, 0.7, 0.7, 1.5],
         [100.0, 0.01, 0.01, 0.01],
-        |m| {
-            tube_bank::zukauskas_tube_bank_nusselt_u(TubeLayout::Aligned, m[0], m[1], m[2], m[3])
-        },
-        |v, s, c| {
-            tube_bank::zukauskas_tube_bank_nusselt_propagate(TubeLayout::Aligned, v, s, c)
-        },
+        |m| tube_bank::zukauskas_tube_bank_nusselt_u(TubeLayout::Aligned, m[0], m[1], m[2], m[3]),
+        |v, s, c| tube_bank::zukauskas_tube_bank_nusselt_propagate(TubeLayout::Aligned, v, s, c),
     );
 }
 
 fn lanes<T: Float>(len: usize, rev: bool) -> (Vec<T>, Vec<T>, Vec<T>) {
     let c = T::from_f64;
-    let mut re: Vec<T> = (0..len).map(|i| c(1.0e3 * (1.0 + 3.0 * i as f64))).collect();
+    let mut re: Vec<T> = (0..len)
+        .map(|i| c(1.0e3 * (1.0 + 3.0 * i as f64)))
+        .collect();
     let mut pr: Vec<T> = (0..len).map(|i| c(0.5 + 0.25 * i as f64)).collect();
     let mut fd: Vec<T> = (0..len).map(|i| c(0.01 + 0.0025 * i as f64)).collect();
     if rev {
@@ -231,7 +231,10 @@ fn batch_bits_and_order<T: Float>() {
             res[0] = out.clone();
             richardson_number_batch(&re, &pr, &mut out).unwrap();
             for i in 0..len {
-                assert!(bits_eq(&out[i], &natural_external::richardson_number(re[i], pr[i])), "ri {len} {i}");
+                assert!(
+                    bits_eq(&out[i], &natural_external::richardson_number(re[i], pr[i])),
+                    "ri {len} {i}"
+                );
             }
             res[1] = out.clone();
             petukhov_nusselt_batch(&re, &pr, &fd, &mut out).unwrap();
@@ -243,7 +246,10 @@ fn batch_bits_and_order<T: Float>() {
         }
         for k in 0..3 {
             for i in 0..len {
-                assert!(bits_eq(&fwd[k][i], &rev[k][len - 1 - i]), "reverse {k} {len} {i}");
+                assert!(
+                    bits_eq(&fwd[k][i], &rev[k][len - 1 - i]),
+                    "reverse {k} {len} {i}"
+                );
             }
         }
     }

@@ -1261,22 +1261,22 @@ fn call_u<T: Float + uncertain::MeasuredFloat>(
             annulus::concentric_cylinders_conductivity_ratio_u(m(0), m(1), m(2))
         }
         "churchill_bernstein_cylinder_nusselt" => {
-            cylinder_sphere::churchill_bernstein_cylinder_nusselt_u(m(0), m(1))
+            churchill_bernstein_cylinder_nusselt_u(m(0), m(1))
         }
         "globe_dropkin_horizontal_enclosure_nusselt" => {
             enclosure::globe_dropkin_horizontal_enclosure_nusselt_u(m(0), m(1))
         }
         "flat_plate_laminar_local_nusselt" => {
-            flat_plate::flat_plate_laminar_local_nusselt_u(m(0), m(1))
+            flat_plate_laminar_local_nusselt_u(m(0), m(1))
         }
         "horizontal_plate_upper_hot_nusselt" => {
             horizontal_plate::horizontal_plate_upper_hot_nusselt_u(m(0))
         }
-        "colburn_nusselt" => internal_classic::colburn_nusselt_u(m(0), m(1)),
-        "hausen_nusselt" => internal_laminar::hausen_nusselt_u(m(0), m(1), m(2)),
-        "gnielinski_nusselt" => internal_turbulent::gnielinski_nusselt_u(m(0), m(1), m(2)),
+        "colburn_nusselt" => colburn_nusselt_u(m(0), m(1)),
+        "hausen_nusselt" => hausen_nusselt_u(m(0), m(1), m(2)),
+        "gnielinski_nusselt" => gnielinski_nusselt_u(m(0), m(1), m(2)),
         "churchill_chu_vertical_plate_nusselt" => {
-            natural_external::churchill_chu_vertical_plate_nusselt_u(m(0), m(1))
+            churchill_chu_vertical_plate_nusselt_u(m(0), m(1))
         }
         "zukauskas_tube_bank_nusselt" => {
             tube_bank::zukauskas_tube_bank_nusselt_u(layout(layout_name), m(0), m(1), m(2), m(3))
