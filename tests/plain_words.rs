@@ -52,5 +52,7 @@ fn scaled_text_is_short_and_the_gate_runs_the_checker() {
     assert!(text.split_whitespace().count() <= 45);
     assert!((2..=3).contains(&text.matches('.').count()));
     let step = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh")).unwrap();
-    assert!(step.lines().any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(step
+        .lines()
+        .any(|line| line == "python3 -I tools/check_plain_words.py"));
 }
