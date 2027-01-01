@@ -65,7 +65,7 @@ def inputs(rows):
         if not base:
             base = [('-', [defaults.get(n, 1.3) for n in names])]
         cases = []
-        for j in range(36):
+        for j in range(120):
             variant, a = base[j % len(base)]
             a = a.copy()
             if name == 'zukauskas_row_correction':

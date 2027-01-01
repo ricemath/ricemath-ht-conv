@@ -1,6 +1,8 @@
 /* Exact shared-corpus comparison. No numerical tolerance is used. */
 #define _POSIX_C_SOURCE 200809L
 #include "ricemath_htconv.h"
+#include "ricemath_ht_conv_uncertain_calls.h"
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,7 +42,8 @@ static int compare(char *name, int width, char *cell) {
         memcpy(&a[n++], &u, sizeof u);
     }
     rm_htconv_error_detail d = {0};
-    uint64_t value = 0;
+    uint64_t value = 0, sd_bits = 0;
+    int32_t note = 0;
     int32_t code = -1, flag = 0;
 #include "parity_dispatch.h"
     int kind = !strcmp(fields[2], "ok") ? 0 : !strcmp(fields[2], "invalid") ? 1 : 2;
@@ -48,7 +51,10 @@ static int compare(char *name, int width, char *cell) {
     if (d.field[0]) { (void)snprintf(detail, sizeof detail, "%s: %s", d.field, d.reason); }
     else { (void)snprintf(detail, sizeof detail, "%s", d.reason); }
     int bad = (code & 255) != kind || d.code != code || strcmp(fields[3], detail) || d.set || d.expected || d.found || d.index || bits64(d.expected_value) || bits64(d.found_value);
-    if (!kind) { bad |= value != strtoull(fields[1], NULL, 16) || flag != range_code(fields[4]); }
+    if (!kind) { bad |= value != strtoull(fields[1], NULL, 16) || sd_bits != strtoull(strchr(fields[1], ',')+1, NULL, 16);
+        if (strstr(name,"_u") || strstr(name,"_propagate")) {
+            if (!strncmp(fields[4], "near_limit:", 11)) { bad |= !note; } else { bad |= note != 0 || fields[4][0] != 0; }
+        } else { bad |= flag != range_code(fields[4]); } }
     if (bad) { (void)fprintf(stderr, "%s/%d: exact result mismatch (%d, %llx)\n", name, width, code, (unsigned long long)value); }
     return bad;
 }
@@ -58,6 +64,10 @@ int main(int argc, char **argv) {
     if (!f) { return 2; }
     char *line = NULL;
     size_t capacity = 0;
+    static const char *names[] = {
+#include "parity_names.h"
+    };
+    unsigned seen[sizeof names / sizeof names[0]][2] = {{0}};
     unsigned groups = 0, cases = 0;
     int failed = 0;
     while (getline(&line, &capacity, f) >= 0) {
@@ -71,9 +81,17 @@ int main(int argc, char **argv) {
         *slash = '\0';
         int width = atoi(slash + 1);
         ++groups;
+        for (size_t i=0;i<sizeof names/sizeof names[0];++i) {
+            if (!strcmp(name,names[i])) { ++seen[i][width==32]; }
+        }
         for (char *p = strtok_r(NULL, "\t", &save); p; p = strtok_r(NULL, "\t", &save)) {
             failed |= compare(name, width, p);
             ++cases;
+        }
+    }
+    for (size_t i=0;i<sizeof names/sizeof names[0];++i) {
+        if (seen[i][0]!=1 || seen[i][1]!=1) {
+            (void)fprintf(stderr,"missing or duplicate function %s\n",names[i]); failed=1;
         }
     }
     free(line);
