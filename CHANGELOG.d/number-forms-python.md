@@ -1,1 +1,2 @@
 - Generate Python number-type dispatch and hints from the number-form inventory: checked integers and Fraction inputs, automatic native binary32 for numpy.float32 inputs without importing numpy, and coverage of every scalar example.
+- Correct generated Python numeric and measured overloads, with static return-type regression checks.
