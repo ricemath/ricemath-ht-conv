@@ -3,10 +3,13 @@ package parity
 
 import (
 	"bufio"
+	"bytes"
+	"compress/gzip"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -16,9 +19,27 @@ import (
 	"strings"
 )
 
+// ReadCorpus reads plain or gzip-compressed Rust results.
+func ReadCorpus(path string) ([]byte, error) {
+	data, err := os.ReadFile(filepath.Clean(path))
+	if err != nil || !strings.HasSuffix(path, ".gz") {
+		return data, err
+	}
+	reader, err := gzip.NewReader(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	data, err = io.ReadAll(reader)
+	closeErr := reader.Close()
+	if err != nil {
+		return nil, err
+	}
+	return data, closeErr
+}
+
 // Check returns every exact difference and rejects missing or duplicate functions.
 func Check(path string, functions map[string][2]any) ([]string, error) {
-	data, err := os.ReadFile(filepath.Clean(path))
+	data, err := ReadCorpus(path)
 	if err != nil {
 		return nil, err
 	}

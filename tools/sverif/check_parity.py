@@ -1,6 +1,7 @@
 """Compile the C shared-corpus check and prove that removing a function fails."""
 
 import asyncio
+import gzip
 import importlib.util
 import pathlib
 import re
@@ -21,8 +22,8 @@ spec.loader.exec_module(runner)
 def main() -> None:
     """Run the exact C comparison and its missing-function mutation."""
     corpus = ROOT / "tests/sverif/generated/rust_parity.tsv"
-    go_corpus = ROOT / "go/testdata/sverif/rust_parity.tsv"
-    assert go_corpus.read_bytes() == corpus.read_bytes(), (
+    go_corpus = ROOT / "go/testdata/sverif/rust_parity.tsv.gz"
+    assert gzip.decompress(go_corpus.read_bytes()) == corpus.read_bytes(), (
         "Go standalone corpus differs from the shared Rust corpus; regenerate with "
         "tools/sverif/parity.py"
     )
