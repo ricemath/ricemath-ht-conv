@@ -50,10 +50,10 @@ def data_rows(path: pathlib.Path, arities: dict[str, list[str]]) -> list[tuple]:
     for cells in lines:
         name = cells[0]
         if header and header[0] == "inner_mr":
-            for fn, count in [
+            for fn, count in (
                 ("annular_fin_efficiency_adiabatic_tip", 2),
                 ("annular_fin_efficiency_convective_tip", 3),
-            ]:
+            ):
                 result.append((fn, "-", tuple(float(v) for v in cells[:count])))
             continue
         if name not in arities:
@@ -81,7 +81,7 @@ def decode_row(
             raw = phase_inputs(name, row)
             if name.startswith(("rohsenow_", "zuber_critical", "nusselt_film_")):
                 variant = ";".join(
-                    row[k] for k in ["rl", "rv", "ml", "kl", "cpl", "hfg", "st"]
+                    row[k] for k in ("rl", "rv", "ml", "kl", "cpl", "hfg", "st")
                 )
         elif "a1" in row:
             raw = [row[f"a{i + 1}"] for i in range(count)]
@@ -133,7 +133,7 @@ def fixture_keys() -> set[tuple]:
     """Read all data files; key by function, type, variant and rounded argument tuple."""
     keys = set()
     arities = signatures()
-    for folder in ["tests/fixtures", "tests/data"]:
+    for folder in ("tests/fixtures", "tests/data"):
         for path in sorted((ROOT / folder).rglob("*")):
             if not path.is_file():
                 continue
@@ -151,7 +151,7 @@ def require_unused(
     name: str, variant: str, args: list[float], keys: set[tuple]
 ) -> None:
     """Reject collisions for either type, naming the complete rounded tuple."""
-    for kind in ["f64", "f32"]:
+    for kind in ("f64", "f32"):
         v = canonical_variant(name, variant, kind)
         key = (name, kind, v, tuple(rounded(x, kind) for x in args))
         if key in keys:
@@ -228,7 +228,7 @@ def main() -> None:
             or name not in message
             or not any(
                 repr(tuple(rounded(x, kind) for x in args)) in message
-                for kind in ["f64", "f32"]
+                for kind in ("f64", "f32")
             )
         ):
             message = f"collision accepted: {source}: {name} {args}"

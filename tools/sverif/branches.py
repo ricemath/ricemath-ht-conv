@@ -73,7 +73,7 @@ def regimes(name: str, text: str) -> list[str]:
         return [
             f"oracle-table:{v}:{BANK_REGIMES[i]}"
             + (f":pitch{['<2', '>=2'][p]}" if v == "staggered" and i == 2 else "")
-            for v in ["aligned", "staggered"]
+            for v in ("aligned", "staggered")
             for i in range(4)
             for p in (range(2) if v == "staggered" and i == 2 else range(1))
         ]
@@ -81,8 +81,8 @@ def regimes(name: str, text: str) -> list[str]:
         assert "fewer than 20 rows" in text
         return [
             f"{v}:{part}"
-            for v in ["aligned", "staggered"]
-            for part in ["complete set 1..19", "rows>=20"]
+            for v in ("aligned", "staggered")
+            for part in ("complete set 1..19", "rows>=20")
         ]
     if name == "tube_bank_max_velocity_ratio":
         assert "2 (S_D - D) < S_T - D" in text
@@ -126,10 +126,10 @@ def continuous_regimes(name: str, text: str) -> list[str]:
 def classify(name: str, v: str, a: list[float]) -> str:
     """Classify exact caller inputs by the spec formula conditions, independently of Rust."""
     if name == "zukauskas_cylinder_nusselt":
-        i = sum(a[0] >= x for x in [40, 1000, 200000])
+        i = sum(a[0] >= x for x in (40, 1000, 200000))
         return f"oracle-table:{CYLINDER_REGIMES[i]}:pr{'<=10' if a[1] <= 10 else '>10'}"
     if name == "zukauskas_tube_bank_nusselt":
-        i = sum(a[0] >= x for x in [100, 1000, 200000])
+        i = sum(a[0] >= x for x in (100, 1000, 200000))
         suffix = (
             f":pitch{'<2' if a[3] < 2 else '>=2'}"
             if v == "staggered" and i == 2
@@ -154,7 +154,7 @@ def classify_continuous(name: str, a: list[float]) -> str:
     """Classify continuous piecewise formulas from their exact input conditions."""
     if name == "hollands_horizontal_enclosure_nusselt":
         return ["ra<=1708", "1708<ra<=5830", "ra>5830"][
-            sum(a[0] > x for x in [1708, 5830])
+            sum(a[0] > x for x in (1708, 5830))
         ]
     if name == "catton_vertical_enclosure_nusselt":
         return "h/l<2" if a[2] < 2 else "h/l>=2"
@@ -179,15 +179,15 @@ def classify_continuous(name: str, a: list[float]) -> str:
 def seeds() -> list[tuple]:
     """Supply off-grid inputs on every side of the piecewise conditions, never output values."""
     result = []
-    for re_ in [13.7, 173.1, 1731.0, 317311.0]:
+    for re_ in (13.7, 173.1, 1731.0, 317311.0):
         result.extend(
             ("zukauskas_cylinder_nusselt", "-", [re_, pr, 1.731])
-            for pr in [3.13, 23.17]
+            for pr in (3.13, 23.17)
         )
-        for v in ["aligned", "staggered"]:
+        for v in ("aligned", "staggered"):
             result.extend(
                 ("zukauskas_tube_bank_nusselt", v, [re_, 3.13, 1.731, pitch])
-                for pitch in [1.371, 2.371]
+                for pitch in (1.371, 2.371)
             )
     result.extend(continuous_seeds())
     return result
@@ -196,31 +196,31 @@ def seeds() -> list[tuple]:
 def continuous_seeds() -> list[tuple]:
     """Generate geometry, enclosure and entry-length inputs off the existing grids."""
     result = []
-    for v in ["aligned", "staggered"]:
+    for v in ("aligned", "staggered"):
         result.append(("zukauskas_row_correction", v, [731.0]))
         result.extend(("zukauskas_row_correction", v, [float(n)]) for n in range(1, 20))
-    for v, sl in [("aligned", 1.371), ("staggered", 0.731), ("staggered", 2.371)]:
+    for v, sl in (("aligned", 1.371), ("staggered", 0.731), ("staggered", 2.371)):
         result.append(("tube_bank_max_velocity_ratio", v, [2.731, sl]))
     result.extend(
         ("hollands_horizontal_enclosure_nusselt", "-", [ra])
-        for ra in [731.3, 3173.1, 17313.0]
+        for ra in (731.3, 3173.1, 17313.0)
     )
     result.extend(
         ("catton_vertical_enclosure_nusselt", "-", [73131.0, 3.13, h])
-        for h in [1.371, 3.731]
+        for h in (1.371, 3.731)
     )
     result.extend(
         ("horizontal_plate_upper_hot_nusselt", "-", [ra])
-        for ra in [731313.0, 73131313.0]
+        for ra in (731313.0, 73131313.0)
     )
-    for dl in [0.0, 0.000731, 0.00731, 0.0731, 0.1371]:
+    for dl in (0.0, 0.000731, 0.00731, 0.0731, 0.1371):
         result.extend(
             (name, "-", [731.3, 3.13, dl])
-            for name in [
+            for name in (
                 "shah_entry_mean_nusselt_t",
                 "hausen_nusselt",
                 "vdi_laminar_mean_nusselt_t",
-            ]
+            )
         )
     return result
 
@@ -232,7 +232,7 @@ def inventory() -> str:
         digest = hashlib.sha256(text.encode()).hexdigest()
         rows.extend(
             f"{module}\t{name}\t{kind}\t{branch}\t{digest}"
-            for kind in ["f64", "f32"]
+            for kind in ("f64", "f32")
             for branch in regimes(name, text)
         )
     return "\n".join(rows) + "\n"
@@ -321,7 +321,7 @@ def round_f32(mp: ModuleType, value: SupportsFloat, fresh: ModuleType) -> float:
     bits = struct.unpack("I", struct.pack("f", near))[0]
     choices = [
         (struct.unpack("f", struct.pack("I", b))[0], b)
-        for b in [bits - 1, bits, bits + 1]
+        for b in (bits - 1, bits, bits + 1)
     ]
     return min(choices, key=lambda pair: (abs(mp.mpf(pair[0]) - value), pair[1] % 2))[0]
 

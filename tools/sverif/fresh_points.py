@@ -705,19 +705,19 @@ def complete_set_size(name: str, variant: str, point: list, seen: set) -> int:
     if name == "zukauskas_row_correction" and point and 1 <= point[0] < 20:
         text = (ROOT / "spec/tube_bank.yaml").read_text()
         assert "fewer than 20 rows" in text
-        for kind in ["f64", "f32"]:
+        for kind in ("f64", "f32"):
             assert all((name, kind, variant, (float(n),)) in seen for n in range(1, 20))
         return 19
     if name == "zuber_large_plate_constant" and not point:
         assert tuples.signatures()[name] == []
-        assert all((name, kind, "-", ()) in seen for kind in ["f64", "f32"])
+        assert all((name, kind, "-", ()) in seen for kind in ("f64", "f32"))
         return 1
     if name in {
         "straight_fin_efficiency_adiabatic_tip",
         "pin_fin_efficiency_adiabatic_tip",
     } and point == [0.0]:
         assert "Zero-length efficiency 1" in (ROOT / "spec/fin.yaml").read_text()
-        assert all((name, kind, "-", (0.0,)) in seen for kind in ["f64", "f32"])
+        assert all((name, kind, "-", (0.0,)) in seen for kind in ("f64", "f32"))
         return 1
     return 0
 
