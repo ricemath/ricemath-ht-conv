@@ -1,1 +1,0 @@
-- Uncertainty propagation now preserves a finite spread when variance terms overflow.

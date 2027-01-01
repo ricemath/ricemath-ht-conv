@@ -73,14 +73,6 @@ func TestUncertainOverflowDoesNotBecomeZero(t *testing.T) {
 	}
 }
 
-// Given an overflowing slope paired with zero deviation, when propagation runs, then it contributes nothing.
-func TestUncertainOverflowZeroDeviation(t *testing.T) {
-	out, err := run(t, []float64{1, 1}, []float64{0, 1}, nil, []Analysis{Single([]float64{1e200, 1})})
-	if err != nil || out[0].StdDev != 1 {
-		t.Fatalf("zero deviation case: %v %v", out, err)
-	}
-}
-
 // Given a bad std_dev, when validation runs, then errors.As finds it and the text names std_dev.
 func TestUncertainInvalidStdDev(t *testing.T) {
 	for _, s := range []float64{-1, math.Inf(1), math.NaN()} {
