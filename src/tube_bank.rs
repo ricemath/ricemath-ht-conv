@@ -165,20 +165,22 @@ pub fn zukauskas_tube_bank_nusselt<T: Float>(
         TubeLayout::Aligned => range.at_least("st_over_sl", st_over_sl, 0.7),
         TubeLayout::Staggered => range,
     }
-    .value(if T::MANTISSA_DIGITS == 24 {
-        T::from_f64(
-            zukauskas_tube_bank_nusselt::<f64>(
-                layout,
-                re.to_f64(),
-                pr.to_f64(),
-                pr_wall.to_f64(),
-                st_over_sl.to_f64(),
-            )?
-            .value,
-        )
-    } else {
-        nu
-    })
+    .value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+            T::from_f64(
+                zukauskas_tube_bank_nusselt::<f64>(
+                    layout,
+                    re.to_f64(),
+                    pr.to_f64(),
+                    pr_wall.to_f64(),
+                    st_over_sl.to_f64(),
+                )?
+                .value,
+            )
+        } else {
+            nu
+        },
+    )
 }
 
 /// `C` and `m` by Reynolds number and layout, using strict upper bounds.
@@ -259,11 +261,16 @@ pub fn zukauskas_row_correction<T: Float>(
         TubeLayout::Aligned => &ALIGNED_ROWS[..],
         TubeLayout::Staggered => &STAGGERED_ROWS[..],
     };
-    Range::new().value(if T::MANTISSA_DIGITS == 24 {
-        T::from_f64(zukauskas_row_correction::<f64>(layout, rows)?.value)
-    } else {
-        row_factor(rows, table)
-    })
+    Range::new().value(
+        if T::MANTISSA_DIGITS == 24
+            && (row_factor(rows, table)).is_finite()
+            && (row_factor(rows, table)) > T::ZERO
+        {
+            T::from_f64(zukauskas_row_correction::<f64>(layout, rows)?.value)
+        } else {
+            row_factor(rows, table)
+        },
+    )
 }
 
 /// Linear interpolation over consecutive table pairs. `rows >= 20` is 1.
@@ -342,18 +349,20 @@ pub fn tube_bank_max_velocity_ratio<T: Float>(
         TubeLayout::Aligned => st_over_d / (st_over_d - T::ONE),
         TubeLayout::Staggered => staggered_ratio(st_over_d, longitudinal_pitch)?,
     };
-    Range::new().value(if T::MANTISSA_DIGITS == 24 {
-        T::from_f64(
-            tube_bank_max_velocity_ratio::<f64>(
-                layout,
-                st_over_d.to_f64(),
-                longitudinal_pitch.to_f64(),
-            )?
-            .value,
-        )
-    } else {
-        ratio
-    })
+    Range::new().value(
+        if T::MANTISSA_DIGITS == 24 && (ratio).is_finite() && (ratio) > T::ZERO {
+            T::from_f64(
+                tube_bank_max_velocity_ratio::<f64>(
+                    layout,
+                    st_over_d.to_f64(),
+                    longitudinal_pitch.to_f64(),
+                )?
+                .value,
+            )
+        } else {
+            ratio
+        },
+    )
 }
 
 /// `V_max / V` of a staggered bank, or an error when the tubes overlap on the diagonal.

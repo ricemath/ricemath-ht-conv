@@ -82,15 +82,15 @@ pub fn churchill_chu_vertical_plate_nusselt<T: Float>(ra: T, pr: T) -> Result<Es
     let t =
         T::from_f64(0.825) + (T::from_f64(0.387) * ra.cbrt().sqrt()) / psi(pr, 0.492, 8.0 / 27.0);
     let nu = t * t;
-    Range::new()
-        .at_most("ra", ra, 1e12)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_most("ra", ra, 1e12).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 churchill_chu_vertical_plate_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The mean Nusselt number of laminar natural convection on an isothermal vertical plate,
@@ -142,16 +142,16 @@ pub fn churchill_chu_vertical_plate_laminar_nusselt<T: Float>(
     check_input("pr", pr, false)?;
     let nu =
         T::from_f64(0.68) + (T::from_f64(0.670) * ra.sqrt().sqrt()) / psi(pr, 0.492, 4.0 / 9.0);
-    Range::new()
-        .at_most("ra", ra, 1e9)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_most("ra", ra, 1e9).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 churchill_chu_vertical_plate_laminar_nusselt::<f64>(ra.to_f64(), pr.to_f64())?
                     .value,
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The mean Nusselt number of natural convection on an isothermal horizontal cylinder,
@@ -204,15 +204,15 @@ pub fn churchill_chu_horizontal_cylinder_nusselt<T: Float>(
     let t =
         T::from_f64(0.60) + (T::from_f64(0.387) * ra.cbrt().sqrt()) / psi(pr, 0.559, 8.0 / 27.0);
     let nu = t * t;
-    Range::new()
-        .at_most("ra", ra, 1e12)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_most("ra", ra, 1e12).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 churchill_chu_horizontal_cylinder_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The mean Nusselt number of natural convection on an isothermal sphere,
@@ -262,11 +262,15 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
     Range::new()
         .at_most("ra", ra, 1e11)
         .at_least("pr", pr, 0.7)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(churchill_sphere_natural_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    churchill_sphere_natural_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// Combine forced and natural convection using the Churchill mixed-convection form.
@@ -319,7 +323,7 @@ pub fn mixed_convection_nusselt<T: Float>(
     check_input("exponent", exponent, false)?;
     if nu_forced == T::ZERO {
         return Range::new().within("exponent", exponent, 3.0, 4.0).value(
-            if T::MANTISSA_DIGITS == 24 {
+            if T::MANTISSA_DIGITS == 24 && (nu_natural).is_finite() && (nu_natural) > T::ZERO {
                 T::from_f64(
                     mixed_convection_nusselt::<f64>(
                         nu_forced.to_f64(),
@@ -348,9 +352,8 @@ pub fn mixed_convection_nusselt<T: Float>(
         (-power).ln_1p()
     };
     let value = nu_forced * (log_base / exponent).exp();
-    Range::new()
-        .within("exponent", exponent, 3.0, 4.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("exponent", exponent, 3.0, 4.0).value(
+        if T::MANTISSA_DIGITS == 24 && (value).is_finite() && (value) > T::ZERO {
             T::from_f64(
                 mixed_convection_nusselt::<f64>(
                     nu_forced.to_f64(),
@@ -362,7 +365,8 @@ pub fn mixed_convection_nusselt<T: Float>(
             )
         } else {
             value
-        })
+        },
+    )
 }
 
 /// Richardson number `Ri = Gr / Re²`; `gr` is finite and at least 0 and `re` is finite and
@@ -467,18 +471,20 @@ pub fn popiel_churchill_vertical_cylinder_nusselt<T: Float>(
     Range::new()
         .at_most("ra", ra, 1e12)
         .within("pr", pr, 0.01, 100.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                popiel_churchill_vertical_cylinder_nusselt::<f64>(
-                    ra.to_f64(),
-                    pr.to_f64(),
-                    l_over_d.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    popiel_churchill_vertical_cylinder_nusselt::<f64>(
+                        ra.to_f64(),
+                        pr.to_f64(),
+                        l_over_d.to_f64(),
+                    )?
+                    .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// Mean Nusselt number on an isothermal horizontal cylinder (Kuehn-Goldstein).
@@ -530,13 +536,18 @@ pub fn kuehn_goldstein_horizontal_cylinder_nusselt<T: Float>(
     let q = T::from_f64(0.1) * ra.cbrt();
     let (hi, lo) = if p > q { (p, q) } else { (q, p) };
     let s = hi * (T::ONE + (lo / hi).powf(T::from_f64(15.0))).powf(T::from_f64(1.0 / 15.0));
-    Range::new().value(if T::MANTISSA_DIGITS == 24 {
-        T::from_f64(
-            kuehn_goldstein_horizontal_cylinder_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
-        )
-    } else {
-        T::TWO / (T::TWO / s).ln_1p()
-    })
+    Range::new().value(
+        if T::MANTISSA_DIGITS == 24
+            && (T::TWO / (T::TWO / s).ln_1p()).is_finite()
+            && (T::TWO / (T::TWO / s).ln_1p()) > T::ZERO
+        {
+            T::from_f64(
+                kuehn_goldstein_horizontal_cylinder_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
+            )
+        } else {
+            T::TWO / (T::TWO / s).ln_1p()
+        },
+    )
 }
 
 uncertain_smooth!(

@@ -109,13 +109,13 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
     let t2 = (ra / T::from_f64(5830.0)).cbrt() - T::ONE;
     let t2 = if t2 > T::ZERO { t2 } else { T::ZERO };
     let nu = (T::ONE + T::from_f64(1.44) * t1) + t2;
-    Range::new()
-        .at_most("ra", ra, 1e5)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_most("ra", ra, 1e5).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(hollands_horizontal_enclosure_nusselt::<f64>(ra.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`.
@@ -168,15 +168,15 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
     let nu = (T::from_f64(0.069) * ra.cbrt()) * pr.powf(T::from_f64(0.074));
-    Range::new()
-        .within("ra", ra, 3e5, 7e9)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("ra", ra, 3e5, 7e9).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 globe_dropkin_horizontal_enclosure_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`:
@@ -244,18 +244,20 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
         .at_most("ra", ra, 1e10)
         .within("pr", pr, 1e-3, 1e5)
         .within("h_over_l", h_over_l, 1.0, 10.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                catton_vertical_enclosure_nusselt::<f64>(
-                    ra.to_f64(),
-                    pr.to_f64(),
-                    h_over_l.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    catton_vertical_enclosure_nusselt::<f64>(
+                        ra.to_f64(),
+                        pr.to_f64(),
+                        h_over_l.to_f64(),
+                    )?
+                    .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.
@@ -314,18 +316,20 @@ pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
         .within("ra", ra, 1e4, 1e7)
         .within("pr", pr, 1.0, 2e4)
         .within("h_over_l", h_over_l, 10.0, 40.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                macgregor_emery_vertical_enclosure_nusselt::<f64>(
-                    ra.to_f64(),
-                    pr.to_f64(),
-                    h_over_l.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    macgregor_emery_vertical_enclosure_nusselt::<f64>(
+                        ra.to_f64(),
+                        pr.to_f64(),
+                        h_over_l.to_f64(),
+                    )?
+                    .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 uncertain_smooth!(

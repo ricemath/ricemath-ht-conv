@@ -111,15 +111,15 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
     let f =
         (T::ONE + (re / T::from_f64(282_000.0)).powf(T::from_f64(0.625))).powf(T::from_f64(0.8));
     let nu = T::from_f64(0.3) + (a / den) * f;
-    Range::new()
-        .at_least("pe", re * pr, 0.2)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_least("pe", re * pr, 0.2).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 churchill_bernstein_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`.
@@ -192,14 +192,16 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
     Range::new()
         .within("re", re, 1.0, 1e6)
         .within("pr", pr, 0.7, 500.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                zukauskas_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64(), pr_wall.to_f64())?
-                    .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    zukauskas_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64(), pr_wall.to_f64())?
+                        .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The mean Whitaker sphere Nusselt number,
@@ -262,14 +264,20 @@ pub fn whitaker_sphere_nusselt<T: Float>(
         .within("re", re, 3.5, 7.6e4)
         .within("pr", pr, 0.71, 380.0)
         .within("viscosity_ratio", viscosity_ratio, 1.0, 3.2)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                whitaker_sphere_nusselt::<f64>(re.to_f64(), pr.to_f64(), viscosity_ratio.to_f64())?
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    whitaker_sphere_nusselt::<f64>(
+                        re.to_f64(),
+                        pr.to_f64(),
+                        viscosity_ratio.to_f64(),
+                    )?
                     .value,
-            )
-        } else {
-            nu
-        })
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The mean Fand cylinder Nusselt number,
@@ -305,13 +313,13 @@ pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Erro
         + T::from_f64(0.34) * re.sqrt()
         + T::from_f64(0.15) * re.powf(T::from_f64(0.58)))
         * pr.powf(T::from_f64(0.3));
-    Range::new()
-        .within("re", re, 0.1, 1e5)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("re", re, 0.1, 1e5).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(fand_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 /// The mean Perkins-Leppert (1964) cylinder Nusselt number,
 /// `(0.31 Re^0.5 + 0.11 Re^0.67) Pr^0.4 viscosity_ratio^0.25`.
@@ -354,18 +362,20 @@ pub fn perkins_leppert_cylinder_nusselt<T: Float>(
     Range::new()
         .within("re", re, 2e3, 1.2e5)
         .within("pr", pr, 1.0, 7.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                perkins_leppert_cylinder_nusselt::<f64>(
-                    re.to_f64(),
-                    pr.to_f64(),
-                    viscosity_ratio.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    perkins_leppert_cylinder_nusselt::<f64>(
+                        re.to_f64(),
+                        pr.to_f64(),
+                        viscosity_ratio.to_f64(),
+                    )?
+                    .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 /// The mean Sanitjai-Goldstein cylinder Nusselt number.
 /// # Usage
@@ -404,11 +414,15 @@ pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Est
     Range::new()
         .within("re", re, 2e3, 9e4)
         .within("pr", pr, 0.7, 176.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(sanitjai_goldstein_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    sanitjai_goldstein_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 uncertain_smooth!(

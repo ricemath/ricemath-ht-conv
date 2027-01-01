@@ -156,11 +156,13 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
     Range::new()
         .within("re", re, 3000.0, 5e6)
         .within("pr", pr, 0.5, 2000.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(gnielinski_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(gnielinski_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value)
+            } else {
+                nu
+            },
+        )
 }
 
 /// The Darcy friction factor of a smooth tube by Petukhov, `(0.790 ln Re - 1.64)^-2`.
@@ -213,13 +215,13 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
     } else {
         T::NAN
     };
-    Range::new()
-        .within("re", re, 3000.0, 5e6)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("re", re, 3000.0, 5e6).value(
+        if T::MANTISSA_DIGITS == 24 && (fd).is_finite() && (fd) > T::ZERO {
             T::from_f64(petukhov_friction_factor::<f64>(re.to_f64())?.value)
         } else {
             fd
-        })
+        },
+    )
 }
 
 /// Haaland Darcy friction factor, using relative roughness `epsilon / D`.
@@ -268,11 +270,18 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
     Range::new()
         .within("re", re, 4000.0, 1e8)
         .within("rel_roughness", rel_roughness, 0.0, 0.05)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(haaland_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value)
-        } else {
-            T::ONE / (y * y)
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24
+                && (T::ONE / (y * y)).is_finite()
+                && (T::ONE / (y * y)) > T::ZERO
+            {
+                T::from_f64(
+                    haaland_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value,
+                )
+            } else {
+                T::ONE / (y * y)
+            },
+        )
 }
 
 /// Swamee-Jain Darcy friction factor, using relative roughness `epsilon / D`.
@@ -322,13 +331,18 @@ pub fn swamee_jain_friction_factor<T: Float>(
     Range::new()
         .within("re", re, 5000.0, 1e8)
         .within("rel_roughness", rel_roughness, 1e-6, 0.05)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                swamee_jain_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value,
-            )
-        } else {
-            T::from_f64(0.25) / (b * b)
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24
+                && (T::from_f64(0.25) / (b * b)).is_finite()
+                && (T::from_f64(0.25) / (b * b)) > T::ZERO
+            {
+                T::from_f64(
+                    swamee_jain_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value,
+                )
+            } else {
+                T::from_f64(0.25) / (b * b)
+            },
+        )
 }
 
 /// Colebrook Darcy friction factor, using relative roughness `epsilon / D`.

@@ -115,9 +115,8 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
     let l2 = r.ln() * r.ln();
     let s2 = s * s;
     let ra_c = ((l2 * l2) / ((x * x * x) * ((s2 * s2) * s))) * ra;
-    Range::new()
-        .within("ra", ra_c, 1e2, 1e7)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("ra", ra_c, 1e2, 1e7).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 concentric_cylinders_conductivity_ratio::<f64>(
                     ra.to_f64(),
@@ -128,7 +127,8 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The effective conductivity ratio `k_eff / k` between concentric spheres,
@@ -198,9 +198,8 @@ pub fn concentric_spheres_conductivity_ratio<T: Float>(
     let r2 = r * r;
     let s2 = s * s;
     let ra_s = (x / ((r2 * r2) * ((s2 * s2) * s))) * ra;
-    Range::new()
-        .within("ra", ra_s, 1e2, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("ra", ra_s, 1e2, 1e4).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 concentric_spheres_conductivity_ratio::<f64>(
                     ra.to_f64(),
@@ -211,7 +210,8 @@ pub fn concentric_spheres_conductivity_ratio<T: Float>(
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 uncertain_smooth!(

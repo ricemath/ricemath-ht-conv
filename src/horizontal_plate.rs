@@ -94,13 +94,13 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
     } else {
         T::from_f64(0.15) * ra.cbrt()
     };
-    Range::new()
-        .within("ra", ra, 1e4, 1e11)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("ra", ra, 1e4, 1e11).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(horizontal_plate_upper_hot_nusselt::<f64>(ra.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up).
@@ -151,13 +151,13 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let nu = T::from_f64(0.27) * ra.sqrt().sqrt();
-    Range::new()
-        .within("ra", ra, 1e5, 1e10)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("ra", ra, 1e5, 1e10).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(horizontal_plate_lower_hot_nusselt::<f64>(ra.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The upper-hot formula for `ra <= 1e7` (side 0) or above (side 1).

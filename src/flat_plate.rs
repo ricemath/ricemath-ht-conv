@@ -110,11 +110,15 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
     Range::new()
         .at_most("re", re, 5e5)
         .at_least("pr", pr, 0.6)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(flat_plate_laminar_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    flat_plate_laminar_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`.
@@ -166,11 +170,15 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
     Range::new()
         .at_most("re", re, 5e5)
         .at_least("pr", pr, 0.6)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(flat_plate_laminar_average_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    flat_plate_laminar_average_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`.
@@ -222,11 +230,15 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
     Range::new()
         .within("re", re, 5e5, 1e8)
         .within("pr", pr, 0.6, 60.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(flat_plate_turbulent_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    flat_plate_turbulent_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)`,
@@ -292,14 +304,20 @@ pub fn flat_plate_mixed_average_nusselt<T: Float>(
         .at_most("re", re, 1e8)
         .within("pr", pr, 0.6, 60.0)
         .within("re_c", re_c, 1e5, 3e6)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                flat_plate_mixed_average_nusselt::<f64>(re.to_f64(), pr.to_f64(), re_c.to_f64())?
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    flat_plate_mixed_average_nusselt::<f64>(
+                        re.to_f64(),
+                        pr.to_f64(),
+                        re_c.to_f64(),
+                    )?
                     .value,
-            )
-        } else {
-            nu
-        })
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The Churchill-Ozoe laminar local Nusselt number,
@@ -357,13 +375,15 @@ pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
     Range::new()
         .at_most("re", re, 5e5)
         .at_least("pe", re * pr, 100.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                churchill_ozoe_flat_plate_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    churchill_ozoe_flat_plate_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The laminar local Nusselt number for a uniform wall heat flux, `Nu_x = 0.453 Re_x^(1/2) Pr^(1/3)`.
@@ -411,15 +431,15 @@ pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
     check_input("re", re, false)?;
     check_input("pr", pr, false)?;
     let nu = (T::from_f64(0.453) * re.sqrt()) * pr.cbrt();
-    let mut estimate = Range::new()
-        .at_least("pr", pr, 0.6)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    let mut estimate = Range::new().at_least("pr", pr, 0.6).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 flat_plate_laminar_heat_flux_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
             )
         } else {
             nu
-        })?;
+        },
+    )?;
     if re >= T::from_f64(5e5) {
         estimate.out_of_range = Some("re");
     }
@@ -475,14 +495,16 @@ pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
     Range::new()
         .within("re", re, 5e5, 1e8)
         .within("pr", pr, 0.6, 60.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                flat_plate_turbulent_heat_flux_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?
-                    .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    flat_plate_turbulent_heat_flux_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?
+                        .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The Churchill-Ozoe local Nusselt number for a uniform wall heat flux,
@@ -535,13 +557,15 @@ pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
     Range::new()
         .at_most("re", re, 5e5)
         .at_least("pe", re * pr, 100.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                churchill_ozoe_heat_flux_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    churchill_ozoe_heat_flux_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The laminar correction factor for an unheated starting length,

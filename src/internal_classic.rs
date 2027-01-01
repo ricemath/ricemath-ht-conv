@@ -82,18 +82,20 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
     Range::new()
         .at_least("re", re, 1e4)
         .within("pr", pr, 0.7, 16700.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                sieder_tate_turbulent_nusselt::<f64>(
-                    re.to_f64(),
-                    pr.to_f64(),
-                    viscosity_ratio.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    sieder_tate_turbulent_nusselt::<f64>(
+                        re.to_f64(),
+                        pr.to_f64(),
+                        viscosity_ratio.to_f64(),
+                    )?
+                    .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// The Nusselt number of the Colburn correlation, `0.023 Re^0.8 Pr^(1/3)`.
@@ -141,11 +143,13 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     Range::new()
         .at_least("re", re, 1e4)
         .within("pr", pr, 0.7, 160.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(colburn_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(colburn_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
+            } else {
+                nu
+            },
+        )
 }
 
 /// The Nusselt number of the Petukhov correlation,
@@ -205,11 +209,13 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
     Range::new()
         .within("re", re, 1e4, 5e6)
         .within("pr", pr, 0.5, 2000.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(petukhov_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(petukhov_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value)
+            } else {
+                nu
+            },
+        )
 }
 
 /// The Nusselt number of the Seban-Shimazaki correlation for liquid-metal turbulent tube flow
@@ -252,13 +258,13 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(5.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
-    Range::new()
-        .within("pe", pe, 100.0, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("pe", pe, 100.0, 1e4).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(seban_shimazaki_nusselt::<f64>(pe.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The Nusselt number of the Skupinski correlation for liquid-metal turbulent tube flow at
@@ -301,13 +307,13 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(4.82) + (T::from_f64(0.0185) * pe.powf(T::from_f64(0.827)));
-    Range::new()
-        .within("pe", pe, 100.0, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("pe", pe, 100.0, 1e4).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(skupinski_nusselt::<f64>(pe.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The Nusselt number of the Lyon correlation for liquid-metal turbulent tube flow at constant
@@ -349,13 +355,13 @@ pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(7.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
-    Range::new()
-        .within("pe", pe, 100.0, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().within("pe", pe, 100.0, 1e4).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(lyon_nusselt::<f64>(pe.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 uncertain_smooth!(

@@ -99,13 +99,13 @@ pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>
     let g13 = gz.cbrt();
     let nu =
         T::from_f64(3.66) + (T::from_f64(0.0668) * gz) / (T::ONE + T::from_f64(0.04) * (g13 * g13));
-    Range::new()
-        .at_most("re", re, 2300.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_most("re", re, 2300.0).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(hausen_nusselt::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?.value)
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// The mean Sieder-Tate Nusselt number, `1.86 Gz^(1/3) (mu_bulk/mu_wall)^0.14`,
@@ -166,19 +166,21 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
         .within("pr", pr, 0.48, 16700.0)
         .within("viscosity_ratio", viscosity_ratio, 0.0044, 9.75)
         .at_least("gz", g, 2.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                sieder_tate_laminar_nusselt::<f64>(
-                    re.to_f64(),
-                    pr.to_f64(),
-                    d_over_l.to_f64(),
-                    viscosity_ratio.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    sieder_tate_laminar_nusselt::<f64>(
+                        re.to_f64(),
+                        pr.to_f64(),
+                        d_over_l.to_f64(),
+                        viscosity_ratio.to_f64(),
+                    )?
+                    .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 // only a paid standard; closed by the owner's decision of 2026-12-25.
@@ -237,14 +239,16 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
     Range::new()
         .at_most("re", re, 2300.0)
         .within("pr", pr, 0.1, 1000.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                vdi_laminar_mean_nusselt_t::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?
-                    .value,
-            )
-        } else {
-            nu
-        })
+        .value(
+            if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+                T::from_f64(
+                    vdi_laminar_mean_nusselt_t::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?
+                        .value,
+                )
+            } else {
+                nu
+            },
+        )
 }
 
 /// Shah mean Nusselt number of laminar thermal entry flow at constant wall temperature.
@@ -301,16 +305,16 @@ pub fn shah_entry_mean_nusselt_t<T: Float>(
     } else {
         c(3.657) + c(0.0499) * gz
     };
-    Range::new()
-        .at_most("re", re, 2300.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
+    Range::new().at_most("re", re, 2300.0).value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
             T::from_f64(
                 shah_entry_mean_nusselt_t::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?
                     .value,
             )
         } else {
             nu
-        })
+        },
+    )
 }
 
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London T form.
@@ -362,11 +366,13 @@ pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate
     let poly = T::from_f64(4.970) + a * poly;
     let poly = T::from_f64(-2.610) + a * poly;
     let nu = T::from_f64(7.541) * (T::ONE + a * poly);
-    Range::new().value(if T::MANTISSA_DIGITS == 24 {
-        T::from_f64(shah_london_rectangular_nusselt_t::<f64>(aspect.to_f64())?.value)
-    } else {
-        nu
-    })
+    Range::new().value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+            T::from_f64(shah_london_rectangular_nusselt_t::<f64>(aspect.to_f64())?.value)
+        } else {
+            nu
+        },
+    )
 }
 
 /// Fully developed laminar rectangular duct Nusselt number using the Shah-London H1 form.
@@ -418,11 +424,13 @@ pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimat
     let poly = T::from_f64(3.0853) + a * poly;
     let poly = T::from_f64(-2.0421) + a * poly;
     let nu = T::from_f64(8.235) * (T::ONE + a * poly);
-    Range::new().value(if T::MANTISSA_DIGITS == 24 {
-        T::from_f64(shah_london_rectangular_nusselt_h1::<f64>(aspect.to_f64())?.value)
-    } else {
-        nu
-    })
+    Range::new().value(
+        if T::MANTISSA_DIGITS == 24 && (nu).is_finite() && (nu) > T::ZERO {
+            T::from_f64(shah_london_rectangular_nusselt_h1::<f64>(aspect.to_f64())?.value)
+        } else {
+            nu
+        },
+    )
 }
 
 /// Hydraulic diameter of a rectangular duct, `2 width height / (width + height)`.
