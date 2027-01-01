@@ -175,8 +175,7 @@ package body Ricemath_Ht_Conv.Uncertain is
                Ui : constant Real_Type := Sd (Sd'First + I - 1);
                Uj : constant Real_Type := Sd (Sd'First + J - 1);
             begin
-               if Ui /= Zero and then Uj /= Zero and then Weight (I, J) /= Zero
-               then
+               if Ui /= Zero and then Uj /= Zero then
                   Variance :=
                     Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
                   if not Ops.Is_Finite (Variance) then
@@ -247,7 +246,7 @@ package body Ricemath_Ht_Conv.Uncertain is
          end if;
       end if;
       if not Overflow then
-         Spread := (if (Variance > Zero) then Ops.Sqrt (Variance) else Zero);
+         Spread := (if Variance > Zero then Ops.Sqrt (Variance) else Zero);
       end if;
       for I in 1 .. N loop
          declare
