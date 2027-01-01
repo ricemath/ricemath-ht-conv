@@ -189,7 +189,9 @@ import pyrmathhtconv as ht
 assert ht._impl.__name__ == 'pyrmathhtconv._native_pyo3'
 plain = ht._impl.petukhov_friction_factor(100000.0).value
 for value in (100000, Fraction(100000), 100000.0):
-    assert ht.petukhov_friction_factor(value).value == plain
+    result = ht.petukhov_friction_factor(value)
+    assert isinstance(result, ht.Estimate)
+    assert result.value == plain
 try:
     import numpy as np
 except ModuleNotFoundError:

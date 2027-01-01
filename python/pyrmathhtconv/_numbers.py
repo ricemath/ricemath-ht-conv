@@ -10,7 +10,7 @@ from fractions import Fraction
 from typing import Any
 
 from ._errors import check
-from ._functions import FUNCTIONS, RANGES, Estimate
+from ._functions import FUNCTIONS, RANGES
 from ._native import LIB, PROTOTYPES, ErrorDetail, NativeEstimate
 from ._number_forms import NATIVE
 
@@ -55,8 +55,13 @@ def ratio_call(name: str, values: list[object]) -> object:
         ct.byref(result),
         ct.byref(detail),
     )
-    check(code, detail)
-    return Estimate(result.value, RANGES[result.out_of_range])
+    backend = vars(sys.modules[__package__])["_impl"]
+    raise_status = getattr(backend, "_raise_status", None)
+    if code and raise_status is not None:
+        raise_status(code, detail.field.decode(), detail.reason.decode())
+    else:
+        check(code, detail)
+    return backend.Estimate(result.value, RANGES[result.out_of_range])
 
 
 def _factory(
