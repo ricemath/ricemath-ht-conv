@@ -274,14 +274,15 @@ def scalar_dispatch(
         slices = ",".join(f"&[{arg}]" for arg in args)
         expr = (
             '{ let mut out = [Err(Error::NoValue { reason: "unwritten" })]; '
-             f"{core}({slices}, &mut out).unwrap(); out[0] }}"
+            f"{core}({slices}, &mut out).unwrap(); out[0] }}"
         )
     rust.append(f'"{name}" => scalar({expr}),')
     for width, ct in () if r["shape"] == "batch" else ((64, "double"), (32, "float")):
         suffix = "" if width == 64 else "_f32"
         if r["shape"] == "constant":
             c.append(
-                f'if (!strcmp(name,"{name}") && width=={width}) {{ code=0; value=bits{width}(rm_htconv_{name}{suffix}()); }}'
+                f'if (!strcmp(name,"{name}") && width=={width}) {{ code=0; '
+                f"value=bits{width}(rm_htconv_{name}{suffix}()); }}"
             )
             continue
         ca = [f"({c_type(n, ct)})a[{i}]" for i, n in enumerate(names)]
