@@ -3,3 +3,4 @@ Keep signatures, numerical results, tolerances and the independent report unchan
 Add failing focused regression tests, repair the checks and documentation, and verify through focused commands.
 The whole gate is reserved for merge tests by the run instructions.
 The assigned base already has document/header audits; checking their edge cases rather than repeating the completed repair. Property-location matching and per-file metadata rejection need broader regression coverage.
+mw-test fails before collection because it passes pytest's --collect-only to cargo. Running the named Rust integration target directly, offline, nice -n 10 and -j 2. Added regression cases for nested signature syntax, property phrasing and new-family/main-fixture header removal.

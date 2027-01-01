@@ -416,6 +416,8 @@ pub fn callback<T: Copy, U: Copy>(callback: fn(inner: T) -> U) {}
 fn property_temperature_phrasings_require_documentation() {
     for (index, note) in [
         "properties evaluated at the bulk temperature",
+        "bulk properties are used",
+        "properties evaluated at film temperature",
         "fluid properties are taken at wall temperature",
         "properties at the mean film temperature",
     ]
