@@ -25,9 +25,18 @@ fn table() -> String {
 
 fn requirements() -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let committed =
+    let packed =
         std::fs::read_to_string(root.join("tests/sverif/generated/endpoint_inventory.tsv"))
             .expect("committed endpoint inventory");
+    let mut committed = String::new();
+    for line in packed.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        for case in &columns[3..] {
+            let (kind, value) = case.split_once('|').expect("endpoint requirement");
+            committed.push_str(&[columns[0], columns[1], kind, value, columns[2]].join("\t"));
+            committed.push('\n');
+        }
+    }
     // With python3 and the tools the spec files are read live. The crates.io package has
     // neither, so it reads the committed copy of the same inventory.
     if !root.join("tools/sverif/endpoints.py").is_file() {

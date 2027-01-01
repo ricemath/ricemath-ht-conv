@@ -232,7 +232,13 @@ def main() -> None:
         text = "\n".join(inventory())
         print(text)
         if "--write" in sys.argv:
-            INVENTORY_OUT.write_text(text + "\n")
+            grouped: dict[tuple[str, str, str], list[str]] = {}
+            for line in text.splitlines():
+                module, name, kind, value, digest = line.split("\t")
+                grouped.setdefault((module, name, digest), []).append(f"{kind}|{value}")
+            INVENTORY_OUT.write_text(
+                "\n".join("\t".join((*key, *cases)) for key, cases in grouped.items()) + "\n"
+            )
         return
     fresh = load_fresh()
     g, _ = fresh.load_oracle(None)
