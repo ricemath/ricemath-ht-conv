@@ -16,6 +16,7 @@ import operator
 import pathlib
 import re
 import sys
+import types
 from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -288,7 +289,7 @@ def matrix_text(rows: list[list[str]], complete: list[list[str]], retained: dict
     return "\n".join(lines) + "\n"
 
 
-def complete_rows(mp: object, formulas: object) -> list[list[str]]:
+def complete_rows(mp: types.ModuleType, formulas: types.ModuleType) -> list[list[str]]:
     """Recompute exhausted finite sets from 80-digit formulas, never fixture values."""
     rows = []
     seen = set()
@@ -311,7 +312,7 @@ def complete_rows(mp: object, formulas: object) -> list[list[str]]:
     return rows
 
 
-def inside(branch: Branch, a: list[float], fresh: object, j: int) -> list[float]:
+def inside(branch: Branch, a: list[float], fresh: types.ModuleType, j: int) -> list[float]:
     """Place scalar and Graetz coordinates inside a missing spec regime."""
     # Draw directly inside each missing scalar interval. Other coordinates vary
     # so fixed/equality boundaries still receive a genuinely new tuple.
@@ -332,7 +333,7 @@ def inside(branch: Branch, a: list[float], fresh: object, j: int) -> list[float]
     return a
 
 
-def augment(rows: list[list[str]], g: object, fresh: object, retained: dict) -> None:
+def augment(rows: list[list[str]], g: types.ModuleType, fresh: types.ModuleType, retained: dict) -> None:
     """Fill missing regimes with unused exact-f32 inputs and 80-digit oracle values."""
     functions = {fn.name: fn for fn in g.FUNCS}
     for branch in inventory():

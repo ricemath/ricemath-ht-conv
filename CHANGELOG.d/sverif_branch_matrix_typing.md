@@ -1,0 +1,1 @@
+- Correct verification-tool annotations for dynamically imported oracle modules and float-convertible high-precision values; retain the existing branch coverage, tuple exclusion and round-once calculations.

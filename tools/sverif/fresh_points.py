@@ -15,7 +15,7 @@ import pathlib
 import struct
 import sys
 import types
-from typing import SupportsAbs, TypeAlias
+from typing import SupportsAbs, SupportsFloat, TypeAlias
 
 Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
@@ -569,7 +569,7 @@ def to_f32(v: float) -> float:
     return struct.unpack("f", struct.pack("f", v))[0]
 
 
-def round_once_f32(mp: types.ModuleType, value: object) -> float:
+def round_once_f32(mp: types.ModuleType, value: SupportsFloat) -> float:
     """Round an 80-digit value directly to nearest-even f32, avoiding double rounding."""
     candidate = to_f32(float(value))
     bits = struct.unpack("I", struct.pack("f", candidate))[0]
