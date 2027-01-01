@@ -791,6 +791,7 @@ def main() -> None:
     )
     cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx\tstatus\tcount"
     OUT.write_text("\n".join([head, cols, *("\t".join(r) for r in rows)]) + "\n")
+    importlib.import_module("check_replay").write()
     sys.stdout.write(f"{len(rows)} rows\n")
 
 
