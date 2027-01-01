@@ -1,5 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-churchill_chu_vertical_plate_nusselt	yes	native	-	rounded	yes		1e6_f64, 0.7	?
-churchill_chu_vertical_plate_laminar_nusselt	yes	native	-	rounded	yes		1e6_f64, 0.7	?
-churchill_chu_horizontal_cylinder_nusselt	yes	native	-	rounded	yes		1e6_f64, 0.7	?
-churchill_sphere_natural_nusselt	yes	native	-	rounded	yes		1e6_f64, 0.7	?
+churchill_chu_vertical_plate_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+churchill_chu_vertical_plate_laminar_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+churchill_chu_horizontal_cylinder_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+churchill_sphere_natural_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7	
+mixed_convection_nusselt	yes	native	yes	rounded	yes		10.0_f64, 5.0, 3.0, true	
+richardson_number	yes	native	yes	rounded	yes		1.0e6_f64, 1.0e3	
+popiel_churchill_vertical_cylinder_nusselt	yes	native	yes	rounded	yes		1e6_f64, 0.7, 10.0	
+kuehn_goldstein_horizontal_cylinder_nusselt	yes	native	yes	rounded	yes		?	

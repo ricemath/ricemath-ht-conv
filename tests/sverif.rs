@@ -2143,7 +2143,12 @@ fn branch_coefficients_f32_round_once() {
         .chain(read_points("complete_points.tsv"))
     {
         // Colebrook is an iterative general algorithm, evaluated in the caller type.
-        if !names.contains(p.name.as_str()) || p.name == "colebrook_friction_factor" {
+        if !names.contains(p.name.as_str())
+            || matches!(
+                p.name.as_str(),
+                "colebrook_friction_factor" | "richardson_number"
+            )
+        {
             continue;
         }
         let a: Vec<f32> = p

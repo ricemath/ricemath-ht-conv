@@ -111,7 +111,15 @@ pub fn churchill_bernstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Es
     let f =
         (T::ONE + (re / T::from_f64(282_000.0)).powf(T::from_f64(0.625))).powf(T::from_f64(0.8));
     let nu = T::from_f64(0.3) + (a / den) * f;
-    Range::new().at_least("pe", re * pr, 0.2).value(if T::MANTISSA_DIGITS == 24 { T::from_f64(churchill_bernstein_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value) } else { nu })
+    Range::new()
+        .at_least("pe", re * pr, 0.2)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                churchill_bernstein_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value,
+            )
+        } else {
+            nu
+        })
 }
 
 /// The mean Zukauskas cylinder Nusselt number, `C Re^m Pr^n (Pr/Pr_wall)^(1/4)`.
@@ -184,7 +192,14 @@ pub fn zukauskas_cylinder_nusselt<T: Float>(
     Range::new()
         .within("re", re, 1.0, 1e6)
         .within("pr", pr, 0.7, 500.0)
-        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(zukauskas_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64(), pr_wall.to_f64())?.value) } else { nu })
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                zukauskas_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64(), pr_wall.to_f64())?
+                    .value,
+            )
+        } else {
+            nu
+        })
 }
 
 /// The mean Whitaker sphere Nusselt number,
@@ -247,7 +262,14 @@ pub fn whitaker_sphere_nusselt<T: Float>(
         .within("re", re, 3.5, 7.6e4)
         .within("pr", pr, 0.71, 380.0)
         .within("viscosity_ratio", viscosity_ratio, 1.0, 3.2)
-        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(whitaker_sphere_nusselt::<f64>(re.to_f64(), pr.to_f64(), viscosity_ratio.to_f64())?.value) } else { nu })
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                whitaker_sphere_nusselt::<f64>(re.to_f64(), pr.to_f64(), viscosity_ratio.to_f64())?
+                    .value,
+            )
+        } else {
+            nu
+        })
 }
 
 /// The mean Fand cylinder Nusselt number,
@@ -257,8 +279,237 @@ pub fn whitaker_sphere_nusselt<T: Float>(
 /// `re` is based on diameter; `pr` is dimensionless. Both must be finite and positive.
 /// Valid for `0.1 <= re <= 1e5`; extrapolation sets the `"re"` flag.
 /// Common mistake: using the radius for `re`.
-/// Precision: every operation, including the coefficients an
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8808 bytes)
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
+/// [`Error::NoValue`] if the result is not finite and positive.
+/// # Examples
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::fand_cylinder_nusselt;
+/// assert!(fand_cylinder_nusselt(1e4_f64, 7.0).unwrap().in_range());
+/// ```
+/// # See also
+/// [`perkins_leppert_cylinder_nusselt`] for a viscosity correction.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Fand (1965), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#fand_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#fand_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
+pub fn fand_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    let nu = (T::from_f64(0.35)
+        + T::from_f64(0.34) * re.sqrt()
+        + T::from_f64(0.15) * re.powf(T::from_f64(0.58)))
+        * pr.powf(T::from_f64(0.3));
+    Range::new()
+        .within("re", re, 0.1, 1e5)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(fand_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
+        } else {
+            nu
+        })
+}
+/// The mean Perkins-Leppert (1964) cylinder Nusselt number,
+/// `(0.31 Re^0.5 + 0.11 Re^0.67) Pr^0.4 viscosity_ratio^0.25`.
+/// # Usage
+/// Use for forced cross flow with `viscosity_ratio = mu_free_stream / mu_wall`.
+/// All inputs are dimensionless, finite and positive; `re` uses diameter.
+/// Supports `f32` and `f64`. Ranges: `2e3 <= re <= 1.2e5`, `1 <= pr <= 7`;
+/// the first exceeded range sets `"re"` or `"pr"`.
+/// Common mistake: reversing the viscosity ratio.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
+/// [`Error::NoValue`] if the result is not finite and positive.
+/// # Examples
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::perkins_leppert_cylinder_nusselt;
+/// assert!(perkins_leppert_cylinder_nusselt(1e4_f32, 7.0, 1.5).unwrap().in_range());
+/// ```
+/// # See also
+/// [`whitaker_sphere_nusselt`] uses the same viscosity ratio for a sphere.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Perkins and Leppert (1964), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#perkins_leppert_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#perkins_leppert_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
+pub fn perkins_leppert_cylinder_nusselt<T: Float>(
+    re: T,
+    pr: T,
+    viscosity_ratio: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("viscosity_ratio", viscosity_ratio, false)?;
+    let nu = (T::from_f64(0.31) * re.sqrt() + T::from_f64(0.11) * re.powf(T::from_f64(0.67)))
+        * pr.powf(T::from_f64(0.4))
+        * viscosity_ratio.sqrt().sqrt();
+    Range::new()
+        .within("re", re, 2e3, 1.2e5)
+        .within("pr", pr, 1.0, 7.0)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                perkins_leppert_cylinder_nusselt::<f64>(
+                    re.to_f64(),
+                    pr.to_f64(),
+                    viscosity_ratio.to_f64(),
+                )?
+                .value,
+            )
+        } else {
+            nu
+        })
+}
+/// The mean Sanitjai-Goldstein cylinder Nusselt number.
+/// # Usage
+/// Use for forced cross flow with finite, positive, dimensionless `re` and `pr`.
+/// `re` uses diameter. Supports `f32` and `f64`. Validity ranges:
+/// `2e3 <= re <= 9e4`, `0.7 <= pr <= 176`; first exceeded range flags `"re"` or `"pr"`.
+/// Computes `6.5^-5 exp(-re/1000)` directly to avoid a growing exponential.
+/// Common mistake: ignoring the range flag when extrapolating.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order;
+/// [`Error::NoValue`] if the result is not finite and positive.
+/// # Examples
+/// ```
+/// use ricemath_ht_conv::cylinder_sphere::sanitjai_goldstein_cylinder_nusselt;
+/// let nu = sanitjai_goldstein_cylinder_nusselt(1e5_f64, 0.7).unwrap();
+/// assert_eq!(nu.out_of_range, Some("re"));
+/// ```
+/// # See also
+/// [`fand_cylinder_nusselt`] for another cylinder cross-flow form.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Sanitjai and Goldstein (2004), missing (not read).
+/// - Method inside the function: [docs/methods/cylinder_sphere.md#sanitjai_goldstein_cylinder_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/cylinder_sphere.md#sanitjai_goldstein_cylinder_nusselt).
+/// - Status: not complete: no source with a locator was read.
+pub fn sanitjai_goldstein_cylinder_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    let blend = T::from_f64(6.5).powf(T::from_f64(-5.0)) * (-re / T::from_f64(1000.0)).exp()
+        + (T::from_f64(0.031) * re.powf(T::from_f64(0.8))).powf(T::from_f64(-5.0));
+    let nu = T::from_f64(0.446) * re.sqrt() * pr.powf(T::from_f64(0.35))
+        + T::from_f64(0.528) * blend.powf(T::from_f64(-0.2)) * pr.powf(T::from_f64(0.42));
+    Range::new()
+        .within("re", re, 2e3, 9e4)
+        .within("pr", pr, 0.7, 176.0)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(sanitjai_goldstein_cylinder_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
+        } else {
+            nu
+        })
+}
+
+uncertain_smooth!(
+    churchill_bernstein_cylinder_nusselt_u,
+    churchill_bernstein_cylinder_nusselt_propagate,
+    churchill_bernstein_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    whitaker_sphere_nusselt_u,
+    whitaker_sphere_nusselt_propagate,
+    whitaker_sphere_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    fand_cylinder_nusselt_u,
+    fand_cylinder_nusselt_propagate,
+    fand_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+uncertain_smooth!(
+    perkins_leppert_cylinder_nusselt_u,
+    perkins_leppert_cylinder_nusselt_propagate,
+    perkins_leppert_cylinder_nusselt,
+    3,
+    [re, pr, viscosity_ratio]
+);
+uncertain_smooth!(
+    sanitjai_goldstein_cylinder_nusselt_u,
+    sanitjai_goldstein_cylinder_nusselt_propagate,
+    sanitjai_goldstein_cylinder_nusselt,
+    2,
+    [re, pr]
+);
+
+/// The Zukauskas formula on one side of each seam: `re_side` 0 to 3 (the table row) and
+/// `n_side` 0 (`pr <= 10`) or 1.
+fn zukauskas_side<T: Float>(re: T, pr: T, pr_wall: T, re_side: usize, n_side: usize) -> T {
+    let (c, m) = match re_side {
+        0 => (0.75, 0.4),
+        1 => (0.51, 0.5),
+        2 => (0.26, 0.6),
+        _ => (0.076, 0.7),
+    };
+    let n = T::from_f64(if n_side == 0 { 0.37 } else { 0.36 });
+    ((T::from_f64(c) * re.powf(T::from_f64(m))) * pr.powf(n)) * (pr / pr_wall).sqrt().sqrt()
+}
+
+const ZUKAUSKAS_RE_SEAMS: [f64; 3] = [40.0, 1000.0, 2e5];
+
+fn zukauskas_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
+    let [re, pr, pw] = *x;
+    let re0 = ZUKAUSKAS_RE_SEAMS.iter().filter(|a| re >= **a).count();
+    let n0 = usize::from(pr > 10.0);
+    let (sre, spr) = (libm::sqrt(cov[0][0]), libm::sqrt(cov[1][1]));
+    let mut re_set = [false; 4];
+    let mut n_set = [false; 2];
+    if let Some(slot) = re_set.get_mut(re0) {
+        *slot = true;
+    }
+    if let Some(slot) = n_set.get_mut(n0) {
+        *slot = true;
+    }
+    let mut an = Analysis::empty();
+    for (k, at) in ZUKAUSKAS_RE_SEAMS.iter().enumerate() {
+        if near(re, *at, sre) {
+            for slot in re_set.iter_mut().skip(k).take(2) {
+                *slot = true;
+            }
+            let s = zukauskas_side(*at, pr, pw, k + 1, n0) - zukauskas_side(*at, pr, pw, k, n0);
+            an.step = an.step.max(libm::fabs(s));
+            an.seam = Some("re");
+        }
+    }
+    if near(pr, 10.0, spr) {
+        n_set = [true, true];
+        let s = zukauskas_side(re, 10.0, pw, re0, 1) - zukauskas_side(re, 10.0, pw, re0, 0);
+        an.step = an.step.max(libm::fabs(s));
+        an.seam = Some("pr");
+    }
+    for (r, r_on) in re_set.iter().enumerate() {
+        for (n, n_on) in n_set.iter().enumerate() {
+            if *r_on && *n_on {
+                an.push(gradient_of(x, |d| zukauskas_side(d[0], d[1], d[2], r, n)));
+            }
+        }
+    }
+    an
+}
+
+uncertain_fn!(
+    zukauskas_cylinder_nusselt_u,
+    zukauskas_cylinder_nusselt_propagate,
+    zukauskas_cylinder_nusselt,
+    3,
+    [re, pr, pr_wall],
+    |x, c| Ok(zukauskas_analysis(x, c))
+);
 
 #[rustfmt::skip]
 #[path = "generated/cylinder_sphere.rs"]

@@ -39,6 +39,40 @@ pub fn whitaker_sphere_nusselt_ratio(
     super::whitaker_sphere_nusselt(number::real(re, "re")?, number::real(pr, "pr")?, number::real(viscosity_ratio, "viscosity_ratio")?)
 }
 
+/// [`fand_cylinder_nusselt`](super::fand_cylinder_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+///
+/// # Errors
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+pub fn fand_cylinder_nusselt_ratio(
+    re: impl ExactNumber,
+    pr: impl ExactNumber,
+) -> Result<Estimate<f64>, Error> {
+    super::fand_cylinder_nusselt(number::real(re, "re")?, number::real(pr, "pr")?)
+}
+
+/// [`perkins_leppert_cylinder_nusselt`](super::perkins_leppert_cylinder_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+///
+/// # Errors
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+pub fn perkins_leppert_cylinder_nusselt_ratio(
+    re: impl ExactNumber,
+    pr: impl ExactNumber,
+    viscosity_ratio: impl ExactNumber,
+) -> Result<Estimate<f64>, Error> {
+    super::perkins_leppert_cylinder_nusselt(number::real(re, "re")?, number::real(pr, "pr")?, number::real(viscosity_ratio, "viscosity_ratio")?)
+}
+
+/// [`sanitjai_goldstein_cylinder_nusselt`](super::sanitjai_goldstein_cylinder_nusselt) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+///
+/// # Errors
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+pub fn sanitjai_goldstein_cylinder_nusselt_ratio(
+    re: impl ExactNumber,
+    pr: impl ExactNumber,
+) -> Result<Estimate<f64>, Error> {
+    super::sanitjai_goldstein_cylinder_nusselt(number::real(re, "re")?, number::real(pr, "pr")?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -61,6 +95,20 @@ mod tests {
     fn whitaker_sphere_nusselt_forms() {
         assert_eq!(whitaker_sphere_nusselt_ratio(10_000_i64, (71, 100), 1_i64), super::super::whitaker_sphere_nusselt(10_000.0, 0.71, 1.0));
         let big = whitaker_sphere_nusselt_ratio(9_007_199_254_740_993_i64, (71, 100), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
+    fn fand_cylinder_nusselt_forms() {
+        assert_eq!(fand_cylinder_nusselt_ratio(10_000_i64, 7_i64), super::super::fand_cylinder_nusselt(10_000.0, 7.0));
+        let big = fand_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, 7_i64);
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
+    fn sanitjai_goldstein_cylinder_nusselt_forms() {
+        assert_eq!(sanitjai_goldstein_cylinder_nusselt_ratio(100_000_i64, (7, 10)), super::super::sanitjai_goldstein_cylinder_nusselt(100_000.0, 0.7));
+        let big = sanitjai_goldstein_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10));
         assert_eq!(big.err(), Some(number::refused("re")));
     }
 }
