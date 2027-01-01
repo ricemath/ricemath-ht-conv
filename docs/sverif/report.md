@@ -884,3 +884,12 @@ The full gate is not run in this session because the worker instruction prohibit
 Acceptance criterion 3 and D7.7 require the factory's merge gate; neither is reported passed.
 
 SVERIF: B 2026-12-31 ee77cbd8247f2fe945d8b0419710375181511334
+
+## Independent R5 recheck (2027-01-01)
+
+This recheck assesses assigned base de30ba3ae459a6bbc96c23d639e1d5d309b5117c
+with the supplied endpoint repair at f9d2d11b9bd9c76c02a43fbeea9b2e415502e0f9.
+The earlier sections are historical. The R5 results below supersede their statement
+statuses only where new executable evidence is recorded. No numerical implementation,
+fixture, spec or tolerance is repaired in this recheck. Full-gate execution belongs
+to factory merge validation under the session rule.
