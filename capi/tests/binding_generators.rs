@@ -14,6 +14,8 @@ fn deferred_forms_are_omitted_without_hiding_unknown_types() {
             "-c",
             r"
 import runpy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 plain = 'int32_t rm_htconv_example(double x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);\n'
 forms = ''.join(
     f'int32_t rm_htconv_example_{suffix}({kind} x, rm_htconv_estimate *out, rm_htconv_error_detail *detail);\n'
@@ -32,7 +34,17 @@ for path in ['fortran/tools/gen_binding.py', 'tools/matlab/gen_mex.py', 'cobol/t
             pass
         else:
             raise AssertionError(f'{path} hid an unsupported type or an orphan form')
-print('deferred forms omitted; unknown types and orphan forms rejected')
+checker = runpy.run_path('tools/check_language_functions.py')
+with TemporaryDirectory() as temporary:
+    root = Path(temporary)
+    native = root / 'python/pyo3/src'
+    native.mkdir(parents=True)
+    (native / 'keep.rs').write_text('rm_htconv_example_ratio rm_htconv_example_i64')
+    (root / 'python/wrapper.py').write_text('def example(): pass')
+    names = checker['names'](root, 'python')
+    assert 'example' in names
+    assert 'exampleratio' not in names and 'examplei64' not in names
+print('deferred forms omitted; unknown types, orphan forms and linker-only names rejected')
 ",
         ])
         .output()
