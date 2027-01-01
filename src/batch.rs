@@ -80,8 +80,9 @@ fn check(expected: usize, others: &[usize]) -> Result<(), BatchError> {
 ///
 /// Pass one slice for each argument and an output slice. All slices have the same length.
 /// Each output lane is the scalar result for that element.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -119,8 +120,9 @@ pub fn flat_plate_laminar_local_nusselt_batch<T: Float>(
 ///
 /// Pass one slice for each argument and an output slice. All slices have the same length.
 /// Each output lane is the scalar result for that element.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -158,8 +160,9 @@ pub fn richardson_number_batch<T: Float>(
 ///
 /// Pass one slice for each argument and an output slice. All slices have the same length.
 /// Each output lane is the scalar result for that element.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

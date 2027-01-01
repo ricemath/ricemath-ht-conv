@@ -96,7 +96,6 @@ def build() -> str:
             usage = doc.split("# Usage", 1)[1].split("# Errors", 1)[0].split("# Examples", 1)[0]
             body = "\n".join(lines[index:]).split("\n}", 1)[0]
             # Precision is separately compared; do not bury it in units/ranges.
-            usage = usage.split("Precision:", 1)[0]
             refs = (
                 doc.split("# References", 1)[-1]
                 if "# References" in doc

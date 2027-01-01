@@ -94,8 +94,9 @@ fn rohsenow_factor<T: Float>(f: &Saturation<T>, g: T, csf: T, n: T) -> Result<(T
 /// fluids as a rule) and the excess temperature `delta_t = |Tw - Tsat|` `[K]`, greater than 0.
 /// Result: heat flux `[W/m²]`. The error of the correlation can be 100 percent in `q`.
 /// Common mistake: a `csf` for another surface.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -149,8 +150,9 @@ pub fn rohsenow_heat_flux<T: Float>(
 /// Same arguments as [`rohsenow_heat_flux`], with the heat flux `q` `[W/m²]`, greater than 0,
 /// in place of `delta_t`. Result: `dT = |Tw - Tsat|` `[K]`.
 /// Common mistake: using the same `csf` for a different surface.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -235,8 +237,9 @@ pub fn zuber_large_plate_constant<T: Float>() -> T {
 /// used), gravity `g` `[m/s²]` and the `constant`, dimensionless and greater than 0;
 /// [`zuber_large_plate_constant`] gives pi/24 for a large flat plate. Result: heat flux
 /// `[W/m²]`. Common mistake: using the constant of a large plate for a small heater.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -359,8 +362,9 @@ fn film_scale<T: Float>(
 /// `delta_t = |Tw - Tsat|` `[K]` greater than 0. Result: thickness
 /// `(4 ml kl dT x/(g rl (rl - rv) hfg))^(1/4)` `[m]`.
 /// Common mistake: using the thickness at `x` as the mean thickness.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -409,8 +413,9 @@ pub fn nusselt_film_thickness<T: Float>(
 /// The arguments are those of [`nusselt_film_thickness`]. Result: the local coefficient
 /// `[W/(m² K)]` at `x`. It is infinite at the top (`x = 0`), so `x` must be greater than 0.
 /// Common mistake: using it as the mean value for the plate.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -460,8 +465,9 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 /// `0.9428 (g rl (rl - rv) hfg kl^3/(ml L dT))^(1/4)` `[W/(m² K)]`, that is 4/3 of the local value
 /// at `L`. The range flag is `film_reynolds_number` when the film Reynolds number is above 30,
 /// where waves begin and the result is low. Common mistake: using it for a turbulent film.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -515,8 +521,9 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 /// Supply the mean coefficient `h` `[W/(m² K)]`, `delta_t` `[K]`, plate length `length` `[m]`
 /// and latent heat `hfg` `[J/kg]`, each greater than 0. Result: the flow `[kg/(s m)]`.
 /// Common mistake: giving the local coefficient instead of the mean.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -562,8 +569,9 @@ pub fn condensate_flow_per_width<T: Float>(
 /// each greater than 0. Result: the dimensionless Reynolds number. The range flag
 /// `film_reynolds_number` is set above 30, where waves begin and the laminar model is low.
 /// Common mistake: using the flow of the whole plate.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///

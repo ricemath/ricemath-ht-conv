@@ -68,8 +68,9 @@ fn efficiency<T: Float>(ml: T, tip_parameter: T) -> Result<Estimate<T>, Error> {
 /// area `[m²]`. For a wide thin plate, P/A=2/thickness. Result: dimensionless
 /// efficiency in (0,1], relative to the lateral area; length 0 gives 1.
 /// Common mistake: including tip area in the adiabatic model.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -110,8 +111,9 @@ pub fn straight_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate
 /// by their respective film coefficients. For equal coefficients this
 /// is efficiency relative to total fin area. Length 0 gives 1.
 /// Common mistake: using the lateral-area denominator with this model.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -152,8 +154,9 @@ pub fn straight_fin_efficiency_convective_tip<T: Float>(
 /// with L and diameter `[m]`, h `[W/(m² K)]`, and k `[W/(m K)]`. The result is
 /// dimensionless, in (0,1], relative to lateral area. Length 0 gives 1.
 /// Common mistake: using the radius in place of the diameter.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -192,8 +195,9 @@ pub fn pin_fin_efficiency_adiabatic_tip<T: Float>(ml: T) -> Result<Estimate<T>, 
 /// `[m]`, h and `h_tip` `[W/(m² K)]`, k `[W/(m K)]`. The result includes the
 /// circular tip area and is dimensionless; length 0 gives 1.
 /// Common mistake: treating the convective tip as an insulated tip.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -236,8 +240,9 @@ pub fn pin_fin_efficiency_convective_tip<T: Float>(
 /// This is an approximation to a convective tip with equal film
 /// coefficients, not an exact tip boundary condition.
 /// Common mistake: applying a corrected length to an exact convective model.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
@@ -294,8 +299,9 @@ fn nonnegative<T: Float>(value: T) -> Result<Estimate<T>, Error> {
 /// and `fin_area` must not exceed it. Result: dimensionless efficiency in
 /// `[0,1]`. All surfaces must have the same film coefficient.
 /// Common mistake: counting base area covered by fin roots as exposed.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient expressions are formed in `f64` and converted to the caller type `T`
+/// before formula arithmetic. Powers and other formula operations run in `T`; an `f32` call
+/// is evaluated in `f32` and is not the rounded `f64` result.
 ///
 /// # Errors
 ///
