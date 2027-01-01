@@ -86,6 +86,7 @@ func TestReferenceGradientsPerInput(t *testing.T) {
 	}()
 	sc := bufio.NewScanner(f)
 	sc.Scan()
+	sc.Scan()
 	seen := map[string]bool{}
 	for sc.Scan() {
 		cols := strings.Split(sc.Text(), "\t")
@@ -136,6 +137,7 @@ func TestReferenceValueGradientReplay(t *testing.T) {
 		}
 	}()
 	sc := bufio.NewScanner(f)
+	sc.Scan()
 	sc.Scan()
 	rows := 0
 	for sc.Scan() {

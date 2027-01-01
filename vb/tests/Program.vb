@@ -95,7 +95,7 @@ Module Tests
     End Sub
 
     Private Function Reference(name As String) As String()
-        For Each line As String In File.ReadLines(Path.Combine(Root, "tests", "data", "uncertain_reference.tsv")).Skip(1)
+        For Each line As String In File.ReadLines(Path.Combine(Root, "tests", "data", "uncertain_reference.tsv")).Skip(2)
             Dim c As String() = line.Split(vbTab(0))
             If c(0) = name Then Return c
         Next

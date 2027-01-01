@@ -49,7 +49,7 @@ Ops.tnc <- Ops.tmeas
 
 reference <- function() {
   lines <- readLines(file.path(repo_root(), "tests", "data", "uncertain_reference.tsv"))
-  fields <- strsplit(lines[-1L], "\t", fixed = TRUE)
+  fields <- strsplit(lines[-(1:2)], "\t", fixed = TRUE)
   lapply(fields, function(f) {
     list(
       name = f[[1]],
