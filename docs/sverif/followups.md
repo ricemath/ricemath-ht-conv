@@ -82,11 +82,22 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `tools/gate.d/50-capi-header-types.sh`. The C99 lint regression is
   `c_test_passes_c99_lint_without_defines`; the version is a required runtime argument,
   and generated direct pointer assignments pass GCC, clang-tidy and cppcheck.
-- Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
-  cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
-  Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
-  error tests also pass, without establishing its full numerical parity. The wasm phase-change
-  surface omits the zero-argument constant; retain that explicit surface exclusion.
+- D5.1-D5.16 C/Go/cgo parity infrastructure repaired in part: the shared direct-Rust
+  corpus and C consumer pass `mw-test capi/tests/parity.rs --full -p
+  ricemath-ht-conv-capi`; offered cgo functions pass `go test -C go -p 2 -tags
+  ricemath_capi -run TestRust -count=1 ./cgo`. Missing-function mutations pass in
+  C, pure Go, and cgo. Go unavailable-slope reason text is repaired, proved by
+  `TestRustUnavailableDetail` (failing first). F1 numerical/error/flag parity remains
+  open for pure Go: the strict `go/cmd/rust-parity` command exits 1; inputs, both
+  bit patterns, causes, and remaining coverage limits are in [parity.md](parity.md).
+  Standalone Go corpus access is repaired: `TestRustParityAudit` and
+  `TestRustMissingFunction` use a generator-produced gzip copy inside the module,
+  also consumed by cgo. `shared_rust_bits_and_missing_function` checks its decompressed
+  bytes against the shared Rust corpus before running C comparisons. The standalone
+  tests keep checking rows when the parent repository is absent.
+  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
+  pyo3, complete gradients and exhaustive reachable-error coverage remain open.
+  The wasm zero-argument-constant exclusion remains; no other finding is changed.
 - repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
   batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
