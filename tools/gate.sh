@@ -743,15 +743,19 @@ wheel_root="$PWD"
   cd target/wheel-run
   env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     "$wheel_root/target/wheel-venv/bin/python" -I -c '
-import sys
+import pathlib
+import struct
+import sysconfig
 import pyrmathhtconv
 native = pyrmathhtconv._impl
-sys.exit(
-    "/wheel-venv/" not in pyrmathhtconv.__file__
-    or native.__name__ != "pyrmathhtconv._native_pyo3"
-    or "/wheel-venv/" not in native.__file__
-    or pyrmathhtconv.colburn_nusselt.__wrapped__ is not native.colburn_nusselt
-)' || fail "wheel: pyrmathhtconv._native_pyo3 of the wheel is not the module in use"
+site_packages = pathlib.Path(sysconfig.get_path("platlib")).resolve()
+assert pathlib.Path(pyrmathhtconv.__file__).resolve().is_relative_to(site_packages)
+assert native.__name__ == "pyrmathhtconv._native_pyo3"
+assert pathlib.Path(native.__file__).resolve().is_relative_to(site_packages)
+plain = pyrmathhtconv.colburn_nusselt(10000.0, 0.7)
+compiled = native.colburn_nusselt(10000.0, 0.7)
+assert struct.pack("d", plain.value) == struct.pack("d", compiled.value)
+assert plain.out_of_range == compiled.out_of_range' || fail "wheel: pyrmathhtconv._native_pyo3 of the wheel is not the module in use"
   env -u RICEMATH_HT_CONV_LIB -u RICEMATH_HT_CONV_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_HT_CONV_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
     RICEMATH_HT_CONV_REQUIRE_PYO3=1 \

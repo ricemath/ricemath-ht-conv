@@ -56,7 +56,7 @@ class Meas:
         return math.sqrt(max(self.covariance(self), 0.0))
 
     def _combine(self, other: "Meas | float", sign: float) -> "Meas":
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         if isinstance(other, Meas):
             for k, c in other.terms.items():
                 terms[k] = terms.get(k, 0.0) + sign * c
@@ -83,7 +83,7 @@ def bits(value: float) -> bytes:
     return struct.pack("<d", value)
 
 
-def rows() -> list[tuple[str, tuple, list[float], float]]:
+def rows() -> list[tuple[str, tuple, list[float], list[float]]]:
     """Read the reference rows of the functions that Python has."""
     result = []
     lines = (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines()[2:]
@@ -99,7 +99,7 @@ def rows() -> list[tuple[str, tuple, list[float], float]]:
     return result
 
 
-def call(name: str, choice: tuple, values: list) -> object:
+def call(name: str, choice: tuple, values: list) -> ht.Estimate | ht.UncertainEstimate:
     """Call with the fixed choice in its place."""
     function = getattr(ht, name)
     if name in ("zukauskas_tube_bank_nusselt", "tube_bank_max_velocity_ratio"):
@@ -110,12 +110,12 @@ def call(name: str, choice: tuple, values: list) -> object:
 def test_plain_unchanged() -> None:
     """Given plain numbers, when called, then the plain result, signature and errors are kept."""
     function = ht.colburn_nusselt
-    plain = function.__wrapped__(1e4, 0.7)
+    plain = inspect.unwrap(function)(1e4, 0.7)
     require(bits(function(1e4, 0.7).value) == bits(plain.value))
     require(type(function(1e4, 0.7)) is ht.Estimate)
     require(list(inspect.signature(function).parameters) == ["re", "pr"])
     try:
-        function("x", 0.7)
+        call("colburn_nusselt", (), ["x", 0.7])
     except (TypeError, ct.ArgumentError) as error:
         require(not isinstance(error, ht.HtconvError))
     else:
@@ -142,7 +142,9 @@ def test_measured_reference() -> None:
                 except ht.NoValueError:
                     continue
             plain = call(name, choice, values)
-            require(bits(float(result.value.nominal)) == bits(plain.value))
+            assert isinstance(result.value, Meas)
+            assert isinstance(plain.value, float)
+            require(bits(result.value.nominal) == bits(plain.value))
             expected = math.sqrt(
                 sum(
                     (g * (0.01 * abs(v) or 0.01)) ** 2
@@ -160,6 +162,8 @@ def test_correlation_survives_composition() -> None:
     re = Meas.source(1e4, 100.0)
     pr = Meas.source(0.7, 0.01)
     first, second = ht.colburn_nusselt(re, pr), ht.colburn_nusselt(re, pr)
+    assert isinstance(first.value, Meas)
+    assert isinstance(second.value, Meas)
     require((first.value - second.value).std_dev == 0.0)
     gradient = [
         (ht.colburn_nusselt(1e4 * (1 + 1e-6), 0.7).value - ht.colburn_nusselt(1e4, 0.7).value)
@@ -170,7 +174,9 @@ def test_correlation_survives_composition() -> None:
     independent = math.hypot(gradient[0] * 100.0, gradient[1] * 0.01)
     require(math.isclose(first.value.std_dev, independent, rel_tol=1e-4))
     RHO[(len(SOURCES) - 2, len(SOURCES) - 1)] = 0.5
-    correlated = ht.colburn_nusselt(re, pr).value.std_dev
+    correlated_value = ht.colburn_nusselt(re, pr).value
+    assert isinstance(correlated_value, Meas)
+    correlated = correlated_value.std_dev
     full = math.sqrt(
         (gradient[0] * 100.0) ** 2
         + (gradient[1] * 0.01) ** 2
@@ -195,7 +201,7 @@ def test_invalid_inputs() -> None:
     else:
         pytest.fail("expected an error")
     try:
-        ht.colburn_nusselt([Meas.source(1e4, 1.0)], 0.7)
+        call("colburn_nusselt", (), [[Meas.source(1e4, 1.0)], 0.7])
     except TypeError as error:
         require("batch" in str(error))
     else:
@@ -210,6 +216,7 @@ def test_near_limit_warning() -> None:
         result = ht.flat_plate_laminar_local_nusselt(Meas.source(4.99e5, 1e4), 0.7)
     messages = [str(w.message) for w in caught if issubclass(w.category, ht.NearLimitWarning)]
     require(len(messages) == 1 and "input 0" in messages[0])
+    assert isinstance(result.value, Meas)
     require(result.value.std_dev > 0.0)
 
 
@@ -232,6 +239,7 @@ def test_unavailable_raises_binding_error() -> None:
 def test_f32_and_stub_order() -> None:
     """Given the stub, then the plain overload is first; f32 accepts measured numbers."""
     result = ht.colburn_nusselt_f32(Meas.source(1e4, 10.0), 0.7)
+    assert isinstance(result.value, Meas)
     require(result.value.std_dev > 0.0)
     tree = ast.parse((ROOT / "python/pyrmathhtconv/__init__.pyi").read_text())
     seen: dict[str, list[str]] = {}
