@@ -131,6 +131,13 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `main_fixture_metadata_is_checked_too` prove rejection; `spec_validation_routes_name_existing_tests` reads every spec at run time.
   All 23 TSV data files retain every noncomment line compared with the assigned base.
   Metadata-only migration retains historical dependency versions for ht-dependent files.
+  XLL metadata consumption repaired: `excel-xll/tests/harness.c::measured_replay`
+  skips generator comments before parsing uncertainty reference columns. The gate's
+  "XLL: UDF harness under wine" step was run separately: the unchanged reader
+  exits 1 with `FAIL: reference columns`; the repaired reader exits 0 with
+  `134 registrations and UDFs checked; 0 failures` and 4026 f64 rows with zero
+  differences. Both runs use the same generated data and library. The cross build
+  with warnings denied, clang-tidy and cppcheck pass; no data or bound changed.
   D7.5/D7.8 gate steps are named in `dod.md`; `tools/gate.d/45-document-audit.sh`
   enforces permitted core dependencies. Its failure propagation is repaired with `set -eu`:
   `core_dependency_policy_failure_cannot_be_hidden_by_inventory_success` rejects an
