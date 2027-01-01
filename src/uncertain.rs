@@ -422,36 +422,6 @@ pub(crate) fn std_of_sum<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f
     m * libm::sqrt(t.max(0.0))
 }
 
-#[cfg(test)]
-mod std_of_sum_tests {
-    use super::std_of_sum;
-
-    #[test]
-    fn huge_slope_with_zero_deviation_gives_the_true_value() {
-        // Given slopes [1e200, 1], deviations [0, 1] and no correlation, the std is 1.
-        let g = [1e200, 1.0];
-        let cov = [[0.0, 0.0], [0.0, 1.0]];
-        assert!(libm::fabs(std_of_sum(&g, &cov) - 1.0) < 1e-12);
-    }
-
-    #[test]
-    fn two_huge_slopes_with_negative_correlation_are_not_zero() {
-        // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, the std is 1e200.
-        let g = [1e200, 1e200];
-        let cov = [[1.0, -0.5], [-0.5, 1.0]];
-        let s = std_of_sum(&g, &cov);
-        assert!(libm::fabs(s / 1e200 - 1.0) < 1e-12, "got {s}");
-    }
-
-    #[test]
-    fn ordinary_case_keeps_its_bits() {
-        // An ordinary case: slopes [2, 3], deviations [1, 1], correlation 0.5 gives sqrt(4+9+6).
-        let g = [2.0, 3.0];
-        let cov = [[1.0, 0.5], [0.5, 1.0]];
-        assert_eq!(std_of_sum(&g, &cov).to_bits(), libm::sqrt(19.0).to_bits());
-    }
-}
-
 /// A reason that names the input.
 fn slope_reason(name: &str) -> &'static str {
     match name {
@@ -704,3 +674,33 @@ macro_rules! uncertain_smooth {
 }
 
 pub(crate) use {uncertain_body, uncertain_fn, uncertain_smooth};
+
+#[cfg(test)]
+mod std_of_sum_tests {
+    use super::std_of_sum;
+
+    #[test]
+    fn huge_slope_with_zero_deviation_gives_the_true_value() {
+        // Given slopes [1e200, 1], deviations [0, 1] and no correlation, the std is 1.
+        let g = [1e200, 1.0];
+        let cov = [[0.0, 0.0], [0.0, 1.0]];
+        assert!(libm::fabs(std_of_sum(&g, &cov) - 1.0) < 1e-12);
+    }
+
+    #[test]
+    fn two_huge_slopes_with_negative_correlation_are_not_zero() {
+        // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, the std is 1e200.
+        let g = [1e200, 1e200];
+        let cov = [[1.0, -0.5], [-0.5, 1.0]];
+        let s = std_of_sum(&g, &cov);
+        assert!(libm::fabs(s / 1e200 - 1.0) < 1e-12, "got {s}");
+    }
+
+    #[test]
+    fn ordinary_case_keeps_its_bits() {
+        // An ordinary case: slopes [2, 3], deviations [1, 1], correlation 0.5 gives sqrt(4+9+6).
+        let g = [2.0, 3.0];
+        let cov = [[1.0, 0.5], [0.5, 1.0]];
+        assert_eq!(std_of_sum(&g, &cov).to_bits(), libm::sqrt(19.0).to_bits());
+    }
+}

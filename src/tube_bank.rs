@@ -70,8 +70,7 @@ use crate::estimate::{Estimate, Range};
 use crate::float::Float;
 use crate::kinds::TubeLayout;
 use crate::uncertain::{
-    Analysis, Dual, Measured, Propagated, Uncertain, UncertainError, engine, near, seed,
-    std_of_sum,
+    Analysis, Dual, Measured, Propagated, Uncertain, UncertainError, engine, near, seed, std_of_sum,
 };
 
 /// Row counts and factors of the Zukauskas correction (aligned). Pairs, not an indexed table.
