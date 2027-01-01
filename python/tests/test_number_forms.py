@@ -22,3 +22,150 @@ def test_boolean_real_is_refused() -> None:
     """Given a bool in a real argument, when called, then it is refused."""
     with pytest.raises(TypeError, match="bool"):
         ht.petukhov_friction_factor(re=True)
+
+
+def inventory() -> dict[str, dict[str, str]]:
+    """Read the authoritative form inventory independently of the generated manifest."""
+    import csv
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
+    return {row["function"]: row for row in csv.DictReader(path.open(), delimiter="\t")}
+
+
+def example(name: str) -> list[object]:
+    """Translate an inventory example to Python's existing flattened scalar ABI."""
+    import re
+
+    text = inventory()[name]["example"].replace("_f64", "")
+    text = re.sub(r"&Saturation \{(.*?)\}", lambda m: re.sub(r"\w+: ", "", m[1]), text)
+    replacements = {
+        "HeatFlow::ToFluid": ht.HeatFlow.TO_FLUID,
+        "HeatFlow::FromFluid": ht.HeatFlow.FROM_FLUID,
+        "TubeLayout::Aligned": ht.TubeLayout.ALIGNED,
+        "TubeLayout::Staggered": ht.TubeLayout.STAGGERED,
+        "true": True,
+        "false": False,
+    }
+    if not text:
+        return []
+    return [
+        replacements[v.strip()] if v.strip() in replacements else float(v) for v in text.split(",")
+    ]
+
+
+def test_inventory_coverage() -> None:
+    """Given each inventory form, when coverage runs, then it exists or has a page reason."""
+    from pathlib import Path
+
+    from pyrmathhtconv._number_forms import FORMS
+
+    page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    rows = inventory()
+    assert set(FORMS) == set(ht.FUNCTIONS)
+    for name, row in rows.items():
+        if name not in FORMS:
+            assert f"`{name}`" in page, name
+            continue
+        for column, position in (("f32", 0), ("ratio", 1), ("integer", 2)):
+            assert FORMS[name][position] == row[column], (name, column)
+        if row["f32"] != "-":
+            assert callable(getattr(ht, name + "_f32"))
+        assert callable(getattr(ht, name))
+
+
+@pytest.mark.parametrize("name", ht.FUNCTIONS)
+def test_every_form_example(name: str) -> None:
+    """Given each listed example, when its forms run, then plain results are preserved."""
+    from pyrmathhtconv import _impl
+    from pyrmathhtconv._functions import FUNCTIONS
+    from pyrmathhtconv._native import PROTOTYPES
+    from pyrmathhtconv._number_forms import FORMS
+
+    row = FORMS[name]
+    if not row[4]:
+        return  # Constants and the row-count lookup have no real-input example in the list.
+    args = example(name)
+    real_positions = [i for i, kind in enumerate(PROTOTYPES[name].split()) if kind == "f"]
+    plain = getattr(ht, name)
+    expected = getattr(_impl, name)(*args)
+    got = plain(*args)
+    assert (got.value, got.out_of_range) == (expected.value, expected.out_of_range)
+    fractions = [Fraction(str(v)) if i in real_positions else v for i, v in enumerate(args)]
+    ratio = plain(**dict(zip(FUNCTIONS[name], fractions, strict=True)))
+    assert ratio.value == pytest.approx(got.value, rel=2e-15)
+    assert ratio.out_of_range == got.out_of_range
+    # Integer form uses the example rounded to positive integers, matching the C form test.
+    integers = [max(1, round(v)) if i in real_positions else v for i, v in enumerate(args)]
+    wide = [float(v) if i in real_positions else v for i, v in enumerate(integers)]
+    try:
+        want = plain(*wide)
+    except ht.HtconvError as error:
+        with pytest.raises(type(error)):
+            plain(*integers)
+    else:
+        integer = plain(*integers)
+        assert integer.value == want.value
+        assert integer.out_of_range == want.out_of_range
+    if row[0] != "-":
+        narrow = getattr(ht, name + "_f32")(*args)
+        native = getattr(_impl, name + "_f32")(*args)
+        assert (narrow.value, narrow.out_of_range) == (native.value, native.out_of_range)
+        numpy = pytest.importorskip("numpy")
+        singles = [numpy.float32(v) if i in real_positions else v for i, v in enumerate(args)]
+        single = plain(*singles)
+        assert (single.value, single.out_of_range) == (narrow.value, narrow.out_of_range)
+
+
+def test_mixed_float_checks_integer() -> None:
+    """Given floats with integers, when called, then conversion checks each integer."""
+    assert ht.colburn_nusselt(10000, 0.7) == ht.colburn_nusselt(10000.0, 0.7)
+    with pytest.raises(ValueError, match="exact"):
+        ht.colburn_nusselt(2**53 + 1, 0.7)
+    with pytest.raises(ValueError, match="exact"):
+        ht.colburn_nusselt(10000.0, 2**53 + 1)
+    assert ht.colburn_nusselt(Fraction(10000), 0.7) == ht.colburn_nusselt(10000.0, 0.7)
+
+
+def test_zero_denominator_and_f32_overflow() -> None:
+    """Given invalid number representations, when constructed or called, then they fail."""
+    with pytest.raises(ZeroDivisionError):
+        ht.petukhov_friction_factor(Fraction(1, 0))
+    with pytest.raises(ValueError, match="f32"):
+        ht.petukhov_friction_factor_f32(1e40)
+
+
+def test_numpy_is_optional_and_dispatch_is_native() -> None:
+    """Given numpy is already imported, when float32 runs, then it selects native f32."""
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmathhtconv; assert 'numpy' not in sys.modules",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    numpy = pytest.importorskip("numpy")
+    assert ht.colburn_nusselt(numpy.float32(10000), numpy.float32(0.7)) == ht.colburn_nusselt_f32(
+        10000.0, 0.7
+    )
+    with pytest.raises(TypeError, match="same type"):
+        ht.colburn_nusselt(numpy.float32(10000), 0.7)
+
+
+def test_ratio_is_not_preconverted_to_float() -> None:
+    """Given a fractional ratio, when called, then the C ratio entry receives exact components."""
+    from unittest.mock import patch
+
+    from pyrmathhtconv import _numbers
+
+    with patch.object(_numbers, "_native_ratio", wraps=_numbers._native_ratio) as native:
+        ht.petukhov_friction_factor(Fraction(200000, 2))
+        native.assert_called_once_with("petukhov_friction_factor", [Fraction(100000)])
