@@ -101,6 +101,7 @@ def inputs(rows: list[dict]) -> str:
             seeds.setdefault(f[0], []).append(
                 (f[1], [float(x) for x in f[2:7] if x != "-"])
             )
+    # Synthetic positive inputs, not a fluid-property reference.
     defaults = {
         "rl": 958,
         "rv": 0.6,
