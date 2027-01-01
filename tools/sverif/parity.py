@@ -4,15 +4,16 @@ Run from the repository root: python3 -I tools/sverif/parity.py.
 The Rust executable links the core rlib, never the C wrapper. Inputs are perturbed
 fresh points; all fixture tuples are excluded for successful scalar results.
 """
+
 import importlib.util
 import json
 import pathlib
 import re
-import subprocess
 import struct
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / 'tests/sverif/generated'
+OUT = ROOT / "tests/sverif/generated"
 
 
 def load(name, path):
@@ -23,196 +24,363 @@ def load(name, path):
 
 
 def camel(name):
-    return ''.join(w.capitalize() for w in name.split('_'))
+    return "".join(w.capitalize() for w in name.split("_"))
 
 
 def exports():
-    gen = load('capi_uncertain', 'tools/gen_capi_uncertain.py')
+    gen = load("capi_uncertain", "tools/gen_capi_uncertain.py")
     rows = []
-    for line in (ROOT / 'capi/src/lib.rs').read_text().splitlines():
+    for line in (ROOT / "capi/src/lib.rs").read_text().splitlines():
         m = gen.LINE.fullmatch(line)
         if m:
             shape, n64, _, core, args = m.groups()
-            names = [a.split(':')[0] for a in args.split(', ')]
-            name = n64.removeprefix('rm_htconv_')
-            if shape == 'layout':
-                core = 'ricemath_ht_conv::tube_bank::' + core
-            if '::' not in core:
-                module = 'phase_change' if shape == 'sat' else gen.MODULES[name]
-                core = f'ricemath_ht_conv::{module}::{name}'
-            rows.append(dict(name=name, shape=shape, core=core, names=names))
+            names = [a.split(":")[0] for a in args.split(", ")]
+            name = n64.removeprefix("rm_htconv_")
+            if shape == "layout":
+                core = "ricemath_ht_conv::tube_bank::" + core
+            if "::" not in core:
+                module = "phase_change" if shape == "sat" else gen.MODULES[name]
+                core = f"ricemath_ht_conv::{module}::{name}"
+            rows.append({"name": name, "shape": shape, "core": core, "names": names})
     return rows, gen.parse()
 
 
 def inputs(rows):
     seeds = {}
-    for line in (OUT / 'fresh_points.tsv').read_text().splitlines()[2:]:
-        f = line.split('\t')
-        if not f[0].endswith('_u'):
-            seeds.setdefault(f[0], []).append((f[1], [float(x) for x in f[2:7] if x != '-']))
-    defaults = dict(rl=958, rv=0.6, ml=0.00028, kl=0.68, cpl=4210,
-                    hfg=2257000, st=0.059, g=9.81, csf=0.013, n=1,
-                    delta_t=12, heat_flux=10000, constant=0.131, x=0.12,
-                    length=0.7, mean_coefficient=3200, latent_heat=2257000,
-                    flow=0.01, liquid_viscosity=0.00028, angle=0.31,
-                    ml_unused=1, tip_parameter=0.2, ml_fin=1.3,
-                    area_over_perimeter=0.002, fin_efficiency=0.8,
-                    fin_area=0.3, total_area=0.7, inner_mr=0.7, outer_mr=1.7)
+    for line in (OUT / "fresh_points.tsv").read_text().splitlines()[2:]:
+        f = line.split("\t")
+        if not f[0].endswith("_u"):
+            seeds.setdefault(f[0], []).append(
+                (f[1], [float(x) for x in f[2:7] if x != "-"])
+            )
+    defaults = {
+        "rl": 958,
+        "rv": 0.6,
+        "ml": 0.00028,
+        "kl": 0.68,
+        "cpl": 4210,
+        "hfg": 2257000,
+        "st": 0.059,
+        "g": 9.81,
+        "csf": 0.013,
+        "n": 1,
+        "delta_t": 12,
+        "heat_flux": 10000,
+        "constant": 0.131,
+        "x": 0.12,
+        "length": 0.7,
+        "mean_coefficient": 3200,
+        "latent_heat": 2257000,
+        "flow": 0.01,
+        "liquid_viscosity": 0.00028,
+        "angle": 0.31,
+        "ml_unused": 1,
+        "tip_parameter": 0.2,
+        "ml_fin": 1.3,
+        "area_over_perimeter": 0.002,
+        "fin_efficiency": 0.8,
+        "fin_area": 0.3,
+        "total_area": 0.7,
+        "inner_mr": 0.7,
+        "outer_mr": 1.7,
+    }
     text = []
     for r in rows:
-        name, names = r['name'], r['names']
-        base = None if r['shape'] == 'sat' else seeds.get(name)
+        name, names = r["name"], r["names"]
+        base = None if r["shape"] == "sat" else seeds.get(name)
         if not base:
-            base = [('-', [defaults.get(n, 1.3) for n in names])]
+            base = [("-", [defaults.get(n, 1.3) for n in names])]
         cases = []
         for j in range(120):
             variant, a = base[j % len(base)]
             a = a.copy()
-            if name == 'zukauskas_row_correction':
+            if name == "zukauskas_row_correction":
                 a = [21.0 + j]
-                variant = 'aligned' if j % 2 == 0 else 'staggered'
+                variant = "aligned" if j % 2 == 0 else "staggered"
             elif a:
                 a[0] *= 1 + (j + 1) * 0.000137
-            choice = int(variant.startswith(('staggered', 'from_fluid', 'assisting')))
-            if r['shape'] == 'layout':
+            choice = int(variant.startswith(("staggered", "from_fluid", "assisting")))
+            if r["shape"] == "layout":
                 a.insert(0, float(choice))
-            elif r['shape'] in ('flow', 'assist'):
+            elif r["shape"] in ("flow", "assist"):
                 a.append(float(choice))
             cases.append(a)
         base = cases[0]
         assert len(base) == len(names), (name, names, base)
         for i, n in enumerate(names):
-            if n in ('layout', 'heat_flow', 'assisting', 'rows'):
+            if n in ("layout", "heat_flow", "assisting", "rows"):
                 continue
-            for bad in (float('nan'), -1.0, 0.0, 1e300, 1e-300):
+            for bad in (float("nan"), -1.0, 0.0, 1e300, 1e-300):
                 a = base.copy()
                 a[i] = bad
                 cases.append(a)
-        text.append(name + '\t' + '\t'.join(','.join(f'{struct.unpack("Q", struct.pack("d", x))[0]:x}' for x in a) for a in cases))
-    return '\n'.join(text) + '\n'
+        text.append(
+            name
+            + "\t"
+            + "\t".join(
+                ",".join(f"{struct.unpack('Q', struct.pack('d', x))[0]:x}" for x in a)
+                for a in cases
+            )
+        )
+    return "\n".join(text) + "\n"
 
 
 def dispatch(rows, uncertain):
     rust, c, registry, cgo = [], [], [], []
-    offered = {re.sub('_', '', r['name']).lower(): r for r in rows}
+    {re.sub("_", "", r["name"]).lower(): r for r in rows}
     for r in rows:
-        name, names, core = r['name'], r['names'], r['core']
+        name, names, core = r["name"], r["names"], r["core"]
         args = []
         for i, n in enumerate(names):
-            x = f'a[{i}]'
-            if n == 'layout':
-                x = f'if {x} == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}'
-            elif n == 'heat_flow':
-                x = f'if {x} == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}'
-            elif n == 'assisting':
-                x += ' != 0.0'
-            elif n == 'rows':
-                x += ' as u32'
+            x = f"a[{i}]"
+            if n == "layout":
+                x = f"if {x} == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}"
+            elif n == "heat_flow":
+                x = f"if {x} == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}"
+            elif n == "assisting":
+                x += " != 0.0"
+            elif n == "rows":
+                x += " as u32"
             else:
-                x += ' as T'
+                x += " as T"
             args.append(x)
         # Generate separate concrete matches; no generic numeric casts are needed.
-        expr = f'{core}::<T>(' + ', '.join(args) + ')'
-        if r['shape'] == 'sat':
-            sat = 'Saturation { liquid_density:a[0] as T, vapour_density:a[1] as T, liquid_viscosity:a[2] as T, liquid_conductivity:a[3] as T, liquid_heat_capacity:a[4] as T, latent_heat:a[5] as T, surface_tension:a[6] as T }'
-            expr = f'{core}(&{sat}, ' + ', '.join(args[7:]) + ')'
-        if name in ('unheated_start_laminar_factor', 'unheated_start_turbulent_factor', 'rectangular_hydraulic_diameter'):
-            expr += '.map(|value| Estimate { value, out_of_range:None })'
+        expr = f"{core}::<T>(" + ", ".join(args) + ")"
+        if r["shape"] == "sat":
+            sat = "Saturation { liquid_density:a[0] as T, vapour_density:a[1] as T, liquid_viscosity:a[2] as T, liquid_conductivity:a[3] as T, liquid_heat_capacity:a[4] as T, latent_heat:a[5] as T, surface_tension:a[6] as T }"
+            expr = f"{core}(&{sat}, " + ", ".join(args[7:]) + ")"
+        if name in (
+            "unheated_start_laminar_factor",
+            "unheated_start_turbulent_factor",
+            "rectangular_hydraulic_diameter",
+        ):
+            expr += ".map(|value| Estimate { value, out_of_range:None })"
         rust.append(f'"{name}" => scalar({expr}),')
-        for width, ct in ((64, 'double'), (32, 'float')):
-            suffix = '' if width == 64 else '_f32'
-            ca = [f'({"int32_t" if n in ("layout", "heat_flow", "assisting") else "uint32_t" if n == "rows" else ct})a[{i}]' for i, n in enumerate(names)]
-            c.append(f'if (!strcmp(name, "{name}") && width == {width}) {{ rm_htconv_estimate{suffix} e = {{0,0}}; code = rm_htconv_{name}{suffix}(' + ','.join(ca + ['&e', '&d']) + f'); value = bits{width}(e.value); flag = e.out_of_range; }}')
+        for width, ct in ((64, "double"), (32, "float")):
+            suffix = "" if width == 64 else "_f32"
+            ca = [
+                f"({'int32_t' if n in ('layout', 'heat_flow', 'assisting') else 'uint32_t' if n == 'rows' else ct})a[{i}]"
+                for i, n in enumerate(names)
+            ]
+            c.append(
+                f'if (!strcmp(name, "{name}") && width == {width}) {{ rm_htconv_estimate{suffix} e = {{0,0}}; code = rm_htconv_{name}{suffix}('
+                + ",".join(ca + ["&e", "&d"])
+                + f"); value = bits{width}(e.value); flag = e.out_of_range; }}"
+            )
         go_name = camel(name)
-        files = list((ROOT / 'go').glob('*.go'))
-        if any(re.search(r'func '+go_name+r'\[', p.read_text()) for p in files if not p.name.endswith('_test.go')):
+        files = list((ROOT / "go").glob("*.go"))
+        if any(
+            re.search(r"func " + go_name + r"\[", p.read_text())
+            for p in files
+            if not p.name.endswith("_test.go")
+        ):
             registry.append(f'"{name}": {{{go_name}[float64], {go_name}[float32]}},')
-        if f'func {go_name}(' in (ROOT / 'go/cgo/htconvcgo.go').read_text():
+        if f"func {go_name}(" in (ROOT / "go/cgo/htconvcgo.go").read_text():
             cgo.append(f'"{name}": {{{go_name}, {go_name}F32}},')
     for r in uncertain:
-        name, module, names = r['name'], r['module'], r['reals']
+        name, module, names = r["name"], r["module"], r["reals"]
         n = len(names)
-        row = next(row for row in rows if row['name'] == name)
-        indices = [row['names'].index(arg) for arg in names]
-        fixed = r['pre'] + r['post']
+        row = next(row for row in rows if row["name"] == name)
+        indices = [row["names"].index(arg) for arg in names]
+        r["pre"] + r["post"]
+
         def choice(arg):
-            pos = row['names'].index(arg)
-            if arg == 'layout':
-                return f'if a[{pos}] == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}'
-            if arg == 'heat_flow':
-                return f'if a[{pos}] == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}'
-            return f'a[{pos}] != 0.0'
-        for form in ('u', 'propagate'):
-            full = name + '_' + form
-            vals = ','.join(f'a[{i}] as T' for i in indices)
-            sds = ','.join(f'0.000001 as T' for i in indices)
-            if form == 'u':
-                realargs = [f'Measured::new(a[{i}] as T, 0.000001 as T).unwrap()' for i in indices]
+            pos = row["names"].index(arg)
+            if arg == "layout":
+                return f"if a[{pos}] == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}"
+            if arg == "heat_flow":
+                return f"if a[{pos}] == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}"
+            return f"a[{pos}] != 0.0"
+
+        for form in ("u", "propagate"):
+            full = name + "_" + form
+            vals = ",".join(f"a[{i}] as T" for i in indices)
+            sds = ",".join("0.000001 as T" for i in indices)
+            if form == "u":
+                realargs = [
+                    f"Measured::new(a[{i}] as T, 0.000001 as T).unwrap()"
+                    for i in indices
+                ]
             else:
-                realargs = [f'&[{vals}]', f'&[{sds}]', 'None']
-            args = [choice(arg) for arg in r['pre']] + realargs + [choice(arg) for arg in r['post']]
-            expr = f'ricemath_ht_conv::{module}::{full}(' + ','.join(args) + ')'
-            if form == 'propagate':
-                expr += '.map(|p| p.output)'
+                realargs = [f"&[{vals}]", f"&[{sds}]", "None"]
+            args = (
+                [choice(arg) for arg in r["pre"]]
+                + realargs
+                + [choice(arg) for arg in r["post"]]
+            )
+            expr = f"ricemath_ht_conv::{module}::{full}(" + ",".join(args) + ")"
+            if form == "propagate":
+                expr += ".map(|p| p.output)"
             rust.append(f'"{full}" => uncertain({expr}),')
-            go_name = camel(name) + ('U' if form == 'u' else 'Propagate')
+            go_name = camel(name) + ("U" if form == "u" else "Propagate")
             registry.append(f'"{full}": {{{go_name}[float64], {go_name}[float32]}},')
-            for width, ct, tag in ((64,'double',''),(32,'float','_f32')):
-                pre = [f'(int32_t)a[{row["names"].index(arg)}]' for arg in r['pre']]
-                post = [f'(int32_t)a[{row["names"].index(arg)}]' for arg in r['post']]
-                setup = f'{ct} x[{n}] = {{' + ','.join(f'({ct})a[{i}]' for i in indices) + f'}}, sd[{n}] = {{' + ','.join(f'({ct})0.000001' for i in indices) + '};'
-                if form == 'u':
-                    setup += f' rm_measured{tag} m[{n}]; for (int j=0;j<{n};++j) {{ m[j].value=x[j]; m[j].std_dev=sd[j]; }} rm_measured_out{tag} e = {{0}};'
-                    ca = pre + [f'&m[{i}]' for i in range(n)] + post + ['&e','&d']
-                    tail = f'value=bits{width}(e.value); sd_bits=bits{width}(e.std_dev); note=e.note;'
+            for width, ct, tag in ((64, "double", ""), (32, "float", "_f32")):
+                pre = [f"(int32_t)a[{row['names'].index(arg)}]" for arg in r["pre"]]
+                post = [f"(int32_t)a[{row['names'].index(arg)}]" for arg in r["post"]]
+                setup = (
+                    f"{ct} x[{n}] = {{"
+                    + ",".join(f"({ct})a[{i}]" for i in indices)
+                    + f"}}, sd[{n}] = {{"
+                    + ",".join(f"({ct})0.000001" for i in indices)
+                    + "};"
+                )
+                if form == "u":
+                    setup += f" rm_measured{tag} m[{n}]; for (int j=0;j<{n};++j) {{ m[j].value=x[j]; m[j].std_dev=sd[j]; }} rm_measured_out{tag} e = {{0}};"
+                    ca = pre + [f"&m[{i}]" for i in range(n)] + post + ["&e", "&d"]
+                    tail = f"value=bits{width}(e.value); sd_bits=bits{width}(e.std_dev); note=e.note;"
                 else:
-                    setup += f' {ct} v=0, u=0; int32_t z=0;'
-                    ca = pre + ['x','sd','NULL','&v','&u','&z','NULL'] + post + ['&d']
-                    tail = f'value=bits{width}(v); sd_bits=bits{width}(u); note=z;'
-                c.append(f'if (!strcmp(name,"{full}") && width=={width}) {{ {setup} code=rm_ht_conv_{name}{tag}_{form}(' + ','.join(ca) + '); '+tail+' }')
+                    setup += f" {ct} v=0, u=0; int32_t z=0;"
+                    ca = (
+                        pre
+                        + ["x", "sd", "NULL", "&v", "&u", "&z", "NULL"]
+                        + post
+                        + ["&d"]
+                    )
+                    tail = f"value=bits{width}(v); sd_bits=bits{width}(u); note=z;"
+                c.append(
+                    f'if (!strcmp(name,"{full}") && width=={width}) {{ {setup} code=rm_ht_conv_{name}{tag}_{form}('
+                    + ",".join(ca)
+                    + "); "
+                    + tail
+                    + " }"
+                )
     return rust, c, registry, cgo
 
 
 def main():
     rows, uncertain = exports()
     OUT.mkdir(parents=True, exist_ok=True)
-    build = ROOT / 'target/sverif-parity'
+    build = ROOT / "target/sverif-parity"
     build.mkdir(parents=True, exist_ok=True)
     input_text = inputs(rows)
-    groups = {line.split('\t', 1)[0]: line.split('\t', 1)[1] for line in input_text.splitlines()}
+    groups = {
+        line.split("\t", 1)[0]: line.split("\t", 1)[1]
+        for line in input_text.splitlines()
+    }
     for r in uncertain:
-        for form in ('u', 'propagate'):
-            input_text += r['name'] + '_' + form + '\t' + groups[r['name']] + '\n'
-    (build / 'inputs.tsv').write_text(input_text)
+        for form in ("u", "propagate"):
+            input_text += r["name"] + "_" + form + "\t" + groups[r["name"]] + "\n"
+    (build / "inputs.tsv").write_text(input_text)
     rust, c, registry, cgo = dispatch(rows, uncertain)
-    template = (ROOT / 'tools/sverif/parity_oracle.rs').read_text()
-    source = template.replace('DISPATCH64', '\n'.join(rust).replace(' as T', ' as f64').replace('::<T>', '::<f64>')).replace('DISPATCH32', '\n'.join(rust).replace(' as T', ' as f32').replace('::<T>', '::<f32>'))
-    (build / 'oracle.rs').write_text(source)
-    artifacts = subprocess.check_output(['nice', '-n', '10', 'cargo', 'build', '--offline', '--locked', '-j', '2', '--lib', '--message-format=json'], cwd=ROOT, text=True)
+    template = (ROOT / "tools/sverif/parity_oracle.rs").read_text()
+    source = template.replace(
+        "DISPATCH64",
+        "\n".join(rust).replace(" as T", " as f64").replace("::<T>", "::<f64>"),
+    ).replace(
+        "DISPATCH32",
+        "\n".join(rust).replace(" as T", " as f32").replace("::<T>", "::<f32>"),
+    )
+    (build / "oracle.rs").write_text(source)
+    artifacts = subprocess.check_output(
+        [
+            "nice",
+            "-n",
+            "10",
+            "cargo",
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--lib",
+            "--message-format=json",
+        ],
+        cwd=ROOT,
+        text=True,
+    )
     records = [json.loads(line) for line in artifacts.splitlines()]
-    paths = [pathlib.Path(p) for r in records if r.get('reason') == 'compiler-artifact' for p in r['filenames'] if p.endswith('.rlib')]
-    lib = next(p for p in paths if p.name.startswith('libricemath_ht_conv'))
-    search = [arg for p in sorted({p.parent for p in paths}) for arg in ['-L', 'dependency='+str(p)]]
-    subprocess.run(['rustc', '--edition=2024', str(build / 'oracle.rs'), *search, '--extern', 'ricemath_ht_conv='+str(lib), '-o', str(build / 'oracle')], check=True)
-    with (OUT / 'rust_parity.tsv').open('w') as output:
-        subprocess.run([str(build / 'oracle'), str(build / 'inputs.tsv')], stdout=output, check=True)
-    (ROOT / 'capi/tests/parity_dispatch.h').write_text('/* Generated by tools/sverif/parity.py. */\n' + '\n'.join(c) + '\n')
-    for folder, package, entries, tag in [('go', 'htconv', registry, ''), ('go/cgo', 'htconvcgo', cgo, '//go:build cgo && ricemath_capi\n\n')]:
-        (ROOT / folder / 'parity_registry_test.go').write_text(tag + '// Code generated by tools/sverif/parity.py; DO NOT EDIT.\npackage '+package+'\n\nfunc parityFunctions() map[string][2]any { return map[string][2]any{\n' + '\n'.join(entries) + '\n}}\n')
-    names = [r['name'] for r in rows] + [r['name']+'_'+form for r in uncertain for form in ('u','propagate')]
-    (ROOT / 'capi/tests/parity_names.h').write_text('/* Generated by tools/sverif/parity.py. */\n' + ',\n'.join('"'+name+'"' for name in names) + '\n')
-    command = ROOT / 'go/cmd/rust-parity'
+    paths = [
+        pathlib.Path(p)
+        for r in records
+        if r.get("reason") == "compiler-artifact"
+        for p in r["filenames"]
+        if p.endswith(".rlib")
+    ]
+    lib = next(p for p in paths if p.name.startswith("libricemath_ht_conv"))
+    search = [
+        arg
+        for p in sorted({p.parent for p in paths})
+        for arg in ["-L", "dependency=" + str(p)]
+    ]
+    subprocess.run(
+        [
+            "rustc",
+            "--edition=2024",
+            str(build / "oracle.rs"),
+            *search,
+            "--extern",
+            "ricemath_ht_conv=" + str(lib),
+            "-o",
+            str(build / "oracle"),
+        ],
+        check=True,
+    )
+    with (OUT / "rust_parity.tsv").open("w") as output:
+        subprocess.run(
+            [str(build / "oracle"), str(build / "inputs.tsv")],
+            stdout=output,
+            check=True,
+        )
+    (ROOT / "capi/tests/parity_dispatch.h").write_text(
+        "/* Generated by tools/sverif/parity.py. */\n" + "\n".join(c) + "\n"
+    )
+    for folder, package, entries, tag in [
+        ("go", "htconv", registry, ""),
+        ("go/cgo", "htconvcgo", cgo, "//go:build cgo && ricemath_capi\n\n"),
+    ]:
+        (ROOT / folder / "parity_registry_test.go").write_text(
+            tag
+            + "// Code generated by tools/sverif/parity.py; DO NOT EDIT.\npackage "
+            + package
+            + "\n\nfunc parityFunctions() map[string][2]any { return map[string][2]any{\n"
+            + "\n".join(entries)
+            + "\n}}\n"
+        )
+    names = [r["name"] for r in rows] + [
+        r["name"] + "_" + form for r in uncertain for form in ("u", "propagate")
+    ]
+    (ROOT / "capi/tests/parity_names.h").write_text(
+        "/* Generated by tools/sverif/parity.py. */\n"
+        + ",\n".join('"' + name + '"' for name in names)
+        + "\n"
+    )
+    command = ROOT / "go/cmd/rust-parity"
     command.mkdir(parents=True, exist_ok=True)
-    entries = [entry.replace(': {', ': {htconv.').replace(', ', ', htconv.') for entry in registry]
-    (command / 'registry.go').write_text('// Code generated by tools/sverif/parity.py; DO NOT EDIT.\npackage main\nimport htconv "ricemath.com/ht-conv"\nfunc functions() map[string][2]any { return map[string][2]any{\n'+'\n'.join(entries)+'\n}}\n')
-    absent = ['# Exact-parity surface exclusions', '', 'Generated by `tools/sverif/parity.py`; these are API absences, not waived comparisons.', '']
+    entries = [
+        entry.replace(": {", ": {htconv.").replace(", ", ", htconv.")
+        for entry in registry
+    ]
+    (command / "registry.go").write_text(
+        '// Code generated by tools/sverif/parity.py; DO NOT EDIT.\npackage main\nimport htconv "ricemath.com/ht-conv"\nfunc functions() map[string][2]any { return map[string][2]any{\n'
+        + "\n".join(entries)
+        + "\n}}\n"
+    )
+    absent = [
+        "# Exact-parity surface exclusions",
+        "",
+        "Generated by `tools/sverif/parity.py`; these are API absences, not waived comparisons.",
+        "",
+    ]
     for r in rows:
-        if not any('"'+r['name']+'"' in entry for entry in cgo):
-            absent.append('- cgo: `'+r['name']+'` (both widths): the package exposes only the original 31 scalar correlations.')
-    absent.extend(['', '- C, pure Go, cgo: the three Rust `_batch` functions have no binding entry points; Rust batch rows remain required follow-up.', '- C, cgo: Rust exact-ratio forms have no ABI equivalent; the bindings accept floating inputs.', '- cgo: every Rust `_u` and `_propagate` function: this package exposes scalar calls only.', '- C: `zuber_large_plate_constant` is offered but not in this corpus yet; this is an open coverage gap, not an exclusion.', '- pure Go: exact-ratio number forms are absent; its generic functions accept float32 and float64.'])
-    (ROOT / 'docs/sverif/parity-surfaces.md').write_text('\n'.join(absent)+'\n')
-    print(f'Rust corpus: {len(rows)} functions, both widths')
+        if not any('"' + r["name"] + '"' in entry for entry in cgo):
+            absent.append(
+                "- cgo: `"
+                + r["name"]
+                + "` (both widths): the package exposes only the original 31 scalar correlations."
+            )
+    absent.extend(
+        [
+            "",
+            "- C, pure Go, cgo: the three Rust `_batch` functions have no binding entry points; Rust batch rows remain required follow-up.",
+            "- C, cgo: Rust exact-ratio forms have no ABI equivalent; the bindings accept floating inputs.",
+            "- cgo: every Rust `_u` and `_propagate` function: this package exposes scalar calls only.",
+            "- C: `zuber_large_plate_constant` is offered but not in this corpus yet; this is an open coverage gap, not an exclusion.",
+            "- pure Go: exact-ratio number forms are absent; its generic functions accept float32 and float64.",
+        ]
+    )
+    (ROOT / "docs/sverif/parity-surfaces.md").write_text("\n".join(absent) + "\n")
+    print(f"Rust corpus: {len(rows)} functions, both widths")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
