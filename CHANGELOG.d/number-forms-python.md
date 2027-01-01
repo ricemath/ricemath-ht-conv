@@ -3,3 +3,4 @@
 - Keep Python bridge checks compatible with the Rust-only package, and run native fixture replay after the gate creates its results.
 - Test the Rust-only package bridge with no Python tools on PATH, while keeping the package manifest unchanged.
 - Run the PyO3 number dispatch regression with the extension tests after the native module is built, keeping early Rust bridge tests independent of that build.
+- Check number-form wrappers through the complete wrapper chain, verify installed-wheel backend paths and result bits, and run Python overload checks in the Python gate stage.
