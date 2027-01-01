@@ -175,8 +175,7 @@ package body Ricemath_Ht_Conv.Uncertain is
                Ui : constant Real_Type := Sd (Sd'First + I - 1);
                Uj : constant Real_Type := Sd (Sd'First + J - 1);
             begin
-               Variance :=
-                 Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
+               Variance := Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
                if not Ops.Is_Finite (Variance) then
                   Overflow := True;
                end if;
