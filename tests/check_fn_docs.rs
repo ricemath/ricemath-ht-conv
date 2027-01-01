@@ -379,7 +379,7 @@ fn core_dependencies_follow_owner_policy() {
 fn documented_examples_compile_and_run() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out = Command::new("cargo")
-        .args(["test", "--offline", "--locked", "-j", "2", "--doc", "--lib"])
+        .args(["test", "--offline", "--locked", "-j", "2", "--doc"])
         .current_dir(root)
         .output()
         .unwrap();

@@ -60,7 +60,8 @@ def generate(day: str, suffix: str = "") -> None:
                 )
     rows.extend(f"{NAME}\t{a}\t{b}\t{c}\t-\t-\t-\t-\t-\tInvalidInput\t-" for a, b, c in BAD)
     header = (
-        f"# generator=tools/oracle/gen_laminar_entry_mean.py version=1 python={platform.python_version()} "
+        "# generator=tools/oracle/gen_laminar_entry_mean.py version=1 "
+        f"python={platform.python_version()} "
         f"mpmath={mp.__version__} numpy={np.__version__} ht={ht.__version__} "
         f"date={day} precision=60 bound=|y-o|<=k*eps*scale\n"
     )
