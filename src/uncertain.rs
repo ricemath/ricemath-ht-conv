@@ -404,7 +404,9 @@ pub(crate) fn std_of_sum<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f
         if !sd[i].is_finite() || !g[i].is_finite() {
             return f64::NAN;
         }
-        m = libm::fabs(g[i] * sd[i]).max(m);
+        // Divide before multiplying so a finite scale is retained when g * sd overflows.
+        let magnitude = if sd[i] == 0.0 { 0.0 } else { libm::fabs(g[i]) * sd[i] };
+        m = magnitude.max(m);
     }
     if !m.is_finite() {
         return f64::NAN;
@@ -413,8 +415,8 @@ pub(crate) fn std_of_sum<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f
     for i in 0..N {
         for j in 0..N {
             if cov[i][j] != 0.0 && sd[i] > 0.0 && sd[j] > 0.0 {
-                let ui = g[i] * sd[i] / m;
-                let uj = g[j] * sd[j] / m;
+                let ui = (g[i] / m) * sd[i];
+                let uj = (g[j] / m) * sd[j];
                 t += ui * uj * ((cov[i][j] / sd[i]) / sd[j]);
             }
         }

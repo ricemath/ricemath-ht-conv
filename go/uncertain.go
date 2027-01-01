@@ -159,12 +159,36 @@ func quad(g []float64, cov [][]float64) float64 {
 	s := 0.0
 	for i := range g {
 		for j := range g {
-			if cov[i][j] != 0 {
+			if cov[i][j] != 0 && g[i] != 0 && g[j] != 0 {
 				s += g[i] * g[j] * cov[i][j]
 			}
 		}
 	}
-	return math.Sqrt(math.Max(s, 0))
+	if !math.IsNaN(s) && !math.IsInf(s, 0) {
+		return math.Sqrt(math.Max(s, 0))
+	}
+	sd := make([]float64, len(g))
+	m := 0.0
+	for i := range g {
+		sd[i] = math.Sqrt(cov[i][i])
+		if math.IsNaN(sd[i]) || math.IsInf(sd[i], 0) || math.IsNaN(g[i]) || math.IsInf(g[i], 0) {
+			return math.NaN()
+		}
+		m = math.Max(m, math.Abs(g[i])*sd[i])
+	}
+	if math.IsInf(m, 0) || math.IsNaN(m) {
+		return math.NaN()
+	}
+	t := 0.0
+	for i := range g {
+		for j := range g {
+			if cov[i][j] != 0 && sd[i] > 0 && sd[j] > 0 {
+				ui, uj := (g[i]/m)*sd[i], (g[j]/m)*sd[j]
+				t += ui * uj * ((cov[i][j] / sd[i]) / sd[j])
+			}
+		}
+	}
+	return m * math.Sqrt(math.Max(t, 0))
 }
 
 func limitWarning(names []string, x, sd []float64, flag string, plain func([]float64) (Estimate[float64], error)) *Warning {
