@@ -156,6 +156,12 @@ def inputs(rows: list[dict]) -> str:
         base = cases[0]
         assert len(base) == len(names), (name, names, base)
         invalid_cases(names, base, cases)
+        if r["shape"] == "batch":
+            for case in cases:
+                case.append(0.0)
+            mismatch = cases[0].copy()
+            mismatch[-1] = 1.0
+            cases.append(mismatch)
         text.append(
             name
             + "\t"
@@ -276,7 +282,15 @@ def scalar_dispatch(
             '{ let mut out = [Err(Error::NoValue { reason: "unwritten" })]; '
             f"{core}({slices}, &mut out).unwrap(); out[0] }}"
         )
-    rust.append(f'"{name}" => scalar({expr}),')
+    result = f"scalar({expr})"
+    if r["shape"] == "batch":
+        result = (
+            f"if a[{len(names)}] == 1.0 {{ let mut out = []; "
+            + f"let e = {core}({slices}, &mut out).unwrap_err(); "
+            + '(0.0, "batch_length".into(), format!("expected={},found={}", e.expected, e.found), String::new(), 0.0) '
+            + f"}} else {{ {result} }}"
+        )
+    rust.append(f'"{name}" => {result},')
     for width, ct in () if r["shape"] == "batch" else ((64, "double"), (32, "float")):
         suffix = "" if width == 64 else "_f32"
         if r["shape"] == "constant":
