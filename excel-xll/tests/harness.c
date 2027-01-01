@@ -26,6 +26,8 @@ static int equal(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
+#define TYPE_R0 "Q$"
+#define TYPE_T0 "Q$"
 #define TYPE_E1 "QB$"
 #define TYPE_E2 "QBB$"
 #define TYPE_E3 "QBBB$"
@@ -112,6 +114,7 @@ static void invalid(const XLOPER12 *result) {
 #include <errno.h>
 #include <limits.h>
 
+typedef XLOPER12 *(WINAPI *Call0)(void);
 typedef XLOPER12 *(WINAPI *Call1)(double);
 typedef XLOPER12 *(WINAPI *Call4)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call5)(double, double, double, double, double);
@@ -119,6 +122,9 @@ typedef XLOPER12 *(WINAPI *Call9)(double, double, double, double, double, double
 typedef XLOPER12 *(WINAPI *Call10)(double, double, double, double, double, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Call11)(double, double, double, double, double, double, double, double, double, double, double);
 static XLOPER12 *invoke(FARPROC address, const double *source, size_t capacity, size_t count) {
+    if (count == 0) {
+        Call0 call; memcpy((void *)&call, (const void *)&address, sizeof call); return call();
+    }
     double a[11];
     if (count > capacity || count > 11) { return NULL; }
     for (size_t k = 0; k < 11; ++k) { a[k] = (k < count) ? source[k] : 0.0; }
@@ -323,6 +329,8 @@ static void docs_check(HMODULE library) {
         check(useen[i] == 1, "document names each measured function once");
     }
 }
+#define TEST_R0(name) do { expected.value = rm_htconv_##name(); numeric(invoke(address, NULL, 0, 0), &expected); } while (0)
+#define TEST_T0(name) do { (void)expected; check(equal(invoke(address, NULL, 0, 0), rm_htconv_##name()), "C text result"); } while (0)
 #define TEST_E1(name) do { double a = strstr(#name, "unheated") != NULL || strstr(#name, "rectangular") != NULL ? 0.5 : 10000; Call1 call; memcpy((void *)&call, (const void *)&address, sizeof call); \
     check(rm_htconv_##name(a, &expected, NULL) == 0, "C success " #name); \
     numeric(call(a), &expected); invalid(call(-1)); } while (0)
@@ -637,6 +645,8 @@ static void measured_replay(HMODULE library) {
     for (size_t i = 0; i < 3; ++i) { invalid(invoke_u(address, bad[i], 4)); }
 }
 
+#include "scalars.h"
+
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     coverage();
@@ -651,6 +661,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
     for (size_t i = 0; i < sizeof urows / sizeof urows[0]; ++i) { check(urows[i].seen == 1, "measured function registered once"); }
     for (size_t i = 0; i < sizeof tests / sizeof tests[0]; ++i) { tests[i](library); }
+    scalar_replay(library);
     docs_check(library);
     fin_replay(library);
     measured_replay(library);
