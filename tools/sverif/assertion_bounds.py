@@ -24,9 +24,19 @@ def tables(kind):
         lines = path.read_text().splitlines()
         data = [(i, s) for i, s in enumerate(lines, 1) if s and not s.startswith("#")]
         if path.stem.startswith("cylinder_more"):
-            columns = "function re pr viscosity_ratio o x k error range".split()
+            columns = [
+                "function",
+                "re",
+                "pr",
+                "viscosity_ratio",
+                "o",
+                "x",
+                "k",
+                "error",
+                "range",
+            ]
         elif path.stem.startswith("liquid_metal"):
-            columns = "function variant a1 o range error".split()
+            columns = ["function", "variant", "a1", "o", "range", "error"]
         else:
             columns = data.pop(0)[1].split("\t")
         for line, text in data:
@@ -66,7 +76,9 @@ def replay_rows(kind):
         name = row.get("function", "annular_fin_efficiency_convective_tip")
         variant = row.get("variant", "-")
         if "rl" in row:
-            variant = ";".join(row[c] for c in ("rl", "rv", "ml", "kl", "cpl", "hfg", "st"))
+            variant = ";".join(
+                row[c] for c in ("rl", "rv", "ml", "kl", "cpl", "hfg", "st")
+            )
             args = [row[c] for c in ("g", "p1", "p2", "p3")]
             if name == "condensate_flow_per_width":
                 args = [row[c] for c in ("p1", "p2", "p3", "hfg")]
@@ -77,7 +89,9 @@ def replay_rows(kind):
         elif "a1" in row:
             args = [row[f"a{i}"] for i in range(1, 6) if row.get(f"a{i}", "-") != "-"]
         else:
-            args = [row[c] for c in ("re", "pr", "d_over_l", "viscosity_ratio") if c in row]
+            args = [
+                row[c] for c in ("re", "pr", "d_over_l", "viscosity_ratio") if c in row
+            ]
         bound, formula = row_bound(row)
         assert math.isfinite(bound) and bound >= 0, row["id"]
         yield row, name, variant, args, bound, formula
@@ -118,7 +132,9 @@ def property_inventory():
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         validation = path.read_text().split("validation:", 1)[-1]
         for test in re.findall(r"test: (tests/[^\s]+\.rs)", validation):
-            sources.setdefault(test, []).append((str(path.relative_to(ROOT)), validation))
+            sources.setdefault(test, []).append(
+                (str(path.relative_to(ROOT)), validation)
+            )
     sources.setdefault("tests/properties.rs", [])
     sources.setdefault("tests/sverif.rs", [])
     for path, specs in sorted(sources.items()):
@@ -126,6 +142,82 @@ def property_inventory():
             continue
         for line, body in assertions((ROOT / path).read_text()):
             yield path, line, body, specs
+
+
+def property_bound(path, line, body, specs):
+    """Compare explicit validation percentages and eps counts without treating a grid as a bound."""
+    text = (ROOT / path).read_text()
+    prefix = "\n".join(text.splitlines()[:line])
+    functions = re.findall(r"fn (\w+)", prefix)
+    function = functions[-1] if functions else ""
+    validations = " ".join(v for _, v in specs)
+    rhs = re.search(r"(?:<=|<)\s*([0-9]+(?:\.[0-9]*)?(?:e[+-]?[0-9]+)?)", body)
+    used = float(rhs[1]) if rhs else None
+    permitted = None
+    if path.endswith("heat_flux_plate.rs"):
+        if "q / t" in body and "8 eps" in validations:
+            permitted = 8 * 2.0**-52
+        elif "co / q" in body and "2.5 percent" in validations:
+            permitted = 0.025
+    if path.endswith("rough_friction.rs"):
+        if "smooth / petukhov" in body and "5 percent" in validations:
+            permitted = 0.05
+        elif "approx.unwrap().value / fd" in body and "3 percent" in validations:
+            permitted = 0.03
+    if path.endswith("shah_entry_mean.rs") and "y - exact" in body:
+        if "5 percent" in validations:
+            permitted = 0.05
+    if path.endswith(("cylinder_more.rs", "natural_cylinders.rs", "liquid_metal.rs")):
+        if (
+            "1e-5" in validations
+            and function
+            in (
+                "rising_reynolds_float_agreement_and_finite_extrapolation",
+                "cylinder_properties_and_precision",
+                "f32_agrees_with_f64",
+            )
+            and ".abs()" in body
+        ):
+            permitted = 1e-5
+    if permitted is not None:
+        if used is None:
+            raise ValueError(
+                f"{path}:{line}: explicit bound needs a recognized numeric RHS"
+            )
+        rhs_text = body[rhs.end() :]
+        if "eps" in rhs_text.lower():
+            used *= 2.0 ** (-23 if "f32::EPSILON" in rhs_text else -52)
+        if re.match(r"\s*\*\s*[2-9]", rhs_text) and "eps" not in rhs_text.lower():
+            raise ValueError(f"{path}:{line}: unexplained widening multiplier")
+        return permitted, used
+    if "assert" not in body and ".abs()" not in body and not rhs:
+        return "exact/order assertion; no tolerance", None
+    return "no threshold in the spec", used
+
+
+def self_test():
+    """Negative controls: widening a recognized property must fail reconciliation."""
+    cases = [
+        ("tests/heat_flux_plate.rs", "(co / q - 1.0).abs() < 0.025", "2.5 percent"),
+        ("tests/heat_flux_plate.rs", "(q / t).abs() <= 8.0 * eps", "8 eps"),
+        ("tests/rough_friction.rs", "(smooth / petukhov).abs() < 0.05", "5 percent"),
+    ]
+    for path, body, spec in cases:
+        permitted, used = property_bound(path, 1, body, [("spec", spec)])
+        assert used <= permitted
+        widened = (
+            body.replace("0.025", "0.026").replace("8.0", "9.0").replace("0.05", "0.06")
+        )
+        permitted, used = property_bound(path, 1, widened, [("spec", spec)])
+        assert used > permitted
+    for kind, eps in (("f32", 2.0**-23), ("f64", 2.0**-52)):
+        row = {"o": "3", "scale": "7", "k": "5", "kind": kind, "id": "negative control"}
+        bound, _ = row_bound(row)
+        assert bound == 5 * eps * 7
+        row["k"] = "6"
+        wider, _ = row_bound(row)
+        assert wider > bound
+    print("assertion bounds negative controls: PASS")
 
 
 def check():
@@ -140,11 +232,12 @@ def check():
     for kind in ("f64", "f32"):
         rows = list(replay_rows(kind))
         assert len(rows) > 1000, f"missing {kind} extension rows"
-    # The spec's explicit limits are checked against the actual assertion text.
-    for path, _line, body, _specs in property_inventory():
-        if path.endswith(("cylinder_more.rs", "natural_cylinders.rs", "liquid_metal.rs")):
-            if "1e-5" in body:
-                assert not re.search(r"1e-5\s*\*\s*[2-9]", body), body
+    for path, line, body, specs in property_inventory():
+        permitted, used = property_bound(path, line, body, specs)
+        if isinstance(permitted, float) and used is not None:
+            assert used <= permitted, (
+                f"{path}:{line}: used {used} > permitted {permitted}"
+            )
     assert "no threshold in the spec" in (ROOT / "docs/sverif/bounds.md").read_text()
 
 
@@ -154,7 +247,22 @@ def main():
         kind = sys.argv[sys.argv.index("--rows") + 1]
         assert kind in ("f32", "f64")
         for row, name, variant, args, bound, formula in replay_rows(kind):
-            print("\t".join((row["id"], name, variant, ";".join(args), row["o"], repr(bound), formula)))
+            print(
+                "\t".join(
+                    (
+                        row["id"],
+                        name,
+                        variant,
+                        ";".join(args),
+                        row["o"],
+                        repr(bound),
+                        formula,
+                    )
+                )
+            )
+        return
+    if "--self-test" in sys.argv:
+        self_test()
         return
     if "--check" in sys.argv:
         check()
@@ -163,10 +271,13 @@ def main():
     print("assertion\tpermitted bound / source\tused bound / scale")
     for path, line, body, specs in property_inventory():
         refs = "; ".join(p + ":validation" for p, _ in specs)
-        print(f"{path}:{line}\t{refs or 'D4.24'}; see validation, or no threshold in the spec\t{body}")
+        permitted, used = property_bound(path, line, body, specs)
+        print(f"{path}:{line}\t{refs or 'D4.24'}: {permitted}\t{used}; {body}")
     for kind in ("f64", "f32"):
         for row, name, _variant, _args, bound, formula in replay_rows(kind):
-            print(f"{row['id']} {kind} {name}\t{formula} = {bound:.17g}\t{formula} = {bound:.17g}")
+            print(
+                f"{row['id']} {kind} {name}\t{formula} = {bound:.17g}\t{formula} = {bound:.17g}"
+            )
 
 
 if __name__ == "__main__":

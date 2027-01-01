@@ -219,7 +219,8 @@ fn fresh<T: Float>() {
         // as an additional conservative probe; bounds::replay certifies actual rows.
         let k = match max_k(&table, &p.name) {
             k if k > 0.0 => k,
-            _ => budgets.iter()
+            _ => budgets
+                .iter()
                 .filter(|(_, name, _)| name == &p.name)
                 .map(|(_, _, k)| *k)
                 .fold(64.0, f64::min),
