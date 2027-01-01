@@ -140,15 +140,11 @@ package body Ricemath_Ht_Conv.Uncertain is
       G     : Real_Array;
       Corr  : Correlation) return Result
    is
-      N        : constant Positive := Input'Length;
-      Variance : Real_Type := Zero;
-      Spread   : Real_Type := Zero;
-      Scale    : Real_Type := Zero;
-      Scaled   : Real_Type := Zero;
-      Overflow : Boolean := False;
-      Note     : String (1 .. 512);
-      Used     : Natural := 0;
-      Prefix   : constant String := "near_limit: ";
+      N      : constant Positive := Input'Length;
+      Spread : Real_Type := Zero;
+      Note   : String (1 .. 512);
+      Used   : Natural := 0;
+      Prefix : constant String := "near_limit: ";
 
       procedure Add (Text : String);
       procedure Add (Text : String) is
@@ -167,86 +163,7 @@ package body Ricemath_Ht_Conv.Uncertain is
       elsif not Corr_Ok (Corr, N) then
          return Bad_Corr (N);
       end if;
-      for I in 1 .. N loop
-         for J in 1 .. N loop
-            declare
-               Gi : constant Real_Type := G (G'First + I - 1);
-               Gj : constant Real_Type := G (G'First + J - 1);
-               Ui : constant Real_Type := Sd (Sd'First + I - 1);
-               Uj : constant Real_Type := Sd (Sd'First + J - 1);
-            begin
-               Variance := Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
-               if not Ops.Is_Finite (Variance) then
-                  Overflow := True;
-               end if;
-            end;
-         end loop;
-      end loop;
-      if Overflow then
-         for I in 1 .. N loop
-            declare
-               Gi        : constant Real_Type := G (G'First + I - 1);
-               Ui        : constant Real_Type := Sd (Sd'First + I - 1);
-               Magnitude : constant Real_Type := abs Gi * Ui;
-            begin
-               if not Ops.Is_Finite (Magnitude) then
-                  return
-                    (No_Value,
-                     0,
-                     0,
-                     0,
-                     0,
-                     No_Result ("uncertainty sum is not finite"));
-               end if;
-               if Magnitude > Scale then
-                  Scale := Magnitude;
-               end if;
-            end;
-         end loop;
-         if Scale = Zero then
-            Variance := Zero;
-         else
-            for I in 1 .. N loop
-               for J in 1 .. N loop
-                  declare
-                     Gi : constant Real_Type := G (G'First + I - 1);
-                     Gj : constant Real_Type := G (G'First + J - 1);
-                     Ui : constant Real_Type := Sd (Sd'First + I - 1);
-                     Uj : constant Real_Type := Sd (Sd'First + J - 1);
-                  begin
-                     if (Ui /= Zero
-                         and then Uj /= Zero
-                         and then Weight (I, J) /= Zero)
-                     then
-                        Scaled :=
-                          Scaled
-                          + ((Gi / Scale) * Ui)
-                            * ((Gj / Scale) * Uj)
-                            * Weight (I, J);
-                     end if;
-                  end;
-               end loop;
-            end loop;
-            if not Ops.Is_Finite (Scaled) then
-               return
-                 (No_Value,
-                  0,
-                  0,
-                  0,
-                  0,
-                  No_Result ("uncertainty sum is not finite"));
-            else
-               if Scaled > Zero then
-                  Spread := Scale * Ops.Sqrt (Scaled);
-               else
-                  Spread := Zero;
-               end if;
-            end if;
-         end if;
-      end if;
-      if not Overflow then
-         Spread := (if Variance > Zero then Ops.Sqrt (Variance) else Zero);
-      end if;
+      Spread := Combined_Spread (G, Sd, Corr);
       for I in 1 .. N loop
          declare
             V  : constant Real_Type := Input (Input'First + I - 1);
