@@ -194,42 +194,9 @@ fn max_k(t: &common::Table, name: &str) -> f64 {
         .fold(0.0, f64::max)
 }
 
-/// The extension generators declare their budgets in their generated data, for each type.
-fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, Vec<f64>> {
-    let mut budgets = std::collections::BTreeMap::<String, f64>::new();
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-    let mut pending = vec![root];
-    while let Some(path) = pending.pop() {
-        if path.is_dir() {
-            pending.extend(std::fs::read_dir(path).unwrap().map(|e| e.unwrap().path()));
-            continue;
-        }
-        if path.extension().is_none_or(|e| e != "tsv") {
-            continue;
-        }
-        let stem = path.file_stem().unwrap().to_str().unwrap();
-        let is_f32 = T::MANTISSA_DIGITS == 24;
-        if stem.ends_with("_f32") && !is_f32 {
-            continue;
-        }
-        if is_f32 && path.with_file_name(format!("{stem}_f32.tsv")).is_file() {
-            continue;
-        }
-        let text = std::fs::read_to_string(&path).unwrap();
-        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let header: Vec<_> = lines.next().unwrap_or_default().split('\t').collect();
-        let Some(k_col) = header.iter().position(|s| *s == "k") else {
-            continue;
-        };
-        for line in lines {
-            let fields: Vec<_> = line.split('\t').collect();
-            if let Some(k) = fields.get(k_col).and_then(|s| s.parse::<f64>().ok()) {
-                assert!(k.is_finite() && k > 0.0, "{}: {line}", path.display());
-                budgets.entry(fields[0].to_string()).or_default().push(k);
-            }
-        }
-    }
-    budgets
+/// Keep each extension row identified; never collapse rows to a function maximum.
+fn extension_budgets<T: Float>() -> Vec<(String, String, f64)> {
+    bounds::budgets::<T>()
 }
 
 fn fresh<T: Float>() {
@@ -252,23 +219,10 @@ fn fresh<T: Float>() {
         // as an additional conservative probe; bounds::replay certifies actual rows.
         let k = match max_k(&table, &p.name) {
             k if k > 0.0 => k,
-            _ => budgets
-                .get(&p.name)
-                .map(|rows| rows.iter().copied().fold(f64::INFINITY, f64::min))
-                .unwrap_or_else(|| match p.name.as_str() {
-                    // These generators use absolute bounds or a headerless layout. Retain
-                    // the earlier exploratory 64-eps cap; it is not source validation.
-                    "richardson_number"
-                    | "mixed_convection_nusselt"
-                    | "seban_shimazaki_nusselt"
-                    | "skupinski_nusselt"
-                    | "lyon_nusselt"
-                    | "fand_cylinder_nusselt"
-                    | "perkins_leppert_cylinder_nusselt"
-                    | "sanitjai_goldstein_cylinder_nusselt" => 64.0,
-                    _ => panic!("missing budget: {}", p.name),
-                })
-                .min(64.0),
+            _ => budgets.iter()
+                .filter(|(_, name, _)| name == &p.name)
+                .map(|(_, _, k)| *k)
+                .fold(64.0, f64::min),
         };
         let bound = k * eps * p.scale;
         match got {

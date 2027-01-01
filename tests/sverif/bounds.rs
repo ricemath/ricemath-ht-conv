@@ -49,3 +49,17 @@ fn extension_rows_use_their_own_bound_f64() { replay::<f64>(); }
 
 #[test]
 fn extension_rows_use_their_own_bound_f32() { replay::<f32>(); }
+
+/// The intersection is only an extra probe for fresh inputs, never a row certificate.
+pub(super) fn budgets<T: Float>() -> Vec<(String, String, f64)> {
+    let kind = if T::MANTISSA_DIGITS == 24 { "f32" } else { "f64" };
+    output(&["--rows", kind]).lines().map(|line| {
+        let f: Vec<_> = line.split('\t').collect();
+        let oracle: f64 = f[4].parse().unwrap();
+        let bound: f64 = f[5].parse().unwrap();
+        let k = if oracle == 0.0 { 64.0 } else {
+            bound / (T::EPSILON.to_f64() * oracle.abs())
+        };
+        (f[0].to_string(), f[1].to_string(), k)
+    }).collect()
+}
