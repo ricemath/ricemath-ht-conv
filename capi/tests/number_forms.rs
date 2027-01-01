@@ -189,12 +189,18 @@ fn the_page_explains_each_skipped_form() -> std::io::Result<()> {
         .output()?;
     assert!(output.status.success());
     let page = root("docs/c-api.md")?;
+    let readme = root("capi/README.md")?;
+    assert!(readme.contains("## Number types"));
     let skipped = String::from_utf8(output.stdout).expect("UTF-8 generator output");
     for line in skipped.lines() {
         let (name, reason) = line.split_once('\t').expect("name and reason");
         assert!(
             page.contains(&format!("| `{name}` | {reason} |")),
             "no page explanation for {name}"
+        );
+        assert!(
+            readme.contains(&format!("| `{name}` | {reason} |")),
+            "no README explanation for {name}"
         );
     }
     Ok(())
