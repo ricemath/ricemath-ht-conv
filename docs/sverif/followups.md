@@ -39,7 +39,11 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   `document_inventory_and_printed_examples_are_current` rejects missing example output;
   `documented_examples_compile_and_run` and `tests/doc_examples.rs` execute examples.
   Generic bounds and callback names are excluded from the signature argument list,
-  as proved by `generic_bounds_and_callback_names_are_not_arguments`. Existing citation
+  as proved by `generic_bounds_and_callback_names_are_not_arguments`. The nine phase-change
+  uncertainty wrappers name their measured arguments and print computed outputs.
+  `phase_change_uncertainty_audit_distinguishes_slope_methods` verifies that the inventory
+  distinguishes their six numerical-slope and three analytic-slope arithmetic contracts.
+  Existing citation
   locators are retained only as already recorded; external accuracy remains limited below.
 - Repaired D7.1/D7.9 generator/header/route audits: `tools/check_fixtures.py` validates
   every extension and main-fixture TSV header;

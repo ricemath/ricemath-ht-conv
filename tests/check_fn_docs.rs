@@ -536,7 +536,11 @@ fn phase_change_uncertainty_audit_distinguishes_slope_methods() {
         .current_dir(root)
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let table = String::from_utf8(out.stdout).unwrap();
     for (name, method) in [
         ("rohsenow_heat_flux_u", "central-difference"),
