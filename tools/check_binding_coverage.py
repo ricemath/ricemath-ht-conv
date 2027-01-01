@@ -26,10 +26,21 @@ FUNCTION = re.compile(r"(?m)^(?:int32_t|double) rm_htconv_(\w+?)\((.*)\);$")
 
 
 def c_names(header: Path) -> list:
-    """Return the names of the f64 functions that give a value (no `_f32` form)."""
+    """Return the names of the f64 functions that give a value.
+
+    The `_f32`, `_i64` and `_ratio` forms are left out: the forms of each language come with its
+    own task.
+    """
     out = []
-    for name, params in FUNCTION.findall(header.read_text(encoding="utf-8")):
-        if name.endswith("_f32") or name in ("error_kind", "error_kind_name", "version"):
+    declarations = FUNCTION.findall(header.read_text(encoding="utf-8"))
+    names = {name for name, _params in declarations}
+    for name, params in declarations:
+        if any(
+            name.endswith(ending) and name.removesuffix(ending) in names
+            for ending in ("_f32", "_i64", "_ratio")
+        ):
+            continue
+        if name in ("error_kind", "error_kind_name", "version"):
             continue
         if params == "void" or "estimate *out" in params:
             out.append(name)
@@ -88,6 +99,12 @@ def self_test() -> int:
             "int32_t rm_htconv_alpha(double a, rm_htconv_estimate *out, "
             "rm_htconv_error_detail *detail);\n"
             "int32_t rm_htconv_beta(double a, rm_htconv_estimate *out, "
+            "rm_htconv_error_detail *detail);\n"
+            "int32_t rm_htconv_alpha_i64(int64_t a, rm_htconv_estimate *out, "
+            "rm_htconv_error_detail *detail);\n"
+            "int32_t rm_htconv_beta_ratio(rm_ratio a, rm_htconv_estimate *out, "
+            "rm_htconv_error_detail *detail);\n"
+            "int32_t rm_htconv_conductivity_ratio(double a, rm_htconv_estimate *out, "
             "rm_htconv_error_detail *detail);\n",
             encoding="utf-8",
         )
@@ -104,7 +121,9 @@ def self_test() -> int:
         (root / "excel-xll/src/udf_list.h").write_text('UDF(alpha, ALPHA, E1, "x")\n')
         got = missing(header, root)
         if sorted(got) != sorted(
-            f"{f}: missing beta" for f in ("ada", "fortran", "matlab", "excel-xll")
+            f"{f}: missing {name}"
+            for f in ("ada", "fortran", "matlab", "excel-xll")
+            for name in ("beta", "conductivity_ratio")
         ):
             print("self-test failed:", got, file=sys.stderr)
             return 1

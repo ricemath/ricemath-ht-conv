@@ -547,12 +547,23 @@ functions! {
                 assert_eq!(header.matches(&decl).count(), 1, "{decl}");
             }
         }
-        // Every declared correlation function is in the list: no undeclared extras.
+        // Generated forms have their own example and edge tests in number_forms.rs.
+        let forms: Vec<_> = include_str!("../src/forms.rs")
+            .lines()
+            .filter_map(|line| line.strip_prefix("emit!(\""))
+            .filter_map(|line| line.split_once("\", "))
+            .filter_map(|(_, tail)| tail.split(',').next())
+            .collect();
+        for name in &forms {
+            let decl = format!("int32_t {name}(");
+            assert_eq!(header.matches(&decl).count(), 1, "{decl}");
+        }
+        // Every declared correlation function is in either list: no undeclared extras.
         let declared = header
             .lines()
             .filter(|l| l.starts_with("int32_t rm_htconv_") && !l.contains("rm_htconv_error_kind("))
             .count();
-        assert_eq!(declared, 2 * names.len());
+        assert_eq!(declared, 2 * names.len() + forms.len());
         for (name, value) in [
             ("OK", RM_HTCONV_OK),
             ("INVALID_INPUT", RM_HTCONV_INVALID_INPUT),

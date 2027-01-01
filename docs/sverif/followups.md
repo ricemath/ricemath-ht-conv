@@ -36,9 +36,14 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
   error tests also pass, without establishing its full numerical parity. The wasm phase-change
   surface omits the zero-argument constant; retain that explicit surface exclusion.
-- Complete the external Float implementation compile-fail probe (D1.21), uncertainty
-  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32), and
-  batch reversal/position requirements (D4.31).
+- repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
+  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
+  batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
+  (compile_fail example at `Float`); `cargo test --test sverif_pairs`
+  (`u_and_propagate_names_pair`, `matrix_cases_each_module`, `batch_bits_and_reverse_order`);
+  `cargo test --test sverif fresh_uncertainty` (ten module rows from
+  `tools/sverif/fresh_points.py`). The compile_fail example proves a refusal, not the exact
+  reason; the seal itself is the private `Sealed` supertrait.
 - Audit every documentation argument, property-evaluation location, example, citation
   and arithmetic-policy statement (D6). Presence and link checks pass; semantic coverage
   remains incomplete. F3 paragraph absence and F4 stale scope are independently closed.

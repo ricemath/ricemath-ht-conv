@@ -113,6 +113,15 @@ as the table says. A jump is not smoothed by a std_dev of this size.
 | `inclined_plate_gravity_u` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
 | `condensate_flow_per_width_u` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
 | `film_reynolds_number_u` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `rohsenow_heat_flux_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `rohsenow_excess_temperature_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `zuber_critical_heat_flux_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `nusselt_film_thickness_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `nusselt_film_local_coefficient_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `nusselt_film_condensation_plate_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `inclined_plate_gravity_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `condensate_flow_per_width_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
+| `film_reynolds_number_propagate` | phase_change | in scope | see the function | none found in the code (a domain edge is not a seam; see below) |
 | `zukauskas_tube_bank_nusselt` | tube_bank | in scope | re finite, > 0; pr finite, > 0; pr_wall finite, > 0; st_over_sl finite, > 0; re in [10.0, 2e6]; pr in [0.7, 500.0]; st_over_sl >= 0.7 | see the seam table |
 | `zukauskas_row_correction` | tube_bank | not in scope: integer function: the input is a row count (u32), the value is a table interpolation | | |
 | `tube_bank_max_velocity_ratio` | tube_bank | in scope | sl_over_d finite, > 0 | see the seam table |
