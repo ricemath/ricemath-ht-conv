@@ -3,6 +3,9 @@
 //! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
 //! fixture rows of the function), plus error-path checks over the same inputs.
 
+#[path = "sverif/bounds.rs"]
+mod bounds;
+
 mod common;
 
 use ricemath_ht_conv::*;
@@ -192,7 +195,7 @@ fn max_k(t: &common::Table, name: &str) -> f64 {
 }
 
 /// The extension generators declare their budgets in their generated data, for each type.
-fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
+fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, Vec<f64>> {
     let mut budgets = std::collections::BTreeMap::<String, f64>::new();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
     let mut pending = vec![root];
@@ -222,8 +225,7 @@ fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
             let fields: Vec<_> = line.split('\t').collect();
             if let Some(k) = fields.get(k_col).and_then(|s| s.parse::<f64>().ok()) {
                 assert!(k.is_finite() && k > 0.0, "{}: {line}", path.display());
-                let budget = budgets.entry(fields[0].to_string()).or_default();
-                *budget = budget.max(k);
+                budgets.entry(fields[0].to_string()).or_default().push(k);
             }
         }
     }
@@ -246,12 +248,13 @@ fn fresh<T: Float>() {
         );
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
-        // Use each extension generator's declared budget, capped by the previous 64-eps
-        // SVERIF limit: this never widens an existing check and rejects missing budgets.
+        // Fresh inputs have no matching generated row. Intersect all supplied budgets
+        // as an additional conservative probe; bounds::replay certifies actual rows.
         let k = match max_k(&table, &p.name) {
             k if k > 0.0 => k,
             _ => budgets
                 .get(&p.name)
+                .map(|rows| rows.iter().copied().fold(f64::INFINITY, f64::min))
                 .unwrap_or_else(|| match p.name.as_str() {
                     // These generators use absolute bounds or a headerless layout. Retain
                     // the earlier exploratory 64-eps cap; it is not source validation.
@@ -262,7 +265,7 @@ fn fresh<T: Float>() {
                     | "lyon_nusselt"
                     | "fand_cylinder_nusselt"
                     | "perkins_leppert_cylinder_nusselt"
-                    | "sanitjai_goldstein_cylinder_nusselt" => &64.0,
+                    | "sanitjai_goldstein_cylinder_nusselt" => 64.0,
                     _ => panic!("missing budget: {}", p.name),
                 })
                 .min(64.0),
