@@ -18,6 +18,9 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   table. `tests/sverif.rs::endpoints::exact_endpoint_outcomes` and `_f32` replay exact errors,
   flags and bounded values; `spec_endpoint_inventory` reads specs at runtime and
   `removed_function_is_named` rejects every function deletion. Negative inclination is tested.
+  The retained zero-underflow regression uses actual underflow inputs in both types;
+  `flat_plate::mutation_tests::unheated_factor_preserves_subnormal` checks the exact
+  positive subnormal that log/expm1 preserves. The focused library and endpoint tests pass.
 - Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
   property targets pass; this is partial evidence. Retain missing numerical thresholds
   and unsupported discontinuities explicitly, including the unquantified plate comparison.
