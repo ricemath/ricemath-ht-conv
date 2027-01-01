@@ -2057,9 +2057,11 @@ assert!(value.in_range());
 
 ## Boiling and film condensation
 
-These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL, Go, JavaScript, Ada and the Excel add-in. The constant `zuber_large_plate_constant` is not in JavaScript, the Excel add-in and the XLL (each of them calls only functions with arguments; give 0.1309). The XLL has the other nine functions. All units are SI, and the caller gives the fluid properties; no property table is built in.
+These functions are in the module `phase_change`. They are not re-exported at the crate root. Languages that have them now: C, Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL, Go, JavaScript, Ada and the Excel add-in. The constant `zuber_large_plate_constant` is available in R and as `HTCONV.ZUBER_LARGE_PLATE_CONSTANT()` in the XLL. The JavaScript and Excel add-in wasm dispatcher has no entry point for this constant. The XLL has all ten phase change functions. All units are SI, and the caller gives the fluid properties; no property table is built in.
 
 ### rohsenow_heat_flux
+
+**Uncertain form:** [`rohsenow_heat_flux_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_heat_flux_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
 **In plain words:** Tells how much heat a hot surface gives to a boiling liquid for a given excess temperature.
 
@@ -2088,6 +2090,8 @@ assert!(value.in_range());
 **Sources:** Lienhard and Lienhard (2024), eq. (9.4), p. 482 (read directly). Status: not complete: the book has the exponent 0.33 (eq. 9.4); the crate has 3. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#rohsenow_heat_flux).
 
 ### rohsenow_excess_temperature
+
+**Uncertain form:** [`rohsenow_excess_temperature_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.rohsenow_excess_temperature_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
 **In plain words:** Tells how far above the boiling point a surface must be to give a required heat flux.
 
@@ -2146,6 +2150,8 @@ assert!(value.in_range());
 
 ### zuber_critical_heat_flux
 
+**Uncertain form:** [`zuber_critical_heat_flux_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.zuber_critical_heat_flux_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
+
 **In plain words:** Tells the largest heat flux that nucleate boiling can carry before a vapour film covers the surface.
 
 **More detail:** The [zuber critical heat flux method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L232) is written new from the equations of the task. Above this flux the surface can overheat quickly. The Zuber form depends on the latent heat, the vapour density and the fourth root of surface tension, gravity and the density difference.
@@ -2173,6 +2179,8 @@ assert!(value.in_range());
 **Sources:** Lienhard and Lienhard (2024), eq. (9.12), p. 495 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#zuber_critical_heat_flux).
 
 ### inclined_plate_gravity
+
+**Uncertain form:** [`inclined_plate_gravity_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.inclined_plate_gravity_u.html) takes measured inputs and returns a value with its standard deviation. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
 **In plain words:** Gives the part of gravity that acts along a plate that is not vertical.
 
@@ -2202,6 +2210,8 @@ assert!(value.in_range());
 
 ### nusselt_film_thickness
 
+**Uncertain form:** [`nusselt_film_thickness_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_thickness_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
+
 **In plain words:** Tells how thick the liquid film is at a given distance below the top of a cold vertical plate.
 
 **More detail:** The [nusselt film thickness method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L326) is written new from the equations of the task. The weight of the film balances the shear in it, and the heat from the vapour crosses the film by conduction. The film grows as the fourth root of the distance.
@@ -2229,6 +2239,8 @@ assert!(value.in_range());
 **Sources:** Lienhard and Lienhard (2024), eq. (8.56), p. 445 (read directly). Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#nusselt_film_thickness).
 
 ### nusselt_film_local_coefficient
+
+**Uncertain form:** [`nusselt_film_local_coefficient_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_local_coefficient_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
 **In plain words:** Tells the local heat transfer coefficient of a condensing film at a given distance from the top.
 
@@ -2258,6 +2270,8 @@ assert!(value.in_range());
 
 ### nusselt_film_condensation_plate
 
+**Uncertain form:** [`nusselt_film_condensation_plate_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.nusselt_film_condensation_plate_u.html) takes measured inputs and returns a value with its standard deviation. Use `Saturation<Measured<T>>` for the fluid properties. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
+
 **In plain words:** Tells the mean heat transfer coefficient when vapour condenses as a smooth film on a cold plate.
 
 **More detail:** The [nusselt film condensation plate method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L407) is written new from the equations of the task. The film is laminar and the vapour is still. The mean coefficient is 4/3 of the local value at the bottom, about 0.9428 times the group in the formula. Above a film Reynolds number of 30, waves begin and the result is low; the range flag then names film_reynolds_number.
@@ -2286,6 +2300,8 @@ assert!(value.in_range());
 
 ### condensate_flow_per_width
 
+**Uncertain form:** [`condensate_flow_per_width_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.condensate_flow_per_width_u.html) takes measured inputs and returns a value with its standard deviation. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
+
 **In plain words:** Tells how much liquid runs off one metre of plate width.
 
 **More detail:** The [condensate flow per width method](https://github.com/ricemath/ricemath-ht-conv/blob/main/src/phase_change.rs#L448) is written new from the equations of the task. The heat given by the plate is the latent heat of the condensate. The flow is the mean heat flux times the length divided by the latent heat.
@@ -2313,6 +2329,8 @@ assert!(value.in_range());
 **Sources:** no source read. Status: complete. [Method](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/phase_change.md#condensate_flow_per_width).
 
 ### film_reynolds_number
+
+**Uncertain form:** [`film_reynolds_number_u`](https://docs.rs/ricemath-ht-conv/latest/ricemath_ht_conv/phase_change/fn.film_reynolds_number_u.html) takes measured inputs and returns a value with its standard deviation. Inputs are independent; the nominal value has the plain result bits. The Rust documentation has a complete example.
 
 **In plain words:** Tells whether the condensate film is smooth or has begun to form waves.
 

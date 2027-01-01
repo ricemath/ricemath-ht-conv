@@ -8,6 +8,7 @@ floating-point input limitation. Other functions that are not written yet are in
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | wasm | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | wasm | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | python | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
@@ -34,3 +35,6 @@ floating-point input limitation. Other functions that are not written yet are in
 | excel | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | excel-xll | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | excel-xll | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
+=======
+| excel | zuber_large_plate_constant | The add-in calls the wasm dispatcher, whose function table has no entry point for this zero argument scalar constant. |
+>>>>>>> 3d18d1f46f098c4bcbb05df543ade7fa85de299e
