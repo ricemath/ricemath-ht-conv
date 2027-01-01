@@ -3,3 +3,4 @@ Read repository requirements and verification documents before changing source o
 Reproduce the flat-plate assertion with focused tests, then correct its exact expected outcome.
 Run focused checks through the available test runner; the full gate is reserved for merge tests.
 The endpoint implementation is retained. The reported unit test still assumes the old subtractive formula underflows; log/expm1 now preserves that positive subnormal. Reproducing before replacing the zero case and retaining a positive-subnormal assertion.
+The source-path mw-test invocation did not dispatch Rust unit tests. Re-ran through the flat-plate integration target with --lib and the unit-test filter, then corrected the underflow inputs and added exact subnormal-value checks for both float types.

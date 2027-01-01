@@ -1,0 +1,1 @@
+- Correct the unheated-factor zero-rejection test to use inputs that actually underflow with log/expm1 in both precisions, and assert that representable subnormal factors retain their exact values.

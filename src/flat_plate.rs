@@ -694,9 +694,24 @@ mod mutation_tests {
     #[test]
     fn unheated_factor_rejects_zero() {
         assert!(matches!(
-            unheated_factor(0.5_f64, f64::MIN_POSITIVE, 1.0),
+            unheated_factor(0.75_f64, f64::from_bits(1), 1.0),
             Err(Error::NoValue { .. })
         ));
+        assert!(matches!(
+            unheated_factor(0.75_f32, f64::from(f32::from_bits(1)), 1.0),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    /// Given a representable subnormal factor, the helper preserves its exact value.
+    #[test]
+    fn unheated_factor_preserves_subnormal() {
+        let expected = f64::MIN_POSITIVE * libm::log(2.0);
+        let factor = unheated_factor(0.5_f64, f64::MIN_POSITIVE, 1.0).unwrap();
+        assert_eq!(factor.to_bits(), expected.to_bits());
+        let expected = f32::MIN_POSITIVE * libm::logf(2.0);
+        let factor = unheated_factor(0.5_f32, f64::from(f32::MIN_POSITIVE), 1.0).unwrap();
+        assert_eq!(factor.to_bits(), expected.to_bits());
     }
 
     /// Given an overflowing factor, positivity alone must not admit infinity.
