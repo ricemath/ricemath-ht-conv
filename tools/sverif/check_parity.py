@@ -3,6 +3,7 @@
 import asyncio
 import importlib.util
 import pathlib
+import re
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -16,6 +17,25 @@ spec.loader.exec_module(runner)
 
 def main() -> None:
     """Run the exact C comparison and its missing-function mutation."""
+    declarations = set()
+    for header in (ROOT / "capi/include").glob("*.h"):
+        declarations.update(
+            re.findall(
+                r"^(?:int32_t|double|float|const char \*)\s*(rm_\w+)\(",
+                header.read_text(),
+                re.MULTILINE,
+            )
+        )
+    helpers = {
+        "rm_htconv_error_kind",
+        "rm_htconv_error_kind_name",
+        "rm_htconv_version",
+        "rm_ht_conv_note_text",
+    }
+    calls = set(
+        re.findall(r"\b(rm_\w+)\(", (ROOT / "capi/tests/parity_dispatch.h").read_text())
+    )
+    assert declarations - helpers == calls, sorted((declarations - helpers) ^ calls)
     build = ROOT / "target/sverif-parity"
     build.mkdir(parents=True, exist_ok=True)
     runner.run(

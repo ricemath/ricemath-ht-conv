@@ -11,6 +11,9 @@ import (
 )
 
 func TestRustParityAudit(t *testing.T) {
+	if err := parity.Inventory(".", parityFunctions()); err != nil {
+		t.Fatal(err)
+	}
 	differences, err := parity.Check("../tests/sverif/generated/rust_parity.tsv", parityFunctions())
 	if err != nil {
 		t.Fatal(err)

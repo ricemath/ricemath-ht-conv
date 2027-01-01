@@ -4,10 +4,14 @@ package parity
 import (
 	"bufio"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"math"
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 )
@@ -223,4 +227,50 @@ func floatBits(value float64, index int) uint64 {
 		return uint64(math.Float32bits(float32(value)))
 	}
 	return math.Float64bits(value)
+}
+
+// Inventory rejects an exported numerical function absent from the dispatch registry.
+func Inventory(folder string, functions map[string][2]any) error {
+	registered := make(map[string]bool)
+	for _, pair := range functions {
+		for _, f := range pair {
+			name := runtime.FuncForPC(reflect.ValueOf(f).Pointer()).Name()
+			name = strings.Split(name, "[")[0]
+			registered[name[strings.LastIndex(name, ".")+1:]] = true
+		}
+	}
+	paths, err := filepath.Glob(filepath.Join(folder, "*.go"))
+	if err != nil {
+		return err
+	}
+	for _, path := range paths {
+		if strings.HasSuffix(path, "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+		if err != nil {
+			return err
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv != nil || !fn.Name.IsExported() || fn.Type.Results == nil {
+				continue
+			}
+			if numericalResult(fn.Type.Results.List[0].Type) && !registered[fn.Name.Name] {
+				return fmt.Errorf("missing function %s in parity registry", fn.Name.Name)
+			}
+		}
+	}
+	return nil
+}
+
+func numericalResult(expr ast.Expr) bool {
+	if indexed, ok := expr.(*ast.IndexExpr); ok {
+		expr = indexed.X
+	}
+	if selected, ok := expr.(*ast.SelectorExpr); ok {
+		expr = selected.Sel
+	}
+	named, ok := expr.(*ast.Ident)
+	return ok && (named.Name == "Estimate" || named.Name == "Uncertain" || named.Name == "T")
 }
