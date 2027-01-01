@@ -640,7 +640,7 @@ def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list
     """`_u` rows for MODULE_UNC, at the third fresh point of each function (off range ends)."""
     out = []
     for name in MODULE_UNC:
-        fn = next(f for f in getattr(g, "FUNCS") if f.name == name)
+        fn = next(f for f in g.FUNCS if f.name == name)
         mine = [r for r in rows if r[0] == name]
         row = mine[min(2, len(mine) - 1)]
         variant = row[1]
