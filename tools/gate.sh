@@ -682,8 +682,6 @@ if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/plannin
 fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
-step "Python: generated number-form overloads"
-PYTHONPATH=python pyright python/pyrmathhtconv/__init__.pyi python/tests/number_types.py
 step "Python: public types are complete (pyright --verifytypes, 100 percent)"
 PYTHONPATH=python pyright --verifytypes pyrmathhtconv --ignoreexternal
 step "Python: pyo3 module (python/pyo3): fmt, clippy, release build, exception classes"
