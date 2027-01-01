@@ -1,0 +1,1 @@
+- Repair the XLL uncertainty reference replay to skip generator metadata comments, as the fin replays already do. The required provenance header and all numerical rows remain unchanged; the harness still validates columns, coverage, values, uncertainties and plain-call bits.
