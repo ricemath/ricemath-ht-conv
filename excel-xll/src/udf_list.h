@@ -70,3 +70,6 @@ UDF(nusselt_film_thickness, NUSSELT_FILM_THICKNESS, E10, "Nusselt condensate fil
 UDF(rohsenow_excess_temperature, ROHSENOW_EXCESS_TEMPERATURE, E11, "Rohsenow pool boiling wall excess temperature for a heat flux; inputs rl, rv, ml, kl, cpl, hfg, st, g (SI fluid properties); then surface constant csf, exponent n and heat flux (K).")
 UDF(rohsenow_heat_flux, ROHSENOW_HEAT_FLUX, E11, "Rohsenow pool boiling heat flux for a wall excess temperature; inputs rl, rv, ml, kl, cpl, hfg, st, g (SI fluid properties); then surface constant csf, exponent n and excess temperature delta_t (W/m^2).")
 UDF(zuber_critical_heat_flux, ZUBER_CRITICAL_HEAT_FLUX, E9, "Zuber critical heat flux with a given constant; inputs rl, rv, ml, kl, cpl, hfg, st, g (SI fluid properties); then the constant, 0.131 for a large plate (W/m^2).")
+
+UDF(zuber_large_plate_constant, ZUBER_LARGE_PLATE_CONSTANT, R0, "Large flat plate Zuber constant from the C library; no arguments.")
+UDF(version, VERSION, T0, "Core library version as text; no arguments.")
