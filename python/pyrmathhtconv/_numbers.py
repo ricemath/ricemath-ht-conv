@@ -110,6 +110,8 @@ def _factory(
         function = narrow if single or all_single else plain
         return function(*bound.args, **bound.kwargs)
 
+    if hasattr(plain, "__annotations__"):
+        call.__annotations__ = dict(plain.__annotations__)
     return call
 
 

@@ -1,7 +1,7 @@
 //! Focused Python number-form tests, callable through the project's Rust test runner.
 
 #[test]
-fn python_number_forms() -> Result<(), Box<dyn std::error::Error>> {
+fn python_number_forms() -> Result<(), Box<dyn core::error::Error>> {
     let root = env!("CARGO_MANIFEST_DIR");
     if !std::path::Path::new(root)
         .join("python/tests/test_number_forms.py")
