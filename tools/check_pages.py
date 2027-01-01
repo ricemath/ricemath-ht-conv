@@ -274,13 +274,14 @@ def check_guide(root: Path) -> list[str]:
 
 
 def check_measured_forms(text: str, public: set[str]) -> tuple[set[str], list[str]]:
-    """Require explicit measured forms beside their plain function, as for macro forms."""
-    measured = {name for name in public if name.endswith("_u") and name[:-2] in public}
+    """Require explicit uncertainty forms beside their plain function, as for macro forms."""
+    measured = {name: base for name in public for suffix in ("_u", "_propagate")
+                if name.endswith(suffix) and (base := name.removesuffix(suffix)) in public}
     entries = {name: body for name, _, body in sections(text)}
     faults = [f"docs/pages/functions.md: missing measured form link for {name}"
               for name in sorted(measured)
-              if f"`{name}`" not in entries.get(key(name[:-2]), "")]
-    return measured, faults
+              if f"`{name}`" not in entries.get(key(measured[name]), "")]
+    return set(measured), faults
 
 
 def run(root: Path) -> list[str]:

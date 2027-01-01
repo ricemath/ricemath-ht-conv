@@ -38,7 +38,12 @@ fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; 
     }
 }
 
-fn close(what: &str, got: f64, want: f64, tolerance: f64) {
+// Independent forward propagation: n rounding steps give gamma_n = n*eps/(1-n*eps).
+// Call sites count both evaluations and the reference arithmetic; no decimal tolerance
+// is inferred from an observed residual.
+fn close(what: &str, got: f64, want: f64, rounding_steps: u32) {
+    let ne = f64::from(rounding_steps) * f64::EPSILON;
+    let tolerance = ne / (1.0 - ne);
     assert!(
         (got - want).abs() <= tolerance * want.abs(),
         "{what}: {got:e}, not {want:e}"
@@ -72,7 +77,7 @@ fn heat_flux_and_excess_temperature_are_inverse_functions() {
         |[csf, n, dt]| {
             let q = v(rohsenow_heat_flux(&water(), 9.81, csf, n, dt));
             let back = v(rohsenow_excess_temperature(&water(), 9.81, csf, n, q));
-            close("excess temperature", back, dt, 1e-11);
+            close("excess temperature", back, dt, 90);
         },
     );
 }
@@ -83,7 +88,7 @@ fn laminar_flat_plate_average_is_twice_the_local_value() {
     law(21, [(1.0e2, 4.0e5), (0.6, 100.0)], |[re, pr]| {
         let local = v(flat_plate_laminar_local_nusselt(re, pr));
         let mean = v(flat_plate_laminar_average_nusselt(re, pr));
-        close("average", mean, 2.0 * local, 1e-14);
+        close("average", mean, 2.0 * local, 4);
     });
 }
 
@@ -93,7 +98,7 @@ fn forced_convection_in_a_tube_follows_the_scale_law() {
     law(34, [(1.0e4, 1.0e6), (0.7, 100.0)], |[re, pr]| {
         let a = v(colburn_nusselt(re, pr));
         let b = v(colburn_nusselt(16.0 * re, pr));
-        close("scale", b, a * 16.0_f64.powf(0.8), 1e-12);
+        close("scale", b, a * 16.0_f64.powf(0.8), 34);
     });
 }
 
@@ -103,10 +108,10 @@ fn horizontal_enclosure_and_plate_follow_the_scale_law() {
     law(55, [(3.0e5, 1.0e8), (0.7, 100.0)], |[ra, pr]| {
         let a = v(globe_dropkin_horizontal_enclosure_nusselt(ra, pr));
         let b = v(globe_dropkin_horizontal_enclosure_nusselt(8.0 * ra, pr));
-        close("enclosure", b, 2.0 * a, 1e-12);
+        close("enclosure", b, 2.0 * a, 32);
         let c = v(horizontal_plate_lower_hot_nusselt(ra));
         let d = v(horizontal_plate_lower_hot_nusselt(16.0 * ra));
-        close("plate", d, 2.0 * c, 1e-12);
+        close("plate", d, 2.0 * c, 32);
     });
 }
 
@@ -114,10 +119,10 @@ fn horizontal_enclosure_and_plate_follow_the_scale_law() {
 fn laminar_tube_with_no_entry_length_gives_the_fully_developed_value() {
     // internal_laminar: with d/L = 0 the Hausen number is the constant 3.66.
     law(89, [(10.0, 2300.0), (0.5, 100.0)], |[re, pr]| {
-        close("hausen", v(hausen_nusselt(re, pr, 0.0)), 3.66, 1e-14);
+        close("hausen", v(hausen_nusselt(re, pr, 0.0)), 3.66, 0);
         let d = rectangular_hydraulic_diameter(re, pr).unwrap();
         let swapped = rectangular_hydraulic_diameter(pr, re).unwrap();
-        close("symmetry", d, swapped, 1e-14);
+        close("symmetry", d, swapped, 4);
     });
 }
 
@@ -144,7 +149,7 @@ fn natural_convection_rises_with_the_rayleigh_number_and_ri_is_gr_over_re_square
             let a = v(churchill_chu_vertical_plate_nusselt(ra, pr));
             let b = v(churchill_chu_vertical_plate_nusselt(1.01 * ra, pr));
             assert!(b > a, "Nu falls with Ra at {ra:e}");
-            close("ri", v(richardson_number(gr, re)), gr / (re * re), 1e-14);
+            close("ri", v(richardson_number(gr, re)), gr / (re * re), 0);
         },
     );
 }
@@ -184,7 +189,7 @@ fn aligned_tube_bank_velocity_ratio_is_the_pitch_ratio() {
     // tube_bank: identity for an aligned bank, and the row factor is 1 from 20 rows.
     law(987, [(1.2, 4.0), (1.2, 4.0)], |[st, sl]| {
         let ratio = v(tube_bank_max_velocity_ratio(TubeLayout::Aligned, st, sl));
-        close("ratio", ratio, st / (st - 1.0), 1e-14);
+        close("ratio", ratio, st / (st - 1.0), 0);
     });
     for layout in [TubeLayout::Aligned, TubeLayout::Staggered] {
         assert_eq!(v(zukauskas_row_correction(layout, 20)), 1.0);
@@ -200,10 +205,10 @@ fn annulus_conduction_ratio_follows_the_quarter_power_scale_law() {
         |[ra, pr, d]| {
             let a = v(concentric_cylinders_conductivity_ratio(ra, pr, d));
             let b = v(concentric_cylinders_conductivity_ratio(16.0 * ra, pr, d));
-            close("cylinders", b, 2.0 * a, 1e-12);
+            close("cylinders", b, 2.0 * a, 32);
             let c = v(concentric_spheres_conductivity_ratio(ra, pr, d));
             let e = v(concentric_spheres_conductivity_ratio(16.0 * ra, pr, d));
-            close("spheres", e, 2.0 * c, 1e-12);
+            close("spheres", e, 2.0 * c, 32);
         },
     );
 }
@@ -214,6 +219,6 @@ fn zuber_heat_flux_scales_with_the_fourth_root_of_gravity() {
     law(2584, [(1.0, 20.0)], |[g]| {
         let a = v(zuber_critical_heat_flux(&water(), g, 0.149));
         let b = v(zuber_critical_heat_flux(&water(), 16.0 * g, 0.149));
-        close("zuber", b, 2.0 * a, 1e-12);
+        close("zuber", b, 2.0 * a, 128);
     });
 }
