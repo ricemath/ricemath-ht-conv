@@ -57,7 +57,10 @@ fn requirements() -> String {
             assert!(
                 inventory == committed,
                 "regenerate the packaged endpoint inventory; first mismatch: {:?}",
-                inventory.lines().zip(committed.lines()).find(|(live, saved)| live != saved)
+                inventory
+                    .lines()
+                    .zip(committed.lines())
+                    .find(|(live, saved)| live != saved)
             );
             inventory
         }

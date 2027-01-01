@@ -237,7 +237,8 @@ def main() -> None:
                 module, name, kind, value, digest = line.split("\t")
                 inventory_groups.setdefault((module, name, digest), []).append(f"{kind}|{value}")
             INVENTORY_OUT.write_text(
-                "\n".join("\t".join((*key, *cases)) for key, cases in inventory_groups.items()) + "\n"
+                "\n".join("\t".join((*key, *cases)) for key, cases in inventory_groups.items())
+                + "\n"
             )
         return
     fresh = load_fresh()
