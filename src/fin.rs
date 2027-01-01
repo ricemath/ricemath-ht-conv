@@ -31,7 +31,7 @@
 
 use crate::error::check_input;
 use crate::estimate::Range;
-use crate::uncertain::{Analysis, Dual, gradient_of, near, seed, uncertain_fn, uncertain_smooth};
+use crate::uncertain::{Analysis, Dual, gradient_of, near, seed, std_of_sum, uncertain_fn, uncertain_smooth};
 use crate::{Error, Estimate, Float};
 
 fn tangent<T: Float>(ml: T) -> T {
@@ -616,7 +616,18 @@ fn annular_analysis<const N: usize>(x: &[f64; N], cov: &[[f64; N]; N]) -> Analys
     } else {
         cov[0][0] + cov[1][1] - 2.0 * cov[0][1]
     };
-    if near(delta, thr, libm::sqrt(var.max(0.0))) {
+    // A NaN variance (an overflowed covariance) is not read as 0: the rescaled sum is used, and
+    // an unrepresentable one is an infinite spread, so the seam is kept.
+    let sd = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        let g = if xo < 1.0 { [1.0, -0.99] } else { [1.0, -1.0] };
+        match std_of_sum(&g, cov) {
+            s if s.is_nan() => f64::INFINITY,
+            s => s,
+        }
+    };
+    if near(delta, thr, sd) {
         an.push(run(!first).g);
         an.step = libm::fabs(run(true).v - run(false).v);
         an.seam = Some("outer_mr");

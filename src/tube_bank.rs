@@ -583,15 +583,12 @@ fn velocity_analysis(layout: TubeLayout, x: &[f64; 2], cov: &[[f64; 2]; 2]) -> A
     };
     let mut an = Analysis::single(own.g);
     let gap = diagonal_gap - transverse_gap;
-    let mut var = 0.0;
-    for (gi, row) in gap.g.iter().zip(cov.iter()) {
-        for (gj, cij) in gap.g.iter().zip(row.iter()) {
-            if gi.is_finite() && gj.is_finite() {
-                var += gi * gj * cij;
-            }
-        }
-    }
-    if near(gap.v, 0.0, libm::sqrt(var.max(0.0))) {
+    // A NaN (not representable) is read as an infinite spread, so the seam is kept.
+    let sd = match std_of_sum(&gap.g, cov) {
+        s if s.is_nan() => f64::INFINITY,
+        s => s,
+    };
+    if near(gap.v, 0.0, sd) {
         an.push(if diagonal_gap < transverse_gap {
             by_transverse.g
         } else {
