@@ -49,6 +49,9 @@ fn python_number_forms() -> Result<(), Box<dyn core::error::Error>> {
             "python/tests/test_replay.py",
         ])
         .status()?;
-    assert!(status.success(), "Python number forms or fixture replay failed");
+    assert!(
+        status.success(),
+        "Python number forms or fixture replay failed"
+    );
     Ok(())
 }
