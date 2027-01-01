@@ -563,3 +563,27 @@ fn phase_change_uncertainty_audit_distinguishes_slope_methods() {
         );
     }
 }
+
+#[test]
+fn phase_change_propagation_audit_records_full_gradient_arithmetic() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let table = std::fs::read_to_string(root.join("docs/sverif/function-audit.md")).unwrap();
+    for (base, method) in [
+        ("rohsenow_heat_flux", "forward differentiation"),
+        ("rohsenow_excess_temperature", "forward differentiation"),
+        ("zuber_critical_heat_flux", "forward differentiation"),
+        ("nusselt_film_thickness", "forward differentiation"),
+        ("nusselt_film_local_coefficient", "forward differentiation"),
+        ("nusselt_film_condensation_plate", "forward differentiation"),
+        ("inclined_plate_gravity", "analytic"),
+        ("condensate_flow_per_width", "analytic"),
+        ("film_reynolds_number", "analytic"),
+    ] {
+        let row = table.lines()
+            .find(|line| line.starts_with(&format!("| `{base}_propagate` (")))
+            .unwrap_or_else(|| panic!("missing propagation audit for {base}"));
+        assert!(row.contains(&format!("f64 {method} full gradient")), "{row}");
+        assert!(row.contains("`values`") && row.contains("`std_devs`")
+            && row.contains("`correlation`"), "{row}");
+    }
+}

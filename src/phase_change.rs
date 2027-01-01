@@ -149,7 +149,7 @@ pub fn rohsenow_heat_flux<T: Float>(
 /// # Usage
 ///
 /// `fluid` contains saturation properties as in the forward function; `g` is gravity [m/s²],
-/// `csf` and `n` are dimensionless surface-fluid parameters, and `heat_flux` is [W/m²].
+/// `csf` and `n` are dimensionless surface-fluid parameters, and `heat_flux` is `[W/m²]`.
 /// Same arguments as [`rohsenow_heat_flux`], with the heat flux `q` `[W/m²]`, greater than 0,
 /// in place of `delta_t`. Result: `dT = |Tw - Tsat|` `[K]`.
 /// Common mistake: using the same `csf` for a different surface.
@@ -412,7 +412,7 @@ pub fn nusselt_film_thickness<T: Float>(
 /// # Usage
 ///
 /// `fluid` supplies the saturation properties in SI units.
-/// `g` is gravity [m/s²], `x` is distance [m] from the plate top, and `delta_t` is [K].
+/// `g` is gravity `[m/s²]`, `x` is distance `[m]` from the plate top, and `delta_t` is `[K]`.
 /// The arguments are those of [`nusselt_film_thickness`]. Result: the local coefficient
 /// `[W/(m² K)]` at `x`. It is infinite at the top (`x = 0`), so `x` must be greater than 0.
 /// Common mistake: using it as the mean value for the plate.
@@ -520,7 +520,7 @@ pub fn nusselt_film_condensation_plate<T: Float>(
 ///
 /// # Usage
 ///
-/// `mean_coefficient` is [W/(m² K)] and `latent_heat` is [J/kg].
+/// `mean_coefficient` is `[W/(m² K)]` and `latent_heat` is `[J/kg]`.
 /// Supply the mean coefficient `h` `[W/(m² K)]`, `delta_t` `[K]`, plate length `length` `[m]`
 /// and latent heat `hfg` `[J/kg]`, each greater than 0. Result: the flow `[kg/(s m)]`.
 /// Common mistake: giving the local coefficient instead of the mean.
@@ -1568,10 +1568,13 @@ macro_rules! phase_propagate_body {
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, csf, n, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, csf, n, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1588,6 +1591,7 @@ macro_rules! phase_propagate_body {
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = rohsenow_heat_flux_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1634,10 +1638,13 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, csf, n, heat_flux`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, csf, n, heat_flux`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1654,6 +1661,7 @@ pub fn rohsenow_heat_flux_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = rohsenow_excess_temperature_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1700,10 +1708,13 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, constant`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, constant`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1720,6 +1731,7 @@ pub fn rohsenow_excess_temperature_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = zuber_critical_heat_flux_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1764,10 +1776,13 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, x, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1784,6 +1799,7 @@ pub fn zuber_critical_heat_flux_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = nusselt_film_thickness_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1829,10 +1845,13 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, x, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1849,6 +1868,7 @@ pub fn nusselt_film_thickness_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = nusselt_film_local_coefficient_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1894,10 +1914,13 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
-/// order, followed by `g, length, delta_t`. The optional correlation matrix must be symmetric,
+/// `values` and `std_devs` contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, length, delta_t`. The optional `correlation` matrix must be symmetric,
 /// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
 /// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1914,6 +1937,7 @@ pub fn nusselt_film_local_coefficient_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = nusselt_film_condensation_plate_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -1959,8 +1983,11 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations follow the plain argument order: `g, angle`.
-/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// `values` and `std_devs` follow the plain argument order: `g, angle`.
+/// The optional `correlation` matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -1977,6 +2004,7 @@ pub fn nusselt_film_condensation_plate_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = inclined_plate_gravity_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -2003,8 +2031,11 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
-/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// `values` and `std_devs` follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
+/// The optional `correlation` matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -2021,6 +2052,7 @@ pub fn inclined_plate_gravity_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = condensate_flow_per_width_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also
@@ -2052,8 +2084,11 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 ///
 /// # Usage
 ///
-/// Values and standard deviations follow the plain argument order: `flow, liquid_viscosity`.
-/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// `values` and `std_devs` follow the plain argument order: `flow, liquid_viscosity`.
+/// The optional `correlation` matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// Entries of `values` use the units, domains, validity ranges and property locations
+/// of the linked plain function; each `std_devs` entry uses the corresponding input unit
+/// and must be finite and nonnegative. `correlation: None` means independent inputs.
 /// Precision: the nominal value retains the plain call's bits in the caller's type.
 /// The gradient and covariance calculation use `f64`, then round to the caller's type.
 ///
@@ -2070,6 +2105,7 @@ pub fn condensate_flow_per_width_propagate<T: Float>(
 /// let sd = values.map(|x| x.abs() * 0.001);
 /// let result = film_reynolds_number_propagate(&values, &sd, None).unwrap();
 /// assert!(result.output.std_dev > 0.0);
+/// println!("{result:?}");
 /// ```
 ///
 /// # See also

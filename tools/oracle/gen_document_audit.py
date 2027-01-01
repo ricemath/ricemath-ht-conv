@@ -28,6 +28,12 @@ def cell(text: str) -> str:
 
 def arithmetic(name: str, body: str, doc: str) -> str:
     """Record the reviewed operation type, distinguishing conversions from arithmetic."""
+    if name.endswith("_propagate"):
+        method = "forward differentiation" if "phase_propagate_body!(" in body else "analytic"
+        assert "phase_propagate_body!(" in body or "uncertain_body!(" in body, name
+        assert "nominal value retains the plain call's bits" in doc, name
+        assert "gradient and covariance calculation use `f64`" in doc, name
+        return f"Plain nominal value; f64 {method} full gradient and covariance; matches Precision."
     if name.endswith("_u"):
         method = "central-difference" if "numeric_uncertain(" in body else "analytic"
         assert "numeric_uncertain(" in body or "analytic_uncertain(" in body, name
