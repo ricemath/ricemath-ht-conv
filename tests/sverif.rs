@@ -143,6 +143,7 @@ struct Point {
     o: f64,
     scale: f64,
     x: Option<f64>,
+    o_f32: f64,
 }
 
 /// The rows of the plain functions (the `_u` rows are read by `fresh_uncertainty`).
@@ -154,10 +155,13 @@ fn points() -> Vec<Point> {
 }
 
 fn all_points() -> Vec<Point> {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    );
+    read_points("fresh_points.tsv")
+}
+
+fn read_points(file: &str) -> Vec<Point> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/sverif/generated")
+        .join(file);
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let mut lines = text.lines();
     assert!(
@@ -176,6 +180,7 @@ fn all_points() -> Vec<Point> {
                 o: common::num(f[7]),
                 scale: common::num(f[8]),
                 x: common::opt(f[9]),
+                o_f32: common::num(f[10]),
             }
         })
         .collect()
@@ -231,11 +236,15 @@ fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
 }
 
 fn fresh<T: Float>() {
+    replay_points::<T>(points());
+}
+
+fn replay_points<T: Float>(pts: Vec<Point>) {
     let eps = T::EPSILON.to_f64();
     let mut failures = Vec::new();
     let table = common::Table::read::<T>();
     let budgets = extension_budgets::<T>();
-    for p in points().into_iter().filter(|p| !p.name.ends_with("_u")) {
+    for p in pts.into_iter().filter(|p| !p.name.ends_with("_u")) {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         assert!(
             a.iter()
@@ -268,13 +277,18 @@ fn fresh<T: Float>() {
                 .min(64.0),
         };
         let bound = k * eps * p.scale;
+        let oracle = if T::MANTISSA_DIGITS == 24 {
+            p.o_f32
+        } else {
+            p.o
+        };
         match got {
             Ok(est) => {
                 let y = est.value.to_f64();
-                if (y - p.o).abs() > bound || y.is_nan() {
+                if (y - oracle).abs() > bound || y.is_nan() {
                     failures.push(format!(
                         "{} {:?}: got {y:e}, oracle {:e}, bound {bound:e}",
-                        p.name, p.args, p.o
+                        p.name, p.args, oracle
                     ));
                 }
                 if let Some(x) = p.x
@@ -2098,4 +2112,8 @@ fn spec_branch_matrix_is_complete() {
         String::from_utf8_lossy(&result.stderr)
     );
     assert!(String::from_utf8_lossy(&result.stdout).contains("branch/type cases passed"));
+    replay_points::<f64>(read_points("fresh_points.tsv"));
+    replay_points::<f32>(read_points("fresh_points.tsv"));
+    replay_points::<f64>(read_points("complete_points.tsv"));
+    replay_points::<f32>(read_points("complete_points.tsv"));
 }

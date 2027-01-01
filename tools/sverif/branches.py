@@ -8,9 +8,7 @@ The matrix stores zero-based indices into fresh_points.tsv or complete_points.ts
 
 from __future__ import annotations
 
-import bisect
 import hashlib
-import importlib
 import math
 import operator
 import pathlib
@@ -26,11 +24,25 @@ DIRECTORY = ROOT / "tests/sverif/generated"
 MATRIX = DIRECTORY / "branches.tsv"
 COMPLETE = DIRECTORY / "complete_points.tsv"
 MODULES = (
-    "annulus", "cylinder_more", "cylinder_sphere", "enclosure", "flat_plate",
-    "heat_flux_plate", "horizontal_plate", "internal_classic", "internal_laminar",
-    "internal_turbulent", "laminar_entry_mean", "liquid_metal", "mixed_convection",
-    "natural_cylinders", "natural_external", "rectangular_duct", "rough_friction",
-    "shah_entry_mean", "tube_bank",
+    "annulus",
+    "cylinder_more",
+    "cylinder_sphere",
+    "enclosure",
+    "flat_plate",
+    "heat_flux_plate",
+    "horizontal_plate",
+    "internal_classic",
+    "internal_laminar",
+    "internal_turbulent",
+    "laminar_entry_mean",
+    "liquid_metal",
+    "mixed_convection",
+    "natural_cylinders",
+    "natural_external",
+    "rectangular_duct",
+    "rough_friction",
+    "shah_entry_mean",
+    "tube_bank",
 )
 OPS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
 
@@ -63,7 +75,7 @@ def metric(key: str, a: list[float]) -> float:
         return 2 * (math.hypot(a[1], a[0] / 2) - 1) - (a[0] - 1)
     if key == "p/q":
         ra, pr = a
-        return 0.518 * ra**0.25 / (1 + (0.559 / pr)**0.6)**(5 / 12) / (0.1 * ra**(1 / 3))
+        return 0.518 * ra**0.25 / (1 + (0.559 / pr) ** 0.6) ** (5 / 12) / (0.1 * ra ** (1 / 3))
     return a[int(key)]
 
 
@@ -110,7 +122,9 @@ def regimes(module: str, name: str, variant: str, text: str) -> list[Branch]:
         bounds = [float(v) for v in re.findall(r"if re < ([\de.]+)", text)]
         assert len(bounds) == 3
         pr = number(r"pr <= c\(([\d.]+)\)", text)
-        pieces = [a + b for a in intervals(bounds, "0") for b in intervals([pr], "1", inclusive=True)]
+        pieces = [
+            a + b for a in intervals(bounds, "0") for b in intervals([pr], "1", inclusive=True)
+        ]
     elif name == "zukauskas_tube_bank_nusselt":
         bounds = [float(v) for v in re.findall(r"//!   re < ([\de.]+):", text)]
         assert len(bounds) == 3
@@ -125,7 +139,9 @@ def regimes(module: str, name: str, variant: str, text: str) -> list[Branch]:
         bounds = [float(v) for v in knots[1].split(",")]
         pieces = intervals(bounds[1:], "0")
         # The domain excludes zero. Count each interval's entire integer domain.
-        finite = [tuple(range(int(lo), int(hi))) for lo, hi in zip(bounds, bounds[1:], strict=False)]
+        finite = [
+            tuple(range(int(lo), int(hi))) for lo, hi in zip(bounds, bounds[1:], strict=False)
+        ]
         finite.append(())
     elif name == "tube_bank_max_velocity_ratio" and variant == "staggered":
         assert "2 (S_D - D) < S_T - D" in text
@@ -142,7 +158,7 @@ def regimes(module: str, name: str, variant: str, text: str) -> list[Branch]:
     elif name == "shah_entry_mean_nusselt_t":
         lo = number(r"x <= ([\d.]+)", text)
         hi = number(r"< x < ([\d.]+)", text)
-        pieces = [(('x', '<=', lo),), (('x', '>', lo), ('x', '<', hi)), (('x', '>=', hi),)]
+        pieces = [(("x", "<=", lo),), (("x", ">", lo), ("x", "<", hi)), (("x", ">=", hi),)]
     elif name == "kuehn_goldstein_horizontal_cylinder_nusselt":
         assert "max(p,q)" in text and "min(p,q)" in text
         pieces = intervals([1], "p/q", inclusive=True)
@@ -159,7 +175,7 @@ def inventory() -> list[Branch]:
     result = []
     for module in MODULES:
         text = spec_text(module)
-        names = re.search(r"^functions: \[(.*)\]", text, re.M)
+        names = re.search(r"^functions: \[(.*)\]", text, re.MULTILINE)
         assert names is not None
         assert "formula:" in text and "range_note:" in text
         for name in names[1].split(", "):
@@ -174,13 +190,26 @@ def inventory() -> list[Branch]:
             for variant in variants:
                 result.extend(regimes(module, name, variant, text))
     # Zero-argument constant and zero-length single-input fin branches cannot be fresh.
-    for name in ("zuber_large_plate_constant", "straight_fin_efficiency_adiabatic_tip", "pin_fin_efficiency_adiabatic_tip"):
+    for name in (
+        "zuber_large_plate_constant",
+        "straight_fin_efficiency_adiabatic_tip",
+        "pin_fin_efficiency_adiabatic_tip",
+    ):
         module = "phase_change" if name.startswith("zuber") else "fin"
         text = spec_text(module)
         assert name in text
         constant = name.startswith("zuber")
         assert "C=pi/24" in text if constant else "Zero-length efficiency 1" in text
-        result.append(Branch(module, name, "-", "constant" if constant else "zero length", () if constant else (("0", "<=", 0),), (None,) if constant else (0,)))
+        result.append(
+            Branch(
+                module,
+                name,
+                "-",
+                "constant" if constant else "zero length",
+                () if constant else (("0", "<=", 0),),
+                (None,) if constant else (0,),
+            )
+        )
     return result
 
 
@@ -188,7 +217,10 @@ def exhausted(branch: Branch, typ: str, retained: dict) -> bool:
     """Grant complete-set status only after counting all spec-admissible tuples."""
     if not branch.admissible:
         return False
-    keys = [tuples.key_for(branch.name, typ, branch.variant, [] if v is None else [v]) for v in branch.admissible]
+    keys = [
+        tuples.key_for(branch.name, typ, branch.variant, [] if v is None else [v])
+        for v in branch.admissible
+    ]
     return all(key in retained for key in keys)
 
 
@@ -199,7 +231,10 @@ def read_points(path: pathlib.Path) -> list[list[str]]:
 
 def matrix_text(rows: list[list[str]], complete: list[list[str]], retained: dict) -> str:
     """Build the complete branch/type inventory and require real point membership."""
-    lines = ["# generator: tools/sverif/branches.py; points are zero-based data-row indices", "spec\tspec_sha256\tfunction\ttype\tvariant\tbranch\tstatus\tadmissible\tpoints"]
+    lines = [
+        "# generator: tools/sverif/branches.py; points are zero-based data-row indices",
+        "spec\tspec_sha256\tfunction\ttype\tvariant\tbranch\tstatus\tadmissible\tpoints",
+    ]
     for branch in inventory():
         digest = hashlib.sha256(spec_text(branch.spec).encode()).hexdigest()
         for typ in ("f64", "f32"):
@@ -209,9 +244,26 @@ def matrix_text(rows: list[list[str]], complete: list[list[str]], retained: dict
             assert indices, f"uncovered {branch.name} {typ} {branch.variant} {branch.label}"
             if full:
                 actual = {tuple(row[2:7]) for i, row in enumerate(candidates) if i in indices}
-                expected = {tuple((["-"] * 5) if v is None else [repr(float(v)), *["-"] * 4]) for v in branch.admissible}
+                expected = {
+                    tuple((["-"] * 5) if v is None else [repr(float(v)), *["-"] * 4])
+                    for v in branch.admissible
+                }
                 assert actual == expected, (branch, actual, expected)
-            lines.append("\t".join((f"spec/{branch.spec}.yaml", digest, branch.name, typ, branch.variant, branch.label, "complete set" if full else "fresh", str(len(branch.admissible)) if full else "-", ",".join(map(str, indices)))))
+            lines.append(
+                "\t".join(
+                    (
+                        f"spec/{branch.spec}.yaml",
+                        digest,
+                        branch.name,
+                        typ,
+                        branch.variant,
+                        branch.label,
+                        "complete set" if full else "fresh",
+                        str(len(branch.admissible)) if full else "-",
+                        ",".join(map(str, indices)),
+                    )
+                )
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -252,26 +304,44 @@ def augment(rows: list[list[str]], g: object, fresh: object, retained: dict) -> 
                 a = fresh.draw_point(g, fn.grid, j)
             else:
                 seeds = fresh.EXTRA_INPUTS.get(branch.name, [(21.0,), (29.0,), (37.0,)])
-                a = [fresh.to_f32(v * fresh.FACTORS[(j + i) % 5]) for i, v in enumerate(seeds[j % len(seeds)])]
+                a = [
+                    fresh.to_f32(v * fresh.FACTORS[(j + i) % 5])
+                    for i, v in enumerate(seeds[j % len(seeds)])
+                ]
             # Draw directly inside each missing scalar interval. Other coordinates vary
             # so fixed/equality boundaries still receive a genuinely new tuple.
             for key, op, bound in branch.conditions:
                 if key.isdecimal():
                     index = int(key)
                     a[index] = fresh.to_f32(bound * (0.731 if op in {"<", "<="} else 1.371))
+            x_tests = [(op, bound) for key, op, bound in branch.conditions if key == "x"]
+            if x_tests:
+                lower = max((bound for op, bound in x_tests if op in {">", ">="}), default=0)
+                upper = min(
+                    (bound for op, bound in x_tests if op in {"<", "<="}), default=max(lower * 4, 1)
+                )
+                x = (lower + upper) / 2
+                a[2] = fresh.to_f32(1 / (x * a[0] * a[1]))
             if branch.name == "zukauskas_row_correction":
                 a = [float(21 + j)]
             proposal = [branch.name, branch.variant, *map(repr, a), *["-"] * (5 - len(a))]
             if not all(branch.contains(proposal, typ) for typ in ("f64", "f32")):
                 continue
-            if any(tuples.key_for(branch.name, typ, branch.variant, a) in retained for typ in ("f64", "f32")):
+            if any(
+                tuples.key_for(branch.name, typ, branch.variant, a) in retained
+                for typ in ("f64", "f32")
+            ):
                 continue
             am = [g.mp.mpf(v) for v in a]
             try:
                 if branch.name == "zukauskas_row_correction":
                     o = g.F.row_correction(f"{branch.variant}/{int(a[0])}")
                 else:
-                    o = fn.o(branch.variant, *am) if fn else fresh.extra_oracle(g.mp, branch.name, branch.variant, am)
+                    o = (
+                        fn.o(branch.variant, *am)
+                        if fn
+                        else fresh.extra_oracle(g.mp, branch.name, branch.variant, am)
+                    )
                 scale = fresh.point_scale(fn, branch.variant, am, o, g.mp) if fn else abs(o)
             except g.F.NoValueError:
                 continue

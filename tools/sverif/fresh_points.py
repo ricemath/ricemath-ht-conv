@@ -573,8 +573,15 @@ def round_once_f32(mp: types.ModuleType, value: object) -> float:
     """Round an 80-digit value directly to nearest-even f32, avoiding double rounding."""
     candidate = to_f32(float(value))
     bits = struct.unpack("I", struct.pack("f", candidate))[0]
-    choices = [struct.unpack("f", struct.pack("I", b))[0] for b in (bits - 1, bits, bits + 1)] if bits else [0.0, struct.unpack("f", struct.pack("I", 1))[0]]
-    return min(choices, key=lambda v: (abs(mp.mpf(v) - value), struct.unpack("I", struct.pack("f", v))[0] % 2))
+    choices = (
+        [struct.unpack("f", struct.pack("I", b))[0] for b in (bits - 1, bits, bits + 1)]
+        if bits
+        else [0.0, struct.unpack("f", struct.pack("I", 1))[0]]
+    )
+    return min(
+        choices,
+        key=lambda v: (abs(mp.mpf(v) - value), struct.unpack("I", struct.pack("f", v))[0] % 2),
+    )
 
 
 def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
@@ -714,9 +721,11 @@ def main() -> None:
     complete = branches.complete_rows(mp, formulas)
     # Exhausted finite branches are independently recomputed in the complete-set table.
     # They are never called fresh and never bypass the guard for fresh rows.
-    finite = [b for b in branches.inventory() if all(
-        branches.exhausted(b, typ, retained) for typ in ("f64", "f32")
-    )]
+    finite = [
+        b
+        for b in branches.inventory()
+        if all(branches.exhausted(b, typ, retained) for typ in ("f64", "f32"))
+    ]
     rows = [r for r in rows if not any(b.contains(r, "f64") for b in finite)]
     branches.augment(rows, g, sys.modules[__name__], retained)
     tuple_tools().ensure_fresh(rows, retained)
