@@ -47,8 +47,6 @@ def row_bound(row):
         return k * eps * scale, f"{k:g} * {eps.hex()} * {scale:.17g}"
     if "bound" in row:
         bound = float(row["bound"])
-        # The existing f32 replay parses its bound as f32; round downward
-        # in the new replay instead, so it cannot exceed the decimal bound.
         return bound, f"absolute {row['bound']}"
     if "liquid_metal" in row["id"]:
         return 16 * eps * abs(o), f"16 * {eps.hex()} * abs(o)"

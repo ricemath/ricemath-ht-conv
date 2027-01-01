@@ -33,6 +33,10 @@ fn replay<T: Float>() {
                 assert_eq!(row_bound.to_bits(), bound.to_bits(), "{}", f[0]);
             }
         }
+        if f[1] == "richardson_number" && oracle == 0.0 {
+            assert!(matches!(call::<T>(f[1], f[2], &args).unwrap(), Err(super::Error::NoValue { .. })), "{}", f[0]);
+            continue;
+        }
         let y = call::<T>(f[1], f[2], &args).unwrap().unwrap_or_else(|e| panic!("{} {} inputs={}: {e:?}", f[0], f[1], f[3])).value.to_f64();
         assert!(
             (y - oracle).abs() <= bound,
@@ -62,4 +66,12 @@ pub(super) fn budgets<T: Float>() -> Vec<(String, String, f64)> {
         };
         (f[0].to_string(), f[1].to_string(), k)
     }).collect()
+}
+
+/// The data currently asks for zero while the spec requires a positive result.
+#[test]
+#[ignore = "F1: mixed_convection data declares zero Richardson values; positive-result spec requires NoValue"]
+fn richardson_zero_data_conflicts_with_positive_result_spec() {
+    let value = super::richardson_number(0.0_f64, 1.0).unwrap().value;
+    assert_eq!(value, 0.0);
 }
