@@ -120,3 +120,8 @@ for _name in _EXPORTS:
     _member = getattr(_impl, _name)
     # A function runs the plain call first; measured inputs are tried only after it refuses.
     globals()[_name] = _member if _name in _CLASSES else _plain_first(_member, _name)
+
+from ._number_forms import FORMS as _NUMBER_FORMS
+from ._number_forms import install as _install_number_forms
+
+_install_number_forms(globals(), _NUMBER_FORMS)

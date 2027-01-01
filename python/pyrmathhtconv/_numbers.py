@@ -1,0 +1,102 @@
+"""Copyright (c) 2026 Kevin J. Rice. Shared number-type dispatch for both native backends."""
+
+import ctypes as ct
+import functools
+import inspect
+import math
+import sys
+from collections.abc import Callable
+from fractions import Fraction
+from typing import Any
+
+
+class Ratio(ct.Structure):
+    """C exact input ratio, passed by value."""
+
+    _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
+
+
+def _checked_float(value: object) -> object:
+    """Convert exact inputs while refusing integer precision loss."""
+    if isinstance(value, bool):
+        message = "bool is not a real number argument"
+        raise TypeError(message)
+    if isinstance(value, int):
+        rounded = float(value)
+        if not math.isfinite(rounded) or int(rounded) != value:
+            message = "integer cannot be represented exactly as a float"
+            raise ValueError(message)
+        return rounded
+    return float(value) if isinstance(value, Fraction) else value
+
+
+def _native_ratio(name: str, values: list[object]) -> object:
+    """Call the C ratio ABI without reducing inputs to floating point first."""
+    from ._errors import check
+    from ._functions import RANGES, Estimate
+    from ._native import LIB, ErrorDetail, NativeEstimate
+
+    ratios = [Fraction(value) for value in values]
+    if any(not -(2**63) <= r.numerator < 2**63 or r.denominator >= 2**63 for r in ratios):
+        message = "ratio numerator and denominator must fit in signed 64 bits"
+        raise OverflowError(message)
+    function = getattr(LIB, "rm_htconv_" + name + "_ratio")
+    function.argtypes = [*([Ratio] * len(values)), ct.POINTER(NativeEstimate), ct.POINTER(ErrorDetail)]
+    function.restype = ct.c_int32
+    result, detail = NativeEstimate(), ErrorDetail()
+    code = function(
+        *[Ratio(r.numerator, r.denominator) for r in ratios], ct.byref(result), ct.byref(detail)
+    )
+    check(code, detail)
+    return Estimate(result.value, RANGES[result.out_of_range])
+
+
+def _factory(
+    name: str, plain: Callable[..., Any], narrow: Callable[..., Any],
+    parameters: tuple[str, ...], real_names: tuple[str, ...], native_ratio: bool,
+    *, single: bool,
+) -> Callable[..., Any]:
+    """Build a signature-preserving number dispatcher for one existing function."""
+    signature = inspect.Signature([inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters])
+
+    @functools.wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        values = [bound.arguments[p] for p in real_names]
+        numpy = sys.modules.get("numpy")
+        float32 = getattr(numpy, "float32", ())
+        all_single = bool(values) and all(isinstance(v, float32) for v in values)
+        if any(isinstance(v, float32) for v in values) and not all_single:
+            message = "numpy.float32 real arguments must all have the same type"
+            raise TypeError(message)
+        converted = [_checked_float(v) for v in values]
+        if single or all_single:
+            for value in converted:
+                if isinstance(value, (float, int)) and math.isfinite(value) and not math.isfinite(ct.c_float(value).value):
+                    message = "value is above the range of f32"
+                    raise ValueError(message)
+        has_exact = any(isinstance(v, (int, Fraction)) for v in values)
+        has_float = any(isinstance(v, float) for v in values)
+        if has_exact and not has_float and not single and native_ratio:
+            return _native_ratio(name, values)
+        bound.arguments.update(zip(real_names, converted, strict=True))
+        function = narrow if single or all_single else plain
+        return function(*bound.args, **bound.kwargs)
+
+    return call
+
+
+def install(namespace: dict[str, Any], forms: dict[str, tuple[str, str, str, bool, str]]) -> None:
+    """Install generated forms around the existing plain and measured dispatch."""
+    from ._functions import FUNCTIONS
+    from ._native import PROTOTYPES
+
+    for name, (f32, _ratio, _integer, native, _example) in forms.items():
+        if name not in FUNCTIONS:
+            continue  # A zero-argument constant has no inputs to dispatch.
+        parameters = FUNCTIONS[name]
+        real_names = tuple(p for p, kind in zip(parameters, PROTOTYPES[name].split(), strict=True) if kind == "f")
+        plain, narrow = namespace[name], namespace[name + "_f32"]
+        namespace[name] = _factory(name, plain, narrow, parameters, real_names, native, single=False)
+        if f32 != "-":
+            namespace[name + "_f32"] = _factory(name, narrow, narrow, parameters, real_names, False, single=True)
