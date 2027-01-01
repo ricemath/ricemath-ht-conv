@@ -11,7 +11,10 @@ macro_rules! rtable {
         pub(crate) fn call_ratio(function: u32, args: &[i64], detail: &mut RmHtconvErrorDetail) -> Result<[f64; 2], i32> {
             match function {
                 $($number => {
-                    let mut pairs = args.chunks_exact(2).map(|p| RmRatio { num: p[0], den: p[1] });
+                    let mut pairs = args.chunks_exact(2).filter_map(|p| match *p {
+                        [num, den] => Some(RmRatio { num, den }),
+                        _ => None,
+                    });
                     if args.len() != 2 * [$(stringify!($a)),+].len() {
                         return Err(bad(detail, "wrong argument count"));
                     }

@@ -17,6 +17,10 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 ROW = re.compile(r'^\s+\((\d+), c"(\w+)", \w+, \w+, \[([^\]]*)\]\),?$', re.MULTILINE)
@@ -31,17 +35,22 @@ def camel(name: str) -> str:
     return head + "".join(word.capitalize() for word in rest)
 
 
-def load_capi_forms() -> object:
+def load_capi_forms() -> ModuleType:
     """Load tools/gen_capi_forms.py, which decides which C functions have a `_ratio` form."""
-    spec = importlib.util.spec_from_file_location("gen_capi_forms", ROOT / "tools/gen_capi_forms.py")
-    assert spec is not None and spec.loader is not None
+    spec = importlib.util.spec_from_file_location(
+        "gen_capi_forms", ROOT / "tools/gen_capi_forms.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["gen_capi_forms"] = module
     spec.loader.exec_module(module)
     return module
 
 
-def plan() -> tuple[list[tuple[str, str, list[str]]], set[str], set[str], list[tuple[str, str]]]:
+def plan() -> tuple[
+    list[tuple[str, str, list[str]]], set[str], set[str], list[tuple[str, str]]
+]:
     """Return the rows (number, name, argument names), the f32 names, the ratio names, the skips."""
     lib = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
     rows = []
@@ -50,14 +59,22 @@ def plan() -> tuple[list[tuple[str, str, list[str]]], set[str], set[str], list[t
         if any(a.split(": ")[1] != "float" for a in args.split(", ")):
             rows[-1] = (number, name, ["!" + a for a in rows[-1][2]])
     f32 = set()
-    for line in (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+    for line in (
+        (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    ):
         cells = line.split("\t")
         if cells[3] != "-":
             f32.add(cells[1])
     capi = load_capi_forms()
-    ratio = {form.name.removeprefix("rm_htconv_") for form in capi.read()[0] if form.ratio}  # type: ignore[attr-defined]
-    why = {name.removeprefix("rm_htconv_"): reason for name, reason in capi.read()[1]}  # type: ignore[attr-defined]
-    skipped = [(name, why.get(name, "the C library has no ratio form for it")) for _n, name, _a in rows if name not in ratio]
+    ratio = {
+        form.name.removeprefix("rm_htconv_") for form in capi.read()[0] if form.ratio
+    }
+    why = {name.removeprefix("rm_htconv_"): reason for name, reason in capi.read()[1]}
+    skipped = [
+        (name, why.get(name, "the C library has no ratio form for it"))
+        for _n, name, _a in rows
+        if name not in ratio
+    ]
     return rows, f32, ratio, skipped
 
 
@@ -74,10 +91,12 @@ def table(rows: list[tuple[str, str, list[str]]], ratio: set[str]) -> str:
 def block(text: str, body: list[str], comment: str) -> str:
     """Replace the lines between the two marker lines of a text."""
     pattern = re.compile(
-        rf"^([ ]*){comment} {BEGIN}[^\n]*\n.*?^[ ]*{comment} {END}$", re.DOTALL | re.MULTILINE
+        rf"^([ ]*){comment} {BEGIN}[^\n]*\n.*?^[ ]*{comment} {END}$",
+        re.DOTALL | re.MULTILINE,
     )
     if not pattern.search(text):
-        raise SystemExit(f"marker lines missing: {comment} {BEGIN}")
+        message = f"marker lines missing: {comment} {BEGIN}"
+        sys.exit(message)
 
     def new(found: re.Match[str]) -> str:
         pad = found.group(1)
@@ -96,9 +115,13 @@ def texts() -> dict[Path, str]:
     f32_members = [member_of[n] for _num, n, _a in rows if n in f32]
     body_js = [
         "/** Members that have the form `NameF32`. */",
-        "const f32Forms = Object.freeze([" + ", ".join(f'"{m}"' for m in f32_members) + "]);",
+        "const f32Forms = Object.freeze(["
+        + ", ".join(f'"{m}"' for m in f32_members)
+        + "]);",
         "/** Members that have the form `NameRatio`. */",
-        "const ratioForms = Object.freeze([" + ", ".join(f'"{member_of[n]}"' for _k, n, _a in rows if n in ratio) + "]);",
+        "const ratioForms = Object.freeze(["
+        + ", ".join(f'"{member_of[n]}"' for _k, n, _a in rows if n in ratio)
+        + "]);",
     ]
     body_dts = []
     for _num, name, args in rows:
@@ -121,8 +144,13 @@ def texts() -> dict[Path, str]:
 def main() -> int:
     """Write or check the files."""
     if sys.argv[1:] == ["--skipped"]:
-        rows, _f32, _ratio, skipped = plan()
-        member_of = {n: m for m, n, _c in MEMBER.findall((ROOT / "wasm/js/htconv.js").read_text(encoding="utf-8"))}
+        _rows, _f32, _ratio, skipped = plan()
+        member_of = {
+            n: m
+            for m, n, _c in MEMBER.findall(
+                (ROOT / "wasm/js/htconv.js").read_text(encoding="utf-8")
+            )
+        }
         for name, why in skipped:
             print(f"{member_of[name]}\t{why}")
         return 0
@@ -130,9 +158,16 @@ def main() -> int:
         sys.exit("usage: python3 -I tools/wasm/gen_number_forms.py [--check|--skipped]")
     files = texts()
     if sys.argv[1:]:
-        stale = [p for p, t in files.items() if not p.is_file() or p.read_text(encoding="utf-8") != t]
+        stale = [
+            p
+            for p, t in files.items()
+            if not p.is_file() or p.read_text(encoding="utf-8") != t
+        ]
         for path in stale:
-            print(f"{path.relative_to(ROOT)}: differs from the generated text", file=sys.stderr)
+            print(
+                f"{path.relative_to(ROOT)}: differs from the generated text",
+                file=sys.stderr,
+            )
         return 1 if stale else 0
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")
