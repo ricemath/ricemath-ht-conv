@@ -1,0 +1,1 @@
+- start: remove .ada_scratch from git; fix ada parens at uncertain.adb:219; check stale doc audit; capi parity; scaled sum fix in fin.rs/tube_bank.rs
