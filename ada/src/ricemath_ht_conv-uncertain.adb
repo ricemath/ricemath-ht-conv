@@ -174,7 +174,7 @@ package body Ricemath_Ht_Conv.Uncertain is
                Ui : constant Real_Type := Sd (Sd'First + I - 1);
                Uj : constant Real_Type := Sd (Sd'First + J - 1);
             begin
-               if Ui /= Zero and then Uj /= Zero then
+               if Ui /= Zero and then Uj /= Zero and then Weight (I, J) /= Zero then
                   Variance :=
                     Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
                   if not Ops.Is_Finite (Variance) then
@@ -216,7 +216,11 @@ package body Ricemath_Ht_Conv.Uncertain is
                   end;
                end loop;
             end loop;
-            Variance := if Scaled > Zero then Scale * Scale * Scaled else Zero;
+            if Scaled > Zero then
+               Variance := Scale * Scale * Scaled;
+            else
+               Variance := Zero;
+            end if;
          end if;
       end if;
       for I in 1 .. N loop
