@@ -47,6 +47,28 @@ pub fn haaland_friction_factor_ratio(
     super::haaland_friction_factor(number::real(re, "re")?, number::real(rel_roughness, "rel_roughness")?)
 }
 
+/// [`swamee_jain_friction_factor`](super::swamee_jain_friction_factor) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+///
+/// # Errors
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+pub fn swamee_jain_friction_factor_ratio(
+    re: impl ExactNumber,
+    rel_roughness: impl ExactNumber,
+) -> Result<Estimate<f64>, Error> {
+    super::swamee_jain_friction_factor(number::real(re, "re")?, number::real(rel_roughness, "rel_roughness")?)
+}
+
+/// [`colebrook_friction_factor`](super::colebrook_friction_factor) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+///
+/// # Errors
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+pub fn colebrook_friction_factor_ratio(
+    re: impl ExactNumber,
+    rel_roughness: impl ExactNumber,
+) -> Result<Estimate<f64>, Error> {
+    super::colebrook_friction_factor(number::real(re, "re")?, number::real(rel_roughness, "rel_roughness")?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,6 +98,20 @@ mod tests {
     fn haaland_friction_factor_forms() {
         assert_eq!(haaland_friction_factor_ratio(100_000_i64, (1, 1_000)), super::super::haaland_friction_factor(100_000.0, 0.001));
         let big = haaland_friction_factor_ratio(9_007_199_254_740_993_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
+    fn swamee_jain_friction_factor_forms() {
+        assert_eq!(swamee_jain_friction_factor_ratio(100_000_i64, (1, 1_000)), super::super::swamee_jain_friction_factor(100_000.0, 0.001));
+        let big = swamee_jain_friction_factor_ratio(9_007_199_254_740_993_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
+    fn colebrook_friction_factor_forms() {
+        assert_eq!(colebrook_friction_factor_ratio(100_000_i64, (1, 1_000)), super::super::colebrook_friction_factor(100_000.0, 0.001));
+        let big = colebrook_friction_factor_ratio(9_007_199_254_740_993_i64, (1, 1_000));
         assert_eq!(big.err(), Some(number::refused("re")));
     }
 }

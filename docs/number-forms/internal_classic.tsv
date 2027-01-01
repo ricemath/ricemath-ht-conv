@@ -1,5 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-sieder_tate_turbulent_nusselt	yes	native	-	rounded	yes		1e5_f64, 1.0, 1.0	?
-colburn_nusselt	yes	native	-	rounded	yes		1e5_f64, 1.0	?
-petukhov_nusselt	yes	native	-	rounded	yes		1e5_f64, 1.0, 0.018	?
-seban_shimazaki_nusselt	yes	native	-	rounded	yes		1000.0_f64	?
+sieder_tate_turbulent_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0, 1.0	
+colburn_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0	
+petukhov_nusselt	yes	native	yes	rounded	yes		1e5_f64, 1.0, 0.018	
+seban_shimazaki_nusselt	yes	native	yes	rounded	yes		1000.0_f64	
+skupinski_nusselt	yes	native	yes	rounded	yes		1000.0_f64	
+lyon_nusselt	yes	native	yes	rounded	yes		1000.0_f64	

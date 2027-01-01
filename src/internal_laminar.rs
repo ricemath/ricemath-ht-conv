@@ -99,7 +99,13 @@ pub fn hausen_nusselt<T: Float>(re: T, pr: T, d_over_l: T) -> Result<Estimate<T>
     let g13 = gz.cbrt();
     let nu =
         T::from_f64(3.66) + (T::from_f64(0.0668) * gz) / (T::ONE + T::from_f64(0.04) * (g13 * g13));
-    Range::new().at_most("re", re, 2300.0).value(if T::MANTISSA_DIGITS == 24 { T::from_f64(hausen_nusselt::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?.value) } else { nu })
+    Range::new()
+        .at_most("re", re, 2300.0)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(hausen_nusselt::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?.value)
+        } else {
+            nu
+        })
 }
 
 /// The mean Sieder-Tate Nusselt number, `1.86 Gz^(1/3) (mu_bulk/mu_wall)^0.14`,
@@ -160,7 +166,19 @@ pub fn sieder_tate_laminar_nusselt<T: Float>(
         .within("pr", pr, 0.48, 16700.0)
         .within("viscosity_ratio", viscosity_ratio, 0.0044, 9.75)
         .at_least("gz", g, 2.0)
-        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(sieder_tate_laminar_nusselt::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64(), viscosity_ratio.to_f64())?.value) } else { nu })
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                sieder_tate_laminar_nusselt::<f64>(
+                    re.to_f64(),
+                    pr.to_f64(),
+                    d_over_l.to_f64(),
+                    viscosity_ratio.to_f64(),
+                )?
+                .value,
+            )
+        } else {
+            nu
+        })
 }
 
 // only a paid standard; closed by the owner's decision of 2026-12-25.
@@ -219,7 +237,14 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
     Range::new()
         .at_most("re", re, 2300.0)
         .within("pr", pr, 0.1, 1000.0)
-        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(vdi_laminar_mean_nusselt_t::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?.value) } else { nu })
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                vdi_laminar_mean_nusselt_t::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?
+                    .value,
+            )
+        } else {
+            nu
+        })
 }
 
 /// Shah mean Nusselt number of laminar thermal entry flow at constant wall temperature.
@@ -232,8 +257,8 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 /// `0.005 < x < 0.03`, and `3.657 + 0.0499 Gz` otherwise.
 /// Pieces have small jumps. Validity: `re <= 2300`, extrapolation flagged as `"re"`.
 /// At `d_over_l = 0`, the fully developed value is `3.657` (`x = infinity`).
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -256,8 +281,327 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 /// # References
 ///
 /// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t](https
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10675 bytes)
+/// - Method inside the function: [docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t).
+/// - Status: not complete: no source with a locator was read.
+pub fn shah_entry_mean_nusselt_t<T: Float>(
+    re: T,
+    pr: T,
+    d_over_l: T,
+) -> Result<Estimate<T>, Error> {
+    check_input("re", re, false)?;
+    check_input("pr", pr, false)?;
+    check_input("d_over_l", d_over_l, true)?;
+    let gz = (re * pr) * d_over_l;
+    let x = T::ONE / gz;
+    let c = T::from_f64;
+    let nu = if x <= c(0.005) {
+        c(1.615) * gz.cbrt() - c(0.7)
+    } else if x < c(0.03) {
+        c(1.615) * gz.cbrt() - c(0.2)
+    } else {
+        c(3.657) + c(0.0499) * gz
+    };
+    Range::new()
+        .at_most("re", re, 2300.0)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                shah_entry_mean_nusselt_t::<f64>(re.to_f64(), pr.to_f64(), d_over_l.to_f64())?
+                    .value,
+            )
+        } else {
+            nu
+        })
+}
+
+/// Fully developed laminar rectangular duct Nusselt number using the Shah-London T form.
+///
+/// # Usage
+///
+/// Use for fully developed laminar flow in a rectangular duct at constant wall temperature.
+/// `aspect` is the short side over the long side, finite and in `[0, 1]`. `Nu = h D / k` uses
+/// the hydraulic diameter of the duct.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite `aspect`, or `aspect` outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_t;
+/// let nu = shah_london_rectangular_nusselt_t(1.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_london_rectangular_nusselt_h1`]: the constant-heat-flux form.
+/// - [`rectangular_hydraulic_diameter`]: the length scale for `Nu` and `Re`.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_t](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_t).
+/// - Status: not complete: no source with a locator was read.
+pub fn shah_london_rectangular_nusselt_t<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
+    check_input("aspect", aspect, true)?;
+    if aspect > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "aspect",
+            reason: "must be at most 1",
+        });
+    }
+    let a = aspect;
+    let poly = T::from_f64(-0.548);
+    let poly = T::from_f64(2.702) + a * poly;
+    let poly = T::from_f64(-5.119) + a * poly;
+    let poly = T::from_f64(4.970) + a * poly;
+    let poly = T::from_f64(-2.610) + a * poly;
+    let nu = T::from_f64(7.541) * (T::ONE + a * poly);
+    Range::new().value(if T::MANTISSA_DIGITS == 24 {
+        T::from_f64(shah_london_rectangular_nusselt_t::<f64>(aspect.to_f64())?.value)
+    } else {
+        nu
+    })
+}
+
+/// Fully developed laminar rectangular duct Nusselt number using the Shah-London H1 form.
+///
+/// # Usage
+///
+/// Use for fully developed laminar flow in a rectangular duct with constant axial heat flux and
+/// constant peripheral wall temperature. `aspect` is the short side over the long side, finite
+/// and in `[0, 1]`. `Nu = h D / k` uses the hydraulic diameter of the duct.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite `aspect`, or `aspect` outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::shah_london_rectangular_nusselt_h1;
+/// let nu = shah_london_rectangular_nusselt_h1(1.0_f64).unwrap();
+/// assert!(nu.in_range());
+/// assert!(nu.value > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_london_rectangular_nusselt_t`]: the constant-wall-temperature form.
+/// - [`rectangular_hydraulic_diameter`]: the length scale for `Nu` and `Re`.
+/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
+///
+/// # References
+///
+/// - Lienhard and Lienhard (2024), missing (not read).
+/// - Method inside the function: [docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_h1](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#shah_london_rectangular_nusselt_h1).
+/// - Status: not complete: no source with a locator was read.
+pub fn shah_london_rectangular_nusselt_h1<T: Float>(aspect: T) -> Result<Estimate<T>, Error> {
+    check_input("aspect", aspect, true)?;
+    if aspect > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "aspect",
+            reason: "must be at most 1",
+        });
+    }
+    let a = aspect;
+    let poly = T::from_f64(-0.1861);
+    let poly = T::from_f64(1.0578) + a * poly;
+    let poly = T::from_f64(-2.4765) + a * poly;
+    let poly = T::from_f64(3.0853) + a * poly;
+    let poly = T::from_f64(-2.0421) + a * poly;
+    let nu = T::from_f64(8.235) * (T::ONE + a * poly);
+    Range::new().value(if T::MANTISSA_DIGITS == 24 {
+        T::from_f64(shah_london_rectangular_nusselt_h1::<f64>(aspect.to_f64())?.value)
+    } else {
+        nu
+    })
+}
+
+/// Hydraulic diameter of a rectangular duct, `2 width height / (width + height)`.
+///
+/// # Usage
+///
+/// Use to get the length scale for `Re` and `Nu = h D / k` in a rectangular duct. `width` and
+/// `height` are finite and greater than 0, in the same length unit; the result has that unit.
+/// The order of `width` and `height` does not matter.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for non-finite or nonpositive `width` or `height`;
+/// [`Error::NoValue`] when the result is not finite and positive.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_ht_conv::internal_laminar::rectangular_hydraulic_diameter;
+/// // A square duct has a hydraulic diameter equal to its side.
+/// let d = rectangular_hydraulic_diameter(2.0_f64, 2.0).unwrap();
+/// assert!((d - 2.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_london_rectangular_nusselt_t`]: fully developed Nusselt number at constant wall
+///   temperature.
+/// - [`shah_london_rectangular_nusselt_h1`]: fully developed Nusselt number at constant heat flux.
+/// - Reading aid, not a source: [hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter) on English Wikipedia.
+///
+/// # References
+///
+/// - Method inside the function: [docs/methods/internal_laminar.md#rectangular_hydraulic_diameter](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_laminar.md#rectangular_hydraulic_diameter).
+/// - Status: complete.
+pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
+    check_input("width", width, false)?;
+    check_input("height", height, false)?;
+    let value = (T::TWO * width * height) / (width + height);
+    if value.is_finite() && value > T::ZERO {
+        Ok(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(rectangular_hydraulic_diameter::<f64>(
+                width.to_f64(),
+                height.to_f64(),
+            )?)
+        } else {
+            value
+        })
+    } else {
+        Err(Error::NoValue {
+            reason: "hydraulic diameter is not finite and positive",
+        })
+    }
+}
+
+uncertain_smooth!(
+    hausen_nusselt_u,
+    hausen_nusselt_propagate,
+    hausen_nusselt,
+    3,
+    [re, pr, d_over_l]
+);
+uncertain_smooth!(
+    sieder_tate_laminar_nusselt_u,
+    sieder_tate_laminar_nusselt_propagate,
+    sieder_tate_laminar_nusselt,
+    4,
+    [re, pr, d_over_l, viscosity_ratio]
+);
+uncertain_smooth!(
+    vdi_laminar_mean_nusselt_t_u,
+    vdi_laminar_mean_nusselt_t_propagate,
+    vdi_laminar_mean_nusselt_t,
+    3,
+    [re, pr, d_over_l]
+);
+uncertain_smooth!(
+    shah_london_rectangular_nusselt_t_u,
+    shah_london_rectangular_nusselt_t_propagate,
+    shah_london_rectangular_nusselt_t,
+    1,
+    [aspect]
+);
+uncertain_smooth!(
+    shah_london_rectangular_nusselt_h1_u,
+    shah_london_rectangular_nusselt_h1_propagate,
+    shah_london_rectangular_nusselt_h1,
+    1,
+    [aspect]
+);
+
+/// The hydraulic diameter as an `Estimate`, so that the shared engine can run it.
+fn rectangular_hydraulic_diameter_estimate<T: Float>(
+    width: T,
+    height: T,
+) -> Result<Estimate<T>, Error> {
+    rectangular_hydraulic_diameter(width, height).map(|value| Estimate {
+        value,
+        out_of_range: None,
+    })
+}
+uncertain_smooth!(
+    rectangular_hydraulic_diameter_u,
+    rectangular_hydraulic_diameter_propagate,
+    rectangular_hydraulic_diameter_estimate,
+    2,
+    [width, height]
+);
+
+/// One of the three forms of the Shah entry correlation as a function of `gz`.
+fn shah_branch<T: Float>(gz: T, branch: usize) -> T {
+    let c = T::from_f64;
+    match branch {
+        0 => c(1.615) * gz.cbrt() - c(0.7),
+        1 => c(1.615) * gz.cbrt() - c(0.2),
+        _ => c(3.657) + c(0.0499) * gz,
+    }
+}
+
+/// The seams of `shah_entry_mean_nusselt_t` are at `gz = 200` and `gz = 1/0.03`, both jumps
+/// (the step is 0.5 and 0.32). The standard deviation of `gz` decides whether a seam is near.
+/// Every branch that a near seam joins gets its full gradient, and the step is the largest
+/// step across a near seam.
+fn shah_entry_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
+    let d = seed(x);
+    let gz = (d[0] * d[1]) * d[2];
+    let sd = {
+        let mut s = 0.0;
+        for (gi, row) in gz.g.iter().zip(cov.iter()) {
+            for (gj, cij) in gz.g.iter().zip(row.iter()) {
+                if gi.is_finite() && gj.is_finite() {
+                    s += gi * gj * cij;
+                }
+            }
+        }
+        libm::sqrt(s.max(0.0))
+    };
+    let seams = [(200.0, 0, 1), (1.0 / 0.03, 1, 2)];
+    let own = if 1.0 / gz.v <= 0.005 {
+        0
+    } else if 1.0 / gz.v < 0.03 {
+        1
+    } else {
+        2
+    };
+    let mut used = [false; 3];
+    if let Some(u) = used.get_mut(own) {
+        *u = true;
+    }
+    let mut an = Analysis::empty();
+    an.push(shah_branch(gz, own).g);
+    for (at, lo, hi) in seams {
+        if near(gz.v, at, sd) {
+            for b in [lo, hi] {
+                if let Some(u) = used.get_mut(b) {
+                    if !*u {
+                        *u = true;
+                        an.push(shah_branch(gz, b).g);
+                    }
+                }
+            }
+            let step = libm::fabs(shah_branch(at, lo) - shah_branch(at, hi));
+            an.step = an.step.max(step);
+            an.seam = Some("d_over_l");
+        }
+    }
+    an
+}
+
+uncertain_fn!(
+    shah_entry_mean_nusselt_t_u,
+    shah_entry_mean_nusselt_t_propagate,
+    shah_entry_mean_nusselt_t,
+    3,
+    [re, pr, d_over_l],
+    |x, c| Ok(shah_entry_analysis(x, c))
+);
 
 #[rustfmt::skip]
 #[path = "generated/internal_laminar.rs"]

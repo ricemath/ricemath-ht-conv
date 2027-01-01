@@ -18,6 +18,18 @@ pub fn zukauskas_tube_bank_nusselt_ratio(
     super::zukauskas_tube_bank_nusselt(layout, number::real(re, "re")?, number::real(pr, "pr")?, number::real(pr_wall, "pr_wall")?, number::real(st_over_sl, "st_over_sl")?)
 }
 
+/// [`tube_bank_max_velocity_ratio`](super::tube_bank_max_velocity_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+///
+/// # Errors
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+pub fn tube_bank_max_velocity_ratio_ratio(
+    layout: TubeLayout,
+    st_over_d: impl ExactNumber,
+    longitudinal_pitch: impl ExactNumber,
+) -> Result<Estimate<f64>, Error> {
+    super::tube_bank_max_velocity_ratio(layout, number::real(st_over_d, "st_over_d")?, number::real(longitudinal_pitch, "longitudinal_pitch")?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -27,5 +39,12 @@ mod tests {
         assert_eq!(zukauskas_tube_bank_nusselt_ratio(TubeLayout::Aligned, 10_000_i64, (7, 10), (7, 10), 1_i64), super::super::zukauskas_tube_bank_nusselt(TubeLayout::Aligned, 10_000.0, 0.7, 0.7, 1.0));
         let big = zukauskas_tube_bank_nusselt_ratio(TubeLayout::Aligned, 9_007_199_254_740_993_i64, (7, 10), (7, 10), 1_i64);
         assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
+    fn tube_bank_max_velocity_ratio_forms() {
+        assert_eq!(tube_bank_max_velocity_ratio_ratio(TubeLayout::Aligned, 2_i64, 2_i64), super::super::tube_bank_max_velocity_ratio(TubeLayout::Aligned, 2.0, 2.0));
+        let big = tube_bank_max_velocity_ratio_ratio(TubeLayout::Aligned, 9_007_199_254_740_993_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("st_over_d")));
     }
 }

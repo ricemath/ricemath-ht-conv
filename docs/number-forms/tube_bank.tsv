@@ -1,3 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-zukauskas_tube_bank_nusselt	yes	native	-	rounded	yes		TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0	?
+zukauskas_tube_bank_nusselt	yes	native	yes	rounded	yes		TubeLayout::Aligned, 1e4_f64, 0.7, 0.7, 1.0	
 zukauskas_row_correction	yes	native	-	-	-			no real parameter
+tube_bank_max_velocity_ratio	yes	native	yes	rounded	yes		TubeLayout::Aligned, 2.0_f64, 2.0	
