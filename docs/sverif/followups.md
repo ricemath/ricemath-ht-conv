@@ -76,6 +76,12 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   Generic bounds and callback names are excluded from the signature argument list,
   as proved by `generic_bounds_and_callback_names_are_not_arguments`. The nine phase-change
   uncertainty wrappers name their measured arguments and print computed outputs.
+  The nine merged `_propagate` wrappers also name `values`, `std_devs` and `correlation`,
+  inherit the plain argument units/domains, and print their computed outputs.
+  `phase_change_propagation_audit_records_full_gradient_arithmetic` distinguishes
+  their forward-differentiation and analytic full-gradient contracts.
+  Warnings-as-errors `cargo doc --offline --locked -j 2 --no-deps
+  -p ricemath-ht-conv` passes with `RUSTDOCFLAGS='-D warnings'`; SI unit brackets are quoted.
   `phase_change_uncertainty_audit_distinguishes_slope_methods` verifies that the inventory
   distinguishes their six numerical-slope and three analytic-slope arithmetic contracts.
   Existing citation
@@ -88,7 +94,12 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   All 23 TSV data files retain every noncomment line compared with the assigned base.
   Metadata-only migration retains historical dependency versions for ht-dependent files.
   D7.5/D7.8 gate steps are named in `dod.md`; `tools/gate.d/45-document-audit.sh`
-  enforces permitted core dependencies. Feature-mode/platform execution remains merge work.
+  enforces permitted core dependencies. Its failure propagation is repaired with `set -eu`:
+  `core_dependency_policy_failure_cannot_be_hidden_by_inventory_success` rejects an
+  unapproved manifest even when the inventory command would succeed. Focused
+  `mw-test --full tests/check_fn_docs.rs tests/doc_examples.rs tests/phase_change_uncertain.rs
+  tests/sverif_pairs.rs` passes with default features and with `--no-default-features`.
+  Full-gate/platform execution remains merge work.
 
 ## F1: permitted-evidence limits (grade B)
 
