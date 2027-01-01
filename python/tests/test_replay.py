@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Copyright (c) 2026 Kevin J. Rice. Replay native fixture results through Python."""
 
+import inspect
 import os
 import struct
 from dataclasses import dataclass
@@ -212,7 +213,7 @@ def test_pyo3_module_in_use_when_required() -> None:
     require(native.__name__ == "pyrmathhtconv._native_pyo3", f"module in use is {native.__name__}")
     require(
         all(
-            getattr(getattr(ht, name), "__wrapped__", getattr(ht, name)) is getattr(native, name)
+            inspect.unwrap(getattr(ht, name)) is getattr(native, name)
             for name in vars(ht)["__all__"]
             if hasattr(native, name)
         ),
