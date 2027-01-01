@@ -49,7 +49,22 @@ fn allowed(body: &str, expression: &str, rhs: &str) -> bool {
     used.split(',').next().unwrap() == rhs
 }
 
-fn explicit_bounds(path: &str, text: &str) -> bool {
+fn explicit_bounds(path: &str, text: &str, validation: &str) -> bool {
+    let declarations: &[&str] = match path {
+        "tests/heat_flux_plate.rs" => &["8 eps", "2.5 percent"],
+        "tests/rough_friction.rs" => &["5 percent", "3 percent"],
+        "tests/shah_entry_mean.rs" => &["5 percent"],
+        "tests/cylinder_more.rs" | "tests/natural_cylinders.rs" | "tests/liquid_metal.rs" => {
+            &["1e-5"]
+        }
+        _ => &[],
+    };
+    if !declarations
+        .iter()
+        .all(|declaration| validation.contains(declaration))
+    {
+        return false;
+    }
     let rules: &[(&str, &str)] = match path {
         "tests/heat_flux_plate.rs" => &[
             ("(q/t-0.453/0.332).abs()", "<=8.0*eps*(0.453/0.332)"),
@@ -140,7 +155,7 @@ pub(super) fn check() {
         for test in test_paths {
             let text = std::fs::read_to_string(root.join(test)).unwrap();
             assert!(
-                explicit_bounds(test, &text),
+                explicit_bounds(test, &text, validation),
                 "{test}: widened or missing explicit bound"
             );
         }
@@ -165,9 +180,21 @@ pub(super) fn negative_controls() {
     ] {
         let text =
             std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap();
-        assert!(explicit_bounds(path, &text));
+        let validation = SPEC_VALIDATION
+            .split("\n@@ ")
+            .find(|section| {
+                section
+                    .lines()
+                    .any(|line| line.trim() == format!("test: {path}"))
+            })
+            .unwrap();
+        assert!(explicit_bounds(path, &text, validation));
         assert!(
-            !explicit_bounds(path, &text.replace(original, widened)),
+            !explicit_bounds(path, &text, &validation.replace("percent", "unknown"))
+                || !validation.contains("percent")
+        );
+        assert!(
+            !explicit_bounds(path, &text.replace(original, widened), validation),
             "{path}"
         );
     }
