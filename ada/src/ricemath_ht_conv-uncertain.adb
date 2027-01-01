@@ -175,12 +175,10 @@ package body Ricemath_Ht_Conv.Uncertain is
                Ui : constant Real_Type := Sd (Sd'First + I - 1);
                Uj : constant Real_Type := Sd (Sd'First + J - 1);
             begin
-               if Ui /= Zero and then Uj /= Zero then
-                  Variance :=
-                    Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
-                  if not Ops.Is_Finite (Variance) then
-                     Overflow := True;
-                  end if;
+               Variance :=
+                 Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
+               if not Ops.Is_Finite (Variance) then
+                  Overflow := True;
                end if;
             end;
          end loop;
@@ -238,10 +236,12 @@ package body Ricemath_Ht_Conv.Uncertain is
                   0,
                   0,
                   No_Result ("uncertainty sum is not finite"));
-            elsif Scaled > Zero then
-               Spread := Scale * Ops.Sqrt (Scaled);
             else
-               Spread := Zero;
+               if Scaled > Zero then
+                  Spread := Scale * Ops.Sqrt (Scaled);
+               else
+                  Spread := Zero;
+               end if;
             end if;
          end if;
       end if;
