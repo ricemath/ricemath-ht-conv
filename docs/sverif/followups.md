@@ -36,11 +36,16 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 - Repaired the repository-local D6 argument/property/example/arithmetic inventory:
   `tests/check_fn_docs.rs` rejects missing argument names and specified property locations;
   `docs/sverif/function-audit.md` records each declared, generated and macro numerical form.
-  `tests/doc_examples.rs` and the gate's rustdoc tests execute examples. Existing citation
+  `document_inventory_and_printed_examples_are_current` rejects missing example output;
+  `documented_examples_compile_and_run` and `tests/doc_examples.rs` execute examples.
+  Generic bounds and callback names are excluded from the signature argument list,
+  as proved by `generic_bounds_and_callback_names_are_not_arguments`. Existing citation
   locators are retained only as already recorded; external accuracy remains limited below.
 - Repaired D7.1/D7.9 generator/header/route audits: `tools/check_fixtures.py` validates
-  every extension TSV header; `rejects_removed_generator_and_each_metadata_field` proves
-  rejection; `spec_validation_routes_name_existing_tests` reads every spec at run time.
+  every extension and main-fixture TSV header;
+  `rejects_removed_generator_and_each_metadata_field`,
+  `every_new_family_rejects_a_removed_generator_line` and
+  `main_fixture_metadata_is_checked_too` prove rejection; `spec_validation_routes_name_existing_tests` reads every spec at run time.
   All 23 TSV data files retain every noncomment line compared with the assigned base.
   Metadata-only migration retains historical dependency versions for ht-dependent files.
   D7.5/D7.8 gate steps are named in `dod.md`; `tools/gate.d/45-document-audit.sh`

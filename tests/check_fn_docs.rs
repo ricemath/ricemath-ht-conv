@@ -455,7 +455,11 @@ fn main_fixture_metadata_is_checked_too() {
             .unwrap()
     };
     let out = run();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     for (field, replacement) in [
         ("gen_fixtures.py 1.0", "gen_fixtures.py unknown"),
         ("mpmath 1.4.1", "mpmath unknown"),
@@ -479,8 +483,11 @@ fn every_new_family_rejects_a_removed_generator_line() {
         "tests/data/uncertain_reference.tsv",
     ] {
         let original = std::fs::read_to_string(root.join(relative)).unwrap();
-        let copy = Path::new(env!("CARGO_TARGET_TMPDIR"))
-            .join(format!("removed-{}-{}", std::process::id(), relative.replace('/', "-")));
+        let copy = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+            "removed-{}-{}",
+            std::process::id(),
+            relative.replace('/', "-")
+        ));
         std::fs::write(&copy, original.split_once('\n').unwrap().1).unwrap();
         let out = Command::new("python3")
             .arg("-I")
@@ -488,9 +495,15 @@ fn every_new_family_rejects_a_removed_generator_line() {
             .arg(&copy)
             .output()
             .unwrap();
-        assert!(!out.status.success(), "accepted {relative} without its generator");
+        assert!(
+            !out.status.success(),
+            "accepted {relative} without its generator"
+        );
         let error = String::from_utf8_lossy(&out.stderr);
-        assert!(error.contains(copy.file_name().unwrap().to_str().unwrap()), "{error}");
+        assert!(
+            error.contains(copy.file_name().unwrap().to_str().unwrap()),
+            "{error}"
+        );
         assert!(error.contains("header missing generator"), "{error}");
     }
 }
@@ -504,5 +517,9 @@ fn document_inventory_and_printed_examples_are_current() {
         .arg("--check")
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
