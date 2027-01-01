@@ -263,12 +263,12 @@ pub fn zukauskas_row_correction<T: Float>(
     };
     Range::new().value(
         if T::MANTISSA_DIGITS == 24
-            && (row_factor(rows, table)).is_finite()
-            && (row_factor(rows, table)) > T::ZERO
+            && (row_factor::<T>(rows, table)).is_finite()
+            && (row_factor::<T>(rows, table)) > T::ZERO
         {
             T::from_f64(zukauskas_row_correction::<f64>(layout, rows)?.value)
         } else {
-            row_factor(rows, table)
+            row_factor::<T>(rows, table)
         },
     )
 }
