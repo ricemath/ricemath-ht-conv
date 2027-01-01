@@ -1,0 +1,2 @@
+- Add a generated direct-Rust bit/error/flag corpus and C, Go, and cgo consumers, source/header inventories, and missing-function mutations; retain strict pure-Go counterexamples under F1.
+- Go unavailable-slope errors now report `no finite single slope with respect to an input`, matching Rust, instead of appending a specific input name. Value bits are unchanged by this detail repair.

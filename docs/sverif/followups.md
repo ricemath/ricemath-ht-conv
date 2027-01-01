@@ -25,11 +25,17 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   permitted bound for every new assertion. Do not widen tolerances to obtain a pass.
 - Complete typed C prototype/ABI verification for D5.1/D5.6. The passing inventory checks
   names, counts, version and kind constants; it does not compile every header signature.
-- Add complete identical-input bit/error/flag parity for all present C, wasm, pure-Go,
-  cgo, ctypes and pyo3 surfaces, plus batch and uncertainty where offered (D5.1-D5.16).
-  Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
-  error tests also pass, without establishing its full numerical parity. The wasm phase-change
-  surface omits the zero-argument constant; retain that explicit surface exclusion.
+- D5.1-D5.16 C/Go/cgo parity infrastructure repaired in part: the shared direct-Rust
+  corpus and C consumer pass `mw-test capi/tests/parity.rs --full -p
+  ricemath-ht-conv-capi`; offered cgo functions pass `go test -C go -p 2 -tags
+  ricemath_capi -run TestRust -count=1 ./cgo`. Missing-function mutations pass in
+  C, pure Go, and cgo. Go unavailable-slope reason text is repaired, proved by
+  `TestRustUnavailableDetail` (failing first). F1 numerical/error/flag parity remains
+  open for pure Go: the strict `go/cmd/rust-parity` command exits 1; inputs, both
+  bit patterns, causes, and remaining coverage limits are in [parity.md](parity.md).
+  Surface exclusions are in [parity-surfaces.md](parity-surfaces.md). wasm, ctypes,
+  pyo3, complete gradients and exhaustive reachable-error coverage remain open.
+  The wasm zero-argument-constant exclusion remains; no other finding is changed.
 - Complete the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32), and
   batch reversal/position requirements (D4.31).
