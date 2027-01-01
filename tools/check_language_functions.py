@@ -103,6 +103,9 @@ def names(root: Path, language: str) -> set[str]:
     folder = root / language
     for path in folder.rglob("*"):
         name = str(path.relative_to(folder))
+        # This table retains native C exports; it declares no Python wrappers.
+        if language == "python" and name == "pyo3/src/keep.rs":
+            continue
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
         for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
