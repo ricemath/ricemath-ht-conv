@@ -5,29 +5,53 @@ The Rust executable links the core rlib, never the C wrapper. Inputs are perturb
 fresh points; all fixture tuples are excluded for successful scalar results.
 """
 
+import asyncio
 import importlib.util
 import json
 import pathlib
 import re
 import struct
-import subprocess
+import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated"
 
 
-def load(name, path):
+async def process(args: list[str]) -> tuple[int, str, str]:
+    """Execute a fixed argument vector without a shell."""
+    child = await asyncio.create_subprocess_exec(
+        *args, cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    out, err = await child.communicate()
+    return child.returncode, out.decode(), err.decode()
+
+
+def run(args: list[str]) -> str:
+    """Return checked stdout and forward build diagnostics."""
+    code, out, err = asyncio.run(process(args))
+    sys.stderr.write(err)
+    if code:
+        msg = f"command failed ({code}): {args[0]}"
+        raise RuntimeError(msg)
+    return out
+
+
+def load(name: str, path: str) -> types.ModuleType:
+    """Load a repository generator without reading external code."""
     spec = importlib.util.spec_from_file_location(name, ROOT / path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def camel(name):
+def camel(name: str) -> str:
+    """Map a Rust export name to the Go spelling."""
     return "".join(w.capitalize() for w in name.split("_"))
 
 
-def exports():
+def exports() -> tuple[list[dict], list[dict]]:
+    """Read the core paths and argument shapes from C export declarations."""
     gen = load("capi_uncertain", "tools/gen_capi_uncertain.py")
     rows = []
     for line in (ROOT / "capi/src/lib.rs").read_text().splitlines():
@@ -45,7 +69,8 @@ def exports():
     return rows, gen.parse()
 
 
-def inputs(rows):
+def inputs(rows: list[dict]) -> str:
+    """Perturb fresh seeds and add argument-domain probes."""
     seeds = {}
     for line in (OUT / "fresh_points.tsv").read_text().splitlines()[2:]:
         f = line.split("\t")
@@ -107,13 +132,7 @@ def inputs(rows):
             cases.append(a)
         base = cases[0]
         assert len(base) == len(names), (name, names, base)
-        for i, n in enumerate(names):
-            if n in ("layout", "heat_flow", "assisting", "rows"):
-                continue
-            for bad in (float("nan"), -1.0, 0.0, 1e300, 1e-300):
-                a = base.copy()
-                a[i] = bad
-                cases.append(a)
+        invalid_cases(names, base, cases)
         text.append(
             name
             + "\t"
@@ -125,129 +144,157 @@ def inputs(rows):
     return "\n".join(text) + "\n"
 
 
-def dispatch(rows, uncertain):
+def invalid_cases(
+    names: list[str], base: list[float], cases: list[list[float]]
+) -> None:
+    """Probe each real argument without undefined C integer conversions."""
+    for i, n in enumerate(names):
+        if n in ("layout", "heat_flow", "assisting", "rows"):
+            continue
+        for bad in (float("nan"), -1.0, 0.0, 1e300, 1e-300):
+            a = base.copy()
+            a[i] = bad
+            cases.append(a)
+
+
+def dispatch(
+    rows: list[dict], uncertain: list[dict]
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Build typed dispatch for each available surface."""
     rust, c, registry, cgo = [], [], [], []
-    {re.sub("_", "", r["name"]).lower(): r for r in rows}
     for r in rows:
-        name, names, core = r["name"], r["names"], r["core"]
-        args = []
-        for i, n in enumerate(names):
-            x = f"a[{i}]"
-            if n == "layout":
-                x = f"if {x} == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}"
-            elif n == "heat_flow":
-                x = f"if {x} == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}"
-            elif n == "assisting":
-                x += " != 0.0"
-            elif n == "rows":
-                x += " as u32"
-            else:
-                x += " as T"
-            args.append(x)
-        # Generate separate concrete matches; no generic numeric casts are needed.
-        expr = f"{core}::<T>(" + ", ".join(args) + ")"
-        if r["shape"] == "sat":
-            sat = "Saturation { liquid_density:a[0] as T, vapour_density:a[1] as T, liquid_viscosity:a[2] as T, liquid_conductivity:a[3] as T, liquid_heat_capacity:a[4] as T, latent_heat:a[5] as T, surface_tension:a[6] as T }"
-            expr = f"{core}(&{sat}, " + ", ".join(args[7:]) + ")"
-        if name in (
-            "unheated_start_laminar_factor",
-            "unheated_start_turbulent_factor",
-            "rectangular_hydraulic_diameter",
-        ):
-            expr += ".map(|value| Estimate { value, out_of_range:None })"
-        rust.append(f'"{name}" => scalar({expr}),')
-        for width, ct in ((64, "double"), (32, "float")):
-            suffix = "" if width == 64 else "_f32"
-            ca = [
-                f"({'int32_t' if n in ('layout', 'heat_flow', 'assisting') else 'uint32_t' if n == 'rows' else ct})a[{i}]"
-                for i, n in enumerate(names)
-            ]
-            c.append(
-                f'if (!strcmp(name, "{name}") && width == {width}) {{ rm_htconv_estimate{suffix} e = {{0,0}}; code = rm_htconv_{name}{suffix}('
-                + ",".join(ca + ["&e", "&d"])
-                + f"); value = bits{width}(e.value); flag = e.out_of_range; }}"
-            )
-        go_name = camel(name)
-        files = list((ROOT / "go").glob("*.go"))
-        if any(
-            re.search(r"func " + go_name + r"\[", p.read_text())
-            for p in files
-            if not p.name.endswith("_test.go")
-        ):
-            registry.append(f'"{name}": {{{go_name}[float64], {go_name}[float32]}},')
-        if f"func {go_name}(" in (ROOT / "go/cgo/htconvcgo.go").read_text():
-            cgo.append(f'"{name}": {{{go_name}, {go_name}F32}},')
+        scalar_dispatch(r, rust, c, registry, cgo)
     for r in uncertain:
-        name, module, names = r["name"], r["module"], r["reals"]
-        n = len(names)
-        row = next(row for row in rows if row["name"] == name)
-        indices = [row["names"].index(arg) for arg in names]
-        r["pre"] + r["post"]
-
-        def choice(arg):
-            pos = row["names"].index(arg)
-            if arg == "layout":
-                return f"if a[{pos}] == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}"
-            if arg == "heat_flow":
-                return f"if a[{pos}] == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}"
-            return f"a[{pos}] != 0.0"
-
-        for form in ("u", "propagate"):
-            full = name + "_" + form
-            vals = ",".join(f"a[{i}] as T" for i in indices)
-            sds = ",".join("0.000001 as T" for i in indices)
-            if form == "u":
-                realargs = [
-                    f"Measured::new(a[{i}] as T, 0.000001 as T).unwrap()"
-                    for i in indices
-                ]
-            else:
-                realargs = [f"&[{vals}]", f"&[{sds}]", "None"]
-            args = (
-                [choice(arg) for arg in r["pre"]]
-                + realargs
-                + [choice(arg) for arg in r["post"]]
-            )
-            expr = f"ricemath_ht_conv::{module}::{full}(" + ",".join(args) + ")"
-            if form == "propagate":
-                expr += ".map(|p| p.output)"
-            rust.append(f'"{full}" => uncertain({expr}),')
-            go_name = camel(name) + ("U" if form == "u" else "Propagate")
-            registry.append(f'"{full}": {{{go_name}[float64], {go_name}[float32]}},')
-            for width, ct, tag in ((64, "double", ""), (32, "float", "_f32")):
-                pre = [f"(int32_t)a[{row['names'].index(arg)}]" for arg in r["pre"]]
-                post = [f"(int32_t)a[{row['names'].index(arg)}]" for arg in r["post"]]
-                setup = (
-                    f"{ct} x[{n}] = {{"
-                    + ",".join(f"({ct})a[{i}]" for i in indices)
-                    + f"}}, sd[{n}] = {{"
-                    + ",".join(f"({ct})0.000001" for i in indices)
-                    + "};"
-                )
-                if form == "u":
-                    setup += f" rm_measured{tag} m[{n}]; for (int j=0;j<{n};++j) {{ m[j].value=x[j]; m[j].std_dev=sd[j]; }} rm_measured_out{tag} e = {{0}};"
-                    ca = pre + [f"&m[{i}]" for i in range(n)] + post + ["&e", "&d"]
-                    tail = f"value=bits{width}(e.value); sd_bits=bits{width}(e.std_dev); note=e.note;"
-                else:
-                    setup += f" {ct} v=0, u=0; int32_t z=0;"
-                    ca = (
-                        pre
-                        + ["x", "sd", "NULL", "&v", "&u", "&z", "NULL"]
-                        + post
-                        + ["&d"]
-                    )
-                    tail = f"value=bits{width}(v); sd_bits=bits{width}(u); note=z;"
-                c.append(
-                    f'if (!strcmp(name,"{full}") && width=={width}) {{ {setup} code=rm_ht_conv_{name}{tag}_{form}('
-                    + ",".join(ca)
-                    + "); "
-                    + tail
-                    + " }"
-                )
+        uncertain_dispatch(r, rows, rust, c, registry)
     return rust, c, registry, cgo
 
 
-def main():
+def scalar_dispatch(
+    r: dict, rust: list[str], c: list[str], registry: list[str], cgo: list[str]
+) -> None:
+    """Build scalar match arms and the typed foreign call."""
+    name, names, core = r["name"], r["names"], r["core"]
+    args = []
+    for i, n in enumerate(names):
+        x = f"a[{i}]"
+        if n == "layout":
+            x = f"if {x} == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}"
+        elif n == "heat_flow":
+            x = f"if {x} == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}"
+        elif n == "assisting":
+            x += " != 0.0"
+        elif n == "rows":
+            x += " as u32"
+        else:
+            x += " as T"
+        args.append(x)
+    # Generate separate concrete matches; no generic numeric casts are needed.
+    expr = f"{core}::<T>(" + ", ".join(args) + ")"
+    if r["shape"] == "sat":
+        sat = (
+            "Saturation { liquid_density:a[0] as T, vapour_density:a[1] as T, "
+            "liquid_viscosity:a[2] as T, liquid_conductivity:a[3] as T, liquid"
+            "_heat_capacity:a[4] as T, latent_heat:a[5] as T, surface_tension:"
+            "a[6] as T }"
+        )
+        expr = f"{core}(&{sat}, " + ", ".join(args[7:]) + ")"
+    if name in (
+        "unheated_start_laminar_factor",
+        "unheated_start_turbulent_factor",
+        "rectangular_hydraulic_diameter",
+    ):
+        expr += ".map(|value| Estimate { value, out_of_range:None })"
+    rust.append(f'"{name}" => scalar({expr}),')
+    for width, ct in ((64, "double"), (32, "float")):
+        suffix = "" if width == 64 else "_f32"
+        ca = [
+            f"({'int32_t' if n in ('layout', 'heat_flow', 'assisting') else 'uint32_t' if n == 'rows' else ct})a[{i}]"
+            for i, n in enumerate(names)
+        ]
+        c.append(
+            f'if (!strcmp(name, "{name}") && width == {width}) {{ rm_htconv_estimate{suffix} e = {{0,0}}; code = rm_htconv_{name}{suffix}('
+            + ",".join([*ca, "&e", "&d"])
+            + f"); value = bits{width}(e.value); flag = e.out_of_range; }}"
+        )
+    go_name = camel(name)
+    files = list((ROOT / "go").glob("*.go"))
+    if any(
+        re.search(r"func " + go_name + r"\[", p.read_text())
+        for p in files
+        if not p.name.endswith("_test.go")
+    ):
+        registry.append(f'"{name}": {{{go_name}[float64], {go_name}[float32]}},')
+    if f"func {go_name}(" in (ROOT / "go/cgo/htconvcgo.go").read_text():
+        cgo.append(f'"{name}": {{{go_name}, {go_name}F32}},')
+
+
+def uncertain_dispatch(
+    r: dict, rows: list[dict], rust: list[str], c: list[str], registry: list[str]
+) -> None:
+    """Build measured and propagation match arms."""
+    name, module, names = r["name"], r["module"], r["reals"]
+    n = len(names)
+    row = next(row for row in rows if row["name"] == name)
+    indices = [row["names"].index(arg) for arg in names]
+
+    def choice(arg: str, row: dict = row) -> str:
+        pos = row["names"].index(arg)
+        if arg == "layout":
+            return f"if a[{pos}] == 0.0 {{ TubeLayout::Aligned }} else {{ TubeLayout::Staggered }}"
+        if arg == "heat_flow":
+            return f"if a[{pos}] == 0.0 {{ HeatFlow::ToFluid }} else {{ HeatFlow::FromFluid }}"
+        return f"a[{pos}] != 0.0"
+
+    for form in ("u", "propagate"):
+        full = name + "_" + form
+        vals = ",".join(f"a[{i}] as T" for i in indices)
+        sds = ",".join("0.000001 as T" for i in indices)
+        if form == "u":
+            realargs = [
+                f"Measured::new(a[{i}] as T, 0.000001 as T).unwrap()" for i in indices
+            ]
+        else:
+            realargs = [f"&[{vals}]", f"&[{sds}]", "None"]
+        args = (
+            [choice(arg) for arg in r["pre"]]
+            + realargs
+            + [choice(arg) for arg in r["post"]]
+        )
+        expr = f"ricemath_ht_conv::{module}::{full}(" + ",".join(args) + ")"
+        if form == "propagate":
+            expr += ".map(|p| p.output)"
+        rust.append(f'"{full}" => uncertain({expr}),')
+        go_name = camel(name) + ("U" if form == "u" else "Propagate")
+        registry.append(f'"{full}": {{{go_name}[float64], {go_name}[float32]}},')
+        for width, ct, tag in ((64, "double", ""), (32, "float", "_f32")):
+            pre = [f"(int32_t)a[{row['names'].index(arg)}]" for arg in r["pre"]]
+            post = [f"(int32_t)a[{row['names'].index(arg)}]" for arg in r["post"]]
+            setup = (
+                f"{ct} x[{n}] = {{"
+                + ",".join(f"({ct})a[{i}]" for i in indices)
+                + f"}}, sd[{n}] = {{"
+                + ",".join(f"({ct})0.000001" for i in indices)
+                + "};"
+            )
+            if form == "u":
+                setup += f" rm_measured{tag} m[{n}]; for (int j=0;j<{n};++j) {{ m[j].value=x[j]; m[j].std_dev=sd[j]; }} rm_measured_out{tag} e = {{0}};"
+                ca = pre + [f"&m[{i}]" for i in range(n)] + post + ["&e", "&d"]
+                tail = f"value=bits{width}(e.value); sd_bits=bits{width}(e.std_dev); note=e.note;"
+            else:
+                setup += f" {ct} v=0, u=0; int32_t z=0;"
+                ca = [*pre, "x", "sd", "NULL", "&v", "&u", "&z", "NULL", *post, "&d"]
+                tail = f"value=bits{width}(v); sd_bits=bits{width}(u); note=z;"
+            c.append(
+                f'if (!strcmp(name,"{full}") && width=={width}) {{ {setup} code=rm_ht_conv_{name}{tag}_{form}('
+                + ",".join(ca)
+                + "); "
+                + tail
+                + " }"
+            )
+
+
+def main() -> None:
+    """Regenerate the shared corpus and binding dispatch from core exports."""
     rows, uncertain = exports()
     OUT.mkdir(parents=True, exist_ok=True)
     build = ROOT / "target/sverif-parity"
@@ -271,7 +318,7 @@ def main():
         "\n".join(rust).replace(" as T", " as f32").replace("::<T>", "::<f32>"),
     )
     (build / "oracle.rs").write_text(source)
-    artifacts = subprocess.check_output(
+    artifacts = run(
         [
             "nice",
             "-n",
@@ -285,8 +332,6 @@ def main():
             "--lib",
             "--message-format=json",
         ],
-        cwd=ROOT,
-        text=True,
     )
     records = [json.loads(line) for line in artifacts.splitlines()]
     paths = [
@@ -302,7 +347,7 @@ def main():
         for p in sorted({p.parent for p in paths})
         for arg in ["-L", "dependency=" + str(p)]
     ]
-    subprocess.run(
+    run(
         [
             "rustc",
             "--edition=2024",
@@ -313,13 +358,10 @@ def main():
             "-o",
             str(build / "oracle"),
         ],
-        check=True,
     )
-    with (OUT / "rust_parity.tsv").open("w") as output:
-        subprocess.run(
+    with (OUT / "rust_parity.tsv").open("w"):
+        run(
             [str(build / "oracle"), str(build / "inputs.tsv")],
-            stdout=output,
-            check=True,
         )
     (ROOT / "capi/tests/parity_dispatch.h").write_text(
         "/* Generated by tools/sverif/parity.py. */\n" + "\n".join(c) + "\n"
@@ -351,7 +393,11 @@ def main():
         for entry in registry
     ]
     (command / "registry.go").write_text(
-        '// Code generated by tools/sverif/parity.py; DO NOT EDIT.\npackage main\nimport htconv "ricemath.com/ht-conv"\nfunc functions() map[string][2]any { return map[string][2]any{\n'
+        (
+            "// Code generated by tools/sverif/parity.py; DO NOT EDIT.\npackage"
+            ' main\nimport htconv "ricemath.com/ht-conv"\nfunc functions() map[s'
+            "tring][2]any { return map[string][2]any{\n"
+        )
         + "\n".join(entries)
         + "\n}}\n"
     )
@@ -371,11 +417,26 @@ def main():
     absent.extend(
         [
             "",
-            "- C, pure Go, cgo: the three Rust `_batch` functions have no binding entry points; Rust batch rows remain required follow-up.",
-            "- C, cgo: Rust exact-ratio forms have no ABI equivalent; the bindings accept floating inputs.",
-            "- cgo: every Rust `_u` and `_propagate` function: this package exposes scalar calls only.",
-            "- C: `zuber_large_plate_constant` is offered but not in this corpus yet; this is an open coverage gap, not an exclusion.",
-            "- pure Go: exact-ratio number forms are absent; its generic functions accept float32 and float64.",
+            (
+                "- C, pure Go, cgo: the three Rust `_batch` functions have no bind"
+                "ing entry points; Rust batch rows remain required follow-up."
+            ),
+            (
+                "- C, cgo: Rust exact-ratio forms have no ABI equivalent; the bind"
+                "ings accept floating inputs."
+            ),
+            (
+                "- cgo: every Rust `_u` and `_propagate` function: this package ex"
+                "poses scalar calls only."
+            ),
+            (
+                "- C: `zuber_large_plate_constant` is offered but not in this corp"
+                "us yet; this is an open coverage gap, not an exclusion."
+            ),
+            (
+                "- pure Go: exact-ratio number forms are absent; its generic funct"
+                "ions accept float32 and float64."
+            ),
         ]
     )
     (ROOT / "docs/sverif/parity-surfaces.md").write_text("\n".join(absent) + "\n")
