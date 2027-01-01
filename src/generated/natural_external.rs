@@ -147,4 +147,11 @@ mod tests {
         let big = popiel_churchill_vertical_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10), 10_i64);
         assert_eq!(big.err(), Some(number::refused("ra")));
     }
+
+    #[test]
+    fn kuehn_goldstein_horizontal_cylinder_nusselt_forms() {
+        assert_eq!(kuehn_goldstein_horizontal_cylinder_nusselt_ratio(1_000_000_000_i64, (7, 10)), super::super::kuehn_goldstein_horizontal_cylinder_nusselt(1_000_000_000.0, 0.7));
+        let big = kuehn_goldstein_horizontal_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("ra")));
+    }
 }

@@ -106,6 +106,13 @@ mod tests {
     }
 
     #[test]
+    fn perkins_leppert_cylinder_nusselt_forms() {
+        assert_eq!(perkins_leppert_cylinder_nusselt_ratio(10_000_i64, 7_i64, (3, 2)), super::super::perkins_leppert_cylinder_nusselt(10_000.0, 7.0, 1.5));
+        let big = perkins_leppert_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, 7_i64, (3, 2));
+        assert_eq!(big.err(), Some(number::refused("re")));
+    }
+
+    #[test]
     fn sanitjai_goldstein_cylinder_nusselt_forms() {
         assert_eq!(sanitjai_goldstein_cylinder_nusselt_ratio(100_000_i64, (7, 10)), super::super::sanitjai_goldstein_cylinder_nusselt(100_000.0, 0.7));
         let big = sanitjai_goldstein_cylinder_nusselt_ratio(9_007_199_254_740_993_i64, (7, 10));
