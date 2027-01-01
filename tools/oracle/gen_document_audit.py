@@ -28,6 +28,12 @@ def cell(text: str) -> str:
 
 def arithmetic(name: str, body: str, doc: str) -> str:
     """Record the reviewed operation type, distinguishing conversions from arithmetic."""
+    if name.endswith("_u"):
+        method = "central-difference" if "numeric_uncertain(" in body else "analytic"
+        assert "numeric_uncertain(" in body or "analytic_uncertain(" in body, name
+        assert "plain function's result bit for bit" in doc, name
+        assert f"in `f64` with {method} slopes" in doc, name
+        return f"Plain nominal value; f64 {method} slopes; matches Precision."
     if name in ROUND_ONCE:
         assert "f64" in doc, name
         assert "round" in doc, name
