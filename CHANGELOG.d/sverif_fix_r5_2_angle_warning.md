@@ -1,0 +1,1 @@
+- Correct the phase-change uncertainty regression for the signed inclination domain: zero has no range warning, while two-standard-deviation crossings of either angular limit name angle with NearLimit. Preserve the zero slope and exact plain-value checks, and generate all three cases for both f32 and f64 in the endpoint table.

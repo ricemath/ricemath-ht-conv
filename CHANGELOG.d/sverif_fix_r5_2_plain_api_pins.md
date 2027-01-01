@@ -1,0 +1,1 @@
+- Unheated-start pins changed 1 ulp by the deliberate log/expm1 repair; updated three pins in tests/data/plain_api.txt and noted in changelog.

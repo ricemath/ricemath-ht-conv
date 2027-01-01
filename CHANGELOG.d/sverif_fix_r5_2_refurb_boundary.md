@@ -1,0 +1,1 @@
+- Remove two redundant float conversions from the endpoint oracle by extracting Python scalars with NumPy `asarray(...).item()`; preserve f32 and f64 inputs to mpmath and all generated endpoint expectations.

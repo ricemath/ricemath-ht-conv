@@ -34,10 +34,58 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   a rejection naming the tuple. Runtime matrix validation also rejects reused inputs.
   The packaged Rust replay reads fixture/data files directly with generated argument
   metadata and checks rounded aliases and unused control tuples without Python.
-- Map D3 endpoints, neighbouring floats, first-invalid arguments, table knots and limits
-  to every relevant function and type. Existing probes pass, but some assert only
-  finite-or-error outcomes rather than the exact required result, flag or O bound.
-  Include the admissible negative inclination angle and every uncertainty jump/slope case.
+- D3 endpoints, neighbouring floats, first-invalid arguments, table knots, limits and
+  uncertainty jump/slope cases: repaired by `tools/sverif/endpoints.py` and its generated
+  table. `tests/sverif.rs::endpoints::exact_endpoint_outcomes` and `_f32` replay exact errors,
+  flags and bounded values; `spec_endpoint_inventory` reads specs at runtime and
+  `removed_function_is_named` rejects every function deletion. Negative inclination is tested.
+  The retained zero-underflow regression uses actual underflow inputs in both types;
+  `flat_plate::mutation_tests::unheated_factor_preserves_subnormal` checks the exact
+  positive subnormal that log/expm1 preserves. The focused library and endpoint tests pass.
+  The retained `phase_change_uncertain::domain_errors_edges_and_range_warnings` regression
+  now checks no warning and zero slope at angle zero, and `NearLimit` at either signed
+  angular limit. Both typed endpoint replays cover these three uncertainty cases from
+  the generated table; zero remains an interior point of the permitted angle domain.
+  The two scalar boundary type errors are repaired: `pyright tools/sverif/endpoints.py`
+  reports zero errors, and `python3 -I tools/sverif/endpoints.py` regenerates all 5048
+  cases without changing the table. The five `endpoints::` tests pass, including the
+  runtime inventory and function-removal check; repository-configured Ruff checks pass.
+  The two retained Refurb FURB123 findings are repaired with NumPy scalar extraction;
+  `refurb tools/sverif/endpoints.py` reports no findings and Pyright reports zero errors.
+  Regenerating the 5048 cases preserves the table's SHA-256 exactly.
+  Package endpoint replay is repaired and checked by
+  `endpoints::endpoint_replay_needs_no_external_tools`: it reruns coverage, every
+  function-removal control, both typed outcome tables and negative inclination with
+  empty PATH, requiring each child to run its named test. Live inventory failures
+  now fail the test; the generated package inventory must equal the live spec inventory.
+  `cargo test --offline --locked -j 2 --test sverif endpoints::` passes all six tests.
+  The retained library and phase-change uncertainty tests also pass. The stale
+  `docs/validation-report.json` is regenerated through `HTCONV_WRITE_REPORT=1`;
+  `cargo test --offline --locked -j 2 --test validation_report` checks the new report.
+  Its only changes are the improved unheated-start error maxima in both types;
+  no fixture or tolerance changed. The unpacked archive also passes the library,
+  phase-change uncertainty, verification and report targets with no external tools.
+  The inventory packs all 1686 requirements into 71 function rows; the live comparison
+  checks expansion exactly, keeping cumulative task additions below 3000 lines.
+  The retained C parity failure is repaired: `python3 -I tools/sverif/parity.py`
+  refreshes the exact Rust corpus and its generated compressed Go copy after the
+  unheated-start and signed-angle uncertainty changes. `mw-test capi/tests/parity.rs
+  --full -p ricemath-ht-conv-capi` passes both tests: 388 function/type groups,
+  52972 exact comparisons and the rejected missing-function mutation.
+  `go test -C go -p 2 -tags ricemath_capi -run TestRust -count=1 ./cgo`
+  also passes against the refreshed corpus. No tolerance,
+  fixture or numerical implementation changed in this refresh.
+  The retained documentation-audit failure is repaired: regenerated
+  `docs/sverif/function-audit.md` with `python3 -I tools/oracle/gen_document_audit.py
+  --write` after the signed-angle domain and source-line changes. Both
+  `document_inventory_and_printed_examples_are_current` and
+  `core_dependencies_follow_owner_policy` in `tests/check_fn_docs.rs` check it.
+  The retained exact-number failure is repaired: the Bessel continuation anchor uses
+  an integer fraction with identical f64 bits. `python3 -I tools/check_exact_numbers.py
+  --self-test` and `python3 -I tools/check_exact_numbers.py` pass. Focused `mw-test
+  --full` runs pass the endpoint table/inventory, function-removal controls,
+  documentation audit, phase-change uncertainty, API pins, fins and validation report.
+  Full gate execution remains with merge validation.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
   Package execution repaired: the bound guards and row replay now run in native Rust.
   `assertion_audit::reviewed_tests_need_no_external_executable` reruns all six

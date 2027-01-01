@@ -246,7 +246,19 @@ fn domain_errors_edges_and_range_warnings() {
     ));
     let edge = inclined_plate_gravity_u(m(9.81, 0.0), m(0.0, 0.01)).unwrap();
     assert_eq!(edge.std_dev, 0.0);
-    assert_eq!(edge.warning.unwrap().input, "angle");
+    assert_eq!(edge.value.to_bits(), 9.81_f64.to_bits());
+    assert_eq!(edge.warning, None);
+    // Zero is interior to the signed angle domain; both actual limits warn.
+    for angle in [-1.56, 1.56] {
+        let near = inclined_plate_gravity_u(m(9.81, 0.0), m(angle, 0.01)).unwrap();
+        assert_eq!(
+            near.value.to_bits(),
+            inclined_plate_gravity(9.81, angle).unwrap().value.to_bits()
+        );
+        let warning = near.warning.unwrap();
+        assert_eq!(warning.input, "angle");
+        assert_eq!(warning.kind, WarningKind::NearLimit);
+    }
     let outside = film_reynolds_number_u(m(0.005, 0.0), m(2.8e-4, 0.0)).unwrap();
     assert_eq!(outside.warning.unwrap().input, "film_reynolds_number");
     let near = film_reynolds_number_u(m(0.002, 0.0001), m(2.8e-4, 0.0)).unwrap();

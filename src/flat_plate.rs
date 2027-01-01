@@ -605,7 +605,9 @@ fn unheated_factor<T: Float>(r: T, p: f64, q: f64) -> Result<T, Error> {
             reason: "must be less than 1",
         });
     }
-    let f = (T::ONE - r.powf(T::from_f64(p))).powf(T::from_f64(q));
+    // log/expm1 preserves 1 - r^p next to r = 1.
+    let base = -(T::from_f64(p) * r.ln()).exp_m1();
+    let f = base.powf(T::from_f64(q));
     if f.is_finite() && f > T::ZERO {
         Ok(f)
     } else {
@@ -714,9 +716,24 @@ mod mutation_tests {
     #[test]
     fn unheated_factor_rejects_zero() {
         assert!(matches!(
-            unheated_factor(0.5_f64, f64::MIN_POSITIVE, 1.0),
+            unheated_factor(0.75_f64, f64::from_bits(1), 1.0),
             Err(Error::NoValue { .. })
         ));
+        assert!(matches!(
+            unheated_factor(0.75_f32, f64::from(f32::from_bits(1)), 1.0),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    /// Given a representable subnormal factor, the helper preserves its exact value.
+    #[test]
+    fn unheated_factor_preserves_subnormal() {
+        let expected = f64::MIN_POSITIVE * libm::log(2.0);
+        let factor = unheated_factor(0.5_f64, f64::MIN_POSITIVE, 1.0).unwrap();
+        assert_eq!(factor.to_bits(), expected.to_bits());
+        let expected = f32::MIN_POSITIVE * libm::logf(2.0);
+        let factor = unheated_factor(0.5_f32, f64::from(f32::MIN_POSITIVE), 1.0).unwrap();
+        assert_eq!(factor.to_bits(), expected.to_bits());
     }
 
     /// Given an overflowing factor, positivity alone must not admit infinity.
