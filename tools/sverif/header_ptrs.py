@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make capi/tests/header_ptrs.inc: one typed function-pointer line for each function of the
 three C headers. Usage: header_ptrs.py [--check] [--list FILE]. Standard library only.
 
