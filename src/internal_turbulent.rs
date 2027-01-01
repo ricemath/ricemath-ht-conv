@@ -71,7 +71,7 @@ use crate::uncertain::{
 ///
 /// # References
 ///
-/// - Dittus and Boelter (1930), missing (not read).
+/// - Dittus and Boelter (1985), missing (not read).
 /// - Lienhard and Lienhard (2024), eq. (7.39b), p. 368 (read directly).
 /// - Method inside the function: [docs/methods/internal_turbulent.md#dittus_boelter_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#dittus_boelter_nusselt).
 /// - Status: not complete: the book has 0.0243; the crate has 0.023.
