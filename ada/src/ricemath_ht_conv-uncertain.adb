@@ -175,8 +175,7 @@ package body Ricemath_Ht_Conv.Uncertain is
                Ui : constant Real_Type := Sd (Sd'First + I - 1);
                Uj : constant Real_Type := Sd (Sd'First + J - 1);
             begin
-               if Ui /= Zero and then Uj /= Zero
-                 and then Weight (I, J) /= Zero
+               if Ui /= Zero and then Uj /= Zero and then Weight (I, J) /= Zero
                then
                   Variance :=
                     Variance + (((Gi * Gj) * Ui) * Uj) * Weight (I, J);
@@ -190,13 +189,17 @@ package body Ricemath_Ht_Conv.Uncertain is
       if Overflow then
          for I in 1 .. N loop
             declare
-               Gi : constant Real_Type := G (G'First + I - 1);
-               Ui : constant Real_Type := Sd (Sd'First + I - 1);
+               Gi        : constant Real_Type := G (G'First + I - 1);
+               Ui        : constant Real_Type := Sd (Sd'First + I - 1);
                Magnitude : constant Real_Type := abs Gi * Ui;
             begin
                if not Ops.Is_Finite (Magnitude) then
                   return
-                    (No_Value, 0, 0, 0, 0,
+                    (No_Value,
+                     0,
+                     0,
+                     0,
+                     0,
                      No_Result ("uncertainty sum is not finite"));
                end if;
                if Magnitude > Scale then
@@ -215,18 +218,26 @@ package body Ricemath_Ht_Conv.Uncertain is
                      Ui : constant Real_Type := Sd (Sd'First + I - 1);
                      Uj : constant Real_Type := Sd (Sd'First + J - 1);
                   begin
-                     if Ui /= Zero and then Uj /= Zero
+                     if Ui /= Zero
+                       and then Uj /= Zero
                        and then Weight (I, J) /= Zero
                      then
-                        Scaled := Scaled + ((Gi / Scale) * Ui)
-                          * ((Gj / Scale) * Uj) * Weight (I, J);
+                        Scaled :=
+                          Scaled
+                          + ((Gi / Scale) * Ui)
+                            * ((Gj / Scale) * Uj)
+                            * Weight (I, J);
                      end if;
                   end;
                end loop;
             end loop;
             if not Ops.Is_Finite (Scaled) then
                return
-                 (No_Value, 0, 0, 0, 0,
+                 (No_Value,
+                  0,
+                  0,
+                  0,
+                  0,
                   No_Result ("uncertainty sum is not finite"));
             elsif Scaled > Zero then
                Spread := Scale * Ops.Sqrt (Scaled);
@@ -255,16 +266,7 @@ package body Ricemath_Ht_Conv.Uncertain is
             end if;
          end;
       end loop;
-      return
-        (Success,
-         0,
-         0,
-         Used,
-         N,
-         Value,
-         Spread,
-         G,
-         Note (1 .. Used));
+      return (Success, 0, 0, Used, N, Value, Spread, G, Note (1 .. Used));
    end Combine;
 
    --  The larger-Std_Dev result of two forms at a seam.
