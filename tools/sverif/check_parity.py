@@ -19,6 +19,24 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
+def check_declarations(declarations: set[str], calls: set[str]) -> None:
+    """Check floating exports; number forms are covered by capi/tests/number_forms.rs.
+
+    The corpus encodes floating inputs, not exact integers or numerator/denominator
+    pairs. Exclude only a number form whose plain counterpart is actually called;
+    an unknown export or a missing plain counterpart must still fail inventory.
+    """
+    number_forms = {
+        name
+        for name in declarations
+        for suffix in ("_i64", "_ratio")
+        if name.endswith(suffix) and name.removesuffix(suffix) in calls
+    }
+    assert declarations - number_forms == calls, sorted(
+        (declarations - number_forms) ^ calls
+    )
+
+
 def main() -> None:
     """Run the exact C comparison and its missing-function mutation."""
     corpus = ROOT / "tests/sverif/generated/rust_parity.tsv"
@@ -45,7 +63,7 @@ def main() -> None:
     calls = set(
         re.findall(r"\b(rm_\w+)\(", (ROOT / "capi/tests/parity_dispatch.h").read_text())
     )
-    assert declarations - helpers == calls, sorted((declarations - helpers) ^ calls)
+    check_declarations(declarations - helpers, calls)
     build = ROOT / "target/sverif-parity"
     build.mkdir(parents=True, exist_ok=True)
     runner.run(
