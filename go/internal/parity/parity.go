@@ -79,9 +79,12 @@ func compare(name, cell string, f any, index int) (string, error) {
 		vals[i] = math.Float64frombits(u)
 	}
 	fn := reflect.ValueOf(f)
-	mode:=0
- if strings.HasSuffix(strings.Split(name,"/")[0],"_propagate") {mode=int(vals[len(vals)-1]);vals=vals[:len(vals)-1]}
- args, err := arguments(fn.Type(), vals, mode)
+	mode := 0
+	if strings.HasSuffix(strings.Split(name, "/")[0], "_propagate") {
+		mode = int(vals[len(vals)-1])
+		vals = vals[:len(vals)-1]
+	}
+	args, err := arguments(fn.Type(), vals, mode)
 	if err != nil {
 		return "", err
 	}
@@ -125,15 +128,22 @@ func arguments(typ reflect.Type, vals []float64, mode int) ([]reflect.Value, err
 			pos = structure(a, vals, pos)
 		case a.Kind() == reflect.Slice:
 			if a.Type().Elem().Kind() == reflect.Slice {
-                if mode==2 {a=reflect.MakeSlice(a.Type(),len(reals),len(reals));for j:=range reals {a.Index(j).Set(reflect.MakeSlice(a.Type().Elem(),len(reals),len(reals)))}}
-                break
+				if mode == 2 {
+					a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
+					for j := range reals {
+						a.Index(j).Set(reflect.MakeSlice(a.Type().Elem(), len(reals), len(reals)))
+					}
+				}
+				break
 			}
 			a = reflect.MakeSlice(a.Type(), len(reals), len(reals))
 			for j, v := range reals {
 				if sliceIndex == 1 {
 					v = 0.000001
-                    if mode==1&&j==0{v=-1}
-                }
+					if mode == 1 && j == 0 {
+						v = -1
+					}
+				}
 				a.Index(j).SetFloat(v)
 			}
 			if sliceIndex == 0 {
@@ -169,11 +179,13 @@ func output(out []reflect.Value, index int) (kind, detail, flag string, bits, sd
 			return "bad_error", "binding returned a non-error", "", 0, 0
 		}
 		detail = e.Error()
-        if strings.HasPrefix(detail,"std_dev") {
-            input:=reflect.ValueOf(e).Elem().FieldByName("Input").String()
-            return "bad_std_dev","std_dev: std_dev must be finite and not negative","arg:"+input,0,0
-        }
-        if strings.HasPrefix(detail,"correlation matrix "){return "bad_correlation","corr: "+strings.TrimPrefix(detail,"correlation matrix "),"",0,0}
+		if strings.HasPrefix(detail, "std_dev") {
+			input := reflect.ValueOf(e).Elem().FieldByName("Input").String()
+			return "bad_std_dev", "std_dev: std_dev must be finite and not negative", "arg:" + input, 0, 0
+		}
+		if strings.HasPrefix(detail, "correlation matrix ") {
+			return "bad_correlation", "corr: " + strings.TrimPrefix(detail, "correlation matrix "), "", 0, 0
+		}
 
 		if strings.HasPrefix(detail, "invalid input ") {
 			return "invalid", strings.TrimPrefix(detail, "invalid input "), "", 0, 0
