@@ -60,7 +60,6 @@ fn list_check_names_a_removed_function() -> Result<(), String> {
 
 #[test]
 fn c_test_compiles_with_the_headers() -> Result<(), String> {
-    let version = ricemath_ht_conv::VERSION;
     let out = Command::new("cc")
         .args([
             "-std=c11",
@@ -70,7 +69,6 @@ fn c_test_compiles_with_the_headers() -> Result<(), String> {
             "-pedantic",
             "-fsyntax-only",
         ])
-        .arg(format!("-DEXPECT_VERSION=\"{version}\""))
         .arg("-I")
         .arg(root().join("capi/include"))
         .arg(root().join("capi/tests/header_types.c"))

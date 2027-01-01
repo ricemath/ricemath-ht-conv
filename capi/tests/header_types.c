@@ -1,7 +1,7 @@
 /* Typed check of the three C headers: each function is assigned to a pointer of its exact type
    (capi/tests/header_ptrs.inc, made by tools/sverif/header_ptrs.py), each struct has the size,
    alignment and field offsets of its Rust type, each constant has its declared value, and the
-   version string equals EXPECT_VERSION (the version of the Rust crate, given with -D). */
+   version string equals the version of the Rust crate, given as the sole argument. */
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,18 +9,16 @@
 #include "ricemath_ht_conv_uncertain.h"
 #include "ricemath_ht_conv_uncertain_calls.h"
 
-#ifndef EXPECT_VERSION
-#error "EXPECT_VERSION must be given"
-#endif
-
 #define PTR(fn, ret, params) { ret (*p) params = fn; (void)p; }
 static void pointers(void) {
 #include "header_ptrs.inc"
 }
 
+/* The leading byte exposes the padding needed to align T in a C99 consumer. */
 #define LAYOUT(T, size, align) \
+  struct align_##T { char prefix; T value; }; \
   _Static_assert(sizeof(T) == (size), #T " size"); \
-  _Static_assert(_Alignof(T) == (align), #T " alignment")
+  _Static_assert(offsetof(struct align_##T, value) == (align), #T " alignment")
 #define OFF(T, f, off) _Static_assert(offsetof(T, f) == (off), #T "." #f " offset")
 
 LAYOUT(rm_htconv_estimate, 16, 8);
@@ -71,10 +69,14 @@ K(RM_HTCONV_DETAIL_EXPECTED_VALUE, 8); K(RM_HTCONV_DETAIL_FOUND_VALUE, 16);
 K(RM_HT_CONV_NOTE_NEAR_LIMIT, 1); K(RM_HT_CONV_NOTE_UNAVAILABLE, 2);
 K(RM_HT_CONV_BAD_STD_DEV, 7); K(RM_HT_CONV_BAD_CORRELATION, 8);
 
-int main(void) {
+int main(int argc, char **argv) {
   pointers();
-  if (strcmp(rm_htconv_version(), EXPECT_VERSION) != 0) {
-    fprintf(stderr, "version %s, expected %s\n", rm_htconv_version(), EXPECT_VERSION);
+  if (argc != 2) {
+    fprintf(stderr, "expected the Rust crate version as the sole argument\n");
+    return 1;
+  }
+  if (strcmp(rm_htconv_version(), argv[1]) != 0) {
+    fprintf(stderr, "version %s, expected %s\n", rm_htconv_version(), argv[1]);
     return 1;
   }
   return 0;
