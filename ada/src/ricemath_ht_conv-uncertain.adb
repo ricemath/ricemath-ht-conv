@@ -247,7 +247,7 @@ package body Ricemath_Ht_Conv.Uncertain is
          end if;
       end if;
       if not Overflow then
-         Spread := (if Variance > Zero then Ops.Sqrt (Variance) else Zero);
+         Spread := (if (Variance > Zero) then Ops.Sqrt (Variance) else Zero);
       end if;
       for I in 1 .. N loop
          declare

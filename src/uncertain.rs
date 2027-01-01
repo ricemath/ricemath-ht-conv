@@ -389,7 +389,7 @@ pub(crate) fn std_of_sum<const N: usize>(g: &[f64; N], cov: &[[f64; N]; N]) -> f
     let mut s = 0.0;
     for i in 0..N {
         for j in 0..N {
-            if cov[i][j] != 0.0 && g[i].is_finite() && g[j].is_finite() {
+            if cov[i][j] != 0.0 {
                 s += g[i] * g[j] * cov[i][j];
             }
         }
