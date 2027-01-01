@@ -187,7 +187,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and "core" not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and "core" not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -265,7 +269,7 @@ def self_test() -> int:
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     _, left = shorten(text, {"core"})
-    if any(language(t) for t in left) or any(CORE.match(t) for t in left):
+    if any(CORE.match(t) or (language(t) is None and not TOGETHER.search(t)) for t in left):
         errors.append("core: a Rust step or a repository check is left out")
     _, left = shorten(text, {"text"})
     if not any(CORE.match(t) for t in left):
