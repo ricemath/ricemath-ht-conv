@@ -45,7 +45,7 @@ assert_type(ht.zukauskas_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estima
     checker = shutil.which("pyright")
     assert checker is not None, "pyright is required to check generated type hints"
     stub_result = subprocess.run(
-        [checker, "pyrmathhtconv/__init__.pyi"],
+        [shutil.which("pyright"), "pyrmathhtconv/__init__.pyi"],
         cwd=package,
         capture_output=True,
         text=True,
@@ -54,7 +54,7 @@ assert_type(ht.zukauskas_row_correction_f32(ht.TubeLayout.ALIGNED, 4), ht.Estima
     )
     assert stub_result.returncode == 0, stub_result.stdout + stub_result.stderr
     sample_result = subprocess.run(
-        [checker, "number_types.py"],
+        [shutil.which("pyright"), "number_types.py"],
         cwd=tmp_path,
         capture_output=True,
         text=True,
