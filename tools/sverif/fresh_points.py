@@ -1,10 +1,10 @@
-"""Make tests/sverif/generated/fresh_points.tsv: oracle points that are not in tests/fixtures/.
+"""Make independent replay points, excluding fixture/data tuples except counted complete sets.
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 
 The inputs come from the grids of tools/oracle/gen_fixtures.py (main range, range ends and
 both sides of each regime change), moved off the grid by a fixed factor and rounded to f32,
-so one input set is exact in f32 and in f64. The oracle value is route O (mpmath, 70 digits)
+so one input set is exact in f32 and in f64. The oracle value is route O (mpmath, 80 digits)
 at those inputs. The upstream value (route X) needs the package `ht`; without it the column
 holds `-`. Nothing is typed by hand: every value is computed here.
 """
@@ -20,7 +20,6 @@ from typing import SupportsAbs, TypeAlias
 Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-FIXTURES = ROOT / "tests" / "fixtures"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 DATE = "2026-12-26"
 FACTORS = [0.9731, 1.0123, 1.0371, 1.4137, 0.5129]
@@ -138,7 +137,7 @@ def _vdi(_name: str, a: list) -> object:
 def _shah_entry(_name: str, a: list) -> object:
     d = _D
     gz = a[0] * a[1] * a[2]
-    x = 1 / gz
+    x = float("inf") if gz == 0 else 1 / gz
     if x <= d("0.005"):
         return d("1.615") * _MP.cbrt(gz) - d("0.7")
     if x < d("0.03"):
@@ -278,14 +277,21 @@ def extra_rows(mp: types.ModuleType) -> list[list[str]]:
 _FIN_ML = [0.0173, 0.93, 7.3, 211.0, 3.7e3]
 _FIN_B = [0.0, 0.0047, 0.19, 1.3, 11.0]
 _ANN = [
-    (0.0731, 0.0732), (0.37, 0.3711), (0.53, 1.9), (1.3, 3.7), (0.047, 5.3),
-    (23.0, 61.0), (730.0, 1100.0),
+    (0.0731, 0.0732),
+    (0.37, 0.3711),
+    (0.53, 1.9),
+    (1.3, 3.7),
+    (0.047, 5.3),
+    (23.0, 61.0),
+    (730.0, 1100.0),
 ]
 _ANN_B = [0.0, 0.037, 0.43, 3.1]
 _FLUID = (958.0, 0.6, 2.8e-4, 0.68, 4216.0, 2.257e6, 0.059)
-_FLUID_F = [(0.9731, 1.0371, 1.0123, 0.9731, 1.0371, 1.0123, 0.9731),
-            (1.0371, 0.5129, 1.4137, 1.0123, 0.9731, 1.0371, 1.4137),
-            (0.8137, 3.1, 0.7129, 1.2137, 1.0123, 0.9371, 0.5129)]
+_FLUID_F = [
+    (0.9731, 1.0371, 1.0123, 0.9731, 1.0371, 1.0123, 0.9731),
+    (1.0371, 0.5129, 1.4137, 1.0123, 0.9731, 1.0371, 1.4137),
+    (0.8137, 3.1, 0.7129, 1.2137, 1.0123, 0.9371, 0.5129),
+]
 _PH_G = [9.81, 3.71, 1.62]
 _PH_DT = [0.0173, 0.41, 3.7, 11.0, 37.0, 173.0]
 _PH_X = [0.0071, 0.093, 0.41, 1.3, 7.7]
@@ -339,9 +345,9 @@ def _annular_o(mp: Dyn, xi: Dyn, xo: Dyn, b: Dyn, *, check: bool = True) -> Dyn:
                 return a_coef * mp.besseli(0, x) + b_coef * mp.besselk(0, x)
 
             # Integral of x theta over the side: int x I0 = x I1 and int x K0 = -x K1.
-            side = a_coef * (xo * mp.besseli(1, xo) - xi * mp.besseli(1, xi)) + b_coef * (
-                xi * mp.besselk(1, xi) - xo * mp.besselk(1, xo)
-            )
+            side = a_coef * (
+                xo * mp.besseli(1, xo) - xi * mp.besseli(1, xi)
+            ) + b_coef * (xi * mp.besselk(1, xi) - xo * mp.besselk(1, xo))
             o2 = (side + b * xo * theta(xo)) / ideal
             if abs(o - o2) > mp.mpf(10) ** -25 * abs(o):
                 raise FormsDifferError(ANNULAR)
@@ -354,7 +360,12 @@ def _phase_o(mp: Dyn, name: str, f: list, a: list) -> Dyn:
     pr = cp * ml / kl
     if name == "rohsenow_heat_flux":
         g, csf, n, dt = a
-        return ml * hfg * mp.sqrt(g * (rl - rv) / st) * (cp * dt / (csf * hfg * pr**n)) ** 3
+        return (
+            ml
+            * hfg
+            * mp.sqrt(g * (rl - rv) / st)
+            * (cp * dt / (csf * hfg * pr**n)) ** 3
+        )
     if name == "rohsenow_excess_temperature":
         g, csf, n, q = a
         base = ml * hfg * mp.sqrt(g * (rl - rv) / st)
@@ -362,8 +373,11 @@ def _phase_o(mp: Dyn, name: str, f: list, a: list) -> Dyn:
     if name == "zuber_critical_heat_flux":
         g, const = a
         return const * hfg * mp.sqrt(rv) * (st * g * (rl - rv)) ** (mp.mpf(1) / 4)
-    if name in {"nusselt_film_thickness", "nusselt_film_local_coefficient",
-                "nusselt_film_condensation_plate"}:
+    if name in {
+        "nusselt_film_thickness",
+        "nusselt_film_local_coefficient",
+        "nusselt_film_condensation_plate",
+    }:
         g, x, dt = a
         d = (4 * ml * kl * dt * x / (g * rl * (rl - rv) * hfg)) ** (mp.mpf(1) / 4)
         if name == "nusselt_film_thickness":
@@ -413,16 +427,34 @@ def _straight_pin_rows(mp: Dyn, add: Dyn) -> None:
     d = mp.mpf
     for k, ml in enumerate([0.0, *_FIN_ML]):
         ml32 = to_f32(ml)
-        add("straight_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
+        add(
+            "straight_fin_efficiency_adiabatic_tip",
+            "-",
+            [ml32],
+            _fin_o(mp, d(ml32), d(0)),
+        )
         if k % 2 == 0:
-            add("pin_fin_efficiency_adiabatic_tip", "-", [ml32], _fin_o(mp, d(ml32), d(0)))
+            add(
+                "pin_fin_efficiency_adiabatic_tip",
+                "-",
+                [ml32],
+                _fin_o(mp, d(ml32), d(0)),
+            )
         for b in (_FIN_B[1 + k % 4],):
             b32 = to_f32(b)
-            add("straight_fin_efficiency_convective_tip", "-", [ml32, b32],
-                _fin_o(mp, d(ml32), d(b32)))
+            add(
+                "straight_fin_efficiency_convective_tip",
+                "-",
+                [ml32, b32],
+                _fin_o(mp, d(ml32), d(b32)),
+            )
             if k % 2 == 1:
-                add("pin_fin_efficiency_convective_tip", "-", [ml32, b32],
-                    _fin_o(mp, d(ml32), d(b32)))
+                add(
+                    "pin_fin_efficiency_convective_tip",
+                    "-",
+                    [ml32, b32],
+                    _fin_o(mp, d(ml32), d(b32)),
+                )
 
 
 def _annular_rows(mp: Dyn, add: Dyn) -> None:
@@ -430,12 +462,20 @@ def _annular_rows(mp: Dyn, add: Dyn) -> None:
     d = mp.mpf
     for xi, xo in _ANN:
         xi32, xo32 = to_f32(xi), to_f32(xo)
-        add("annular_fin_efficiency_adiabatic_tip", "-", [xi32, xo32],
-            _annular_o(mp, d(xi32), d(xo32), d(0)))
+        add(
+            "annular_fin_efficiency_adiabatic_tip",
+            "-",
+            [xi32, xo32],
+            _annular_o(mp, d(xi32), d(xo32), d(0)),
+        )
         for b in (_ANN_B[1 + _ANN.index((xi, xo)) % 3],):
             b32 = to_f32(b)
-            add("annular_fin_efficiency_convective_tip", "-", [xi32, xo32, b32],
-                _annular_o(mp, d(xi32), d(xo32), d(b32)))
+            add(
+                "annular_fin_efficiency_convective_tip",
+                "-",
+                [xi32, xo32, b32],
+                _annular_o(mp, d(xi32), d(xo32), d(b32)),
+            )
 
 
 def _surface_rows(mp: Dyn, add: Dyn) -> None:
@@ -444,17 +484,29 @@ def _surface_rows(mp: Dyn, add: Dyn) -> None:
     for ln, ap in ((0.0173, 0.0007), (0.37, 0.011), (1.3, 0.0031)):
         ln32, ap32 = to_f32(ln), to_f32(ap)
         add("corrected_fin_length", "-", [ln32, ap32], d(ln32) + d(ap32))
-    for eta, af, at in ((0.9731, 0.37, 1.3), (0.31, 0.93, 1.0), (0.0173, 0.0071, 0.5),
-                        (1.0, 0.41, 0.77), (0.0, 0.53, 0.93), (0.83, 0.77, 0.77)):
+    for eta, af, at in (
+        (0.9731, 0.37, 1.3),
+        (0.31, 0.93, 1.0),
+        (0.0173, 0.0071, 0.5),
+        (1.0, 0.41, 0.77),
+        (0.0, 0.53, 0.93),
+        (0.83, 0.77, 0.77),
+    ):
         e32, f32_, t32 = to_f32(eta), to_f32(af), to_f32(at)
-        add("overall_surface_efficiency", "-", [e32, f32_, t32],
-            1 - d(f32_) / d(t32) * (1 - d(e32)))
+        add(
+            "overall_surface_efficiency",
+            "-",
+            [e32, f32_, t32],
+            1 - d(f32_) / d(t32) * (1 - d(e32)),
+        )
 
 
 def _phase_rows(mp: Dyn, add: Dyn) -> None:
     """Phase-change rows: the variant is the seven fluid properties, rounded to f32."""
     d = mp.mpf
-    fluids = [[to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F]
+    fluids = [
+        [to_f32(v * c) for v, c in zip(_FLUID, fac, strict=True)] for fac in _FLUID_F
+    ]
     for fi, fl in enumerate(fluids[:2]):
         variant = ";".join(repr(v) for v in fl)
         fm = [d(v) for v in fl]
@@ -466,16 +518,31 @@ def _phase_rows(mp: Dyn, add: Dyn) -> None:
             q = to_f32(_PH_Q[(j + fi) % 5])
             x = to_f32(_PH_X[(j + 2 * fi) % 5])
             args = [d(g), d(csf), d(n), d(dt)]
-            add("rohsenow_heat_flux", variant, [g, csf, n, dt],
-                _phase_o(mp, "rohsenow_heat_flux", fm, args))
+            add(
+                "rohsenow_heat_flux",
+                variant,
+                [g, csf, n, dt],
+                _phase_o(mp, "rohsenow_heat_flux", fm, args),
+            )
             args = [d(g), d(csf), d(n), d(q)]
-            add("rohsenow_excess_temperature", variant, [g, csf, n, q],
-                _phase_o(mp, "rohsenow_excess_temperature", fm, args))
+            add(
+                "rohsenow_excess_temperature",
+                variant,
+                [g, csf, n, q],
+                _phase_o(mp, "rohsenow_excess_temperature", fm, args),
+            )
             c = to_f32((0.131, 0.149, 0.09)[j % 3])
-            add("zuber_critical_heat_flux", variant, [g, c],
-                _phase_o(mp, "zuber_critical_heat_flux", fm, [d(g), d(c)]))
-            for nm in ("nusselt_film_thickness", "nusselt_film_local_coefficient",
-                       "nusselt_film_condensation_plate"):
+            add(
+                "zuber_critical_heat_flux",
+                variant,
+                [g, c],
+                _phase_o(mp, "zuber_critical_heat_flux", fm, [d(g), d(c)]),
+            )
+            for nm in (
+                "nusselt_film_thickness",
+                "nusselt_film_local_coefficient",
+                "nusselt_film_condensation_plate",
+            ):
                 add(nm, variant, [g, x, dt], _phase_o(mp, nm, fm, [d(g), d(x), d(dt)]))
             flow = to_f32(_PH_FLOW[(j + fi) % 5])
             add("film_reynolds_number", variant, [flow, fl[2]], 4 * d(flow) / d(fl[2]))
@@ -489,8 +556,11 @@ def _film_rows(mp: Dyn, add: Dyn) -> None:
         g32, a32 = to_f32(gv), to_f32(ang)
         add("inclined_plate_gravity", "-", [g32, a32], d(g32) * mp.cos(d(a32)))
     # Condensate flow: coefficient, delta T, length, latent heat.
-    for h, dt, ln, hfg in ((1.3e3, 3.7, 0.41, 2.257e6), (4.1e3, 11.0, 1.3, 2.4e6),
-                           (7.7e2, 0.41, 0.093, 1.9e6)):
+    for h, dt, ln, hfg in (
+        (1.3e3, 3.7, 0.41, 2.257e6),
+        (4.1e3, 11.0, 1.3, 2.4e6),
+        (7.7e2, 0.41, 0.093, 1.9e6),
+    ):
         p = [to_f32(v) for v in (h, dt, ln, hfg)]
         add("condensate_flow_per_width", "-", p, d(p[0]) * d(p[1]) * d(p[2]) / d(p[3]))
     # Film Reynolds number on both sides of 30 (flow = 30 ml/4 = 7.5 ml, ml = 2.8e-4).
@@ -509,14 +579,27 @@ def _unc_rows(mp: Dyn) -> list[list[str]]:
             lambda m: _fin_o(mp, m, d(0)),
             [[0.31], [2.7], [7.3]],
         ),
-        ("pin_fin_efficiency_adiabatic_tip", lambda m: _fin_o(mp, m, d(0)), [[0.93], [3.7]]),
-        ("straight_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
-         [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]]),
-        ("pin_fin_efficiency_convective_tip", lambda m, b: _fin_o(mp, m, b),
-         [[0.93, 0.43], [3.7, 0.19]]),
+        (
+            "pin_fin_efficiency_adiabatic_tip",
+            lambda m: _fin_o(mp, m, d(0)),
+            [[0.93], [3.7]],
+        ),
+        (
+            "straight_fin_efficiency_convective_tip",
+            lambda m, b: _fin_o(mp, m, b),
+            [[0.31, 0.19], [2.7, 1.3], [7.3, 0.047]],
+        ),
+        (
+            "pin_fin_efficiency_convective_tip",
+            lambda m, b: _fin_o(mp, m, b),
+            [[0.93, 0.43], [3.7, 0.19]],
+        ),
         ("corrected_fin_length", operator.add, [[0.37, 0.011], [1.3, 0.031]]),
-        ("overall_surface_efficiency", lambda e, af, at: 1 - af / at * (1 - e),
-         [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]]),
+        (
+            "overall_surface_efficiency",
+            lambda e, af, at: 1 - af / at * (1 - e),
+            [[0.83, 0.37, 1.3], [0.31, 0.93, 1.7]],
+        ),
         (
             "annular_fin_efficiency_adiabatic_tip",
             lambda xi, xo: _annular_o(mp, xi, xo, d(0), check=False),
@@ -528,7 +611,9 @@ def _unc_rows(mp: Dyn) -> list[list[str]]:
             [[0.37, 1.9, 0.43], [1.3, 3.7, 0.037]],
         ),
     ]
-    return [_unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc]
+    return [
+        _unc_row(mp, name, fn, [to_f32(v) for v in pts[0]]) for name, fn, pts in unc
+    ]
 
 
 def to_f32(v: float) -> float:
@@ -560,17 +645,12 @@ def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
     return mod, version
 
 
-def fixture_keys() -> set[tuple]:
-    """Read (function, variant, inputs) of both fixture files, as floats."""
-    keys = set()
-    for name in ("values.tsv", "values_f32.tsv"):
-        for line in (FIXTURES / name).read_text().splitlines()[0:]:
-            if line.startswith(("#", "function\t")):
-                continue
-            f = line.split("\t")
-            nums = tuple(float(v) for v in f[2:7] if v != "-")
-            keys.add((f[0], f[1], nums))
-    return keys
+# Local helpers are also usable with the standard-library interpreter during Rust tests.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+tuples = importlib.import_module("tuples")
+branches = importlib.import_module("branches")
+fixture_keys = tuples.fixture_keys
+require_unused = tuples.require_unused
 
 
 def point_scale(
@@ -587,7 +667,7 @@ def point_scale(
     for i, a in enumerate(am):
 
         def fi(t: object, index: int = i) -> object:
-            aa = list(am)
+            aa = am.copy()
             aa[index] = t
             return fn.o(variant, *aa)
 
@@ -620,6 +700,41 @@ def draw_point(g: types.ModuleType, grid: list, j: int) -> list[float]:
     ]
 
 
+def complete_set_size(name: str, variant: str, point: list, seen: set) -> int:
+    """Count the whole finite branch before granting a duplicate-input exception."""
+    if name == "zukauskas_row_correction" and point and 1 <= point[0] < 20:
+        text = (ROOT / "spec/tube_bank.yaml").read_text()
+        assert "fewer than 20 rows" in text
+        for kind in ("f64", "f32"):
+            assert all((name, kind, variant, (float(n),)) in seen for n in range(1, 20))
+        return 19
+    if name == "zuber_large_plate_constant" and not point:
+        assert tuples.signatures()[name] == []
+        assert all((name, kind, "-", ()) in seen for kind in ("f64", "f32"))
+        return 1
+    if name in {
+        "straight_fin_efficiency_adiabatic_tip",
+        "pin_fin_efficiency_adiabatic_tip",
+    } and point == [0.0]:
+        assert "Zero-length efficiency 1" in (ROOT / "spec/fin.yaml").read_text()
+        assert all((name, kind, "-", (0.0,)) in seen for kind in ("f64", "f32"))
+        return 1
+    return 0
+
+
+def check_rows(rows: list, seen: set) -> None:
+    """Check appended candidates against all numerical data, labelling finite exceptions."""
+    # Appended rows take the same exhaustive comparison route as the original grid.
+    # Discrete saturated branches are independently replayed and explicitly labelled.
+    for row in rows:
+        name, variant = row[:2]
+        point = [float(v) for v in row[2:7] if v != "-"]
+        complete = complete_set_size(name, variant, point, seen)
+        if not complete:
+            require_unused(name, variant, point, seen)
+        row.extend(["complete set" if complete else "fresh", str(complete)])
+
+
 # One function of each module with uncertain functions (D2.34): the `_u` standard deviation is
 # compared with the first-order value from mp.diff of the route O formula at a fresh point.
 MODULE_UNC = [
@@ -636,7 +751,9 @@ MODULE_UNC = [
 ]
 
 
-def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list[list[str]]:
+def module_unc_rows(
+    g: types.ModuleType, mp: Dyn, rows: list[list[str]]
+) -> list[list[str]]:
     """`_u` rows for MODULE_UNC, at the third fresh point of each function (off range ends)."""
     out = []
     for name in MODULE_UNC:
@@ -656,6 +773,43 @@ def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list
     return out
 
 
+def _fn_rows(
+    g: types.ModuleType, fn: Dyn, mp: Dyn, ctx: tuple[Dyn, str, Dyn]
+) -> list[list[str]]:
+    """Return the fresh rows of one function."""
+    formulas, ht_version, seen = ctx
+    rows: list[list[str]] = []
+    for variant in fn.variants:
+        made = 0
+        for j in range(40):
+            if made == 5:
+                break
+            point = draw_point(g, fn.grid, j)
+            if any(
+                not g.rule_ok(g.RULES[a], v)
+                for a, v in zip(fn.args, point, strict=True)
+            ):
+                continue
+            try:
+                require_unused(fn.name, variant, point, seen)
+            except ValueError:
+                continue
+            am = [mp.mpf(v) for v in point]
+            try:
+                o = fn.o(variant, *am)
+            except formulas.NoValueError:
+                continue
+            if not 1e-30 < o < 1e30:
+                continue
+            sc = point_scale(fn, variant, am, o, mp)
+
+            x = upstream_value(formulas, ht_version, fn.name, variant, point)
+            cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
+            rows.append([fn.name, variant, *cells, mp.nstr(o, 17), mp.nstr(sc, 17), x])
+            made += 1
+    return rows
+
+
 def main() -> None:
     """Write the file."""
     up = (
@@ -665,49 +819,27 @@ def main() -> None:
     )
     g, ht_version = load_oracle(up)
     mp, formulas = g.mp, g.F
+    mp.mp.dps = 80
     seen = fixture_keys()
     rows = []
     for fn in g.FUNCS:
-        if fn.name in SKIP:
-            continue
-        for variant in fn.variants:
-            made = 0
-            for j in range(40):
-                if made == 5:
-                    break
-                point = draw_point(g, fn.grid, j)
-                if any(
-                    not g.rule_ok(g.RULES[a], v)
-                    for a, v in zip(fn.args, point, strict=True)
-                ):
-                    continue
-                if (fn.name, variant, tuple(point)) in seen:
-                    continue
-                am = [mp.mpf(v) for v in point]
-                try:
-                    o = fn.o(variant, *am)
-                except formulas.NoValueError:
-                    continue
-                if not 1e-30 < o < 1e30:
-                    continue
-                sc = point_scale(fn, variant, am, o, mp)
-                seen.add((fn.name, variant, tuple(point)))
-                x = upstream_value(formulas, ht_version, fn.name, variant, point)
-                cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
-                rows.append(
-                    [fn.name, variant, *cells, mp.nstr(o, 17), mp.nstr(sc, 17), x]
-                )
-                made += 1
+        if fn.name not in SKIP:
+            rows.extend(_fn_rows(g, fn, mp, (formulas, ht_version, seen)))
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
-    rows.extend(module_unc_rows(g, mp, rows))
+    check_rows(rows, seen)
+    for made in module_unc_rows(g, mp, rows):
+        made.extend(["fresh", "0"])
+        rows.append(made)
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    branches.generate(sys.modules[__name__], g, rows)
     head = (
         f"# generator: tools/sverif/fresh_points.py {DATE} "
-        f"mpmath {mp.__version__} upstream {ht_version}"
+        f"mpmath {mp.__version__} precision 80 digits upstream {ht_version}"
     )
-    cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx"
+    cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx\tstatus\tcount"
     OUT.write_text("\n".join([head, cols, *("\t".join(r) for r in rows)]) + "\n")
+    importlib.import_module("check_replay").write()
     sys.stdout.write(f"{len(rows)} rows\n")
 
 
