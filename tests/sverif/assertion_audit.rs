@@ -179,3 +179,32 @@ pub(super) fn negative_controls() {
     assert!(propagated_bounds(text));
     assert!(!propagated_bounds(&text.replace("dt, 90", "dt, 91")));
 }
+
+/// Reproduce the package's absent-interpreter environment for the six reported failures.
+#[test]
+fn reviewed_tests_need_no_external_executable() {
+    for test in [
+        "assertion_bounds_do_not_exceed_their_sources",
+        "assertion_bound_negative_controls",
+        "bounds::extension_rows_use_their_own_bound_f32",
+        "bounds::extension_rows_use_their_own_bound_f64",
+        "fresh_points_f32",
+        "fresh_points_f64",
+    ] {
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .env("PATH", "")
+            .args(["--exact", test])
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{test}: {}{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert!(
+            String::from_utf8_lossy(&result.stdout).contains("1 passed;"),
+            "{test}"
+        );
+    }
+}

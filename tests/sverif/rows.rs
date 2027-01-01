@@ -158,3 +158,25 @@ pub(super) fn rows<T: Float>() -> Vec<Row> {
     }
     result
 }
+
+#[test]
+fn row_bounds_preserve_k_scale_and_typed_epsilon() {
+    let mut row = BTreeMap::from([("k", "5"), ("scale", "7")]);
+    let path = Path::new("synthetic.tsv");
+    assert_eq!(bound::<f64>(path, "", &row, 3.0), 5.0 * f64::EPSILON * 7.0);
+    assert_eq!(
+        bound::<f32>(path, "", &row, 3.0),
+        5.0 * f64::from(f32::EPSILON) * 7.0
+    );
+    row.insert("k", "9");
+    assert_eq!(bound::<f64>(path, "", &row, 3.0), 9.0 * f64::EPSILON * 7.0);
+    row.insert("k", "128");
+    assert_eq!(
+        bound::<f64>(path, "", &row, 3.0),
+        128.0 * f64::EPSILON * 7.0
+    );
+    row.remove("k");
+    row.insert("bound", "0.125");
+    assert_eq!(bound::<f32>(path, "", &row, 3.0), 0.125);
+    assert_eq!(bound::<f64>(path, "", &row, 3.0), 0.125);
+}

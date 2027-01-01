@@ -1,4 +1,4 @@
-//! Per-row replay: bounds are normalized by a standard-library-only source auditor.
+//! Per-row replay from the original packaged data, using native typed bounds.
 use super::{Float, call};
 
 fn replay<T: Float>() {
@@ -8,7 +8,7 @@ fn replay<T: Float>() {
         let args: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
         let oracle = row.oracle;
         let bound = row.bound;
-        if &row.name == "richardson_number" && oracle == 0.0 {
+        if row.name == "richardson_number" && oracle == 0.0 {
             assert!(
                 matches!(
                     call::<T>(&row.name, &row.variant, &args).unwrap(),
@@ -21,22 +21,15 @@ fn replay<T: Float>() {
         }
         let y = call::<T>(&row.name, &row.variant, &args)
             .unwrap()
-            .unwrap_or_else(|e| {
-                panic!(
-                    "{} {} inputs={}: {e:?}",
-                    row.id,
-                    &row.name,
-                    format!("{:?}", row.args)
-                )
-            })
+            .unwrap_or_else(|e| panic!("{} {} inputs={:?}: {e:?}", row.id, row.name, row.args))
             .value
             .to_f64();
         assert!(
             (y - oracle).abs() <= bound,
-            "{} {} inputs={} got={y:e} oracle={oracle:e} bound={bound:e} error/bound={:e}",
+            "{} {} inputs={:?} got={y:e} oracle={oracle:e} bound={bound:e} error/bound={:e}",
             row.id,
-            &row.name,
-            format!("{:?}", row.args),
+            row.name,
+            row.args,
             (y - oracle).abs() / bound
         );
         count += 1;
