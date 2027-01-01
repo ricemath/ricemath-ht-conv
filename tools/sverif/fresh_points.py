@@ -751,7 +751,9 @@ MODULE_UNC = [
 ]
 
 
-def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list[list[str]]:
+def module_unc_rows(
+    g: types.ModuleType, mp: Dyn, rows: list[list[str]]
+) -> list[list[str]]:
     """`_u` rows for MODULE_UNC, at the third fresh point of each function (off range ends)."""
     out = []
     for name in MODULE_UNC:
@@ -771,6 +773,43 @@ def module_unc_rows(g: types.ModuleType, mp: Dyn, rows: list[list[str]]) -> list
     return out
 
 
+def _fn_rows(
+    g: types.ModuleType, fn: Dyn, mp: Dyn, ctx: tuple[Dyn, str, Dyn]
+) -> list[list[str]]:
+    """Return the fresh rows of one function."""
+    formulas, ht_version, seen = ctx
+    rows: list[list[str]] = []
+    for variant in fn.variants:
+        made = 0
+        for j in range(40):
+            if made == 5:
+                break
+            point = draw_point(g, fn.grid, j)
+            if any(
+                not g.rule_ok(g.RULES[a], v)
+                for a, v in zip(fn.args, point, strict=True)
+            ):
+                continue
+            try:
+                require_unused(fn.name, variant, point, seen)
+            except ValueError:
+                continue
+            am = [mp.mpf(v) for v in point]
+            try:
+                o = fn.o(variant, *am)
+            except formulas.NoValueError:
+                continue
+            if not 1e-30 < o < 1e30:
+                continue
+            sc = point_scale(fn, variant, am, o, mp)
+
+            x = upstream_value(formulas, ht_version, fn.name, variant, point)
+            cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
+            rows.append([fn.name, variant, *cells, mp.nstr(o, 17), mp.nstr(sc, 17), x])
+            made += 1
+    return rows
+
+
 def main() -> None:
     """Write the file."""
     up = (
@@ -784,38 +823,8 @@ def main() -> None:
     seen = fixture_keys()
     rows = []
     for fn in g.FUNCS:
-        if fn.name in SKIP:
-            continue
-        for variant in fn.variants:
-            made = 0
-            for j in range(40):
-                if made == 5:
-                    break
-                point = draw_point(g, fn.grid, j)
-                if any(
-                    not g.rule_ok(g.RULES[a], v)
-                    for a, v in zip(fn.args, point, strict=True)
-                ):
-                    continue
-                try:
-                    require_unused(fn.name, variant, point, seen)
-                except ValueError:
-                    continue
-                am = [mp.mpf(v) for v in point]
-                try:
-                    o = fn.o(variant, *am)
-                except formulas.NoValueError:
-                    continue
-                if not 1e-30 < o < 1e30:
-                    continue
-                sc = point_scale(fn, variant, am, o, mp)
-
-                x = upstream_value(formulas, ht_version, fn.name, variant, point)
-                cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
-                rows.append(
-                    [fn.name, variant, *cells, mp.nstr(o, 17), mp.nstr(sc, 17), x]
-                )
-                made += 1
+        if fn.name not in SKIP:
+            rows.extend(_fn_rows(g, fn, mp, (formulas, ht_version, seen)))
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
     check_rows(rows, seen)
