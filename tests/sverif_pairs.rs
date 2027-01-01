@@ -209,7 +209,7 @@ fn lanes<T: Float>(len: usize, rev: bool) -> (Vec<T>, Vec<T>, Vec<T>) {
 
 fn bits_eq<T: Float>(a: &Result<Estimate<T>, Error>, b: &Result<Estimate<T>, Error>) -> bool {
     match (a, b) {
-        (Ok(x), Ok(y)) => x.value.to_f64().to_bits() == y.value.to_f64().to_bits(),
+        (Ok(x), Ok(y)) => x == y && x.value.to_f64().to_bits() == y.value.to_f64().to_bits(),
         (Err(x), Err(y)) => x == y,
         _ => false,
     }
@@ -231,7 +231,7 @@ fn batch_bits_and_order<T: Float>() {
             res[0] = out.clone();
             richardson_number_batch(&re, &pr, &mut out).unwrap();
             for i in 0..len {
-                assert!(bits_eq(&out[i], &richardson_number(re[i], pr[i])), "ri {len} {i}");
+                assert!(bits_eq(&out[i], &natural_external::richardson_number(re[i], pr[i])), "ri {len} {i}");
             }
             res[1] = out.clone();
             petukhov_nusselt_batch(&re, &pr, &fd, &mut out).unwrap();
