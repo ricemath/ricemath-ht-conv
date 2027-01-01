@@ -159,6 +159,27 @@ def require_unused(
             raise ValueError(message)
 
 
+def rounded_aliases(rows: list[str]) -> list[str]:
+    """Generate distinct f64 tuples that collide after rounding to the data-file type."""
+    aliases = []
+    for line in rows:
+        source, name, variant, raw = line.split("\t")
+        values = [float(x) for x in raw.split(",") if x]
+        if "_f32.tsv" in source and values and math.isfinite(values[0]):
+            values[0] = math.nextafter(values[0], math.inf)
+            aliases.append(
+                "\t".join(
+                    [
+                        source + ":rounded-alias",
+                        name,
+                        variant,
+                        ",".join(repr(x) for x in values),
+                    ]
+                )
+            )
+    return aliases
+
+
 def main() -> None:
     """Make and replay the table of collision regressions from actual data inputs."""
     keys = fixture_keys()
@@ -190,23 +211,7 @@ def main() -> None:
                         ]
                     )
                 )
-        aliases = []
-        for line in rows:
-            source, name, variant, raw = line.split("\t")
-            values = [float(x) for x in raw.split(",") if x]
-            if "_f32.tsv" in source and values and math.isfinite(values[0]):
-                values[0] = math.nextafter(values[0], math.inf)
-                aliases.append(
-                    "\t".join(
-                        [
-                            source + ":rounded-alias",
-                            name,
-                            variant,
-                            ",".join(repr(x) for x in values),
-                        ]
-                    )
-                )
-        rows.extend(aliases)
+        rows.extend(rounded_aliases(rows))
         CASES.write_text("source\tfunction\tvariant\tinputs\n" + "\n".join(rows) + "\n")
     for line in CASES.read_text().splitlines()[1:]:
         source, name, variant, raw = line.split("\t")

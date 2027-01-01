@@ -14,6 +14,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/branches.tsv"
+CYLINDER_REGIMES = ["re<40", "40<=re<1000", "1000<=re<200000", "re>=200000"]
+BANK_REGIMES = ["re<100", "100<=re<1000", "1000<=re<200000", "re>=200000"]
 MODULES = (
     "annulus",
     "cylinder_more",
@@ -59,12 +61,16 @@ def regimes(name: str, text: str) -> list[str]:
         return ["to_fluid", "from_fluid"]
     if name == "zukauskas_cylinder_nusselt":
         assert "table of PLAN.md" in text
-        return [f"oracle-table:re{i}:pr{j}" for i in range(4) for j in range(2)]
+        return [
+            f"oracle-table:{CYLINDER_REGIMES[i]}:pr{['<=10', '>10'][j]}"
+            for i in range(4)
+            for j in range(2)
+        ]
     if name == "zukauskas_tube_bank_nusselt":
         assert "table of the stub doc" in text
         return [
-            f"oracle-table:{v}:re{i}"
-            + (f":pitch{p}" if v == "staggered" and i == 2 else "")
+            f"oracle-table:{v}:{BANK_REGIMES[i]}"
+            + (f":pitch{['<2', '>=2'][p]}" if v == "staggered" and i == 2 else "")
             for v in ["aligned", "staggered"]
             for i in range(4)
             for p in (range(2) if v == "staggered" and i == 2 else range(1))
@@ -119,11 +125,15 @@ def classify(name: str, v: str, a: list[float]) -> str:
     """Classify exact caller inputs by the spec formula conditions, independently of Rust."""
     if name == "zukauskas_cylinder_nusselt":
         i = sum(a[0] >= x for x in [40, 1000, 200000])
-        return f"oracle-table:re{i}:pr{int(a[1] > 10)}"
+        return f"oracle-table:{CYLINDER_REGIMES[i]}:pr{'<=10' if a[1] <= 10 else '>10'}"
     if name == "zukauskas_tube_bank_nusselt":
         i = sum(a[0] >= x for x in [100, 1000, 200000])
-        suffix = f":pitch{int(a[3] >= 2)}" if v == "staggered" and i == 2 else ""
-        return f"oracle-table:{v}:re{i}{suffix}"
+        suffix = (
+            f":pitch{'<2' if a[3] < 2 else '>=2'}"
+            if v == "staggered" and i == 2
+            else ""
+        )
+        return f"oracle-table:{v}:{BANK_REGIMES[i]}{suffix}"
     if name == "zukauskas_row_correction":
         return v + (":complete set 1..19" if a[0] < 20 else ":rows>=20")
     if name == "tube_bank_max_velocity_ratio":
