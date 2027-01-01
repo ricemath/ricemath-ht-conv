@@ -31,7 +31,9 @@
 
 use crate::error::check_input;
 use crate::estimate::Range;
-use crate::uncertain::{Analysis, Dual, gradient_of, near, seed, std_of_sum, uncertain_fn, uncertain_smooth};
+use crate::uncertain::{
+    Analysis, Dual, gradient_of, near, seed, std_of_sum, uncertain_fn, uncertain_smooth,
+};
 use crate::{Error, Estimate, Float};
 
 fn tangent<T: Float>(ml: T) -> T {
@@ -621,7 +623,9 @@ fn annular_analysis<const N: usize>(x: &[f64; N], cov: &[[f64; N]; N]) -> Analys
     let sd = if var.is_finite() {
         libm::sqrt(var.max(0.0))
     } else {
-        let g = if xo < 1.0 { [1.0, -0.99] } else { [1.0, -1.0] };
+        let mut g = [0.0; N];
+        g[0] = 1.0;
+        g[1] = if xo < 1.0 { -0.99 } else { -1.0 };
         match std_of_sum(&g, cov) {
             s if s.is_nan() => f64::INFINITY,
             s => s,

@@ -1,0 +1,1 @@
+An overflowed uncertainty sum (a slope or a correlation product above about 1.8e308) now gives the true spread, or an unavailable result, and never a standard deviation of 0 (fin, tube bank, and the general uncertainty engine).
