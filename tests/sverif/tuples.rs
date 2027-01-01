@@ -8,7 +8,7 @@ type Key = (String, String, String, Vec<u64>);
 
 fn bits(value: f64, kind: &str) -> u64 {
     let value = if kind == "f32" {
-        <f32 as ricemath_ht_conv::Float>::from_f64(value).to_f64()
+        <f32 as Float>::from_f64(value).to_f64()
     } else {
         assert_eq!(kind, "f64");
         value

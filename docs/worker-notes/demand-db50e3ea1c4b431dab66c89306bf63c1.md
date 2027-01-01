@@ -8,3 +8,5 @@ Review failure confirmed in source: two sverif tests launch Python, unavailable 
 Added a regression that runs both retained tests with empty PATH. Implementing package-safe Rust replay and preserving Python validation as a repository gate step.
 
 The empty-PATH regression failed on the original Python subprocess, as expected. Added Rust tuple decoding and generated spec metadata; retained Python checks now have their own gate part.
+
+Generated 172 branch identities and 72 function argument schemas from specs. Fixed a strict Rust qualification lint; focused replay and clippy are running.
