@@ -82,3 +82,42 @@ fn c_test_compiles_with_the_headers() -> Result<(), String> {
         Err(String::from_utf8_lossy(&out.stderr).into_owned())
     }
 }
+
+/// The gate lints every C source as C99 without test-specific preprocessor definitions.
+#[test]
+fn c_test_passes_c99_lint_without_defines() -> Result<(), String> {
+    let out = Command::new("gcc")
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+            "-Werror",
+            "-Wconversion",
+            "-Wsign-conversion",
+            "-Wshadow",
+            "-Wstrict-prototypes",
+            "-Wmissing-prototypes",
+            "-Wcast-qual",
+            "-Wcast-align",
+            "-Wformat=2",
+            "-Wundef",
+            "-Wnull-dereference",
+            "-Wdouble-promotion",
+            "-Wvla",
+            "-fanalyzer",
+            "-c",
+            "-o",
+            "/dev/null",
+        ])
+        .arg("-I")
+        .arg(root().join("capi/include"))
+        .arg(root().join("capi/tests/header_types.c"))
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).into_owned())
+    }
+}
