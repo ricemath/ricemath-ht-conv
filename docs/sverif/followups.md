@@ -25,6 +25,10 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   now checks no warning and zero slope at angle zero, and `NearLimit` at either signed
   angular limit. Both typed endpoint replays cover these three uncertainty cases from
   the generated table; zero remains an interior point of the permitted angle domain.
+  The two scalar boundary type errors are repaired: `pyright tools/sverif/endpoints.py`
+  reports zero errors, and `python3 -I tools/sverif/endpoints.py` regenerates all 5048
+  cases without changing the table. The five `endpoints::` tests pass, including the
+  runtime inventory and function-removal check; repository-configured Ruff checks pass.
 - Reconcile every D4 grid, limit and tolerance with its exact criterion. Existing nineteen
   property targets pass; this is partial evidence. Retain missing numerical thresholds
   and unsupported discontinuities explicitly, including the unquantified plate comparison.
