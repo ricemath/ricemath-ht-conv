@@ -390,6 +390,9 @@ def function_rows(
 def uncertainty_cases() -> list[tuple]:
     """Enumerate formula jumps, corners and nonfinite slopes from the D3 statements."""
     cases = [
+        ("inclined_plate_gravity", "-", [9.81, 0], [0, 0.01], "in", "angle"),
+        ("inclined_plate_gravity", "-", [9.81, -1.56], [0, 0.01], "NearLimit", "angle"),
+        ("inclined_plate_gravity", "-", [9.81, 1.56], [0, 0.01], "NearLimit", "angle"),
         ("horizontal_plate_upper_hot_nusselt", "-", [1e7], [1.0], "Unavailable", "ra"),
         (
             "catton_vertical_enclosure_nusselt",

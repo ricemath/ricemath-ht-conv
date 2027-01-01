@@ -17,6 +17,9 @@ fn call<T: Float + MeasuredFloat>(name: &str, variant: &str, a: &[Measured<T>]) 
         TubeLayout::Staggered
     };
     match name {
+        "inclined_plate_gravity" => {
+            ricemath_ht_conv::phase_change::inclined_plate_gravity_u(a[0], a[1])
+        }
         "horizontal_plate_upper_hot_nusselt" => horizontal_plate_upper_hot_nusselt_u(a[0]),
         "catton_vertical_enclosure_nusselt" => {
             catton_vertical_enclosure_nusselt_u(a[0], a[1], a[2])
@@ -83,11 +86,17 @@ pub(super) fn replay<T: Float + MeasuredFloat>(r: &[&str]) {
         );
     } else {
         let out = got.unwrap_or_else(|e| panic!("{r:?}: {e:?}"));
-        let warning = out
-            .warning
-            .unwrap_or_else(|| panic!("missing corner warning {r:?}"));
-        assert_eq!(warning.kind, WarningKind::NearLimit, "{r:?}");
-        assert_eq!(warning.input, r[9], "{r:?}");
+        if r[7] == "in" {
+            assert_eq!(out.warning, None, "{r:?}");
+            assert_eq!(out.std_dev, T::ZERO, "{r:?}");
+        } else {
+            assert_eq!(r[7], "NearLimit", "{r:?}");
+            let warning = out
+                .warning
+                .unwrap_or_else(|| panic!("missing corner warning {r:?}"));
+            assert_eq!(warning.kind, WarningKind::NearLimit, "{r:?}");
+            assert_eq!(warning.input, r[9], "{r:?}");
+        }
         assert!(out.std_dev.is_finite() && out.std_dev >= T::ZERO);
     }
     let exact: Vec<_> = values.iter().copied().map(Measured::exact).collect();
