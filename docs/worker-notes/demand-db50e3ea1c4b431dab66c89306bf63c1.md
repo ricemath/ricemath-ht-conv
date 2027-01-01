@@ -6,3 +6,5 @@ Run focused tests through mw-test; the full gate is reserved for merge tests.
 Review failure confirmed in source: two sverif tests launch Python, unavailable in packaged test PATH. mw-test requires --full here because affected selection sends a Python option to cargo.
 
 Added a regression that runs both retained tests with empty PATH. Implementing package-safe Rust replay and preserving Python validation as a repository gate step.
+
+The empty-PATH regression failed on the original Python subprocess, as expected. Added Rust tuple decoding and generated spec metadata; retained Python checks now have their own gate part.

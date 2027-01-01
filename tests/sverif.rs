@@ -4,6 +4,8 @@
 //! fixture rows of the function), plus error-path checks over the same inputs.
 
 mod common;
+#[path = "sverif/tuples.rs"]
+mod tuples;
 
 use ricemath_ht_conv::*;
 use ricemath_ht_conv::{
@@ -2091,18 +2093,11 @@ fn branch_and_tuple_replay_needs_no_external_tools() {
 #[test]
 fn spec_branch_matrix_replays_both_types() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let output = std::process::Command::new("python3")
-        .args(["-I", "tools/sverif/branches.py", "--inventory"])
-        .current_dir(root)
-        .output()
-        .expect("spec inventory");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let inventory = String::from_utf8(output.stdout).unwrap();
+    // The repository gate checks this spec-derived inventory against current specs.
+    // The package includes the metadata and always performs numerical replay in Rust.
+    let inventory = include_str!("sverif/generated/branch_inventory.tsv");
     let expected: std::collections::BTreeSet<_> = inventory.lines().collect();
+    let fixtures = tuples::Fixtures::read();
     let text = std::fs::read_to_string(root.join("tests/sverif/generated/branches.tsv"))
         .expect("generate the spec branch matrix");
     let mut found = std::collections::BTreeMap::<String, Vec<Vec<&str>>>::new();
@@ -2128,6 +2123,10 @@ fn spec_branch_matrix_replays_both_types() {
             assert!(rows.iter().all(|r| r[5] == "fresh" && r[6] == "0"));
         }
         for row in rows {
+            if row[5] == "fresh" {
+                let args: Vec<_> = row[8].split(',').map(common::num).collect();
+                fixtures.require_unused(row[1], row[7], &args).unwrap();
+            }
             match row[2] {
                 "f64" => replay_branch::<f64>(row),
                 "f32" => replay_branch::<f32>(row),
@@ -2182,15 +2181,30 @@ fn replay_branch<T: Float>(row: &[&str]) {
 /// Given duplicate rounded inputs in any data layout, tuple exclusion must name the tuple.
 #[test]
 fn fresh_tuple_exclusion_regressions() {
-    let output = std::process::Command::new("python3")
-        .args(["-I", "tools/sverif/tuples.py", "--self-test"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .expect("tuple exclusion checker");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    assert!(String::from_utf8_lossy(&output.stdout).contains("tuple exclusion cases passed"));
+    let fixtures = tuples::Fixtures::read();
+    let cases = include_str!("sverif/generated/tuple_cases.tsv");
+    let mut count = 0;
+    for line in cases.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 4);
+        let args: Vec<_> = fields[3]
+            .split(',')
+            .filter(|v| !v.is_empty())
+            .map(common::num)
+            .collect();
+        let message = fixtures
+            .require_unused(fields[1], fields[2], &args)
+            .unwrap_err();
+        assert!(message.starts_with("fresh tuple repeats fixture/data:"));
+        assert!(message.contains(fields[1]) && message.contains(&format!("{args:?}")));
+        let mut unused = args;
+        unused[0] = f64::MAX;
+        assert!(
+            fixtures
+                .require_unused(fields[1], fields[2], &unused)
+                .is_ok()
+        );
+        count += 1;
+    }
+    assert!(count > 0);
 }
