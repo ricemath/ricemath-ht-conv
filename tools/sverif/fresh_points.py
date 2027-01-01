@@ -4,7 +4,7 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 
 The inputs come from the grids of tools/oracle/gen_fixtures.py (main range, range ends and
 both sides of each regime change), moved off the grid by a fixed factor and rounded to f32,
-so one input set is exact in f32 and in f64. The oracle value is route O (mpmath, 70 digits)
+so one input set is exact in f32 and in f64. The oracle value is route O (mpmath, 80 digits)
 at those inputs. The upstream value (route X) needs the package `ht`; without it the column
 holds `-`. Nothing is typed by hand: every value is computed here.
 """
@@ -21,11 +21,11 @@ Dyn: TypeAlias = object  # a value of the mpmath module (no stub is available)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-DATE = "2026-12-26"
+DATE = "2026-12-31"
 FACTORS = [0.9731, 1.0123, 1.0371, 1.4137, 0.5129]
 SKIP = {"zukauskas_row_correction"}
 # Functions with their own generators (tools/oracle/gen_*.py): the oracle below is written here
-# from the spec formulas in 70-digit mpmath arithmetic, independent of the crate and of `ht`.
+# from the spec formulas in 80-digit mpmath arithmetic, independent of the crate and of `ht`.
 # (name, variant, inputs): the inputs are moved off the fixture grids and rounded to f32.
 # fmt: off
 _FRIC = [(4.7e3, 3.3e-4), (2.3e4, 1.7e-3), (7.7e5, 2.1e-5), (3.1e6, 0.013), (4.4e7, 4.1e-6)]
@@ -82,7 +82,7 @@ EXTRA_INPUTS = {
 EXTRA_MIXED = [
     (3.7, 1.3, 3.3), (11.0, 4.1, 3.7), (23.0, 17.0, 4.0), (0.71, 0.13, 3.1), (130.0, 61.0, 3.9),
 ]
-EXTRA_ROWS = [3.0, 6.0, 8.0, 12.0, 17.0]
+EXTRA_ROWS = [23.0, 29.0, 37.0, 43.0, 53.0]
 # fmt: on
 _D: Dyn = None  # mpmath.mpf, set by extra_oracle
 
@@ -234,7 +234,7 @@ def extra_rows(mp: types.ModuleType) -> list[list[str]]:
             point = [to_f32(v) for v in raw]
             o = extra_oracle(mp, name, variant, [mp.mpf(v) for v in point])
             cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
-            rows.append([name, variant, *cells, mp.nstr(o, 17), mp.nstr(o, 17), "-"])
+            rows.append([name, variant, *cells, mp.nstr(o, 85), mp.nstr(o, 85), "-"])
     sys.path.insert(0, str(ROOT / "tools" / "oracle"))
     formulas = importlib.import_module("formulas")
     for layout in ("aligned", "staggered"):
@@ -245,7 +245,7 @@ def extra_rows(mp: types.ModuleType) -> list[list[str]]:
 
 
 # Families added since 2026-12-07 (SVERIF-4): fin, phase change and the `_u` forms of the fins.
-# The oracle is written here from the spec formulas in mpmath (70 digits); no crate, no `ht`.
+# The oracle is written here from the spec formulas in mpmath (80 digits); no crate, no `ht`.
 # Inputs: in the range, near each range end and on both sides of a regime change (the film
 # Reynolds number 30; the short annulus; large `ml`). The inputs are rounded to f32.
 _FIN_ML = [0.0173, 0.93, 7.3, 211.0, 3.7e3]
@@ -371,7 +371,7 @@ def _unc_row(mp: Dyn, name: str, fn: Dyn, point: list[float]) -> list[str]:
     sd = mp.sqrt(total)
     cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
     variant = "sd=" + ";".join(repr(v) for v in sds)
-    return [name + "_u", variant, *cells, mp.nstr(sd, 17), mp.nstr(sd, 17), "-"]
+    return [name + "_u", variant, *cells, mp.nstr(sd, 85), mp.nstr(sd, 85), "-"]
 
 
 def new_family_rows(mp: Dyn) -> list[list[str]]:
@@ -380,7 +380,7 @@ def new_family_rows(mp: Dyn) -> list[list[str]]:
 
     def add(name: str, variant: str, point: list[float], o: Dyn) -> None:
         cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
-        rows.append([name, variant, *cells, mp.nstr(o, 17), mp.nstr(o, 17), "-"])
+        rows.append([name, variant, *cells, mp.nstr(o, 85), mp.nstr(o, 85), "-"])
 
     _straight_pin_rows(mp, add)
     _annular_rows(mp, add)
@@ -569,6 +569,14 @@ def to_f32(v: float) -> float:
     return struct.unpack("f", struct.pack("f", v))[0]
 
 
+def round_once_f32(mp: types.ModuleType, value: object) -> float:
+    """Round an 80-digit value directly to nearest-even f32, avoiding double rounding."""
+    candidate = to_f32(float(value))
+    bits = struct.unpack("I", struct.pack("f", candidate))[0]
+    choices = [struct.unpack("f", struct.pack("I", b))[0] for b in (bits - 1, bits, bits + 1)] if bits else [0.0, struct.unpack("f", struct.pack("I", 1))[0]]
+    return min(choices, key=lambda v: (abs(mp.mpf(v) - value), struct.unpack("I", struct.pack("f", v))[0] % 2))
+
+
 def load_oracle(upstream_src: str | None) -> tuple[types.ModuleType, str]:
     """Import gen_fixtures; use the real `ht` if present, else a stub (route X off)."""
     if upstream_src:
@@ -666,6 +674,7 @@ def main() -> None:
     up = sys.argv[sys.argv.index("--upstream-src") + 1] if "--upstream-src" in sys.argv else None
     g, ht_version = load_oracle(up)
     mp, formulas = g.mp, g.F
+    mp.mp.dps = 80
     tuples = tuple_tools()
     retained = fixture_keys()
     seen = set()
@@ -697,19 +706,33 @@ def main() -> None:
                 seen.add((fn.name, variant, tuple(point)))
                 x = upstream_value(formulas, ht_version, fn.name, variant, point)
                 cells = [repr(v) for v in point] + ["-"] * (5 - len(point))
-                rows.append([fn.name, variant, *cells, mp.nstr(o, 17), mp.nstr(sc, 17), x])
+                rows.append([fn.name, variant, *cells, mp.nstr(o, 85), mp.nstr(sc, 17), x])
                 made += 1
     rows.extend(extra_rows(mp))
     rows.extend(new_family_rows(mp))
+    branches = importlib.import_module("branches")
+    complete = branches.complete_rows(mp, formulas)
+    # Exhausted finite branches are independently recomputed in the complete-set table.
+    # They are never called fresh and never bypass the guard for fresh rows.
+    finite = [b for b in branches.inventory() if all(
+        branches.exhausted(b, typ, retained) for typ in ("f64", "f32")
+    )]
+    rows = [r for r in rows if not any(b.contains(r, "f64") for b in finite)]
+    branches.augment(rows, g, sys.modules[__name__], retained)
     tuple_tools().ensure_fresh(rows, retained)
+    for row in rows + complete:
+        row.append(repr(round_once_f32(mp, mp.mpf(row[7]))))
+    matrix = branches.matrix_text(rows, complete, retained)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (
         f"# generator: tools/sverif/fresh_points.py {DATE} "
-        f"mpmath {mp.__version__} upstream {ht_version}"
+        f"mpmath {mp.__version__} dps=80 exact-f32-inputs round-once-f32 upstream {ht_version}"
     )
-    cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx"
+    cols = "function\tvariant\ta1\ta2\ta3\ta4\ta5\to\tscale\tx\to_f32"
     OUT.write_text("\n".join([head, cols, *("\t".join(r) for r in rows)]) + "\n")
-    sys.stdout.write(f"{len(rows)} rows\n")
+    branches.COMPLETE.write_text("\n".join([head, cols, *("\t".join(r) for r in complete)]) + "\n")
+    branches.MATRIX.write_text(matrix)
+    sys.stdout.write(f"{len(rows)} fresh rows; {len(complete)} complete-set rows\n")
 
 
 if __name__ == "__main__":

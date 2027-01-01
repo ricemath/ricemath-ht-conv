@@ -234,7 +234,7 @@ def complete_rows(mp: object, formulas: object) -> list[list[str]]:
             else:
                 o = mp.pi / 24 if v is None else mp.mpf(1)
             cells = args + ["-"] * (5 - len(args))
-            rows.append([branch.name, branch.variant, *cells, mp.nstr(o, 17), mp.nstr(o, 17), "-"])
+            rows.append([branch.name, branch.variant, *cells, mp.nstr(o, 85), mp.nstr(o, 85), "-"])
     return rows
 
 
@@ -275,7 +275,7 @@ def augment(rows: list[list[str]], g: object, fresh: object, retained: dict) -> 
                 scale = fresh.point_scale(fn, branch.variant, am, o, g.mp) if fn else abs(o)
             except g.F.NoValueError:
                 continue
-            rows.append([*proposal, g.mp.nstr(o, 17), g.mp.nstr(scale, 17), "-"])
+            rows.append([*proposal, g.mp.nstr(o, 85), g.mp.nstr(scale, 17), "-"])
             break
         else:
             raise AssertionError(f"cannot generate {branch}")
