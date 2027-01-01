@@ -67,6 +67,12 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   phase-change uncertainty, verification and report targets with no external tools.
   The inventory packs all 1686 requirements into 71 function rows; the live comparison
   checks expansion exactly, keeping cumulative task additions below 3000 lines.
+  The retained C parity failure is repaired: `python3 -I tools/sverif/parity.py`
+  refreshes the exact Rust corpus and its generated compressed Go copy after the
+  unheated-start and signed-angle uncertainty changes. `mw-test capi/tests/parity.rs
+  --full -p ricemath-ht-conv-capi` passes both tests: 388 function/type groups,
+  52972 exact comparisons and the rejected missing-function mutation. No tolerance,
+  fixture or numerical implementation changed in this refresh.
   Full gate execution remains with merge validation.
 - D4 tolerance audit repaired for explicit spec limits and randomized-law propagation:
   Package execution repaired: the bound guards and row replay now run in native Rust.
