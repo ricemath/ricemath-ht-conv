@@ -112,7 +112,7 @@ def dispatch(rows, uncertain):
                 x += ' as T'
             args.append(x)
         # Generate separate concrete matches; no generic numeric casts are needed.
-        expr = f'{core}(' + ', '.join(args) + ')'
+        expr = f'{core}::<T>(' + ', '.join(args) + ')'
         if r['shape'] == 'sat':
             sat = 'Saturation { liquid_density:a[0] as T, vapour_density:a[1] as T, liquid_viscosity:a[2] as T, liquid_conductivity:a[3] as T, liquid_heat_capacity:a[4] as T, latent_heat:a[5] as T, surface_tension:a[6] as T }'
             expr = f'{core}(&{sat}, ' + ', '.join(args[7:]) + ')'
@@ -140,7 +140,7 @@ def main():
     (build / 'inputs.tsv').write_text(inputs(rows))
     rust, c, registry, cgo = dispatch(rows, uncertain)
     template = (ROOT / 'tools/sverif/parity_oracle.rs').read_text()
-    source = template.replace('DISPATCH64', '\n'.join(rust).replace(' as T', ' as f64')).replace('DISPATCH32', '\n'.join(rust).replace(' as T', ' as f32'))
+    source = template.replace('DISPATCH64', '\n'.join(rust).replace(' as T', ' as f64').replace('::<T>', '::<f64>')).replace('DISPATCH32', '\n'.join(rust).replace(' as T', ' as f32').replace('::<T>', '::<f32>'))
     (build / 'oracle.rs').write_text(source)
     artifacts = subprocess.check_output(['nice', '-n', '10', 'cargo', 'build', '--offline', '--locked', '-j', '2', '--lib', '--message-format=json'], cwd=ROOT, text=True)
     records = [json.loads(line) for line in artifacts.splitlines()]
