@@ -627,23 +627,13 @@ fn annular_analysis<const N: usize>(x: &[f64; N], cov: &[[f64; N]; N]) -> Analys
     let first = delta < thr;
     let mut an = Analysis::empty();
     an.push(run(first).g);
-    let var = if xo < 1.0 {
-        0.99 * 0.99 * cov[1][1] + cov[0][0] - 2.0 * 0.99 * cov[0][1]
-    } else {
-        cov[0][0] + cov[1][1] - 2.0 * cov[0][1]
-    };
-    // A NaN variance (an overflowed covariance) is not read as 0: the rescaled sum is used, and
-    // an unrepresentable one is an infinite spread, so the seam is kept.
-    let sd = if var.is_finite() {
-        libm::sqrt(var.max(0.0))
-    } else {
-        let mut g = [0.0; N];
-        g[0] = 1.0;
-        g[1] = if xo < 1.0 { -0.99 } else { -1.0 };
-        match std_of_sum(&g, cov) {
-            s if s.is_nan() => f64::INFINITY,
-            s => s,
-        }
+    let mut g = [0.0; N];
+    g[0] = 1.0;
+    g[1] = if xo < 1.0 { -0.99 } else { -1.0 };
+    // Keep finite sums in their original order; rescale an overflowed sum in the shared helper.
+    let sd = match std_of_sum(&g, cov) {
+        s if s.is_nan() => f64::INFINITY,
+        s => s,
     };
     if near(delta, thr, sd) {
         an.push(run(!first).g);

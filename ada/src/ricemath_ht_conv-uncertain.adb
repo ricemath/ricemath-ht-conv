@@ -142,6 +142,7 @@ package body Ricemath_Ht_Conv.Uncertain is
    is
       N        : constant Positive := Input'Length;
       Variance : Real_Type := Zero;
+      Spread   : Real_Type := Zero;
       Scale    : Real_Type := Zero;
       Scaled   : Real_Type := Zero;
       Overflow : Boolean := False;
@@ -216,12 +217,17 @@ package body Ricemath_Ht_Conv.Uncertain is
                   end;
                end loop;
             end loop;
-            if Scaled > Zero then
-               Variance := Scale * Scale * Scaled;
+            if not Ops.Is_Finite (Scaled) then
+               return (No_Value, 0, 0, 0, 0, No_Result ("uncertainty sum is not finite"));
+            elsif Scaled > Zero then
+               Spread := Scale * Ops.Sqrt (Scaled);
             else
-               Variance := Zero;
+               Spread := Zero;
             end if;
          end if;
+      end if;
+      if not Overflow then
+         Spread := (if Variance > Zero then Ops.Sqrt (Variance) else Zero);
       end if;
       for I in 1 .. N loop
          declare
@@ -247,7 +253,7 @@ package body Ricemath_Ht_Conv.Uncertain is
          Used,
          N,
          Value,
-         (if Variance > Zero then Ops.Sqrt (Variance) else Zero),
+         Spread,
          G,
          Note (1 .. Used));
    end Combine;
