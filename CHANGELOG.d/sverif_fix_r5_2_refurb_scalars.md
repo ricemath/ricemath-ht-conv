@@ -1,0 +1,1 @@
+- Extract Python scalars with `item()` at the endpoint oracle boundary so NumPy f32 values remain accepted by mpmath without redundant float conversions; generated outcomes and tolerance bounds are unchanged.
