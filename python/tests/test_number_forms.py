@@ -1,9 +1,19 @@
 """Copyright (c) 2026 Kevin J. Rice. Number dispatch and generated coverage."""
 
+import csv
+import re
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
+from unittest.mock import patch
 
 import pyrmathhtconv as ht
 import pytest
+from pyrmathhtconv import _impl, _numbers
+from pyrmathhtconv._functions import FUNCTIONS
+from pyrmathhtconv._native import PROTOTYPES
+from pyrmathhtconv._number_forms import FORMS
 
 
 def test_integer_not_representable_is_refused() -> None:
@@ -26,16 +36,14 @@ def test_boolean_real_is_refused() -> None:
 
 def inventory() -> dict[str, dict[str, str]]:
     """Read the authoritative form inventory independently of the generated manifest."""
-    import csv
-    from pathlib import Path
 
     path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
-    return {row["function"]: row for row in csv.DictReader(path.open(), delimiter="\t")}
+    with path.open(encoding="utf-8") as source:
+        return {row["function"]: row for row in csv.DictReader(source, delimiter="\t")}
 
 
 def example(name: str) -> list[object]:
     """Translate an inventory example to Python's existing flattened scalar ABI."""
-    import re
 
     text = inventory()[name]["example"].replace("_f64", "")
     text = re.sub(r"&Saturation \{(.*?)\}", lambda m: re.sub(r"\w+: ", "", m[1]), text)
@@ -56,9 +64,7 @@ def example(name: str) -> list[object]:
 
 def test_inventory_coverage() -> None:
     """Given each inventory form, when coverage runs, then it exists or has a page reason."""
-    from pathlib import Path
 
-    from pyrmathhtconv._number_forms import FORMS
 
     page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
     rows = inventory()
@@ -77,10 +83,6 @@ def test_inventory_coverage() -> None:
 @pytest.mark.parametrize("name", ht.FUNCTIONS)
 def test_every_form_example(name: str) -> None:
     """Given each listed example, when its forms run, then plain results are preserved."""
-    from pyrmathhtconv import _impl
-    from pyrmathhtconv._functions import FUNCTIONS
-    from pyrmathhtconv._native import PROTOTYPES
-    from pyrmathhtconv._number_forms import FORMS
 
     row = FORMS[name]
     if not row[4]:
@@ -137,8 +139,6 @@ def test_zero_denominator_and_f32_overflow() -> None:
 
 def test_numpy_is_optional_and_dispatch_is_native() -> None:
     """Given numpy is already imported, when float32 runs, then it selects native f32."""
-    import subprocess
-    import sys
 
     result = subprocess.run(
         [
@@ -162,9 +162,7 @@ def test_numpy_is_optional_and_dispatch_is_native() -> None:
 
 def test_ratio_is_not_preconverted_to_float() -> None:
     """Given a fractional ratio, when called, then the C ratio entry receives exact components."""
-    from unittest.mock import patch
 
-    from pyrmathhtconv import _numbers
 
     with patch.object(_numbers, "_native_ratio", wraps=_numbers._native_ratio) as native:
         ht.petukhov_friction_factor(Fraction(200000, 2))
