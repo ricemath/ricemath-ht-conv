@@ -259,3 +259,8 @@ pub fn whitaker_sphere_nusselt<T: Float>(
 /// Common mistake: using the radius for `re`.
 /// Precision: every operation, including the coefficients an
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8808 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/cylinder_sphere.rs"]
+mod forms;
+pub use forms::*;

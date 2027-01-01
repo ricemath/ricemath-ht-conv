@@ -258,3 +258,8 @@ pub fn vdi_laminar_mean_nusselt_t<T: Float>(
 /// - Lienhard and Lienhard (2024), missing (not read).
 /// - Method inside the function: [docs/methods/internal_laminar.md#shah_entry_mean_nusselt_t](https
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10675 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/internal_laminar.rs"]
+mod forms;
+pub use forms::*;

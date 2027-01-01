@@ -242,3 +242,8 @@ pub fn churchill_sphere_natural_nusselt<T: Float>(ra: T, pr: T) -> Result<Estima
 
 /// Combine forced an
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 16878 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/natural_external.rs"]
+mod forms;
+pub use forms::*;

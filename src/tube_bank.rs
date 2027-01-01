@@ -262,3 +262,8 @@ fn row_factor<T: Float>(rows: u32, table: &[(u32, f64)]) -> T {
             let step = T::from_f64(f64::from(rows - left_rows))
    
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 17545 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/tube_bank.rs"]
+mod forms;
+pub use forms::*;

@@ -258,3 +258,8 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 ///
 /// fn main() -> Result<(), ricemath_ht_conv::Error
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4700 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/enclosure.rs"]
+mod forms;
+pub use forms::*;

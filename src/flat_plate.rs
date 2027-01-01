@@ -259,3 +259,8 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// - [`flat_plate_turbulent_local_nusselt`]: the local turbulent value.
 /// - Reading aid, not a source: [bou
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 17076 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/flat_plate.rs"]
+mod forms;
+pub use forms::*;

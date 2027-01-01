@@ -267,3 +267,8 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 /// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
 /// - Reading aid, not a source: [Nusselt num
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3489 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/internal_classic.rs"]
+mod forms;
+pub use forms::*;

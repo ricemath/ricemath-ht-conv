@@ -267,3 +267,8 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
 ///
 /// Use for an explicit Darcy friction factor of a
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 12937 bytes)
+
+#[rustfmt::skip]
+#[path = "generated/internal_turbulent.rs"]
+mod forms;
+pub use forms::*;
