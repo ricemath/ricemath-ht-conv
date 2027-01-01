@@ -30,11 +30,14 @@ fn pointer_file_is_current() -> Result<(), String> {
 fn list_check_names_a_removed_function() -> Result<(), String> {
     let file = root().join("capi/tests/header_ptrs.inc");
     let text = std::fs::read_to_string(&file).map_err(|e| e.to_string())?;
-    let kept: String = text
+    let mut kept = String::new();
+    for l in text
         .lines()
         .filter(|l| !l.starts_with("PTR(rm_htconv_colburn_nusselt,"))
-        .map(|l| format!("{l}\n"))
-        .collect();
+    {
+        kept.push_str(l);
+        kept.push('\n');
+    }
     if kept == text {
         return Err("the function to remove is not in the file".to_string());
     }
@@ -43,7 +46,9 @@ fn list_check_names_a_removed_function() -> Result<(), String> {
     let out = tool(&["--list", &copy.to_string_lossy()])?;
     let said = String::from_utf8_lossy(&out.stdout);
     if out.status.success() || !said.contains("rm_htconv_colburn_nusselt") {
-        return Err(format!("list check did not fail on the removed function: {said}"));
+        return Err(format!(
+            "list check did not fail on the removed function: {said}"
+        ));
     }
     let ok = tool(&["--list", &file.to_string_lossy()])?;
     if ok.status.success() {
@@ -57,7 +62,14 @@ fn list_check_names_a_removed_function() -> Result<(), String> {
 fn c_test_compiles_with_the_headers() -> Result<(), String> {
     let version = ricemath_ht_conv::VERSION;
     let out = Command::new("cc")
-        .args(["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
+        .args([
+            "-std=c11",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-fsyntax-only",
+        ])
         .arg(format!("-DEXPECT_VERSION=\"{version}\""))
         .arg("-I")
         .arg(root().join("capi/include"))
