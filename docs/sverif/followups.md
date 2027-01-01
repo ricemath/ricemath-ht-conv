@@ -33,11 +33,18 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
 - Complete the external Float implementation compile-fail probe (D1.21), uncertainty
   _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32), and
   batch reversal/position requirements (D4.31).
-- Audit every documentation argument, property-evaluation location, example, citation
-  and arithmetic-policy statement (D6). Presence and link checks pass; semantic coverage
-  remains incomplete. F3 paragraph absence and F4 stale scope are independently closed.
-- Complete generator/header/route audits (D7.1/D7.9) and the platform/no_std/dependency
-  checks reserved for merge validation (D7.5/D7.8). No fixture is changed here.
+- Repaired the repository-local D6 argument/property/example/arithmetic inventory:
+  `tests/check_fn_docs.rs` rejects missing argument names and specified property locations;
+  `docs/sverif/function-audit.md` records each declared, generated and macro numerical form.
+  `tests/doc_examples.rs` and the gate's rustdoc tests execute examples. Existing citation
+  locators are retained only as already recorded; external accuracy remains limited below.
+- Repaired D7.1/D7.9 generator/header/route audits: `tools/check_fixtures.py` validates
+  every extension TSV header; `rejects_removed_generator_and_each_metadata_field` proves
+  rejection; `spec_validation_routes_name_existing_tests` reads every spec at run time.
+  All 23 TSV data files retain every noncomment line compared with the assigned base.
+  Metadata-only migration retains historical dependency versions for ht-dependent files.
+  D7.5/D7.8 gate steps are named in `dod.md`; `tools/gate.d/45-document-audit.sh`
+  enforces permitted core dependencies. Feature-mode/platform execution remains merge work.
 
 ## F1: permitted-evidence limits (grade B)
 

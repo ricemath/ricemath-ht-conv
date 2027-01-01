@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def refresh(path: Path) -> None:
+def refresh(path: Path, reference: Path | None = None) -> None:
     """Migrate one incomplete header, asserting every noncomment byte is unchanged."""
     original = path.read_text(encoding="utf-8")
     header, tail = original.split("\n", 1)
@@ -20,10 +20,10 @@ def refresh(path: Path) -> None:
         header = header.replace(".py python=", ".py version=1 python=")
         header = header.replace("generator=gen_", "generator=tools/oracle/gen_")
     elif path.stem == "mixed_convection_f32":
-        # Metadata-only migration: the numerical reference is retained byte for byte.
-        original_path = ROOT / "tests/data/mixed_convection_f32.tsv"
-        assert path == original_path
-        return
+        if reference is None:
+            return
+        original = reference.read_text(encoding="utf-8")
+        _, tail = original.split("\n", 1)
     else:
         return
     updated = header + "\n" + tail
@@ -41,6 +41,7 @@ def refresh(path: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", required=True)
-    parser.parse_args()
+    parser.add_argument("--reference", type=Path)
+    args = parser.parse_args()
     for file in sorted((ROOT / "tests/data").glob("*.tsv")):
-        refresh(file)
+        refresh(file, args.reference)

@@ -6,14 +6,13 @@
 //! gravity `[m/s²]` and `dT = |Tw - Tsat|` `[K]`. They are the fields of [`Saturation`].
 //!
 //! Sources (equations as given in the task text; no source code of another library was read):
-//! the article "Nucleate boiling" of Wikipedia, read on 2026-12-24, for the Rohsenow form; the
+//! the article "Nucleate boiling" of Wikipedia (not read, as recorded in the spec); the
 //! theory of the critical heat flux of a large flat plate with the constant pi/24; the Nusselt
 //! film theory, which is derived here.
 //!
 //! Rohsenow: `q = ml hfg sqrt(g (rl - rv)/st) (cpl dT/(Csf hfg Prl^n))^3`, `Prl = cpl ml/kl`.
-//! The caller gives `Csf` and `n`. Examples of `Csf` for water: copper 0.013, nickel 0.006,
-//! mechanically polished stainless steel 0.0132. As a rule `n` is 1.0 for water and 1.7 for other
-//! fluids. The error of this correlation can be 100 percent in `q`.
+//! The caller gives `Csf` and `n` from a suitable surface-fluid source. The error of this
+//! correlation can be 100 percent in `q`, as recorded in the spec.
 //!
 //! Zuber: `q = C hfg sqrt(rv) (st g (rl - rv))^(1/4)`, with `C = pi/24 = 0.1309` for a large flat
 //! plate; the caller may give another constant.
@@ -354,7 +353,7 @@ fn film_scale<T: Float>(
 ///
 /// # Usage
 ///
-/// `fluid` supplies liquid properties at film temperature and vapour density at saturation.
+/// `fluid` supplies the saturation properties in SI units.
 /// Supply the [`Saturation`] properties, gravity `g` `[m/s²]` (use
 /// [`inclined_plate_gravity`] for an inclined plate), `x` `[m]` greater than 0 and
 /// `delta_t = |Tw - Tsat|` `[K]` greater than 0. Result: thickness
@@ -405,7 +404,7 @@ pub fn nusselt_film_thickness<T: Float>(
 ///
 /// # Usage
 ///
-/// `fluid` supplies liquid properties at film temperature and vapour density at saturation.
+/// `fluid` supplies the saturation properties in SI units.
 /// `g` is gravity [m/s²], `x` is distance [m] from the plate top, and `delta_t` is [K].
 /// The arguments are those of [`nusselt_film_thickness`]. Result: the local coefficient
 /// `[W/(m² K)]` at `x`. It is infinite at the top (`x = 0`), so `x` must be greater than 0.
@@ -454,7 +453,7 @@ pub fn nusselt_film_local_coefficient<T: Float>(
 ///
 /// # Usage
 ///
-/// `fluid` supplies liquid properties at film temperature and vapour density at saturation.
+/// `fluid` supplies the saturation properties in SI units.
 /// Supply the [`Saturation`] properties, gravity `g` `[m/s²]` (for an inclined plate use
 /// [`inclined_plate_gravity`]), plate length along the film `length` `[m]` and
 /// `delta_t = |Tw - Tsat|` `[K]`, each greater than 0. Result: the mean coefficient

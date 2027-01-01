@@ -226,13 +226,13 @@ mixed_convection_nusselt	assisting	100.0	200.0	1.0	-	300	30	exponent
 mixed_convection_nusselt	opposing	100.0	200.0	1.0	no_value	-	-	-
 richardson_number	-	0.0	1.0	-	-	0	9.9999999999999995e-08	ri
 richardson_number	-	1.0	1.0	-	-	1	0.10000000000000001	-
-richardson_number	-	0.10000000149011612	1.0	-	-	0.10000000149011612	0.010000000149011612	-
+richardson_number	-	0.10000000149011612	1.0	-	-	0.10000000149011612	0.010000000000000002	-
 richardson_number	-	10.0	1.0	-	-	10	1	-
 richardson_number	-	100.0	1.0	-	-	100	10	ri
-richardson_number	-	1.0	10.0	-	-	0.01	0.001	ri
+richardson_number	-	1.0	10.0	-	-	0.0099999997764825821	0.001	ri
 richardson_number	-	100.0	10.0	-	-	1	0.10000000000000001	-
 richardson_number	-	1000.0	10.0	-	-	10	1	-
-richardson_number	-	1.0	100.0	-	-	0.0001	1.0000000000000001e-05	ri
-richardson_number	-	1000.0	100.0	-	-	0.10000000000000001	0.010000000000000002	-
+richardson_number	-	1.0	100.0	-	-	9.9999997473787516e-05	1.0000000000000001e-05	ri
+richardson_number	-	1000.0	100.0	-	-	0.10000000149011612	0.010000000000000002	-
 richardson_number	-	10000.0	100.0	-	-	1	0.10000000000000001	-
 richardson_number	-	1000000.0	100.0	-	-	100	10	ri

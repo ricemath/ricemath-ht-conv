@@ -23,3 +23,4 @@ if "ricemath-core" in patch:
     assert patch["ricemath-core"] == {"path": "vendor/generated/num-core"}, "unapproved core source"
 print("core dependency policy: libm and owner-approved num_core only; no dev/build dependencies")
 PY
+python3 -I tools/oracle/gen_document_audit.py --check
