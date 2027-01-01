@@ -10,5 +10,8 @@ fn shared_rust_bits_and_missing_function() {
         .current_dir(root)
         .status()
         .expect("run the C exact-parity check");
-    assert!(status.success(), "C exact parity or missing-function check failed");
+    assert!(
+        status.success(),
+        "C exact parity or missing-function check failed"
+    );
 }
