@@ -1,7 +1,14 @@
 //! SVERIF-2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
 //! `tools/sverif/fresh_points.py`) replayed through the public functions in f64 and f32,
-//! with the route tolerance of `tests/common/` (`k * eps * scale`, `k` the largest `k` of the
-//! fixture rows of the function), plus error-path checks over the same inputs.
+//! with the route tolerance of `tests/common/` (`k * eps * scale`, per-row extension bounds and conservative
+//! intersections for fresh inputs without their own declared bound), plus error-path checks over the same inputs.
+
+#[path = "sverif/assertion_audit.rs"]
+mod assertion_audit;
+#[path = "sverif/bounds.rs"]
+mod bounds;
+#[path = "sverif/rows.rs"]
+mod rows;
 
 mod common;
 
@@ -181,53 +188,19 @@ fn all_points() -> Vec<Point> {
         .collect()
 }
 
-/// The largest `k` of the fixture rows of `name` in the file of `T`.
-fn max_k(t: &common::Table, name: &str) -> f64 {
+/// A conservative intersection for fresh inputs; actual source rows retain their own k.
+fn min_k(t: &common::Table, name: &str) -> f64 {
     let (fc, kc) = (t.col("function"), t.col("k"));
     t.rows
         .iter()
         .filter(|r| r[fc] == name)
         .filter_map(|r| common::opt(&r[kc]))
-        .fold(0.0, f64::max)
+        .fold(f64::INFINITY, f64::min)
 }
 
-/// The extension generators declare their budgets in their generated data, for each type.
-fn extension_budgets<T: Float>() -> std::collections::BTreeMap<String, f64> {
-    let mut budgets = std::collections::BTreeMap::<String, f64>::new();
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-    let mut pending = vec![root];
-    while let Some(path) = pending.pop() {
-        if path.is_dir() {
-            pending.extend(std::fs::read_dir(path).unwrap().map(|e| e.unwrap().path()));
-            continue;
-        }
-        if path.extension().is_none_or(|e| e != "tsv") {
-            continue;
-        }
-        let stem = path.file_stem().unwrap().to_str().unwrap();
-        let is_f32 = T::MANTISSA_DIGITS == 24;
-        if stem.ends_with("_f32") && !is_f32 {
-            continue;
-        }
-        if is_f32 && path.with_file_name(format!("{stem}_f32.tsv")).is_file() {
-            continue;
-        }
-        let text = std::fs::read_to_string(&path).unwrap();
-        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let header: Vec<_> = lines.next().unwrap_or_default().split('\t').collect();
-        let Some(k_col) = header.iter().position(|s| *s == "k") else {
-            continue;
-        };
-        for line in lines {
-            let fields: Vec<_> = line.split('\t').collect();
-            if let Some(k) = fields.get(k_col).and_then(|s| s.parse::<f64>().ok()) {
-                assert!(k.is_finite() && k > 0.0, "{}: {line}", path.display());
-                let budget = budgets.entry(fields[0].to_string()).or_default();
-                *budget = budget.max(k);
-            }
-        }
-    }
-    budgets
+/// Keep each extension row identified; never collapse rows to a function maximum.
+fn extension_budgets<T: Float>() -> Vec<(String, String, f64)> {
+    bounds::budgets::<T>()
 }
 
 fn fresh<T: Float>() {
@@ -246,26 +219,15 @@ fn fresh<T: Float>() {
         );
         let got =
             call::<T>(&p.name, &p.variant, &a).unwrap_or_else(|| panic!("unknown {}", p.name));
-        // Use each extension generator's declared budget, capped by the previous 64-eps
-        // SVERIF limit: this never widens an existing check and rejects missing budgets.
-        let k = match max_k(&table, &p.name) {
-            k if k > 0.0 => k,
+        // Fresh inputs have no matching generated row. Intersect all supplied budgets
+        // as an additional conservative probe; bounds::replay certifies actual rows.
+        let k = match min_k(&table, &p.name) {
+            k if k.is_finite() => k,
             _ => budgets
-                .get(&p.name)
-                .unwrap_or_else(|| match p.name.as_str() {
-                    // These generators use absolute bounds or a headerless layout. Retain
-                    // the earlier exploratory 64-eps cap; it is not source validation.
-                    "richardson_number"
-                    | "mixed_convection_nusselt"
-                    | "seban_shimazaki_nusselt"
-                    | "skupinski_nusselt"
-                    | "lyon_nusselt"
-                    | "fand_cylinder_nusselt"
-                    | "perkins_leppert_cylinder_nusselt"
-                    | "sanitjai_goldstein_cylinder_nusselt" => &64.0,
-                    _ => panic!("missing budget: {}", p.name),
-                })
-                .min(64.0),
+                .iter()
+                .filter(|(_, name, _)| name == &p.name)
+                .map(|(_, _, k)| *k)
+                .fold(64.0, f64::min),
         };
         let bound = k * eps * p.scale;
         match got {
@@ -1235,6 +1197,7 @@ fn call_new<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Out<T>> {
 /// The `_u` form of a fin function at values `a` with standard deviations `s`.
 fn call_u<T: Float + uncertain::MeasuredFloat>(
     name: &str,
+    layout_name: &str,
     a: &[T],
     s: &[T],
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1256,7 +1219,29 @@ fn call_u<T: Float + uncertain::MeasuredFloat>(
         "annular_fin_efficiency_convective_tip" => {
             fin::annular_fin_efficiency_convective_tip_u(m(0), m(1), m(2))
         }
-        other => panic!("not a fin function: {other}"),
+        "concentric_cylinders_conductivity_ratio" => {
+            annulus::concentric_cylinders_conductivity_ratio_u(m(0), m(1), m(2))
+        }
+        "churchill_bernstein_cylinder_nusselt" => {
+            churchill_bernstein_cylinder_nusselt_u(m(0), m(1))
+        }
+        "globe_dropkin_horizontal_enclosure_nusselt" => {
+            enclosure::globe_dropkin_horizontal_enclosure_nusselt_u(m(0), m(1))
+        }
+        "flat_plate_laminar_local_nusselt" => flat_plate_laminar_local_nusselt_u(m(0), m(1)),
+        "horizontal_plate_upper_hot_nusselt" => {
+            horizontal_plate::horizontal_plate_upper_hot_nusselt_u(m(0))
+        }
+        "colburn_nusselt" => colburn_nusselt_u(m(0), m(1)),
+        "hausen_nusselt" => hausen_nusselt_u(m(0), m(1), m(2)),
+        "gnielinski_nusselt" => gnielinski_nusselt_u(m(0), m(1), m(2)),
+        "churchill_chu_vertical_plate_nusselt" => {
+            churchill_chu_vertical_plate_nusselt_u(m(0), m(1))
+        }
+        "zukauskas_tube_bank_nusselt" => {
+            tube_bank::zukauskas_tube_bank_nusselt_u(layout(layout_name), m(0), m(1), m(2), m(3))
+        }
+        other => panic!("not a function with a _u form here: {other}"),
     }
 }
 
@@ -1268,14 +1253,18 @@ fn fresh_uncertainty<T: Float + uncertain::MeasuredFloat>() {
     for p in all_points().into_iter().filter(|p| p.name.ends_with("_u")) {
         let base = p.name.trim_end_matches("_u");
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
-        let s: Vec<T> = p
-            .variant
+        let (layout_name, sd_text) = p.variant.split_once('|').unwrap_or(("-", &p.variant));
+        let s: Vec<T> = sd_text
             .trim_start_matches("sd=")
             .split(';')
             .map(|x| T::from_f64(x.parse::<f64>().unwrap()))
             .collect();
-        let got = call_u(base, &a, &s).unwrap();
-        let want = call_new::<T>(base, "-", &a).unwrap().unwrap().value;
+        let got = call_u(base, layout_name, &a, &s).unwrap();
+        let want = call_new::<T>(base, "-", &a)
+            .or_else(|| call::<T>(base, layout_name, &a))
+            .unwrap()
+            .unwrap()
+            .value;
         assert_eq!(
             got.value.to_f64().to_bits(),
             want.to_f64().to_bits(),
@@ -2064,4 +2053,16 @@ fn shared_api_both_precisions() {
     ] {
         assert!(source.contains("#[non_exhaustive]"));
     }
+}
+
+/// Given each assertion and data row, its used bound must fit its own source.
+#[test]
+fn assertion_bounds_do_not_exceed_their_sources() {
+    assertion_audit::check();
+}
+
+/// Given deliberate widened tolerances, the independent bound comparison rejects them.
+#[test]
+fn assertion_bound_negative_controls() {
+    assertion_audit::negative_controls();
 }

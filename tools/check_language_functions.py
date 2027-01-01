@@ -105,7 +105,13 @@ def names(root: Path, language: str) -> set[str]:
         name = str(path.relative_to(folder))
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
-        for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
+        words = {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}
+        if language == "python" and name == "pyo3/src/keep.rs":
+            # Native number forms are retained without public Python wrappers.
+            words = {w for w in words if not any(
+                w.endswith(s) and w.removesuffix(s) in words for s in ("_ratio", "_i64")
+            )}
+        for word in words:
             pieces = word.split("_")
             found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
     return found
