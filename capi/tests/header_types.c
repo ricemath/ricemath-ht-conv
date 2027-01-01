@@ -9,9 +9,7 @@
 #include "ricemath_ht_conv_uncertain.h"
 #include "ricemath_ht_conv_uncertain_calls.h"
 
-static void pointers(void) {
 #include "header_ptrs.inc"
-}
 
 /* The leading byte exposes the padding needed to align T in a C99 consumer. */
 #define LAYOUT(T, size, align) \
