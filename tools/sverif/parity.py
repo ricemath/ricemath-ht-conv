@@ -229,7 +229,8 @@ def c_functions(c: list[str], arguments: dict) -> list[str]:
     for i, line in enumerate(c):
         name_match = re.search(r'!strcmp\(name, ?"([^\"]+)"', line)
         width_match = re.search(r"width ?== ?(\d+)", line)
-        assert name_match is not None and width_match is not None, line
+        assert name_match is not None, line
+        assert width_match is not None, line
         name, width = name_match[1], width_match[1]
         body = line.split("{ ", 1)[1].rsplit("}", 1)[0].replace("(double)", "")
         body = 'arg_names="|' + "|".join(arguments[name]) + '|"; ' + body
