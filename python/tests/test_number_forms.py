@@ -83,6 +83,40 @@ def test_inventory_coverage() -> None:
         assert callable(getattr(ht, name))
 
 
+def test_rust_package_needs_no_python_tools(tmp_path: Path) -> None:
+    """Given a Rust-only package, when its bridge tests run, then no Python tools are needed."""
+    root = Path(__file__).resolve().parents[2]
+    executable = tmp_path / "python_number_forms"
+    compiled = subprocess.run(
+        [
+            "rustc",
+            "--edition=2024",
+            "--test",
+            str(root / "tests/python_number_forms.rs"),
+            "-o",
+            str(executable),
+        ],
+        env=os.environ | {"CARGO_MANIFEST_DIR": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert compiled.returncode == 0, compiled.stderr
+    # Cargo includes python/tests, but omits the binding and the type stubs.
+    (tmp_path / "python/tests").mkdir(parents=True)
+    ran = subprocess.run(
+        [str(executable)],
+        env=os.environ | {"PATH": ""},
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert "2 passed; 0 failed" in ran.stdout
+
+
 @pytest.mark.parametrize("name", vars(ht)["FUNCTIONS"])
 def test_every_form_example(name: str) -> None:
     """Given each listed example, when its forms run, then plain results are preserved."""
