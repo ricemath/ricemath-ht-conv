@@ -54,8 +54,8 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// `>= 0`. Works with `f32` and `f64`.
 /// Validity range: `1e4 <= ra <= 1e11`, else the flag `"ra"`.
 /// Common mistakes: basing `ra` on the side length, or choosing the wrong surface direction.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -94,7 +94,13 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
     } else {
         T::from_f64(0.15) * ra.cbrt()
     };
-    Range::new().within("ra", ra, 1e4, 1e11).value(nu)
+    Range::new()
+        .within("ra", ra, 1e4, 1e11)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(horizontal_plate_upper_hot_nusselt::<f64>(ra.to_f64())?.value)
+        } else {
+            nu
+        })
 }
 
 /// The mean Nusselt number for a hot horizontal surface facing down (or a cold surface up).
@@ -109,8 +115,8 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 /// `>= 0`. Works with `f32` and `f64`.
 /// Validity range: `1e5 <= ra <= 1e10`, else the flag `"ra"`.
 /// Common mistakes: basing `ra` on the side length, or choosing the wrong surface direction.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -145,7 +151,13 @@ pub fn horizontal_plate_upper_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>
 pub fn horizontal_plate_lower_hot_nusselt<T: Float>(ra: T) -> Result<Estimate<T>, Error> {
     check_input("ra", ra, true)?;
     let nu = T::from_f64(0.27) * ra.sqrt().sqrt();
-    Range::new().within("ra", ra, 1e5, 1e10).value(nu)
+    Range::new()
+        .within("ra", ra, 1e5, 1e10)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(horizontal_plate_lower_hot_nusselt::<f64>(ra.to_f64())?.value)
+        } else {
+            nu
+        })
 }
 
 /// The upper-hot formula for `ra <= 1e7` (side 0) or above (side 1).

@@ -67,8 +67,8 @@ use crate::uncertain::{Analysis, gradient_of, near, uncertain_fn, uncertain_smoo
 /// Works with `f32` and `f64`. Validity range: `ra <= 1e5`, else the flag `"ra"`.
 /// `ra <= 1708` gives 1 (conduction only).
 /// Common mistakes: using it for liquids (there is no `pr` input), or heating from above.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -109,13 +109,7 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
     let t2 = (ra / T::from_f64(5830.0)).cbrt() - T::ONE;
     let t2 = if t2 > T::ZERO { t2 } else { T::ZERO };
     let nu = (T::ONE + T::from_f64(1.44) * t1) + t2;
-    Range::new()
-        .at_most("ra", ra, 1e5)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(hollands_horizontal_enclosure_nusselt::<f64>(ra.to_f64())?.value)
-        } else {
-            nu
-        })
+    Range::new().at_most("ra", ra, 1e5).value(if T::MANTISSA_DIGITS == 24 { T::from_f64(hollands_horizontal_enclosure_nusselt::<f64>(ra.to_f64())?.value) } else { nu })
 }
 
 /// Globe-Dropkin's horizontal enclosure Nusselt number, `0.069 Ra^(1/3) Pr^0.074`.
@@ -128,8 +122,8 @@ pub fn hollands_horizontal_enclosure_nusselt<T: Float>(ra: T) -> Result<Estimate
 /// both dimensionless. Works with `f32` and `f64`.
 /// Validity range: `3e5 <= ra <= 7e9`, else the flag `"ra"`.
 /// Common mistakes: basing `ra` on the plate width, or passing `ra = 0` (no value).
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -168,15 +162,7 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
     check_input("ra", ra, true)?;
     check_input("pr", pr, false)?;
     let nu = (T::from_f64(0.069) * ra.cbrt()) * pr.powf(T::from_f64(0.074));
-    Range::new()
-        .within("ra", ra, 3e5, 7e9)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                globe_dropkin_horizontal_enclosure_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value,
-            )
-        } else {
-            nu
-        })
+    Range::new().within("ra", ra, 3e5, 7e9).value(if T::MANTISSA_DIGITS == 24 { T::from_f64(globe_dropkin_horizontal_enclosure_nusselt::<f64>(ra.to_f64(), pr.to_f64())?.value) } else { nu })
 }
 
 /// Catton's vertical cavity Nusselt number, with `g = (Pr/(0.2 + Pr)) Ra`:
@@ -191,8 +177,8 @@ pub fn globe_dropkin_horizontal_enclosure_nusselt<T: Float>(
 /// Validity: `g >= 1e3`, `ra <= 1e10`, `1e-3 <= pr <= 1e5`, `1 <= h_over_l <= 10`.
 /// A `g` below its bound is flagged `"ra"`.
 /// Common mistakes: passing `L / H` instead of `H / L`, or basing `ra` on the height.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -244,18 +230,7 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
         .at_most("ra", ra, 1e10)
         .within("pr", pr, 1e-3, 1e5)
         .within("h_over_l", h_over_l, 1.0, 10.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                catton_vertical_enclosure_nusselt::<f64>(
-                    ra.to_f64(),
-                    pr.to_f64(),
-                    h_over_l.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(catton_vertical_enclosure_nusselt::<f64>(ra.to_f64(), pr.to_f64(), h_over_l.to_f64())?.value) } else { nu })
 }
 
 /// MacGregor-Emery's vertical cavity Nusselt number, `0.42 Ra^(1/4) Pr^0.012 / (H/L)^0.3`.
@@ -281,159 +256,5 @@ pub fn catton_vertical_enclosure_nusselt<T: Float>(
 /// ```
 /// use ricemath_ht_conv::macgregor_emery_vertical_enclosure_nusselt;
 ///
-/// fn main() -> Result<(), ricemath_ht_conv::Error> {
-///     let nu = macgregor_emery_vertical_enclosure_nusselt(1e6_f64, 7.0, 20.0)?;
-///     assert!((nu.value - 5.535).abs() < 1e-3);
-///     assert!(nu.in_range());
-///     Ok(())
-/// }
-/// ```
-///
-/// # See also
-///
-/// - [`catton_vertical_enclosure_nusselt`]: cavities of lower aspect ratio.
-/// - [`globe_dropkin_horizontal_enclosure_nusselt`]: a horizontal layer heated from below.
-/// - Reading aid, not a source: [natural convection](https://en.wikipedia.org/wiki/Natural_convection) on English Wikipedia.
-///
-/// # References
-///
-/// - `MacGregor` and Emery (1969), missing (not read).
-/// - Method inside the function: [docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/enclosure.md#macgregor_emery_vertical_enclosure_nusselt).
-/// - Status: not complete: no source with a locator was read.
-pub fn macgregor_emery_vertical_enclosure_nusselt<T: Float>(
-    ra: T,
-    pr: T,
-    h_over_l: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("ra", ra, true)?;
-    check_input("pr", pr, false)?;
-    check_input("h_over_l", h_over_l, false)?;
-    let nu = ((T::from_f64(0.42) * ra.sqrt().sqrt()) * pr.powf(T::from_f64(0.012)))
-        / h_over_l.powf(T::from_f64(0.3));
-    Range::new()
-        .within("ra", ra, 1e4, 1e7)
-        .within("pr", pr, 1.0, 2e4)
-        .within("h_over_l", h_over_l, 10.0, 40.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                macgregor_emery_vertical_enclosure_nusselt::<f64>(
-                    ra.to_f64(),
-                    pr.to_f64(),
-                    h_over_l.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
-}
-
-uncertain_smooth!(
-    globe_dropkin_horizontal_enclosure_nusselt_u,
-    globe_dropkin_horizontal_enclosure_nusselt_propagate,
-    globe_dropkin_horizontal_enclosure_nusselt,
-    2,
-    [ra, pr]
-);
-uncertain_smooth!(
-    macgregor_emery_vertical_enclosure_nusselt_u,
-    macgregor_emery_vertical_enclosure_nusselt_propagate,
-    macgregor_emery_vertical_enclosure_nusselt,
-    3,
-    [ra, pr, h_over_l]
-);
-
-/// The Hollands formula with the terms `t1` and `t2` switched on or off.
-fn hollands_side<T: Float>(ra: T, on1: bool, on2: bool) -> T {
-    let t1 = if on1 {
-        T::ONE - T::from_f64(1708.0) / ra
-    } else {
-        T::ZERO
-    };
-    let t2 = if on2 {
-        (ra / T::from_f64(5830.0)).cbrt() - T::ONE
-    } else {
-        T::ZERO
-    };
-    (T::ONE + T::from_f64(1.44) * t1) + t2
-}
-
-fn hollands_analysis(x: [f64; 1], cov: [[f64; 1]; 1]) -> Analysis<1> {
-    let ra = x[0];
-    let sd = libm::sqrt(cov[0][0]);
-    let on1 = ra > 1708.0;
-    let on2 = libm::cbrt(ra / 5830.0) - 1.0 > 0.0;
-    let mut opts1 = [Some(on1), None];
-    let mut opts2 = [Some(on2), None];
-    let mut an = Analysis::empty();
-    if near(ra, 1708.0, sd) {
-        opts1 = [Some(false), Some(true)];
-        let s = hollands_side(1708.0, true, on2) - hollands_side(1708.0, false, on2);
-        an.step = an.step.max(libm::fabs(s));
-        an.seam = Some("ra");
-    }
-    if near(ra, 5830.0, sd) {
-        opts2 = [Some(false), Some(true)];
-        let s = hollands_side(5830.0, on1, true) - hollands_side(5830.0, on1, false);
-        an.step = an.step.max(libm::fabs(s));
-        an.seam = Some("ra");
-    }
-    for a in opts1.iter().flatten() {
-        for b in opts2.iter().flatten() {
-            an.push(gradient_of(&x, |d| hollands_side(d[0], *a, *b)));
-        }
-    }
-    an
-}
-
-uncertain_fn!(
-    hollands_horizontal_enclosure_nusselt_u,
-    hollands_horizontal_enclosure_nusselt_propagate,
-    hollands_horizontal_enclosure_nusselt,
-    1,
-    [ra],
-    |x, c| Ok(hollands_analysis(*x, *c))
-);
-
-/// The Catton formula for `h_over_l < 2` (side 0) or `>= 2` (side 1).
-fn catton_side<T: Float>(ra: T, pr: T, h_over_l: T, side: usize) -> T {
-    let g = (pr / (T::from_f64(0.2) + pr)) * ra;
-    if side == 0 {
-        T::from_f64(0.18) * g.powf(T::from_f64(0.29))
-    } else {
-        (T::from_f64(0.22) * g.powf(T::from_f64(0.28))) / h_over_l.sqrt().sqrt()
-    }
-}
-
-fn catton_analysis(x: &[f64; 3], cov: &[[f64; 3]; 3]) -> Analysis<3> {
-    let [ra, pr, h] = *x;
-    let first = usize::from(h >= 2.0);
-    let mut an = Analysis::empty();
-    let mut sides = [first == 0, first == 1];
-    if near(h, 2.0, libm::sqrt(cov[2][2])) {
-        sides = [true, true];
-        let s = catton_side(ra, pr, 2.0, 1) - catton_side(ra, pr, 2.0, 0);
-        an.step = libm::fabs(s);
-        an.seam = Some("h_over_l");
-    }
-    for (side, on) in sides.iter().enumerate() {
-        if *on {
-            an.push(gradient_of(x, |d| catton_side(d[0], d[1], d[2], side)));
-        }
-    }
-    an
-}
-
-uncertain_fn!(
-    catton_vertical_enclosure_nusselt_u,
-    catton_vertical_enclosure_nusselt_propagate,
-    catton_vertical_enclosure_nusselt,
-    3,
-    [ra, pr, h_over_l],
-    |x, c| Ok(catton_analysis(x, c))
-);
-
-#[rustfmt::skip]
-#[path = "generated/enclosure.rs"]
-mod forms;
-pub use forms::*;
+/// fn main() -> Result<(), ricemath_ht_conv::Error
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4700 bytes)

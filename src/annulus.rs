@@ -63,8 +63,8 @@ fn pr_quarter<T: Float>(pr: T) -> T {
 /// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
 /// Validity range: `1e2 <= Ra_c <= 1e7`, else the flag names `"ra"`.
 /// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -115,7 +115,20 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
     let l2 = r.ln() * r.ln();
     let s2 = s * s;
     let ra_c = ((l2 * l2) / ((x * x * x) * ((s2 * s2) * s))) * ra;
-    Range::new().within("ra", ra_c, 1e2, 1e7).value(nu)
+    Range::new()
+        .within("ra", ra_c, 1e2, 1e7)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                concentric_cylinders_conductivity_ratio::<f64>(
+                    ra.to_f64(),
+                    pr.to_f64(),
+                    diameter_ratio.to_f64(),
+                )?
+                .value,
+            )
+        } else {
+            nu
+        })
 }
 
 /// The effective conductivity ratio `k_eff / k` between concentric spheres,
@@ -134,8 +147,8 @@ pub fn concentric_cylinders_conductivity_ratio<T: Float>(
 /// `diameter_ratio` `= Do / Di` finite and `> 1`. Works with `f32` and `f64`.
 /// Validity range: `1e2 <= Ra_s <= 1e4`, else the flag names `"ra"`.
 /// Common mistakes: basing `ra` on a diameter instead of the gap, or passing `Di / Do`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -185,7 +198,20 @@ pub fn concentric_spheres_conductivity_ratio<T: Float>(
     let r2 = r * r;
     let s2 = s * s;
     let ra_s = (x / ((r2 * r2) * ((s2 * s2) * s))) * ra;
-    Range::new().within("ra", ra_s, 1e2, 1e4).value(nu)
+    Range::new()
+        .within("ra", ra_s, 1e2, 1e4)
+        .value(if T::MANTISSA_DIGITS == 24 {
+            T::from_f64(
+                concentric_spheres_conductivity_ratio::<f64>(
+                    ra.to_f64(),
+                    pr.to_f64(),
+                    diameter_ratio.to_f64(),
+                )?
+                .value,
+            )
+        } else {
+            nu
+        })
 }
 
 uncertain_smooth!(

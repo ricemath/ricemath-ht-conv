@@ -109,8 +109,8 @@ pub fn dittus_boelter_nusselt<T: Float>(
 /// Validity: `3000 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
 /// Supply the Darcy factor, not the Fanning factor; [`petukhov_friction_factor`] provides it.
 /// `re <= 1000` gives no positive value rather than an extrapolation.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -156,11 +156,7 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
     Range::new()
         .within("re", re, 3000.0, 5e6)
         .within("pr", pr, 0.5, 2000.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(gnielinski_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(gnielinski_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value) } else { nu })
 }
 
 /// The Darcy friction factor of a smooth tube by Petukhov, `(0.790 ln Re - 1.64)^-2`.
@@ -174,8 +170,8 @@ pub fn gnielinski_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, 
 /// Validity: `3000 <= re <= 5e6`; extrapolations are flagged.
 /// Do not substitute this Darcy factor directly into a formula expecting a Fanning factor;
 /// `0.790 ln(re) - 1.64 <= 0` gives no value.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -213,13 +209,7 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
     } else {
         T::NAN
     };
-    Range::new()
-        .within("re", re, 3000.0, 5e6)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(petukhov_friction_factor::<f64>(re.to_f64())?.value)
-        } else {
-            fd
-        })
+    Range::new().within("re", re, 3000.0, 5e6).value(if T::MANTISSA_DIGITS == 24 { T::from_f64(petukhov_friction_factor::<f64>(re.to_f64())?.value) } else { fd })
 }
 
 /// Haaland Darcy friction factor, using relative roughness `epsilon / D`.
@@ -230,8 +220,8 @@ pub fn petukhov_friction_factor<T: Float>(re: T) -> Result<Estimate<T>, Error> {
 /// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
 /// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
 /// extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -268,355 +258,12 @@ pub fn haaland_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Esti
     Range::new()
         .within("re", re, 4000.0, 1e8)
         .within("rel_roughness", rel_roughness, 0.0, 0.05)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(haaland_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value)
-        } else {
-            T::ONE / (y * y)
-        })
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(haaland_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value) } else { T::ONE / (y * y) })
 }
 
 /// Swamee-Jain Darcy friction factor, using relative roughness `epsilon / D`.
 ///
 /// # Usage
 ///
-/// Use for an explicit Darcy friction factor of a rough circular tube.
-/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
-/// finite and not negative. Range: `5000 <= re <= 1e8`, `1e-6 <= rel_roughness <= 0.05`;
-/// extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
-/// [`Error::NoValue`] if no positive finite factor exists.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::internal_turbulent::swamee_jain_friction_factor;
-/// let fd = swamee_jain_friction_factor(1e5_f64, 0.001).unwrap();
-/// assert!(fd.in_range());
-/// assert!(fd.value > 0.0 && fd.value < 0.1);
-/// ```
-///
-/// # See also
-///
-/// - [`colebrook_friction_factor`]: implicit equation this approximates.
-/// - [`haaland_friction_factor`]: another explicit approximation.
-/// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/internal_turbulent.md#swamee_jain_friction_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#swamee_jain_friction_factor).
-/// - Status: not complete: no source with a locator was read.
-pub fn swamee_jain_friction_factor<T: Float>(
-    re: T,
-    rel_roughness: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("rel_roughness", rel_roughness, true)?;
-    let b = (rel_roughness / T::from_f64(3.7) + T::from_f64(5.74) / re.powf(T::from_f64(0.9))).ln()
-        / T::from_f64(10.0).ln();
-    Range::new()
-        .within("re", re, 5000.0, 1e8)
-        .within("rel_roughness", rel_roughness, 1e-6, 0.05)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                swamee_jain_friction_factor::<f64>(re.to_f64(), rel_roughness.to_f64())?.value,
-            )
-        } else {
-            T::from_f64(0.25) / (b * b)
-        })
-}
-
-/// Colebrook Darcy friction factor, using relative roughness `epsilon / D`.
-///
-/// # Usage
-///
-/// Use for the Darcy friction factor of a rough circular tube in turbulent flow.
-/// `re` is dimensionless, finite and positive; `rel_roughness` is `epsilon / D`,
-/// finite and not negative. Range: `4000 <= re <= 1e8`, `0 <= rel_roughness <= 0.05`;
-/// extrapolations are flagged. Newton iteration solves
-/// `y + 2 ln(rr/3.7 + 2.51*y/re)/ln(10) = 0` from Haaland's `y`, stopping at
-/// `abs(dy) <= 4*EPSILON*y` within 50 steps. The result is a Darcy factor, not Fanning.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or negative roughness;
-/// [`Error::NoValue`] for failed convergence or no positive finite factor.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::internal_turbulent::colebrook_friction_factor;
-/// let fd = colebrook_friction_factor(1e5_f64, 0.001).unwrap();
-/// assert!(fd.in_range());
-/// assert!(fd.value > 0.0 && fd.value < 0.1);
-/// ```
-///
-/// # See also
-///
-/// - [`haaland_friction_factor`]: explicit approximation of the same factor.
-/// - [`swamee_jain_friction_factor`]: another explicit approximation.
-/// - Reading aid, not a source: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/internal_turbulent.md#colebrook_friction_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_turbulent.md#colebrook_friction_factor).
-/// - Status: not complete: no source with a locator was read.
-pub fn colebrook_friction_factor<T: Float>(re: T, rel_roughness: T) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("rel_roughness", rel_roughness, true)?;
-    let mut y = -T::from_f64(1.8)
-        * (((rel_roughness / T::from_f64(3.7)).powf(T::from_f64(1.11)) + T::from_f64(6.9) / re)
-            .ln()
-            / T::from_f64(10.0).ln());
-    let l10 = T::from_f64(10.0).ln();
-    for _ in 0..50 {
-        let a = rel_roughness / T::from_f64(3.7) + T::from_f64(2.51) * y / re;
-        let dy = (y + T::TWO * (a.ln() / l10))
-            / (T::ONE + (T::TWO * (T::from_f64(2.51) / re)) / (l10 * a));
-        y = y - dy;
-        if dy.abs() <= T::from_f64(4.0) * T::EPSILON * y && y > T::ZERO && y.is_finite() {
-            return Range::new()
-                .within("re", re, 4000.0, 1e8)
-                .within("rel_roughness", rel_roughness, 0.0, 0.05)
-                .value(T::ONE / (y * y));
-        }
-    }
-    Err(Error::NoValue {
-        reason: "Colebrook iteration did not converge",
-    })
-}
-
-uncertain_smooth!(
-    gnielinski_nusselt_u,
-    gnielinski_nusselt_propagate,
-    gnielinski_nusselt,
-    3,
-    [re, pr, fd]
-);
-uncertain_smooth!(
-    petukhov_friction_factor_u,
-    petukhov_friction_factor_propagate,
-    petukhov_friction_factor,
-    1,
-    [re]
-);
-
-/// The shared work of the two Dittus-Boelter forms. The heat-flow direction is a choice of the
-/// caller and stays plain.
-fn dittus_boelter_run<T: Float>(
-    values: &[T; 2],
-    std_devs: &[T; 2],
-    correlation: Option<&[[T; 2]; 2]>,
-    heat_flow: HeatFlow,
-    strict: bool,
-) -> Result<Propagated<T, 2>, UncertainError> {
-    let est = dittus_boelter_nusselt(values[0], values[1], heat_flow)?;
-    let n = match heat_flow {
-        HeatFlow::ToFluid => 0.4_f64,
-        HeatFlow::FromFluid => 0.3_f64,
-    };
-    engine::<T, 2>(
-        est,
-        &["re", "pr"],
-        values,
-        std_devs,
-        correlation,
-        strict,
-        &|y: [f64; 2]| dittus_boelter_nusselt::<f64>(y[0], y[1], heat_flow),
-        &|x: &[f64; 2], _c: &[[f64; 2]; 2]| {
-            let [re, pr] = seed(x);
-            let nu = (<Dual<2>>::from_f64(0.023) * re.powf(Float::from_f64(0.8)))
-                * pr.powf(Float::from_f64(n));
-            Ok(Analysis::single(nu.g))
-        },
-    )
-}
-
-/// The two public forms of the Dittus-Boelter correlation for numbers with an uncertainty.
-macro_rules! dittus_boelter_forms {
-    ($u:ident, $propagate:ident) => {
-        /// The same function for numbers with an uncertainty: one `Measured` for `re` and for `pr`,
-        /// then the plain `heat_flow`. The value has the bits of the plain result.
-        ///
-        /// # Usage
-        ///
-        /// Use when `re` and `pr` are measured numbers with a standard deviation; the plain
-        /// [`dittus_boelter_nusselt`] stays the call for exact inputs. `heat_flow` is a choice of the
-        /// caller, not a measured number. A warning `near_limit` names the input whose range of
-        /// validity is within 2 standard deviations.
-        ///
-        /// # Errors
-        ///
-        /// `UncertainError::Plain` with the error of the plain call, or `BadStdDev`.
-        ///
-        /// # Examples
-        ///
-        /// ```
-        /// use ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt_u;
-        /// use ricemath_ht_conv::{HeatFlow, Measured};
-        /// let re = Measured::new(1e5_f64, 1e3).unwrap();
-        /// let pr = Measured::new(4.0_f64, 0.1).unwrap();
-        /// let nu = dittus_boelter_nusselt_u(re, pr, HeatFlow::ToFluid).unwrap();
-        /// assert!(nu.std_dev > 0.0);
-        /// ```
-        ///
-        /// # See also
-        ///
-        /// - [`dittus_boelter_nusselt`]: the plain call.
-        /// - [`dittus_boelter_nusselt_propagate`]: the lower-level form with the gradient.
-        pub fn $u<T: Float>(
-            re: Measured<T>,
-            pr: Measured<T>,
-            heat_flow: HeatFlow,
-        ) -> Result<Uncertain<T>, UncertainError> {
-            let values = [re.value(), pr.value()];
-            let sds = [re.std_dev(), pr.std_dev()];
-            dittus_boelter_run(&values, &sds, None, heat_flow, false).map(|p| p.output)
-        }
-
-        /// The lower-level form of [`dittus_boelter_nusselt_u`]: arrays of values and standard
-        /// deviations, an optional correlation matrix, the plain `heat_flow`, and the full gradient.
-        ///
-        /// # Usage
-        ///
-        /// Use for arrays of values and standard deviations, linked inputs (a symmetric correlation
-        /// matrix with diagonal 1, positive semidefinite), or the partial derivatives of both inputs.
-        ///
-        /// # Errors
-        ///
-        /// As [`dittus_boelter_nusselt_u`], and `BadCorrelation` for an invalid matrix.
-        ///
-        /// # Examples
-        ///
-        /// ```
-        /// use ricemath_ht_conv::internal_turbulent::dittus_boelter_nusselt_propagate;
-        /// use ricemath_ht_conv::HeatFlow;
-        /// let p = dittus_boelter_nusselt_propagate(&[1e5_f64, 4.0], &[0.0, 0.0], None, HeatFlow::ToFluid)
-        ///     .unwrap();
-        /// assert_eq!(p.output.std_dev, 0.0);
-        /// assert!(p.gradient[0] > 0.0);
-        /// ```
-        ///
-        /// # See also
-        ///
-        /// - [`dittus_boelter_nusselt_u`]: one `Measured` for each input.
-        /// - [`dittus_boelter_nusselt`]: the plain call.
-        pub fn $propagate<T: Float>(
-            values: &[T; 2],
-            std_devs: &[T; 2],
-            correlation: Option<&[[T; 2]; 2]>,
-            heat_flow: HeatFlow,
-        ) -> Result<Propagated<T, 2>, UncertainError> {
-            dittus_boelter_run(values, std_devs, correlation, heat_flow, true)
-        }
-    };
-}
-dittus_boelter_forms!(dittus_boelter_nusselt_u, dittus_boelter_nusselt_propagate);
-
-uncertain_smooth!(
-    haaland_friction_factor_u,
-    haaland_friction_factor_propagate,
-    haaland_friction_factor,
-    2,
-    [re, rel_roughness]
-);
-uncertain_smooth!(
-    swamee_jain_friction_factor_u,
-    swamee_jain_friction_factor_propagate,
-    swamee_jain_friction_factor,
-    2,
-    [re, rel_roughness]
-);
-
-/// The gradient of the Colebrook factor `fd = 1 / y^2`. `y` solves
-/// `F(y, re, rr) = y + 2 log10(rr/3.7 + 2.51 y / re) = 0`, so the implicit derivative is
-/// `dy/dx = -F_x / F_y` (never a derivative of the Newton loop), and `d fd = -2 / y^3 dy`.
-fn colebrook_gradient(x: &[f64; 2]) -> Result<[f64; 2], Error> {
-    let fd = colebrook_friction_factor::<f64>(x[0], x[1])?.value;
-    let yv = 1.0 / libm::sqrt(fd);
-    let [re, rr] = seed(x);
-    let y = <Dual<2> as Float>::from_f64(yv);
-    let c = <Dual<2> as Float>::from_f64;
-    let l10 = c(10.0).ln();
-    let a = rr / c(3.7) + c(2.51) * y / re;
-    let f = y + c(2.0) * (a.ln() / l10);
-    let fy = 1.0 + 2.0 * 2.51 / (x[0] * libm::log(10.0) * a.v);
-    let mut g = [0.0; 2];
-    for (gi, fx) in g.iter_mut().zip(f.g) {
-        *gi = -2.0 / (yv * yv * yv) * (-fx / fy);
-    }
-    Ok(g)
-}
-uncertain_fn!(
-    colebrook_friction_factor_u,
-    colebrook_friction_factor_propagate,
-    colebrook_friction_factor,
-    2,
-    [re, rel_roughness],
-    |x: &[f64; 2], _c: &[[f64; 2]; 2]| -> Result<Analysis<2>, Error> {
-        Ok(Analysis::single(colebrook_gradient(x)?))
-    }
-);
-
-#[rustfmt::skip]
-#[path = "generated/internal_turbulent.rs"]
-mod forms;
-pub use forms::*;
-
-#[cfg(test)]
-mod tests {
-    use super::{dittus_boelter_nusselt, gnielinski_nusselt, petukhov_friction_factor};
-    use crate::error::Error;
-    use crate::kinds::HeatFlow;
-
-    #[test]
-    fn heat_flow_selects_the_exponent() {
-        let up = dittus_boelter_nusselt(1e5_f64, 4.0, HeatFlow::ToFluid).unwrap();
-        let down = dittus_boelter_nusselt(1e5_f64, 4.0, HeatFlow::FromFluid).unwrap();
-        // Pr^0.4 / Pr^0.3 = Pr^0.1, and 4^0.1 = 2^0.2.
-        let ratio = up.value / down.value;
-        assert!((ratio - 1.148_698_354_997_035).abs() < 1e-14);
-    }
-
-    #[test]
-    fn no_value_and_errors() {
-        assert!(matches!(
-            gnielinski_nusselt(1000.0_f64, 1.0, 0.03),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gnielinski_nusselt(1e4_f32, 0.001, 4.0),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            petukhov_friction_factor(7.0_f64),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gnielinski_nusselt(1e4_f64, 0.7, -0.03),
-            Err(Error::InvalidInput { name: "fd", .. })
-        ));
-        assert!(matches!(
-            dittus_boelter_nusselt(f32::NAN, 0.7, HeatFlow::FromFluid),
-            Err(Error::InvalidInput { name: "re", .. })
-        ));
-    }
-
-    #[test]
-    fn range_flags() {
-        let nu = gnielinski_nusselt(2000.0_f64, 0.7, 0.05).unwrap();
-        assert_eq!(nu.out_of_range, Some("re"));
-        let nu = gnielinski_nusselt(1e4_f64, 0.1, 0.03).unwrap();
-        assert_eq!(nu.out_of_range, Some("pr"));
-        let f = petukhov_friction_factor(5e6_f32).unwrap();
-        assert_eq!(f.out_of_range, None);
-    }
-}
+/// Use for an explicit Darcy friction factor of a
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 12937 bytes)

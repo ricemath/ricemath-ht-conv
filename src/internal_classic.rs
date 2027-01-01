@@ -40,8 +40,8 @@ use crate::uncertain::uncertain_smooth;
 /// Use inner diameter for `Nu = h D / k` and `re`, with bulk properties for `re` and `pr`.
 /// Validity: `re >= 1e4`, `0.7 <= pr <= 16700`; extrapolations are flagged.
 /// Supply `viscosity_ratio = mu_bulk / mu_wall`, keeping both viscosities in the same units.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -82,18 +82,7 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
     Range::new()
         .at_least("re", re, 1e4)
         .within("pr", pr, 0.7, 16700.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(
-                sieder_tate_turbulent_nusselt::<f64>(
-                    re.to_f64(),
-                    pr.to_f64(),
-                    viscosity_ratio.to_f64(),
-                )?
-                .value,
-            )
-        } else {
-            nu
-        })
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(sieder_tate_turbulent_nusselt::<f64>(re.to_f64(), pr.to_f64(), viscosity_ratio.to_f64())?.value) } else { nu })
 }
 
 /// The Nusselt number of the Colburn correlation, `0.023 Re^0.8 Pr^(1/3)`.
@@ -106,8 +95,8 @@ pub fn sieder_tate_turbulent_nusselt<T: Float>(
 /// `Nu = h D / k` and `re`, and evaluate properties at the mean bulk temperature.
 /// Validity: `re >= 1e4`, `0.7 <= pr <= 160`; extrapolations are flagged.
 /// Do not use the turbulent form for laminar flow; see [`crate::hausen_nusselt`].
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -141,11 +130,7 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
     Range::new()
         .at_least("re", re, 1e4)
         .within("pr", pr, 0.7, 160.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(colburn_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(colburn_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value) } else { nu })
 }
 
 /// The Nusselt number of the Petukhov correlation,
@@ -160,8 +145,8 @@ pub fn colburn_nusselt<T: Float>(re: T, pr: T) -> Result<Estimate<T>, Error> {
 /// Validity: `1e4 <= re <= 5e6`, `0.5 <= pr <= 2000`; extrapolations are flagged.
 /// Supply a Darcy factor, not a Fanning factor; [`crate::petukhov_friction_factor`]
 /// provides it for a smooth tube.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -205,11 +190,7 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
     Range::new()
         .within("re", re, 1e4, 5e6)
         .within("pr", pr, 0.5, 2000.0)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(petukhov_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value)
-        } else {
-            nu
-        })
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(petukhov_nusselt::<f64>(re.to_f64(), pr.to_f64(), fd.to_f64())?.value) } else { nu })
 }
 
 /// The Nusselt number of the Seban-Shimazaki correlation for liquid-metal turbulent tube flow
@@ -221,8 +202,8 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 /// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
 /// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
 /// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -252,13 +233,7 @@ pub fn petukhov_nusselt<T: Float>(re: T, pr: T, fd: T) -> Result<Estimate<T>, Er
 pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
     check_input("pe", pe, true)?;
     let nu = T::from_f64(5.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
-    Range::new()
-        .within("pe", pe, 100.0, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(seban_shimazaki_nusselt::<f64>(pe.to_f64())?.value)
-        } else {
-            nu
-        })
+    Range::new().within("pe", pe, 100.0, 1e4).value(if T::MANTISSA_DIGITS == 24 { T::from_f64(seban_shimazaki_nusselt::<f64>(pe.to_f64())?.value) } else { nu })
 }
 
 /// The Nusselt number of the Skupinski correlation for liquid-metal turbulent tube flow at
@@ -290,118 +265,5 @@ pub fn seban_shimazaki_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
 ///
 /// - [`lyon_nusselt`]: another constant-heat-flux correlation.
 /// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
-/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
-///
-/// # References
-///
-/// - Skupinski et al. (1965), eq. (7.55), p. 378 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
-/// - Lienhard and Lienhard (2024), eq. (7.55), p. 378 (read directly).
-/// - Method inside the function: [docs/methods/internal_classic.md#skupinski_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#skupinski_nusselt).
-/// - Status: complete.
-pub fn skupinski_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
-    check_input("pe", pe, true)?;
-    let nu = T::from_f64(4.82) + (T::from_f64(0.0185) * pe.powf(T::from_f64(0.827)));
-    Range::new()
-        .within("pe", pe, 100.0, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(skupinski_nusselt::<f64>(pe.to_f64())?.value)
-        } else {
-            nu
-        })
-}
-
-/// The Nusselt number of the Lyon correlation for liquid-metal turbulent tube flow at constant
-/// heat flux, `7.0 + 0.025 Pe^0.8`.
-///
-/// # Usage
-///
-/// Use for fully developed turbulent liquid-metal flow in a circular tube.
-/// `Nu = h D / k` uses the inner diameter `D`. `pe` is the Peclet number `Re Pr` at the bulk
-/// temperature (finite and at least 0). Properties are at the bulk temperature, fully developed
-/// flow. Validity range: `100 <= pe <= 1e4`; extrapolations are flagged.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] `"pe"` for an input that is NaN, infinite or negative.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::internal_classic::lyon_nusselt;
-/// let nu = lyon_nusselt(1000.0_f64).unwrap();
-/// assert!(nu.in_range());
-/// assert!(nu.value > 0.0);
-/// ```
-///
-/// # See also
-///
-/// - [`skupinski_nusselt`]: another constant-heat-flux correlation.
-/// - [`seban_shimazaki_nusselt`]: constant-wall-temperature correlation.
-/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/internal_classic.md#lyon_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/internal_classic.md#lyon_nusselt).
-/// - Status: not complete: no source with a locator was read.
-pub fn lyon_nusselt<T: Float>(pe: T) -> Result<Estimate<T>, Error> {
-    check_input("pe", pe, true)?;
-    let nu = T::from_f64(7.0) + (T::from_f64(0.025) * pe.powf(T::from_f64(0.8)));
-    Range::new()
-        .within("pe", pe, 100.0, 1e4)
-        .value(if T::MANTISSA_DIGITS == 24 {
-            T::from_f64(lyon_nusselt::<f64>(pe.to_f64())?.value)
-        } else {
-            nu
-        })
-}
-
-uncertain_smooth!(
-    sieder_tate_turbulent_nusselt_u,
-    sieder_tate_turbulent_nusselt_propagate,
-    sieder_tate_turbulent_nusselt,
-    3,
-    [re, pr, viscosity_ratio]
-);
-uncertain_smooth!(
-    colburn_nusselt_u,
-    colburn_nusselt_propagate,
-    colburn_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    petukhov_nusselt_u,
-    petukhov_nusselt_propagate,
-    petukhov_nusselt,
-    3,
-    [re, pr, fd]
-);
-uncertain_smooth!(
-    seban_shimazaki_nusselt_u,
-    seban_shimazaki_nusselt_propagate,
-    seban_shimazaki_nusselt,
-    1,
-    [pe]
-);
-uncertain_smooth!(
-    skupinski_nusselt_u,
-    skupinski_nusselt_propagate,
-    skupinski_nusselt,
-    1,
-    [pe]
-);
-uncertain_smooth!(
-    lyon_nusselt_u,
-    lyon_nusselt_propagate,
-    lyon_nusselt,
-    1,
-    [pe]
-);
-
-#[rustfmt::skip]
-#[path = "generated/internal_classic.rs"]
-mod forms;
-pub use forms::*;
+/// - Reading aid, not a source: [Nusselt num
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3489 bytes)

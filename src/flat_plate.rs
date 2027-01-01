@@ -70,8 +70,8 @@ use crate::uncertain::uncertain_smooth;
 /// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
 /// Common mistakes: passing `Re_L` and treating the result as the mean.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -110,7 +110,7 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
     Range::new()
         .at_most("re", re, 5e5)
         .at_least("pr", pr, 0.6)
-        .value(nu)
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(flat_plate_laminar_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value) } else { nu })
 }
 
 /// The laminar mean Nusselt number, `Nu_L = 0.664 Re_L^(1/2) Pr^(1/3)`.
@@ -123,8 +123,8 @@ pub fn flat_plate_laminar_local_nusselt<T: Float>(re: T, pr: T) -> Result<Estima
 /// both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range: `re <= 5e5`, `pr >= 0.6`, else a range flag.
 /// Common mistakes: passing `Re_x` of a mid-plate point, or ignoring the flag.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -162,7 +162,7 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
     Range::new()
         .at_most("re", re, 5e5)
         .at_least("pr", pr, 0.6)
-        .value(nu)
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(flat_plate_laminar_average_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value) } else { nu })
 }
 
 /// The turbulent local Nusselt number, `Nu_x = 0.0296 Re_x^0.8 Pr^(1/3)`.
@@ -175,8 +175,8 @@ pub fn flat_plate_laminar_average_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 /// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
 /// Validity range: `5e5 <= re <= 1e8`, `0.6 <= pr <= 60`, else a range flag.
 /// Common mistakes: using it for laminar `re`, or reading the local value as a mean.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
+/// Precision: coefficient-based values are evaluated in `f64` and rounded once to `T`.
+/// Input validation and validity-range comparisons use the caller type.
 ///
 /// # Errors
 ///
@@ -214,7 +214,7 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
     Range::new()
         .within("re", re, 5e5, 1e8)
         .within("pr", pr, 0.6, 60.0)
-        .value(nu)
+        .value(if T::MANTISSA_DIGITS == 24 { T::from_f64(flat_plate_turbulent_local_nusselt::<f64>(re.to_f64(), pr.to_f64())?.value) } else { nu })
 }
 
 /// The mixed mean Nusselt number, `Nu_L = (0.037 Re_L^0.8 - A) Pr^(1/3)`,
@@ -257,452 +257,5 @@ pub fn flat_plate_turbulent_local_nusselt<T: Float>(re: T, pr: T) -> Result<Esti
 ///
 /// - [`flat_plate_laminar_average_nusselt`]: the mean of a fully laminar plate.
 /// - [`flat_plate_turbulent_local_nusselt`]: the local turbulent value.
-/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_mixed_average_nusselt).
-/// - Status: not complete: no source with a locator was read.
-pub fn flat_plate_mixed_average_nusselt<T: Float>(
-    re: T,
-    pr: T,
-    re_c: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("pr", pr, false)?;
-    check_input("re_c", re_c, false)?;
-    let d = (re - re_c) / re_c;
-    let diff = re_c.powf(T::from_f64(0.8)) * (T::from_f64(0.8) * d.ln_1p()).exp_m1();
-    let nu = (T::from_f64(0.037) * diff + T::from_f64(0.664) * re_c.sqrt()) * pr.cbrt();
-    Range::new()
-        .at_least("re", re - re_c, 0.0)
-        .at_most("re", re, 1e8)
-        .within("pr", pr, 0.6, 60.0)
-        .within("re_c", re_c, 1e5, 3e6)
-        .value(nu)
-}
-
-/// The Churchill-Ozoe laminar local Nusselt number,
-/// `Nu_x = 0.3387 Re_x^(1/2) Pr^(1/3) / (1 + (0.0468/Pr)^(2/3))^(1/4)`.
-///
-/// # Usage
-///
-/// Use for the local laminar value over a wide range of `pr`, including low `pr`; for
-/// `pr >= 0.6` the simpler [`flat_plate_laminar_local_nusselt`] also applies.
-/// `re` is `Re_x` (distance from the leading edge) and `pr` is at the film temperature of an
-/// isothermal plate; both dimensionless, finite and `> 0`. Works with `f32` and `f64`.
-/// Validity: `re <= 5e5`, `re * pr >= 100` (flag `"pe"`); no separate `pr` restriction.
-/// Common mistakes: reading the local value as the plate mean, or passing `Re_L` for it.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
-/// is not finite and greater than zero.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::churchill_ozoe_flat_plate_local_nusselt;
-///
-/// fn main() -> Result<(), ricemath_ht_conv::Error> {
-///     let nu = churchill_ozoe_flat_plate_local_nusselt(1e5_f64, 0.7)?;
-///     assert!((nu.value - 91.54).abs() < 0.01);
-///     assert!(nu.in_range());
-///     Ok(())
-/// }
-/// ```
-///
-/// # See also
-///
-/// - [`flat_plate_laminar_local_nusselt`]: the simpler local form for `pr >= 0.6`.
-/// - [`flat_plate_laminar_average_nusselt`]: the laminar mean over the length.
-/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
-///
-/// # References
-///
-/// - Churchill and Ozoe (1973), eq. (6.63), p. 308 of lienhard2024 (taken from Lienhard and Lienhard (2024); the work itself was not read).
-/// - Lienhard and Lienhard (2024), eq. (6.63), p. 308 (read directly).
-/// - Method inside the function: [docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_flat_plate_local_nusselt).
-/// - Status: complete.
-pub fn churchill_ozoe_flat_plate_local_nusselt<T: Float>(
-    re: T,
-    pr: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("pr", pr, false)?;
-    let w = (T::from_f64(0.0468) / pr).cbrt();
-    let nu = ((T::from_f64(0.3387) * re.sqrt()) * pr.cbrt()) / (T::ONE + w * w).sqrt().sqrt();
-    Range::new()
-        .at_most("re", re, 5e5)
-        .at_least("pe", re * pr, 100.0)
-        .value(nu)
-}
-
-/// The laminar local Nusselt number for a uniform wall heat flux, `Nu_x = 0.453 Re_x^(1/2) Pr^(1/3)`.
-///
-/// # Usage
-///
-/// Use for the local coefficient at one position of a laminar plate with uniform heat flux.
-/// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
-/// and `f64`. Validity range: `re < 5e5`, `pr >= 0.6`, else a range flag.
-/// Common mistakes: using it for an isothermal plate.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
-/// is not finite and greater than zero.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::flat_plate::flat_plate_laminar_heat_flux_local_nusselt;
-///
-/// let nu = flat_plate_laminar_heat_flux_local_nusselt(1e5_f64, 0.7)?;
-/// assert!((nu.value - 127.2).abs() < 0.1);
-/// assert!(nu.in_range());
-/// # Ok::<(), ricemath_ht_conv::Error>(())
-/// ```
-///
-/// # See also
-///
-/// - [`flat_plate_laminar_local_nusselt`]: the isothermal form.
-/// - [`churchill_ozoe_heat_flux_local_nusselt`]: the form for every Prandtl number.
-/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), eq. (6.71) (read directly).
-/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_laminar_heat_flux_local_nusselt).
-/// - Status: not complete: the book has 0.4587 (eq. 6.71); the crate has 0.453.
-pub fn flat_plate_laminar_heat_flux_local_nusselt<T: Float>(
-    re: T,
-    pr: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("pr", pr, false)?;
-    let nu = (T::from_f64(0.453) * re.sqrt()) * pr.cbrt();
-    let mut estimate = Range::new().at_least("pr", pr, 0.6).value(nu)?;
-    if re >= T::from_f64(5e5) {
-        estimate.out_of_range = Some("re");
-    }
-    Ok(estimate)
-}
-
-/// The turbulent local Nusselt number for a uniform wall heat flux,
-/// `Nu_x = 0.0308 Re_x^(4/5) Pr^(1/3)`.
-///
-/// # Usage
-///
-/// Use for the local coefficient of a turbulent plate with uniform heat flux.
-/// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
-/// and `f64`. Validity range: `5e5 <= re <= 1e8`, `0.6 <= pr <= 60`, else a range flag.
-/// Common mistakes: using it for laminar `re`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
-/// is not finite and greater than zero.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::flat_plate::flat_plate_turbulent_heat_flux_local_nusselt;
-///
-/// let nu = flat_plate_turbulent_heat_flux_local_nusselt(1e6_f64, 0.7)?;
-/// assert!((nu.value - 1725.4).abs() < 0.5);
-/// assert!(nu.in_range());
-/// # Ok::<(), ricemath_ht_conv::Error>(())
-/// ```
-///
-/// # See also
-///
-/// - [`flat_plate_turbulent_local_nusselt`]: the isothermal form.
-/// - [`flat_plate_laminar_heat_flux_local_nusselt`]: the laminar form.
-/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#flat_plate_turbulent_heat_flux_local_nusselt).
-/// - Status: not complete: no source with a locator was read.
-pub fn flat_plate_turbulent_heat_flux_local_nusselt<T: Float>(
-    re: T,
-    pr: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("pr", pr, false)?;
-    let nu = (T::from_f64(0.0308) * re.powf(T::from_f64(0.8))) * pr.cbrt();
-    Range::new()
-        .within("re", re, 5e5, 1e8)
-        .within("pr", pr, 0.6, 60.0)
-        .value(nu)
-}
-
-/// The Churchill-Ozoe local Nusselt number for a uniform wall heat flux,
-/// `Nu_x = 0.886 Re_x^(1/2) Pr^(1/2) / (1 + (Pr/0.0207)^(2/3))^(1/4)`.
-///
-/// # Usage
-///
-/// Use for the local laminar value with uniform heat flux over a wide range of `pr`.
-/// `re` is `Re_x` and `pr` is at the film temperature; both finite and `> 0`. Works with `f32`
-/// and `f64`. Validity: `re <= 5e5`, `re * pr >= 100` (flag `"pe"`).
-/// Common mistakes: passing `Re_L` for it.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for an invalid `re` or `pr`; [`Error::NoValue`] if the result
-/// is not finite and greater than zero.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::flat_plate::churchill_ozoe_heat_flux_local_nusselt;
-///
-/// let nu = churchill_ozoe_heat_flux_local_nusselt(1e5_f64, 0.7)?;
-/// assert!(nu.value > 100.0 && nu.value < 140.0);
-/// assert!(nu.in_range());
-/// # Ok::<(), ricemath_ht_conv::Error>(())
-/// ```
-///
-/// # See also
-///
-/// - [`churchill_ozoe_flat_plate_local_nusselt`]: the isothermal form.
-/// - [`flat_plate_laminar_heat_flux_local_nusselt`]: the simpler form for `pr >= 0.6`.
-/// - Reading aid, not a source: [Nusselt number](https://en.wikipedia.org/wiki/Nusselt_number) on English Wikipedia.
-///
-/// # References
-///
-/// - Churchill and Ozoe (1973), missing (not read).
-/// - Method inside the function: [docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#churchill_ozoe_heat_flux_local_nusselt).
-/// - Status: not complete: no source with a locator was read.
-pub fn churchill_ozoe_heat_flux_local_nusselt<T: Float>(
-    re: T,
-    pr: T,
-) -> Result<Estimate<T>, Error> {
-    check_input("re", re, false)?;
-    check_input("pr", pr, false)?;
-    let w = (pr / T::from_f64(0.0207)).cbrt();
-    let nu = ((T::from_f64(0.886) * re.sqrt()) * pr.sqrt()) / (T::ONE + w * w).sqrt().sqrt();
-    Range::new()
-        .at_most("re", re, 5e5)
-        .at_least("pe", re * pr, 100.0)
-        .value(nu)
-}
-
-/// The laminar correction factor for an unheated starting length,
-/// `(1 - r^(3/4))^(-1/3)` with `r = xi/x`.
-///
-/// # Usage
-///
-/// Multiply a laminar local Nusselt number by it when the wall is unheated for `xi` from the
-/// leading edge. `xi_over_x` is `xi/x`, finite, `>= 0` and `< 1`. Works with `f32` and `f64`.
-/// Common mistakes: passing `x/xi`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for `xi_over_x` not finite, below 0 or at least 1;
-/// [`Error::NoValue`] if the result is not finite and greater than zero.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::flat_plate::unheated_start_laminar_factor;
-///
-/// assert_eq!(unheated_start_laminar_factor(0.0_f64), Ok(1.0));
-/// ```
-///
-/// # See also
-///
-/// - [`unheated_start_turbulent_factor`]: the turbulent factor.
-/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), eq. (6.64), p. 308 (read directly).
-/// - Method inside the function: [docs/methods/flat_plate.md#unheated_start_laminar_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_laminar_factor).
-/// - Status: complete.
-pub fn unheated_start_laminar_factor<T: Float>(xi_over_x: T) -> Result<T, Error> {
-    unheated_factor(xi_over_x, 0.75, -1.0 / 3.0)
-}
-
-/// The turbulent correction factor for an unheated starting length,
-/// `(1 - r^(9/10))^(-1/9)` with `r = xi/x`.
-///
-/// # Usage
-///
-/// Multiply a turbulent local Nusselt number by it when the wall is unheated for `xi` from
-/// the leading edge. `xi_over_x` is `xi/x`, finite, `>= 0` and `< 1`. Works with `f32` and
-/// `f64`. Common mistakes: passing `x/xi`.
-/// Precision: every operation, including the coefficients and powers, runs in the type of the
-/// caller `T`; the `f32` call is evaluated in `f32` and is not the rounded `f64` result.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] for `xi_over_x` not finite, below 0 or at least 1;
-/// [`Error::NoValue`] if the result is not finite and greater than zero.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_ht_conv::flat_plate::unheated_start_turbulent_factor;
-///
-/// assert_eq!(unheated_start_turbulent_factor(0.0_f64), Ok(1.0));
-/// ```
-///
-/// # See also
-///
-/// - [`unheated_start_laminar_factor`]: the laminar factor.
-/// - Reading aid, not a source: [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer) on English Wikipedia.
-///
-/// # References
-///
-/// - Lienhard and Lienhard (2024), missing (not read).
-/// - Method inside the function: [docs/methods/flat_plate.md#unheated_start_turbulent_factor](https://github.com/ricemath/ricemath-ht-conv/blob/main/docs/methods/flat_plate.md#unheated_start_turbulent_factor).
-/// - Status: not complete: no source with a locator was read.
-pub fn unheated_start_turbulent_factor<T: Float>(xi_over_x: T) -> Result<T, Error> {
-    unheated_factor(xi_over_x, 0.9, -1.0 / 9.0)
-}
-
-/// `(1 - r^p)^q` after the input check of `xi_over_x`.
-fn unheated_factor<T: Float>(r: T, p: f64, q: f64) -> Result<T, Error> {
-    check_input("xi_over_x", r, true)?;
-    if r >= T::ONE {
-        return Err(Error::InvalidInput {
-            name: "xi_over_x",
-            reason: "must be less than 1",
-        });
-    }
-    let f = (T::ONE - r.powf(T::from_f64(p))).powf(T::from_f64(q));
-    if f.is_finite() && f > T::ZERO {
-        Ok(f)
-    } else {
-        Err(Error::NoValue {
-            reason: "factor is not finite and greater than zero",
-        })
-    }
-}
-
-uncertain_smooth!(
-    flat_plate_laminar_local_nusselt_u,
-    flat_plate_laminar_local_nusselt_propagate,
-    flat_plate_laminar_local_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    flat_plate_laminar_average_nusselt_u,
-    flat_plate_laminar_average_nusselt_propagate,
-    flat_plate_laminar_average_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    flat_plate_turbulent_local_nusselt_u,
-    flat_plate_turbulent_local_nusselt_propagate,
-    flat_plate_turbulent_local_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    flat_plate_mixed_average_nusselt_u,
-    flat_plate_mixed_average_nusselt_propagate,
-    flat_plate_mixed_average_nusselt,
-    3,
-    [re, pr, re_c]
-);
-uncertain_smooth!(
-    churchill_ozoe_flat_plate_local_nusselt_u,
-    churchill_ozoe_flat_plate_local_nusselt_propagate,
-    churchill_ozoe_flat_plate_local_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    flat_plate_laminar_heat_flux_local_nusselt_u,
-    flat_plate_laminar_heat_flux_local_nusselt_propagate,
-    flat_plate_laminar_heat_flux_local_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    flat_plate_turbulent_heat_flux_local_nusselt_u,
-    flat_plate_turbulent_heat_flux_local_nusselt_propagate,
-    flat_plate_turbulent_heat_flux_local_nusselt,
-    2,
-    [re, pr]
-);
-uncertain_smooth!(
-    churchill_ozoe_heat_flux_local_nusselt_u,
-    churchill_ozoe_heat_flux_local_nusselt_propagate,
-    churchill_ozoe_heat_flux_local_nusselt,
-    2,
-    [re, pr]
-);
-
-/// The unheated-start factors as an `Estimate`, so that the shared engine can run them.
-fn unheated_estimate<T: Float>(factor: Result<T, Error>) -> Result<Estimate<T>, Error> {
-    factor.map(|value| Estimate {
-        value,
-        out_of_range: None,
-    })
-}
-fn unheated_start_laminar_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
-    unheated_estimate(unheated_start_laminar_factor(xi_over_x))
-}
-fn unheated_start_turbulent_factor_estimate<T: Float>(xi_over_x: T) -> Result<Estimate<T>, Error> {
-    unheated_estimate(unheated_start_turbulent_factor(xi_over_x))
-}
-uncertain_smooth!(
-    unheated_start_laminar_factor_u,
-    unheated_start_laminar_factor_propagate,
-    unheated_start_laminar_factor_estimate,
-    1,
-    [xi_over_x]
-);
-uncertain_smooth!(
-    unheated_start_turbulent_factor_u,
-    unheated_start_turbulent_factor_propagate,
-    unheated_start_turbulent_factor_estimate,
-    1,
-    [xi_over_x]
-);
-
-#[rustfmt::skip]
-#[path = "generated/flat_plate.rs"]
-mod forms;
-pub use forms::*;
-
-#[cfg(test)]
-mod mutation_tests {
-    use super::unheated_factor;
-    use crate::Error;
-
-    /// Given an underflowed factor, the helper must reject zero even though it is finite.
-    #[test]
-    fn unheated_factor_rejects_zero() {
-        assert!(matches!(
-            unheated_factor(0.5_f64, f64::MIN_POSITIVE, 1.0),
-            Err(Error::NoValue { .. })
-        ));
-    }
-
-    /// Given an overflowing factor, positivity alone must not admit infinity.
-    #[test]
-    fn unheated_factor_rejects_infinity() {
-        assert!(matches!(
-            unheated_factor(0.5_f64, 1.0, -f64::MAX),
-            Err(Error::NoValue { .. })
-        ));
-    }
-}
+/// - Reading aid, not a source: [bou
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 17076 bytes)
