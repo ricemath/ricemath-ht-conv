@@ -10,8 +10,6 @@ floating-point input limitation. Other functions that are not written yet are in
 | --- | --- | --- |
 | wasm | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | wasm | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
-| python | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
-| python | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | go | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | go | `*_ratio` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |
 | ada | `*_i64` | This binding accepts floating-point inputs; the C integer and ratio forms require its own number-forms task. |

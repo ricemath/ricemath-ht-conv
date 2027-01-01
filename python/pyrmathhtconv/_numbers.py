@@ -9,6 +9,10 @@ from collections.abc import Callable
 from fractions import Fraction
 from typing import Any
 
+from ._errors import check
+from ._functions import FUNCTIONS, RANGES, Estimate
+from ._native import LIB, PROTOTYPES, ErrorDetail, NativeEstimate
+
 
 class Ratio(ct.Structure):
     """C exact input ratio, passed by value."""
@@ -32,16 +36,16 @@ def _checked_float(value: object) -> object:
 
 def _native_ratio(name: str, values: list[object]) -> object:
     """Call the C ratio ABI without reducing inputs to floating point first."""
-    from ._errors import check
-    from ._functions import RANGES, Estimate
-    from ._native import LIB, ErrorDetail, NativeEstimate
-
     ratios = [Fraction(value) for value in values]
     if any(not -(2**63) <= r.numerator < 2**63 or r.denominator >= 2**63 for r in ratios):
         message = "ratio numerator and denominator must fit in signed 64 bits"
         raise OverflowError(message)
     function = getattr(LIB, "rm_htconv_" + name + "_ratio")
-    function.argtypes = [*([Ratio] * len(values)), ct.POINTER(NativeEstimate), ct.POINTER(ErrorDetail)]
+    function.argtypes = [
+        *([Ratio] * len(values)),
+        ct.POINTER(NativeEstimate),
+        ct.POINTER(ErrorDetail),
+    ]
     function.restype = ct.c_int32
     result, detail = NativeEstimate(), ErrorDetail()
     code = function(
@@ -52,12 +56,19 @@ def _native_ratio(name: str, values: list[object]) -> object:
 
 
 def _factory(
-    name: str, plain: Callable[..., Any], narrow: Callable[..., Any],
-    parameters: tuple[str, ...], real_names: tuple[str, ...], native_ratio: bool,
-    *, single: bool,
+    name: str,
+    plain: Callable[..., Any],
+    narrow: Callable[..., Any],
+    parameters: tuple[str, ...],
+    real_names: tuple[str, ...],
+    *,
+    native_ratio: bool,
+    single: bool,
 ) -> Callable[..., Any]:
     """Build a signature-preserving number dispatcher for one existing function."""
-    signature = inspect.Signature([inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters])
+    signature = inspect.Signature(
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters]
+    )
 
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
@@ -72,7 +83,11 @@ def _factory(
         converted = [_checked_float(v) for v in values]
         if single or all_single:
             for value in converted:
-                if isinstance(value, (float, int)) and math.isfinite(value) and not math.isfinite(ct.c_float(value).value):
+                if (
+                    isinstance(value, (float, int))
+                    and math.isfinite(value)
+                    and not math.isfinite(ct.c_float(value).value)
+                ):
                     message = "value is above the range of f32"
                     raise ValueError(message)
         has_exact = any(isinstance(v, (int, Fraction)) for v in values)
@@ -88,15 +103,18 @@ def _factory(
 
 def install(namespace: dict[str, Any], forms: dict[str, tuple[str, str, str, bool, str]]) -> None:
     """Install generated forms around the existing plain and measured dispatch."""
-    from ._functions import FUNCTIONS
-    from ._native import PROTOTYPES
-
     for name, (f32, _ratio, _integer, native, _example) in forms.items():
         if name not in FUNCTIONS:
             continue  # A zero-argument constant has no inputs to dispatch.
         parameters = FUNCTIONS[name]
-        real_names = tuple(p for p, kind in zip(parameters, PROTOTYPES[name].split(), strict=True) if kind == "f")
+        real_names = tuple(
+            p for p, kind in zip(parameters, PROTOTYPES[name].split(), strict=True) if kind == "f"
+        )
         plain, narrow = namespace[name], namespace[name + "_f32"]
-        namespace[name] = _factory(name, plain, narrow, parameters, real_names, native, single=False)
+        namespace[name] = _factory(
+            name, plain, narrow, parameters, real_names, native_ratio=native, single=False
+        )
         if f32 != "-":
-            namespace[name + "_f32"] = _factory(name, narrow, narrow, parameters, real_names, False, single=True)
+            namespace[name + "_f32"] = _factory(
+                name, narrow, narrow, parameters, real_names, native_ratio=False, single=True
+            )

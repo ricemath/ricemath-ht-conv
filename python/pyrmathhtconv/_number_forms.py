@@ -13,11 +13,17 @@ FORMS = {
         "1e5_f64, 1.0, HeatFlow::ToFluid",
     ),
     "gnielinski_nusselt": ("native", "rounded", "yes", True, "9000.0_f64, 1.0, 0.04"),
+    # gnielinski_nusselt_ratio and gnielinski_nusselt_i64 dispatch through gnielinski_nusselt.
     "petukhov_friction_factor": ("native", "rounded", "yes", True, "1e5_f64"),
+    # petukhov_friction_factor_ratio and petukhov_friction_factor_i64 dispatch through petukhov_friction_factor.
     "sieder_tate_turbulent_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 1.0, 1.0"),
+    # sieder_tate_turbulent_nusselt_ratio and sieder_tate_turbulent_nusselt_i64 dispatch through sieder_tate_turbulent_nusselt.
     "colburn_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 1.0"),
+    # colburn_nusselt_ratio and colburn_nusselt_i64 dispatch through colburn_nusselt.
     "petukhov_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 1.0, 0.018"),
+    # petukhov_nusselt_ratio and petukhov_nusselt_i64 dispatch through petukhov_nusselt.
     "hausen_nusselt": ("native", "rounded", "yes", True, "1000.0_f64, 1.0, 0.0"),
+    # hausen_nusselt_ratio and hausen_nusselt_i64 dispatch through hausen_nusselt.
     "sieder_tate_laminar_nusselt": (
         "native",
         "rounded",
@@ -25,15 +31,25 @@ FORMS = {
         True,
         "1000.0_f64, 1.0, 0.008, 1.0",
     ),
+    # sieder_tate_laminar_nusselt_ratio and sieder_tate_laminar_nusselt_i64 dispatch through sieder_tate_laminar_nusselt.
     "flat_plate_laminar_local_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
+    # flat_plate_laminar_local_nusselt_ratio and flat_plate_laminar_local_nusselt_i64 dispatch through flat_plate_laminar_local_nusselt.
     "flat_plate_laminar_average_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
+    # flat_plate_laminar_average_nusselt_ratio and flat_plate_laminar_average_nusselt_i64 dispatch through flat_plate_laminar_average_nusselt.
     "flat_plate_turbulent_local_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
+    # flat_plate_turbulent_local_nusselt_ratio and flat_plate_turbulent_local_nusselt_i64 dispatch through flat_plate_turbulent_local_nusselt.
     "flat_plate_mixed_average_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7, 5e5"),
+    # flat_plate_mixed_average_nusselt_ratio and flat_plate_mixed_average_nusselt_i64 dispatch through flat_plate_mixed_average_nusselt.
     "churchill_ozoe_flat_plate_local_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
+    # churchill_ozoe_flat_plate_local_nusselt_ratio and churchill_ozoe_flat_plate_local_nusselt_i64 dispatch through churchill_ozoe_flat_plate_local_nusselt.
     "churchill_bernstein_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 0.7"),
+    # churchill_bernstein_cylinder_nusselt_ratio and churchill_bernstein_cylinder_nusselt_i64 dispatch through churchill_bernstein_cylinder_nusselt.
     "zukauskas_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 0.7, 0.7"),
+    # zukauskas_cylinder_nusselt_ratio and zukauskas_cylinder_nusselt_i64 dispatch through zukauskas_cylinder_nusselt.
     "whitaker_sphere_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 0.71, 1.0"),
+    # whitaker_sphere_nusselt_ratio and whitaker_sphere_nusselt_i64 dispatch through whitaker_sphere_nusselt.
     "churchill_chu_vertical_plate_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
+    # churchill_chu_vertical_plate_nusselt_ratio and churchill_chu_vertical_plate_nusselt_i64 dispatch through churchill_chu_vertical_plate_nusselt.
     "churchill_chu_vertical_plate_laminar_nusselt": (
         "native",
         "rounded",
@@ -41,11 +57,17 @@ FORMS = {
         True,
         "1e6_f64, 0.7",
     ),
+    # churchill_chu_vertical_plate_laminar_nusselt_ratio and churchill_chu_vertical_plate_laminar_nusselt_i64 dispatch through churchill_chu_vertical_plate_laminar_nusselt.
     "churchill_chu_horizontal_cylinder_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
+    # churchill_chu_horizontal_cylinder_nusselt_ratio and churchill_chu_horizontal_cylinder_nusselt_i64 dispatch through churchill_chu_horizontal_cylinder_nusselt.
     "churchill_sphere_natural_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7"),
+    # churchill_sphere_natural_nusselt_ratio and churchill_sphere_natural_nusselt_i64 dispatch through churchill_sphere_natural_nusselt.
     "horizontal_plate_upper_hot_nusselt": ("native", "rounded", "yes", True, "1e8_f64"),
+    # horizontal_plate_upper_hot_nusselt_ratio and horizontal_plate_upper_hot_nusselt_i64 dispatch through horizontal_plate_upper_hot_nusselt.
     "horizontal_plate_lower_hot_nusselt": ("native", "rounded", "yes", True, "1e8_f64"),
+    # horizontal_plate_lower_hot_nusselt_ratio and horizontal_plate_lower_hot_nusselt_i64 dispatch through horizontal_plate_lower_hot_nusselt.
     "hollands_horizontal_enclosure_nusselt": ("native", "rounded", "yes", True, "1e4_f64"),
+    # hollands_horizontal_enclosure_nusselt_ratio and hollands_horizontal_enclosure_nusselt_i64 dispatch through hollands_horizontal_enclosure_nusselt.
     "globe_dropkin_horizontal_enclosure_nusselt": (
         "native",
         "rounded",
@@ -53,7 +75,9 @@ FORMS = {
         True,
         "1e6_f64, 7.0",
     ),
+    # globe_dropkin_horizontal_enclosure_nusselt_ratio and globe_dropkin_horizontal_enclosure_nusselt_i64 dispatch through globe_dropkin_horizontal_enclosure_nusselt.
     "catton_vertical_enclosure_nusselt": ("native", "rounded", "yes", True, "1e6_f64, 0.7, 5.0"),
+    # catton_vertical_enclosure_nusselt_ratio and catton_vertical_enclosure_nusselt_i64 dispatch through catton_vertical_enclosure_nusselt.
     "macgregor_emery_vertical_enclosure_nusselt": (
         "native",
         "rounded",
@@ -61,6 +85,7 @@ FORMS = {
         True,
         "1e6_f64, 7.0, 20.0",
     ),
+    # macgregor_emery_vertical_enclosure_nusselt_ratio and macgregor_emery_vertical_enclosure_nusselt_i64 dispatch through macgregor_emery_vertical_enclosure_nusselt.
     "concentric_cylinders_conductivity_ratio": (
         "native",
         "rounded",
@@ -68,6 +93,7 @@ FORMS = {
         True,
         "1e5_f64, 0.7, 2.0",
     ),
+    # concentric_cylinders_conductivity_ratio_ratio and concentric_cylinders_conductivity_ratio_i64 dispatch through concentric_cylinders_conductivity_ratio.
     "concentric_spheres_conductivity_ratio": (
         "native",
         "rounded",
@@ -75,6 +101,7 @@ FORMS = {
         True,
         "1e5_f64, 0.7, 2.0",
     ),
+    # concentric_spheres_conductivity_ratio_ratio and concentric_spheres_conductivity_ratio_i64 dispatch through concentric_spheres_conductivity_ratio.
     "zukauskas_tube_bank_nusselt": (
         "native",
         "rounded",
@@ -91,12 +118,19 @@ FORMS = {
         "TubeLayout::Aligned, 2.0_f64, 2.0",
     ),
     "straight_fin_efficiency_adiabatic_tip": ("native", "rounded", "yes", True, "1.0_f64"),
+    # straight_fin_efficiency_adiabatic_tip_ratio and straight_fin_efficiency_adiabatic_tip_i64 dispatch through straight_fin_efficiency_adiabatic_tip.
     "straight_fin_efficiency_convective_tip": ("native", "rounded", "yes", True, "1.0_f64, 0.1"),
+    # straight_fin_efficiency_convective_tip_ratio and straight_fin_efficiency_convective_tip_i64 dispatch through straight_fin_efficiency_convective_tip.
     "pin_fin_efficiency_adiabatic_tip": ("native", "rounded", "yes", True, "1.0_f64"),
+    # pin_fin_efficiency_adiabatic_tip_ratio and pin_fin_efficiency_adiabatic_tip_i64 dispatch through pin_fin_efficiency_adiabatic_tip.
     "pin_fin_efficiency_convective_tip": ("native", "rounded", "yes", True, "1.0_f64, 0.1"),
+    # pin_fin_efficiency_convective_tip_ratio and pin_fin_efficiency_convective_tip_i64 dispatch through pin_fin_efficiency_convective_tip.
     "corrected_fin_length": ("native", "rounded", "yes", True, "0.02_f64, 0.001"),
+    # corrected_fin_length_ratio and corrected_fin_length_i64 dispatch through corrected_fin_length.
     "overall_surface_efficiency": ("native", "rounded", "yes", True, "0.8_f64, 0.75, 1.0"),
+    # overall_surface_efficiency_ratio and overall_surface_efficiency_i64 dispatch through overall_surface_efficiency.
     "annular_fin_efficiency_adiabatic_tip": ("native", "rounded", "yes", True, "1.0_f64, 2.0"),
+    # annular_fin_efficiency_adiabatic_tip_ratio and annular_fin_efficiency_adiabatic_tip_i64 dispatch through annular_fin_efficiency_adiabatic_tip.
     "annular_fin_efficiency_convective_tip": (
         "native",
         "rounded",
@@ -104,8 +138,10 @@ FORMS = {
         True,
         "1.0_f64, 2.0, 0.1",
     ),
+    # annular_fin_efficiency_convective_tip_ratio and annular_fin_efficiency_convective_tip_i64 dispatch through annular_fin_efficiency_convective_tip.
     "mixed_convection_nusselt": ("native", "rounded", "yes", False, "10.0_f64, 5.0, 3.0, true"),
     "richardson_number": ("native", "rounded", "yes", True, "1.0e6_f64, 1.0e3"),
+    # richardson_number_ratio and richardson_number_i64 dispatch through richardson_number.
     "popiel_churchill_vertical_cylinder_nusselt": (
         "native",
         "rounded",
@@ -113,6 +149,7 @@ FORMS = {
         True,
         "1e6_f64, 0.7, 10.0",
     ),
+    # popiel_churchill_vertical_cylinder_nusselt_ratio and popiel_churchill_vertical_cylinder_nusselt_i64 dispatch through popiel_churchill_vertical_cylinder_nusselt.
     "kuehn_goldstein_horizontal_cylinder_nusselt": (
         "native",
         "rounded",
@@ -120,7 +157,9 @@ FORMS = {
         True,
         "1e9_f64, 0.7",
     ),
+    # kuehn_goldstein_horizontal_cylinder_nusselt_ratio and kuehn_goldstein_horizontal_cylinder_nusselt_i64 dispatch through kuehn_goldstein_horizontal_cylinder_nusselt.
     "churchill_ozoe_heat_flux_local_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
+    # churchill_ozoe_heat_flux_local_nusselt_ratio and churchill_ozoe_heat_flux_local_nusselt_i64 dispatch through churchill_ozoe_heat_flux_local_nusselt.
     "flat_plate_laminar_heat_flux_local_nusselt": (
         "native",
         "rounded",
@@ -128,6 +167,7 @@ FORMS = {
         True,
         "1e5_f64, 0.7",
     ),
+    # flat_plate_laminar_heat_flux_local_nusselt_ratio and flat_plate_laminar_heat_flux_local_nusselt_i64 dispatch through flat_plate_laminar_heat_flux_local_nusselt.
     "flat_plate_turbulent_heat_flux_local_nusselt": (
         "native",
         "rounded",
@@ -135,21 +175,35 @@ FORMS = {
         True,
         "1e6_f64, 0.7",
     ),
+    # flat_plate_turbulent_heat_flux_local_nusselt_ratio and flat_plate_turbulent_heat_flux_local_nusselt_i64 dispatch through flat_plate_turbulent_heat_flux_local_nusselt.
     "unheated_start_laminar_factor": ("native", "rounded", "yes", False, "0.0_f64"),
     "unheated_start_turbulent_factor": ("native", "rounded", "yes", False, "0.0_f64"),
     "fand_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 7.0"),
+    # fand_cylinder_nusselt_ratio and fand_cylinder_nusselt_i64 dispatch through fand_cylinder_nusselt.
     "perkins_leppert_cylinder_nusselt": ("native", "rounded", "yes", True, "1e4_f64, 7.0, 1.5"),
+    # perkins_leppert_cylinder_nusselt_ratio and perkins_leppert_cylinder_nusselt_i64 dispatch through perkins_leppert_cylinder_nusselt.
     "sanitjai_goldstein_cylinder_nusselt": ("native", "rounded", "yes", True, "1e5_f64, 0.7"),
+    # sanitjai_goldstein_cylinder_nusselt_ratio and sanitjai_goldstein_cylinder_nusselt_i64 dispatch through sanitjai_goldstein_cylinder_nusselt.
     "colebrook_friction_factor": ("native", "rounded", "yes", True, "1e5_f64, 0.001"),
+    # colebrook_friction_factor_ratio and colebrook_friction_factor_i64 dispatch through colebrook_friction_factor.
     "haaland_friction_factor": ("native", "rounded", "yes", True, "1e5_f64, 0.001"),
+    # haaland_friction_factor_ratio and haaland_friction_factor_i64 dispatch through haaland_friction_factor.
     "swamee_jain_friction_factor": ("native", "rounded", "yes", True, "1e5_f64, 0.001"),
+    # swamee_jain_friction_factor_ratio and swamee_jain_friction_factor_i64 dispatch through swamee_jain_friction_factor.
     "lyon_nusselt": ("native", "rounded", "yes", True, "1000.0_f64"),
+    # lyon_nusselt_ratio and lyon_nusselt_i64 dispatch through lyon_nusselt.
     "seban_shimazaki_nusselt": ("native", "rounded", "yes", True, "1000.0_f64"),
+    # seban_shimazaki_nusselt_ratio and seban_shimazaki_nusselt_i64 dispatch through seban_shimazaki_nusselt.
     "skupinski_nusselt": ("native", "rounded", "yes", True, "1000.0_f64"),
+    # skupinski_nusselt_ratio and skupinski_nusselt_i64 dispatch through skupinski_nusselt.
     "vdi_laminar_mean_nusselt_t": ("native", "rounded", "yes", True, "1000.0_f64, 7.0, 1.0 / 14.0"),
+    # vdi_laminar_mean_nusselt_t_ratio and vdi_laminar_mean_nusselt_t_i64 dispatch through vdi_laminar_mean_nusselt_t.
     "shah_entry_mean_nusselt_t": ("native", "rounded", "yes", True, "1000.0_f64, 7.0, 0.0"),
+    # shah_entry_mean_nusselt_t_ratio and shah_entry_mean_nusselt_t_i64 dispatch through shah_entry_mean_nusselt_t.
     "shah_london_rectangular_nusselt_t": ("native", "rounded", "yes", True, "1.0_f64"),
+    # shah_london_rectangular_nusselt_t_ratio and shah_london_rectangular_nusselt_t_i64 dispatch through shah_london_rectangular_nusselt_t.
     "shah_london_rectangular_nusselt_h1": ("native", "rounded", "yes", True, "1.0_f64"),
+    # shah_london_rectangular_nusselt_h1_ratio and shah_london_rectangular_nusselt_h1_i64 dispatch through shah_london_rectangular_nusselt_h1.
     "rectangular_hydraulic_diameter": ("native", "rounded", "yes", False, "2.0_f64, 2.0"),
     "rohsenow_heat_flux": (
         "native",
@@ -200,7 +254,10 @@ FORMS = {
         True,
         "6000.0_f64, 5.0, 0.2, 2.257e6",
     ),
+    # condensate_flow_per_width_ratio and condensate_flow_per_width_i64 dispatch through condensate_flow_per_width.
     "film_reynolds_number": ("native", "rounded", "yes", True, "0.005_f64, 2.8e-4"),
+    # film_reynolds_number_ratio and film_reynolds_number_i64 dispatch through film_reynolds_number.
     "inclined_plate_gravity": ("native", "rounded", "yes", True, "9.81_f64, 0.0"),
+    # inclined_plate_gravity_ratio and inclined_plate_gravity_i64 dispatch through inclined_plate_gravity.
     "zuber_large_plate_constant": ("native", "-", "-", False, ""),
 }

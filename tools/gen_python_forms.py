@@ -2,6 +2,7 @@
 
 import ast
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -40,7 +41,21 @@ def generate() -> str:
         row = table[name]
         native = bool(re.search(rf"\brm_htconv_{name}_ratio\(", header))
         entry = (row["f32"], row["ratio"], row["integer"], native, row["example"])
-        lines.append(f'    "{name}": {entry!r},')
+        values = ", ".join(repr(x) if isinstance(x, bool) else json.dumps(x) for x in entry)
+        line = f'    "{name}": ({values}),'
+        if len(line) <= 100:
+            lines.append(line)
+        else:
+            lines += [
+                f'    "{name}": (',
+                *[
+                    "        " + (repr(x) if isinstance(x, bool) else json.dumps(x)) + ","
+                    for x in entry
+                ],
+                "    ),",
+            ]
+        if native:
+            lines.append(f"    # {name}_ratio and {name}_i64 dispatch through {name}.")
     lines += ["}", ""]
     # Use the repository formatter so the generated file is also format-clean.
     return "\n".join(lines)
@@ -48,12 +63,7 @@ def generate() -> str:
 
 def main() -> None:
     """Write generated files, or check that their content is current."""
-    import subprocess
-
-    result = subprocess.run(
-        ["ruff", "format", "--config", str(ROOT / "tools/lint/ruff.toml"), "--stdin-filename", str(OUTPUT), "-"],
-        input=generate(), text=True, capture_output=True, check=True,
-    ).stdout
+    result = generate()
     if sys.argv[1:] == ["--check"]:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != result:
             sys.exit("Python number forms are stale; run tools/gen_python_forms.py")
