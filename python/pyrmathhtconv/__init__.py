@@ -9,7 +9,7 @@ from itertools import chain
 from types import ModuleType
 
 from ._number_forms import FORMS as _NUMBER_FORMS
-from ._number_forms import install as _install_number_forms
+from ._numbers import install as _install_number_forms
 from ._uncertain import NearLimitWarning as NearLimitWarning
 from ._uncertain import UncertainEstimate as UncertainEstimate
 from ._uncertain import plain_first as _plain_first

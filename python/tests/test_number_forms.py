@@ -21,4 +21,4 @@ def test_fraction_selects_ratio() -> None:
 def test_boolean_real_is_refused() -> None:
     """Given a bool in a real argument, when called, then it is refused."""
     with pytest.raises(TypeError, match="bool"):
-        ht.petukhov_friction_factor(True)
+        ht.petukhov_friction_factor(re=True)

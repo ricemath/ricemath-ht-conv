@@ -59,13 +59,15 @@ def _factory(
     name: str,
     plain: Callable[..., Any],
     narrow: Callable[..., Any],
-    parameters: tuple[str, ...],
-    real_names: tuple[str, ...],
     *,
     native_ratio: bool,
     single: bool,
 ) -> Callable[..., Any]:
     """Build a signature-preserving number dispatcher for one existing function."""
+    parameters = FUNCTIONS[name]
+    real_names = tuple(
+        p for p, kind in zip(parameters, PROTOTYPES[name].split(), strict=True) if kind == "f"
+    )
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in parameters]
     )
@@ -106,15 +108,9 @@ def install(namespace: dict[str, Any], forms: dict[str, tuple[str, str, str, boo
     for name, (f32, _ratio, _integer, native, _example) in forms.items():
         if name not in FUNCTIONS:
             continue  # A zero-argument constant has no inputs to dispatch.
-        parameters = FUNCTIONS[name]
-        real_names = tuple(
-            p for p, kind in zip(parameters, PROTOTYPES[name].split(), strict=True) if kind == "f"
-        )
         plain, narrow = namespace[name], namespace[name + "_f32"]
-        namespace[name] = _factory(
-            name, plain, narrow, parameters, real_names, native_ratio=native, single=False
-        )
+        namespace[name] = _factory(name, plain, narrow, native_ratio=native, single=False)
         if f32 != "-":
             namespace[name + "_f32"] = _factory(
-                name, narrow, narrow, parameters, real_names, native_ratio=False, single=True
+                name, narrow, narrow, native_ratio=False, single=True
             )
