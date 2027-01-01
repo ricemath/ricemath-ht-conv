@@ -1474,3 +1474,230 @@ pub fn film_reynolds_number_u<T: Float>(
         |&[flow, mu]| [4.0 / mu, -4.0 * flow / (mu * mu)],
     )
 }
+
+/// Runs a phase-change propagation using the gradient of the plain generic formula.
+macro_rules! phase_propagate_body {
+    ($plain:ident, $n:literal, $values:ident, $sds:ident, $corr:ident,
+     [$($arg:ident),+], $fluid:expr, [$($scalar:ident),+]) => {{
+        let [$($arg),+] = *$values;
+        let est = $plain(&$fluid, $($scalar),+)?;
+        crate::uncertain::engine::<T, $n>(
+            est, &[$(stringify!($arg)),+], $values, $sds, $corr, true,
+            &|[$($arg),+]| $plain(&$fluid, $($scalar),+),
+            &|x, _| {
+                let [$($arg),+] = crate::uncertain::seed(x);
+                Ok(Analysis::single($plain(&$fluid, $($scalar),+)?.value.g))
+            },
+        )
+    }};
+}
+
+/// Correlated first-order uncertainty of [`rohsenow_heat_flux`], with its full gradient.
+///
+/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, csf, n, delta_t`. The optional correlation matrix must be symmetric,
+/// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
+/// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn rohsenow_heat_flux_propagate<T: Float>(
+    values: &[T; 11],
+    std_devs: &[T; 11],
+    correlation: Option<&[[T; 11]; 11]>,
+) -> Result<crate::uncertain::Propagated<T, 11>, UncertainError> {
+    phase_propagate_body!(
+        rohsenow_heat_flux, 11, values, std_devs, correlation,
+        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, csf, n, delta_t],
+        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, csf, n, delta_t]
+    )
+}
+
+/// Correlated first-order uncertainty of [`rohsenow_excess_temperature`], with its full gradient.
+///
+/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, csf, n, heat_flux`. The optional correlation matrix must be symmetric,
+/// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
+/// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn rohsenow_excess_temperature_propagate<T: Float>(
+    values: &[T; 11],
+    std_devs: &[T; 11],
+    correlation: Option<&[[T; 11]; 11]>,
+) -> Result<crate::uncertain::Propagated<T, 11>, UncertainError> {
+    phase_propagate_body!(
+        rohsenow_excess_temperature, 11, values, std_devs, correlation,
+        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, csf, n, heat_flux],
+        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, csf, n, heat_flux]
+    )
+}
+
+/// Correlated first-order uncertainty of [`zuber_critical_heat_flux`], with its full gradient.
+///
+/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, constant`. The optional correlation matrix must be symmetric,
+/// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
+/// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn zuber_critical_heat_flux_propagate<T: Float>(
+    values: &[T; 9],
+    std_devs: &[T; 9],
+    correlation: Option<&[[T; 9]; 9]>,
+) -> Result<crate::uncertain::Propagated<T, 9>, UncertainError> {
+    phase_propagate_body!(
+        zuber_critical_heat_flux, 9, values, std_devs, correlation,
+        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, constant],
+        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, constant]
+    )
+}
+
+/// Correlated first-order uncertainty of [`nusselt_film_thickness`], with its full gradient.
+///
+/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
+/// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
+/// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn nusselt_film_thickness_propagate<T: Float>(
+    values: &[T; 10],
+    std_devs: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+) -> Result<crate::uncertain::Propagated<T, 10>, UncertainError> {
+    phase_propagate_body!(
+        nusselt_film_thickness, 10, values, std_devs, correlation,
+        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, x, delta_t],
+        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, x, delta_t]
+    )
+}
+
+/// Correlated first-order uncertainty of [`nusselt_film_local_coefficient`], with its full gradient.
+///
+/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, x, delta_t`. The optional correlation matrix must be symmetric,
+/// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
+/// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn nusselt_film_local_coefficient_propagate<T: Float>(
+    values: &[T; 10],
+    std_devs: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+) -> Result<crate::uncertain::Propagated<T, 10>, UncertainError> {
+    phase_propagate_body!(
+        nusselt_film_local_coefficient, 10, values, std_devs, correlation,
+        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, x, delta_t],
+        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, x, delta_t]
+    )
+}
+
+/// Correlated first-order uncertainty of [`nusselt_film_condensation_plate`], with its full gradient.
+///
+/// Values and standard deviations contain the seven [`Saturation`] fields in declaration
+/// order, followed by `g, length, delta_t`. The optional correlation matrix must be symmetric,
+/// positive semidefinite and have a unit diagonal. Gradients use forward differentiation
+/// of the plain formula in `f64`, including inputs with zero standard deviation.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn nusselt_film_condensation_plate_propagate<T: Float>(
+    values: &[T; 10],
+    std_devs: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+) -> Result<crate::uncertain::Propagated<T, 10>, UncertainError> {
+    phase_propagate_body!(
+        nusselt_film_condensation_plate, 10, values, std_devs, correlation,
+        [liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension, g, length, delta_t],
+        saturation_from([liquid_density, vapour_density, liquid_viscosity, liquid_conductivity, liquid_heat_capacity, latent_heat, surface_tension]), [g, length, delta_t]
+    )
+}
+
+/// Correlated first-order uncertainty of [`inclined_plate_gravity`], with its full analytic gradient.
+///
+/// Values and standard deviations follow the plain argument order: `g, angle`.
+/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn inclined_plate_gravity_propagate<T: Float>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<crate::uncertain::Propagated<T, 2>, UncertainError> {
+    crate::uncertain::uncertain_body!(
+        inclined_plate_gravity, 2, [g, angle],
+        |&[g, angle], _| Ok(Analysis::single([libm::cos(angle), -g * libm::sin(angle)])),
+        values, std_devs, correlation, true
+    )
+}
+
+/// Correlated first-order uncertainty of [`condensate_flow_per_width`], with its full analytic gradient.
+///
+/// Values and standard deviations follow the plain argument order: `mean_coefficient, delta_t, length, latent_heat`.
+/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn condensate_flow_per_width_propagate<T: Float>(
+    values: &[T; 4],
+    std_devs: &[T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<crate::uncertain::Propagated<T, 4>, UncertainError> {
+    crate::uncertain::uncertain_body!(
+        condensate_flow_per_width, 4, [mean_coefficient, delta_t, length, latent_heat],
+        |&[mean_coefficient, delta_t, length, latent_heat], _| Ok(Analysis::single([delta_t * length / latent_heat, mean_coefficient * length / latent_heat, mean_coefficient * delta_t / latent_heat, -mean_coefficient * delta_t * length / (latent_heat * latent_heat)])),
+        values, std_devs, correlation, true
+    )
+}
+
+/// Correlated first-order uncertainty of [`film_reynolds_number`], with its full analytic gradient.
+///
+/// Values and standard deviations follow the plain argument order: `flow, liquid_viscosity`.
+/// The optional matrix is symmetric, positive semidefinite, with a unit diagonal.
+/// The nominal value retains the bits of the plain call in the caller's type.
+///
+/// # Errors
+///
+/// Returns the plain function's error, `BadStdDev` for an invalid spread,
+/// `BadCorrelation` for an invalid matrix, or `Unavailable` for a nonfinite slope.
+pub fn film_reynolds_number_propagate<T: Float>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<crate::uncertain::Propagated<T, 2>, UncertainError> {
+    crate::uncertain::uncertain_body!(
+        film_reynolds_number, 2, [flow, liquid_viscosity],
+        |&[flow, liquid_viscosity], _| Ok(Analysis::single([4.0 / liquid_viscosity, -4.0 * flow / (liquid_viscosity * liquid_viscosity)])),
+        values, std_devs, correlation, true
+    )
+}
