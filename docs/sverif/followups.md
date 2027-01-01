@@ -60,10 +60,14 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   Existing C, Node, Go/cgo and Python references are partial checks; 75 native pyo3
   error tests also pass, without establishing its full numerical parity. The wasm phase-change
   surface omits the zero-argument constant; retain that explicit surface exclusion.
-<<<<<<< HEAD
-- Complete the external Float implementation compile-fail probe (D1.21), uncertainty
-  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32), and
-  batch reversal/position requirements (D4.31).
+- repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
+  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
+  batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
+  (compile_fail example at `Float`); `cargo test --test sverif_pairs`
+  (`u_and_propagate_names_pair`, `matrix_cases_each_module`, `batch_bits_and_reverse_order`);
+  `cargo test --test sverif fresh_uncertainty` (ten module rows from
+  `tools/sverif/fresh_points.py`). The compile_fail example proves a refusal, not the exact
+  reason; the seal itself is the private `Sealed` supertrait.
 - Repaired the repository-local D6 argument/property/example/arithmetic inventory:
   `tests/check_fn_docs.rs` rejects missing argument names and specified property locations;
   `docs/sverif/function-audit.md` records each declared, generated and macro numerical form.
@@ -85,21 +89,6 @@ Earlier repair labels do not establish a pass. No library repair belongs to this
   Metadata-only migration retains historical dependency versions for ht-dependent files.
   D7.5/D7.8 gate steps are named in `dod.md`; `tools/gate.d/45-document-audit.sh`
   enforces permitted core dependencies. Feature-mode/platform execution remains merge work.
-=======
-- repaired: the external Float implementation compile-fail probe (D1.21), uncertainty
-  _u/_propagate pairing inventory (D1.31), per-module propagation checks (D4.32, D2.34), and
-  batch reversal/position requirements (D4.31). Evidence: `cargo test --doc float`
-  (compile_fail example at `Float`); `cargo test --test sverif_pairs`
-  (`u_and_propagate_names_pair`, `matrix_cases_each_module`, `batch_bits_and_reverse_order`);
-  `cargo test --test sverif fresh_uncertainty` (ten module rows from
-  `tools/sverif/fresh_points.py`). The compile_fail example proves a refusal, not the exact
-  reason; the seal itself is the private `Sealed` supertrait.
-- Audit every documentation argument, property-evaluation location, example, citation
-  and arithmetic-policy statement (D6). Presence and link checks pass; semantic coverage
-  remains incomplete. F3 paragraph absence and F4 stale scope are independently closed.
-- Complete generator/header/route audits (D7.1/D7.9) and the platform/no_std/dependency
-  checks reserved for merge validation (D7.5/D7.8). No fixture is changed here.
->>>>>>> 184e2fc7a41cba0f5442b485707236b6d2376934
 
 ## F1: permitted-evidence limits (grade B)
 
