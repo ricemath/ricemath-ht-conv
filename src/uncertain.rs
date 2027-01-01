@@ -558,25 +558,7 @@ pub(crate) fn engine<T: Float, const N: usize>(
     let an = analyse(&x, &cov)?;
     let exact = sd.iter().all(|s| *s == 0.0);
     let unavailable = |reason| UncertainError::Unavailable(Unavailable { reason });
-    let mut best = 0;
-    let mut u = -1.0;
-    for (k, g) in an.grads.iter().enumerate().take(an.count) {
-        for i in 0..N {
-            if !g[i].is_finite() && (strict || sd[i] > 0.0) {
-                return Err(unavailable(slope_reason(names[i])));
-            }
-        }
-        let s = if exact { 0.0 } else { std_of_sum(g, &cov) };
-        if s.is_nan() {
-            return Err(unavailable(
-                "the uncertainty sum is not finite at this input",
-            ));
-        }
-        if s > u {
-            u = s;
-            best = k;
-        }
-    }
+    let (best, u) = scan_gradients(&an, names, &sd, &cov, strict, exact)?;
     let mut grad = an.grads[best];
     let mut std = u.max(0.0);
     let mut warning = limit_warning(names, &x, &sd, est.out_of_range, plain);
